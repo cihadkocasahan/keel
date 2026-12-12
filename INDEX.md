@@ -42,7 +42,7 @@
 
 Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşeni, **capability** = üretilmiş yetenek.
 
-### 3.1 Kit bileşenleri (11)
+### 3.1 Kit bileşenleri (12)
 
 | Skill | Ne zaman / ne yapar (ilk 110) | Blok |
 |---|---|---:|
@@ -56,6 +56,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `session-bootstrap` | Her oturum başında hangi AI platformunda (Claude Code, Codex, Copilot, Gemini, Kiro, Cursor, Windsurf, Zed, Tr… | 8 |
 | `session-close` | Oturum kapanışında çalışır: doğrulamayı yeşile alır, canlı durumu, changelog'u ve devir notunu yazar; bir sonr… | 8 |
 | `session-openup` | Her oturumun başında çalışır: sözleşmeyi, canlı durumu ve son devri okur; doğrulamayı ölçer; hangi katmanda ne… | 8 |
+| `skill-uretici` | Projede tekrar eden bir iş, projeye özel bir kural ya da birlikte çalışan roller için kit standardında yeni sk… | 9 |
 | `template-designer` | Yeni doküman tipini designer brifiyle tasarlar: `designer/briefs/<id>.json` yazar, `new-template.ps1` ile `tem… | 8 |
 
 ### 3.2 Üretilen yetenekler (9)
@@ -183,4 +184,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 20 · Ekip: 3 · Script: 32 · Doküman: 28
+- Şablon: 15 · Şema: 14 · Skill: 21 · Ekip: 3 · Script: 32 · Doküman: 28

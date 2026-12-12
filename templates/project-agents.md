@@ -46,6 +46,7 @@
 - **R6 — Doğrulamasız bitirme yok.** `scripts/verify.ps1` FAIL üretmemeli.
 - **R7 — Sır yazma.** Token/parola hiçbir dosyaya yazılmaz; env değişkeni adıyla anılır.
 - **R8 — Araştırma önce yerelden.** Soru geldiğinde önce repo (`research/`, `docs/adr`, `git log`), SkillHub ve kurulu mağazalar taranır; yetmezse web'e çıkılır. Rapor `research/<tarih>-<konu>.md` olur ve `LOCAL` bölümü dolu gelir.
+- **Projeye Skill ve Ekip.** Tekrar eden iş, projeye özel kural ya da birlikte çalışan roller için elle SKILL.md yazma; `skills/skill-uretici/SKILL.md` adımlarıyla kit standardında üret (`new-skill`, `extend-skill`, `new-team`, `team`).
 - **R9 — Odak kilidi (daldan dala atlama yok).** Aktif dilim bitip doğrulanmadan farklı konuda yeni prompt gelirse elindeki işi yarım bırakıp yeni konuya geçme; yeni isteği `.agents/user-profile.md` → `Bekleyen Kuyruk` altına öncelik sırasıyla (`P0`/`P1`/`P2`) not et, mevcut işi bitirip sonra kuyruktan devam et (kullanıcı açıkça "elindekini durdur" demedikçe).
 
 ## 3. Komutlar
@@ -58,9 +59,10 @@
 # Denetim
 .\scripts\verify.ps1
 
-# Yeni yetenek / ekip (bu projede de çalışır; proje kendi ekibini kurabilir)
-.\scripts\new-skill.ps1 -Name "..." [-Team <team-slug>]
-.\scripts\new-team.ps1 -Name "..."
+# Yeni yetenek / türev / ekip (skills/skill-uretici/SKILL.md; proje kendi ekibini kurabilir)
+node scripts/kit.mjs new-skill "<Ad>" [--team <team-slug>]
+node scripts/kit.mjs extend-skill <temel> "<Ad>"
+node scripts/kit.mjs new-team "<Ad>" --members a,b
 ```
 
 Ekip ve orkestrasyon katmanı hazır: `teams/<ekip>/TEAM.md` (üyeler + kapılar), `team.ps1` kütüğü, `.agents/workflows/orchestration.md` (subagent/swarm + sınırlı doğrulama döngüsü) ve `.agents/user-profile.md` (kullanıcı tarzı ve öncelik/ister listesi). Varsa `.agents/project-workflow.json` dosyasından projeye atanmış ekibi, rolleri ve gerekli kanıtı oku. 2+ bağımsız modülde paralel oku/seri yaz (derinlik max 2), `Review`/`Release` kapısında bağımsız inceleyici (`implementer != reviewer`) ve hata durumunda 2 tekrar kilidili doğrulama döngüsü zorunludur; yeni kullanıcı tercihi/isteri `.agents/user-profile.md`'ye işlenir.

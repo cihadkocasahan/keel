@@ -78,7 +78,9 @@ export function fill(root, schemaName, { answers, out, only = [], log = console.
   const remaining = new Set();
   const written = [];
   for (const t of targets) {
-    const tpl = path.isAbsolute(t.template) ? t.template : path.join(root, t.template);
+    // Lite projede kit şablonları .agents/ altında durur (ADR 0016): templates/x.md → .agents/templates/x.md.
+    const tpl = path.isAbsolute(t.template) ? t.template
+      : [path.join(root, t.template), path.join(root, '.agents', t.template)].find((p) => existsSync(p)) ?? path.join(root, t.template);
     if (!existsSync(tpl)) throw Object.assign(new Error(`Şablon bulunamadı: ${tpl}`), { exitCode: 2 });
     const { text, inline, blocks } = fillText(readText(tpl), ans);
     const outPath = path.isAbsolute(t.output) ? t.output : path.join(root, t.output);

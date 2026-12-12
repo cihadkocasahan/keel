@@ -64,6 +64,8 @@ function viaKit(cmd, o) {
 const inKit = isKitRoot(defaultRoot);
 // Üreticiler (new-skill, new-team ...) kökü hedef alır: kitte kit skill'i, projede proje skill'i.
 const makeCli = async (cmd, o) => (await import('./lib/make.mjs')).runMakeCli(cmd, o, o.root && o.root !== true ? path.resolve(String(o.root)) : defaultRoot);
+// Brif ve paket isteyen üreticiler (designer/) yalnız kitte; projede new-skill, new-team, extend-skill, team çalışır.
+const kitOnly = (cmd, o) => (inKit || (o.root && o.root !== true) ? makeCli(cmd, o) : (console.error(`${cmd}: yalnız kit kökünde çalışır (designer/ brifleri ister). Projede: new-skill, new-team, extend-skill, team.`), 2));
 
 const self = path.relative(defaultRoot, path.join(here, 'kit.mjs')).split(path.sep).join('/');
 
@@ -109,12 +111,12 @@ const COMMANDS = {
   'flow-converge': (o) => !inKit ? (console.error('flow-converge: yalnız kit kökünde çalışır.'), 2) : lazy('./lib/flow-test.mjs', 'runFlowConvergeCli')({ ...o, kitRoot: defaultRoot }),
   rebuild: (o) => !inKit ? (console.error('rebuild: yalnız kit kökünde çalışır.'), 2) : lazy('./lib/rebuild.mjs', 'runRebuildCli')({ ...o, kitRoot: defaultRoot }),
   'production-converge': (o) => !inKit ? (console.error('production-converge: yalnız kit kökünde çalışır.'), 2) : lazy('./lib/rebuild.mjs', 'runProductionConvergeCli')({ ...o, kitRoot: defaultRoot }),
-  'new-template': (o) => makeCli('new-template', o),
+  'new-template': (o) => kitOnly('new-template', o),
   'new-skill': (o) => makeCli('new-skill', o),
-  'new-skills': (o) => makeCli('new-skills', o),
+  'new-skills': (o) => kitOnly('new-skills', o),
   'new-team': (o) => makeCli('new-team', o),
   'extend-skill': (o) => makeCli('extend-skill', o),
-  'new-kit': (o) => makeCli('new-kit', o),
+  'new-kit': (o) => kitOnly('new-kit', o),
   team: (o) => lazy('./lib/team.mjs', 'runTeamCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, team: o._[0] ?? (o.team === true ? '' : o.team), pass: o.pass, fail: o.fail, run: !!o.run, note: o.note === true ? '' : o.note }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
   help: () => {

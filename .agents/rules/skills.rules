@@ -21,3 +21,4 @@ rust-api	capability	axum/tower HTTP katmanı
 rust-db	capability	sqlx/PostgreSQL erişim katmanı
 rust-testing	capability	Rust test piramidi
 rust-pro-coder	capability	Rust dil yüzeyinin tamamı (kıdemli)
+skill-uretici	component	projeye kit standardıyla skill/türev/ekip üretme

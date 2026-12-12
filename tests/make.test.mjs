@@ -46,7 +46,8 @@ test('extend-skill temel skillden türev yazar ve türünü kaydeder', () => wit
   assert.match(text, /based_on: audit-triage/);
   assert.match(text, /- yalnız bu projede/);
   assert.equal((text.match(/^# /gm) ?? []).length, 1, 'temel skillin başlığı taşınmaz');
-  assert.match(readFileSync(path.join(root, '.agents/rules/skills.rules'), 'utf8'), /^denetim-ozel\tcapability\t/m);
+  // Proje türevi projenin kendi kütüğüne yazılır; skills.rules kitindir ve upgrade ile tazelenir.
+  assert.match(readFileSync(path.join(root, '.agents/rules/skills.local.rules'), 'utf8'), /^denetim-ozel\tcapability\t/m);
 }));
 
 test('new-template briften şablon + şema yazar, künyeye ekler', () => withProject((root, tmp) => {

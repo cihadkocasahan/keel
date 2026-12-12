@@ -7,7 +7,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { isoLocal, readText, slugify } from './util.mjs';
+import { binRel, isoLocal, readText, slugify } from './util.mjs';
 
 function block(text, key) {
   const start = text.indexOf(`<!-- @id:${key}`);
@@ -111,12 +111,12 @@ export function team(root, name, { pass = 0, fail = 0, run = false, note = '', l
   log('');
   if (!next) { log('Tüm kapılar geçti — ekip işi kapanabilir.'); return 0; }
   log(`Sıradaki: adım ${next.step} — ${next.label}`);
-  log(`  node scripts/kit.mjs team ${slug} --pass ${next.step} --run`);
+  log(`  node ${binRel(root)}/kit.mjs team ${slug} --pass ${next.step} --run`);
   return 0;
 }
 
 export function runTeamCli({ root, team: name, pass, fail, run, note }) {
-  if (!name) { console.error('team: ekip adı gerekli — node scripts/kit.mjs team <ekip> [--pass N [--run]] [--fail N --note ".."]'); return 2; }
+  if (!name) { console.error(`team: ekip adı gerekli — node ${binRel(root)}/kit.mjs team <ekip> [--pass N [--run]] [--fail N --note ".."]`); return 2; }
   try { return team(root, name, { pass: Number(pass) || 0, fail: Number(fail) || 0, run: !!run, note: note ? String(note) : '' }); }
   catch (e) { console.error(`team: ${e.message}`); return e.exitCode ?? 1; }
 }

@@ -17,6 +17,7 @@
 - **Paralel Koordinasyon:** Başlamadan `.agents\bin\session.ps1 -Action Start -Agent "<ad>" -Scope "<kapsam>"` çalıştır; bitince `-Action End` ile kapat.
 - **Kendi Kendini Genişletme:** Runtime'ına özel ihtiyacın varsa `.agents/adapters/<runtime>.md` oluştur ve `.agents/adapters/README.md` tablosuna işle.
 - **Orkestrasyon (Ekip / Subagent / Loop):** `.agents/workflows/orchestration.md` ve `teams/project-delivery/TEAM.md` zorunludur: 2+ bağımsız modülde subagent/swarm (derinlik max 2), `Review`/`Release` için bağımsız inceleyici (`implementer != reviewer`), hata durumunda 2 tekrar kilidili doğrulama döngüsü uygula; milestone kapanışında `.agents\bin\checkpoint.ps1 -All -Milestone "<ad>" -Message "<özet>"` ile otomatik handoff arşivle.
+- **Projeye Skill ve Ekip:** Tekrar eden iş, projeye özel kural ya da birlikte çalışan roller için elle SKILL.md yazma; `skills/skill-uretici/SKILL.md` adımlarıyla kit standardında üret (`new-skill`, `extend-skill`, `new-team`, `team`).
 - **Kullanıcı Profili ve İsterler:** `.agents/user-profile.md` içindeki tarz ve öncelikleri (`P0`/`P1`) işe başlarken oku; yeni bir tercih veya ister geldiğinde güncelle (sohbet bölünse de kaybolmasın).
 - **Doğrulamasız Bitiş Yok:** `.agents\bin\verify.ps1` FAIL vermeden ve `.agents\bin\doc-check.ps1` ile kod-doküman senkronu kontrol edilmeden iş "bitti" sayılmaz. Hedefte dokümantasyon düzeni mutlaka seçilir (varsayılan standart: `mkdocs` → `.agents\bin\docs-site.ps1 -Action Init`; özel düzen varsa `AGENTS.md`'ye yazılır). Kod/kontrat değişince ilgili `docs/*.md` sayfası güncellenir (`mkdocs.yml` varsa `.agents\bin\docs-site.ps1 -Action Build`). Dokümana yalnız diskte var olan yollar ve ölçülmüş çıktılar yazılır.
 - **Kesintisiz Bitir, Kısa Yaz:** Teknik adımlarda onay isteme veya işi yarım bırakıp sorma; uçtan uca bitir, doğrula ve sonucu kısa raporla (uzun anlatımla context şişirme). Yalnız geri alınamaz yıkıcı işlem, kapsam değişikliği veya iş kararı varsa tek soru sor.
@@ -33,6 +34,11 @@ node .agents/bin/kit.mjs status   # kit dosyalarında sapma (kilit: .agents/kit.
 # Kit yükseltmesi: open "Kit güncellemesi" diyorsa ya da kullanıcı isterse. Önce plan, sonra uygula;
 # [manual] satırlarını çöz (.kit-new'i dosyayla birleştir, sonra sil), verify ile bitir, ayrı commit at.
 node .agents/bin/kit.mjs upgrade --dry-run
+
+# Projeye skill / türev / ekip (skills/skill-uretici/SKILL.md)
+node .agents/bin/kit.mjs new-skill "<Ad>" --answers <json> --non-interactive
+node .agents/bin/kit.mjs extend-skill <temel> "<Ad>" --non-interactive
+node .agents/bin/kit.mjs new-team "<Ad>" --members a,b --non-interactive
 
 # Oturum açılış özeti (ayrıntılı, PowerShell)
 powershell -ExecutionPolicy Bypass -File .agents\bin\sync-context.ps1 -Mode Open

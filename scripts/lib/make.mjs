@@ -14,7 +14,8 @@ import path from 'node:path';
 import { ask } from './ask.mjs';
 import { fill } from './fill.mjs';
 import { writeManifest } from './card.mjs';
-import { readText, slugify, today } from './util.mjs';
+import { loadPayload, pathRewrites, rewritePaths } from './manifest.mjs';
+import { binRel, findKit, readText, slugify, today } from './util.mjs';
 
 const fail = (msg, exitCode = 1) => Object.assign(new Error(msg), { exitCode });
 const isFile = (p) => { try { return statSync(p).isFile(); } catch { return false; } };
@@ -25,6 +26,31 @@ const posixRel = (root, p) => {
 };
 const writeJson = (file, obj) => { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(obj, null, 2)); };
 const kitVersionOf = (root) => { const f = path.join(root, '.agents/VERSION'); return existsSync(f) ? readText(f).trim() : '0.0.0'; };
+// Projede (künye kind=project) üretilen skill'in türü proje kaydına yazılır; kitte yazar karar verir (R24).
+const isProject = (root) => {
+  const card = path.join(root, 'agent.config.json');
+  try { return existsSync(card) && JSON.parse(readText(card)).kind === 'project'; } catch { return false; }
+};
+const cli = (root) => `node ${binRel(root)}/kit.mjs`;
+function registerKind(rulesFile, slug, note, log) {
+  if (!existsSync(path.dirname(rulesFile))) return;
+  let existing = existsSync(rulesFile) ? readText(rulesFile) : '';
+  if (new RegExp(`^${slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\t`, 'm').test(existing)) return;
+  if (existing && !existing.endsWith('\n')) existing += '\r\n';
+  existing += `${slug}\tcapability\t${note}\r\n`;
+  writeFileSync(rulesFile, existing);
+  log(`Tür kaydı : ${rulesFile}`);
+}
+const KIT_ROOTS = /^(scripts|skills|teams|templates|docs|tools|specs|\.agents|\.githooks|mcp|designer|research|projects|kits)\//;
+function kitPathsForProject(text, root, kit) {
+  if (binRel(root) === '.agents/bin') text = rewritePaths(text, pathRewrites(loadPayload(kit)));
+  const missing = (tok) => {
+    const clean = tok.replace(/\\/g, '/').replace(/^\.\//, '').replace(/[#?].*$/, '').replace(/[),.;:'"]+$/, '');
+    return KIT_ROOTS.test(clean) && !/[<>*{}$|]/.test(clean) && !existsSync(path.join(root, clean));
+  };
+  text = text.replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, (m, label, href) => (missing(href) ? `${label} (\`<kit>/${href}\`)` : m));
+  return text.replace(/`([^`\r\n]+)`/g, (m, inner) => '`' + inner.split(/(\s+)/).map((t) => (missing(t) ? `<kit>/${t}` : t)).join('') + '`');
+}
 const list = (v) => (Array.isArray(v) ? v : v ? [v] : []).flatMap((x) => String(x).split(/[,;]/)).map((s) => s.trim()).filter(Boolean);
 
 // Anchor bloğunun sonuna satır ekler; işaret metni zaten varsa eklemez (eski Add-LineToBlock).
@@ -123,7 +149,7 @@ export async function newSkill(root, name, { team = '', answers = '', nonInterac
   let skillDir;
   if (team) {
     const teamDir = path.join(root, 'teams', team);
-    if (!existsSync(teamDir)) throw fail(`Ekip yok: teams/${team}\nÖnce: node scripts/kit.mjs new-team "..."`);
+    if (!existsSync(teamDir)) throw fail(`Ekip yok: teams/${team}\nÖnce: ${cli(root)} new-team "..."`);
     skillDir = path.join(teamDir, 'members', slug);
   } else skillDir = path.join(root, 'skills', slug);
   if (existsSync(skillDir) && !force) throw fail(`Skill zaten var: ${skillDir}\nGüncellemek için --force kullan.`);
@@ -140,7 +166,7 @@ export async function newSkill(root, name, { team = '', answers = '', nonInterac
     const teamFile = path.join(root, 'teams', team, 'TEAM.md');
     const row = `| ${slug} | \`members/${slug}/SKILL.md\` | (bkz. SKILL.md → Çıktılar) |`;
     if (addLineToBlock(teamFile, 'MEMBERS', row, slug)) log(`Ekip tablosuna eklendi: ${teamFile}`);
-  }
+  } else if (isProject(root)) registerKind(path.join(root, '.agents/rules/skills.local.rules'), slug, 'proje skill', log);
   return { slug, file: out };
 }
 
@@ -216,7 +242,7 @@ export async function newTeam(root, name, { members = [], answers = '', nonInter
   fill(root, 'team', { answers: answersFile, out, log });
   log('');
   log('Üye ekle:');
-  log(`  node scripts/kit.mjs new-skill "<üye skill>" --team ${slug}`);
+  log(`  ${cli(root)} new-skill "<üye skill>" --team ${slug}`);
   return { slug, file: out };
 }
 
@@ -224,13 +250,16 @@ export async function newTeam(root, name, { members = [], answers = '', nonInter
 export async function extendSkill(root, from, name, { project = '', context = '', delta = '', nonInteractive = false, force = false, prompt, log = console.log } = {}) {
   const slug = slugify(name ?? ''), fromSlug = slugify(from ?? '');
   if (!slug) throw fail(`Skill adı boş olamaz: '${name ?? ''}'`);
-  const projPath = project ? abs(root, project) : '';
+  // Proje kökünden çağrıldıysa türev projenin kendisine yazılır; temel skill projede yoksa kitte aranır.
+  const projPath = project ? abs(root, project) : isProject(root) ? root : '';
   const candidates = [path.join(root, 'skills', fromSlug, 'SKILL.md')];
   const teamsDir = path.join(root, 'teams');
   if (existsSync(teamsDir)) {
     for (const e of readdirSync(teamsDir, { withFileTypes: true })) if (e.isDirectory()) candidates.push(path.join(teamsDir, e.name, 'members', fromSlug, 'SKILL.md'));
   }
   if (projPath) candidates.push(path.join(projPath, 'skills', fromSlug, 'SKILL.md'));
+  const kit = isProject(root) ? findKit(root) : '';
+  if (kit) candidates.push(path.join(kit, 'skills', fromSlug, 'SKILL.md'));
   const basePath = candidates.find(existsSync);
   if (!basePath) throw fail(`Temel skill bulunamadı: '${from}'\nBeklenen: skills/${fromSlug}/SKILL.md veya teams/*/members/${fromSlug}/SKILL.md`);
 
@@ -239,10 +268,14 @@ export async function extendSkill(root, from, name, { project = '', context = ''
   const baseFm = fm ? fm[1] : '';
   let body = fm ? baseText.slice(fm[0].length) : baseText;
   body = body.replace(/^#\s+.*\r?\n/m, '');
+  // Temel kitten geldiyse metindeki kit yolları projede yoktur: lite'ta önce proje yollarına çevrilir,
+  // projede hâlâ bulunmayan yol `<kit>/...` olarak işaretlenir (R33 kırık yol saymaz, okuyan kit deposunu anlar).
+  const fromKit = Boolean(kit) && !path.resolve(basePath).startsWith(path.resolve(root) + path.sep);
+  if (fromKit) body = kitPathsForProject(body, root, kit);
   const baseTitle = baseText.match(/^#\s+(.+)$/m)?.[1].trim() ?? '';
   const baseDesc = baseFm.match(/^description:\s*"?([^"\r\n]*)"?\s*$/m)?.[1].trim() ?? '';
   const projectLabel = projPath ? path.basename(projPath) : '(kit)';
-  const projectRel = projPath ? posixRel(root, projPath) : '';
+  const projectRel = projPath ? (posixRel(root, projPath) || '.') : '';
 
   if (!context && !nonInteractive && prompt) {
     log('');
@@ -263,11 +296,11 @@ export async function extendSkill(root, from, name, { project = '', context = ''
   if (existsSync(skillFile) && !force) throw fail(`Türev skill zaten var: ${skillFile}\nÜzerine yazmak için --force kullan.`);
   mkdirSync(skillDir, { recursive: true });
   const d = today();
-  const relBase = posixRel(root, basePath);
+  const relBase = fromKit ? `<kit>/${posixRel(kit, basePath)}` : posixRel(root, basePath);
   const desc = baseDesc.replace(/"/g, "'").replace(/[., ]+$/, '');
   const nl = os.EOL;
   const out = ['---', `name: ${slug}`, `description: "${desc} — ${projectLabel} projesine özel"`, 'version: 0.1.0', `updated: ${d}`, `based_on: ${fromSlug}`, '---', '',
-    `# ${name}`, '', `> Türetilmiş skill. Temel: \`${relBase}\` · Proje: \`${projectRel}\` · Üretim: \`scripts/kit.mjs extend-skill\``, '',
+    `# ${name}`, '', `> Türetilmiş skill. Temel: \`${relBase}\` · Proje: \`${projectRel}\` · Üretim: \`${binRel(projPath || root)}/kit.mjs extend-skill\``, '',
     '## 0. Türetim', '<!-- @id:DERIVATION @required:true -->', `- **Temel skill:** \`${relBase}\` (${baseTitle})`, `- **Proje:** \`${projectRel}\``,
     `- **Tarih:** ${d}`, `- **Neden türetildi:** ${context}`, '<!-- @end -->', ''].join(nl) + nl +
     body.trimEnd() + nl + nl + ['## 9. Bu projede geçerli olanlar', '<!-- @id:PROJECT_RULES @required:true -->', delta, '<!-- @end -->', ''].join(nl);
@@ -275,15 +308,7 @@ export async function extendSkill(root, from, name, { project = '', context = ''
 
   // R24: türev skill'in türü kaydedilmezse verify kırmızı yanar. Kit skill'i → skills.rules; proje türevi → skills.local.rules.
   const rulesFile = projPath ? path.join(projPath, '.agents/rules/skills.local.rules') : path.join(root, '.agents/rules/skills.rules');
-  if (existsSync(path.dirname(rulesFile))) {
-    let existing = existsSync(rulesFile) ? readText(rulesFile) : '';
-    if (!new RegExp(`^${slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\t`, 'm').test(existing)) {
-      if (existing && !existing.endsWith('\n')) existing += '\r\n';
-      existing += `${slug}\tcapability\t${projectRel || 'turev skill'}\r\n`;
-      writeFileSync(rulesFile, existing);
-      log(`Tür kaydı : ${rulesFile}`);
-    }
-  }
+  registerKind(rulesFile, slug, projectRel && projectRel !== '.' ? projectRel : 'turev skill', log);
   log('');
   log(`Türev skill: ${skillFile}`);
   log(`Temel       : ${relBase}`);
