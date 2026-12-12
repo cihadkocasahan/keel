@@ -5,6 +5,7 @@
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **Ajan kendisi yükseltir (2026-12-12):** projede `node .agents/bin/kit.mjs upgrade [--dry-run]` kiti künyedeki `sourceKit`, `AGENT_KIT_DIR` ya da `~/.agent-env-setup` yolundan bulup orada çalıştırır; kitteki `upgrade` kilitsiz projede `adopt` yapar. `open` kit daha yeniyse `Kit güncellemesi` satırı verir; yönetilen blok, `project-bootstrap` (Mod D) ve `session-bootstrap` ajana planı okuyup uygulamasını ve `[manual]` satırlarını çözmesini söyler. Test: `tests/self-upgrade.test.mjs`.
 - **ADR 0016 dilim 5 — TAMAM (2026-12-12):** depo proje kopyası taşımaz: `projects/` ve `kits/` git'ten çıktı (`.gitignore`; yalnız yerel çalışma alanı). `sync-kit.ps1` lite projede `kit.mjs upgrade` (kilitli) ya da `adopt` (kilitsiz) çağırır ve sonra `verify` koşar; full profilde klasör kopyası sürer. Yükseltme projenin `INDEX.md` dosyasını yeniden üretir. `INDEX.md`'den kopya bölümü kalktı; CI kopya döngüleri kalktı.
 - **ADR 0016 dilim 4 — TAMAM (2026-12-12):** `node scripts/kit.mjs adopt <proje>` kilitsiz eski projeyi içeri alır: kit kopyalarını kitin Git geçmişiyle tanıyıp geriye dönük kilit kurar, eski `AGENTS.md` kit bölümlerini yönetilen bloğa çevirir, sonra yükseltir. `tests/fixtures/lite-0.34.0` (0.34.0 ile kurulmuş gerçek proje) adopt sonrası `verify` TAMAM, ikinci `upgrade` değişiklik bulmuyor.
 - **ADR 0016 dilim 3 — TAMAM (2026-12-12):** `node scripts/kit.mjs upgrade <proje> [--dry-run]` kilide göre plan çıkarır ve uygular: dokunulmamış kit dosyası yenilenir, elle değişene `.kit-new` + `manual`, kitten kalkan ve dokunulmamış dosya silinir, `AGENTS.md`'de yalnız blok değişir, `migrations/<sürüm>.mjs` sırayla çalışır. Kit 0.35.0; ilk göç yolları `.agents/bin/`'e çevirir. Eski düzende kilitli bir proje bu komutla yeni düzene geçti, `verify` TAMAM.
@@ -104,6 +105,6 @@
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
 
-ADR 0016'nın beş dilimi bitti. Tek Node yığınının kalanı: `full` profil hâlâ PowerShell ve `scripts/` düzeninde (kilit ve `upgrade` yok; `sync-kit` klasör kopyalar); kit tarafı üretim betikleri (`new-*`, `fill`, `ask`, `extend-skill`, `rebuild-project`, `production-converge`, `flow-test`) ve `_lib.ps1` PowerShell'de. Kullanıcıya ait adım: mevcut lite projelerde bir kez `node <kit>/scripts/kit.mjs adopt <proje> --dry-run`, sonra uygula.
+Full profil Node'a (karar 2026-12-12): sıra `fill`/`ask` (şablon motoru) → `kit.mjs init --profile full` ve hizalama → `sync-kit` full projeleri de `upgrade`/`adopt` ile → kit tarafı üreticiler (`new-template`, `new-skill(s)`, `new-team`, `extend-skill`, `team`, `new-kit`) → test betikleri ve `_lib.ps1`. Ardından projelere skill/ekip üretme yeteneği (kit standardıyla, `upgrade` ile eski projelere de gider). Mevcut projeler ajanın işi: projede `node .agents/bin/kit.mjs upgrade --dry-run` (eski düzende kit kökünden `upgrade <proje>`).
 
 <!-- @end -->

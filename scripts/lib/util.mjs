@@ -60,5 +60,29 @@ export const hasTool = (root, ...names) => names.some((n) => toolRel(root, n) !=
 // Komut örneklerinde gösterilecek klasör: projede .agents/bin varsa o, yoksa scripts.
 export const binRel = (root) => (existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts');
 // kit.mjs'in bulunduğu klasörden kök: <kök>/.agents/bin veya <kök>/scripts.
+// Projeyi yükseltecek kiti bulur (ADR 0016): künyedeki sourceKit, AGENT_KIT_DIR, ~/.agent-env-setup.
+// Kit = scripts/kit.mjs ve payload/payload.json taşıyan klasör; bulunamazsa null.
+export const isKitRoot = (dir) => Boolean(dir) && existsSync(path.join(dir, 'scripts/kit.mjs')) && existsSync(path.join(dir, 'payload/payload.json'));
+export function findKit(root, env = process.env) {
+  let card = {};
+  try { card = JSON.parse(readText(path.join(root, 'agent.config.json'))) ?? {}; } catch { /* künyesiz */ }
+  const home = env.USERPROFILE || env.HOME;
+  for (const c of [card.sourceKit, env.AGENT_KIT_DIR, home ? path.join(home, '.agent-env-setup') : '']) {
+    const d = String(c ?? '').trim();
+    if (d && !d.startsWith('$') && isKitRoot(path.resolve(d))) return path.resolve(d);
+  }
+  return null;
+}
+export function kitVersionAt(dir) {
+  try { return readText(path.join(dir, '.agents/VERSION')).trim(); } catch { return ''; }
+}
+// a, b'den yeni mi (SemVer çekirdeği; ön sürüm eki yok sayılır).
+export function versionNewer(a, b) {
+  const n = (v) => String(v || '0').split('-')[0].split('.').map((x) => Number.parseInt(x, 10) || 0);
+  const [x, y] = [n(a), n(b)];
+  for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0);
+  return false;
+}
+
 export const rootFromBin = (binDir) => (path.basename(binDir) === 'bin' && path.basename(path.dirname(binDir)) === '.agents'
   ? path.resolve(binDir, '..', '..') : path.resolve(binDir, '..'));

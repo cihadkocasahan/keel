@@ -33,8 +33,8 @@ based_on: session-openup, kit-yonetimi
 2. Platformu yaz: tek platform ya da "çoklu" (ör. AutoClaw + Codex). Her satırda kanıt: env adı veya klasör yolu.
 3. Talimat dosyası desteğini kontrol et: platform `AGENTS.md` okuyor mu? Claude Code yalnız `CLAUDE.md` yoksa; Gemini varsayılan olarak `GEMINI.md` (ayarla `AGENTS.md`); Trae yalnız elle import. Okumuyorsa **kopya dosya üretme**, ayar önerisi yaz (ADR 0001: shim yok); adaptör tasarımı için `skills/platform-adapter/SKILL.md`.
 4. Yapıyı denetle: `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `.agents/VERSION`, `.agents/rules/audit.rules`, `templates/`, `scripts/verify.ps1`, `skills/`, `teams/`, `agent.config.json`. Eksikleri listele; var olanı okumadan ezme.
-5. Eksikse kur: klasör boşsa `scripts/init-project.ps1`; kit kopyasıysa `scripts/sync-kit.ps1 -Only <ad>`; yalnız tek dosya eksikse şablonundan üret (`fill.ps1`).
-6. Hizala: `agent.config.json.kitVersion` = `.agents/VERSION`; değilse `sync-kit` çalıştır. `scripts/verify.ps1` 0 FAIL olmalı.
+5. Eksikse kur: klasör boşsa `scripts/init-project.ps1`; kitle kurulmuş projeyse `node .agents/bin/kit.mjs upgrade --dry-run` (ayrıntı: `skills/project-bootstrap/SKILL.md` Mod D); yalnız tek dosya eksikse şablonundan üret (`fill.ps1`).
+6. Hizala: `kit.mjs open` "Kit güncellemesi" satırı veriyorsa ya da künyedeki `kitVersion` kitin `.agents/VERSION` değerinden geriyse `kit.mjs upgrade` ile yükselt (önce `--dry-run`, kilitsizse adopt yapar; `[manual]` satırlarını çöz). `scripts/verify.ps1` 0 FAIL olmalı.
 7. Skill keşfi: platformların ortak skill kökü `.agents/skills`; kit `skills/` kullanıyor. `Test-Path .agents/skills` sonucunu raporla; istenirse tek kaynak korunarak junction öner (`New-Item -ItemType Junction -Path .agents\skills -Target ..\skills`), kopyalama yapma.
 8. Raporu yaz (dört satır): `Platform:` kanıt · `Yapı:` tam/eksik · `Kurulan:` dosya yok · `Sonraki:` `session-openup`.
 9. Oturum açılışına devret: `skills/session-openup/SKILL.md` (dört satırlık açılış raporu + başlangıç verify).
@@ -67,7 +67,7 @@ based_on: session-openup, kit-yonetimi
 - Platforma özel kopya talimat dosyası üretmek (`GEMINI.md`, `.cursor/rules` vb.) — ADR 0001 ihlali
 - Var olan `AGENTS.md`/`CONTEXT.md` üzerine yazmak
 - `skills/` içeriğini `.agents/skills`e kopyalamak (tek kaynak bozulur)
-- Sürüm farkını görüp `sync-kit` çalıştırmamak
+- Sürüm farkını görüp `kit.mjs upgrade` çalıştırmamak
 - Yapı denetimini atlayıp doğrudan açılış raporuna geçmek
 <!-- @end -->
 

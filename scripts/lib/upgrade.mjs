@@ -14,7 +14,7 @@
 // (kilitteki sürümden sonra, bu kitin sürümüne kadar, sırayla; her adım tekrar çalıştırılabilir).
 // Sonunda kilit yeni yükle yazılır ve agent.config.json geçmişine satır eklenir.
 //
-// Çıkış: 0 tamam (manual satırı olabilir), 1 kilit yok / bozuk, 2 ret veya hata.
+// Çıkış: 0 tamam (manual satırı olabilir), 1 kilit bozuk, 2 ret veya hata. CLI'da kilitsiz projede adopt çalışır.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -273,6 +273,12 @@ export async function upgradeProject(kitRoot, target, { dryRun = false, git = tr
 export async function runUpgradeCli({ kitRoot, target, dryRun, asJson }) {
   if (!target) { console.error('upgrade: proje klasörü gerekli — node scripts/kit.mjs upgrade <proje> [--dry-run]'); return 2; }
   if (!existsSync(target)) { console.error(`upgrade: klasör yok: ${target}`); return 2; }
+  // Kilitsiz ama künyeli (kitle kurulmuş eski) proje: ajan tek komutla ilerlesin diye adopt'a geçilir.
+  if (!existsSync(path.join(target, LOCK_PATH)) && existsSync(path.join(target, 'agent.config.json'))) {
+    if (!asJson) console.log('upgrade: kilit yok → adopt (geriye dönük kilit, sonra yükseltme)');
+    const { runAdoptCli } = await import('./adopt.mjs');
+    return runAdoptCli({ kitRoot, target, dryRun, asJson });
+  }
   if (!dryRun && !asJson && existsSync(path.join(target, '.git')) && gitDirty(target)) {
     console.log('upgrade: uyarı — çalışma ağacında commit edilmemiş değişiklik var; yükseltme farkı onlarla karışır.');
   }

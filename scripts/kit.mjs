@@ -25,11 +25,12 @@
 //
 // PowerShell betikleri (scripts/*.ps1) geçiş süresince çalışmaya devam eder; taşınan
 // komutlar burada aynı çıktı ve çıkış koduyla sunulur (0 geçti, 1 FAIL, 2 fark var).
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runVerifyCli } from './lib/verify.mjs';
 import { runOpenCli } from './lib/open.mjs';
-import { rootFromBin } from './lib/util.mjs';
+import { findKit, isKitRoot, rootFromBin } from './lib/util.mjs';
 
 // Kit kökünde çalışan komutlar (manifest, lock) projeye kopyalanmayan modülleri kullanır;
 // bu yüzden yalnız çağrıldıklarında yüklenir.
@@ -38,6 +39,22 @@ const lazy = (mod, fn) => async (o) => (await import(mod))[fn](o);
 // Kök: kit deposunda <kök>/scripts, üretilen projede <kök>/.agents/bin (ADR 0016).
 const here = path.dirname(fileURLToPath(import.meta.url));
 const defaultRoot = rootFromBin(here);
+// Projede `upgrade`/`adopt` kitte çalışır: proje kiti künyeden (sourceKit), AGENT_KIT_DIR'den ya da
+// ~/.agent-env-setup'tan bulur ve aynı komutu orada bu proje için çağırır. Ajan tek komutla yükseltir.
+function viaKit(cmd, o) {
+  const kit = findKit(defaultRoot);
+  if (!kit) {
+    console.error(`${cmd}: kit bulunamadı — agent.config.json → sourceKit, AGENT_KIT_DIR ya da ~/.agent-env-setup bir agent-env-setup klasörünü göstermeli.`);
+    return 2;
+  }
+  const target = o._[0] ? path.resolve(String(o._[0])) : defaultRoot;
+  const args = [path.join(kit, 'scripts/kit.mjs'), cmd, target];
+  if (o['dry-run']) args.push('--dry-run');
+  if (o.json) args.push('--json');
+  return spawnSync(process.execPath, args, { stdio: 'inherit' }).status ?? 2;
+}
+const inKit = isKitRoot(defaultRoot);
+
 const self = path.relative(defaultRoot, path.join(here, 'kit.mjs')).split(path.sep).join('/');
 
 // PowerShell alışkanlığı da kabul edilir: -Root x / --root x, -Strict / --strict.
@@ -71,8 +88,8 @@ const COMMANDS = {
   'project-workflow': (o) => lazy('./lib/project-workflow.mjs', 'runProjectWorkflowCli')(o),
   'memory-sink': (o) => lazy('./lib/memory-sink.mjs', 'runMemorySinkCli')({ ...o, root: o.root ? path.resolve(String(o.root)) : defaultRoot }),
   index: (o) => lazy('./lib/index.mjs', 'runIndexCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, check: !!o.check, asJson: !!o.json, out: o.out ? String(o.out) : 'INDEX.md' }),
-  adopt: (o) => lazy('./lib/adopt.mjs', 'runAdoptCli')({ kitRoot: defaultRoot, target: o._[0] ? path.resolve(String(o._[0])) : '', dryRun: !!o['dry-run'], asJson: !!o.json }),
-  upgrade: (o) => lazy('./lib/upgrade.mjs', 'runUpgradeCli')({ kitRoot: defaultRoot, target: o._[0] ?? (o.path && o.path !== true ? o.path : '') ? path.resolve(String(o._[0] ?? o.path)) : '', dryRun: !!o['dry-run'], asJson: !!o.json }),
+  adopt: (o) => !inKit ? viaKit('adopt', o) : lazy('./lib/adopt.mjs', 'runAdoptCli')({ kitRoot: defaultRoot, target: o._[0] ? path.resolve(String(o._[0])) : '', dryRun: !!o['dry-run'], asJson: !!o.json }),
+  upgrade: (o) => !inKit ? viaKit('upgrade', o) : lazy('./lib/upgrade.mjs', 'runUpgradeCli')({ kitRoot: defaultRoot, target: o._[0] ?? (o.path && o.path !== true ? o.path : '') ? path.resolve(String(o._[0] ?? o.path)) : '', dryRun: !!o['dry-run'], asJson: !!o.json }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
   help: () => {
     console.log(`kullanım: node ${self} <komut> [seçenekler]
@@ -94,8 +111,9 @@ komutlar:
   project-workflow ekip profili (inspect) ve teslim kanıtı denetimi (verify --stage --revision --evidence --candidate --area)
   memory-sink tur notunu yerel belleğe (.zwork/memory), varsa mem0'a yazar  (--message --project --sha --next --state)
   index    INDEX.md üretir; --check güncel mi (0 güncel, 1 bayat)  (--root <klasör> --check --json)
-  upgrade  [kit] projeyi bu kitin sürümüne yükseltir; önce plan, elle değişen dosyaya .kit-new + manual  (<proje> --dry-run --json)
-  adopt    [kit] kilitsiz eski projeyi içeri alır (geriye dönük kilit, AGENTS.md bloğu), sonra yükseltir  (<proje> --dry-run --json)
+  upgrade  projeyi kitin sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .kit-new + manual  (<proje> --dry-run --json)
+           projede: <proje> verilmez, kit künyeden (sourceKit), AGENT_KIT_DIR'den ya da ~/.agent-env-setup'tan bulunur
+  adopt    kilitsiz eski projeyi içeri alır (geriye dönük kilit, AGENTS.md bloğu), sonra yükseltir  (<proje> --dry-run --json)
   status   projenin kit kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
   manifest [kit] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)
   lock     [kit] projeye .agents/kit.lock.json yazar; kit dosyaları birebir aynı değilse yazmaz  (--project <klasör>)

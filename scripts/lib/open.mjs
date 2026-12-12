@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { verify } from './verify.mjs';
 import { LOCK_PATH, lockStatus, readLock, validateLock } from './lock.mjs';
+import { findKit, isKitRoot, kitVersionAt, versionNewer } from './util.mjs';
 
 const read = (p) => readFileSync(p, 'utf8').replace(/^\uFEFF/, '');
 const json = (p) => { try { return JSON.parse(read(p)); } catch { return null; } };
@@ -131,6 +132,14 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
   const v = verify(root, { env });
   const q = openQuestions(ctx);
   const lock = kitLock(root);
+  // Projeyi kuran kit daha yeni bir sürümdeyse ajan yükseltmeyi buradan görür (ADR 0016).
+  let kitUpdate = null;
+  if (!isKitRoot(root) && card.kind !== 'kit') {
+    const kit = findKit(root, env);
+    const avail = kit ? kitVersionAt(kit) : '';
+    const have = (lock && lock.version) || card.kitVersion || '';
+    if (avail && versionNewer(avail, have)) kitUpdate = { from: have, to: avail, kit };
+  }
 
   if (!stack) missing.push('stack [?]');
   if (q === null && ctx) missing.push('CONTEXT "## Açık sorular" bölümü');
@@ -143,6 +152,7 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     openQuestions: q, next: nextStep(ctx),
     verify: { fail: v.fail, warn: v.warn, findings: v.findings },
     lock,
+    kitUpdate,
     missing,
   };
 }
@@ -173,10 +183,14 @@ export function formatOpen(r) {
   lines.push(`Stack: ${r.stack || '[?]'} / Skill: ${skill} / Ekip: ${team} / Mod: tek ajan; Review/Release → ekip + bağımsız inceleme / Eksik: ${eksik.length ? eksik.join('; ') : 'yok'}`);
   if (r.lock) {
     const l = r.lock;
-    lines.push('Kit kilidi: ' + (l.state === 'none' ? `yok (${LOCK_PATH}) — eski düzen; yükseltme öncesi adopt gerekir`
+    lines.push('Kit kilidi: ' + (l.state === 'none' ? `yok (${LOCK_PATH}) — eski düzen; node <kit>/scripts/kit.mjs upgrade <proje> --dry-run (kilitsizse adopt yapar)`
       : l.state === 'invalid' ? `GEÇERSİZ (${LOCK_PATH}) — elle düzenleme; kit kökünden yeniden yaz`
       : l.state === 'clean' ? `${l.version} · temiz`
       : `${l.version} · SAPMA ${l.drift.length} dosya (${l.drift.slice(0, 3).join(', ')}${l.drift.length > 3 ? ', …' : ''}) — kit dosyasını elle değiştirme; node ${existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts'}/kit.mjs status`));
+  }
+  if (r.kitUpdate) {
+    const bin = existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts';
+    lines.push(`Kit güncellemesi: ${r.kitUpdate.from || '?'} → ${r.kitUpdate.to} — node ${bin}/kit.mjs upgrade --dry-run, sonra --dry-run olmadan; manual / .kit-new satırlarını çöz`);
   }
   lines.push(`Denetim: verify ${r.verify.fail ? 'BAŞARISIZ' : 'TAMAM'} (${r.verify.fail} FAIL, ${r.verify.warn} WARN)`);
   for (const f of r.verify.findings.slice(0, 5)) lines.push(`  [${f.severity}] ${f.id} ${f.message}${f.file ? ' → ' + f.file : ''}`);

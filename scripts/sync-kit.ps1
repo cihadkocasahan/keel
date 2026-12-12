@@ -133,24 +133,25 @@ $failCount = 0
 foreach ($t in $targets) {
     $before = Get-KitVersion $t.Dir.FullName
 
+    # Künyesi olan proje (lite ya da full) kilitle yükselir; klasör kopyası yalnız kit kopyaları
+    # (kind=kit) ve künyesiz eski klasörler için kalır.
     $isLite = $false
+    $preCard = $null
     $preCardPath = Join-Path $t.Dir.FullName 'agent.config.json'
     if (Test-Path -LiteralPath $preCardPath) {
         try {
             $preCard = [System.IO.File]::ReadAllText($preCardPath, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
-            if ($preCard.PSObject.Properties['profile'] -and ([string]$preCard.profile -eq 'lite')) {
-                $isLite = $true
-            }
+            if ($preCard -and ([string]$preCard.kind -ne 'kit')) { $isLite = $true }
         } catch {}
     }
 
-    # Lite kopya Node'a devredilir (ADR 0016 dilim 5): kilidi olan proje `kit.mjs upgrade`,
+    # Proje Node'a devredilir (ADR 0016 dilim 5; full profil de): kilidi olan proje `kit.mjs upgrade`,
     # kilidi olmayan eski proje `kit.mjs adopt` ile yükselir. Plan, `.kit-new`, `manual` satırları
     # ve göç adımları orada; bu betik yalnız hedefleri bulur, sonucu özetler ve verify çalıştırır.
     if ($isLite) {
         $kitCli = Join-Path $root 'scripts/kit.mjs'
         if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-            Write-Host ('[' + $t.Rel + '] lite kopya Node ister (ADR 0015); atlandı.') -ForegroundColor Red
+            Write-Host ('[' + $t.Rel + '] proje yükseltmesi Node ister (ADR 0015); atlandı.') -ForegroundColor Red
             $failCount++
             continue
         }
@@ -162,13 +163,14 @@ foreach ($t in $targets) {
         $liteCode = $LASTEXITCODE
         Write-Host ''
         if ($liteCode -ne 0) {
-            Write-Host ('[' + $t.Rel + ']  lite · ' + $liteCmd + ' · FAIL') -ForegroundColor Red
+            Write-Host ('[' + $t.Rel + ']  ' + $liteCmd + ' · FAIL') -ForegroundColor Red
             $liteOut | ForEach-Object { Write-Host ('  ' + $_) -ForegroundColor DarkGray }
             $failCount++
             continue
         }
         $liteJson = ($liteOut -join "`n") | ConvertFrom-Json
         $litePlan = if ($hasLock) { $liteJson } else { $liteJson.upgrade }
+        $liteProfile = [string]$litePlan.profile
         $liteChanges = @($litePlan.actions | Where-Object { $_.action -ne 'keep' })
         $liteMigr = 0
         foreach ($m in @($litePlan.migrations)) { if ($m) { $liteMigr += @($m.changes).Count } }
@@ -176,13 +178,14 @@ foreach ($t in $targets) {
         if (-not $hasLock) { $liteManual = @($liteJson.adopt.manual) + $liteManual }
         $liteCount = $liteChanges.Count + $liteMigr
         if (-not $hasLock) { $liteCount++ }
-        Write-Host ('[' + $t.Rel + ']  lite · ' + $liteCmd + ' · sürüm ' + $before + ' → ' + $rootVersion + ' · ' + $liteCount + ' değişiklik, ' + $liteManual.Count + ' manual') -ForegroundColor White
+        Write-Host ('[' + $t.Rel + ']  ' + $liteProfile + ' · ' + $liteCmd + ' · sürüm ' + $before + ' → ' + $rootVersion + ' · ' + $liteCount + ' değişiklik, ' + $liteManual.Count + ' manual') -ForegroundColor White
         if (-not $hasLock) { Write-Host '  kilit: geriye dönük kuruluyor (adopt)' -ForegroundColor Yellow }
         foreach ($a in $liteChanges) { Write-Host ('  ' + $a.action + ': ' + $a.path) -ForegroundColor Yellow }
         foreach ($m in $liteManual) { if ($m) { Write-Host ('  [manual] ' + $m.path + ' — ' + $m.reason) -ForegroundColor Magenta } }
         $liteVerify = '—'
         if (-not $DryRun -and -not $NoVerify) {
             $projCli = Join-Path $t.Dir.FullName '.agents/bin/kit.mjs'
+            if (-not (Test-Path -LiteralPath $projCli)) { $projCli = Join-Path $t.Dir.FullName 'scripts/kit.mjs' }
             $null = & node $projCli verify 2>&1
             $liteVerify = if ($LASTEXITCODE -eq 0) { 'TAMAM' } else { 'FAIL' }
             if ($liteVerify -eq 'FAIL') { $failCount++ }
