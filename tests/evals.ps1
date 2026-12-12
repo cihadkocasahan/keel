@@ -36,7 +36,7 @@ try {
         }
         New-Item -Path (Join-Path $proj 'skills/eval-empty') -ItemType Directory | Out-Null
         $open = (& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $proj '.agents/bin/sync-context.ps1') -Mode Open -Compact 2>&1 | Out-String)
-        foreach ($needle in @('ekipler:', 'orkestrasyon:', 'teams/project-delivery/TEAM.md', 'skills: eval-local, eval-shared')) {
+        foreach ($needle in @('ekipler:', 'orkestrasyon:', 'teams/project-delivery/TEAM.md', 'eval-local, eval-shared', 'kit-akis')) {
             if (-not $open.Contains($needle)) { throw "Open ciktisinda eksik: $needle" }
         }
         $fullOpen = (& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $proj '.agents/bin/sync-context.ps1') -Mode Open 2>&1 | Out-String)

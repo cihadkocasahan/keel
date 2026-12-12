@@ -22,3 +22,8 @@ rust-db	capability	sqlx/PostgreSQL erişim katmanı
 rust-testing	capability	Rust test piramidi
 rust-pro-coder	capability	Rust dil yüzeyinin tamamı (kıdemli)
 skill-uretici	component	projeye kit standardıyla skill/türev/ekip üretme
+kit-akis	component	iş akışı orkestratörü: hangi durumda hangi skill
+checkpoint-commit	component	adım commit'i: kapılar + seçili dosyalar + milestone
+kit-upgrade	component	projeyi kitle kayıpsız hizalama (upgrade)
+docs-sync	component	kod-doküman senkronu, ADR, doc-check
+dal-stratejisi	component	dal stratejisi: dal açma, birleştirme, sürüm

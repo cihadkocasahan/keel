@@ -19,16 +19,15 @@ Değişmez yön kuralı: **değişiklik önce kit kökünde yapılır**, sonra `
 
 | # | Dosya | Ne için |
 |---|---|---|
-| 1 | `AGENTS.md` | sözleşme (bu dosya) |
-| 2 | `skills/session-bootstrap/SKILL.md` | **platform + yapı hizası** — ilk eylem |
-| 3 | `skills/session-openup/SKILL.md` | **oturum açılış ritüeli** |
+| 1 | `AGENTS.md` | sözleşme ve skill dizini (bu dosya) |
+| 2 | `skills/kit-akis/SKILL.md` | **orkestratör** — hangi durumda hangi skill |
+| 3 | `skills/session-bootstrap/SKILL.md` → `skills/session-openup/SKILL.md` | platform + yapı hizası, oturum açılışı |
 | 4 | `skills/kit-yonetimi/SKILL.md` | **bu kökü işletme kuralı** — hangi katman, hangi komut |
 | 5 | `CONTEXT.md` | şu anki durum, açık iş |
-| 6 | `.agents/workflows/lifecycle.md` | hangi adımdasın |
-| 7 | `.agents/personas/<rol>.md` | senin rolünün sınırı |
-| 8 | `<proje>/AGENTS.md` | görev bir projeye aitse (en yakın kazanır) |
+| 6 | `.agents/workflows/lifecycle.md` · `.agents/personas/<rol>.md` | hangi adımdasın, rolünün sınırı |
+| 7 | `<proje>/AGENTS.md` | görev bir projeye aitse (en yakın kazanır) |
 
-Okumadan dosya yazma. `CONTEXT.md` yoksa veya bayatsa ilk iş onu güncellemek.
+Okumadan dosya yazma. `CONTEXT.md` yoksa veya bayatsa ilk iş onu güncellemek. Aracın skill'leri kendiliğinden yüklemiyorsa seçtiğin `skills/<ad>/SKILL.md` dosyasını açıp oku.
 
 ## 2. Değişmez kurallar
 
@@ -44,100 +43,32 @@ Okumadan dosya yazma. `CONTEXT.md` yoksa veya bayatsa ilk iş onu güncellemek.
 
 ## 3. Komutlar
 
-```powershell
-# Yeni proje türet (lite, etkileşimsiz; kit dışı klasöre; full: --profile full). init-project.ps1 buna devreder.
-node scripts/kit.mjs init "siparis-servisi" --path D:\projects\siparis-servisi --stack rust --git
+Skill dizini (orkestratör `kit-akis`; ayrıntı skill'de, burada yalnız ne zaman):
 
-# Ajan giriş kapısı (yeni veya mevcut projede kurulum/hizalama): BOOTSTRAP.md
-# Mevcut / eski projeyi kayıpsız hizala (önce DryRun, sonra -Apply; -Apply lite'ta kit.mjs init --align):
-.\scripts\align-project.ps1 -Path D:\eski-proje -DryRun
-.\scripts\align-project.ps1 -Path D:\eski-proje -Apply
+| Ne zaman | Skill |
+|---|---|
+| Oturum başı, devir alındı | `session-bootstrap` → `session-openup` |
+| Kit kökünde katman/komut kararı; skill/ekip/şablon/kit/proje üretimi; CI | `kit-yonetimi` (§9 komutlar, §10 tuzaklar) |
+| Bir adım bitti, commit, milestone | `checkpoint-commit` |
+| Oturum/iş bitiyor, devir | `session-close` |
+| Projeyi kitle hizalama, kit güncellemesini projelere taşıma | `kit-upgrade` |
+| Kod/kontrat değişti, doküman, ADR | `docs-sync` |
+| Hedefi dilimlere bölme, spec, alt dilim, sprint | `coding-work-plan` → `plan-to-spec` → `spec-to-slices` → `sprint-plan` |
+| Dal, birleştirme, sürüm | `dal-stratejisi` |
+| `verify` kırmızısı, kalite denetimi, araştırma | `audit-triage` · `quality-review` · `repo-research` |
+| Platform yüzeyi, yeni şablon, yerel mağaza | `platform-adapter` · `template-designer` · `local-skill-scout` |
+| Yeni proje kurma / eski projeyi hizalama | `project-bootstrap` (BOOTSTRAP.md) |
 
-# Oturum açılış özeti / kapanış kontrolü (-Compact token dostu):
-.\scripts\sync-context.ps1 -Mode Open -Compact
-.\scripts\sync-context.ps1 -Compact
-
-# Global bootstrap skill dağıtımı + tek satır kurulum:
-.\scripts\install-global-bootstrap.ps1
-.\install.ps1 -SkipGit
-
-# Dış projeyi tazele (lite: kilitliyse upgrade, değilse adopt):
-.\scripts\sync-kit.ps1 -External D:\projects\siparis-servisi
-
-# Full proje türet (kit.mjs init --profile full --non-interactive sarmalayıcısı):
-.\scripts\new-project.ps1 -Name "siparis-servisi"
-
-# Şemadan soruları sor, cevapları topla (.answers/<schema>.json)
-.\scripts\ask.ps1 -Schema prd
-
-# Cevapları şablona bas, anchor'lı dokümanı üret
-.\scripts\fill.ps1 -Schema prd
-
-# Çoklu çıktılı şemada yalnız seçilen dosyayı üret (init mevcutları ezmesin diye kullanır)
-.\scripts\fill.ps1 -Schema project -Only CHANGELOG.md
-
-# Denetim: eksik bölüm, cevapsız placeholder, kırık link
-.\scripts\verify.ps1
-
-# Dizin: ne nerede + tekrar raporu (INDEX.md)
-.\scripts\index.ps1
-.\scripts\index.ps1 -Check      # CI kapısı: 0 güncel, 1 bayat
-
-# Ekip yürütme: kapıları sıraya bağlar (önceki geçmeden sonraki açılmaz)
-.\scripts\team.ps1 -Team kit-gelistirme
-.\scripts\team.ps1 -Team kit-gelistirme -Pass 1 -Run
-
-# MCP: kiti standart araç yüzeyiyle sunar (salt-okunur, ADR 0013)
-node mcp/kit-server.mjs
-
-# Akış testi: MCP üzerinden proje aç → doğrula → tekrar aç → temizle
-.\scripts\flow-test.ps1
-
-# Hat olgunlaştırma: ardışık yeşil turlar; aynı hata tekrarlarsa exit 2
-.\scripts\flow-converge.ps1 -Runs 3 -RequireGreen 2
-
-# Hizalama testi: taze ajan projeyi yalnızca dosyalardan okuyabiliyor mu (doğur → denetle → temizle)
-.\scripts\alignment-test.ps1
-.\scripts\alignment-test.ps1 -Project projects/<proje> -AuditOnly
-
-# Tariften yeniden üretim: projeyi sil → recipe/ ile sıfırdan üret → kapılar (-Force şart)
-.\scripts\rebuild-project.ps1 -Project projects/<proje> -DryRun
-.\scripts\rebuild-project.ps1 -Project projects/<proje> -Force
-
-# Üretim doğrulama: gerçek projeyi yıkmadan kopya doğur → sil → tekrar üret → çıktı aynı mı
-.\scripts\production-converge.ps1
-.\scripts\production-converge.ps1 -Runs 3 -Project projects/<proje>
-
-# Açılış raporu, tam denetim, kilit ve yükseltme — yalnız Node
-node scripts/kit.mjs open --task "<istek>"
-node scripts/kit.mjs verify
-node scripts/kit.mjs status                     # projede: kit dosyalarında sapma (kilit)
-node scripts/kit.mjs manifest --profile lite    # kitte: projeye yazılan dosyalar + SHA-256 (yük: payload/payload.json)
-node scripts/kit.mjs upgrade <proje> --dry-run  # kitte: yükseltme planı; --dry-run'sız uygular
-node scripts/kit.mjs adopt <proje> --dry-run    # kitte: kilitsiz eski proje
-
-# PowerShell olmayan kabukta asgari ölçüm (placeholder · boş zorunlu blok · devir tutarlılığı)
-node scripts/handoff-check.mjs
-
-# Kapılar + commit tek adımda (git yönetimi: verify → index → handoff → commit → bellek notu)
-.\scripts\checkpoint.ps1 -Files <dosyalar> -Message "<tek satır İngilizce özet>" -DryRun
-.\scripts\checkpoint.ps1 -Files <dosyalar> -Message "<tek satır İngilizce özet>"
-
-# Bellek notu (yerel .zwork/memory/notes.jsonl; mem0: Zed mem0-mcp ya da MEM0_BASE_URL + MEM0_API_KEY)
-.\scripts\memory-sink.ps1 -Message "..." -Project <proje> -Sha <kısa-sha> -Next "..."
-
-# Platform köprüsü: `.agents/skills` okuyan editörler (Zed/Cursor/Antigravity) için
-.\scripts\link-skills.ps1
-.\scripts\link-skills.ps1 -Project projects/<proje>
+```bash
+node scripts/kit.mjs open --task "<istek>"      # açılış raporu + denetim
+node scripts/kit.mjs verify --strict             # tam denetim (verify.ps1 ile eşdeğer)
+node scripts/kit.mjs init "<Ad>" --path <klasör> --stack auto --git   # yeni proje (lite; full: --profile full)
+node scripts/kit.mjs upgrade <proje> --dry-run   # dış projeyi kitle hizala
+node --test "tests/*.test.mjs"                  # kit testleri (+ tests/lint-ps-strings.mjs, tests/mcp-smoke.mjs)
+node scripts/kit.mjs help                        # tüm komutlar; aynı adlı .ps1 ince sarmalayıcıdır
 ```
 
-**PowerShell yoksa** (Linux/macOS/bulut ajanı): `.ps1` betikleri çalışmaz. Node ile çalışanlar: `node scripts/kit.mjs verify` (**tam denetim**, `verify.ps1` ile eşdeğer; `tests/verify-parity.ps1` ölçer), `kit.mjs session|checkpoint|context|init|align|sync|flow-test|alignment-test|rebuild|production-converge` ve diğerleri (aynı adlı `.ps1` ince sarmalayıcı; `context` = `sync-context`; liste: `kit.mjs help`), `node scripts/handoff-check.mjs` (asgari ölçüm), `node mcp/kit-server.mjs` (MCP, PowerShell'siz), `node scripts/link-skills.mjs` (platform yetenek köprüleri), `node --test "tests/*.test.mjs"` + `tests/lint-ps-strings.mjs` + `tests/mcp-smoke.mjs` (kit testleri). Ölçemediğini "doğrulandı" diye yazma; riski raporla.
-
-Uygulama Node'da: `node scripts/kit.mjs ask|fill <şema>`. `-NonInteractive` varsayılanlarla doldurur (CI). `fill -Out <yol>` çıktıyı ezer (ör. `-Out specs/002-x/spec.md`).
-
-### Ayrıntılı komut rehberi
-
-Yetenek/ekip üretimi (`new-skill`, `new-team`, `new-skills`, `extend-skill`), şablon üretimi (`new-template`), kit üretimi (`new-kit`), proje init, `sync-kit` ve CI kapıları: **`skills/kit-yonetimi/SKILL.md` §9**. Bu katmanlarda değişiklik yapmadan önce o bölümü oku.
+PowerShell yoksa `.ps1` betikleri çalışmaz; Node komutları aynı işi görür. Ölçemediğini "doğrulandı" diye yazma; riski raporla.
 
 ## 4. Klasör haritası
 
@@ -215,13 +146,4 @@ Diğer her şeyde en makul varsayımı seç, **bir cümleyle yaz**, devam et.
 
 ## 8. Bilinen tuzaklar
 
-- **Türkçe yerel ayar + regex.** `tr-TR` altında `'TOPIC' -match '^[A-Z]+$'` **False** döner (`I`.ToLower() = `ı`). Harf sınıfı kullanan her yerde `-cmatch` / `-cnotmatch` kullan.
-- **PowerShell değişken adları harf duyarsız.** `$Answers` (yol) ile `$answers` (JSON) aynı değişkendir; ikinci atama birinciyi ezer.
-- **UTF-8 BOM.** PS 5.1, BOM'suz `.ps1` dosyasını ANSI okur ve Türkçe karakterleri bozar. Script yazdıktan **ve her düzenlemeden** sonra BOM'u geri ekle (`apply_patch`/`edit` BOM'u düşürür).
-- **Eski kopya.** Kopyadaki `scripts/` kitin eski sürümünü çalıştırırsa `fill` sessizce hiçbir şey doldurmaz; `sync-kit.ps1` ile tazele. `verify` bunu R15 ile "kopya geride" diye uyarır.
-- **Kendi örneğini denetleme.** Kural metninde yazılı `<!-- @id:... -->` örneği anchor sanılabilir; `verify` kod span'lerini taramaz, sen de yazarken backtick içine al.
-- **`.gitignore` kökten gelir.** `sync-kit` kopyanın `.gitignore`'unu kökten yazar; projede elle eklenen satır (ör. `target/`) sonraki sync'te silinir. Ortak build çıktıları (`target/`, `node_modules/`, `dist/`) kök `.gitignore`'da tutulur.
-- **Here-string içinde tek backtick.** `@" ... "@` (çift tırnaklı) içinde tek backtick kaçış karakteridir: `` `t `` TAB, `` `a `` BEL, `` `0 `` NUL, `` `$ `` literal `$` olur; bu yüzden `` `teams/x.md` `` gibi Markdown kod span'i bozulur ve `` `$Stack` `` doldurulmaz. Kod span'i için çift backtick yaz, ya da `@' ... '@` kullan. Denetim: `node tests/lint-ps-strings.mjs` (PowerShell gerekmez).
-- **Ajan PowerShell'siz ortamda.** `pwsh`/`powershell` yoksa `verify.ps1` yerine `node scripts/kit.mjs verify` çalıştır (aynı kurallar). Node da yoksa ölçemediğini risk olarak yaz; "doğrulandı" deme.
-- **Platform boyut sınırları.** Devin `AGENTS.md`'nin ilk 16 KiB'ını enjekte eder, Codex 32 KiB'ta keser; bu dosyayı 16 KiB altında tut, ayrıntıyı skill'e taşı.
-- **Tekrar döngüsü.** Aynı cümle veya aynı komut iki kez birebir tekrarlanıyorsa ilerleme yoktur: dur, elde edilen kanıtı tek paragrafa indir, kullanıcıya **tek** soru sor. Komutu parametre değiştirmeden yeniden çalıştırma (§7).
+PowerShell (tr-TR regex, harf duyarsız değişken, BOM, here-string backtick), eski kopya, `.gitignore`, platform boyut sınırları ve tekrar döngüsü: **`skills/kit-yonetimi/SKILL.md` §10**. Bu dosyayı 16 KiB altında tut; ayrıntı skill'e gider (ADR 0019).

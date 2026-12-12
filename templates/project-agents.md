@@ -21,20 +21,17 @@
 
 | # | Dosya | Ne için |
 |---|---|---|
-| 1 | `skills/session-bootstrap/SKILL.md` | platform + yapı hizası — ilk eylem |
-| 2 | `AGENTS.md` | bu sözleşme |
-| 3 | `CONTEXT.md` | şu anki durum |
-| 4 | `.agents/kit-alignment.json` (varsa) | bekleyen kit değişiklikleri ve commit kapsamı |
-| 5 | `.agents/workflows/orchestration.md` | **§0 karar adımı** (stack → skill → ekip → alt ajan → eksik), araç seçimi, oturum kapsamı ve devir |
-| 6 | `CHANGELOG.md` | ne değişti |
-| 7 | `.agents/workflows/lifecycle.md` | hangi adımdasın |
+| 1 | `AGENTS.md` | bu sözleşme: kurallar ve skill dizini |
+| 2 | `skills/kit-akis/SKILL.md` | orkestratör: hangi durumda hangi skill |
+| 3 | `skills/session-bootstrap/SKILL.md` → `skills/session-openup/SKILL.md` | platform + yapı hizası, oturum açılışı |
+| 4 | `CONTEXT.md` | şu anki durum |
+| 5 | `.agents/workflows/orchestration.md` | §0 karar adımı (stack → skill → ekip → alt ajan → eksik), oturum ve devir |
 
 **İlk komut (taze ajan buradan başlar):** `{{ANS:START}}` — ölç; FAIL varsa yeni işe başlama.
-- Her kabukta aynı ölçüm: `node scripts/kit.mjs open --task "<istek>"` (açılış raporu + denetim) ve `node scripts/kit.mjs verify`; PowerShell gerekmez.
-- Node yoksa ölçüm yapılamadığını **risk** olarak yaz ve salt-okunur devam et; "doğrulandı" deme.
+- Her kabukta aynı ölçüm: `node scripts/kit.mjs open --task "<istek>"` ve `node scripts/kit.mjs verify`; PowerShell gerekmez. Node yoksa ölçemediğini **risk** olarak yaz; "doğrulandı" deme.
+- Kapanış `skills/session-close/SKILL.md` ile yapılır (R17/R18/R21). Aracın skill'leri kendiliğinden yüklemiyorsa seçtiğin `skills/<ad>/SKILL.md` dosyasını açıp oku; bu dosya yalnız kurallar ve dizindir.
 
-> Oturum açılışı `skills/session-bootstrap/SKILL.md` → `skills/session-openup/SKILL.md`, kapanışı `skills/session-close/SKILL.md` ile yapılır (R17/R18/R21).
-> Bu proje **`AGENTS.md` okuyan her platformda** aynı şekilde açılır (Codex, Copilot, Cursor, Kiro, Antigravity, AutoClaw…). Platforma özel kopya talimat dosyası (`CLAUDE.md`, `GEMINI.md`, `.cursor/rules`) üretilmez (ADR 0001); platform `AGENTS.md` okumuyorsa ayar önerilir. Kiro `.kiro/steering` kullanıyorsa steering dosyası içeriği kopyalamaz, yalnız `AGENTS.md`'yi işaret eder.
+> Bu proje **`AGENTS.md` okuyan her platformda** aynı şekilde açılır (Codex, Copilot, Cursor, Kiro, Antigravity, AutoClaw…). Platforma özel kopya talimat dosyası (`CLAUDE.md`, `GEMINI.md`, `.cursor/rules`) üretilmez (ADR 0001); skill köprüleri ve oturum hook'ları kit tarafından kurulur (ADR 0018).
 
 ## 2. Değişmez kurallar
 
@@ -43,46 +40,32 @@
 - **R3 — Cevapsız soru işaretlenir.** Bilmediğini uydurma; `[?]` yaz ve `CONTEXT.md` → Açık sorular'a ekle.
 - **R4 — Dil ayrımı.** Kullanıcıya görünen metin Türkçe; kod, dosya adı, commit mesajı İngilizce.
 - **R5 — Terminoloji.** `.agents/rules/terminology.md` bağlayıcıdır.
-- **R6 — Doğrulamasız bitirme yok.** `node scripts/kit.mjs verify` FAIL üretmemeli.
+- **R6 — Doğrulamasız bitirme yok.** `node scripts/kit.mjs verify` FAIL üretmemeli; doküman kodla aynı adımda güncellenir (`docs-sync`).
 - **R7 — Sır yazma.** Token/parola hiçbir dosyaya yazılmaz; env değişkeni adıyla anılır.
-- **R8 — Araştırma önce yerelden.** Soru geldiğinde önce repo (`research/`, `docs/adr`, `git log`), SkillHub ve kurulu mağazalar taranır; yetmezse web'e çıkılır. Rapor `research/<tarih>-<konu>.md` olur ve `LOCAL` bölümü dolu gelir.
-- **Dal stratejisi.** `agent.config.json` → `branchStrategy` (ADR 0017). `develop-master` (varsayılan): `develop` = günlük iş, `master` = sprint/milestone kapanınca merge + tag. `trunk`: tek dal `master`, kısa ömürlü dallar aynı gün birleşir, sürüm `master` üzerinde tag. `gitflow`: `develop` + `feature/*`, kapanışta `release/<sürüm>` → `master` merge + tag → `develop` geri merge, `hotfix/*` `master`'dan. Hiçbirinde `main` kullanılmaz. Dal açıp birleştirmeden önce stratejiyi oku; `open` eksik dalı gösterir.
-- **Projeye Skill ve Ekip.** Tekrar eden iş, projeye özel kural ya da birlikte çalışan roller için elle SKILL.md yazma; `skills/skill-uretici/SKILL.md` adımlarıyla kit standardında üret (`new-skill`, `extend-skill`, `new-team`, `team`).
-- **R9 — Odak kilidi (daldan dala atlama yok).** Aktif dilim bitip doğrulanmadan farklı konuda yeni prompt gelirse elindeki işi yarım bırakıp yeni konuya geçme; yeni isteği `.agents/user-profile.md` → `Bekleyen Kuyruk` altına öncelik sırasıyla (`P0`/`P1`/`P2`) not et, mevcut işi bitirip sonra kuyruktan devam et (kullanıcı açıkça "elindekini durdur" demedikçe).
+- **R8 — Araştırma önce yerelden.** Önce repo (`research/`, `docs/adr`, `git log`), SkillHub ve kurulu mağazalar; yetmezse web. Rapor `research/<tarih>-<konu>.md`, `LOCAL` bölümü dolu.
+- **Her adım commit.** Biten adım `node scripts/kit.mjs checkpoint` ile kapılardan geçip commitlenir (`checkpoint-commit`).
+- **Dal stratejisi.** `agent.config.json` → `branchStrategy` (ADR 0017); dal açıp birleştirmeden önce `dal-stratejisi`. `main` kullanılmaz.
+- **Projeye Skill ve Ekip.** Tekrar eden iş ya da birlikte çalışan roller için elle SKILL.md yazma; `skill-uretici` ile üret.
+- **R9 — Odak kilidi.** Aktif dilim bitip doğrulanmadan farklı konuda istek gelirse onu `.agents/user-profile.md` → `Bekleyen Kuyruk` altına (`P0`/`P1`/`P2`) yaz, elindekini bitir (kullanıcı "elindekini durdur" demedikçe).
 
 ## 3. Komutlar
 
-```bash
-# Açılış, adım commit'i (kapılar + handoff), kapanış
-node scripts/kit.mjs open --task "<istek>"
-node scripts/kit.mjs checkpoint --message "<özet>" --files <a,b>
-node scripts/kit.mjs context close
+Skill dizini (orkestratör `kit-akis`; her skill `skills/<ad>/SKILL.md`):
 
-# Doküman üretimi ve denetimi
-node scripts/kit.mjs ask <prd|spec|arch|adr|project>
-node scripts/kit.mjs fill <prd|spec|arch|adr>
-node scripts/kit.mjs doc-check
+| Ne zaman | Skill | Ana komut |
+|---|---|---|
+| Oturum başı, devir alındı | `session-bootstrap` → `session-openup` | `node scripts/kit.mjs open --task "<istek>"` |
+| Bir adım bitti, commit, milestone | `checkpoint-commit` | `node scripts/kit.mjs checkpoint --message "<özet>" --files <a,b>` |
+| İş/oturum bitiyor, devir | `session-close` | `node scripts/kit.mjs context close` |
+| Kit hizası geride, yükseltme | `kit-upgrade` | `node scripts/kit.mjs upgrade --dry-run` |
+| Kod/kontrat değişti, doküman, ADR | `docs-sync` | `node scripts/kit.mjs doc-check` |
+| Hedefi dilimlere bölmek | `coding-work-plan` → `plan-to-spec` → `spec-to-slices` | `node scripts/kit.mjs ask <prd\|spec\|arch\|adr>` |
+| Sprint planı, açma, kapama | `sprint-plan` | `node scripts/kit.mjs sprint close <NNN> --dry-run` |
+| Dal, birleştirme, sürüm | `dal-stratejisi` | `node scripts/kit.mjs open` |
+| Yeni skill/ekip, ekip kapıları | `skill-uretici` | `node scripts/kit.mjs new-skill` · `node scripts/kit.mjs team` |
+| `verify` kırmızı, kalite denetimi | `audit-triage` · `quality-review` | `node scripts/kit.mjs verify` |
 
-# Denetim
-node scripts/kit.mjs verify
-
-# Yeni yetenek / türev / ekip (skills/skill-uretici/SKILL.md; proje kendi ekibini kurabilir)
-node scripts/kit.mjs new-skill "<Ad>" [--team <team-slug>]
-node scripts/kit.mjs extend-skill <temel> "<Ad>"
-node scripts/kit.mjs new-team "<Ad>" --members a,b
-
-# Windows'ta aynı komutlar scripts\*.ps1 sarmalayıcılarıyla da çalışır.
-
-# Sprint planlama (skills/sprint-plan/SKILL.md; sprint başına docs/sprint-NNN.md)
-node scripts/kit.mjs ask sprint --answers .answers/sprint-001.json
-node scripts/kit.mjs fill sprint --answers .answers/sprint-001.json --out docs/sprint-001.md
-node scripts/kit.mjs sprint open 001
-node scripts/kit.mjs sprint close 001 --dry-run   # sonra --dry-run olmadan: kapılar, milestone commit, merge + tag
-```
-
-Ekip ve orkestrasyon katmanı hazır: `teams/<ekip>/TEAM.md` (üyeler + kapılar), `kit.mjs team` kütüğü, `.agents/workflows/orchestration.md` (subagent/swarm + sınırlı doğrulama döngüsü) ve `.agents/user-profile.md` (kullanıcı tarzı ve öncelik/ister listesi). Varsa `.agents/project-workflow.json` dosyasından projeye atanmış ekibi, rolleri ve gerekli kanıtı oku. 2+ bağımsız modülde paralel oku/seri yaz (derinlik max 2), `Review`/`Release` kapısında bağımsız inceleyici (`implementer != reviewer`) ve hata durumunda 2 tekrar kilidili doğrulama döngüsü zorunludur; yeni kullanıcı tercihi/isteri `.agents/user-profile.md`'ye işlenir.
-
-İşe başlamadan orkestrasyon kurallarındaki araç keşfi ve betik yeniden kullanımını uygula. İşe özel commit için `node scripts/kit.mjs checkpoint --session-id <kimlik> --files <dosyalar> --message <özet>`, devir için `node scripts/kit.mjs session end --id <kimlik>` kullan. Ortak proje devri aktif oturumlar kapandıktan sonra güncellenir.
+Ekip ve orkestrasyon: `teams/<ekip>/TEAM.md` (üyeler + kapılar), `kit.mjs team` kütüğü, `.agents/workflows/orchestration.md` (alt ajan derinlik max 2, `implementer != reviewer`, 2 tekrar kilitli döngü), `.agents/user-profile.md`. Varsa `.agents/project-workflow.json` atanmış ekibi ve kanıtı verir. Tüm komutlar: `node scripts/kit.mjs help`; Windows'ta `scripts\*.ps1` sarmalayıcıları da çalışır.
 
 Projeye özel çalıştırma komutları (build/test/lint) — bu bölümü doldur:
 

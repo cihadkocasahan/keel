@@ -170,3 +170,16 @@ Tek projede hem kit tazelemesi hem sorularla init gerekiyorsa `init-project.ps1`
 ### CI (GitHub Actions)
 
 `.github/workflows/verify.yml` kök `verify -Strict`, `sync-kit -DryRun`, `index -Check`, akış/iş akışı testleri ve Node testlerini (adopt fikstürü dahil) çalıştırır. Kapılar insan değil **exit kodu** ile konuşur: `0` geçti, `1` FAIL, `2` fark var.
+
+## 10. Bilinen tuzaklar (AGENTS.md §8'den taşındı)
+
+- **Türkçe yerel ayar + regex.** `tr-TR` altında `'TOPIC' -match '^[A-Z]+$'` **False** döner (`I`.ToLower() = `ı`). Harf sınıfı kullanan her yerde `-cmatch` / `-cnotmatch` kullan.
+- **PowerShell değişken adları harf duyarsız.** `$Answers` (yol) ile `$answers` (JSON) aynı değişkendir; ikinci atama birinciyi ezer.
+- **UTF-8 BOM.** PS 5.1, BOM'suz `.ps1` dosyasını ANSI okur ve Türkçe karakterleri bozar. Script yazdıktan **ve her düzenlemeden** sonra BOM'u geri ekle (`apply_patch`/`edit` BOM'u düşürür).
+- **Eski kopya.** Kopyadaki `scripts/` kitin eski sürümünü çalıştırırsa `fill` sessizce hiçbir şey doldurmaz; `sync-kit.ps1` ile tazele. `verify` bunu R15 ile "kopya geride" diye uyarır.
+- **Kendi örneğini denetleme.** Kural metninde yazılı `<!-- @id:... -->` örneği anchor sanılabilir; `verify` kod span'lerini taramaz, sen de yazarken backtick içine al.
+- **`.gitignore` kökten gelir.** `sync-kit` kopyanın `.gitignore`'unu kökten yazar; projede elle eklenen satır (ör. `target/`) sonraki sync'te silinir. Ortak build çıktıları (`target/`, `node_modules/`, `dist/`) kök `.gitignore`'da tutulur.
+- **Here-string içinde tek backtick.** `@" ... "@` (çift tırnaklı) içinde tek backtick kaçış karakteridir: `` `t `` TAB, `` `a `` BEL, `` `0 `` NUL, `` `$ `` literal `$` olur; bu yüzden `` `teams/x.md` `` gibi Markdown kod span'i bozulur ve `` `$Stack` `` doldurulmaz. Kod span'i için çift backtick yaz, ya da `@' ... '@` kullan. Denetim: `node tests/lint-ps-strings.mjs` (PowerShell gerekmez).
+- **Ajan PowerShell'siz ortamda.** `pwsh`/`powershell` yoksa `verify.ps1` yerine `node scripts/kit.mjs verify` çalıştır (aynı kurallar). Node da yoksa ölçemediğini risk olarak yaz; "doğrulandı" deme.
+- **Platform boyut sınırları.** Devin `AGENTS.md`'nin ilk 16 KiB'ını enjekte eder, Codex 32 KiB'ta keser; bu dosyayı 16 KiB altında tut, ayrıntıyı skill'e taşı.
+- **Tekrar döngüsü.** Aynı cümle veya aynı komut iki kez birebir tekrarlanıyorsa ilerleme yoktur: dur, elde edilen kanıtı tek paragrafa indir, kullanıcıya **tek** soru sor. Komutu parametre değiştirmeden yeniden çalıştırma (§7).

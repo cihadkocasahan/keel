@@ -1,0 +1,78 @@
+---
+name: kit-akis
+description: "Kitin iş akışı orkestratörü: oturum başından kapanışa hangi durumda hangi skill'in okunacağını söyler (açılış, adım commit'i, kapanış/devir, kit yükseltmesi, doküman, sprint, dal, skill üretimi). Her oturumun başında ve 'şimdi ne yapmalıyım', 'hangi skill' sorusunda kullanılır."
+version: 0.1.0
+updated: 2026-12-12
+based_on: AGENTS.md §3 skill dizini, ADR 0019
+---
+
+# Kit Akışı — orkestratör
+
+> Bu skill yalnız yönlendirir; ayrıntı alt skill'lerdedir. Aracın skill'leri kendisi yüklemiyorsa seçtiğin `skills/<ad>/SKILL.md` dosyasını oku (ADR 0019).
+
+## 1. Ne zaman kullanılır
+<!-- @id:WHEN @required:true -->
+- Her oturumun başında, `open` raporundan hemen sonra
+- İş türü değiştiğinde (kod yazıyordun, şimdi commit, sprint kapanışı, sürüm yükseltmesi…)
+- "Şimdi ne yapmalıyım / hangi skill" sorusu geldiğinde
+<!-- @end -->
+
+## 2. Girdiler
+<!-- @id:INPUTS @required:true -->
+- `node scripts/kit.mjs open --task "<istek>"` çıktısı: `Stack / Skill / Ekip / Mod / Eksik`, `Kit hizası`, `Dal stratejisi`, `Denetim`
+- `AGENTS.md` §2 değişmez kurallar
+- `CONTEXT.md` → Sıradaki adım
+<!-- @end -->
+
+## 3. Adımlar
+<!-- @id:STEPS @required:true -->
+1. Akış her zaman şu sırayla döner: **açılış** (`session-openup`) → **iş** (open'ın önerdiği stack/proje skill'i) → **her adım sonunda commit** (`checkpoint-commit`) → **kapanış ve devir** (`session-close`).
+2. Duruma göre alt skill'i seç ve onun adımlarını izle:
+
+| Durum | Skill |
+|---|---|
+| Oturum başı, devir alındı, "nerede kaldık" | `session-openup` |
+| Bir adım ya da dilim bitti; commit, milestone | `checkpoint-commit` |
+| İş/oturum bitiyor, başka ajana devrediliyor | `session-close` |
+| `open` "Kit hizası" geride ya da "kit klasörü bilinmiyor" diyor; kullanıcı yükseltme istiyor | `kit-upgrade` |
+| Kod/kontrat değişti; doküman, ADR, doküman sitesi | `docs-sync` |
+| Sprint planı, sprint açma/kapama | `sprint-plan` |
+| Dal açma, birleştirme, sürüm etiketi | `dal-stratejisi` |
+| Aynı iş ikinci kez elle anlatılıyor; yeni skill/ekip | `skill-uretici` |
+<!-- @profile:full -->
+| Platform tespiti, yapı hizası (açılışın ilk adımı) | `session-bootstrap` |
+| Kit kökünde katman/komut kararı | `kit-yonetimi` |
+| Kodlama hedefini dilimlere bölmek | `coding-work-plan` → `plan-to-spec` → `spec-to-slices` |
+| `verify` kırmızısının kök nedeni | `audit-triage` |
+| Üretilen artefaktın kalite denetimi | `quality-review` |
+| Araştırma (önce yerel) | `repo-research` |
+| Platforma hook/steering/talimat yüzeyi | `platform-adapter` |
+<!-- @end-profile -->
+
+3. `open` raporundaki `Skill:` satırı işe uyan stack/proje skill'lerini verir; onları burada listelenen akış skill'leriyle birlikte kullan. `Skill: yok` ise skill uydurma.
+4. Kararsız kalırsan en dar skill'i seç; iki skill de uyuyorsa sırayla uygula (önce iş, sonra `checkpoint-commit`).
+<!-- @end -->
+
+## 4. Çıktılar
+<!-- @id:OUTPUTS @required:true -->
+- Seçilen alt skill'in adı ve uygulanan adımları; bu skill dosya yazmaz
+<!-- @end -->
+
+## 5. Kontrol listesi
+<!-- @id:CHECKLIST @required:true -->
+- [ ] Açılışta `session-openup` uygulandı
+- [ ] Her biten adım `checkpoint-commit` ile commitlendi
+- [ ] Kapanışta `session-close` uygulandı
+<!-- @end -->
+
+## 6. Yapma
+<!-- @id:ANTI @required:false -->
+- Alt skill'in ayrıntısını buraya ya da `AGENTS.md`'ye kopyalamak (tek kaynak alt skill'dir)
+- Skill okumadan "biliyorum" diye adım atlamak
+<!-- @end -->
+
+## 7. Referanslar
+<!-- @id:REFS @required:false -->
+- `AGENTS.md` §3 (skill dizini)
+- `.agents/workflows/orchestration.md`
+<!-- @end -->

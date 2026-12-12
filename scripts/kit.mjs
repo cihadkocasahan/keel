@@ -168,7 +168,7 @@ komutlar:
   lock     [kit] projeye .agents/kit.lock.json yazar; kit dosyaları birebir aynı değilse yazmaz  (--project <klasör>)
   help     bu metin
 
-Aynı adlı .ps1 betikleri bu komutlara devreder; kitin kendi PowerShell araçları için bkz. AGENTS.md §3.`);
+Aynı adlı .ps1 betikleri bu komutlara devreder; kitin kendi PowerShell araçları için bkz. skills/kit-yonetimi/SKILL.md §9.`);
     return 0;
   },
 };

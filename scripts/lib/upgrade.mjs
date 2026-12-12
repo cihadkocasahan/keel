@@ -130,6 +130,14 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
     }
   }
 
+  // ADR 0019: full projede AGENTS.md projenin malıdır; skill dizini yoksa kendiliğinden yazılmaz, elle eklenir.
+  if (profile === 'full' && manifest.files['skills/kit-akis/SKILL.md']) {
+    const agentsFile = path.join(target, 'AGENTS.md');
+    if (existsSync(agentsFile) && !readFileSync(agentsFile, 'utf8').includes('kit-akis')) {
+      manual.push({ path: 'AGENTS.md', reason: 'skill dizini yok (ADR 0019): §1 okuma sırasına skills/kit-akis/SKILL.md, §3\'e skill dizini ekle; örnek <kit>/templates/project-agents.md' });
+    }
+  }
+
   const has = (rel) => Boolean(manifest.files[rel]) || existsSync(path.join(target, rel));
   const migrations = [];
   for (const m of listMigrations(kitRoot)) {
