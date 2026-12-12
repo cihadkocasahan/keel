@@ -244,16 +244,6 @@ function Add-LineToBlock {
 }
 
 
-function Read-ProjectSessions([string]$Root) {
-    $path = Join-Path $Root '.agents/sessions.json'
-    if (-not (Test-Path -LiteralPath $path)) { return }
-    $state = [IO.File]::ReadAllText($path, [Text.Encoding]::UTF8) | ConvertFrom-Json
-    if (-not $state -or $state.schema -ne 1 -or -not $state.PSObject.Properties['sessions']) {
-        throw "Oturum kaydı okunamadı: $path"
-    }
-    $state.sessions | Where-Object { $_ }
-}
-
 function Write-AtomicProjectText([string]$Path, [string]$Text) {
     $temp = $Path + '.' + [guid]::NewGuid().ToString('N') + '.tmp'
     try {

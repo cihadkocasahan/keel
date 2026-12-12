@@ -16,6 +16,8 @@ import { buildManifest, liteBytes, loadPayload } from './manifest.mjs';
 import { lockProject } from './lock.mjs';
 import { buildIndex } from './index.mjs';
 import { projectProfile } from './profile.mjs';
+import { workflowProfile } from './project-workflow.mjs';
+import { docsInit } from './docs-site.mjs';
 import { verify, formatFinding } from './verify.mjs';
 import { alignmentBaseline, writeAlignmentNote } from './align.mjs';
 import { isoLocal, readText, slugify, today } from './util.mjs';
@@ -43,15 +45,7 @@ function defaultVerifyCommands(stack) {
   }[stack] ?? '# Projenin build / test komutlarini buraya ekle';
 }
 
-// Ekip ve kapı profili: tek uygulama burada (lite ve full init aynı kodu kullanır).
-// project-workflow.ps1 -Mode Inspect aynı sinyal tablosuyla önizleme gösterir.
-const AREAS = [
-  ['platform', ['src/service.rs', 'os/linux', 'os/freebsd', 'systemd']],
-  ['release', ['setup.iss', 'setup-no-password.iss', 'scripts/publish-agent.ps1', 'Dockerfile', 'docker-compose.yml', 'docker-compose.yaml', 'installer']],
-  ['communications', ['hub', 'proto', 'fileserver', 'mcp']],
-  ['interface', ['webui', 'frontend', 'src-tauri', 'DESIGN.md', 'app/crates/gui', 'platform/desktop/src-tauri']],
-  ['recovery', ['backups', 'nas-recovery']],
-];
+// Ekip ve kapı profili: tablo project-workflow.mjs'de (lite ve full init aynı kodu kullanır).
 const DUTIES = {
   recovery: 'Yedekleme ve geri yükleme prosedürlerini doğrula.',
   coordination: 'Kapsamı, görev kimliğini ve sıradaki işi kaydet.',
@@ -62,26 +56,6 @@ const DUTIES = {
   communications: 'Bağlantı, abonelik ve kapsam içindeki yetkileri doğrula.',
   interface: 'Kullanıcının normal giriş yolunu ve arayüz kabulünü doğrula.',
 };
-
-export function workflowProfile(target, stack, prof) {
-  const signals = {};
-  for (const [area, paths] of AREAS) {
-    const found = paths.filter((p) => existsSync(path.join(target, p)));
-    if (found.length) signals[area] = found;
-  }
-  const roles = ['coordination', 'implementation', 'review'];
-  const gates = [
-    { id: 'scope', stages: ['Review', 'Release'], area: 'core', independent: false },
-    { id: 'verification', stages: ['Review', 'Release'], area: 'core', independent: false },
-    { id: 'independent-review', stages: ['Review', 'Release'], area: 'core', independent: true },
-    { id: 'product-acceptance', stages: ['Release'], area: 'core', independent: false },
-  ];
-  for (const area of Object.keys(signals)) {
-    roles.push(area);
-    gates.push({ id: `${area}-acceptance`, stages: ['Release'], area, independent: false });
-  }
-  return { schema: 1, stack, projectKind: prof.projectKind, stacks: prof.stacks, team: 'teams/project-delivery/TEAM.md', roles, signals, gates };
-}
 
 function writeIfMissing(file, text, force, log) {
   if (existsSync(file) && !force) return false;
@@ -228,9 +202,7 @@ export function initProject(kitRoot, { name, target, stack = 'auto', initGit = f
   initWorkflow(kitRoot, target, stack, prof, log);
 
   if (docs || prof.hasMkDocs) {
-    const ps = spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(target, 'scripts/docs-site.ps1'), '-Action', 'Init', '-Path', target], { stdio: 'inherit' });
-    if (ps.error) log('[UYARI] dokümantasyon sitesi kurulmadı: PowerShell yok (scripts/docs-site.ps1 -Action Init sonra çalıştırılmalı).');
-    else if (ps.status !== 0) throw new Error(`docs-site init başarısız: ${ps.status}`);
+    docsInit(target, log);
   }
 
   // Git: istenirse init; varsa hook yolu (mevcut core.hooksPath korunur).

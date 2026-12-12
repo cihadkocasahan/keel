@@ -40,6 +40,11 @@
       "scripts/lib/session.mjs",
       "scripts/lib/checkpoint.mjs",
       "scripts/lib/context.mjs",
+      "scripts/lib/doc-check.mjs",
+      "scripts/lib/docs-site.mjs",
+      "scripts/lib/session-retro.mjs",
+      "scripts/lib/project-workflow.mjs",
+      "scripts/lib/profile.mjs",
       ".agents/user-profile.template.md"
     ],
     "seed": {

@@ -12,6 +12,10 @@
 //   node scripts/kit.mjs session <start|heartbeat|end|release|list|show|redact> [--path <proje>] ...
 //   node scripts/kit.mjs checkpoint --message "<özet>" (--files a,b | --files-from <dosya> | --all) [--project <klasör>]
 //   node scripts/kit.mjs context <open|close> [--root <proje>] [--compact] [--handoff-id <kimlik>] [--skip-verify]
+//   node scripts/kit.mjs doc-check [--root <proje>] [--strict]
+//   node scripts/kit.mjs docs-site <init|build|serve> [--root <proje>] [--strict] [--port 8899]
+//   node scripts/kit.mjs session-retro [--root <proje>] [--last 50] [--stale-hours 4] [--run-checks] [--write-report] [--json]
+//   node scripts/kit.mjs project-workflow <inspect|verify> [--path <proje>] [--stack ...] [--stage --revision --evidence --candidate --area]
 //   node scripts/kit.mjs help
 //
 // PowerShell betikleri (scripts/*.ps1) geçiş süresince çalışmaya devam eder; taşınan
@@ -53,6 +57,10 @@ const COMMANDS = {
   session: (o) => lazy('./lib/session.mjs', 'runSessionCli')(o),
   checkpoint: (o) => lazy('./lib/checkpoint.mjs', 'runCheckpointCli')({ ...o, kitRoot: defaultRoot }),
   context: (o) => lazy('./lib/context.mjs', 'runContextCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, mode: o._[0] ?? 'close', compact: !!o.compact, skipVerify: !!o['skip-verify'], handoffId: o['handoff-id'] && o['handoff-id'] !== true ? String(o['handoff-id']) : '' }),
+  'doc-check': (o) => lazy('./lib/doc-check.mjs', 'runDocCheckCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, strict: !!o.strict }),
+  'docs-site': (o) => lazy('./lib/docs-site.mjs', 'runDocsSiteCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, action: o._[0], strict: !!o.strict, port: o.port }),
+  'session-retro': (o) => lazy('./lib/session-retro.mjs', 'runSessionRetroCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, last: o.last, staleHours: o['stale-hours'], runChecks: !!o['run-checks'], writeReport: !!o['write-report'], json: !!o.json }),
+  'project-workflow': (o) => lazy('./lib/project-workflow.mjs', 'runProjectWorkflowCli')(o),
   index: (o) => lazy('./lib/index.mjs', 'runIndexCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, check: !!o.check, asJson: !!o.json, out: o.out ? String(o.out) : 'INDEX.md' }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
   help: () => {
@@ -69,6 +77,10 @@ komutlar:
   checkpoint kapıları koşar ve seçilen dosyaları commit eder  (--message --files a,b|--files-from|--all
            --project --session-id --dry-run --milestone --evidence|--acknowledge-critical)
   context  oturum açılış/kapanış kontrolü; çıkış sorun sayısı  (open|close --root --compact --handoff-id --skip-verify)
+  doc-check  dokümandaki yolları ve kod-doküman sapmasını denetler  (--root --strict)
+  docs-site  MkDocs iskeleti, derleme, önizleme  (init|build|serve --root --strict --port)
+  session-retro oturum izlerinden tekrarlayan tuzak ve öneri  (--root --last --stale-hours --run-checks --write-report --json)
+  project-workflow ekip profili (inspect) ve teslim kanıtı denetimi (verify --stage --revision --evidence --candidate --area)
   index    INDEX.md üretir; --check güncel mi (0 güncel, 1 bayat)  (--root <klasör> --check --json)
   status   projenin kit kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
   manifest [kit] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)

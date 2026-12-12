@@ -9,7 +9,8 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { sessionCommand } from './session.mjs';
-import { readText, runPowerShell } from './util.mjs';
+import { docCheck } from './doc-check.mjs';
+import { readText } from './util.mjs';
 import { runVerifyCli } from './verify.mjs';
 
 const lines = (s) => String(s ?? '').split(/\r?\n/);
@@ -168,9 +169,8 @@ export function contextClose(root, { compact = false, skipVerify = false } = {},
   }
 
   if (!skipVerify) {
-    // doc-check henüz PowerShell; yoksa (ya da kabuk yoksa) atlanır, sonucu sorun sayısına girmez.
-    const docCheck = path.join(root, 'scripts/doc-check.ps1');
-    if (existsSync(docCheck)) runPowerShell(docCheck, ['-Path', root]);
+    // doc-check bilgi verir; sonucu sorun sayısına girmez.
+    if (has(root, 'scripts/doc-check.ps1') || has(root, 'scripts/kit.mjs')) docCheck(root, {}, log);
     if (has(root, 'scripts/verify.ps1') || has(root, 'scripts/kit.mjs')) {
       if (!compact) { log(''); log('--- verify ---'); }
       if (runVerifyCli({ root, compact, log }) !== 0) issues++;

@@ -13,6 +13,7 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathWithin, protectRecord, readPathList, readSessions } from './session.mjs';
+import { verifyEvidence } from './project-workflow.mjs';
 import { readText, runPowerShell, slugify, today, withProjectLock } from './util.mjs';
 
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
@@ -150,12 +151,12 @@ function gates(kitRoot, target, selected, o, log) {
   const hits = criticalHits(target, selected);
   if (!hits.length) return;
   if (o.evidence) {
-    const pw = path.join(target, 'scripts/project-workflow.ps1');
     const head = git(target, ['rev-parse', '--verify', '--quiet', 'HEAD']).stdout.trim();
-    if (existsSync(pw) && head) {
-      const r = runPowerShell(pw, ['-Mode', 'Verify', '-Path', target, '-Stage', 'Review', '-Revision', head, '-Evidence', o.evidence]);
-      if (r.missing || r.status !== 0) {
-        log(r.missing ? 'CHECKPOINT: FAIL — kanıt denetimi PowerShell ister (project-workflow.ps1).' : 'CHECKPOINT: FAIL — kritik yüzey review kanıtı geçersiz.');
+    if (head) {
+      try { verifyEvidence(target, { stage: 'Review', revision: head, evidence: o.evidence }, log); }
+      catch (e) {
+        log(`project-workflow: ${e.message}`);
+        log('CHECKPOINT: FAIL — kritik yüzey review kanıtı geçersiz.');
         throw new Exit(1);
       }
     }

@@ -2,10 +2,11 @@
 # Handoff — agent-env-setup
 
 - **Tarih:** 2026-12-12
-- **Son iş:** ADR 0016 dilim 2b ikinci kısım: `session`, `checkpoint` ve `sync-context` Node'da.
+- **Son iş:** ADR 0016 dilim 2b üçüncü kısım: `doc-check`, `docs-site`, `session-retro` ve `project-workflow` Node'da.
 - **Durum:** Bulut oturumunda tamamlandı; Windows CI sonucu GitHub'da okunmalı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
+- Dilim 2b üçüncü kısım: `kit.mjs doc-check|docs-site|session-retro|project-workflow`; dört `.ps1` ince sarmalayıcı, çıktıları eski PowerShell sürümüyle karşılaştırıldı; `context close`, `checkpoint` ve `init --docs` PowerShell başlatmıyor (yalnız `memory-sink` kaldı); 10 yeni Node testi (toplam 52).
 - Dilim 2b ikinci kısım: `kit.mjs session|checkpoint|context`; `session.ps1`, `checkpoint.ps1`, `sync-context.ps1` ince sarmalayıcı (argümanlar tek base64 JSON olarak geçer); proje kilidi Node'da geçici klasörde; `_lib.ps1`'den dört yardımcı kalktı; 16 yeni Node testi (toplam 42).
 - Dilim 2b ilk kısım: `payload/payload.json` + `payload/lite/*.tpl`; `kit.mjs init --align` mevcut projeyi hizalar ve hizalama kaydını yazar; `init-project.ps1` lite her durumda Node'a devreder; `-Legacy` ve `tests/init-parity.ps1` kalktı, `tests/init.test.mjs` eklendi; full init ekibi `kit.mjs workflow-init` ile yazar.
 - Dilim 2a: `f436290` (INDEX Node'da), `ae088e9` (lite init Node'da, ortak lite şablonları, bugün `payload/lite/*.tpl`), ardından CI düzeltmesi (INDEX `docs/team` satırı, Node 22), `init-project.ps1` varsayılanı lite + Node'a devir, `tests/init-parity.ps1` (boş, Rust, Python, `--git`).
@@ -22,7 +23,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-Dilim 2b'nin kalanı: projede kitin `.agents/` ad alanına taşınması. Önce projeye giden ve Node karşılığı olmayan kalan PowerShell araçlarını (`doc-check`, `docs-site`, `session-retro`, `project-workflow -Mode Verify`, `memory-sink` ve `_lib.ps1`'in kalanı; yaklaşık 1.500 satır) `kit.mjs` komutlarına taşı, sonra betikleri `.agents/bin/` altına al ve `AGENTS.md` yönetilen bloğunu ekle. Ardından dilim 3: `kit.mjs upgrade`.
+Dilim 2b'nin kalanı: projede kitin `.agents/` ad alanına taşınması. Projeye giden betikleri `.agents/bin/` altına al ve `AGENTS.md` yönetilen bloğunu ekle; bu sırada Node karşılığı olmayan son PowerShell parçalarını (`memory-sink` ve `_lib.ps1`'in kalanı) da taşı. Ardından dilim 3: `kit.mjs upgrade`.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->
