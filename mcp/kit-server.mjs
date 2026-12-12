@@ -233,7 +233,8 @@ const TOOLS = [
         if (!p) return 'RED: yol projects/ dışında.';
         rel = path.relative(ROOT, p).replace(/\\/g, '/');
       }
-      const psArgs = ['-Name', name, '-NonInteractive'];
+      // MCP init cevap dosyasıyla tam (full) proje açar; init-project'in varsayılanı lite.
+      const psArgs = ['-Name', name, '-Profile', 'full', '-NonInteractive'];
       if (rel) psArgs.push('-Path', rel);
       if (args.answers) {
         const abs = path.resolve(ROOT, String(args.answers));

@@ -101,7 +101,7 @@ if ($DryRun) {
     Write-Host 'Plan (hiçbir şey silinmedi):' -ForegroundColor Yellow
     Write-Host ('  1. yedek: $env:TEMP\rebuild-baseline-*')
     Write-Host ('  2. sil  : ' + $buildAbs)
-    Write-Host ('  3. init : init-project -Name "' + [string]$manifest.name + '" (recipe/project.json)')
+    Write-Host ('  3. init : init-project -Name "' + [string]$manifest.name + '" -Profile full (recipe/project.json)')
     foreach ($d in @($manifest.documents)) {
         Write-Host ('  4. fill : ' + [string]$d.schema + ' → ' + [string]$d.out)
     }
@@ -159,7 +159,7 @@ foreach ($c in $carry) {
     }
 }
 
-& (Join-Path $root 'scripts/init-project.ps1') -Name ([string]$manifest.name) -Path $buildAbs -Answers (Join-Path $recipeTmp 'project.json') -NonInteractive
+& (Join-Path $root 'scripts/init-project.ps1') -Name ([string]$manifest.name) -Path $buildAbs -Profile full -Answers (Join-Path $recipeTmp 'project.json') -NonInteractive
 $initCode = $LASTEXITCODE
 if ($initCode -ne 0) { throw ('init-project FAIL (exit ' + $initCode + ')') }
 

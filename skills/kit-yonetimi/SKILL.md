@@ -144,8 +144,10 @@ Bu kittten yeni bir fabrika kopyası üretmek için:
 ### Proje init — universal iskeleti projeye özel doldur
 
 ```powershell
-.\scripts\init-project.ps1 -Name "Sipariş Servisi"
+.\scripts\init-project.ps1 -Name "Sipariş Servisi" -Profile full
 ```
+
+Varsayılan profil `lite`: yeni lite proje `node scripts/kit.mjs init "<Ad>" --path <klasör>` ile kurulur (PowerShell girişi de buna devreder). Aşağıdaki akış `full` profil içindir.
 
 Tek görüşmede dört dosya üretir: `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/handoff.md`. Klasör varsa kit klasörlerini tazeler (`scripts/`, `templates/`, `.agents/`, `skills/`, `teams/`); proje dosyalarına (`AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/`) yalnızca yoksa dokunur. — mevcut dört doküman **ezilmez**, eksik olan `fill -Only` ile tamamlanır. `-Force` verilirse dördü de cevaplardan yeniden yazılır (yıkıcı).
 

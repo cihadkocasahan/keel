@@ -2,6 +2,8 @@
 # Kullanım:
 #   .\scripts\init-project.ps1 -Name "Sipariş Servisi" -Path D:\projects\siparis-servisi -Profile lite -Stack rust -InitGit
 #   .\scripts\init-project.ps1 -Name "Sipariş Servisi" -Profile full -NonInteractive
+# Varsayılan profil lite. Yeni lite proje Node varsa node scripts/kit.mjs init ile kurulur (ADR 0015/0016);
+# mevcut proje (agent.config.json var), -RecordAlignment ve -Legacy PowerShell yolunda kalır.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true, Position = 0)]
@@ -12,7 +14,7 @@ param(
     [string]$Answers,
 
     [ValidateSet('full', 'lite')]
-    [string]$Profile = 'full',
+    [string]$Profile = 'lite',
 
     [ValidateSet('auto', 'generic', 'rust', 'ts', 'py', 'delphi', 'go', 'dotnet')]
     [string]$Stack = 'auto',
@@ -24,7 +26,10 @@ param(
     [switch]$Force,
 
     [switch]$WithDocs,
-    [switch]$RecordAlignment
+    [switch]$RecordAlignment,
+
+    # Node'a devretmeden PowerShell uygulamasıyla kur (tests/init-parity.ps1 karşılaştırması için).
+    [switch]$Legacy
 )
 
 $ErrorActionPreference = 'Stop'
@@ -70,6 +75,21 @@ if (-not $Path) {
 }
 else {
     $Path = Resolve-AbsPath $root $Path
+}
+
+# Yeni lite proje: tek uygulama Node'da (kit.mjs init aynı yük listesini ve şablonları okur).
+if ($Profile -eq 'lite' -and -not $Legacy -and -not $RecordAlignment -and
+    -not (Test-Path -LiteralPath (Join-Path $Path 'agent.config.json'))) {
+    $nodeCmd = Get-Command node -ErrorAction SilentlyContinue
+    if ($nodeCmd) {
+        $nodeArgs = @((Join-Path $PSScriptRoot 'kit.mjs'), 'init', $Name, '--path', $Path, '--stack', $Stack)
+        if ($InitGit) { $nodeArgs += '--git' }
+        if ($Force) { $nodeArgs += '--force' }
+        if ($WithDocs) { $nodeArgs += '--docs' }
+        & $nodeCmd.Source @nodeArgs
+        exit $LASTEXITCODE
+    }
+    Write-Host '[NOT] node yok; lite proje PowerShell uygulamasıyla kuruluyor.' -ForegroundColor Yellow
 }
 
 $projProfile = Get-ProjectProfile -TargetRoot $Path

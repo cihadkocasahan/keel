@@ -76,20 +76,20 @@ if ($hasProfile) {
     }
     $roles = @('coordination', 'implementation', 'review')
     $gates = @(
-        @{ id = 'scope'; stages = @('Review', 'Release'); area = 'core'; independent = $false },
-        @{ id = 'verification'; stages = @('Review', 'Release'); area = 'core'; independent = $false },
-        @{ id = 'independent-review'; stages = @('Review', 'Release'); area = 'core'; independent = $true },
-        @{ id = 'product-acceptance'; stages = @('Release'); area = 'core'; independent = $false }
+        [ordered]@{ id = 'scope'; stages = @('Review', 'Release'); area = 'core'; independent = $false },
+        [ordered]@{ id = 'verification'; stages = @('Review', 'Release'); area = 'core'; independent = $false },
+        [ordered]@{ id = 'independent-review'; stages = @('Review', 'Release'); area = 'core'; independent = $true },
+        [ordered]@{ id = 'product-acceptance'; stages = @('Release'); area = 'core'; independent = $false }
     )
     foreach ($name in $areas.Keys) {
         $roles += $name
-        $gates += @{ id = "$name-acceptance"; stages = @('Release'); area = $name; independent = $false }
+        $gates += [ordered]@{ id = "$name-acceptance"; stages = @('Release'); area = $name; independent = $false }
     }
     $profile = [ordered]@{
         schema      = 1
         stack       = $Stack
         projectKind = $(if ($projProfile) { $projProfile.projectKind } else { 'generic' })
-        stacks      = $(if ($projProfile) { @($projProfile.stacks) } else { @() })
+        stacks      = @(if ($projProfile) { $projProfile.stacks })
         team        = $teamPath
         roles       = $roles
         signals     = $areas

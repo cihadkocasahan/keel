@@ -84,7 +84,7 @@ $today = (Get-Date).ToString('yyyy-MM-dd')
 $starter = @"
 # CONTEXT — $Name
 
-> Canlı durum dosyası. İlk dolgu: .\scripts\init-project.ps1 -Name "$Name"
+> Canlı durum dosyası. İlk dolgu: .\scripts\init-project.ps1 -Name "$Name" -Profile full
 > Son güncelleme: $today · Sürüm: 0.1.0
 
 ## Şu an neredeyiz
@@ -106,7 +106,7 @@ $starter = @"
 
 ## Sıradaki adım
 
-1. .\scripts\init-project.ps1 -Name "$Name"
+1. .\scripts\init-project.ps1 -Name "$Name" -Profile full
 "@
 [System.IO.File]::WriteAllText((Join-Path $target 'CONTEXT.md'), $starter, (New-Object System.Text.UTF8Encoding($false)))
 

@@ -1,21 +1,23 @@
 # CONTEXT — agent-env-setup
 
 > Canlı durum dosyası. Her oturum açılışında okunur, her dilim kapanışında güncellenir.
-> Son güncelleme: 2026-12-12 · Sürüm: 0.34.1 (handoff)
+> Son güncelleme: 2026-12-12 · Sürüm: 0.34.1 (ADR 0016 dilim 2a)
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **ADR 0016 dilim 2a — TAMAM (2026-12-12):** `kit.mjs index` ve `kit.mjs init` Node'da; `init-project.ps1` varsayılanı `lite`, yeni lite projeyi Node'a devreder (`-Legacy` PowerShell yolu). `tests/init-parity.ps1` boş, Rust, Python ve `--git` senaryolarında iki init'in aynı projeyi kurduğunu ölçer. `INDEX.md` artık Git dışı `docs/team` klasörüne bakmıyor (CI'da hep bayat çıkıyordu); CI Node 22.
 - **Kalıcı iş akışı:** `scripts/workflow.mjs` kit, Lite ve Full projelerde kullanılabilir. Uygulama ve inceleme ayrı adımlar, durum yerelde kalıcı. Özel tarifler `.devin/workflows/` altında tutulur.
-- **Dağıtım ve devir (2026-12-09):** `f4d83a9` kit entegrasyonu, `c4a049e` demo hizalaması. 12 dış projede doğrulama ve CLI sorgusu geçti. Demo dahil 13 kit kopyasında son `DryRun` fark bulmadı. Dış proje değişiklikleri yerel çalışma ağaçlarında.
-- **PowerShell girişi (2026-12-09):** `28d5b03` ile `scripts/workflow.ps1` aynı yürütücüyü PowerShell’den çağırıyor. Demo dahil 13 kopya güncellendi ve `List` doğrulandı.
+- **Depo geçmişi:** Geçmiş `67e4fff` ile kit 0.34.0'da temiz başladı (eski `develop` `e0a3819` ağacına eşit). Önceki 39 commit ve depo içi demo projesi depo dışında git bundle olarak arşivlendi. Sonraki commit'ler: `f436290` (INDEX Node'da), `ae088e9` (lite init Node'da), ardından dilim 2a'nın kalanı.
+- **Dağıtım ve devir (2026-12-09):** 12 dış projede doğrulama ve CLI sorgusu geçti. Dış proje değişiklikleri yerel çalışma ağaçlarında.
+- **PowerShell girişi (2026-12-09):** `scripts/workflow.ps1` aynı yürütücüyü PowerShell’den çağırıyor; `List` dış kopyalarda doğrulandı.
 
-- **Agent Plugins 1.0.0 (0.34.1) — TAMAMLANDI:** `plugin.json` (name `agent-env-setup`, v0.34.1, author object, keywords) ve `mcp.json` (stdio, `node mcp/kit-server.mjs`) köke eklendi. 20 skills SKILL.md frontmatter (`name`+`description`) zaten uygundu, değişiklik gerekmedi. `AGENTS.md` §4 klasör haritası güncellendi. Commit: `289a234` (feat) + `8bafed7` (fix: version sync) → `develop` branch'inde.
+- **Agent Plugins 1.0.0 (0.34.1) — TAMAMLANDI:** `plugin.json` (name `agent-env-setup`, v0.34.1, author object, keywords) ve `mcp.json` (stdio, `node mcp/kit-server.mjs`) köke eklendi. 20 skills SKILL.md frontmatter (`name`+`description`) zaten uygundu, değişiklik gerekmedi. `AGENTS.md` §4 klasör haritası güncellendi.
 - **Aşama:** Fabrika + denetim + kalite katmanı tamam. MCP yüzeyi (9 araç) çalışıyor; uçtan uca akış `flow-test.ps1` ile CI'da doğrulanıyor. Türe göre kalite denetimi `quality-review` skill'i olarak eklendi. **Hizalanma katmanı** eklendi: `alignment-test.ps1` taze ajanın projeyi yalnızca dosyalardan okuyabildiğini 28 kontrolle kanıtlıyor; proje sözleşmesi “İlk komut” satırı ve platform vaadi taşıyor. **Yeniden üretim** eklendi: `rebuild-project.ps1` projeyi kendi `recipe/` tarifinden sıfırdan üretiyor; aynı tariften iki üretim birebir aynı çıktı verdi. **Kabuk yedeği** eklendi: “İlk komut” bash için `powershell.exe -File ./scripts/verify.ps1` eşdeğerini ve “powershell yoksa risk yaz” kuralını taşıyor.
-- **Ürün kabulü:** Yaşam döngüsü, bootstrap ve `quality-review` güncellendi. Lite/full init, önizleme, hizalama ve Review/Release kanıtı geçici örneklerde doğrulandı. **Demo durumu:** — demo projesi `list`, `ax`, `click` ve **dilim 003 (`type`)** tamam (`20` birim + `10` smoke testi, `clippy` temiz), sıradaki dilim 004 (ekran görüntüsü).
+- **Ürün kabulü:** Yaşam döngüsü, bootstrap ve `quality-review` güncellendi. Lite/full init, önizleme, hizalama ve Review/Release kanıtı geçici örneklerde doğrulandı.
 - **Asgari kapı (0.27.0):** PowerShell'siz ortamlar için `node scripts/handoff-check.mjs` — placeholder, boş `@required`, `CONTEXT NEXT = handoff NEXT`. Kök `CONTEXT.md` ilk kez anchor'landı (NOW/DECISIONS/OPEN_QUESTIONS/NEXT).
 - **Ekip keşfi (0.28.0):** proje sözleşmesi `teams/<ekip>/TEAM.md` + `team.ps1` kütüğünü anıyor; `alignment-test` 29. kontrolle bunu zorunlu tutuyor. Amaç: prompt'ta “ekip kullan” demeden ajanın keşfetmesi.
 - **Git yönetimi (0.29.0):** `checkpoint.ps1` — kapılar yeşilse commit, kırmızıysa hayır. Gerçek ajan turu dilimi bitirdi (Cargo iskeleti, 3 test, verify 0) ama commit atmadı; diskte 7 değişiklik sahipsiz kaldı. Ayrıca ajanın `CONTEXT NEXT` ≠ `handoff NEXT` drift'ini `handoff-check` yakaladı.
-- **Üretim doğrulama (0.30.0):** `production-converge.ps1` — tariften geçici kopya doğurur, her turda silip yeniden üretir, kapıları koşar ve sha karşılaştırır. Demo: 2 tur = aynı sha, ~6-7 sn/tur, `ÜRETİM: OLGUN`. Gerçek proje (ajanın dilim 1 kodu) yıkılmaz.
+- **Üretim doğrulama (0.30.0):** `production-converge.ps1` — tariften geçici kopya doğurur, her turda silip yeniden üretir, kapıları koşar ve sha karşılaştırır. `projects/` altında tarifli proje yoksa `atlandı` der. Gerçek proje yıkılmaz.
 - **Araştırma (2026-11-16):** `research/2026-11-16-github.md`, `-forge-alternatifleri.md`, `-uretim-motorlari.md`, `-local-skill-envanteri.md`, `-platform-dortlu.md`, `-platform-editorler.md`, `-ekip-tasarimi.md`.
 - **Depo:** `git init` + commit'ler atıldı; CI dört kapı: kök `verify -Strict`, `sync-kit -DryRun`, `index -Check`, `flow-test`, ardından her kopyada `verify -Strict` + `index -Check`.
 - **Hazır olan:** 15 şablon + 14 şema · 19 script (18 komut + `_lib`) · 24 denetim kuralı (R01–R24) · `designer/` (15 brif) · 19 skill (10 kit bileşeni + 9 kapasite) · 3 ekip (`kit-gelistirme`, `ozellik-teslimi`, `rust-backend`) · ADR 0001–0014 · `INDEX.md` · `team.ps1` kütüğü · MCP (9 araç) · `flow-test.ps1` v2 (25 kontrol) · `flow-converge.ps1` (2 ardışık yeşil) · `alignment-test.ps1` (28 kontrol, `-AuditOnly`) · `rebuild-project.ps1` (tariften sıfırdan üretim) · `sprint` şablonu + `sprint-plan`
@@ -37,7 +39,7 @@
 - **Odak Kilidi ve Bekleyen Kuyruk (2026-12-09):** `AGENTS.md` (`R9`), `project-agents.md`, `init-project.ps1`, `orchestration.md` ve `user-profile.template.md` içine "elindeki iş bitmeden yeni konuya atlama, `.agents/user-profile.md` → `Bekleyen Kuyruk` altına öncelik sırasıyla not et" kuralı eklendi; `sync-context -Mode Open` kuyruğu da gösterir.
 - **Aşama Checkpointer, Telemetri ve Trace→Kural Taslağı (2026-12-09):** `session.ps1` içine `-Stage` (`plan`/`build`/`verify`/`review`/`release`) ve kapanış telemetrisi (`durationSec`, `changedFilesCount`), `session-retro.ps1` içine `avgDurationSec`, `stageCounts` ve tekrarlayan anomaliler için `ruleDrafts` (AGENTS.md/TEAM.md kural taslağı) eklendi.
 - **Kit Kökü MkDocs + Zorunlu Doküman Seçimi (2026-12-09):** Kit kökünde `mkdocs.yml`, `docs/index.md`, `docs/nasil-guncellenir.md` kuruldu; `BOOTSTRAP.md`, `orchestration.md`, `init-project.ps1` ve `project-agents.md` içine hedefte dokümantasyon düzenini mutlaka seçme kuralı (varsayılan `mkdocs`) eklendi.
-- **Eval Seti + Kritik Yüzey Interrupt + Demo Dilim 003 (2026-12-09):** `tests/evals.ps1` (`5/5` davranışsal regresyon eval), `checkpoint.ps1` kritik yüzey `interrupt` kilidi (`-Evidence` / `-AcknowledgeCritical`) ve `projects/demo-computer-use` `type` alt komutu (`30` test + `clippy` temiz) tamamlandı.
+- **Eval Seti + Kritik Yüzey Interrupt (2026-12-09):** `tests/evals.ps1` (`5/5` davranışsal regresyon eval) ve `checkpoint.ps1` kritik yüzey `interrupt` kilidi (`-Evidence` / `-AcknowledgeCritical`) tamamlandı.
 
 <!-- @end -->
 
@@ -96,6 +98,6 @@
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
 
-ADR 0016 dilim 2: `payload/` ayrımı ve proje içi `.agents/` ad alanı; `kit.mjs init` yeni düzene göre Node'da (varsayılan lite, etkileşimsiz). Önce `node scripts/kit.mjs manifest` çıktısını yeni yerleşime eşle; kilit ve `status` dilim 1'de hazır.
+ADR 0016 dilim 2b: `payload/` ayrımı ve projede kitin `.agents/` ad alanına taşınması; `project-workflow.ps1` içindeki ekip metni `team.md.tpl` ile birleşir. Full profil init'i Node'a taşınana kadar `init-project.ps1 -Profile full` kalır. Önce `node scripts/kit.mjs manifest` çıktısını yeni yerleşime eşle.
 
 <!-- @end -->

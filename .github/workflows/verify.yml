@@ -51,6 +51,10 @@ jobs:
         shell: powershell
         run: .\tests\index-parity.ps1
 
+      - name: Node init matches PowerShell init (empty, rust, py, git)
+        shell: powershell
+        run: .\tests\init-parity.ps1
+
       - name: Alignment test (fresh agent readiness)
         shell: powershell
         run: .\scripts\alignment-test.ps1

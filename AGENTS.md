@@ -45,8 +45,8 @@ Okumadan dosya yazma. `CONTEXT.md` yoksa veya bayatsa ilk iş onu güncellemek.
 ## 3. Komutlar
 
 ```powershell
-# Yeni proje türet (önerilen: -Profile lite ile kit dışı klasöre, ör. D:\projects\<slug>)
-.\scripts\init-project.ps1 -Name "siparis-servisi" -Path D:\projects\siparis-servisi -Profile lite -Stack rust -InitGit
+# Yeni proje türet (lite, etkileşimsiz; kit dışı klasöre). init-project.ps1 lite için buna devreder.
+node scripts/kit.mjs init "siparis-servisi" --path D:\projects\siparis-servisi --stack rust --git
 
 # Ajan giriş kapısı (yeni veya mevcut projede kurulum/hizalama): BOOTSTRAP.md
 # Mevcut / eski projeyi kayıpsız hizala (önce DryRun, sonra -Apply):
@@ -163,11 +163,11 @@ agent.config.json      kimlik kartı: kind, kitVersion, şablonlar, init geçmi�
   workflows/           lifecycle.md · orchestration.md (subagent/swarm/loop/oturum/doküman)
   schemas/             *.json — şablonun soru listesi ve çıktı yolu
 designer/              initiator katmanı: DESIGNER.md + briefs/ (şablon tasarımı)
-templates/             *.md — üretilmiş anchor'lı şablonlar (13 adet)
+templates/             *.md — üretilmiş anchor'lı şablonlar (15 adet)
 skills/                tek başına yetenekler (SKILL.md) — paketler ve proje türevleri
-scripts/               kit.mjs + lib/ (Node çekirdeği: verify, open, manifest, lock/status — ADR 0015/0016; yük listesi lib/payload.json) · link-skills.mjs (Node, platform yetenek köprüsü) · new-project · init-project · align-project · new-template · new-kit · new-skill · new-skills · extend-skill · new-team · sync-kit · sync-context · session · session-retro · doc-check · docs-site · project-workflow · checkpoint · ask · fill · verify · index · team · flow-test · flow-converge · alignment-test · rebuild-project · _lib
+scripts/               kit.mjs + lib/ (Node çekirdeği: verify, open, init, index, manifest, lock/status — ADR 0015/0016; yük listesi lib/payload.json) · link-skills.mjs (Node, platform yetenek köprüsü) · new-project · init-project · align-project · new-template · new-kit · new-skill · new-skills · extend-skill · new-team · sync-kit · sync-context · session · session-retro · doc-check · docs-site · project-workflow · checkpoint · ask · fill · verify · index · team · flow-test · flow-converge · alignment-test · rebuild-project · _lib
 teams/                 ekipler (TEAM.md + members/<slug>/SKILL.md)
-tests/                 yalnız kit kökü için kalıcı testler: `self-test.ps1`, `evals.ps1`; PowerShell'siz çalışanlar `lint-ps-strings.mjs`, `mcp-smoke.mjs`, `workflow.test.mjs` (projelere taşınmaz)
+tests/                 yalnız kit kökü için kalıcı testler: `self-test.ps1`, `evals.ps1`, `*-parity.ps1` (Node = PowerShell); PowerShell'siz çalışanlar `lint-ps-strings.mjs`, `mcp-smoke.mjs`, `workflow.test.mjs` (projelere taşınmaz)
 projects/              kittten türetilmiş projeler (kendi `recipe/` tarifini taşır)
 kits/                  kittten üretilmiş yeni fabrikalar
 docs/adr/              bu kitin kendi kararları

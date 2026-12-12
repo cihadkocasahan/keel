@@ -97,7 +97,7 @@ Hazır framework'lerde olmayan parça: **anchor'lı şablon doldurma + makine de
 - `CONTEXT.md` — kitin canlı durumu
 - `.agents/` — kurallar (`audit.rules`), personalar, iş akışı, şemalar
 - `designer/` — şablon tasarım katmanı (`DESIGNER.md` + `briefs/`)
-- `templates/` — üretilmiş anchor'lı markdown şablonları (13 adet)
+- `templates/` — üretilmiş anchor'lı markdown şablonları (15 adet)
 - `agent.config.json` — künye: bu klasörü hangi kit, hangi sürüm, hangi şablonlarla üretti
 - `kits/` — bu kittten üretilmiş yeni fabrikalar
 - `scripts/` — `new-project`, `init-project`, `sync-kit`, `ask`, `fill`, `verify`, `new-skill`, `new-team`
