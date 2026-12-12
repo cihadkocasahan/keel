@@ -11,7 +11,8 @@ param(
 )
 
 # Uygulama: node scripts/kit.mjs context (scripts/lib/context.mjs). Bu betik yalnız argümanları aktarır.
-$arguments = @('context', $Mode.ToLowerInvariant(), "--root=$(Split-Path -Parent $PSScriptRoot)")
+# Kök: kit.mjs kendi yerinden bulur (scripts/ veya .agents/bin/).
+$arguments = @('context', $Mode.ToLowerInvariant())
 if ($Compact) { $arguments += '--compact' }
 if ($SkipVerify) { $arguments += '--skip-verify' }
 if ($HandoffId) { $arguments += "--handoff-id=$HandoffId" }

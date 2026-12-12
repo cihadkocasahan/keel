@@ -11,8 +11,9 @@ param(
 )
 
 # Uygulama: node scripts/kit.mjs doc-check (scripts/lib/doc-check.mjs). Bu betik yalnız argümanları aktarır.
-$rootArg = if ([string]::IsNullOrWhiteSpace($Path)) { Split-Path -Parent $PSScriptRoot } else { $Path }
-$arguments = @('doc-check', "--root=$rootArg")
+# Kök verilmezse kit.mjs kendi yerinden bulur (scripts/ veya .agents/bin/).
+$arguments = @('doc-check')
+if (-not [string]::IsNullOrWhiteSpace($Path)) { $arguments += "--root=$Path" }
 if ($Strict) { $arguments += '--strict' }
 
 $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1

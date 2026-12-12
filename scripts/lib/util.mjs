@@ -1,7 +1,6 @@
 // util.mjs — Node araçlarının paylaştığı küçük yardımcılar (projeye de taşınır).
-import { spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -50,13 +49,16 @@ export function withProjectLock(root, fn, { timeoutMs = 30000, staleMs = 120000 
   try { return fn(); } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
-// Henüz Node'a taşınmamış bir PowerShell betiğini çalıştırır (Windows PowerShell, yoksa pwsh).
-// Dönüş: { status, missing } — missing, iki kabuk da bulunamadıysa true.
-export function runPowerShell(file, args = [], opts = {}) {
-  for (const shell of ['powershell', 'pwsh']) {
-    const r = spawnSync(shell, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', file, ...args], { stdio: 'inherit', ...opts });
-    if (r.error?.code === 'ENOENT') continue;
-    return { status: r.status ?? 1, missing: false };
-  }
-  return { status: 1, missing: true };
+
+// Kit araçlarının yeri: üretilen projede .agents/bin (ADR 0016), kit deposunda ve eski düzendeki projede scripts.
+export const BIN_DIRS = ['.agents/bin', 'scripts'];
+export function toolRel(root, name) {
+  for (const dir of BIN_DIRS) if (existsSync(path.join(root, dir, name))) return `${dir}/${name}`;
+  return null;
 }
+export const hasTool = (root, ...names) => names.some((n) => toolRel(root, n) !== null);
+// Komut örneklerinde gösterilecek klasör: projede .agents/bin varsa o, yoksa scripts.
+export const binRel = (root) => (existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts');
+// kit.mjs'in bulunduğu klasörden kök: <kök>/.agents/bin veya <kök>/scripts.
+export const rootFromBin = (binDir) => (path.basename(binDir) === 'bin' && path.basename(path.dirname(binDir)) === '.agents'
+  ? path.resolve(binDir, '..', '..') : path.resolve(binDir, '..'));

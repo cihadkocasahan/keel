@@ -11,7 +11,7 @@ import { docCheck } from '../scripts/lib/doc-check.mjs';
 import { docsInit } from '../scripts/lib/docs-site.mjs';
 
 const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = (root, ...args) => spawnSync(process.execPath, [path.join(root, 'scripts/kit.mjs'), ...args], { encoding: 'utf8' });
+const cli = (root, ...args) => spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), ...args], { encoding: 'utf8' });
 const capture = () => { const out = []; const log = (l) => out.push(String(l)); log.text = () => out.join('\n'); return log; };
 
 function withProject(fn) {

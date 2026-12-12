@@ -14,7 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathWithin, protectRecord, readPathList, readSessions } from './session.mjs';
 import { verifyEvidence } from './project-workflow.mjs';
-import { readText, runPowerShell, slugify, today, withProjectLock } from './util.mjs';
+import { hasTool, readText, slugify, today, toolRel, withProjectLock } from './util.mjs';
 
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 class Exit { constructor(code) { this.code = code; } }
@@ -131,18 +131,17 @@ export function criticalHits(target, selected) {
 
 function gates(kitRoot, target, selected, o, log) {
   const node = process.execPath;
-  const cli = existsSync(path.join(target, 'scripts/kit.mjs')) ? path.join(target, 'scripts/kit.mjs') : path.join(kitRoot, 'scripts/kit.mjs');
+  const cli = path.join(...(hasTool(target, 'kit.mjs') ? [target, toolRel(target, 'kit.mjs')] : [kitRoot, toolRel(kitRoot, 'kit.mjs') ?? 'scripts/kit.mjs']));
   const run = (args) => spawnSync(node, args, { stdio: 'inherit', cwd: target }).status ?? 1;
-  const has = (rel) => existsSync(path.join(target, rel));
 
-  if (has('scripts/verify.ps1') || has('scripts/kit.mjs')) {
+  if (hasTool(target, 'verify.ps1', 'kit.mjs')) {
     if (run([cli, 'verify', '--root', target, '--strict']) !== 0) { log('CHECKPOINT: FAIL — verify kırmızı, commit atılmadı.'); throw new Exit(1); }
   }
-  if (has('scripts/index.ps1') || has('scripts/lib/index.mjs')) {
+  if (hasTool(target, 'index.ps1', 'lib/index.mjs')) {
     if (run([cli, 'index', '--root', target, '--check']) !== 0) { log('CHECKPOINT: FAIL — INDEX bayat, commit atılmadı.'); throw new Exit(1); }
   }
-  if (has('scripts/handoff-check.mjs')) {
-    if (run([path.join(target, 'scripts/handoff-check.mjs')]) !== 0) {
+  if (hasTool(target, 'handoff-check.mjs')) {
+    if (run([path.join(target, toolRel(target, 'handoff-check.mjs'))]) !== 0) {
       log('CHECKPOINT: FAIL — devir tutarsız (CONTEXT NEXT ≠ handoff NEXT), commit atılmadı.');
       throw new Exit(1);
     }
@@ -176,7 +175,7 @@ function resolveTarget(kitRoot, project, cwd) {
   return candidate;
 }
 
-export function checkpoint(kitRoot, o, log = console.log) {
+export async function checkpoint(kitRoot, o, log = console.log) {
   const message = String(o.message ?? '');
   const target = resolveTarget(kitRoot, o.project, o.cwd ?? process.cwd());
   if (!message.trim()) { log('KULLANIM: --message zorunlu (tek satır İngilizce özet).'); return 2; }
@@ -295,20 +294,22 @@ export function checkpoint(kitRoot, o, log = console.log) {
     throw e;
   }
 
-  // Bellek notu (yerel + varsa mem0): yalnız kit kökünde bulunan PowerShell betiği.
-  const sink = path.join(kitRoot, 'scripts/memory-sink.ps1');
-  if (existsSync(sink)) runPowerShell(sink, ['-Message', message, '-Project', path.basename(target), '-Sha', sha, '-Next', nextText]);
+  // Bellek notu (yerel + varsa mem0): yalnız memory-sink taşıyan kökte (kit deposu, full proje); lite projede yok.
+  if (hasTool(kitRoot, 'memory-sink.ps1')) {
+    const { memorySink } = await import('./memory-sink.mjs');
+    await memorySink(kitRoot, { message, project: path.basename(target), sha, next: nextText });
+  }
   return 0;
 }
 
-export function runCheckpointCli(o) {
+export async function runCheckpointCli(o) {
   const kitRoot = o.kitRoot;
   const str = (v) => (v === undefined || v === true ? undefined : String(v));
   let files;
   if (o['files-json'] !== undefined) files = JSON.parse(String(o['files-json']));
   else if (str(o.files)) files = String(o.files).split(',').map((f) => f.trim()).filter(Boolean);
   try {
-    return checkpoint(kitRoot, {
+    return await checkpoint(kitRoot, {
       message: str(o.message), project: str(o.project), files, filesFrom: str(o['files-from']), all: !!o.all,
       sessionId: str(o['session-id']), dryRun: !!o['dry-run'], skipGates: !!o['skip-gates'], noHandoff: !!o['no-handoff'],
       includeProjectCode: !!o['include-project-code'], milestone: str(o.milestone), evidence: str(o.evidence),

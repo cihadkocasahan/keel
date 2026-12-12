@@ -9,17 +9,18 @@
 // yenilenir, proje malı dosyalar (AGENTS.md, CONTEXT.md, ekip, profil) korunur, agent.config.json
 // geçmişi sürer ve etkilenen yollar .agents/kit-alignment.json'a yazılır.
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { buildManifest, liteBytes, loadPayload } from './manifest.mjs';
+import { buildManifest, liteBytes, liteEntries, loadPayload, pathRewrites, rewritePaths } from './manifest.mjs';
+import { kitBlock, replaceBlock } from './block.mjs';
 import { lockProject } from './lock.mjs';
 import { buildIndex } from './index.mjs';
 import { projectProfile } from './profile.mjs';
 import { workflowProfile } from './project-workflow.mjs';
 import { docsInit } from './docs-site.mjs';
 import { verify, formatFinding } from './verify.mjs';
-import { alignmentBaseline, writeAlignmentNote } from './align.mjs';
+import { alignmentBaseline, migrateLayout, writeAlignmentNote } from './align.mjs';
 import { isoLocal, readText, slugify, today } from './util.mjs';
 
 const STACKS = ['auto', 'generic', 'rust', 'ts', 'py', 'delphi', 'go', 'dotnet'];
@@ -110,7 +111,10 @@ export function initWorkflow(kitRoot, target, stack, prof = projectProfile(targe
   if (!existsSync(teamFile)) {
     const rows = wf.roles.map((r) => `- **${r}** — ${DUTIES[r]}`).join(os.EOL);
     mkdirSync(path.dirname(teamFile), { recursive: true });
-    writeFileSync(teamFile, renderTemplate(kitRoot, 'team.md.tpl', { ROLES: rows }) + os.EOL);
+    let team = renderTemplate(kitRoot, 'team.md.tpl', { ROLES: rows });
+    // Şablon kit yollarını yazar (full proje scripts/ taşır); lite projede betikler .agents/bin/ altında.
+    if (existsSync(path.join(target, '.agents/bin/kit.mjs'))) team = rewritePaths(team, pathRewrites(loadPayload(kitRoot)));
+    writeFileSync(teamFile, team + os.EOL);
   }
   mkdirSync(path.dirname(wfFile), { recursive: true });
   writeFileSync(wfFile, JSON.stringify(wf, null, 2) + os.EOL);
@@ -161,21 +165,25 @@ export function initProject(kitRoot, { name, target, stack = 'auto', initGit = f
   // Hizalamada önce mevcut durumun ölçüsü alınır; yazılan yollar sonra kayda geçer.
   const before = align ? alignmentBaseline(kitRoot, target, 'lite') : null;
 
-  for (const dir of ['.agents', '.agents/rules', '.agents/workflows', '.agents/adapters', '.agents/logs', 'skills', '.githooks', 'scripts', 'docs', 'docs/adr']) {
+  for (const dir of ['.agents', '.agents/bin', '.agents/rules', '.agents/workflows', '.agents/adapters', '.agents/logs', 'skills', '.githooks', 'docs', 'docs/adr']) {
     mkdirSync(path.join(target, dir), { recursive: true });
   }
 
-  // Kit dosyaları (lite): profil bölümleri çıkarılmış bayt; seed dosyaları yalnız yoksa.
+  // Kit dosyaları (lite): betikler .agents/bin/ altına; .md dosyalarında profil bölümleri çıkarılmış ve
+  // kit yolları proje yollarına çevrilmiş bayt. Seed dosyaları yalnız yoksa.
   const payload = loadPayload(kitRoot);
-  for (const rel of payload.lite.files) {
-    const src = path.join(kitRoot, rel);
+  const rewrites = pathRewrites(payload);
+  for (const [rel, srcRel] of liteEntries(payload)) {
+    const src = path.join(kitRoot, srcRel);
     if (!existsSync(src)) continue;
     mkdirSync(path.dirname(path.join(target, rel)), { recursive: true });
-    writeFileSync(path.join(target, rel), liteBytes(src));
+    writeFileSync(path.join(target, rel), liteBytes(src, rewrites));
   }
+  // Eski düzen (kit betikleri scripts/ altında): değişmemiş kopyalar kalkar, proje metnindeki yollar çevrilir.
+  if (align) migrateLayout(kitRoot, target, log);
   for (const [rel, srcRel] of Object.entries(payload.lite.seed ?? {})) {
     const src = path.join(kitRoot, srcRel), dest = path.join(target, rel);
-    if (existsSync(src) && !existsSync(dest)) { mkdirSync(path.dirname(dest), { recursive: true }); copyFileSync(src, dest); }
+    if (existsSync(src) && !existsSync(dest)) { mkdirSync(path.dirname(dest), { recursive: true }); writeFileSync(dest, liteBytes(src, rewrites)); }
   }
 
   const vars = {
@@ -184,11 +192,19 @@ export function initProject(kitRoot, { name, target, stack = 'auto', initGit = f
     KIND: prof.projectKind,
     TOP_DIRS_LINE: prof.topDirs.length ? '\n- **Üst Dizinler:** ' + prof.topDirs.join(', ') : '',
     KIND_NOTE: prof.topDirs.length ? ` (tür: \`${prof.projectKind}\`, dizinler: ${prof.topDirs.join(', ')})` : ` (tür: \`${prof.projectKind}\`)`,
-    VERIFY_CMDS: prof.verifyCommands.length ? prof.verifyCommands.join('\n') : defaultVerifyCommands(stack),
+    VERIFY_CMDS: rewritePaths(prof.verifyCommands.length ? prof.verifyCommands.join('\n') : defaultVerifyCommands(stack), rewrites),
   };
   const t = (n) => renderTemplate(kitRoot, n, vars);
   writeIfMissing(path.join(target, '.agents/rules/audit.rules'), t('audit.rules.tpl'), false);
-  writeIfMissing(path.join(target, 'AGENTS.md'), t('AGENTS.md.tpl'), force);
+  // AGENTS.md proje malıdır; yalnız kit:begin/kit:end arası (yönetilen blok) her hizalamada yenilenir.
+  const block = kitBlock(kitRoot);
+  const agentsFile = path.join(target, 'AGENTS.md');
+  if (!writeIfMissing(agentsFile, renderTemplate(kitRoot, 'AGENTS.md.tpl', { ...vars, KIT_BLOCK: block }), force)) {
+    const current = readFileSync(agentsFile, 'utf8');
+    const next = replaceBlock(current, block);
+    if (next === null) log('[manual] AGENTS.md yönetilen blok (kit:begin/kit:end) yok; kit metni bu dosyada güncellenmez (ADR 0016 adopt).');
+    else if (next !== current) { writeFileSync(agentsFile, next); log('[kit]    AGENTS.md yönetilen blok yenilendi'); }
+  }
   writeIfMissing(path.join(target, 'CONTEXT.md'), t('CONTEXT.md.tpl'), force);
   writeIfMissing(path.join(target, 'CHANGELOG.md'), t('CHANGELOG.md.tpl'), force);
   writeIfMissing(path.join(target, 'docs/handoff.md'), t('handoff.md.tpl'), force);
@@ -250,7 +266,7 @@ export function runInitCli({ kitRoot, name, target, profile = 'lite', stack = 'a
   if (r.fail) { console.log('Denetim FAIL verdi; yukarıdaki bulguları düzelt.'); return 1; }
   console.log('=== Devir ===');
   console.log(`Proje hazır: ${r.target}`);
-  console.log('1) Ajanı bu klasörde aç; ilk komut: node scripts/kit.mjs open --task "<istek>"');
+  console.log('1) Ajanı bu klasörde aç; ilk komut: node .agents/bin/kit.mjs open --task "<istek>"');
   console.log(`2) Kit güncellenince: node "${path.join(kitRoot, 'scripts', 'kit.mjs')}" status --root "${r.target}"  (yükseltme: ADR 0016 dilim 3)`);
   return 0;
 }

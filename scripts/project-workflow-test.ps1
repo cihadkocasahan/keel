@@ -23,14 +23,14 @@ try {
     $fresh = Join-Path $fixture 'fresh'
     & $init -Name 'Fresh' -Path $fresh -Profile lite -Stack generic -NonInteractive | Out-Null
     Assert-True ($LASTEXITCODE -eq 0) 'Lite init failed'
-    Assert-True (Test-Path -LiteralPath (Join-Path $fresh 'scripts/workflow.mjs')) 'Lite init omitted the runner'
-    Assert-True (Test-Path -LiteralPath (Join-Path $fresh 'scripts/workflow.ps1')) 'Lite init omitted the PowerShell entry point'
+    Assert-True (Test-Path -LiteralPath (Join-Path $fresh '.agents/bin/workflow.mjs')) 'Lite init omitted the runner'
+    Assert-True (Test-Path -LiteralPath (Join-Path $fresh '.agents/bin/workflow.ps1')) 'Lite init omitted the PowerShell entry point'
     $freshProfile = Join-Path $fresh '.agents/project-workflow.json'
     $profile = Get-Content -LiteralPath $freshProfile -Raw | ConvertFrom-Json
     Assert-True (Test-Path -LiteralPath (Join-Path $fresh $profile.team)) 'Missing generated team'
-    $open = & (Join-Path $fresh 'scripts/sync-context.ps1') -Mode Open -Compact 6>&1 | Out-String
+    $open = & (Join-Path $fresh '.agents/bin/sync-context.ps1') -Mode Open -Compact 6>&1 | Out-String
     Assert-True ($open.Contains($profile.team)) 'First open did not show team'
-    $close = & (Join-Path $fresh 'scripts/sync-context.ps1') -Mode Close -Compact 6>&1 | Out-String
+    $close = & (Join-Path $fresh '.agents/bin/sync-context.ps1') -Mode Close -Compact 6>&1 | Out-String
     Assert-True ($LASTEXITCODE -eq 0 -and $close.Contains('0 FAIL')) 'Compact close verification failed'
 
     $existing = Join-Path $fixture 'existing'
@@ -39,8 +39,8 @@ try {
     [IO.File]::WriteAllText($sentinel, 'fixture', $utf8)
     $preview = & $align -Path $existing -DryRun 6>&1 | Out-String
     Assert-True ($preview.Contains('release-acceptance')) 'Alignment preview missed installer signal'
-    Assert-True ($preview.Contains('scripts/workflow.mjs')) 'Alignment preview omitted the runner'
-    Assert-True ($preview.Contains('scripts/workflow.ps1')) 'Alignment preview omitted the PowerShell entry point'
+    Assert-True ($preview.Contains('.agents/bin/workflow.mjs')) 'Alignment preview omitted the runner'
+    Assert-True ($preview.Contains('.agents/bin/workflow.ps1')) 'Alignment preview omitted the PowerShell entry point'
     Assert-True ((@(Get-ChildItem -LiteralPath $existing -Force)).Count -eq 1) 'Dry run wrote to the project'
     & git -C $existing init -q
     Assert-True ($LASTEXITCODE -eq 0) 'Fixture git init failed'
@@ -55,7 +55,7 @@ try {
     $existingProfile = Join-Path $existing '.agents/project-workflow.json'
     $initialHash = (Get-FileHash -LiteralPath $existingProfile).Hash
     $initialTeam = (Get-FileHash -LiteralPath (Join-Path $existing $profile.team)).Hash
-    $workflow = Join-Path $existing 'scripts/workflow.ps1'
+    $workflow = Join-Path $existing '.agents/bin/workflow.ps1'
     $recipes = Join-Path $existing '.devin/workflows'
     [void][IO.Directory]::CreateDirectory($recipes)
     $recipe = Join-Path $recipes 'custom.json'
@@ -87,7 +87,7 @@ try {
     Assert-True (Test-Path -LiteralPath (Join-Path $full 'scripts/workflow.ps1')) 'Full init omitted the PowerShell entry point'
     Assert-True (Test-Path -LiteralPath (Join-Path $full '.agents/project-workflow.json')) 'Full init omitted profile'
 
-    $runner = Join-Path $existing 'scripts/project-workflow.ps1'
+    $runner = Join-Path $existing '.agents/bin/project-workflow.ps1'
     $rev = 'a' * 40
     [IO.File]::WriteAllText((Join-Path $existing 'evidence.txt'), 'synthetic fixture evidence', $utf8)
     $record = @{ revision = $rev; implementer = 'builder'; results = @(

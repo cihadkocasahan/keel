@@ -55,6 +55,16 @@ if ($projProfile.verifyCommands.Count -gt 0) {
     Write-Host ('komut : ' + ($projProfile.verifyCommands -join ' ; ')) -ForegroundColor DarkGray
 }
 
+# Kit betiklerinin hedef yeri: lite projede .agents/bin (ADR 0016), full projede scripts.
+$binRel = '.agents/bin'
+$earlyCfg = Join-Path $target 'agent.config.json'
+if (Test-Path -LiteralPath $earlyCfg) {
+    try {
+        $ec = [System.IO.File]::ReadAllText($earlyCfg, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+        if ($ec.profile -eq 'full' -or (-not $ec.profile -and 'project-agents' -in $ec.templates)) { $binRel = 'scripts' }
+    } catch {}
+}
+
 # Mevcut cekirdek ve bilesen taramasi
 $checks = @(
     @{ Rel = 'AGENTS.md'; Label = 'AGENTS.md' },
@@ -63,16 +73,16 @@ $checks = @(
     @{ Rel = 'docs\handoff.md'; Label = 'docs/handoff.md' },
     @{ Rel = '.agents\claims.md'; Label = '.agents/claims.md' },
     @{ Rel = '.agents\adapters\README.md'; Label = '.agents/adapters/README.md' },
-    @{ Rel = 'scripts\session.ps1'; Label = 'scripts/session.ps1' },
-    @{ Rel = 'scripts\checkpoint.ps1'; Label = 'scripts/checkpoint.ps1' },
-    @{ Rel = 'scripts/workflow.mjs'; Label = 'scripts/workflow.mjs' },
-    @{ Rel = 'scripts/workflow.ps1'; Label = 'scripts/workflow.ps1' },
+    @{ Rel = "$binRel/session.ps1"; Label = "$binRel/session.ps1" },
+    @{ Rel = "$binRel/checkpoint.ps1"; Label = "$binRel/checkpoint.ps1" },
+    @{ Rel = "$binRel/workflow.mjs"; Label = "$binRel/workflow.mjs" },
+    @{ Rel = "$binRel/workflow.ps1"; Label = "$binRel/workflow.ps1" },
     @{ Rel = '.agents\workflows\orchestration.md'; Label = '.agents/workflows/orchestration.md' },
     @{ Rel = '.agents\user-profile.md'; Label = '.agents/user-profile.md' },
     @{ Rel = 'teams\project-delivery\TEAM.md'; Label = 'teams/project-delivery/TEAM.md' },
     @{ Rel = '.agents\rules\audit.rules'; Label = '.agents/rules/audit.rules' },
-    @{ Rel = 'scripts\verify.ps1'; Label = 'scripts/verify.ps1' },
-    @{ Rel = 'scripts\sync-context.ps1'; Label = 'scripts/sync-context.ps1' },
+    @{ Rel = "$binRel/verify.ps1"; Label = "$binRel/verify.ps1" },
+    @{ Rel = "$binRel/sync-context.ps1"; Label = "$binRel/sync-context.ps1" },
     @{ Rel = '.githooks\pre-commit'; Label = '.githooks/pre-commit' },
     @{ Rel = 'agent.config.json'; Label = 'agent.config.json' }
 )
@@ -166,7 +176,7 @@ if (Test-Path -LiteralPath $cfgPath) {
 if ($agentsMissingHeadings.Count -gt 0 -and $profile -eq 'lite') {
     $headingNotes = @{
         '## 2. Değişmez kurallar' = 'Araç keşfi, betik kullanımı ve oturum kapsamı için [.agents/workflows/orchestration.md](.agents/workflows/orchestration.md) dosyasını izle.'
-        '## 3. Komutlar' = 'Oturum açılışı için scripts/sync-context.ps1 -Mode Open, denetim için scripts/verify.ps1 -Compact çalıştır.'
+        '## 3. Komutlar' = "Oturum açılışı için $binRel/sync-context.ps1 -Mode Open, denetim için $binRel/verify.ps1 -Compact çalıştır."
         '## 6. Bitirme kriteri' = 'Denetimde 0 FAIL al. Açık oturumu kendi kimliğiyle kapat ve işi devrediyorsan sıradaki komutu kaydet.'
     }
     $append = foreach ($heading in $agentsMissingHeadings) { "$heading`r`n`r`n$($headingNotes[$heading])" }
@@ -223,5 +233,5 @@ if (Test-Path -LiteralPath $ctxPath) {
 if ($foundLegacy.Count -gt 0) {
     Write-Host ('- Diger ajan dosyalarini (' + ($foundLegacy -join ', ') + ') kopyalamadan AGENTS.md + .agents/adapters/ altina isaretci olarak bagla (ADR 0001).')
 }
-Write-Host '- Son kontrol: powershell -ExecutionPolicy Bypass -File scripts\verify.ps1 -Compact'
+Write-Host ('- Son kontrol: powershell -ExecutionPolicy Bypass -File ' + ($binRel -replace '/', '\') + '\verify.ps1 -Compact')
 exit $initCode

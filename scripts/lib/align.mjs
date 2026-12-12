@@ -4,13 +4,15 @@
 // sync-kit.ps1 aynı kaydı PowerShell'den yazmaya devam eder (ADR 0016 dilim 5'e kadar).
 import { createHash, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, renameSync, rmdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { loadPayload } from './manifest.mjs';
+import { liteBytes, liteEntries, loadPayload, pathRewrites, rewritePaths } from './manifest.mjs';
+import { findBlock } from './block.mjs';
 
 // Get-FileHash ile aynı biçim: büyük harfli SHA-256.
-const fileHash = (file) => createHash('sha256').update(readFileSync(file)).digest('hex').toUpperCase();
+const bufHash = (buf) => createHash('sha256').update(buf).digest('hex').toUpperCase();
+const fileHash = (file) => bufHash(readFileSync(file));
 const isFile = (file) => existsSync(file) && statSync(file).isFile();
 const readText = (file) => readFileSync(file, 'utf8').replace(/^﻿/, '');
 
@@ -46,21 +48,29 @@ export function pendingPaths(target) {
 export function alignmentBaseline(kitRoot, target, profile) {
   const payload = loadPayload(kitRoot);
   const local = new RegExp(payload.local);
-  let relative = [];
-  if (profile === 'lite') relative = [...payload.lite.files];
-  else {
+  // expected: proje yolu -> kitin o yola yazacağı baytın hash'i (hizalamanın getirdiği dosyayı tanımak için).
+  const expected = new Map();
+  if (profile === 'lite') {
+    const rewrites = pathRewrites(payload);
+    for (const [rel, src] of liteEntries(payload)) {
+      const abs = path.join(kitRoot, src);
+      if (isFile(abs)) expected.set(rel, bufHash(liteBytes(abs, rewrites)));
+    }
+  } else {
+    const relative = [];
     for (const dir of payload.full.dirs) {
       const abs = path.join(kitRoot, dir);
       if (existsSync(abs)) walk(abs, dir, relative);
     }
+    for (const rel of relative) expected.set(rel, fileHash(path.join(kitRoot, rel)));
   }
-  const paths = [...new Set([...relative.filter((p) => !local.test(p)), ...PROJECT_FILES])].sort();
+  const paths = [...new Set([...[...expected.keys()].filter((p) => !local.test(p)), ...PROJECT_FILES])].sort();
   const hashes = new Map();
   for (const p of paths) {
     const file = path.join(target, p);
     hashes.set(p, isFile(file) ? fileHash(file) : '');
   }
-  return { hashes, pending: pendingPaths(target), sourceFiles: new Set(relative) };
+  return { hashes, pending: pendingPaths(target), expected };
 }
 
 export function writeAlignmentNote(kitRoot, target, baseline, log = () => {}) {
@@ -81,8 +91,7 @@ export function writeAlignmentNote(kitRoot, target, baseline, log = () => {}) {
     if (!isFile(file)) continue;
     const hash = fileHash(file);
     const prior = files.get(p);
-    const source = path.join(kitRoot, p);
-    const adopted = pending !== null && baseline.sourceFiles.has(p) && isFile(source) && hash === fileHash(source);
+    const adopted = pending !== null && baseline.expected.has(p) && hash === baseline.expected.get(p);
     const pendingProjectFile = pending !== null && ['AGENTS.md', 'INDEX.md', '.gitignore'].includes(p) &&
       /orchestration\.md|\bINDEX\b|\.agents\/sessions\.json/i.test(readText(file));
     if (hash === before && !prior && !adopted && !pendingProjectFile) continue;
@@ -106,4 +115,55 @@ export function writeAlignmentNote(kitRoot, target, baseline, log = () => {}) {
   finally { rmSync(temp, { force: true }); }
   log('[kit] hizalama kaydı: .agents/kit-alignment.json');
   return true;
+}
+
+// Proje malı metinlerde kit yolları (ajanın okuduğu, R33'ün denetlediği yerler).
+const TEXT_FILES = ['AGENTS.md', 'CONTEXT.md', 'docs/handoff.md', '.agents/rules/audit.rules', '.agents/user-profile.md'];
+const TEXT_DIRS = ['teams', 'skills', '.agents/adapters', '.agents/workflows', '.agents/rules'];
+
+// Eski düzenden yeni düzene (ADR 0016): kit betikleri projede scripts/ altındaydı, şimdi .agents/bin/.
+// - payload.lite.retired içindeki eski kopya kilitteki hash'le veya kitin bugünkü baytıyla aynıysa silinir
+//   (elle değiştirilmemiş); değilse korunur ve [manual] yazılır.
+// - Boş kalan scripts/lib ve scripts klasörü kalkar (projenin kendi dosyası varsa kalır).
+// - Proje malı metinlerde kit yolu yeni yere çevrilir; AGENTS.md'de yönetilen blok varsa yalnız dışı.
+export function migrateLayout(kitRoot, target, log = () => {}) {
+  const payload = loadPayload(kitRoot);
+  const retired = payload.lite.retired ?? {};
+  let lock = null;
+  try { lock = JSON.parse(readText(path.join(target, '.agents/kit.lock.json'))); } catch { /* kilitsiz eski proje */ }
+  const removed = [], kept = [], rewritten = [];
+  for (const old of Object.keys(retired).sort()) {
+    const file = path.join(target, old);
+    if (!isFile(file)) continue;
+    const hash = fileHash(file);
+    const locked = lock?.files?.[old]?.sha256;
+    const kitCopy = path.join(kitRoot, old);
+    const untouched = (locked && hash === String(locked).toUpperCase()) || (isFile(kitCopy) && hash === fileHash(kitCopy));
+    if (untouched) { rmSync(file); removed.push(old); }
+    else kept.push(old);
+  }
+  for (const dir of ['scripts/lib', 'scripts']) {
+    const abs = path.join(target, dir);
+    try { if (statSync(abs).isDirectory() && readdirSync(abs).length === 0) rmdirSync(abs); } catch { /* yok */ }
+  }
+
+  const rewrites = pathRewrites(payload).filter(([, to]) => existsSync(path.join(target, to.replace(/\\/g, '/'))) || to.endsWith('/') || to.endsWith('\\'));
+  const files = TEXT_FILES.map((p) => path.join(target, p)).filter(isFile);
+  for (const dir of TEXT_DIRS) {
+    const abs = path.join(target, dir);
+    if (existsSync(abs)) { const out = []; walk(abs, dir, out); files.push(...out.filter((p) => p.endsWith('.md')).map((p) => path.join(target, p))); }
+  }
+  for (const file of files) {
+    const text = readFileSync(file, 'utf8');
+    let next;
+    const block = path.basename(file) === 'AGENTS.md' && path.dirname(file) === target ? findBlock(text) : null;
+    if (block) next = rewritePaths(text.slice(0, block.begin), rewrites) + block.inner + rewritePaths(text.slice(block.end), rewrites);
+    else next = rewritePaths(text, rewrites);
+    if (next !== text) { writeFileSync(file, next); rewritten.push(path.relative(target, file).split(path.sep).join('/')); }
+  }
+
+  if (removed.length) log(`[taşıma] eski kit kopyası kaldırıldı (${removed.length}): scripts/ → .agents/bin/`);
+  for (const p of rewritten) log(`[taşıma] yol güncellendi: ${p}`);
+  for (const p of kept) log(`[manual] ${p} elle değiştirilmiş; korundu. Kitin güncel kopyası: ${retired[p] ?? 'yok (kaldırıldı)'}`);
+  return { removed, kept, rewritten };
 }

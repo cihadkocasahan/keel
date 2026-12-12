@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { docCheck } from './doc-check.mjs';
-import { readText } from './util.mjs';
+import { hasTool, readText } from './util.mjs';
 
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 
@@ -66,7 +66,7 @@ export function docsInit(root, log = console.log) {
 export function docsBuild(root, { strict = false } = {}, log = console.log) {
   const yml = path.join(root, 'mkdocs.yml');
   if (!existsSync(yml)) throw fail(`mkdocs.yml bulunamadi (${root}). Once .\\scripts\\docs-site.ps1 -Action Init calistirin.`);
-  if (existsSync(path.join(root, 'scripts/doc-check.ps1')) || existsSync(path.join(root, 'scripts/kit.mjs'))) {
+  if (hasTool(root, 'doc-check.ps1', 'kit.mjs')) {
     const code = docCheck(root, { strict }, log);
     if (code !== 0) return code;
   }

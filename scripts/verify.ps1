@@ -16,7 +16,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-if ([string]::IsNullOrWhiteSpace($Root)) { $Root = Split-Path -Parent $PSScriptRoot }
+if ([string]::IsNullOrWhiteSpace($Root)) {
+    # Kök: kit deposunda scripts/, üretilen projede .agents/bin/ altındayız (ADR 0016).
+    $Root = Split-Path -Parent $PSScriptRoot
+    if ((Split-Path -Leaf $PSScriptRoot) -eq 'bin' -and (Split-Path -Leaf $Root) -eq '.agents') { $Root = Split-Path -Parent $Root }
+}
 $Root = (Resolve-Path -LiteralPath $Root).Path
 
 $nodeCli = Join-Path $PSScriptRoot 'kit.mjs'

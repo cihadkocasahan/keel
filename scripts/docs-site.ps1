@@ -15,7 +15,8 @@ param(
 )
 
 # Uygulama: node scripts/kit.mjs docs-site (scripts/lib/docs-site.mjs). Bu betik yalnız argümanları aktarır.
-$rootArg = if ([string]::IsNullOrWhiteSpace($Path)) { Split-Path -Parent $PSScriptRoot } else { $Path }
+# Kök verilmezse kit.mjs kendi yerinden bulur (scripts/ veya .agents/bin/).
+$rootArg = $Path
 $arguments = @('docs-site', $Action.ToLowerInvariant(), "--root=$rootArg", "--port=$Port")
 if ($Strict) { $arguments += '--strict' }
 

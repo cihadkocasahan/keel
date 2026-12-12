@@ -143,9 +143,43 @@ foreach ($t in $targets) {
         } catch {}
     }
 
-    $alignmentBefore = if (-not $DryRun) {
-        Get-KitAlignmentBaseline $root $t.Dir.FullName $(if ($isLite) { 'lite' } else { 'full' })
+    # Lite kopya Node'a devredilir (ADR 0016): dosya haritası, .agents/bin yolları, eski düzenden
+    # taşıma, kilit, hizalama kaydı ve denetim tek uygulamada (kit.mjs init --align).
+    if ($isLite) {
+        $kitCli = Join-Path $root 'scripts/kit.mjs'
+        if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+            Write-Host ('[' + $t.Rel + '] lite kopya Node ister (ADR 0015); atlandı.') -ForegroundColor Red
+            $failCount++
+            continue
+        }
+        if ($DryRun) {
+            $manifest = (& node $kitCli manifest --profile lite) -join "`n" | ConvertFrom-Json
+            $plan = @()
+            foreach ($p in $manifest.files.PSObject.Properties) {
+                if ($p.Value.owner -ne 'kit') { continue }
+                $dst = Join-Path $t.Dir.FullName $p.Name
+                if (-not (Test-Path -LiteralPath $dst -PathType Leaf)) { $plan += ('  yeni: ' + $p.Name) }
+                elseif ((Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash.ToLowerInvariant() -ne $p.Value.sha256) { $plan += ('  güncellenecek: ' + $p.Name) }
+            }
+            Write-Host ''
+            Write-Host ('[' + $t.Rel + ']  lite · sürüm ' + $before + ' → ' + $rootVersion + ' · ' + $plan.Count + ' kit dosyası değişecek') -ForegroundColor White
+            $plan | ForEach-Object { Write-Host $_ -ForegroundColor Yellow }
+            continue
+        }
+        $liteName = if ($preCard -and $preCard.name) { [string]$preCard.name } else { $t.Dir.Name }
+        $liteStack = if ($preCard -and $preCard.PSObject.Properties['stack'] -and $preCard.stack) { [string]$preCard.stack } else { 'auto' }
+        $liteOut = & node $kitCli init $liteName --path $t.Dir.FullName --align --stack $liteStack 2>&1 | ForEach-Object { "$_" }
+        $liteCode = $LASTEXITCODE
+        Write-Host ''
+        Write-Host ('[' + $t.Rel + ']  lite · sürüm ' + $before + ' → ' + $rootVersion + ' · ' + $(if ($liteCode -eq 0) { 'TAMAM' } else { 'FAIL' })) -ForegroundColor White
+        if ($liteCode -ne 0) {
+            $failCount++
+            $liteOut | ForEach-Object { Write-Host ('  ' + $_) -ForegroundColor DarkGray }
+        }
+        continue
     }
+
+    $alignmentBefore = if (-not $DryRun) { Get-KitAlignmentBaseline $root $t.Dir.FullName 'full' }
 
     $newCount = 0
     $updCount = 0
@@ -154,63 +188,43 @@ foreach ($t in $targets) {
     $newFiles = @()
     $updatedFiles = @()
 
-    if ($isLite) {
-        $liteFiles = Get-LiteKitFiles
-        foreach ($lf in $liteFiles) {
-            $srcPath = Join-Path $root $lf
-            if (-not (Test-Path -LiteralPath $srcPath)) { continue }
-            $dstPath = Join-Path $t.Dir.FullName $lf
-            if (-not (Test-Path -LiteralPath $dstPath)) { $newCount++; $newFiles += $lf }
-            elseif (Test-SameLiteFile -Source $srcPath -Target $dstPath) { $sameCount++ }
-            else { $updCount++; $updatedFiles += $lf }
+    foreach ($dir in $kitOwned) {
+        $srcMap = Get-RelFileMap -Base $root -Dir $dir
+        $dstMap = Get-RelFileMap -Base $t.Dir.FullName -Dir $dir
+
+        foreach ($k in $srcMap.Keys) {
+            if (Test-LocalKitFile ($dir + '/' + $k)) { continue }
+            $dstPath = Join-Path (Join-Path $t.Dir.FullName $dir) $k
+            if (-not $dstMap.ContainsKey($k)) { $newCount++; $newFiles += ($dir + '/' + $k) }
+            elseif (Test-SameFile -Source $srcMap[$k] -Target $dstPath) { $sameCount++ }
+            else { $updCount++; $updatedFiles += ($dir + '/' + $k) }
         }
-        if (-not $DryRun) {
-            foreach ($lf in $liteFiles) {
-                $srcPath = Join-Path $root $lf
-                if (-not (Test-Path -LiteralPath $srcPath)) { continue }
-                Copy-LiteKitFile $srcPath (Join-Path $t.Dir.FullName $lf)
-            }
-        }
+
+        # Kopyada olup kit kökünde olmayan dosyalar silinmez: proje türevi skill,
+        # kopyaya özel şablon vb. olabilir. Yalnız raporlanır.
+        $extra = @($dstMap.Keys | Where-Object { -not $srcMap.ContainsKey($_) })
+        if ($extra.Count -gt 0) { $extraNotes += ($dir + ':' + $extra.Count) }
     }
-    else {
+
+    foreach ($f in $kitFiles) {
+        $srcPath = Join-Path $root $f
+        if (-not (Test-Path -LiteralPath $srcPath)) { continue }
+        $dstPath = Join-Path $t.Dir.FullName $f
+        if (-not (Test-Path -LiteralPath $dstPath)) { $newCount++; $newFiles += $f }
+        elseif (Test-SameFile -Source $srcPath -Target $dstPath) { $sameCount++ }
+        else { $updCount++; $updatedFiles += $f }
+    }
+
+    if (-not $DryRun) {
         foreach ($dir in $kitOwned) {
-            $srcMap = Get-RelFileMap -Base $root -Dir $dir
-            $dstMap = Get-RelFileMap -Base $t.Dir.FullName -Dir $dir
-
-            foreach ($k in $srcMap.Keys) {
-                if (Test-LocalKitFile ($dir + '/' + $k)) { continue }
-                $dstPath = Join-Path (Join-Path $t.Dir.FullName $dir) $k
-                if (-not $dstMap.ContainsKey($k)) { $newCount++; $newFiles += ($dir + '/' + $k) }
-                elseif (Test-SameFile -Source $srcMap[$k] -Target $dstPath) { $sameCount++ }
-                else { $updCount++; $updatedFiles += ($dir + '/' + $k) }
+            $src = Join-Path $root $dir
+            if (Test-Path -LiteralPath $src) {
+                Copy-KitDirectory $root $t.Dir.FullName $dir
             }
-
-            # Kopyada olup kit kökünde olmayan dosyalar silinmez: proje türevi skill,
-            # kopyaya özel şablon vb. olabilir. Yalnız raporlanır.
-            $extra = @($dstMap.Keys | Where-Object { -not $srcMap.ContainsKey($_) })
-            if ($extra.Count -gt 0) { $extraNotes += ($dir + ':' + $extra.Count) }
         }
-
         foreach ($f in $kitFiles) {
-            $srcPath = Join-Path $root $f
-            if (-not (Test-Path -LiteralPath $srcPath)) { continue }
-            $dstPath = Join-Path $t.Dir.FullName $f
-            if (-not (Test-Path -LiteralPath $dstPath)) { $newCount++; $newFiles += $f }
-            elseif (Test-SameFile -Source $srcPath -Target $dstPath) { $sameCount++ }
-            else { $updCount++; $updatedFiles += $f }
-        }
-
-        if (-not $DryRun) {
-            foreach ($dir in $kitOwned) {
-                $src = Join-Path $root $dir
-                if (Test-Path -LiteralPath $src) {
-                    Copy-KitDirectory $root $t.Dir.FullName $dir
-                }
-            }
-            foreach ($f in $kitFiles) {
-                $src = Join-Path $root $f
-                if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination $t.Dir.FullName -Force }
-            }
+            $src = Join-Path $root $f
+            if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination $t.Dir.FullName -Force }
         }
     }
 

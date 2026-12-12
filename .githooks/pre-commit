@@ -11,24 +11,41 @@ if printf '%s' "$STAGED_DIFF" | grep -qE 'SUA[A-Z0-9]{40,}|eyJ[A-Za-z0-9_-]{60,}
     exit 1
 fi
 
-# 2. verify.ps1 kapisi (PowerShell mevcutsa)
-PS_BIN=""
-if command -v powershell.exe >/dev/null 2>&1; then
-    PS_BIN="powershell.exe"
-elif command -v pwsh >/dev/null 2>&1; then
-    PS_BIN="pwsh"
-fi
+# 2. verify kapisi: once Node (tek bagimlilik, ADR 0015), yoksa PowerShell sarmalayicisi.
+#    Kit betikleri uretilen projede .agents/bin/, kit deposunda ve eski duzende scripts/ altinda.
+BIN=""
+for d in .agents/bin scripts; do
+    if [ -f "$d/kit.mjs" ] || [ -f "$d/verify.ps1" ]; then BIN="$d"; break; fi
+done
 
-if [ -n "$PS_BIN" ] && [ -f "scripts/verify.ps1" ]; then
-    "$PS_BIN" -NoProfile -ExecutionPolicy Bypass -File "scripts/verify.ps1" -Root "$ROOT" -Compact >/tmp/kit_verify_precommit.log 2>&1
-    RC=$?
-    if [ "$RC" -ne 0 ]; then
-        echo "[BLOCKED] scripts/verify.ps1 FAIL verdi:"
-        cat /tmp/kit_verify_precommit.log
-        rm -f /tmp/kit_verify_precommit.log
+if [ -n "$BIN" ]; then
+    LOG="${TMPDIR:-/tmp}/kit_verify_precommit.$$.log"
+    RC=0
+    RAN=0
+    if command -v node >/dev/null 2>&1 && [ -f "$BIN/kit.mjs" ]; then
+        node "$BIN/kit.mjs" verify --root "$ROOT" --compact >"$LOG" 2>&1
+        RC=$?
+        RAN=1
+    else
+        PS_BIN=""
+        if command -v powershell.exe >/dev/null 2>&1; then
+            PS_BIN="powershell.exe"
+        elif command -v pwsh >/dev/null 2>&1; then
+            PS_BIN="pwsh"
+        fi
+        if [ -n "$PS_BIN" ] && [ -f "$BIN/verify.ps1" ]; then
+            "$PS_BIN" -NoProfile -ExecutionPolicy Bypass -File "$BIN/verify.ps1" -Root "$ROOT" -Compact >"$LOG" 2>&1
+            RC=$?
+            RAN=1
+        fi
+    fi
+    if [ "$RAN" -eq 1 ] && [ "$RC" -ne 0 ]; then
+        echo "[BLOCKED] $BIN verify FAIL verdi:"
+        cat "$LOG"
+        rm -f "$LOG"
         exit 1
     fi
-    rm -f /tmp/kit_verify_precommit.log
+    rm -f "$LOG"
 fi
 
 # 3. Uyari-only kontrol (kod degisip CONTEXT/CHANGELOG staged degilse)

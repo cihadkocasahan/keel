@@ -14,7 +14,8 @@ param(
 )
 
 # Uygulama: node scripts/kit.mjs session-retro (scripts/lib/session-retro.mjs). Bu betik yalnız argümanları aktarır.
-$rootArg = if ([string]::IsNullOrWhiteSpace($Path)) { Split-Path -Parent $PSScriptRoot } else { $Path }
+# Kök verilmezse kit.mjs kendi yerinden bulur (scripts/ veya .agents/bin/).
+$rootArg = $Path
 $arguments = @('session-retro', "--root=$rootArg", "--last=$Last", "--stale-hours=$StaleHours")
 if ($RunChecks) { $arguments += '--run-checks' }
 if ($WriteReport) { $arguments += '--write-report' }

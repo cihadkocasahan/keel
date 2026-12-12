@@ -24,8 +24,8 @@ function withProject(fn) {
     git(root, 'config', 'core.autocrlf', 'false');
     git(root, 'add', '-A');
     git(root, 'commit', '-q', '-m', 'init');
-    const run = (...args) => spawnSync(process.execPath, [path.join(root, 'scripts/kit.mjs'), 'checkpoint', ...args], { cwd: root, encoding: 'utf8' });
-    const session = (...args) => spawnSync(process.execPath, [path.join(root, 'scripts/kit.mjs'), 'session', ...args, `--path=${root}`], { encoding: 'utf8' });
+    const run = (...args) => spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'checkpoint', ...args], { cwd: root, encoding: 'utf8' });
+    const session = (...args) => spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'session', ...args, `--path=${root}`], { encoding: 'utf8' });
     return fn({ root, run, session });
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }

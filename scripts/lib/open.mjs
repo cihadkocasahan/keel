@@ -176,7 +176,7 @@ export function formatOpen(r) {
     lines.push('Kit kilidi: ' + (l.state === 'none' ? `yok (${LOCK_PATH}) — eski düzen; yükseltme öncesi adopt gerekir`
       : l.state === 'invalid' ? `GEÇERSİZ (${LOCK_PATH}) — elle düzenleme; kit kökünden yeniden yaz`
       : l.state === 'clean' ? `${l.version} · temiz`
-      : `${l.version} · SAPMA ${l.drift.length} dosya (${l.drift.slice(0, 3).join(', ')}${l.drift.length > 3 ? ', …' : ''}) — kit dosyasını elle değiştirme; node scripts/kit.mjs status`));
+      : `${l.version} · SAPMA ${l.drift.length} dosya (${l.drift.slice(0, 3).join(', ')}${l.drift.length > 3 ? ', …' : ''}) — kit dosyasını elle değiştirme; node ${existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts'}/kit.mjs status`));
   }
   lines.push(`Denetim: verify ${r.verify.fail ? 'BAŞARISIZ' : 'TAMAM'} (${r.verify.fail} FAIL, ${r.verify.warn} WARN)`);
   for (const f of r.verify.findings.slice(0, 5)) lines.push(`  [${f.severity}] ${f.id} ${f.message}${f.file ? ' → ' + f.file : ''}`);

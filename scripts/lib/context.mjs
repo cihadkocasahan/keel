@@ -10,7 +10,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { sessionCommand } from './session.mjs';
 import { docCheck } from './doc-check.mjs';
-import { readText } from './util.mjs';
+import { binRel, hasTool, readText } from './util.mjs';
 import { runVerifyCli } from './verify.mjs';
 
 const lines = (s) => String(s ?? '').split(/\r?\n/);
@@ -33,7 +33,7 @@ export function contextOpen(root, { compact = false, handoffId = '' } = {}, log 
   log('Çalışma kuralları: .agents/workflows/orchestration.md (araç seçimi, betik kullanımı, oturum ve devir)');
   if (has(root, '.agents/kit-alignment.json')) log('Kit hizalama kaydı: .agents/kit-alignment.json. Listelenen yolları Git durumuyla karşılaştır.');
   log('Devir kimliği varsa önce -Mode Open -HandoffId <kimlik>, ardından session.ps1 -Action Start -Agent <ad> -FromHandoff <kimlik> kullan.');
-  log('Devir kimliği oluşmadan başlanmış iş için mevcut dosya kapsamıyla Start kullan. Komut örnekleri: Get-Help ./scripts/session.ps1 -Examples.');
+  log(`Devir kimliği oluşmadan başlanmış iş için mevcut dosya kapsamıyla Start kullan. Komut örnekleri: Get-Help ./${binRel(root)}/session.ps1 -Examples.`);
   if (has(root, '.devin/developer.local.json')) log('Yerel geliştirici profili: .devin/developer.local.json');
   if (has(root, 'tools/README.md')) log('Proje araç dizini: tools/README.md');
 
@@ -68,7 +68,7 @@ export function contextOpen(root, { compact = false, handoffId = '' } = {}, log 
   if (sessions) {
     const closed = sessions.filter((s) => s.status === 'closed').sort((a, b) => String(b.endedAt).localeCompare(String(a.endedAt))).slice(0, 3);
     for (const e of closed) log(`devir: ${e.id} | ${e.agent} → ${e.toAgent ?? ''}`);
-    if (closed.length) log('İşe özel devir: scripts/sync-context.ps1 -Mode Open -HandoffId <kimlik>');
+    if (closed.length) log(`İşe özel devir: ${binRel(root)}/sync-context.ps1 -Mode Open -HandoffId <kimlik>`);
   }
 
   if (has(root, '.agents/adapters/README.md')) {
@@ -170,8 +170,8 @@ export function contextClose(root, { compact = false, skipVerify = false } = {},
 
   if (!skipVerify) {
     // doc-check bilgi verir; sonucu sorun sayısına girmez.
-    if (has(root, 'scripts/doc-check.ps1') || has(root, 'scripts/kit.mjs')) docCheck(root, {}, log);
-    if (has(root, 'scripts/verify.ps1') || has(root, 'scripts/kit.mjs')) {
+    if (hasTool(root, 'doc-check.ps1', 'kit.mjs')) docCheck(root, {}, log);
+    if (hasTool(root, 'verify.ps1', 'kit.mjs')) {
       if (!compact) { log(''); log('--- verify ---'); }
       if (runVerifyCli({ root, compact, log }) !== 0) issues++;
     }

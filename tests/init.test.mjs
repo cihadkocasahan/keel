@@ -8,6 +8,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initProject } from '../scripts/lib/init.mjs';
+import { liteBytes, loadPayload, pathRewrites, sha256 } from '../scripts/lib/manifest.mjs';
+import { KIT_BEGIN, KIT_END, findBlock, replaceBlock } from '../scripts/lib/block.mjs';
 
 const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const quiet = () => {};
@@ -24,16 +26,28 @@ test('yeni lite proje: kit dosyaları, künye, kilit, ekip ve denetim', () => wi
   const target = path.join(tmp, 'yeni');
   const r = initProject(kit, { name: 'Yeni Proje', target, stack: 'generic', log: quiet });
   assert.equal(r.fail, 0);
-  for (const rel of ['AGENTS.md', 'CONTEXT.md', 'INDEX.md', 'scripts/kit.mjs', '.agents/kit.lock.json',
+  for (const rel of ['AGENTS.md', 'CONTEXT.md', 'INDEX.md', '.agents/bin/kit.mjs', '.agents/bin/lib/verify.mjs', '.agents/kit.lock.json',
     '.agents/project-workflow.json', 'teams/project-delivery/TEAM.md', '.agents/rules/audit.rules']) {
     assert.ok(existsSync(path.join(target, rel)), rel);
   }
   assert.ok(!existsSync(path.join(target, 'payload')), 'kitin yük klasörü projeye gitmez');
+  assert.ok(!existsSync(path.join(target, 'scripts')), 'kit betikleri scripts/ altına yazılmaz');
+  const agentsText = read(path.join(target, 'AGENTS.md'));
+  assert.ok(findBlock(agentsText), 'AGENTS.md yönetilen blok taşır');
+  assert.doesNotMatch(agentsText, /\bscripts[\\/](kit\.mjs|verify\.ps1)/, 'proje metni kit yolunu göstermez');
   const card = json(path.join(target, 'agent.config.json'));
   assert.equal(card.profile, 'lite');
   assert.equal(card.history.length, 1);
   assert.match(read(path.join(target, 'teams/project-delivery/TEAM.md')), /- \*\*review\*\* — /);
   assert.ok(!existsSync(path.join(target, '.agents/kit-alignment.json')), 'yeni projede hizalama kaydı yok');
+}));
+
+test('projenin kit.mjs\'i kökünü .agents/bin konumundan bulur', () => withTemp((tmp) => {
+  const target = path.join(tmp, 'p');
+  initProject(kit, { name: 'P', target, stack: 'generic', log: quiet });
+  const r = spawnSync(process.execPath, [path.join(target, '.agents/bin/kit.mjs'), 'verify'], { cwd: tmp, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, new RegExp('verify: ' + target.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')));
 }));
 
 test('mevcut proje --align olmadan reddedilir', () => withTemp((tmp) => {
@@ -50,7 +64,7 @@ test('--align: kit dosyası yenilenir, proje malı ve künye geçmişi korunur',
   const agents = path.join(target, 'AGENTS.md');
   writeFileSync(agents, read(agents) + '\nProjeye özel satır.\n');
   const ownAgents = read(agents);
-  const kitFile = path.join(target, 'scripts/verify.ps1');
+  const kitFile = path.join(target, '.agents/bin/verify.ps1');
   writeFileSync(kitFile, '# bozuldu\n');
   const wf = path.join(target, '.agents/project-workflow.json');
   writeFileSync(wf, JSON.stringify({ schema: 1, team: 'teams/project-delivery/TEAM.md', gates: [{ id: 'ozel' }] }));
@@ -60,7 +74,7 @@ test('--align: kit dosyası yenilenir, proje malı ve künye geçmişi korunur',
   assert.equal(r.fail, 0);
   assert.equal(read(agents), ownAgents, 'AGENTS.md korunmalı');
   assert.equal(read(wf), ownWf, 'iş akışı profili korunmalı');
-  assert.equal(read(kitFile), read(path.join(kit, 'scripts/verify.ps1')), 'kit dosyası yenilenmeli');
+  assert.equal(read(kitFile), liteBytes(path.join(kit, 'scripts/verify.ps1'), pathRewrites(loadPayload(kit))).toString('utf8'), 'kit dosyası yenilenmeli');
   const card = json(cardFile);
   assert.equal(card.initializedAt, first.initializedAt);
   assert.equal(card.history.length, 2);
@@ -86,7 +100,7 @@ test('--align (brownfield, Git): işaretçi eklenir, hook yolu korunur, hizalama
   const note = json(path.join(target, '.agents/kit-alignment.json'));
   assert.equal(note.schema, 1);
   const paths = note.files.map((f) => f.path);
-  for (const p of ['AGENTS.md', 'scripts/kit.mjs', 'agent.config.json']) assert.ok(paths.includes(p), p);
+  for (const p of ['AGENTS.md', '.agents/bin/kit.mjs', 'agent.config.json']) assert.ok(paths.includes(p), p);
   for (const f of note.files) assert.match(f.sha256, /^[0-9A-F]{64}$/);
   assert.equal(note.files.find((f) => f.path === 'AGENTS.md').reviewRequired, false);
 }));
@@ -104,4 +118,47 @@ test('workflow-init: ekip ve profil yazılır, ikinci çalıştırmada korunur',
   assert.match(again.stdout, /korundu/);
   assert.equal(read(path.join(tmp, 'teams/project-delivery/TEAM.md')), 'elle\n');
   assert.equal(cli('--stack', 'cobol').status, 2);
+}));
+
+test('--align eski düzen: değişmemiş scripts/ kopyaları kalkar, elle değişen korunur, yollar çevrilir', () => withTemp((tmp) => {
+  const target = path.join(tmp, 'eski');
+  initProject(kit, { name: 'Eski', target, stack: 'generic', log: quiet });
+  const put = (rel, text) => { mkdirSync(path.dirname(path.join(target, rel)), { recursive: true }); writeFileSync(path.join(target, rel), text); };
+  put('scripts/verify.ps1', read(path.join(kit, 'scripts/verify.ps1')));
+  put('scripts/lib/util.mjs', read(path.join(kit, 'scripts/lib/util.mjs')));
+  put('scripts/session.ps1', read(path.join(kit, 'scripts/session.ps1')) + '# elle\n');
+  const agentsFile = path.join(target, 'AGENTS.md');
+  writeFileSync(agentsFile, read(agentsFile) + '\nİlk komut: `node scripts/kit.mjs open`\n');
+  put('.agents/adapters/README.md', 'Bağlam: `scripts/sync-context.ps1` ve `.\\scripts\\verify.ps1`\n');
+
+  const lines = [];
+  const r = initProject(kit, { name: 'Eski', target, align: true, log: (s) => lines.push(s) });
+  assert.equal(r.fail, 0);
+  assert.ok(!existsSync(path.join(target, 'scripts/verify.ps1')), 'değişmemiş kopya kalkar');
+  assert.ok(!existsSync(path.join(target, 'scripts/lib')), 'boş scripts/lib kalkar');
+  assert.ok(existsSync(path.join(target, 'scripts/session.ps1')), 'elle değişen korunur');
+  assert.ok(lines.some((l) => /^\[manual\] scripts\/session\.ps1 elle değiştirilmiş/.test(l)), lines.join('\n'));
+  assert.match(read(agentsFile), /`node \.agents\/bin\/kit\.mjs open`/);
+  assert.equal(read(path.join(target, '.agents/adapters/README.md')), 'Bağlam: `.agents/bin/sync-context.ps1` ve `.\\.agents\\bin\\verify.ps1`\n');
+}));
+
+test('yönetilen blok: --align bloğu yeniler, dışını korur; blok yoksa dokunmaz ve [manual] yazar', () => withTemp((tmp) => {
+  const target = path.join(tmp, 'p');
+  initProject(kit, { name: 'P', target, stack: 'generic', log: quiet });
+  const agentsFile = path.join(target, 'AGENTS.md');
+  const fresh = read(agentsFile);
+  const b = findBlock(fresh);
+  const tampered = fresh.slice(0, b.begin) + `${KIT_BEGIN}\nelle bozuldu\n${KIT_END}` + fresh.slice(b.end) + '\nProje satırı.\n';
+  writeFileSync(agentsFile, tampered);
+  initProject(kit, { name: 'P', target, align: true, log: quiet });
+  assert.equal(read(agentsFile), fresh + '\nProje satırı.\n');
+
+  writeFileSync(agentsFile, '# Elle yazılmış\n');
+  const lines = [];
+  initProject(kit, { name: 'P', target, align: true, log: (s) => lines.push(s) });
+  const own = read(agentsFile);
+  assert.ok(own.startsWith('# Elle yazılmış\n') && !own.includes(KIT_BEGIN), 'blok kendiliğinden eklenmez (adopt işi)');
+  assert.ok(lines.some((l) => /^\[manual\] AGENTS\.md yönetilen blok/.test(l)));
+  assert.equal(replaceBlock('blok yok', 'x'), null);
+  assert.throws(() => findBlock(`${KIT_BEGIN}\nkapanmadı\n`));
 }));

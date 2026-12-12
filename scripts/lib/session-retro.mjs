@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { docCheck } from './doc-check.mjs';
 import { readSessions } from './session.mjs';
-import { isoLocal, readText, today } from './util.mjs';
+import { hasTool, isoLocal, readText, today } from './util.mjs';
 import { formatFinding, verify } from './verify.mjs';
 
 const fileLines = (p) => {
@@ -72,13 +72,13 @@ export function sessionRetro(root, { last = 50, staleHours = 4, runChecks = fals
   // 3) İsteğe bağlı canlı doğrulama taraması
   const liveFindings = [];
   if (runChecks) {
-    if (existsSync(path.join(root, 'scripts/verify.ps1')) || existsSync(path.join(root, 'scripts/kit.mjs'))) {
+    if (hasTool(root, 'verify.ps1', 'kit.mjs')) {
       for (const f of verify(root).findings) {
         const line = formatFinding(f);
         if (/^\[(FAIL|WARN)\]/.test(line)) liveFindings.push(line.trim());
       }
     }
-    if (existsSync(path.join(root, 'scripts/doc-check.ps1')) || existsSync(path.join(root, 'scripts/kit.mjs'))) {
+    if (hasTool(root, 'doc-check.ps1', 'kit.mjs')) {
       docCheck(root, {}, (l) => { const t = String(l).trim(); if (/^\[(DRIFT|HAYALI\/KIRIK REF|MKDOCS KIRIK NAV)\]/.test(t)) liveFindings.push(t); });
     }
   }

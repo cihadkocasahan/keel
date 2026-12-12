@@ -123,7 +123,7 @@ node scripts/handoff-check.mjs
 .\scripts\checkpoint.ps1 -Files <dosyalar> -Message "<tek satır İngilizce özet>" -DryRun
 .\scripts\checkpoint.ps1 -Files <dosyalar> -Message "<tek satır İngilizce özet>"
 
-# Bellek notu tek başına (yerel .zwork/memory/notes.jsonl; Zed'de mem0-mcp varsa MCP üzerinden, yoksa MEM0_BASE_URL + MEM0_API_KEY)
+# Bellek notu (yerel .zwork/memory/notes.jsonl; mem0: Zed mem0-mcp ya da MEM0_BASE_URL + MEM0_API_KEY)
 .\scripts\memory-sink.ps1 -Message "..." -Project <proje> -Sha <kısa-sha> -Next "..."
 
 # Platform köprüsü: `.agents/skills` okuyan editörler (Zed/Cursor/Antigravity) yetenekleri görsün
@@ -131,7 +131,7 @@ node scripts/handoff-check.mjs
 .\scripts\link-skills.ps1 -Project projects/<proje>
 ```
 
-**PowerShell yoksa** (Linux/macOS/bulut ajanı): `.ps1` betikleri çalışmaz. Node ile çalışanlar: `node scripts/kit.mjs verify` (**tam denetim**, `verify.ps1` ile eşdeğer; `tests/verify-parity.ps1` ölçer), `kit.mjs session|checkpoint|context|doc-check|docs-site|session-retro|project-workflow` (aynı adlı `.ps1`; `context` = `sync-context`), `node scripts/handoff-check.mjs` (asgari ölçüm), `node mcp/kit-server.mjs` (MCP; PowerShell yoksa açık mesaj verir ve `kit_verify` asgari ölçüme düşer), `node scripts/link-skills.mjs` (platform yetenek köprüleri), `node tests/lint-ps-strings.mjs` + `node tests/mcp-smoke.mjs` + `node --test tests/workflow.test.mjs` (kit geliştirici testleri). Ölçemediğini "doğrulandı" diye yazma; riski raporla.
+**PowerShell yoksa** (Linux/macOS/bulut ajanı): `.ps1` betikleri çalışmaz. Node ile çalışanlar: `node scripts/kit.mjs verify` (**tam denetim**, `verify.ps1` ile eşdeğer; `tests/verify-parity.ps1` ölçer), `kit.mjs session|checkpoint|context|doc-check|docs-site|session-retro|project-workflow|memory-sink` (aynı adlı `.ps1`; `context` = `sync-context`), `node scripts/handoff-check.mjs` (asgari ölçüm), `node mcp/kit-server.mjs` (MCP; PowerShell yoksa açık mesaj verir ve `kit_verify` asgari ölçüme düşer), `node scripts/link-skills.mjs` (platform yetenek köprüleri), `node tests/lint-ps-strings.mjs` + `node tests/mcp-smoke.mjs` + `node --test tests/workflow.test.mjs` (kit geliştirici testleri). Ölçemediğini "doğrulandı" diye yazma; riski raporla.
 
 `ask.ps1 -NonInteractive` varsayılanlarla doldurur (CI/duman testi için). `fill.ps1 -Out <yol>` çıktıyı ezer (birden çok spec için: `-Out specs/002-x/spec.md`).
 
@@ -165,12 +165,12 @@ agent.config.json      kimlik kartı: kind, kitVersion, şablonlar, init geçmi�
 designer/              initiator katmanı: DESIGNER.md + briefs/ (şablon tasarımı)
 templates/             *.md — üretilmiş anchor'lı şablonlar (15 adet)
 skills/                tek başına yetenekler (SKILL.md) — paketler ve proje türevleri
-payload/               projeye giden yük: payload.json (dosya listesi) + lite/*.tpl (lite metinleri; Node init)
+payload/               projeye giden yük: payload.json + lite/*.tpl; lite projede kit .agents/bin'de, AGENTS.md'de kit:begin/end bloğu
 scripts/               kit.mjs + lib/ (Node çekirdeği, komutlar: `node scripts/kit.mjs help` — ADR 0015/0016) · link-skills.mjs (Node, platform yetenek köprüsü) · new-project · init-project · align-project · new-template · new-kit · new-skill · new-skills · extend-skill · new-team · sync-kit · sync-context · session · session-retro · doc-check · docs-site · project-workflow · checkpoint · ask · fill · verify · index · team · flow-test · flow-converge · alignment-test · rebuild-project · _lib
 teams/                 ekipler (TEAM.md + members/<slug>/SKILL.md)
-tests/                 yalnız kit kökü için kalıcı testler: `self-test.ps1`, `evals.ps1`, `*-parity.ps1` (Node = PowerShell); PowerShell'siz çalışanlar `lint-ps-strings.mjs`, `mcp-smoke.mjs`, `*.test.mjs` (projelere taşınmaz)
-projects/              kittten türetilmiş projeler (kendi `recipe/` tarifini taşır)
-kits/                  kittten üretilmiş yeni fabrikalar
+tests/                 yalnız kit kökü için kalıcı testler: `self-test.ps1`, `evals.ps1`, `verify-parity.ps1`; PowerShell'siz çalışanlar `lint-ps-strings.mjs`, `mcp-smoke.mjs`, `*.test.mjs` (projelere taşınmaz)
+projects/              kitten türetilmiş projeler (kendi `recipe/` tarifini taşır)
+kits/                  kitten üretilmiş yeni fabrikalar
 docs/adr/              bu kitin kendi kararları
 mcp/                   kit-server.mjs + README — MCP adaptörü (salt-okunur)
 research/              dış tarama raporları (tarih damgalı, kit-malı değil)

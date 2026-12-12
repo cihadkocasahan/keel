@@ -1,0 +1,51 @@
+## 1. Oturum Açılışı (Session Openup)
+
+İşe başlamadan ve devir alırken [.agents/workflows/orchestration.md](.agents/workflows/orchestration.md) kurallarını uygula.
+
+1. `AGENTS.md` ve `CONTEXT.md` dosyalarını oku.
+2. **İlk komut:** `node .agents/bin/kit.mjs open --task "<kullanıcının isteği>"`. Çıktıdaki `Stack / Skill / Ekip / Mod / Eksik` satırını ilk cevabına **aynen** koy; `Skill: yok` diyorsa skill uydurma (`skills/README.md`). `Denetim` BAŞARISIZ ise yeni işe başlamadan onu düzelt.
+3. Çıktıdaki `Platform` satırının gösterdiği adaptörü oku; platform belirlenmediyse `.agents/adapters/README.md` tablosundan kendininkini seç (yoksa `_template.md` ile ekle — kopya talimat dosyası üretme).
+4. Eksik bilgiyi uydurma: `[?]` ile işaretle ve `CONTEXT.md` → Açık sorular'a yaz. Alt ajan aracın yoksa seri ilerle ve bunu raporda yaz.
+5. Bitirmeden önce `node .agents/bin/kit.mjs verify` (`.agents\bin\verify.ps1` ile aynı denetim). Node yoksa ölçemediğini risk olarak yaz; "doğrulandı" deme.
+6. Paralel çalışma veya devir varsa `.agents/bin/session.ps1 -Action List` ve `git status --short` ile kapsamı kontrol et (ayrıntı: orkestrasyon §2).
+
+## 2. Değişmez kurallar
+
+- **Single Source of Truth:** Çalışma kökü yalnız bu proje klasörüdür.
+- **Branch + Commit:** `develop` = günlük iş; `master` = milestone kapanınca merge + tag (`main` dalı kullanılmaz).
+- **Sır Yazma:** Token, parola, API anahtarı, `.creds`/`.env` içeriği asla commitlenmez ve dokümana/loga yazılmaz.
+- **Paralel Koordinasyon:** Başlamadan `.agents\bin\session.ps1 -Action Start -Agent "<ad>" -Scope "<kapsam>"` çalıştır; bitince `-Action End` ile kapat.
+- **Kendi Kendini Genişletme:** Runtime'ına özel ihtiyacın varsa `.agents/adapters/<runtime>.md` oluştur ve `.agents/adapters/README.md` tablosuna işle.
+- **Orkestrasyon (Ekip / Subagent / Loop):** `.agents/workflows/orchestration.md` ve `teams/project-delivery/TEAM.md` zorunludur: 2+ bağımsız modülde subagent/swarm (derinlik max 2), `Review`/`Release` için bağımsız inceleyici (`implementer != reviewer`), hata durumunda 2 tekrar kilidili doğrulama döngüsü uygula; milestone kapanışında `.agents\bin\checkpoint.ps1 -All -Milestone "<ad>" -Message "<özet>"` ile otomatik handoff arşivle.
+- **Kullanıcı Profili ve İsterler:** `.agents/user-profile.md` içindeki tarz ve öncelikleri (`P0`/`P1`) işe başlarken oku; yeni bir tercih veya ister geldiğinde güncelle (sohbet bölünse de kaybolmasın).
+- **Doğrulamasız Bitiş Yok:** `.agents\bin\verify.ps1` FAIL vermeden ve `.agents\bin\doc-check.ps1` ile kod-doküman senkronu kontrol edilmeden iş "bitti" sayılmaz. Hedefte dokümantasyon düzeni mutlaka seçilir (varsayılan standart: `mkdocs` → `.agents\bin\docs-site.ps1 -Action Init`; özel düzen varsa `AGENTS.md`'ye yazılır). Kod/kontrat değişince ilgili `docs/*.md` sayfası güncellenir (`mkdocs.yml` varsa `.agents\bin\docs-site.ps1 -Action Build`). Dokümana yalnız diskte var olan yollar ve ölçülmüş çıktılar yazılır.
+- **Kesintisiz Bitir, Kısa Yaz:** Teknik adımlarda onay isteme veya işi yarım bırakıp sorma; uçtan uca bitir, doğrula ve sonucu kısa raporla (uzun anlatımla context şişirme). Yalnız geri alınamaz yıkıcı işlem, kapsam değişikliği veya iş kararı varsa tek soru sor.
+- **Odak Kilidi (Daldan Dala Atlama Yok):** Aktif iş bitip doğrulanmadan farklı konuda yeni istek gelirse elindekini yarım bırakma; yeni isteği `.agents/user-profile.md` → `Bekleyen Kuyruk` altına öncelik sırasıyla (`P0`/`P1`/`P2`) not et, mevcut işi bitirip sonra kuyruktan devam et (kullanıcı açıkça "elindekini durdur" demedikçe).
+
+## 3. Komutlar
+
+```powershell
+# Açılış raporu + denetim (tek bağımlılık: Node; PowerShell gerekmez)
+node .agents/bin/kit.mjs open --task "<istek>"
+node .agents/bin/kit.mjs verify
+node .agents/bin/kit.mjs status   # kit dosyalarında sapma (kilit: .agents/kit.lock.json)
+
+# Oturum açılış özeti (ayrıntılı, PowerShell)
+powershell -ExecutionPolicy Bypass -File .agents\bin\sync-context.ps1 -Mode Open
+
+# Dizin + bütünlük/doğruluk denetimi
+powershell -ExecutionPolicy Bypass -File .agents\bin\index.ps1
+powershell -ExecutionPolicy Bypass -File .agents\bin\verify.ps1
+
+# Oturum kapanış kontrolü
+powershell -ExecutionPolicy Bypass -File .agents\bin\sync-context.ps1
+
+# Stack doğrulaması: bu dosyanın proje bölümünde (§7)
+```
+
+## 6. Bitirme kriteri
+
+- [ ] İlgili test/derleme/lint komutları yeşil.
+- [ ] `CONTEXT.md`, `CHANGELOG.md` ve gerekiyorsa `docs/handoff.md` güncel.
+- [ ] `.agents\bin\verify.ps1` → `0 FAIL`.
+- [ ] Oturum kimliğiyle devir kaydı yazıldı ve kapsam serbest bırakıldı.

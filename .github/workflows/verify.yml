@@ -47,10 +47,6 @@ jobs:
         shell: powershell
         run: .\tests\verify-parity.ps1
 
-      - name: Node index matches PowerShell index
-        shell: powershell
-        run: .\tests\index-parity.ps1
-
       - name: Alignment test (fresh agent readiness)
         shell: powershell
         run: .\scripts\alignment-test.ps1
@@ -70,12 +66,14 @@ jobs:
             }
           }
           foreach ($d in $dirs) {
-            $v = Join-Path $d.FullName 'scripts/verify.ps1'
+            $bin = Join-Path $d.FullName '.agents/bin'
+            if (-not (Test-Path -LiteralPath $bin)) { $bin = Join-Path $d.FullName 'scripts' }
+            $v = Join-Path $bin 'verify.ps1'
             if (-not (Test-Path -LiteralPath $v)) { continue }
             Write-Host "verify: $($d.FullName)"
             & $v -Strict
             if ($LASTEXITCODE -ne 0) { exit 1 }
-            $idx = Join-Path $d.FullName 'scripts/index.ps1'
+            $idx = Join-Path $bin 'index.ps1'
             if (Test-Path -LiteralPath $idx) {
               & $idx -Check
               if ($LASTEXITCODE -ne 0) { exit 1 }
@@ -94,7 +92,9 @@ jobs:
         run: |
           node scripts/kit.mjs verify --strict
           for d in projects/*/ kits/*/; do
-            if [ -f "$d/scripts/kit.mjs" ]; then node "$d/scripts/kit.mjs" verify --strict || exit 1; fi
+            for k in "$d/.agents/bin/kit.mjs" "$d/scripts/kit.mjs"; do
+              if [ -f "$k" ]; then node "$k" verify --strict || exit 1; break; fi
+            done
           done
       - name: Opening report
         run: node scripts/kit.mjs open --task "smoke"

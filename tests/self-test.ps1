@@ -108,13 +108,13 @@ Invoke-Step '3/4 Kalıcı temp lite proje (init / sync-kit -External / align / v
         if ($LASTEXITCODE -ne 0) { throw 'align-project -Apply basarisiz' }
     }
 
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $liteDir 'scripts/docs-site.ps1') -Action Init -Path $liteDir
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $liteDir '.agents/bin/docs-site.ps1') -Action Init -Path $liteDir
     if ($LASTEXITCODE -ne 0) { throw 'lite docs-site Init FAIL' }
 
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $liteDir 'scripts/verify.ps1') -Strict
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $liteDir '.agents/bin/verify.ps1') -Strict
     if ($LASTEXITCODE -ne 0) { throw 'lite verify FAIL' }
 
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $liteDir 'scripts/doc-check.ps1') -Strict
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $liteDir '.agents/bin/doc-check.ps1') -Strict
     if ($LASTEXITCODE -ne 0) { throw 'lite doc-check FAIL' }
 }
 

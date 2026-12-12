@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { initProject } from '../scripts/lib/init.mjs';
 
 const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = (root, ...args) => spawnSync(process.execPath, [path.join(root, 'scripts/kit.mjs'), ...args], { encoding: 'utf8' });
+const cli = (root, ...args) => spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), ...args], { encoding: 'utf8' });
 
 function withTemp(fn) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'kit-context-'));

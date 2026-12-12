@@ -65,10 +65,6 @@ function Get-KitOwnedDirs {
     return @((Get-KitPayload).full.dirs)
 }
 
-function Get-LiteKitFiles {
-    return @((Get-KitPayload).lite.files)
-}
-
 # Kit kilidi (.agents/kit.lock.json, ADR 0016): init ve sync sonrası projedeki kit dosyaları
 # bu kitin baytlarıyla aynıdır; kilit bu anı kayda alır. Node yoksa yazılmaz, söylenir.
 function Write-KitLock([string]$KitRoot, [string]$Target) {
@@ -83,33 +79,6 @@ function Write-KitLock([string]$KitRoot, [string]$Target) {
         $out | Select-Object -First 8 | ForEach-Object { Write-Host ('  ' + $_) -ForegroundColor Yellow }
     }
     $global:LASTEXITCODE = 0
-}
-
-# Tek kaynak, iki profil: kit metinlerinde yalnız full profilde var olan dosya/komutları anlatan bölüm
-#   <!-- @profile:full --> ... <!-- @end-profile -->
-# arasına yazılır; lite kopyada bu bölüm çıkarılır (ajan lite projede olmayan dosyaya yönlenmesin).
-function Get-LiteFileBytes([string]$Source) {
-    $bytes = [System.IO.File]::ReadAllBytes($Source)
-    if ([System.IO.Path]::GetExtension($Source) -ne '.md') { return , $bytes }
-    $text = [System.Text.Encoding]::UTF8.GetString($bytes)
-    if (-not $text.Contains('<!-- @profile:full -->')) { return , $bytes }
-    $text = [regex]::Replace($text, '(?ms)^[ \t]*<!-- @profile:full -->[ \t]*\r?\n.*?^[ \t]*<!-- @end-profile -->[ \t]*(\r?\n|\z)', '')
-    return , ([System.Text.UTF8Encoding]::new($false)).GetBytes($text)
-}
-
-function Copy-LiteKitFile([string]$Source, [string]$Target) {
-    $parent = Split-Path -Parent $Target
-    if (-not (Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
-    [System.IO.File]::WriteAllBytes($Target, (Get-LiteFileBytes $Source))
-}
-
-function Test-SameLiteFile([string]$Source, [string]$Target) {
-    if (-not (Test-Path -LiteralPath $Target)) { return $false }
-    $a = Get-LiteFileBytes $Source
-    $b = [System.IO.File]::ReadAllBytes($Target)
-    if ($a.Length -ne $b.Length) { return $false }
-    for ($i = 0; $i -lt $a.Length; $i++) { if ($a[$i] -ne $b[$i]) { return $false } }
-    return $true
 }
 
 <#
@@ -326,16 +295,13 @@ function Get-KitPendingPaths([string]$Root) {
     return $paths
 }
 
+# Yalnız full profil: lite kopyanın hizalama kaydını Node yazar (kit.mjs init --align, align.mjs).
 function Get-KitAlignmentBaseline([string]$Source, [string]$Target, [string]$Profile) {
-    $relative = if ($Profile -eq 'lite') {
-        Get-LiteKitFiles
-    } else {
-        foreach ($directory in Get-KitOwnedDirs) {
-            $dir = Join-Path $Source $directory
-            if (Test-Path -LiteralPath $dir) {
-                Get-ChildItem -LiteralPath $dir -Recurse -File -Force | ForEach-Object {
-                    $_.FullName.Substring($Source.Length + 1) -replace '\\', '/'
-                }
+    $relative = foreach ($directory in Get-KitOwnedDirs) {
+        $dir = Join-Path $Source $directory
+        if (Test-Path -LiteralPath $dir) {
+            Get-ChildItem -LiteralPath $dir -Recurse -File -Force | ForEach-Object {
+                $_.FullName.Substring($Source.Length + 1) -replace '\\', '/'
             }
         }
     }

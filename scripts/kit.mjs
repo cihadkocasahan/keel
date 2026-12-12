@@ -16,7 +16,10 @@
 //   node scripts/kit.mjs docs-site <init|build|serve> [--root <proje>] [--strict] [--port 8899]
 //   node scripts/kit.mjs session-retro [--root <proje>] [--last 50] [--stale-hours 4] [--run-checks] [--write-report] [--json]
 //   node scripts/kit.mjs project-workflow <inspect|verify> [--path <proje>] [--stack ...] [--stage --revision --evidence --candidate --area]
+//   node scripts/kit.mjs memory-sink --message "<özet>" [--project <ad>] [--sha <kısa>] [--next "<sıradaki>"]
 //   node scripts/kit.mjs help
+//
+// Üretilen projede aynı dosya .agents/bin/kit.mjs olarak durur (ADR 0016); komutlar aynıdır.
 //
 // PowerShell betikleri (scripts/*.ps1) geçiş süresince çalışmaya devam eder; taşınan
 // komutlar burada aynı çıktı ve çıkış koduyla sunulur (0 geçti, 1 FAIL, 2 fark var).
@@ -24,13 +27,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runVerifyCli } from './lib/verify.mjs';
 import { runOpenCli } from './lib/open.mjs';
+import { rootFromBin } from './lib/util.mjs';
 
 // Kit kökünde çalışan komutlar (manifest, lock) projeye kopyalanmayan modülleri kullanır;
 // bu yüzden yalnız çağrıldıklarında yüklenir.
 const lazy = (mod, fn) => async (o) => (await import(mod))[fn](o);
 
+// Kök: kit deposunda <kök>/scripts, üretilen projede <kök>/.agents/bin (ADR 0016).
 const here = path.dirname(fileURLToPath(import.meta.url));
-const defaultRoot = path.resolve(here, '..');
+const defaultRoot = rootFromBin(here);
+const self = path.relative(defaultRoot, path.join(here, 'kit.mjs')).split(path.sep).join('/');
 
 // PowerShell alışkanlığı da kabul edilir: -Root x / --root x, -Strict / --strict.
 function parseArgs(argv) {
@@ -61,10 +67,11 @@ const COMMANDS = {
   'docs-site': (o) => lazy('./lib/docs-site.mjs', 'runDocsSiteCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, action: o._[0], strict: !!o.strict, port: o.port }),
   'session-retro': (o) => lazy('./lib/session-retro.mjs', 'runSessionRetroCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, last: o.last, staleHours: o['stale-hours'], runChecks: !!o['run-checks'], writeReport: !!o['write-report'], json: !!o.json }),
   'project-workflow': (o) => lazy('./lib/project-workflow.mjs', 'runProjectWorkflowCli')(o),
+  'memory-sink': (o) => lazy('./lib/memory-sink.mjs', 'runMemorySinkCli')({ ...o, root: o.root ? path.resolve(String(o.root)) : defaultRoot }),
   index: (o) => lazy('./lib/index.mjs', 'runIndexCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, check: !!o.check, asJson: !!o.json, out: o.out ? String(o.out) : 'INDEX.md' }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
   help: () => {
-    console.log(`kullanım: node scripts/kit.mjs <komut> [seçenekler]
+    console.log(`kullanım: node ${self} <komut> [seçenekler]
 
 komutlar:
   open     oturum açılış raporu: Stack / Skill / Ekip / Mod / Eksik + denetim  (--root --task "<görev>" --json)
@@ -81,13 +88,14 @@ komutlar:
   docs-site  MkDocs iskeleti, derleme, önizleme  (init|build|serve --root --strict --port)
   session-retro oturum izlerinden tekrarlayan tuzak ve öneri  (--root --last --stale-hours --run-checks --write-report --json)
   project-workflow ekip profili (inspect) ve teslim kanıtı denetimi (verify --stage --revision --evidence --candidate --area)
+  memory-sink tur notunu yerel belleğe (.zwork/memory), varsa mem0'a yazar  (--message --project --sha --next --state)
   index    INDEX.md üretir; --check güncel mi (0 güncel, 1 bayat)  (--root <klasör> --check --json)
   status   projenin kit kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
   manifest [kit] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)
   lock     [kit] projeye .agents/kit.lock.json yazar; kit dosyaları birebir aynı değilse yazmaz  (--project <klasör>)
   help     bu metin
 
-Taşınmamış komutlar için scripts/*.ps1 kullanılır (bkz. AGENTS.md §3).`);
+Aynı adlı .ps1 betikleri bu komutlara devreder; kitin kendi PowerShell araçları için bkz. AGENTS.md §3.`);
     return 0;
   },
 };
@@ -99,5 +107,5 @@ const b64 = argv.find((a) => a.startsWith('--powershell-args='));
 if (b64) argv = JSON.parse(Buffer.from(b64.slice('--powershell-args='.length), 'base64').toString('utf8')).map(String);
 const [cmd = 'help', ...rest] = argv;
 const fn = COMMANDS[cmd.toLowerCase()];
-if (!fn) { console.error(`bilinmeyen komut: ${cmd}  (node scripts/kit.mjs help)`); process.exit(2); }
+if (!fn) { console.error(`bilinmeyen komut: ${cmd}  (node ${self} help)`); process.exit(2); }
 process.exit(await fn(parseArgs(rest)));

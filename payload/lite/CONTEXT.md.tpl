@@ -5,7 +5,7 @@
 ## Şu an neredeyiz
 
 - **Aktif iş:** Proje iskeleti ve agent harness (`lite`) kuruldu{{KIND_NOTE}}; ilk geliştirme dilimi tanımlanacak.
-- **Hazır olan:** `AGENTS.md`, `.agents/claims.md`, `.agents/adapters/`, `.githooks/pre-commit`, `scripts/verify.ps1`.
+- **Hazır olan:** `AGENTS.md`, `.agents/claims.md`, `.agents/adapters/`, `.githooks/pre-commit`, `.agents/bin/verify.ps1`.
 - **Sıradaki adım:** İlk özelliği/hedefi belirle ve `CONTEXT.md` içine işle.
 
 ## Açık sorular

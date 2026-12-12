@@ -1,5 +1,5 @@
 // index.mjs — deponun makine üretimli dizini (INDEX.md): ne nerede + tekrar raporu.
-// scripts/index.ps1 ile bayt bayt aynı çıktıyı üretir (tests/index-parity.ps1 ölçer).
+// Tek uygulama: scripts/index.ps1 bu modüle devreden ince sarmalayıcıdır (eski PowerShell sürümüyle bayt bayt eşdeğerliği ölçüldü).
 // Satır sonu platformunkidir (PowerShell AppendLine ile aynı: Windows'ta CRLF).
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -116,7 +116,10 @@ export function buildIndex(root) {
     teams.push({ name: d, title: h1(text), members: [...new Set(members)].join(', '), own: own.join(', ') });
   }
 
-  const scripts = files(path.join(root, 'scripts'), /\.ps1$/i).map((f) => ({ name: f.replace(/\.ps1$/i, ''), purpose: purpose(path.join(root, 'scripts', f)) }));
+  // Komut klasörü: üretilen projede .agents/bin (ADR 0016), kit deposunda scripts.
+  const bin = existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts';
+  const binWin = bin.replace(/\//g, '\\');
+  const scripts = files(path.join(root, bin), /\.ps1$/i).map((f) => ({ name: f.replace(/\.ps1$/i, ''), purpose: purpose(path.join(root, bin, f)) }));
 
   const docs = [];
   for (const group of ['docs', 'research']) {
@@ -154,12 +157,12 @@ export function buildIndex(root) {
   const L = [];
   const add = (s = '') => L.push(s);
   add('# INDEX — ' + indexName); add();
-  add('> Otomatik üretildi: `scripts/index.ps1` · Sürüm `' + version + '` · **elle düzenlenmez**.');
-  add('> Güncellik kapısı: `.\\scripts\\index.ps1 -Check` (0 = güncel, 1 = bayat).'); add();
+  add('> Otomatik üretildi: `' + bin + '/index.ps1` · Sürüm `' + version + '` · **elle düzenlenmez**.');
+  add('> Güncellik kapısı: `.\\' + binWin + '\\index.ps1 -Check` (0 = güncel, 1 = bayat).'); add();
   add('## 1. Nerede ne var'); add();
   add('| Aranan | Yer |'); add('|---|---|');
   for (const [a, b] of [['Ajan sözleşmesi', 'AGENTS.md'], ['Canlı durum / açık iş', 'CONTEXT.md'], ['Devir notu', 'docs/handoff.md'], ['Kararlar', 'docs/adr/'],
-    ['Şablon + soru listesi', 'templates/` + `.agents/schemas/'], ['Üretim komutları', 'scripts/'], ['Yetenekler', 'skills/'], ['Ekipler', 'teams/'],
+    ['Şablon + soru listesi', 'templates/` + `.agents/schemas/'], ['Üretim komutları', bin + '/'], ['Yetenekler', 'skills/'], ['Ekipler', 'teams/'],
     ['Türetilmiş projeler', 'projects/'], ['Türetilmiş kitler', 'kits/'], ['Tarama raporları', 'research/'], ['Denetim kuralları', '.agents/rules/audit.rules']]) add(`| ${a} | \`${b}\` |`);
   add();
   add('## 2. Şablonlar ve şemalar'); add();
@@ -209,10 +212,10 @@ export function buildIndex(root) {
   add();
   add('## 9. Bileşen denetimi'); add();
   add('| Bileşen | Yol | Durum |'); add('|---|---|---|');
-  const required = new Set(['AGENTS.md', 'CONTEXT.md', 'docs/handoff.md', 'CHANGELOG.md', '.agents/rules/audit.rules', '.agents/rules/terminology.md', 'scripts', '.agents/workflows/lifecycle.md', 'INDEX.md']);
+  const required = new Set(['AGENTS.md', 'CONTEXT.md', 'docs/handoff.md', 'CHANGELOG.md', '.agents/rules/audit.rules', '.agents/rules/terminology.md', bin, '.agents/workflows/lifecycle.md', 'INDEX.md']);
   for (const [n, p] of [['Sözleşme', 'AGENTS.md'], ['Durum', 'CONTEXT.md'], ['Devir notu', 'docs/handoff.md'], ['Değişiklik kaydı', 'CHANGELOG.md'],
     ['Denetim kuralları', '.agents/rules/audit.rules'], ['Terminoloji', '.agents/rules/terminology.md'], ['Şablonlar', 'templates'], ['Şemalar', '.agents/schemas'],
-    ['Komutlar', 'scripts'], ["Skill'ler", 'skills'], ['Ekipler', 'teams'], ['Personalar', '.agents/personas'], ['İş akışı', '.agents/workflows/lifecycle.md'],
+    ['Komutlar', bin], ["Skill'ler", 'skills'], ['Ekipler', 'teams'], ['Personalar', '.agents/personas'], ['İş akışı', '.agents/workflows/lifecycle.md'],
     ['Designer', 'designer/DESIGNER.md'], ['Dizin', 'INDEX.md'], ['CI', '.github/workflows/verify.yml'], ['MCP sunucusu', 'mcp/kit-server.mjs'],
     ['Hook (Claude Code)', '.claude/settings.json'], ['Steering (Kiro)', '.kiro/steering'], ['Rules (Cursor)', '.cursor/rules'],
     ['Instructions (Copilot)', '.github/copilot-instructions.md'], ['Context (Gemini)', 'GEMINI.md']]) {
@@ -240,7 +243,7 @@ export function runIndexCli({ root, check = false, asJson = false, out = 'INDEX.
     // Satır sonu platforma göre (os.EOL) değişir; Windows'ta üretilen dizin Linux'ta da güncel sayılır.
     const eol = (s) => s.replace(/\r\n/g, '\n');
     if (eol(existing) === eol(markdown)) { console.log('INDEX: güncel'); return 0; }
-    console.log('INDEX: BAYAT — `.\\scripts\\index.ps1` çalıştır ve commit et.');
+    console.log(`INDEX: BAYAT — \`node ${existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts'}/kit.mjs index\` çalıştır ve commit et.`);
     return 1;
   }
   writeFileSync(outPath, markdown);
