@@ -8,7 +8,7 @@ Alt klasörlerde daha yakın bir `AGENTS.md` varsa **o kazanır**. Kullanıcın�
 İki işi birlikte yapar:
 
 1. **Kit** — ajanların anladığı çalışma düzenini barındırır: `.agents/` (kurallar, personalar, şemalar), `templates/`, `scripts/`.
-2. **Fabrika** — `projects/` altındaki projeler bu kittten türetilir.
+2. **Fabrika** — projeler bu kitten türetilir ve depo dışında yaşar; kit içindeki projects/ klasörü yalnız git'e girmeyen yerel çalışma alanıdır.
 
 Değişmez yön kuralı: **değişiklik önce kit kökünde yapılır**, sonra `new-project.ps1` ile projelere taşınır. Üretilen bir projede kit dosyasını düzeltip kiti atlama.
 
@@ -26,7 +26,7 @@ Değişmez yön kuralı: **değişiklik önce kit kökünde yapılır**, sonra `
 | 5 | `CONTEXT.md` | şu anki durum, açık iş |
 | 6 | `.agents/workflows/lifecycle.md` | hangi adımdasın |
 | 7 | `.agents/personas/<rol>.md` | senin rolünün sınırı |
-| 8 | `projects/<proje>/AGENTS.md` | görev bir projeye aitse (en yakın kazanır) |
+| 8 | `<proje>/AGENTS.md` | görev bir projeye aitse (en yakın kazanır) |
 
 Okumadan dosya yazma. `CONTEXT.md` yoksa veya bayatsa ilk iş onu güncellemek.
 
@@ -61,7 +61,7 @@ node scripts/kit.mjs init "siparis-servisi" --path D:\projects\siparis-servisi -
 .\scripts\install-global-bootstrap.ps1
 .\install.ps1 -SkipGit
 
-# Dış projeyi kit güncellemeleriyle tazele:
+# Dış projeyi tazele (lite: kilitliyse upgrade, değilse adopt):
 .\scripts\sync-kit.ps1 -External D:\projects\siparis-servisi
 
 # Tam şablonlu (full) proje türet (kit içi demo/test):
@@ -169,8 +169,6 @@ payload/               projeye giden yük: payload.json + lite/*.tpl; lite proje
 scripts/               kit.mjs + lib/ (Node çekirdeği; `node scripts/kit.mjs help`) · link-skills.mjs · new-project · init-project · align-project · new-template · new-kit · new-skill · new-skills · extend-skill · new-team · sync-kit · sync-context · session · session-retro · doc-check · docs-site · project-workflow · checkpoint · ask · fill · verify · index · team · flow-test · flow-converge · alignment-test · rebuild-project · _lib
 teams/                 ekipler (TEAM.md + members/<slug>/SKILL.md)
 tests/                 yalnız kit kökü için kalıcı testler: `self-test.ps1`, `evals.ps1`, `verify-parity.ps1`, `fixtures/`; PowerShell'siz çalışanlar `lint-ps-strings.mjs`, `mcp-smoke.mjs`, `*.test.mjs` (projelere taşınmaz)
-projects/              kitten türetilmiş projeler (kendi `recipe/` tarifini taşır)
-kits/                  kitten üretilmiş yeni fabrikalar
 docs/adr/              bu kitin kendi kararları
 migrations/            <sürüm>.mjs yükseltme göçleri (kit.mjs upgrade)
 mcp/                   kit-server.mjs + README — MCP adaptörü (salt-okunur)
@@ -198,7 +196,7 @@ research/              dış tarama raporları (tarih damgalı, kit-malı değil
 - [ ] `scripts/alignment-test.ps1` → `HİZALAMA: TAMAM` (taze ajan ne, nerede, sıradaki komut ve kapıları dosyalardan okuyabiliyor)
 - [ ] Tarifli proje varsa tariften yeniden üretilebiliyor: `rebuild-project -Force` sonrası çıktı aynı, kapılar yeşil
 - [ ] `production-converge.ps1` → `ÜRETİM: OLGUN` (n tur yeşil + aynı sha) veya tarifli proje yoksa `atlandı`
-- [ ] Kit değişikliği kopyalara taşındı: `sync-kit.ps1` → `kits/*` + `projects/*` hepsi 0 FAIL
+- [ ] Dış projeler: `kit.mjs upgrade <proje> --dry-run` planında beklenmeyen `manual` yok
 - [ ] Üretilen dokümanlarda `{{ANS:` veya `(doldurulacak` kalmadı; `@required` bloklar boş değil (R19)
 - [ ] `agent.config.json` güncel (kit sürümü + şablon listesi)
 - [ ] Oturum açılışı `session-bootstrap` + `session-openup`, kapanışı `skills/session-close/SKILL.md` ile yapıldı (CONTEXT + handoff + CHANGELOG)

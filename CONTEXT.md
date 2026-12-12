@@ -1,10 +1,11 @@
 # CONTEXT — agent-env-setup
 
 > Canlı durum dosyası. Her oturum açılışında okunur, her dilim kapanışında güncellenir.
-> Son güncelleme: 2026-12-12 · Sürüm: 0.35.0 (ADR 0016 dilim 4)
+> Son güncelleme: 2026-12-12 · Sürüm: 0.35.0 (ADR 0016 dilim 5)
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **ADR 0016 dilim 5 — TAMAM (2026-12-12):** depo proje kopyası taşımaz: `projects/` ve `kits/` git'ten çıktı (`.gitignore`; yalnız yerel çalışma alanı). `sync-kit.ps1` lite projede `kit.mjs upgrade` (kilitli) ya da `adopt` (kilitsiz) çağırır ve sonra `verify` koşar; full profilde klasör kopyası sürer. Yükseltme projenin `INDEX.md` dosyasını yeniden üretir. `INDEX.md`'den kopya bölümü kalktı; CI kopya döngüleri kalktı.
 - **ADR 0016 dilim 4 — TAMAM (2026-12-12):** `node scripts/kit.mjs adopt <proje>` kilitsiz eski projeyi içeri alır: kit kopyalarını kitin Git geçmişiyle tanıyıp geriye dönük kilit kurar, eski `AGENTS.md` kit bölümlerini yönetilen bloğa çevirir, sonra yükseltir. `tests/fixtures/lite-0.34.0` (0.34.0 ile kurulmuş gerçek proje) adopt sonrası `verify` TAMAM, ikinci `upgrade` değişiklik bulmuyor.
 - **ADR 0016 dilim 3 — TAMAM (2026-12-12):** `node scripts/kit.mjs upgrade <proje> [--dry-run]` kilide göre plan çıkarır ve uygular: dokunulmamış kit dosyası yenilenir, elle değişene `.kit-new` + `manual`, kitten kalkan ve dokunulmamış dosya silinir, `AGENTS.md`'de yalnız blok değişir, `migrations/<sürüm>.mjs` sırayla çalışır. Kit 0.35.0; ilk göç yolları `.agents/bin/`'e çevirir. Eski düzende kilitli bir proje bu komutla yeni düzene geçti, `verify` TAMAM.
 - **ADR 0016 dilim 2b, son kısım — TAMAM (2026-12-12):** lite projede kit betikleri `.agents/bin/` altında (`node .agents/bin/kit.mjs ...`); yük listesi şema 2 (`lite.files` hedef → kaynak, `lite.retired`). `AGENTS.md` kit metni `kit:begin`/`kit:end` bloğunda; `--align` yalnız bloğu yeniler. Eski düzenli proje `kit.mjs init --align` ile taşınır (değişmemiş `scripts/` kopyaları kalkar, elle değişen `[manual]` ile korunur, yollar çevrilir). `memory-sink` ve `index` Node'da; `index-parity` kalktı.
@@ -25,7 +26,7 @@
 - **Git yönetimi (0.29.0):** `checkpoint.ps1` — kapılar yeşilse commit, kırmızıysa hayır. Gerçek ajan turu dilimi bitirdi (Cargo iskeleti, 3 test, verify 0) ama commit atmadı; diskte 7 değişiklik sahipsiz kaldı. Ayrıca ajanın `CONTEXT NEXT` ≠ `handoff NEXT` drift'ini `handoff-check` yakaladı.
 - **Üretim doğrulama (0.30.0):** `production-converge.ps1` — tariften geçici kopya doğurur, her turda silip yeniden üretir, kapıları koşar ve sha karşılaştırır. `projects/` altında tarifli proje yoksa `atlandı` der. Gerçek proje yıkılmaz.
 - **Araştırma (2026-11-16):** `research/2026-11-16-github.md`, `-forge-alternatifleri.md`, `-uretim-motorlari.md`, `-local-skill-envanteri.md`, `-platform-dortlu.md`, `-platform-editorler.md`, `-ekip-tasarimi.md`.
-- **Depo:** `git init` + commit'ler atıldı; CI dört kapı: kök `verify -Strict`, `sync-kit -DryRun`, `index -Check`, `flow-test`, ardından her kopyada `verify -Strict` + `index -Check`.
+- **Depo:** `git init` + commit'ler atıldı; CI: kök `verify -Strict`, `sync-kit -DryRun`, `index -Check`, `flow-test`, iş akışı testleri, Node testleri (adopt fikstürü dahil) ve PowerShell'siz Node işi.
 - **Hazır olan:** 15 şablon + 14 şema · 19 script (18 komut + `_lib`) · 24 denetim kuralı (R01–R24) · `designer/` (15 brif) · 19 skill (10 kit bileşeni + 9 kapasite) · 3 ekip (`kit-gelistirme`, `ozellik-teslimi`, `rust-backend`) · ADR 0001–0014 · `INDEX.md` · `team.ps1` kütüğü · MCP (9 araç) · `flow-test.ps1` v2 (25 kontrol) · `flow-converge.ps1` (2 ardışık yeşil) · `alignment-test.ps1` (28 kontrol, `-AuditOnly`) · `rebuild-project.ps1` (tariften sıfırdan üretim) · `sprint` şablonu + `sprint-plan`
 - **Hazır olmayan:** türev skill otomatik tazeleme, SkillHub entegrasyonu, platform adaptörleri (hook/steering), `.agents/skills` junction.
 - **Veri kaybı koruması (0.33.0):** `init-project` mevcut proje dokümanlarını ezmez (yalnız eksikleri `fill -Only` ile üretir; `-Force` yıkıcı), `rebuild-project` tarifteki `carry` listesiyle kodu taşır.
@@ -86,11 +87,10 @@
 
 
 - [?] Türev skill, temel skill güncellenince nasıl tazelenir: `extend-skill -Force` mi, otomatik diff mi?
-- [?] `sync-kit` silme yapmıyor: kökten kaldırılan dosya kopyalarda kalıyor. `-Prune` gerekli mi?
+- [?] `sync-kit` full profilde silme yapmıyor (lite'ta `upgrade` kilide göre siler). Full için de kilit mi, `-Prune` mu?
 - [?] `project` şeması 20 soru soruyor; "hızlı init" (8 soru) profili gerekli mi?
 - [?] SkillHub API (`$env:SKILLHUB_URL`, opsiyonel yerel sunucu) `new-skills -Pack` için arama kaynağı olmalı mı?
 - [?] Taşıma yüzeyi: GitLab.com (hosted Windows runner) mı, kendi Gitea/Forgejo mu?
-- [?] copier tarzı üç yönlü diff: `sync-kit` hâlâ kopyala-ez.
 - [?] Platform skill keşfi için `.agents/skills` junction kurulsun mu?
 - [?] Hook/steering adaptörleri ilk hangi platform için üretilecek?
 - [?] Akış testi v2 yayımlandı (proje + şablon + skill + ekip); kapsam dışı kalan: çoklu şablon paketi, `new-kit`, `extend-skill`.
@@ -104,6 +104,6 @@
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
 
-Dilim 5: `projects/` ve `kits/` depodan kalkar; `sync-kit.ps1` dış projeler için `kit.mjs upgrade` (kilitli) ya da `adopt` (kilitsiz) çağıran sarmalayıcıya döner; MCP `kit_init_project` ve `production-converge` yeni düzene göre. Sonra tek Node yığınının kalanı: full profil, `verify.ps1` eski yolu, kit tarafı `_lib.ps1`.
+ADR 0016'nın beş dilimi bitti. Tek Node yığınının kalanı: `full` profil hâlâ PowerShell ve `scripts/` düzeninde (kilit ve `upgrade` yok; `sync-kit` klasör kopyalar); kit tarafı üretim betikleri (`new-*`, `fill`, `ask`, `extend-skill`, `rebuild-project`, `production-converge`, `flow-test`) ve `_lib.ps1` PowerShell'de. Kullanıcıya ait adım: mevcut lite projelerde bir kez `node <kit>/scripts/kit.mjs adopt <proje> --dry-run`, sonra uygula.
 
 <!-- @end -->

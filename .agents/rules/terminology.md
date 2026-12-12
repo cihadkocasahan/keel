@@ -39,7 +39,7 @@
 - **Resmî:** türev skill
 - **Tanım:** Temel bir skill'in gövdesini devralıp projeye özel bloklar ekleyen skill; canlı bağ değil, statik kopyadır.
 - **Kullanılmaz:** alt skill, child skill, miras
-- **Nerede:** `projects/<proje>/skills/`, `scripts/extend-skill.ps1`
+- **Nerede:** `<proje>/skills/`, `scripts/extend-skill.ps1`
 <!-- @end-profile -->
 
 ### Ekip üyesi

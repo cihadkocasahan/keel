@@ -22,7 +22,8 @@ jobs:
         shell: powershell
         run: .\scripts\verify.ps1 -Strict
 
-      - name: Copies are in sync with the kit
+      # Depo proje kopyası taşımaz (ADR 0016 dilim 5); adım sarmalayıcının kendisini sınar.
+      - name: sync-kit wrapper (dry run)
         shell: powershell
         run: .\scripts\sync-kit.ps1 -DryRun
 
@@ -58,31 +59,6 @@ jobs:
         shell: powershell
         run: .\scripts\production-converge.ps1 -Runs 2
 
-      - name: Verify every copy (strict)
-        shell: powershell
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $dirs = @()
-          foreach ($group in @('kits', 'projects')) {
-            if (Test-Path -LiteralPath $group) {
-              $dirs += Get-ChildItem -LiteralPath $group -Directory
-            }
-          }
-          foreach ($d in $dirs) {
-            $bin = Join-Path $d.FullName '.agents/bin'
-            if (-not (Test-Path -LiteralPath $bin)) { $bin = Join-Path $d.FullName 'scripts' }
-            $v = Join-Path $bin 'verify.ps1'
-            if (-not (Test-Path -LiteralPath $v)) { continue }
-            Write-Host "verify: $($d.FullName)"
-            & $v -Strict
-            if ($LASTEXITCODE -ne 0) { exit 1 }
-            $idx = Join-Path $bin 'index.ps1'
-            if (Test-Path -LiteralPath $idx) {
-              & $idx -Check
-              if ($LASTEXITCODE -ne 0) { exit 1 }
-            }
-          }
-
   # Ajanların çoğu PowerShell'siz çalışır: tek bağımlılık (Node) yolu burada ölçülür.
   node-only:
     runs-on: ubuntu-latest
@@ -94,14 +70,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Verify kit and every copy with Node (strict)
-        run: |
-          node scripts/kit.mjs verify --strict
-          for d in projects/*/ kits/*/; do
-            for k in "$d/.agents/bin/kit.mjs" "$d/scripts/kit.mjs"; do
-              if [ -f "$k" ]; then node "$k" verify --strict || exit 1; break; fi
-            done
-          done
+      - name: Verify kit with Node (strict)
+        run: node scripts/kit.mjs verify --strict
       - name: Opening report
         run: node scripts/kit.mjs open --task "smoke"
       - name: Node tests

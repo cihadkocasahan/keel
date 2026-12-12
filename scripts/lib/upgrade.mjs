@@ -23,6 +23,7 @@ import { buildManifest, liteBytes, loadPayload, pathRewrites, sha256 } from './m
 import { createLock, readLock, validateLock, writeLock, LOCK_PATH } from './lock.mjs';
 import { findBlock, kitBlock, normalizeBlock, replaceBlock } from './block.mjs';
 import { isoLocal, readText } from './util.mjs';
+import { buildIndex } from './index.mjs';
 
 export const KIT_NEW = '.kit-new';
 
@@ -139,6 +140,11 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
     migrations.push({ version: m.version, description: String(mod.description ?? ''), changes });
   }
 
+  // INDEX.md üretilmiş dosyadır (elle düzenlenmez): yükseltme bir şey değiştirirse komut yolları ve sürüm
+  // satırı bayatlar; uygulama onu yeniden üretir ki projedeki `index --check` kapısı kırmızıya düşmesin.
+  const changed = actions.some((a) => a.action !== 'keep') || migrations.some((m) => m.changes.length) || from !== to;
+  const index = changed && existsSync(path.join(target, 'INDEX.md'));
+
   return {
     schema: 1,
     target,
@@ -148,6 +154,7 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
     actions,
     migrations,
     manual,
+    index,
     _internal: { manifest, lock, rewrites, card },
   };
 }
@@ -218,6 +225,14 @@ export async function applyUpgrade(kitRoot, plan) {
       { at: now, action: 'upgrade', kitVersion: manifest.kit.version, from: plan.from.version }].slice(-20);
     writeFileSync(path.join(target, 'agent.config.json'), JSON.stringify(card, null, 2));
   }
+
+  if (plan.index) {
+    const indexPath = path.join(target, 'INDEX.md');
+    const crlf = readFileSync(indexPath, 'utf8').includes('\r\n');
+    const { markdown } = buildIndex(target);
+    const lf = markdown.replace(/\r\n/g, '\n');
+    writeFileSync(indexPath, crlf ? lf.replace(/\n/g, '\r\n') : lf);
+  }
 }
 
 const LABELS = { add: 'ekle', update: 'güncelle', 'kit-new': 'kit-new', remove: 'sil', keep: 'koru', block: 'blok' };
@@ -237,6 +252,7 @@ export function printPlan(plan, { dryRun, log = console.log }) {
     log(`  [göç] ${m.version}: ${m.description}`);
     for (const c of m.changes) log(`         ${c}`);
   }
+  if (plan.index) log('  [dizin] INDEX.md yeniden üretilir');
   for (const m of plan.manual) log(`  [manual] ${m.path} — ${m.reason}`);
   const changes = plan.actions.filter((a) => a.action !== 'keep').length + plan.migrations.reduce((n, m) => n + m.changes.length, 0);
   if (!changes && !plan.manual.length && plan.from.version === plan.to.version) log('Güncel: değişiklik yok.');

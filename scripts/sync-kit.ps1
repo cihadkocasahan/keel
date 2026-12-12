@@ -1,7 +1,8 @@
-﻿# sync-kit.ps1 — Kit kökünün sahibi olduğu klasörleri kopyalara taşır (kits/*, projects/*).
+﻿# sync-kit.ps1 — Kiti projelere taşır: lite → kit.mjs upgrade/adopt (ADR 0016), full → klasör kopyası.
 # "Tek yerde düzelt, her yere taşı": init-project turunu ve elle Copy-Item'ı gereksiz kılar.
 # Kullanım:
-#   .\scripts\sync-kit.ps1                      # tüm kopyalar + her birinde verify
+#   .\scripts\sync-kit.ps1 -External D:\projects\x  # dış proje (lite: upgrade, kilitsizse adopt)
+#   .\scripts\sync-kit.ps1                      # eski düzen: kit içindeki yerel kits/*, projects/* kopyaları
 #   .\scripts\sync-kit.ps1 -DryRun              # yalnız plan; hiçbir dosya yazılmaz
 #   .\scripts\sync-kit.ps1 -Only veri-api       # tek kopya (klasör adı veya proje/kit yolu)
 #   .\scripts\sync-kit.ps1 -NoVerify            # verify'ı atla (hızlı taşıma)
@@ -118,7 +119,7 @@ if ($Only.Count -gt 0) {
 }
 
 if ($targets.Count -eq 0) {
-    Write-Host 'sync: taşınacak kopya bulunamadı (kits/* veya projects/*).' -ForegroundColor Yellow
+    Write-Host 'sync: taşınacak kopya bulunamadı (-External <proje> verin; yerel kits/*, projects/* de yok).' -ForegroundColor Yellow
     exit 0
 }
 
@@ -143,8 +144,9 @@ foreach ($t in $targets) {
         } catch {}
     }
 
-    # Lite kopya Node'a devredilir (ADR 0016): dosya haritası, .agents/bin yolları, eski düzenden
-    # taşıma, kilit, hizalama kaydı ve denetim tek uygulamada (kit.mjs init --align).
+    # Lite kopya Node'a devredilir (ADR 0016 dilim 5): kilidi olan proje `kit.mjs upgrade`,
+    # kilidi olmayan eski proje `kit.mjs adopt` ile yükselir. Plan, `.kit-new`, `manual` satırları
+    # ve göç adımları orada; bu betik yalnız hedefleri bulur, sonucu özetler ve verify çalıştırır.
     if ($isLite) {
         $kitCli = Join-Path $root 'scripts/kit.mjs'
         if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
@@ -152,29 +154,48 @@ foreach ($t in $targets) {
             $failCount++
             continue
         }
-        if ($DryRun) {
-            $manifest = (& node $kitCli manifest --profile lite) -join "`n" | ConvertFrom-Json
-            $plan = @()
-            foreach ($p in $manifest.files.PSObject.Properties) {
-                if ($p.Value.owner -ne 'kit') { continue }
-                $dst = Join-Path $t.Dir.FullName $p.Name
-                if (-not (Test-Path -LiteralPath $dst -PathType Leaf)) { $plan += ('  yeni: ' + $p.Name) }
-                elseif ((Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash.ToLowerInvariant() -ne $p.Value.sha256) { $plan += ('  güncellenecek: ' + $p.Name) }
-            }
-            Write-Host ''
-            Write-Host ('[' + $t.Rel + ']  lite · sürüm ' + $before + ' → ' + $rootVersion + ' · ' + $plan.Count + ' kit dosyası değişecek') -ForegroundColor White
-            $plan | ForEach-Object { Write-Host $_ -ForegroundColor Yellow }
-            continue
-        }
-        $liteName = if ($preCard -and $preCard.name) { [string]$preCard.name } else { $t.Dir.Name }
-        $liteStack = if ($preCard -and $preCard.PSObject.Properties['stack'] -and $preCard.stack) { [string]$preCard.stack } else { 'auto' }
-        $liteOut = & node $kitCli init $liteName --path $t.Dir.FullName --align --stack $liteStack 2>&1 | ForEach-Object { "$_" }
+        $hasLock = Test-Path -LiteralPath (Join-Path $t.Dir.FullName '.agents/kit.lock.json') -PathType Leaf
+        $liteCmd = if ($hasLock) { 'upgrade' } else { 'adopt' }
+        $liteArgs = @($kitCli, $liteCmd, $t.Dir.FullName, '--json')
+        if ($DryRun) { $liteArgs += '--dry-run' }
+        $liteOut = & node @liteArgs 2>&1 | ForEach-Object { "$_" }
         $liteCode = $LASTEXITCODE
         Write-Host ''
-        Write-Host ('[' + $t.Rel + ']  lite · sürüm ' + $before + ' → ' + $rootVersion + ' · ' + $(if ($liteCode -eq 0) { 'TAMAM' } else { 'FAIL' })) -ForegroundColor White
         if ($liteCode -ne 0) {
-            $failCount++
+            Write-Host ('[' + $t.Rel + ']  lite · ' + $liteCmd + ' · FAIL') -ForegroundColor Red
             $liteOut | ForEach-Object { Write-Host ('  ' + $_) -ForegroundColor DarkGray }
+            $failCount++
+            continue
+        }
+        $liteJson = ($liteOut -join "`n") | ConvertFrom-Json
+        $litePlan = if ($hasLock) { $liteJson } else { $liteJson.upgrade }
+        $liteChanges = @($litePlan.actions | Where-Object { $_.action -ne 'keep' })
+        $liteMigr = 0
+        foreach ($m in @($litePlan.migrations)) { if ($m) { $liteMigr += @($m.changes).Count } }
+        $liteManual = @($litePlan.manual)
+        if (-not $hasLock) { $liteManual = @($liteJson.adopt.manual) + $liteManual }
+        $liteCount = $liteChanges.Count + $liteMigr
+        if (-not $hasLock) { $liteCount++ }
+        Write-Host ('[' + $t.Rel + ']  lite · ' + $liteCmd + ' · sürüm ' + $before + ' → ' + $rootVersion + ' · ' + $liteCount + ' değişiklik, ' + $liteManual.Count + ' manual') -ForegroundColor White
+        if (-not $hasLock) { Write-Host '  kilit: geriye dönük kuruluyor (adopt)' -ForegroundColor Yellow }
+        foreach ($a in $liteChanges) { Write-Host ('  ' + $a.action + ': ' + $a.path) -ForegroundColor Yellow }
+        foreach ($m in $liteManual) { if ($m) { Write-Host ('  [manual] ' + $m.path + ' — ' + $m.reason) -ForegroundColor Magenta } }
+        $liteVerify = '—'
+        if (-not $DryRun -and -not $NoVerify) {
+            $projCli = Join-Path $t.Dir.FullName '.agents/bin/kit.mjs'
+            $null = & node $projCli verify 2>&1
+            $liteVerify = if ($LASTEXITCODE -eq 0) { 'TAMAM' } else { 'FAIL' }
+            if ($liteVerify -eq 'FAIL') { $failCount++ }
+            Write-Host ('  verify: ' + $liteVerify) -ForegroundColor $(if ($liteVerify -eq 'TAMAM') { 'Green' } else { 'Red' })
+        }
+        $rows += [PSCustomObject]@{
+            Target  = $t.Rel
+            Kind    = $t.Kind
+            Version = ($before + ' → ' + $rootVersion)
+            New     = 0
+            Updated = $liteCount
+            Same    = 0
+            Verify  = $liteVerify
         }
         continue
     }

@@ -31,7 +31,7 @@ Brif (bölümler + sorular) → `templates/research.md` + `.agents/schemas/resea
 .\scripts\new-kit.ps1 -Name "Mobil Uygulama Kiti"
 ```
 
-`kits/<slug>/` altında tam kopya doğar ve kendi `AGENTS.md`'si sorularla doldurulur. Kopya, kendi şablonlarını (`new-template`) ve kendi projelerini (`init-project`) üretebilir. Her kitin ve projenin kökünde künye vardır: `agent.config.json` (kind, kitVersion, şablonlar, init geçmişi).
+`kits/<slug>/` altında (git'e girmeyen yerel alan; `-Destination` ile başka yer) tam kopya doğar ve kendi `AGENTS.md`'si sorularla doldurulur. Kopya, kendi şablonlarını (`new-template`) ve kendi projelerini (`init-project`) üretebilir. Her kitin ve projenin kökünde künye vardır: `agent.config.json` (kind, kitVersion, şablonlar, init geçmişi).
 
 **4. Proje döngüsü** — "şu alanda proje aç, yapı projeye özel kurulsun":
 
@@ -67,10 +67,9 @@ Sonra `full` profilde dokümanlar aynı hatla üretilir:
 **5. Kit tazeleme** — kit kökünde düzelt, tek komutla her yere taşı:
 
 ```powershell
-.\scripts\sync-kit.ps1                                 # kits/* + projects/*, her kopyada verify
-.\scripts\sync-kit.ps1 -External D:\projects\siparis   # dış lite/full projeyi tazele
-.\scripts\sync-kit.ps1 -DryRun                         # yalnız plan
-.\scripts\sync-kit.ps1 -Only veri-api                  # tek kopya
+node scripts/kit.mjs upgrade D:\projects\siparis --dry-run   # kilitli lite proje: plan, sonra uygula
+node scripts/kit.mjs adopt D:\projects\eski --dry-run      # kilitsiz eski lite proje
+.\scripts\sync-kit.ps1 -External D:\projects\siparis      # sarmalayıcı: lite → upgrade/adopt, full → kopya
 ```
 
 Kopyanın `docs/`, `AGENTS.md`, `CONTEXT.md`, `agent.config.json` dosyalarına dokunulmaz; proje türevi skill ve kopyaya özel şablon silinmez.
@@ -99,10 +98,9 @@ Hazır framework'lerde olmayan parça: **anchor'lı şablon doldurma + makine de
 - `designer/` — şablon tasarım katmanı (`DESIGNER.md` + `briefs/`)
 - `templates/` — üretilmiş anchor'lı markdown şablonları (15 adet)
 - `agent.config.json` — künye: bu klasörü hangi kit, hangi sürüm, hangi şablonlarla üretti
-- `kits/` — bu kittten üretilmiş yeni fabrikalar
 - `scripts/` — `new-project`, `init-project`, `sync-kit`, `ask`, `fill`, `verify`, `new-skill`, `new-team`
 - `skills/`, `teams/` — üretilmiş yetenek ve ekipler · kökün işletim kuralı: [skills/kit-yonetimi/SKILL.md](skills/kit-yonetimi/SKILL.md) · açılış/kapanış: [session-openup](skills/session-openup/SKILL.md) / [session-close](skills/session-close/SKILL.md)
-- `projects/` — kittten türetilmiş projeler
+- `migrations/` — yükseltme göçleri; `tests/fixtures/` — eski sürüm proje örnekleri (adopt testi)
 - `docs/adr/` — kitin kendi kararları
 
 ## Not

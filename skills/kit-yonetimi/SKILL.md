@@ -35,7 +35,7 @@ based_on: "(kök işletim skill'i)"
 4. Doğru üretici komutu seç: yeni doküman tipi → `new-template`; tek yetenek → `new-skill`; çoklu yetenek → `new-skills -Pack`; türev yetenek → `extend-skill`; ekip → `new-team -Members`; yeni fabrika → `new-kit`; proje → `init-project`; kit tazeleme → `sync-kit`. Elle dosya kopyalayarak çoğaltma veya taşıma yapma.
 5. **Araştırma önce yerelden başlar:** repo (`research/`, `docs/adr`, `git log`), SkillHub (`$env:SKILLHUB_URL/api/items?q=...` — tanımlıysa), kurulu mağazalar (`local-skill-scout`). Yerelde yoksa web'e çık; raporda hangi katmanın tarandığını yaz.
 6. Script yazdıysan iki kural: UTF-8 **BOM** ile kaydet; harf sınıfı içeren regex'te `-cmatch` / `-cnotmatch` kullan (tr-TR'de `-match '[A-Z]'` 'I' harfini eşleştirmez).
-7. Doğrula: `scripts/verify.ps1` → kit kökü, `projects/*`, `kits/*`. Hepsi 0 FAIL olana kadar. Kopyalar için `sync-kit.ps1 -DryRun` exit 0 dönmeli (fark varsa 2).
+7. Doğrula: `scripts/verify.ps1` → kit kökü 0 FAIL olana kadar. Dış projeler için `node scripts/kit.mjs upgrade <proje> --dry-run` (kilitsizse `adopt`) planını oku; `sync-kit.ps1 -External <proje> -DryRun` fark varsa 2 döner.
 8. Kaydı kapat: `CONTEXT.md` (aşama, kararlar, açık sorular) + karar niteliğindeyse `docs/adr/NNNN-*.md`.
 9. Künyeyi kontrol et: `agent.config.json` → `kitVersion` + `templates` listesi güncel mi. `new-template` kendisi ekler; elle yapılan değişiklikte `init-project` çalıştır.
 <!-- @end -->
@@ -50,9 +50,9 @@ based_on: "(kök işletim skill'i)"
 
 ## 5. Kontrol listesi
 <!-- @id:CHECKLIST @required:true -->
-- [ ] `verify.ps1` → kit + tüm projeler + tüm kit kopyaları 0 FAIL
+- [ ] `verify.ps1` → kit kökü 0 FAIL
 - [ ] `sync-kit.ps1 -DryRun` → exit 0
-- [ ] Değişiklik kit kökünde yapıldı, kopyalara `sync-kit` ile taşındı
+- [ ] Değişiklik kit kökünde yapıldı; projeler `kit.mjs upgrade` (kilitsizse `adopt`) ile taşınır
 - [ ] Yeni/değişen `.ps1` dosyaları UTF-8 BOM'lu
 - [ ] Araştırmada yerel katmanlar (repo, SkillHub, mağazalar) tarandı
 - [ ] `CONTEXT.md` güncel; karar için ADR var
@@ -62,7 +62,7 @@ based_on: "(kök işletim skill'i)"
 ## 6. Yapma
 <!-- @id:ANTI @required:false -->
 - Projede düzeltip kiti atlamak (sonraki tüm projeler eski hatayı devralır)
-- `kits/*` veya `projects/*` kopyasını elle `Copy-Item` ile tazelemek (künye sürümü geride kalır, `verify` R15 uyarır)
+- Projedeki kit kopyasını elle `Copy-Item` ile tazelemek (kilit ve künye geride kalır; `upgrade` elle değişmiş sayar)
 - Araştırmada yalnız web'e bakmak: repo + SkillHub + yerel mağaza taranmadan karar vermek
 - `-match '[A-Z]'` yazmak (tr-TR'de sessizce yanlış sonuç verir)
 - BOM'suz `.ps1` yazmak (PS 5.1 Türkçe karakteri bozar)
@@ -151,13 +151,15 @@ Varsayılan profil `lite`: yeni lite proje `node scripts/kit.mjs init "<Ad>" --p
 
 Tek görüşmede dört dosya üretir: `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/handoff.md`. Klasör varsa kit klasörlerini tazeler (`scripts/`, `templates/`, `.agents/`, `skills/`, `teams/`); proje dosyalarına (`AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/`) yalnızca yoksa dokunur. — mevcut dört doküman **ezilmez**, eksik olan `fill -Only` ile tamamlanır. `-Force` verilirse dördü de cevaplardan yeniden yazılır (yıkıcı).
 
-### Kit güncellemesini kopyalara taşıma
+### Kit güncellemesini projelere taşıma
 
 ```powershell
-.\scripts\sync-kit.ps1                 # kits/* + projects/*, her kopyada verify
-.\scripts\sync-kit.ps1 -DryRun         # yalnız plan; fark varsa exit 2
-.\scripts\sync-kit.ps1 -Only veri-api  # tek kopya
+node scripts/kit.mjs upgrade <proje> --dry-run         # kilitli proje: plan; sonra --dry-run olmadan uygula
+node scripts/kit.mjs adopt <proje> --dry-run           # kilitsiz eski proje: geriye dönük kilit + yükseltme
+.\scripts\sync-kit.ps1 -External <proje> [-DryRun]     # sarmalayıcı: lite → upgrade/adopt, full → klasör kopyası
 ```
+
+Lite projede plan kilide göre karar verir: elle değişmiş kit dosyası ezilmez (`.kit-new` + `manual`), `AGENTS.md` yalnız `kit:begin/end` bloğunda değişir, `INDEX.md` yeniden üretilir. Kit deposu proje kopyası taşımaz (ADR 0016); `projects/` ve `kits/` git'e girmeyen yerel çalışma alanıdır. Aşağıdaki klasör kopyası `full` profil içindir.
 
 Kit-malı klasörler (`.agents`, `templates`, `scripts`, `designer`, `skills`, `teams`, `mcp`) ve `.gitignore` taşınır; `docs/`, `AGENTS.md`, `CONTEXT.md`, `agent.config.json` **taşınmaz** — kopyaya özel içerik taşırlar. Kopyanın kimlik kartında `kitVersion` güncellenir, `history`'ye `sync` satırı düşer. Kök `verify` kırmızıysa sync hiç başlamaz. Kopyada olup kökte olmayan dosya (proje türevi skill, kopyaya özel şablon) **silinmez**, "korunan" olarak raporlanır.
 
@@ -167,4 +169,4 @@ Tek projede hem kit tazelemesi hem sorularla init gerekiyorsa `init-project.ps1`
 
 ### CI (GitHub Actions)
 
-`.github/workflows/verify.yml` üç kapı çalıştırır: kök `verify -Strict`, `sync-kit -DryRun` (kopyalar geride kalmasın), her kopyada `verify -Strict`. Kapılar insan değil **exit kodu** ile konuşur: `0` geçti, `1` FAIL, `2` fark var.
+`.github/workflows/verify.yml` kök `verify -Strict`, `sync-kit -DryRun`, `index -Check`, akış/iş akışı testleri ve Node testlerini (adopt fikstürü dahil) çalıştırır. Kapılar insan değil **exit kodu** ile konuşur: `0` geçti, `1` FAIL, `2` fark var.

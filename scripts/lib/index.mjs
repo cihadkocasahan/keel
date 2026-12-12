@@ -127,16 +127,6 @@ export function buildIndex(root) {
     for (const f of found) docs.push({ path: rel(f), title: h1(readText(f)) });
   }
 
-  const copies = [];
-  for (const group of ['kits', 'projects']) {
-    for (const d of dirs(path.join(root, group))) {
-      const card = path.join(root, group, d, 'agent.config.json');
-      let kind = '', ver = '';
-      if (existsSync(card)) { const c = JSON.parse(readText(card)); kind = String(c.kind ?? ''); ver = String(c.kitVersion ?? ''); }
-      copies.push({ path: group + '/' + d, kind, version: ver, skills: dirs(path.join(root, group, d, 'skills')).length });
-    }
-  }
-
   // Tekrar raporu
   const dupNames = [], seen = new Set();
   for (const s of skills) { if (seen.has(s.name)) dupNames.push(s.name); else seen.add(s.name); }
@@ -163,7 +153,7 @@ export function buildIndex(root) {
   add('| Aranan | Yer |'); add('|---|---|');
   for (const [a, b] of [['Ajan sözleşmesi', 'AGENTS.md'], ['Canlı durum / açık iş', 'CONTEXT.md'], ['Devir notu', 'docs/handoff.md'], ['Kararlar', 'docs/adr/'],
     ['Şablon + soru listesi', 'templates/` + `.agents/schemas/'], ['Üretim komutları', bin + '/'], ['Yetenekler', 'skills/'], ['Ekipler', 'teams/'],
-    ['Türetilmiş projeler', 'projects/'], ['Türetilmiş kitler', 'kits/'], ['Tarama raporları', 'research/'], ['Denetim kuralları', '.agents/rules/audit.rules']]) add(`| ${a} | \`${b}\` |`);
+    ['Tarama raporları', 'research/'], ['Denetim kuralları', '.agents/rules/audit.rules']]) add(`| ${a} | \`${b}\` |`);
   add();
   add('## 2. Şablonlar ve şemalar'); add();
   add('| Şablon | Başlık | Şema | Çıktı | Blok |'); add('|---|---|---|---|---:|');
@@ -198,11 +188,7 @@ export function buildIndex(root) {
   add('| Yol | Başlık |'); add('|---|---|');
   for (const d of docs) add(`| \`${d.path}\` | ${d.title} |`);
   add();
-  add('## 7. Kopyalar (kit-malı değil)'); add();
-  add('| Kopya | Tür | Sürüm | Skill |'); add('|---|---|---:|---:|');
-  for (const c of copies) add(`| \`${c.path}\` | ${c.kind} | ${c.version} | ${c.skills} |`);
-  add();
-  add('## 8. Tekrar raporu'); add();
+  add('## 7. Tekrar raporu'); add();
   if (dupTotal === 0) add('- Tekrar yok: skill adları, açıklamalar ve dosya içerikleri benzersiz.');
   else {
     if (dupNames.length) add('- **Aynı ad** (skills/ ile ekip üyesi çakışması): ' + [...new Set(dupNames)].join(', '));
@@ -210,7 +196,7 @@ export function buildIndex(root) {
     if (dupHash.length) add('- **Aynı içerik**: ' + [...new Set(dupHash)].join(' · '));
   }
   add();
-  add('## 9. Bileşen denetimi'); add();
+  add('## 8. Bileşen denetimi'); add();
   add('| Bileşen | Yol | Durum |'); add('|---|---|---|');
   const required = new Set(['AGENTS.md', 'CONTEXT.md', 'docs/handoff.md', 'CHANGELOG.md', '.agents/rules/audit.rules', '.agents/rules/terminology.md', bin, '.agents/workflows/lifecycle.md', 'INDEX.md']);
   for (const [n, p] of [['Sözleşme', 'AGENTS.md'], ['Durum', 'CONTEXT.md'], ['Devir notu', 'docs/handoff.md'], ['Değişiklik kaydı', 'CHANGELOG.md'],
@@ -223,13 +209,13 @@ export function buildIndex(root) {
     add(`| ${n} | \`${p}\` | ${state} |`);
   }
   add();
-  add('## 10. Sayılar'); add();
-  add(`- Şablon: ${templates.length} · Şema: ${Object.keys(schemas).length} · Skill: ${skills.length} · Ekip: ${teams.length} · Script: ${scripts.length} · Doküman: ${docs.length} · Kopya: ${copies.length}`);
+  add('## 9. Sayılar'); add();
+  add(`- Şablon: ${templates.length} · Şema: ${Object.keys(schemas).length} · Skill: ${skills.length} · Ekip: ${teams.length} · Script: ${scripts.length} · Doküman: ${docs.length}`);
 
   const markdown = L.map((l) => l + os.EOL).join('');
   return {
     markdown,
-    summary: { version, templates: templates.length, schemas: Object.keys(schemas).length, skills: skills.length, teams: teams.length, scripts: scripts.length, docs: docs.length, copies: copies.length, duplicates: dupTotal },
+    summary: { version, templates: templates.length, schemas: Object.keys(schemas).length, skills: skills.length, teams: teams.length, scripts: scripts.length, docs: docs.length, duplicates: dupTotal },
   };
 }
 

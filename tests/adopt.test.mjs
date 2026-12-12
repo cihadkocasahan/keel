@@ -56,6 +56,8 @@ test('fikstür: 0.34.0 lite proje adopt ile yeni düzene geçer, denetim temiz',
   const verify = spawnSync(process.execPath, [path.join(project, '.agents/bin/kit.mjs'), 'verify', '--strict'], { encoding: 'utf8' });
   assert.equal(verify.status, 0, verify.stdout);
   assert.equal(spawnSync(process.execPath, [path.join(project, '.agents/bin/kit.mjs'), 'status'], { encoding: 'utf8' }).status, 0);
+  const index = spawnSync(process.execPath, [path.join(project, '.agents/bin/kit.mjs'), 'index', '--check'], { encoding: 'utf8', cwd: project });
+  assert.equal(index.status, 0, 'yükseltme üretilmiş INDEX.md dosyasını tazeler: ' + index.stdout);
   assert.equal(readLock(project).kit.version, readFileSync(path.join(kit, '.agents/VERSION'), 'utf8').trim());
 
   assert.equal(cli('adopt', project).status, 2, 'kilitli proje ikinci kez alınmaz');
