@@ -46,6 +46,7 @@ based_on: AGENTS.md §3 skill dizini, ADR 0019
 | Üretilen artefaktın kalite denetimi | `quality-review` |
 <!-- @profile:full -->
 | Platform tespiti, yapı hizası (açılışın ilk adımı) | `session-bootstrap` |
+| Kiti bilgisayara kurma, kit klasörü kaydı, yeni araç | `kit-kurulum` |
 | Kit kökünde katman/komut kararı | `kit-yonetimi` |
 | Kodlama hedefini dilimlere bölmek | `coding-work-plan` → `plan-to-spec` → `spec-to-slices` |
 | Araştırma (önce yerel) | `repo-research` |

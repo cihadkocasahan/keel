@@ -1,19 +1,27 @@
-﻿# install.ps1 — Tek satirlik (irm ... | iex) veya yerel kurulum betigi.
-# Kullanim (yerel):
+﻿# install.ps1 — Windows kurulumu: kiti klonlar ya da gunceller, makine kurulumunu Node'a devreder
+# (node scripts/kit.mjs install: AGENT_KIT_DIR + yapilandirma + araclara global skill). Sir istemez.
+# Kullanim (yerel, kit klonunun icinden):
 #   .\install.ps1 -SkipGit
-#   .\install.ps1 -ProjectPath .\yeni-proje -Stack rust -SkipGit
+#   .\install.ps1 -Tools claude,codex -SkipGit
+#   .\install.ps1 -ProjectPath D:\projects\yeni -Stack rust -SkipGit
 # Kullanim (uzaktan irm ile):
 #   $env:AGENT_KIT_REPO="https://github.com/<user>/agent-env-setup.git"; irm <raw-url>/install.ps1 | iex
+# Kaldirmak: node <kit>\scripts\kit.mjs uninstall
 [CmdletBinding()]
 param(
     [string]$RepoUrl = $env:AGENT_KIT_REPO,
 
-    [string]$InstallDir = $(if (-not [string]::IsNullOrWhiteSpace($env:AGENT_KIT_DIR)) { $env:AGENT_KIT_DIR } elseif ($PSScriptRoot -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'scripts\init-project.ps1'))) { $PSScriptRoot } else { Join-Path $env:USERPROFILE '.agent-env-setup' }),
+    [string]$InstallDir = $(if (-not [string]::IsNullOrWhiteSpace($env:AGENT_KIT_DIR)) { $env:AGENT_KIT_DIR } elseif ($PSScriptRoot -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'scripts\kit.mjs'))) { $PSScriptRoot } else { Join-Path $env:USERPROFILE '.agent-env-setup' }),
 
     [string]$ProjectPath = $env:AGENT_KIT_TARGET,
 
-    [ValidateSet('auto', 'generic', 'rust', 'ts', 'py')]
+    [ValidateSet('auto', 'generic', 'rust', 'ts', 'py', 'go', 'delphi', 'dotnet')]
     [string]$Stack = $(if (-not [string]::IsNullOrWhiteSpace($env:AGENT_KIT_STACK)) { $env:AGENT_KIT_STACK } else { 'auto' }),
+
+    # Araclar: claude, codex, kiro, antigravity (bos: makinede bulunanlar)
+    [string[]]$Tools = @(),
+
+    [switch]$All,
 
     [switch]$SkipGit,
 
@@ -21,6 +29,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+    throw 'Node 18 veya ustu gerekli: https://nodejs.org'
+}
 
 if (-not $SkipGit) {
     if (Test-Path -LiteralPath (Join-Path $InstallDir '.git')) {
@@ -31,32 +43,34 @@ if (-not $SkipGit) {
         Write-Host ('[kit] Klonlaniyor: ' + $RepoUrl + ' -> ' + $InstallDir) -ForegroundColor Cyan
         $parent = Split-Path -Parent $InstallDir
         if ($parent -and (-not (Test-Path -LiteralPath $parent))) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
-        & git clone --depth 1 $RepoUrl $InstallDir
+        & git clone $RepoUrl $InstallDir
     }
-    elseif (-not (Test-Path -LiteralPath (Join-Path $InstallDir 'scripts\init-project.ps1'))) {
-        throw "Kit bulunamadi ($InstallDir) ve -RepoUrl (AGENT_KIT_REPO) verilmedi."
-    }
+}
+$kit = Join-Path $InstallDir 'scripts\kit.mjs'
+if (-not (Test-Path -LiteralPath $kit)) {
+    throw "Kit bulunamadi ($InstallDir) ve -RepoUrl (AGENT_KIT_REPO) verilmedi."
 }
 
 if (-not $SkipGlobalSkill) {
-    $installer = Join-Path $InstallDir 'scripts\install-global-bootstrap.ps1'
-    if (Test-Path -LiteralPath $installer) {
-        & $installer
-    }
+    $installArgs = @('install')
+    if ($All) { $installArgs += '--all' }
+    foreach ($t in ($Tools | ForEach-Object { $_ -split ',' } | Where-Object { $_ })) { $installArgs += ('--' + $t.Trim()) }
+    & node $kit @installArgs
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
 if (-not [string]::IsNullOrWhiteSpace($ProjectPath)) {
     $hasFiles = (Test-Path -LiteralPath $ProjectPath) -and (@(Get-ChildItem -LiteralPath $ProjectPath -Force -ErrorAction SilentlyContinue).Count -gt 0)
     if ($hasFiles) {
         Write-Host ('[hizala] Mevcut klasor hizalaniyor: ' + $ProjectPath) -ForegroundColor Cyan
-        & (Join-Path $InstallDir 'scripts\align-project.ps1') -Path $ProjectPath -Stack $Stack -Apply
+        & node $kit align $ProjectPath --apply
     }
     else {
         $pName = Split-Path -Leaf $ProjectPath
-        $st = if ($Stack -eq 'auto') { 'generic' } else { $Stack }
         Write-Host ('[kur] Yeni proje olusturuluyor: ' + $ProjectPath) -ForegroundColor Cyan
-        & (Join-Path $InstallDir 'scripts\init-project.ps1') -Name $pName -Path $ProjectPath -Profile lite -Stack $st -InitGit -NonInteractive
+        & node $kit init $pName --path $ProjectPath --profile lite --stack $Stack --git --non-interactive
     }
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
 Write-Host '[tamam] agent-env-setup kurulumu hazir.' -ForegroundColor Green

@@ -61,14 +61,26 @@ export const hasTool = (root, ...names) => names.some((n) => toolRel(root, n) !=
 // Komut örneklerinde gösterilecek klasör: projede .agents/bin varsa o, yoksa scripts.
 export const binRel = (root) => (existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts');
 // kit.mjs'in bulunduğu klasörden kök: <kök>/.agents/bin veya <kök>/scripts.
-// Projeyi yükseltecek kiti bulur (ADR 0016): künyedeki sourceKit, AGENT_KIT_DIR, ~/.agent-env-setup.
+// Projeyi yükseltecek kiti bulur (ADR 0016, 0021): aşağıdaki findKit.
 // Kit = scripts/kit.mjs ve payload/payload.json taşıyan klasör; bulunamazsa null.
 export const isKitRoot = (dir) => Boolean(dir) && existsSync(path.join(dir, 'scripts/kit.mjs')) && existsSync(path.join(dir, 'payload/payload.json'));
+// Makine kurulumunun yapılandırması (ADR 0021, kit.mjs install): kitDir burada kayıtlıdır.
+export function configPath({ env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = {}) {
+  if (env.AGENT_KIT_CONFIG) return path.resolve(env.AGENT_KIT_CONFIG);
+  if (platform === 'win32') return path.join(env.APPDATA || path.join(home, 'AppData/Roaming'), 'agent-env-setup', 'config.json');
+  return path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), 'agent-env-setup', 'config.json');
+}
+export function readConfig(opts = {}) {
+  try { return JSON.parse(readFileSync(configPath(opts), 'utf8').replace(/^\uFEFF/, '')); } catch { return null; }
+}
+
+// Kit klasörü sırası: künyedeki sourceKit, AGENT_KIT_DIR, makine kurulumunun yapılandırması, ~/.agent-env-setup.
 export function findKit(root, env = process.env) {
   let card = {};
   try { card = JSON.parse(readText(path.join(root, 'agent.config.json'))) ?? {}; } catch { /* künyesiz */ }
   const home = env.USERPROFILE || env.HOME;
-  for (const c of [card.sourceKit, env.AGENT_KIT_DIR, home ? path.join(home, '.agent-env-setup') : '']) {
+  const cfg = readConfig({ env, ...(home ? { home } : {}) });
+  for (const c of [card.sourceKit, env.AGENT_KIT_DIR, cfg?.kitDir, home ? path.join(home, '.agent-env-setup') : '']) {
     const d = String(c ?? '').trim();
     if (d && !d.startsWith('$') && isKitRoot(path.resolve(d))) return path.resolve(d);
   }

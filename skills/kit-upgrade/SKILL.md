@@ -25,7 +25,7 @@ based_on: kit-akis, ADR 0016, ADR 0018
 
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
-1. Kit klasörü bilinmiyorsa kullanıcıya sor; sonra `AGENT_KIT_DIR=<kit>` ile `node scripts/kit.mjs open` komutunu tekrarla.
+1. Kit klasörü bilinmiyorsa kullanıcıya sor; sonra `AGENT_KIT_DIR=<kit>` ile `node scripts/kit.mjs open` komutunu tekrarla. Kalıcı kayıt için kit klasöründe `node <kit>/scripts/kit.mjs install` (araçlarda `kit-kurulum` skill'i).
 2. Plan: `node scripts/kit.mjs upgrade --dry-run`. Satırlar: `[ekle]`, `[güncelle]`, `[kaldır]`, `[blok]` (AGENTS.md kit bölümü), `[hizala]` (araç köprüleri, hook'lar, `.gitignore`), `[manual]` (elle çözülecek).
 3. Uygula: `node scripts/kit.mjs upgrade`. Kilitsiz eski projede bu komut önce adopt yapar (geriye dönük kilit ve AGENTS.md bloğu).
 4. Her `[manual]` satırını çöz: `<dosya>.kit-new` kitin yeni sürümüdür; farkı projedeki dosyayla birleştir, sonra `.kit-new` dosyasını sil. Proje bölümündeki kuralları silme.

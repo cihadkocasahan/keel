@@ -1,6 +1,6 @@
 # INDEX — agent-env-setup
 
-> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.36.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.37.0` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/kit.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -42,7 +42,7 @@
 
 Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşeni, **capability** = üretilmiş yetenek.
 
-### 3.1 Kit bileşenleri (20)
+### 3.1 Kit bileşenleri (21)
 
 | Skill | Ne zaman / ne yapar (ilk 110) | Blok |
 |---|---|---:|
@@ -51,6 +51,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `dal-stratejisi` | Projenin dal stratejisini (develop-master, trunk, gitflow) okur ve uygular: günlük işin hangi dalda yapılacağı… | 7 |
 | `docs-sync` | Kod ile dokümanı aynı adımda senkron tutar: hangi dokümanın güncelleneceğini seçer, doküman düzenini (varsayıl… | 7 |
 | `kit-akis` | Kitin iş akışı orkestratörü: oturum başından kapanışa hangi durumda hangi skill'in okunacağını söyler (açılış,… | 7 |
+| `kit-kurulum` | Kiti bir bilgisayara kurar ya da kaldırır: kit klasörünü kullanıcı düzeyinde kaydeder (AGENT_KIT_DIR ve yapıla… | 7 |
 | `kit-upgrade` | Projeyi kaynak kitin güncel sürümüne kayıpsız hizalar: önce plan (upgrade --dry-run), sonra uygulama, elle değ… | 7 |
 | `kit-yonetimi` | agent-env-setup kökünde çalışan ajanın işletim kuralı: hangi katmanda değişiklik yapılacağını, hangi komutun h… | 9 |
 | `local-skill-scout` | Bu makinedeki AI editör/ajan mağazalarını (codex, codebuddy, kiro, trae, gemini, qoder, workbuddy, mimocode, a… | 8 |
@@ -108,6 +109,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs flow-test` | [kit] geçici kit kopyasında doğuş + şablon/skill/ekip üretimi ve kapılar |
 | `node scripts/kit.mjs index` | INDEX.md üretir; --check güncel mi |
 | `node scripts/kit.mjs init` | [kit] yeni proje kurar: lite (varsayılan, etkileşimsiz) veya --profile full |
+| `node scripts/kit.mjs install` | [kit] makine kurulumu: kit klasörünü kaydeder (AGENT_KIT_DIR + yapılandırma), araçlara global skill, kit komutu |
 | `node scripts/kit.mjs lock` | [kit] projeye .agents/kit.lock.json yazar; kit dosyaları birebir aynı değilse yazmaz |
 | `node scripts/kit.mjs manifest` | [kit] projeye yazılan dosyaların haritası + SHA-256 |
 | `node scripts/kit.mjs memory-sink` | tur notunu yerel belleğe (.zwork/memory), varsa mem0'a yazar |
@@ -126,6 +128,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs status` | projenin kit kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok |
 | `node scripts/kit.mjs sync` | [kit] kiti kopyalara taşır: künyeli proje upgrade/adopt, kit kopyası klasör kopyası |
 | `node scripts/kit.mjs team` | ekip kapıları sırayla; kütük docs/team/<ekip>.json |
+| `node scripts/kit.mjs uninstall` | makine kurulumunu geri alır (skill'ler, AGENT_KIT_DIR, kit komutu, yapılandırma); kit klasörüne dokunmaz |
 | `node scripts/kit.mjs upgrade` | projeyi kitin sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .kit-new + manual |
 | `node scripts/kit.mjs verify` | audit.rules kurallarını uygular |
 | `node scripts/kit.mjs workflow-init` | [kit] projeye ekip ve kapı profilini yazar, varsa korur |
@@ -154,6 +157,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0018-ajan-arac-tanimlari.md` | ADR 0018 — Ajan araçlarının tanımları kit tarafından kurulur |
 | `docs/adr/0019-agents-skill-dizini.md` | ADR 0019 — AGENTS.md kısa kural ve skill dizini, ayrıntı skill'lerde |
 | `docs/adr/0020-tek-komut-dili-upgrade-onarim.md` | ADR 0020 — Talimatlarda tek komut dili, yükseltme sonrası denetim ve onarım |
+| `docs/adr/0021-makine-kurulumu.md` | ADR 0021 — Makine kurulumu: kit klasörü kaydı, araçlara global skill, npm paketi |
 | `docs/handoff.md` | Handoff — agent-env-setup |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
 | `docs/index.md` | agent-env-setup — Dokümantasyon |
@@ -200,4 +204,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 29 · Ekip: 3 · Script: 36 · Doküman: 32
+- Şablon: 15 · Şema: 14 · Skill: 30 · Ekip: 3 · Script: 38 · Doküman: 33

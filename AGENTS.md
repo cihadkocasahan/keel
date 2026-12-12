@@ -60,6 +60,7 @@ Skill dizini (orkestratör `kit-akis`; ayrıntı skill'de, burada yalnız ne zam
 | `verify` kırmızısı, kalite denetimi, araştırma | `audit-triage` · `quality-review` · `repo-research` |
 | Platform yüzeyi, yeni şablon, yerel mağaza | `platform-adapter` · `template-designer` · `local-skill-scout` |
 | Yeni proje kurma / eski projeyi hizalama | `project-bootstrap` (BOOTSTRAP.md) |
+| Kiti bilgisayara kurma, araç ekleme, kaldırma | `kit-kurulum` (`kit.mjs install`) |
 
 ```bash
 node scripts/kit.mjs open --task "<istek>"      # açılış raporu + denetim

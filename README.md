@@ -3,6 +3,28 @@
 Agentic AI ile geliştirme yapılan projeler için **ortak çalışma düzeni (kit)** ve **üretim fabrikası**.
 Buradaki düzen, klasöre giren herhangi bir ajanın (Claude Code, Copilot, Codex, Gemini CLI, Cursor…) ek açıklama olmadan nereden başlayacağını, hangi şablonu nasıl dolduracağını ve işi ne zaman "bitti" sayacağını bilmesini sağlar.
 
+## Bilgisayara kurulum
+
+Kiti bir kez kurarsın; ajan araçları ve projeler kiti nerede olursan ol bulur. Node 18 ve üstü yeterli, PowerShell gerekmez.
+
+```bash
+# Kit klonunun içinden (araç seçmezsen makinede bulunanlar seçilir)
+node scripts/kit.mjs install --claude --codex
+node scripts/kit.mjs install --dry-run          # önce planı gör
+
+# Tek satır: Linux/macOS ve Windows
+AGENT_KIT_REPO=<git-url> curl -fsSL <raw-url>/install.sh | sh -s -- --claude --codex
+$env:AGENT_KIT_REPO="<git-url>"; irm <raw-url>/install.ps1 | iex
+
+# npm paketi (yayımlandıktan sonra)
+npx agent-env-setup install --claude --codex
+npm i -g agent-env-setup && kit install --all
+
+node scripts/kit.mjs uninstall                  # geri al (kit klasörü kalır)
+```
+
+Kaydedilen: yapılandırma dosyası (Windows `%APPDATA%\agent-env-setup\config.json`, diğerleri `~/.config/agent-env-setup/config.json`) ve `AGENT_KIT_DIR` (Windows kullanıcı ortamı, Linux/macOS `~/.profile` içinde işaretli blok). Araçların kullanıcı skill klasörüne `project-bootstrap` ve `kit-kurulum` kurulur; Linux/macOS'ta `~/.local/bin/kit` komutu eklenir. Ajan yolu: `skills/kit-kurulum/SKILL.md`.
+
 ## Dört döngü
 
 **1. Kütüphane döngüsü** — "bana şu iş için skill / ekip lazım":
@@ -48,9 +70,8 @@ node scripts/kit.mjs context open --compact
 node scripts/kit.mjs align D:/eski-proje --dry-run
 node scripts/kit.mjs align D:/eski-proje --apply
 
-# Global bootstrap skill dağıtımı (tüm ajanlara) ve tek satır irm kurulumu
-.\scripts\install-global-bootstrap.ps1
-# irm https://raw.githubusercontent.com/<kullanici>/agent-env-setup/master/install.ps1 | iex
+# Bilgisayara kurulum (kit klasörü kaydı + araçlara global skill): yukarıdaki "Bilgisayara kurulum"
+node scripts/kit.mjs install
 
 # Tam şablonlu (PRD/spec/story/team) kurulum (full); ikisi de Node'da çalışır
 node scripts/kit.mjs init "Sipariş Servisi" --path D:/projects/siparis-servisi --profile full

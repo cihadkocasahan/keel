@@ -4,6 +4,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { checkBranches } from './branch.mjs';
+import { readConfig } from './util.mjs';
 
 // .zwork: araç çalışma klasörü; worktrees/.qoder/samples: dış ajan iş ağacı ve örnek dokümanlar — denetim dışı.
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.answers', 'templates', '.zwork', 'worktrees', '.qoder', 'samples']);
@@ -267,6 +268,7 @@ export function verify(rootArg, { env = process.env } = {}) {
             let ok = sk.startsWith('$') || existsSync(sk);
             if (!ok && env.AGENT_KIT_DIR) ok = kitAt(env.AGENT_KIT_DIR);
             const home = env.USERPROFILE || env.HOME;
+            if (!ok) { const cfg = readConfig({ env, ...(home ? { home } : {}) }); if (cfg?.kitDir) ok = kitAt(cfg.kitDir); }
             if (!ok && home) ok = kitAt(path.join(home, '.agent-env-setup'));
             if (!ok) add('WARN', r.id, 'sourceKit yolu erişilemiyor: ' + sk, 'agent.config.json');
           }

@@ -52,7 +52,7 @@ const defaultRoot = rootFromBin(here);
 function viaKit(cmd, o) {
   const kit = findKit(defaultRoot);
   if (!kit) {
-    console.error(`${cmd}: kit bulunamadı — agent.config.json → sourceKit, AGENT_KIT_DIR ya da ~/.agent-env-setup bir agent-env-setup klasörünü göstermeli.`);
+    console.error(`${cmd}: kit bulunamadı — agent.config.json → sourceKit, AGENT_KIT_DIR, makine kurulumu (node <kit>/scripts/kit.mjs install) ya da ~/.agent-env-setup bir agent-env-setup klasörünü göstermeli.`);
     return 2;
   }
   const target = o._[0] ? path.resolve(String(o._[0])) : defaultRoot;
@@ -119,6 +119,14 @@ const COMMANDS = {
   'extend-skill': (o) => makeCli('extend-skill', o),
   'new-kit': (o) => kitOnly('new-kit', o),
   team: (o) => lazy('./lib/team.mjs', 'runTeamCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, team: o._[0] ?? (o.team === true ? '' : o.team), pass: o.pass, fail: o.fail, run: !!o.run, note: o.note === true ? '' : o.note }),
+  install: (o) => (isKitRoot(defaultRoot)
+    ? lazy('./lib/install.mjs', 'runInstallCli')({
+      kitRoot: defaultRoot, all: !!o.all, kitDir: o['kit-dir'] ? String(o['kit-dir']) : '',
+      tools: [...['claude', 'codex', 'kiro', 'antigravity', 'agents'].filter((t) => o[t]), ...String(o.tools ?? '').split(',').map((t) => t.trim()).filter((t) => t && t !== 'true')],
+      noEnv: !!o['no-env'], noShim: !!o['no-shim'], dryRun: !!o['dry-run'], asJson: !!o.json,
+    })
+    : (console.error('install kitin kendi klasöründen çalışır: node <kit>/scripts/kit.mjs install (ya da npx agent-env-setup install)'), 2)),
+  uninstall: (o) => lazy('./lib/install.mjs', 'runUninstallCli')({ dryRun: !!o['dry-run'], asJson: !!o.json }),
   conform: (o) => lazy('./lib/conform.mjs', 'runConformCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, fix: !!o.fix, asJson: !!o.json }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
   help: () => {
@@ -148,7 +156,7 @@ komutlar:
   memory-sink tur notunu yerel belleğe (.zwork/memory), varsa mem0'a yazar  (--message --project --sha --next --state)
   index    INDEX.md üretir; --check güncel mi (0 güncel, 1 bayat)  (--root <klasör> --check --json)
   upgrade  projeyi kitin sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .kit-new + manual  (<proje> --dry-run --json)
-           projede: <proje> verilmez, kit künyeden (sourceKit), AGENT_KIT_DIR'den ya da ~/.agent-env-setup'tan bulunur
+           projede: <proje> verilmez, kit künyeden (sourceKit), AGENT_KIT_DIR'den, makine kurulumundan ya da ~/.agent-env-setup'tan bulunur
   align    [kit] eski projeye boşluk raporu; --apply ile kayıpsız hizalar (init --align)  (<proje> --apply --name --stack --git --normalize-branches)
   sync     [kit] kiti kopyalara taşır: künyeli proje upgrade/adopt, kit kopyası klasör kopyası  (--external <proje> --only <ad> --dry-run --no-verify)
   alignment-test  [kit] MCP ile yeni proje doğurur, 28 maddelik hizalama denetimi  (--project <rel> --audit-only --keep)
@@ -164,6 +172,8 @@ komutlar:
   new-template briften şablon + şema  (<brif> --force)
   new-kit     bu kitten fabrika kopyası (kits/<slug>/)  ("<Ad>" --destination --answers --non-interactive --force)
   team        ekip kapıları sırayla; kütük docs/team/<ekip>.json  (<ekip> --pass N --run --fail N --note)
+  install  [kit] makine kurulumu: kit klasörünü kaydeder (AGENT_KIT_DIR + yapılandırma), araçlara global skill, kit komutu  (--claude --codex --kiro --antigravity --all --kit-dir --no-env --no-shim --dry-run --json)
+  uninstall  makine kurulumunu geri alır (skill'ler, AGENT_KIT_DIR, kit komutu, yapılandırma); kit klasörüne dokunmaz  (--dry-run --json)
   conform  kit standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack skill'i; 0 uyumlu, 2 bulgu  (--root <proje> --fix --json)
   status   projenin kit kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
   manifest [kit] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)

@@ -12,6 +12,7 @@ local-skill-scout	component	yerel mağaza taraması ve iyileştirme
 repo-research	component	önce yerel sonra web araştırma
 quality-review	component	üretilen artefaktın türüne göre kalite denetimi (lens'li bulgu)
 project-bootstrap	component	yeni proje kurulumu veya mevcut projeyi hizalama (BOOTSTRAP.md)
+kit-kurulum	component	bilgisayara kurulum: kit klasörü kaydı, araçlara global skill (kit.mjs install)
 coding-work-plan	capability	kodlama hedefini dilimlere bölme
 plan-to-spec	capability	dilim → spec sözleşmesi
 spec-to-slices	capability	spec → alt dilim (tasks.md)
