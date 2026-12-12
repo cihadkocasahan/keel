@@ -46,6 +46,7 @@
 - **R6 — Doğrulamasız bitirme yok.** `scripts/verify.ps1` FAIL üretmemeli.
 - **R7 — Sır yazma.** Token/parola hiçbir dosyaya yazılmaz; env değişkeni adıyla anılır.
 - **R8 — Araştırma önce yerelden.** Soru geldiğinde önce repo (`research/`, `docs/adr`, `git log`), SkillHub ve kurulu mağazalar taranır; yetmezse web'e çıkılır. Rapor `research/<tarih>-<konu>.md` olur ve `LOCAL` bölümü dolu gelir.
+- **Dal stratejisi.** `agent.config.json` → `branchStrategy` (ADR 0017). `develop-master` (varsayılan): `develop` = günlük iş, `master` = sprint/milestone kapanınca merge + tag. `trunk`: tek dal `master`, kısa ömürlü dallar aynı gün birleşir, sürüm `master` üzerinde tag. `gitflow`: `develop` + `feature/*`, kapanışta `release/<sürüm>` → `master` merge + tag → `develop` geri merge, `hotfix/*` `master`'dan. Hiçbirinde `main` kullanılmaz. Dal açıp birleştirmeden önce stratejiyi oku; `open` eksik dalı gösterir.
 - **Projeye Skill ve Ekip.** Tekrar eden iş, projeye özel kural ya da birlikte çalışan roller için elle SKILL.md yazma; `skills/skill-uretici/SKILL.md` adımlarıyla kit standardında üret (`new-skill`, `extend-skill`, `new-team`, `team`).
 - **R9 — Odak kilidi (daldan dala atlama yok).** Aktif dilim bitip doğrulanmadan farklı konuda yeni prompt gelirse elindeki işi yarım bırakıp yeni konuya geçme; yeni isteği `.agents/user-profile.md` → `Bekleyen Kuyruk` altına öncelik sırasıyla (`P0`/`P1`/`P2`) not et, mevcut işi bitirip sonra kuyruktan devam et (kullanıcı açıkça "elindekini durdur" demedikçe).
 

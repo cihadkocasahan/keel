@@ -22,6 +22,7 @@ import { docsInit } from './docs-site.mjs';
 import { verify, formatFinding } from './verify.mjs';
 import { alignmentBaseline, migrateLayout, writeAlignmentNote } from './align.mjs';
 import { isoLocal, readText, slugify, today } from './util.mjs';
+import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './branch.mjs';
 
 const STACKS = ['auto', 'generic', 'rust', 'ts', 'py', 'delphi', 'go', 'dotnet'];
 export { slugify };
@@ -141,9 +142,10 @@ function writeCard(target, { name, stack, kitRoot }) {
   writeFileSync(file, JSON.stringify(card, null, 2));
 }
 
-export function initProject(kitRoot, { name, target, stack = 'auto', initGit = false, force = false, docs = false, align = false, log = console.log }) {
+export function initProject(kitRoot, { name, target, stack = 'auto', initGit = false, force = false, docs = false, align = false, branchStrategy = '', log = console.log }) {
   if (!name || !slugify(name)) throw new Error(`Proje adı boş olamaz: '${name ?? ''}'`);
   if (!STACKS.includes(stack)) throw new Error(`stack şunlardan biri olmalı: ${STACKS.join(', ')}`);
+  const strategyIn = chooseStrategy({ explicit: branchStrategy, previous: target ? readStrategy(path.resolve(target)).card?.branchStrategy : '' });
   const kitCard = path.join(kitRoot, 'agent.config.json');
   if (existsSync(kitCard) && JSON.parse(readText(kitCard)).kind === 'project') {
     throw Object.assign(new Error(`init kit kökünden çalışır; bu klasör bir proje: ${kitRoot}`), { exitCode: 2 });
@@ -233,6 +235,8 @@ export function initProject(kitRoot, { name, target, stack = 'auto', initGit = f
   }
 
   writeCard(target, { name, stack, kitRoot });
+  const strategy = writeStrategy(target, strategyIn);
+  log(`[dal]    strateji: ${strategy} (ADR 0017)`);
   const locked = lockProject(kitRoot, target, { profile: 'lite' });
   log(locked.ok ? '[kilit]  .agents/kit.lock.json yazıldı' : `[kilit]  yazılmadı: ${locked.mismatches.length} kit dosyası farklı`);
 
@@ -248,17 +252,16 @@ export function initProject(kitRoot, { name, target, stack = 'auto', initGit = f
   if (initGit && v.fail === 0 && existsSync(path.join(target, '.git')) && git(target, ['rev-parse', '--verify', '--quiet', 'HEAD']).status !== 0) {
     git(target, ['add', '-A']);
     git(target, ['-c', 'user.name=agent-kit', '-c', 'user.email=agent@local', 'commit', '-q', '-m', 'chore: bootstrap lite harness from agent-env-setup']);
-    git(target, ['checkout', '-b', 'develop', '-q']);
-    log('[git]    master + develop dallari olusturuldu (aktif: develop)');
+    setupBranches(target, strategy, log);
   }
   return { target, stack, fail: v.fail, warn: v.warn };
 }
 
-export async function runInitCli({ kitRoot, name, target, profile = 'lite', stack = 'auto', initGit, force, docs, align, answers, nonInteractive = true }) {
+export async function runInitCli({ kitRoot, name, target, profile = 'lite', stack = 'auto', initGit, force, docs, align, answers, branchStrategy = '', nonInteractive = true }) {
   if (!['lite', 'full'].includes(profile)) { console.error(`init: profil lite veya full olmalı: ${profile}`); return 2; }
-  if (profile === 'full') return runFullInit({ kitRoot, name, target, stack, initGit, force, docs, align, answers, nonInteractive });
+  if (profile === 'full') return runFullInit({ kitRoot, name, target, stack, initGit, force, docs, align, answers, branchStrategy, nonInteractive });
   let r;
-  try { r = initProject(kitRoot, { name, target, stack, initGit, force, docs, align }); }
+  try { r = initProject(kitRoot, { name, target, stack, initGit, force, docs, align, branchStrategy }); }
   catch (e) { console.error(`init: ${e.message}`); return e.exitCode ?? 1; }
   console.log('');
   if (r.fail) { console.log('Denetim FAIL verdi; yukarıdaki bulguları düzelt.'); return 1; }
@@ -271,7 +274,7 @@ export async function runInitCli({ kitRoot, name, target, profile = 'lite', stac
 
 // Full profil: kit klasörlerinin kopyası + project şemasından dört doküman (init-full.mjs).
 // Etkileşimli kurulumda project şemasının soruları sorulur; --non-interactive varsayılanları yazar.
-async function runFullInit({ kitRoot, name, target, stack, initGit, force, docs, align, answers, nonInteractive }) {
+async function runFullInit({ kitRoot, name, target, stack, initGit, force, docs, align, answers, branchStrategy, nonInteractive }) {
   if (!STACKS.includes(stack)) { console.error(`init: stack şunlardan biri olmalı: ${STACKS.join(', ')}`); return 2; }
   const kitCard = path.join(kitRoot, 'agent.config.json');
   if (existsSync(kitCard) && JSON.parse(readText(kitCard)).kind === 'project') {
@@ -282,7 +285,7 @@ async function runFullInit({ kitRoot, name, target, stack, initGit, force, docs,
   const { createInterface } = await import('node:readline/promises');
   const rl = nonInteractive ? null : createInterface({ input: process.stdin, output: process.stdout });
   let r;
-  try { r = await initFullProject(kitRoot, { name, target, stack, initGit, force, docs, align, answers, nonInteractive, prompt: (t) => rl.question(t) }); }
+  try { r = await initFullProject(kitRoot, { name, target, stack, initGit, force, docs, align, answers, branchStrategy, nonInteractive, prompt: (t) => rl.question(t) }); }
   catch (e) { console.error(`init: ${e.message}`); return e.exitCode ?? 1; }
   finally { rl?.close(); }
   console.log('');
@@ -331,7 +334,7 @@ export async function runInitCommand(kitRoot, o) {
   const align = !!o.align || (!!o['align-if-project'] && existsSync(path.join(target || fallback, 'agent.config.json')));
   return runInitCli({
     kitRoot, name, target, profile, stack: o.stack ? String(o.stack) : 'auto', initGit: !!o.git, force: !!o.force, docs: !!o.docs, align,
-    answers: str(o.answers), nonInteractive: profile !== 'full' || !process.stdin.isTTY || explicitNonInteractive,
+    answers: str(o.answers), branchStrategy: str(o['branch-strategy']), nonInteractive: profile !== 'full' || !process.stdin.isTTY || explicitNonInteractive,
   });
 }
 

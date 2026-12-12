@@ -39,7 +39,7 @@ Okumadan dosya yazma. `CONTEXT.md` yoksa veya bayatsa ilk iş onu güncellemek.
 - **R5 — Terminoloji.** `.agents/rules/terminology.md` bağlayıcıdır; yasaklı terimi yazma, yeni terimi oraya kart olarak ekle.
 - **R6 — Doğrulamasız bitirme yok.** İş "bitti" demek için `scripts/verify.ps1` FAIL üretmemeli.
 - **R7 — Sır yazma.** Token, parola, bağlantı dizesi hiçbir `.md`/`.json` dosyasına yazılmaz; env değişkeni adıyla anılır.
-- **R8 — Branch standardı.** `develop` = günlük iş; `master` = milestone kapanınca merge + tag (`main` dalı kullanılmaz).
+- **R8 — Branch standardı.** `develop` = günlük iş; `master` = milestone kapanınca merge + tag (`main` dalı kullanılmaz). Projelerde dal seçimi `branchStrategy` (ADR 0017).
 - **R9 — Odak kilidi (daldan dala atlama yok).** Aktif dilim bitip doğrulanmadan farklı konuda yeni prompt gelirse elindeki işi yarım bırakıp yeni konuya geçme; yeni isteği `.agents/user-profile.md` → `Bekleyen Kuyruk` altına öncelik sırasıyla (`P0`/`P1`/`P2`) not et, mevcut işi bitirip sonra kuyruktan devam et (kullanıcı açıkça "elindekini durdur" demedikçe).
 
 ## 3. Komutlar

@@ -6,6 +6,7 @@
       ".githooks/pre-commit": ".githooks/pre-commit",
       ".agents/bin/kit.mjs": "scripts/kit.mjs",
       ".agents/bin/lib/verify.mjs": "scripts/lib/verify.mjs",
+      ".agents/bin/lib/branch.mjs": "scripts/lib/branch.mjs",
       ".agents/bin/lib/open.mjs": "scripts/lib/open.mjs",
       ".agents/bin/lib/lock.mjs": "scripts/lib/lock.mjs",
       ".agents/bin/lib/manifest.mjs": "scripts/lib/manifest.mjs",

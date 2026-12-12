@@ -138,6 +138,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0014-mcp-yazma.md` | ADR 0014 — MCP yazma araçları: onay, doğrulama ve kütük kapısı |
 | `docs/adr/0015-tek-bagimlilik-node.md` | ADR 0015 — Tek bağımlılık: Node çekirdeği |
 | `docs/adr/0016-kit-yuku-ve-yukseltme.md` | ADR 0016 — Kit yükü, proje içi ad alanı ve kilit dosyalı yükseltme |
+| `docs/adr/0017-dal-stratejisi.md` | ADR 0017 — Proje dal stratejisi seçimi |
 | `docs/handoff.md` | Handoff — agent-env-setup |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
 | `docs/index.md` | agent-env-setup — Dokümantasyon |
@@ -184,4 +185,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 21 · Ekip: 3 · Script: 32 · Doküman: 28
+- Şablon: 15 · Şema: 14 · Skill: 21 · Ekip: 3 · Script: 32 · Doküman: 29

@@ -51,6 +51,19 @@ function historyHashes(kitRoot, src, { lite, rewrites, cache }) {
   return hashes;
 }
 
+// Yönetilen blok şablonunun Git geçmişindeki tüm sürümleri.
+function blockHistory(kitRoot) {
+  const src = 'payload/lite/agents-block.md.tpl';
+  const out = [];
+  const log = spawnSync('git', ['-C', kitRoot, 'log', '--format=%H', '--', src], { encoding: 'utf8' });
+  if (log.status !== 0) return out;
+  for (const sha of log.stdout.split('\n').filter(Boolean)) {
+    const show = spawnSync('git', ['-C', kitRoot, 'show', `${sha}:${src}`], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+    if (show.status === 0) out.push(show.stdout);
+  }
+  return out;
+}
+
 const HEADING = /^## /;
 const FENCE = /^\s*(```|~~~)/;
 
@@ -69,7 +82,7 @@ function sections(text) {
 
 // Eski AGENTS.md'yi yönetilen bloklu biçime çevirir. Döner: { text, extra } ya da null (başlıklar yok).
 // extra: eski kit bölümlerinde olup yeni blokta karşılığı olmayan satırlar (projeye özgü olabilir).
-export function convertAgents(text, block, rewrites = []) {
+export function convertAgents(text, block, rewrites = [], history = []) {
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const src = text.replace(/\r\n/g, '\n');
   const blockHeadings = block.split('\n').filter((l) => HEADING.test(l));
@@ -95,7 +108,8 @@ export function convertAgents(text, block, rewrites = []) {
     }
   }
   const norm = (l) => l.replace(/\s+/g, ' ').trim();
-  const known = new Set(block.split('\n').map(norm));
+  // Kitin yazdığı satır: bugünkü blok ya da bloğun geçmişteki herhangi bir sürümü (metin değişince eski proje elle değişmiş sayılmaz).
+  const known = new Set([block, ...history].flatMap((b) => String(b).split(/\r?\n/)).map(norm));
   const extra = removed.map((l) => rewritePaths(l, rewrites))
     .map(norm).filter((l) => l && !known.has(l));
 
@@ -174,7 +188,7 @@ export async function planAdopt(kitRoot, target, { git = true } = {}) {
     let found;
     try { found = findBlock(text); } catch (e) { manual.push({ path: 'AGENTS.md', reason: e.message }); found = undefined; }
     if (found === null) {
-      const conv = convertAgents(text, kitBlock(kitRoot), rewrites);
+      const conv = convertAgents(text, kitBlock(kitRoot), rewrites, blockHistory(kitRoot));
       if (!conv) manual.push({ path: 'AGENTS.md', reason: 'kit bölümlerinin başlıkları bulunamadı; yönetilen bloğu elle ekle (metin: <kit>/payload/lite/agents-block.md.tpl)' });
       else {
         agents = { text: conv.text, backup: conv.extra.length ? text : null, extra: conv.extra };

@@ -4,6 +4,7 @@ import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'n
 import os from 'node:os';
 import path from 'node:path';
 import { verify } from './verify.mjs';
+import { checkBranches, readStrategy } from './branch.mjs';
 import { LOCK_PATH, lockStatus, readLock, validateLock } from './lock.mjs';
 import { findKit, isKitRoot, kitVersionAt, versionNewer } from './util.mjs';
 
@@ -153,6 +154,7 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     verify: { fail: v.fail, warn: v.warn, findings: v.findings },
     lock,
     kitUpdate,
+    branch: { strategy: readStrategy(root).name ?? 'geçersiz', notes: checkBranches(root).filter((f) => f.severity === 'INFO').map((f) => f.message) },
     missing,
   };
 }
@@ -192,6 +194,7 @@ export function formatOpen(r) {
     const bin = existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts';
     lines.push(`Kit güncellemesi: ${r.kitUpdate.from || '?'} → ${r.kitUpdate.to} — node ${bin}/kit.mjs upgrade --dry-run, sonra --dry-run olmadan; manual / .kit-new satırlarını çöz`);
   }
+  if (r.branch) lines.push(`Dal stratejisi: ${r.branch.strategy}${r.branch.notes.length ? ' — ' + r.branch.notes.join('; ') + ' (align --apply --normalize-branches)' : ''}`);
   lines.push(`Denetim: verify ${r.verify.fail ? 'BAŞARISIZ' : 'TAMAM'} (${r.verify.fail} FAIL, ${r.verify.warn} WARN)`);
   for (const f of r.verify.findings.slice(0, 5)) lines.push(`  [${f.severity}] ${f.id} ${f.message}${f.file ? ' → ' + f.file : ''}`);
   lines.push(`Sıradaki adım: ${r.next || '[?] CONTEXT.md içinde yok'}`);

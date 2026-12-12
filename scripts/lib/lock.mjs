@@ -126,7 +126,7 @@ export function lockProject(kitRoot, projectRoot, { profile } = {}) {
   }
   if (mismatches.length) return { ok: false, profile: prof, mismatches };
   const answers = {};
-  for (const k of ['name', 'slug', 'stack']) if (card[k]) answers[k] = card[k];
+  for (const k of ['name', 'slug', 'stack', 'branchStrategy']) if (card[k]) answers[k] = card[k];
   const lock = createLock(manifest, { answers });
   return { ok: true, profile: prof, file: writeLock(projectRoot, lock), lock };
 }

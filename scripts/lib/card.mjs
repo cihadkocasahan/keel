@@ -5,7 +5,7 @@
 import { existsSync, writeFileSync } from 'node:fs';
 import { isoLocal, readText } from './util.mjs';
 
-export function writeManifest(file, { kind, name, slug, kitVersion, templates = [], answers = '', outputs = [], action = 'init', profile = '', stack = '', sourceKit = '' }) {
+export function writeManifest(file, { kind, name, slug, kitVersion, templates = [], answers = '', outputs = [], action = 'init', profile = '', stack = '', sourceKit = '', branchStrategy = '' }) {
   const prev = existsSync(file) ? JSON.parse(readText(file)) : null;
   const now = isoLocal();
   const history = [...(Array.isArray(prev?.history) ? prev.history.filter(Boolean) : []), { at: now, action, kitVersion }].slice(-20);
@@ -16,7 +16,7 @@ export function writeManifest(file, { kind, name, slug, kitVersion, templates = 
     answers: answers || (prev?.answers ? String(prev.answers) : ''),
     templates: [...templates], outputs: [...outputs], history,
   };
-  for (const [k, v] of Object.entries({ profile, stack, sourceKit })) {
+  for (const [k, v] of Object.entries({ profile, stack, sourceKit, branchStrategy })) {
     if (v) card[k] = v;
     else if (prev && prev[k] !== undefined) card[k] = String(prev[k]);
   }

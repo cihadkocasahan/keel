@@ -3,6 +3,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { checkBranches } from './branch.mjs';
 
 // .zwork: araç çalışma klasörü; worktrees/.qoder/samples: dış ajan iş ağacı ve örnek dokümanlar — denetim dışı.
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.answers', 'templates', '.zwork', 'worktrees', '.qoder', 'samples']);
@@ -126,6 +127,11 @@ export function verify(rootArg, { env = process.env } = {}) {
           }
         }
       }
+    },
+    // Dal stratejisi (ADR 0017): künyedeki branchStrategy geçerli mi, depo dalları ona uyuyor mu. Kit kökünde atlanır.
+    'branch-strategy'(r) {
+      try { if (JSON.parse(read(path.join(root, 'agent.config.json'))).kind === 'kit') return; } catch { /* künyesiz kök */ }
+      for (const f of checkBranches(root)) if (f.severity !== 'INFO') add(f.severity === 'FAIL' ? 'FAIL' : r.severity, r.id, `${r.message} — ${f.message}`, 'agent.config.json');
     },
     'skill-kinds'(r) {
       const rulesPath = path.join(root, '.agents/rules/skills.rules');

@@ -26,6 +26,7 @@ import { ask } from './ask.mjs';
 import { fill, loadSchema } from './fill.mjs';
 import { readText, slugify, today } from './util.mjs';
 import { writeManifest } from './card.mjs';
+import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './branch.mjs';
 
 const PROJECT_OWNED = ['AGENTS.md', 'CONTEXT.md', 'README.md', '.gitignore', 'docs'];
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
@@ -87,10 +88,11 @@ export function writeFullCard(target, { name, stack, kitRoot, templates, outputs
 }
 
 export async function initFullProject(kitRoot, { name, target, stack = 'auto', initGit = false, force = false, docs = false, align = false,
-  answers = '', nonInteractive = true, prompt, log = console.log } = {}) {
+  answers = '', branchStrategy = '', nonInteractive = true, prompt, log = console.log } = {}) {
   const slug = slugify(name ?? '');
   if (!slug) throw new Error(`Proje adı boş olamaz: '${name ?? ''}'`);
   target = path.resolve(target || path.join(path.dirname(kitRoot), slug));
+  const strategyIn = chooseStrategy({ explicit: branchStrategy, answersFile: answers ? path.resolve(target, answers) : '', previous: readStrategy(target).card?.branchStrategy });
   const card = path.join(target, 'agent.config.json');
   if (existsSync(card) && JSON.parse(readText(card)).kind === 'kit') {
     throw Object.assign(new Error(`hedef bir kit kopyası (kind=kit); proje kurulumu projeler içindir: ${target}`), { exitCode: 2 });
@@ -176,6 +178,8 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
     writeFullCard(target, { name, stack, kitRoot, templates, outputs, answers: '.answers/project.json' });
     log('[kart] agent.config.json yazıldı');
   }
+  const strategy = writeStrategy(target, strategyIn) ?? strategyIn;
+  log(`[dal]    strateji: ${strategy} (ADR 0017)`);
   const locked = lockProject(kitRoot, target, { profile: 'full' });
   log(locked.ok ? '[kilit]  .agents/kit.lock.json yazıldı' : `[kilit]  yazılmadı: ${locked.mismatches.length} kit dosyası farklı`);
 
@@ -191,8 +195,7 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
   if (initGit && v.fail === 0 && existsSync(path.join(target, '.git')) && git(target, ['rev-parse', '--verify', '--quiet', 'HEAD']).status !== 0) {
     git(target, ['add', '-A']);
     git(target, ['-c', 'user.name=agent-kit', '-c', 'user.email=agent@local', 'commit', '-q', '-m', 'chore: scaffold from agent-env-setup']);
-    git(target, ['checkout', '-b', 'develop', '-q']);
-    log('[git]    master + develop dallari olusturuldu (aktif: develop)');
+    setupBranches(target, strategy, log);
   }
   return { target, stack, fail: v.fail, warn: v.warn };
 }

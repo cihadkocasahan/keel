@@ -18,3 +18,4 @@ R26	WARN	max-lines	CONTEXT.md	60	tarihceyi docs/handoffs/ altina tasi.
 R27	WARN	max-lines	AGENTS.md	160	detayi skill veya ADR'ye bol.
 R32	FAIL	generated-integrity	AGENTS.md,CONTEXT.md,CHANGELOG.md		Uretilen dosyada kacis bozulmasi (kontrol karakteri / acilmamis degisken); init-project ile yeniden uret.
 R33	FAIL	path-refs	AGENTS.md,CONTEXT.md,docs/handoff.md,.agents/workflows,.agents/adapters,.agents/rules,skills,teams	.agents/sessions.json,.agents/logs/,.agents/kit-alignment.json,.agents/kit.lock.json,.agents/skills,.claude/skills,.kiro/skills,docs/handoffs/,tools/,.agents/project-workflow.json,research/,specs/	Ajanin okudugu metin var olmayan yola yonlendiriyor; yolu duzelt veya metni kaldir.
+R34	WARN	branch-strategy			Dal stratejisi (agent.config.json -> branchStrategy) depo dallariyla uyusmuyor; AGENTS.md Dal stratejisi kuralina bak.

@@ -7,6 +7,7 @@ import path from 'node:path';
 import { projectProfile } from './profile.mjs';
 import { inspect, STACKS } from './project-workflow.mjs';
 import { readText } from './util.mjs';
+import { DEFAULT_STRATEGY, readStrategy, STRATEGIES } from './branch.mjs';
 
 const HEADINGS = ['## 2. Değişmez kurallar', '## 3. Komutlar', '## 6. Bitirme kriteri'];
 const LEGACY = ['CLAUDE.md', 'GEMINI.md', '.cursorrules', '.cursor/rules', '.kiro/steering', '.devin/rules.md', '.husky'];
@@ -80,8 +81,11 @@ export async function alignProject(kitRoot, { path: p, name = '', stack = 'auto'
   if (existsSync(path.join(target, '.git'))) {
     const hp = git(target, ['config', '--get', 'core.hooksPath']);
     if (hp.status === 0 && hp.stdout.trim()) log(`  [GIT]   Mevcut core.hooksPath = ${hp.stdout.trim()}`);
-    if (hasRef(target, 'main')) log("  [GIT]   'main' dali tespit edildi - standart: master + develop (--apply --normalize-branches ile duzeltilebilir)");
-    if (!hasRef(target, 'develop')) log("  [GIT]   'develop' dali yok (--apply --normalize-branches ile olusturulabilir)");
+    const st = readStrategy(target);
+    const want = STRATEGIES[st.name ?? DEFAULT_STRATEGY];
+    log(`  [GIT]   Dal stratejisi: ${st.name ?? st.invalid + ' (gecersiz)'}${st.declared ? '' : ' (varsayilan)'}`);
+    if (hasRef(target, 'main')) log(`  [GIT]   'main' dali tespit edildi - standart: ${want.branches.join(' + ')} (--apply --normalize-branches ile duzeltilebilir)`);
+    for (const b of want.branches.filter((x) => x !== 'master')) if (!hasRef(target, b)) log(`  [GIT]   '${b}' dali yok (--apply --normalize-branches ile olusturulabilir)`);
   }
 
   inspect(target, { stack: detected }, log);
@@ -124,9 +128,12 @@ export async function alignProject(kitRoot, { path: p, name = '', stack = 'auto'
         log('[git]   main dali master icinde oldugu icin silindi');
       } else log('[UYARI] Hem main hem master var ve farklilar; veri kaybi olmamasi icin main silinmedi (elle merge edin).');
     }
-    if (!hasRef(target, 'develop') && git(target, ['rev-parse', '--verify', 'HEAD']).status === 0) {
-      git(target, ['checkout', '-b', 'develop', '-q']);
-      log('[git]   develop dali olusturuldu ve gecildi');
+    const want = STRATEGIES[readStrategy(target).name ?? DEFAULT_STRATEGY];
+    for (const b of want.branches.filter((x) => x !== 'master')) {
+      if (!hasRef(target, b) && git(target, ['rev-parse', '--verify', 'HEAD']).status === 0) {
+        git(target, ['checkout', '-b', b, '-q']);
+        log(`[git]   ${b} dali olusturuldu ve gecildi`);
+      }
     }
   }
 

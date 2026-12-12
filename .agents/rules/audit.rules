@@ -1,7 +1,7 @@
 # audit.rules — scripts/verify.ps1 tarafından uygulanır
 # Format (TAB ile ayrık): id <TAB> severity <TAB> kind <TAB> arg1 <TAB> arg2 <TAB> mesaj
 # severity : FAIL | WARN
-# kind     : file-exists | heading-exists | anchors | placeholders | required-blocks | skill-description | skill-kinds | team-gates | links | parity | manifest | frontmatter | ref-integrity | max-lines | generated-integrity | path-refs
+# kind     : file-exists | heading-exists | anchors | placeholders | required-blocks | skill-description | skill-kinds | team-gates | links | parity | manifest | frontmatter | ref-integrity | max-lines | generated-integrity | path-refs | branch-strategy
 # Aynı kimlik her profilde aynı anlamı taşır (lite: R26/R27 eşikleri 60/160; R30 claims, R31 adaptörler).
 # path-refs: arg1 taranacak dosya/klasörler, arg2 çalışma anında oluşan (yoksa normal) yol önekleri.
 # arg1     : dosya/klasör yolu (kind=anchors için klasör); placeholders/links için "." (tüm ağaç)
@@ -35,3 +35,4 @@ R26	WARN	max-lines	CONTEXT.md	120	tarihçeyi docs/handoff.md veya arşive taşı
 R27	WARN	max-lines	AGENTS.md	320	detayları skill veya ADR'ye ayır.
 R32	FAIL	generated-integrity	AGENTS.md,CONTEXT.md,CHANGELOG.md		Üretilen dosyada kaçış bozulması (kontrol karakteri / açılmamış değişken).
 R33	FAIL	path-refs	AGENTS.md,BOOTSTRAP.md,.agents/workflows,.agents/adapters	.agents/sessions.json,.agents/logs/,.agents/kit-alignment.json,.agents/kit.lock.json,.agents/skills,.claude/skills,.kiro/skills,docs/handoffs/,tools/,.agents/project-workflow.json,specs/,research/	Ajanın okuduğu metin var olmayan yola yönlendiriyor; yolu düzelt veya metni kaldır.
+R34	WARN	branch-strategy			Dal stratejisi (agent.config.json → branchStrategy) depo dallarıyla uyuşmuyor; align --normalize-branches veya ADR 0017.

@@ -12,7 +12,7 @@
 ## 2. Değişmez kurallar
 
 - **Single Source of Truth:** Çalışma kökü yalnız bu proje klasörüdür.
-- **Branch + Commit:** `develop` = günlük iş; `master` = milestone kapanınca merge + tag (`main` dalı kullanılmaz).
+- **Dal stratejisi:** `agent.config.json` → `branchStrategy` (ADR 0017). `develop-master` (varsayılan): `develop` = günlük iş, `master` = sprint/milestone kapanınca merge + tag. `trunk`: tek dal `master`, kısa ömürlü dallar aynı gün birleşir, sürüm `master` üzerinde tag. `gitflow`: `develop` + `feature/*`, kapanışta `release/<sürüm>` → `master` merge + tag → `develop` geri merge, `hotfix/*` `master`'dan. Hiçbirinde `main` kullanılmaz. Dal açıp birleştirmeden önce stratejiyi oku; `open` eksik dalı gösterir.
 - **Sır Yazma:** Token, parola, API anahtarı, `.creds`/`.env` içeriği asla commitlenmez ve dokümana/loga yazılmaz.
 - **Paralel Koordinasyon:** Başlamadan `.agents\bin\session.ps1 -Action Start -Agent "<ad>" -Scope "<kapsam>"` çalıştır; bitince `-Action End` ile kapat.
 - **Kendi Kendini Genişletme:** Runtime'ına özel ihtiyacın varsa `.agents/adapters/<runtime>.md` oluştur ve `.agents/adapters/README.md` tablosuna işle.
