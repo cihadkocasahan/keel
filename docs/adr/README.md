@@ -29,4 +29,5 @@ Kilitli kararlar bu klasörde numaralı olarak tutulur. Yeni karar: `node script
 - [ADR 0022 — Stack skill paketleri: dil ve teknoloji skill'leri projeye seçimle gider](0022-stack-skill-paketleri.md) · Kabul edildi
 - [ADR 0023 — İş sırası ve araç disiplini: odak kalıcı sırada, tekrar eden betik kalıcı araçta](0023-is-sirasi-arac-disiplini.md) · Kabul edildi
 - [ADR 0024 — Doküman kapısı, ADR komutu ve eksik proje dokümanları](0024-dokuman-kapisi.md) · Kabul edildi
+- [ADR 0025 — Paralel oturumlar için worktree ve kısa ömürlü dal](0025-paralel-oturum-worktree.md) · Kabul edildi
 <!-- adr:list:end -->

@@ -8,7 +8,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { sessionCommand } from './session.mjs';
+import { readSessions, sessionCommand, sessionFiles } from './session.mjs';
 import { docCheck } from './doc-check.mjs';
 import { binRel, hasTool, readText } from './util.mjs';
 import { runVerifyCli } from './verify.mjs';
@@ -47,14 +47,17 @@ export function contextOpen(root, { compact = false, handoffId = '' } = {}, log 
   }
 
   let sessions = null;
-  if (has(root, '.agents/sessions.json')) {
+  {
+    // Kayıt ana çalışma ağacında: bağlı worktree'den açılışta da tüm oturumlar görünür (ADR 0025).
+    try { sessions = existsSync(sessionFiles(root).state) ? readSessions(root) : null; } catch { sessions = null; }
+  }
+  if (sessions) {
     try {
-      const so = JSON.parse(read(root, '.agents/sessions.json'));
-      sessions = [].concat(so.sessions ?? []).filter(Boolean);
       const summary = sessions.filter((s) => s.status === 'active').map((s) => {
         const t = Date.parse(s.heartbeatAt);
         const stale = !Number.isNaN(t) && (Date.now() - t) / 3600000 >= 4 ? ' [BAYAT]' : '';
-        return `${s.id}(${s.agent}:${[].concat(s.scope ?? []).join(',')})${stale}`;
+        const wt = s.isolated ? ` dal ${s.branch}→${s.base}` : '';
+        return `${s.id}(${s.agent}:${[].concat(s.scope ?? []).join(',')}${wt})${stale}`;
       });
       log('oturumlar (aktif): ' + (summary.length ? summary.join(' ; ') : 'yok'));
     } catch { sessions = null; }

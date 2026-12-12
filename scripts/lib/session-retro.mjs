@@ -6,7 +6,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { docCheck } from './doc-check.mjs';
-import { readSessions } from './session.mjs';
+import { readSessions, sessionFiles } from './session.mjs';
 import { hasTool, isoLocal, readText, today } from './util.mjs';
 import { formatFinding, verify } from './verify.mjs';
 
@@ -21,7 +21,7 @@ const str = (v) => (v === undefined || v === null ? '' : String(v));
 const roundEven = (x) => { const f = Math.floor(x), d = x - f; return d > 0.5 ? f + 1 : d < 0.5 ? f : (f % 2 === 0 ? f : f + 1); };
 
 export function sessionRetro(root, { last = 50, staleHours = 4, runChecks = false, writeReport = false } = {}) {
-  const logFile = path.join(root, '.agents/logs/sessions.jsonl');
+  const logFile = sessionFiles(root).log;
   const notesFile = path.join(root, '.zwork/memory/notes.jsonl');
 
   // 1) Oturum kayıtları: sessions.json + sessions.jsonl son N satır, kimliğe göre en güncel kayıt.

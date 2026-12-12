@@ -1,7 +1,7 @@
 ---
 name: session-openup
 description: "Her oturumun başında çalışır: açılış raporunu (open) alır, kit hizasını ve denetimi okur, canlı durumu ve son devri okur, gerekirse oturum kaydı açar; işi tek cümlelik plana indirir. 'Nerede kaldık', 'bugün ne yapıyoruz' sorusunda veya devir teslimden sonra kullanılır."
-version: 0.3.0
+version: 0.4.0
 updated: 2026-12-12
 based_on: kit-akis
 ---
@@ -37,7 +37,7 @@ based_on: kit-akis
 4. `Platform` satırının gösterdiği adaptörü oku; platform belirlenmediyse `.agents/adapters/README.md` tablosundan kendininkini seç (yoksa `_template.md` ile ekle; kopya talimat dosyası üretme).
 5. `CONTEXT.md` → Şu an neredeyiz, Sıradaki adım, Açık sorular; `docs/handoff.md` → yarım kalan iş. Tek cümleye indir. Ayrıntılı kontrol: `node scripts/kit.mjs context open --compact`; işe özel devir kimliği verildiyse `--handoff-id <kimlik>`.
 6. `.agents/user-profile.md` içindeki tarzı ve öncelikleri oku. `İş sırası` satırına göre: aktif iş varsa ona devam et; yoksa sırayı mevcut duruma göre gözden geçirip `node scripts/kit.mjs queue start` ile ilkine başla. Kullanıcının bu oturumdaki isteği aktif işten farklıysa **Odak Kilidi**: `skills/odak-sira/SKILL.md` (sıraya al, elindekini bitir).
-7. Başka ajan da çalışıyorsa ya da devir varsa: `node scripts/kit.mjs session list` ve `git status --short` ile kapsamı gör; kendi kapsamını `node scripts/kit.mjs session start --agent "<ad>" --scope "<kapsam>"` ile al (çakışan kapsam reddedilir). Kimliği not et; kapanışta `session-close` kullanır.
+7. Başka ajan da çalışıyorsa ya da devir varsa: `node scripts/kit.mjs session list` ve `git status --short` ile kapsamı gör; kendi kapsamını `node scripts/kit.mjs session start --agent "<ad>" --scope "<kapsam>"` ile al (çakışan kapsam reddedilir). Başka aktif oturum varsa komut sana ayrı bir çalışma ağacı (`.zwork/worktrees/<ad>`) ve dal (`feature/<ad>`, dal stratejisinin iş dalından) açar ve yolunu yazar: **bütün düzenleme, checkpoint ve kapıları o ağaçta yap**, ana ağaca dokunma (ADR 0025). Kimliği not et; kapanışta `session-close` kullanır.
 8. `Dal stratejisi` satırında eksik dal varsa `skills/dal-stratejisi/SKILL.md`.
 9. Açılış raporunu yaz: `Bugün:` tek cümle · `Etkilenecek dosyalar:` 1–3 yol · `İlk komut:` kopyala-çalıştır · riskler (yoksa "risk yok"). Onay beklemeden işe geç.
 <!-- @end -->
@@ -54,7 +54,7 @@ based_on: kit-akis
 - [ ] `open` çalıştı, satır ilk cevapta aynen var
 - [ ] `Denetim` ve `Kit hizası` okundu, gereği yapıldı
 - [ ] `CONTEXT.md` + `docs/handoff.md` okundu
-- [ ] Paralel çalışmada kapsam `session start` ile alındı
+- [ ] Paralel çalışmada kapsam `session start` ile alındı; çalışma ağacı verildiyse iş orada
 <!-- @end -->
 
 ## 6. Yapma

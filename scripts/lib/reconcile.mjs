@@ -13,7 +13,7 @@ import { BRIDGES, toolSurfaces } from './tools.mjs';
 // init.mjs → initCoordination ile aynı liste (yeni projede orası yazar).
 export const COORDINATION_IGNORES = ['.agents/sessions.json', '.agents/sessions.json.*.tmp', '.agents/logs/sessions.jsonl', '.agents/kit-alignment.json.*.tmp',
   '/.devin/developer.local.json', '/.devin/developer.local.json.*.tmp'];
-export const ZWORK_IGNORES = ['/.zwork/workflow-runs/', '/.zwork/memory/'];
+export const ZWORK_IGNORES = ['/.zwork/workflow-runs/', '/.zwork/memory/', '/.zwork/worktrees/'];
 
 // bridges: köprü olan (ya da kurulacak) skill dizinleri; gerçek dizin git dışına alınmaz.
 export function missingIgnores(lines, bridges = []) {

@@ -18,6 +18,7 @@ import path from 'node:path';
 import { readStrategy, STRATEGIES } from './branch.mjs';
 import { verify } from './verify.mjs';
 import { isoLocal } from './util.mjs';
+import { readSessions } from './session.mjs';
 
 export const STATE = '.agents/sprints.json';
 const fail = (message, exitCode = 2) => Object.assign(new Error(message), { exitCode });
@@ -164,6 +165,13 @@ export function rollChangelog(root, heading, { date = isoLocal().slice(0, 10), d
   return count;
 }
 
+export function assertNoActiveSessions(root, what) {
+  let active = [];
+  try { active = readSessions(root).filter((x) => x.status === 'active'); } catch { active = []; }
+  if (!active.length) return;
+  throw fail(`${what} dal değiştirir; önce aktif oturumları kapatın (session end --merge ya da session end):\n  ${active.map((x) => `${x.id} (${x.agent}${x.isolated ? `, dal ${x.branch}` : ''})`).join('\n  ')}`);
+}
+
 export async function closeSprint(kitRoot, root, value, { dryRun = false, noRelease = false, tag = '', message = '', log = console.log, runner } = {}) {
   const no = sprintNo(value);
   if (!no) throw fail('sprint close: sprint numarası gerekli (ör. 001)');
@@ -175,6 +183,8 @@ export async function closeSprint(kitRoot, root, value, { dryRun = false, noRele
   const s = STRATEGIES[st.name];
   const tagName = tag || entry.tag || `sprint-${no}`;
   const repo = isRepo(root);
+  // Sürüm adımı dal değiştirir: paralel oturum varken ortak ağacın altından dal çekilmez (ADR 0025).
+  if (repo && !dryRun && !noRelease) assertNoActiveSessions(root, 'sprint kapanışı');
 
   if (entry.status === 'closed') {
     // Önceki kapanışta sürüm adımı kaldıysa yalnız onu yeniden dener.

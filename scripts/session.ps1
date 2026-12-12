@@ -3,6 +3,7 @@
 #   .\scripts\session.ps1 -Action Start -Agent "claude-ui" -Scope "webui/,src/api.rs"
 #   .\scripts\session.ps1 -Action Heartbeat -Id 20261205-034000-a1b2
 #   .\scripts\session.ps1 -Action End -Id 20261205-034000-a1b2 -Summary "UI endpoints added" -Next "Run e2e tests"
+#   .\scripts\session.ps1 -Action End -Id 20261205-034000-a1b2 -Merge   (izole oturumun dalını iş dalına birleştirir, ADR 0025)
 #   .\scripts\session.ps1 -Action Release -Id 20261205-034000-a1b2 -Reason "stale session"
 #   .\scripts\session.ps1 -Action List
 <#
@@ -35,7 +36,11 @@ param(
     [string]$Next = '',
     [string]$Reason = 'manual release',
     [int]$StaleHours = 4,
-    [switch]$Force
+    [switch]$Force,
+    [switch]$Isolate,
+    [switch]$NoIsolate,
+    [switch]$Merge,
+    [switch]$SkipGates
 )
 
 # Uygulama: node scripts/kit.mjs session (scripts/lib/session.mjs). Bu betik yalnız argümanları aktarır.
@@ -49,6 +54,10 @@ foreach ($key in $options.Keys) {
     if ($PSBoundParameters.ContainsKey($key)) { $arguments += "--$($options[$key])=$($PSBoundParameters[$key])" }
 }
 if ($Force) { $arguments += '--force' }
+if ($Isolate) { $arguments += '--isolate' }
+if ($NoIsolate) { $arguments += '--no-isolate' }
+if ($Merge) { $arguments += '--merge' }
+if ($SkipGates) { $arguments += '--skip-gates' }
 
 $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $node) {

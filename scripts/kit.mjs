@@ -148,8 +148,8 @@ komutlar:
            --align: mevcut projeyi kayıpsız hizalar (proje malı korunur, .agents/kit-alignment.json)
            full: project şemasını sorar (--non-interactive varsayılanlar, --answers <json>)
   workflow-init [kit] projeye ekip ve kapı profilini yazar, varsa korur  (--root <proje> --stack generic)
-  session  oturum kaydı, kapsam kilidi ve devir  (start|heartbeat|end|release|list|show|redact --path <proje>
-           --agent --scope a,b --scope-from <dosya> --from-handoff --to-agent --stage --summary --next --force)
+  session  oturum kaydı, kapsam kilidi, devir; paralelde worktree + dal  (start|heartbeat|end|release|list|show|redact --path <proje>
+           --agent --scope a,b --scope-from <dosya> --from-handoff --to-agent --stage --summary --next --force --isolate --no-isolate --merge --skip-gates)
   checkpoint kapıları koşar ve seçilen dosyaları commit eder  (--message --files a,b|--files-from|--all
            --project --session-id --dry-run --milestone --evidence|--acknowledge-critical
            --no-docs "<neden>": doküman kapısını gerekçeyle geçer)

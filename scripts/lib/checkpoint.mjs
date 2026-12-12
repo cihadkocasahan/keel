@@ -13,7 +13,8 @@ import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { pathWithin, protectRecord, readPathList, readSessions } from './session.mjs';
+import { pathWithin, protectRecord, readPathList, readSessions, sessionFiles, sessionTree } from './session.mjs';
+import { samePath } from './worktree.mjs';
 import { verifyEvidence } from './project-workflow.mjs';
 import { docGate } from './doc-check.mjs';
 import { hasTool, readText, slugify, today, toolRel, withProjectLock } from './util.mjs';
@@ -91,7 +92,7 @@ export function writeMilestoneHandoff(base, name, message) {
     next = block(t, 'NEXT')?.body.trim() ?? '';
   }
   const sess = [];
-  const logFile = path.join(base, '.agents/logs/sessions.jsonl');
+  const logFile = sessionFiles(base).log;
   if (existsSync(logFile)) {
     for (const ln of lines(readText(logFile)).slice(-10)) {
       try {
@@ -148,7 +149,9 @@ function gates(kitRoot, target, selected, o, log) {
   if (hasTool(target, 'verify.ps1', 'kit.mjs')) {
     if (run([cli, 'verify', '--root', target, '--strict']) !== 0) { log('CHECKPOINT: FAIL — verify kırmızı, commit atılmadı.'); throw new Exit(1); }
   }
-  if (hasTool(target, 'index.ps1', 'lib/index.mjs')) {
+  // Oturum içinde INDEX.md ortak üretilen dosyadır: kapsamdaki commit'i durdurmaz, aynı ağaçtaki son oturum
+  // kapanırken (`session end`, izole oturumda `session end --merge`) iş dalında tazelenir (ADR 0025).
+  if (!o.sessionId && hasTool(target, 'index.ps1', 'lib/index.mjs')) {
     if (run([cli, 'index', '--root', target, '--check']) !== 0) { log('CHECKPOINT: FAIL — INDEX bayat, commit atılmadı.'); throw new Exit(1); }
   }
   if (hasTool(target, 'handoff-check.mjs')) {
@@ -218,11 +221,14 @@ export async function checkpoint(kitRoot, o, log = console.log) {
 
   let sha = '', nextText = '';
   try {
-    withProjectLock(target, () => {
+    const coord = sessionFiles(target).root;
+    withProjectLock(coord, () => {
       const active = readSessions(target).filter((s) => s.status === 'active');
       const own = o.sessionId ? active.find((s) => s.id === o.sessionId) : null;
       if (o.sessionId && !own) throw fail(`Aktif oturum bulunamadı: ${o.sessionId}`);
-      if (active.length && !own) throw fail('Aktif oturum var. --session-id ve --files zorunludur.');
+      // İzole oturum yalnız kendi çalışma ağacında commit atar; başka ağaçtaki oturumlar bu ağacı paylaşmaz.
+      if (own?.worktree && !samePath(own.worktree, target)) throw fail(`Bu oturumun checkpoint'i kendi çalışma ağacında atılır: ${own.worktree}`);
+      if (active.some((s) => samePath(sessionTree(s, target), target)) && !own) throw fail('Aktif oturum var. --session-id ve --files zorunludur.');
       if (o.sessionId && o.milestone) throw fail('Milestone kapanışı için önce aktif oturumları kapatın.');
 
       const cached = git(target, ['-c', 'core.quotePath=false', 'diff', '--cached', '--no-renames', '--name-only', '--relative', '--', '.']);
@@ -248,6 +254,7 @@ export async function checkpoint(kitRoot, o, log = console.log) {
           if (/^(CONTEXT\.md|CHANGELOG\.md|docs\/handoff\.md|docs\/handoffs\/)/.test(p)) {
             throw fail(`Ortak proje devri ve durum dosyaları ayrı kapanışta kaydedilir: ${p}`);
           }
+          if (own.worktree && p === 'INDEX.md') throw fail('INDEX.md izole oturumun dalında yazılmaz; session end --merge birleştirmeden sonra tazeler.');
         }
         return p;
       });
