@@ -109,7 +109,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `new-team` | new-team.ps1 — Şablon + sorularla yeni ekip üretir (teams/<slug>/TEAM.md + members/). |
 | `new-template` | new-template.ps1 — Briften şablon + şema üretir (designer katmanı). |
 | `production-converge` | production-converge.ps1 — "Sil → üret → doğrula" hattını tekrarlar ve çıktının aynı olduğunu kanıtlar. |
-| `project-workflow` | project-workflow.ps1 - Inspect or initialize project roles and verify delivery evidence. |
+| `project-workflow` | project-workflow.ps1 - Inspect project roles and verify delivery evidence. |
 | `project-workflow-test` | Project workflow smoke checks. Only fixture projects in a new temp directory. |
 | `rebuild-project` | rebuild-project.ps1 — Bir projeyi kendi recipe/ tarifinden sıfırdan yeniden üretir. |
 | `session` | session.ps1 — Paralel ve sıralı AI ajan oturum takibi, kapsam kilidi ve devir kaydı. |

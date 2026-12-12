@@ -1,7 +1,8 @@
-﻿# project-workflow.ps1 - Inspect or initialize project roles and verify delivery evidence.
+﻿# project-workflow.ps1 - Inspect project roles and verify delivery evidence.
+# Ekip ve kapı profilini yazmak Node'un işidir: node scripts/kit.mjs init (lite) veya workflow-init (full).
 [CmdletBinding()]
 param(
-    [ValidateSet('Inspect', 'Initialize', 'Verify')][string]$Mode = 'Inspect',
+    [ValidateSet('Inspect', 'Verify')][string]$Mode = 'Inspect',
     [string]$Path = '.',
     [ValidateSet('generic', 'rust', 'ts', 'py', 'delphi', 'go', 'dotnet')][string]$Stack = 'generic',
     [ValidateSet('Review', 'Release')][string]$Stage,
@@ -41,18 +42,6 @@ function Get-ProjectPath([string]$Relative) {
 
 function Read-ProjectJson([string]$Relative) {
     return (Get-Content -LiteralPath (Get-ProjectPath $Relative) -Raw -Encoding UTF8 | ConvertFrom-Json)
-}
-
-function Write-NewFile([string]$Relative, [string]$Text) {
-    $file = Get-ProjectPath $Relative
-    [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($file))
-    $stream = [IO.File]::Open($file, [IO.FileMode]::CreateNew)
-    try {
-        $bytes = [Text.UTF8Encoding]::new($false).GetBytes($Text + [Environment]::NewLine)
-        $stream.Write($bytes, 0, $bytes.Length)
-    } finally {
-        $stream.Dispose()
-    }
 }
 
 $profilePath = '.agents/project-workflow.json'
@@ -101,63 +90,6 @@ switch ($Mode) {
     'Inspect' {
         if (!$hasProfile) { Write-Host "[onizleme] $profilePath" }
         $profile | ConvertTo-Json -Depth 8
-    }
-    'Initialize' {
-        if ($hasProfile) {
-            Write-Host "[korundu] $profilePath"
-            return
-        }
-        $existingTeam = Test-Path -LiteralPath (Get-ProjectPath $teamPath) -PathType Leaf
-        if (!$existingTeam) {
-            $duties = @{
-                recovery = 'Yedekleme ve geri yükleme prosedürlerini doğrula.'
-                coordination = 'Kapsamı, görev kimliğini ve sıradaki işi kaydet.'
-                implementation = 'Değişikliği uygula ve doğrulama sonucunu kaydet.'
-                review = 'Aynı revizyonu bağımsız olarak incele ve sonucu kaydet.'
-                platform = 'Desteklenen işletim sistemlerinde yaşam döngüsünü doğrula.'
-                release = 'Paket kimliğini, güncellemeyi ve geri alma sonucunu kaydet.'
-                communications = 'Bağlantı, abonelik ve kapsam içindeki yetkileri doğrula.'
-                interface = 'Kullanıcının normal giriş yolunu ve arayüz kabulünü doğrula.'
-            }
-            $roleRows = ($profile.roles | ForEach-Object { '- **{0}** — {1}' -f $_, $duties[$_] }) -join [Environment]::NewLine
-            $team = @'
----
-name: project-delivery
-description: "Proje tesliminde kapsam, uygulama ve bagimsiz inceleme sorumluluklarini tanimlar."
----
-
-# Proje teslim ekibi
-
-## 1. Misyon
-<!-- @id:MISSION @required:true -->
-Kabul olcutu, uygulama ve teslim kaniti arasindaki bagi koru.
-<!-- @end -->
-
-## 2. Ne zaman cagrilir
-<!-- @id:WHEN @required:true -->
-Bir urun degisikligi planlanirken, incelenirken veya yayina hazirlanirken.
-<!-- @end -->
-
-## 3. Uyeler
-<!-- @id:MEMBERS @required:true -->
-__ROLES__
-<!-- @end -->
-
-## 4. Devir
-<!-- @id:HANDOFF @required:true -->
-Gorev kimligi, kapsami, siradaki adimi ve dogrulama ciktisini devret.
-<!-- @end -->
-
-## 5. Kalite kapilari
-<!-- @id:GATES @required:true -->
-- Review: `scripts/project-workflow.ps1 -Mode Verify -Stage Review -Revision (git rev-parse HEAD) -Evidence evidence/review.json` → kapsam, doğrulama ve bağımsız inceleme kaydı
-- Release: `scripts/project-workflow.ps1 -Mode Verify -Stage Release -Revision (git rev-parse HEAD) -Evidence evidence/release.json` → ilgili kabul kanıtı ve aynı revizyon
-<!-- @end -->
-'@
-            Write-NewFile $teamPath ($team.Replace('__ROLES__', $roleRows))
-        }
-        Write-NewFile $profilePath ($profile | ConvertTo-Json -Depth 8)
-        Write-Host "[eklendi] $profilePath"
     }
     'Verify' {
         if (!$hasProfile -or $profile.schema -ne 1 -or !(@($profile.gates).Count)) {

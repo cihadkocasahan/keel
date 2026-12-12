@@ -53,10 +53,10 @@ function Get-KitVersion([string]$Root) {
     return '0.0.0'
 }
 
-# Kitin projeye yazdığı dosyalar tek kaynaktan okunur: scripts/lib/payload.json (ADR 0016).
+# Kitin projeye yazdığı dosyalar tek kaynaktan okunur: payload/payload.json (ADR 0016).
 # PowerShell ve Node (kit.mjs manifest) aynı listeyi kullanır; listeyi iki yerde tutmak sessiz drift üretir.
 function Get-KitPayload {
-    $file = Join-Path $PSScriptRoot 'lib/payload.json'
+    $file = Join-Path (Split-Path -Parent $PSScriptRoot) 'payload/payload.json'
     if (-not (Test-Path -LiteralPath $file)) { throw "Yük listesi bulunamadı: $file" }
     return ([System.IO.File]::ReadAllText($file, [System.Text.Encoding]::UTF8) | ConvertFrom-Json)
 }
@@ -67,20 +67,6 @@ function Get-KitOwnedDirs {
 
 function Get-LiteKitFiles {
     return @((Get-KitPayload).lite.files)
-}
-
-# Yalnız yoksa yazılan (seed) dosyalar: hedef yol -> kit içindeki kaynak yol.
-# Lite metin şablonu: scripts/lib/lite/<ad> içindeki {{DEĞİŞKEN}} yerlerini doldurur.
-# Node tarafı (lib/init.mjs → renderTemplate) aynı dosyaları okur; verilmeyen değişken hatadır.
-function Get-LiteTemplate([string]$Name, [hashtable]$Vars) {
-    $file = Join-Path $PSScriptRoot ('lib/lite/' + $Name)
-    $text = [System.IO.File]::ReadAllText($file, [System.Text.Encoding]::UTF8)
-    return [regex]::Replace($text, '\{\{([A-Z_]+)\}\}', {
-        param($m)
-        $key = $m.Groups[1].Value
-        if (-not $Vars.ContainsKey($key)) { throw "Şablon değişkeni verilmedi: $key ($Name)" }
-        return [string]$Vars[$key]
-    })
 }
 
 # Kit kilidi (.agents/kit.lock.json, ADR 0016): init ve sync sonrası projedeki kit dosyaları
@@ -97,13 +83,6 @@ function Write-KitLock([string]$KitRoot, [string]$Target) {
         $out | Select-Object -First 8 | ForEach-Object { Write-Host ('  ' + $_) -ForegroundColor Yellow }
     }
     $global:LASTEXITCODE = 0
-}
-
-function Get-LiteSeedFiles {
-    $seed = (Get-KitPayload).lite.seed
-    $map = [ordered]@{}
-    foreach ($p in $seed.PSObject.Properties) { $map[$p.Name] = [string]$p.Value }
-    return $map
 }
 
 # Tek kaynak, iki profil: kit metinlerinde yalnız full profilde var olan dosya/komutları anlatan bölüm

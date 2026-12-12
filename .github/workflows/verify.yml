@@ -35,7 +35,7 @@ jobs:
         shell: powershell
         run: .\scripts\project-workflow-test.ps1
 
-      - name: Node tests (workflow, open, handoff-check)
+      - name: Node tests (workflow, open, handoff-check, init, manifest)
         run: node --test "tests/*.test.mjs"
 
       - name: PowerShell here-string lint and MCP smoke
@@ -50,10 +50,6 @@ jobs:
       - name: Node index matches PowerShell index
         shell: powershell
         run: .\tests\index-parity.ps1
-
-      - name: Node init matches PowerShell init (empty, rust, py, git)
-        shell: powershell
-        run: .\tests\init-parity.ps1
 
       - name: Alignment test (fresh agent readiness)
         shell: powershell

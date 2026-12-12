@@ -49,7 +49,7 @@ Okumadan dosya yazma. `CONTEXT.md` yoksa veya bayatsa ilk iş onu güncellemek.
 node scripts/kit.mjs init "siparis-servisi" --path D:\projects\siparis-servisi --stack rust --git
 
 # Ajan giriş kapısı (yeni veya mevcut projede kurulum/hizalama): BOOTSTRAP.md
-# Mevcut / eski projeyi kayıpsız hizala (önce DryRun, sonra -Apply):
+# Mevcut / eski projeyi kayıpsız hizala (önce DryRun, sonra -Apply; -Apply lite'ta kit.mjs init --align):
 .\scripts\align-project.ps1 -Path D:\eski-proje -DryRun
 .\scripts\align-project.ps1 -Path D:\eski-proje -Apply
 
@@ -113,7 +113,7 @@ node mcp/kit-server.mjs
 node scripts/kit.mjs open --task "<istek>"
 node scripts/kit.mjs verify
 node scripts/kit.mjs status                     # projede: kit dosyalarında sapma (kilit)
-node scripts/kit.mjs manifest --profile lite    # kitte: projeye yazılan dosyalar + SHA-256 (yük: scripts/lib/payload.json)
+node scripts/kit.mjs manifest --profile lite    # kitte: projeye yazılan dosyalar + SHA-256 (yük: payload/payload.json)
 node scripts/kit.mjs lock --project <klasör>    # kitte: kilidi yazar (init ve sync-kit kendisi çağırır)
 
 # PowerShell olmayan kabukta asgari ölçüm (placeholder · boş zorunlu blok · devir tutarlılığı)
@@ -165,9 +165,10 @@ agent.config.json      kimlik kartı: kind, kitVersion, şablonlar, init geçmi�
 designer/              initiator katmanı: DESIGNER.md + briefs/ (şablon tasarımı)
 templates/             *.md — üretilmiş anchor'lı şablonlar (15 adet)
 skills/                tek başına yetenekler (SKILL.md) — paketler ve proje türevleri
-scripts/               kit.mjs + lib/ (Node çekirdeği: verify, open, init, index, manifest, lock/status — ADR 0015/0016; yük listesi lib/payload.json) · link-skills.mjs (Node, platform yetenek köprüsü) · new-project · init-project · align-project · new-template · new-kit · new-skill · new-skills · extend-skill · new-team · sync-kit · sync-context · session · session-retro · doc-check · docs-site · project-workflow · checkpoint · ask · fill · verify · index · team · flow-test · flow-converge · alignment-test · rebuild-project · _lib
+payload/               projeye giden yük: payload.json (dosya listesi) + lite/*.tpl (lite metinleri; Node init)
+scripts/               kit.mjs + lib/ (Node çekirdeği: verify, open, init, index, manifest, lock/status, align — ADR 0015/0016) · link-skills.mjs (Node, platform yetenek köprüsü) · new-project · init-project · align-project · new-template · new-kit · new-skill · new-skills · extend-skill · new-team · sync-kit · sync-context · session · session-retro · doc-check · docs-site · project-workflow · checkpoint · ask · fill · verify · index · team · flow-test · flow-converge · alignment-test · rebuild-project · _lib
 teams/                 ekipler (TEAM.md + members/<slug>/SKILL.md)
-tests/                 yalnız kit kökü için kalıcı testler: `self-test.ps1`, `evals.ps1`, `*-parity.ps1` (Node = PowerShell); PowerShell'siz çalışanlar `lint-ps-strings.mjs`, `mcp-smoke.mjs`, `workflow.test.mjs` (projelere taşınmaz)
+tests/                 yalnız kit kökü için kalıcı testler: `self-test.ps1`, `evals.ps1`, `*-parity.ps1` (Node = PowerShell); PowerShell'siz çalışanlar `lint-ps-strings.mjs`, `mcp-smoke.mjs`, `*.test.mjs` (projelere taşınmaz)
 projects/              kittten türetilmiş projeler (kendi `recipe/` tarifini taşır)
 kits/                  kittten üretilmiş yeni fabrikalar
 docs/adr/              bu kitin kendi kararları

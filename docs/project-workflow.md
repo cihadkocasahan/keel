@@ -1,6 +1,6 @@
 # Proje ekibi ve kabul kanıtı
 
-`init-project.ps1` her iki profilde `.agents/project-workflow.json` dosyasını ve `teams/project-delivery/TEAM.md` sözleşmesini ilk kez oluşturur. `align-project.ps1 -DryRun` öneriyi gösterir. `-Apply` eksikleri tamamlar. `sync-context.ps1 -Mode Open` aktif ekibi gösterir. Proje sahibi profilin ekip yolunu mevcut bir ekibe çevirebilir. Tekrar init profili ve ekip sözleşmesini korur.
+Init her iki profilde `.agents/project-workflow.json` dosyasını ve `teams/project-delivery/TEAM.md` sözleşmesini ilk kez oluşturur. İkisini de Node yazar: lite'ta `node scripts/kit.mjs init`, full'da `init-project.ps1` içinden `kit.mjs workflow-init`; ekip metninin tek kaynağı `payload/lite/team.md.tpl`. `align-project.ps1 -DryRun` öneriyi gösterir. `-Apply` eksikleri tamamlar. `sync-context.ps1 -Mode Open` aktif ekibi gösterir. Proje sahibi profilin ekip yolunu mevcut bir ekibe çevirebilir. Tekrar init profili ve ekip sözleşmesini korur.
 
 ## Review ve Release
 

@@ -45,7 +45,7 @@
     }
   },
   "full": {
-    "dirs": [".agents", ".githooks", "templates", "scripts", "designer", "skills", "teams", "mcp"],
+    "dirs": [".agents", ".githooks", "templates", "scripts", "payload", "designer", "skills", "teams", "mcp"],
     "files": [".gitignore"]
   },
   "local": "^\\.agents/(sessions\\.json(\\..*\\.tmp)?|claims\\.md(\\..*\\.tmp)?|logs/sessions\\.jsonl|kit-alignment\\.json(\\..*\\.tmp)?|kit\\.lock\\.json|tasks/.+)$"

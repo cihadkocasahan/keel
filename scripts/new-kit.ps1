@@ -39,7 +39,7 @@ if ((Test-Path -LiteralPath $target) -and $Force) {
 New-Item -ItemType Directory -Path $target -Force | Out-Null
 
 # Kitin sahip olduğu her şey kopyalanır: kopya, kendi başına fabrika olur
-foreach ($dir in @('scripts', 'templates', '.agents', 'designer', 'skills', 'teams', 'docs')) {
+foreach ($dir in @('scripts', 'payload', 'templates', '.agents', 'designer', 'skills', 'teams', 'docs')) {
     Copy-KitDirectory $root $target $dir
 }
 foreach ($file in @('.gitignore')) {

@@ -1,5 +1,5 @@
 // manifest.mjs — kitin projeye yazdığı dosyaların haritası (ADR 0016, dilim 1).
-// Liste scripts/lib/payload.json'dan okunur (PowerShell de aynı dosyayı okur). Her dosyanın
+// Liste payload/payload.json'dan okunur (PowerShell de aynı dosyayı okur). Her dosyanın
 // SHA-256 değeri, projeye YAZILACAK bayt üzerinden hesaplanır: lite profilde .md dosyalarından
 // `@profile:full` bölümleri çıkarılmış hali. Böylece kilit dosyasındaki hash projedeki dosyayla
 // birebir karşılaştırılabilir.
@@ -14,7 +14,7 @@ export const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 const toPosix = (p) => p.split(path.sep).join('/');
 
 export function loadPayload(kitRoot) {
-  const file = path.join(kitRoot, 'scripts', 'lib', 'payload.json');
+  const file = path.join(kitRoot, 'payload', 'payload.json');
   if (!existsSync(file)) throw new Error(`yük listesi bulunamadı: ${file}`);
   const payload = JSON.parse(readFileSync(file, 'utf8').replace(/^﻿/, ''));
   if (payload.schema !== 1 || !Array.isArray(payload.lite?.files) || !Array.isArray(payload.full?.dirs)) {

@@ -1,10 +1,11 @@
 # CONTEXT — agent-env-setup
 
 > Canlı durum dosyası. Her oturum açılışında okunur, her dilim kapanışında güncellenir.
-> Son güncelleme: 2026-12-12 · Sürüm: 0.34.1 (ADR 0016 dilim 2a)
+> Son güncelleme: 2026-12-12 · Sürüm: 0.34.1 (ADR 0016 dilim 2b, ilk kısım)
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **ADR 0016 dilim 2b, ilk kısım — TAMAM (2026-12-12):** yük listesi ve lite şablonları `payload/` altında. Lite kurulum ve mevcut projeyi hizalama yalnız Node'da (`kit.mjs init`, `--align`); PowerShell lite yolu, `-Legacy` ve `init-parity` kalktı, yerine `tests/init.test.mjs`. Ekip metni `payload/lite/team.md.tpl`'de tek kaynak; full init de ekibi Node'dan yazar (`kit.mjs workflow-init`).
 - **ADR 0016 dilim 2a — TAMAM (2026-12-12):** `kit.mjs index` ve `kit.mjs init` Node'da; `init-project.ps1` varsayılanı `lite`, yeni lite projeyi Node'a devreder (`-Legacy` PowerShell yolu). `tests/init-parity.ps1` boş, Rust, Python ve `--git` senaryolarında iki init'in aynı projeyi kurduğunu ölçer. `INDEX.md` artık Git dışı `docs/team` klasörüne bakmıyor (CI'da hep bayat çıkıyordu); CI Node 22.
 - **Kalıcı iş akışı:** `scripts/workflow.mjs` kit, Lite ve Full projelerde kullanılabilir. Uygulama ve inceleme ayrı adımlar, durum yerelde kalıcı. Özel tarifler `.devin/workflows/` altında tutulur.
 - **Depo geçmişi:** Geçmiş `67e4fff` ile kit 0.34.0'da temiz başladı (eski `develop` `e0a3819` ağacına eşit). Önceki 39 commit ve depo içi demo projesi depo dışında git bundle olarak arşivlendi. Sonraki commit'ler: `f436290` (INDEX Node'da), `ae088e9` (lite init Node'da), ardından dilim 2a'nın kalanı.
@@ -98,6 +99,6 @@
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
 
-ADR 0016 dilim 2b: `payload/` ayrımı ve projede kitin `.agents/` ad alanına taşınması; `project-workflow.ps1` içindeki ekip metni `team.md.tpl` ile birleşir. Full profil init'i Node'a taşınana kadar `init-project.ps1 -Profile full` kalır. Önce `node scripts/kit.mjs manifest` çıktısını yeni yerleşime eşle.
+Dilim 2b'nin kalanı: projede kitin `.agents/` ad alanına taşınması. Önce projeye giden ve Node karşılığı olmayan PowerShell araçlarını (`session`, `checkpoint`, `sync-context`, `doc-check`, `docs-site`, `session-retro`, `project-workflow -Mode Verify` ve `_lib.ps1`; yaklaşık 2.500 satır) `kit.mjs` komutlarına taşı, sonra betikleri `.agents/bin/` altına al ve `AGENTS.md` yönetilen bloğunu ekle. Ardından dilim 3: `kit.mjs upgrade`.
 
 <!-- @end -->

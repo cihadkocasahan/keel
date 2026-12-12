@@ -2,8 +2,8 @@
 # Kullanım:
 #   .\scripts\init-project.ps1 -Name "Sipariş Servisi" -Path D:\projects\siparis-servisi -Profile lite -Stack rust -InitGit
 #   .\scripts\init-project.ps1 -Name "Sipariş Servisi" -Profile full -NonInteractive
-# Varsayılan profil lite. Yeni lite proje Node varsa node scripts/kit.mjs init ile kurulur (ADR 0015/0016);
-# mevcut proje (agent.config.json var), -RecordAlignment ve -Legacy PowerShell yolunda kalır.
+# Varsayılan profil lite. Lite kurulumun tek uygulaması Node'dadır: node scripts/kit.mjs init (ADR 0015/0016).
+# Mevcut proje (agent.config.json var) veya -RecordAlignment, kit.mjs init --align ile kayıpsız hizalanır.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true, Position = 0)]
@@ -26,10 +26,7 @@ param(
     [switch]$Force,
 
     [switch]$WithDocs,
-    [switch]$RecordAlignment,
-
-    # Node'a devretmeden PowerShell uygulamasıyla kur (tests/init-parity.ps1 karşılaştırması için).
-    [switch]$Legacy
+    [switch]$RecordAlignment
 )
 
 $ErrorActionPreference = 'Stop'
@@ -77,19 +74,20 @@ else {
     $Path = Resolve-AbsPath $root $Path
 }
 
-# Yeni lite proje: tek uygulama Node'da (kit.mjs init aynı yük listesini ve şablonları okur).
-if ($Profile -eq 'lite' -and -not $Legacy -and -not $RecordAlignment -and
-    -not (Test-Path -LiteralPath (Join-Path $Path 'agent.config.json'))) {
+# Lite profil: tek uygulama Node'da (kit.mjs init aynı yük listesini ve şablonları okur).
+if ($Profile -eq 'lite') {
     $nodeCmd = Get-Command node -ErrorAction SilentlyContinue
-    if ($nodeCmd) {
-        $nodeArgs = @((Join-Path $PSScriptRoot 'kit.mjs'), 'init', $Name, '--path', $Path, '--stack', $Stack)
-        if ($InitGit) { $nodeArgs += '--git' }
-        if ($Force) { $nodeArgs += '--force' }
-        if ($WithDocs) { $nodeArgs += '--docs' }
-        & $nodeCmd.Source @nodeArgs
-        exit $LASTEXITCODE
+    if (-not $nodeCmd) {
+        Write-Host '[ENGEL] Lite kurulum Node ister (ADR 0015: tek çalışma zamanı bağımlılığı). Node 18+ kurup tekrar çalıştırın.' -ForegroundColor Red
+        exit 2
     }
-    Write-Host '[NOT] node yok; lite proje PowerShell uygulamasıyla kuruluyor.' -ForegroundColor Yellow
+    $nodeArgs = @((Join-Path $PSScriptRoot 'kit.mjs'), 'init', $Name, '--path', $Path, '--stack', $Stack)
+    if ($InitGit) { $nodeArgs += '--git' }
+    if ($Force) { $nodeArgs += '--force' }
+    if ($WithDocs) { $nodeArgs += '--docs' }
+    if ($RecordAlignment -or (Test-Path -LiteralPath (Join-Path $Path 'agent.config.json'))) { $nodeArgs += '--align' }
+    & $nodeCmd.Source @nodeArgs
+    exit $LASTEXITCODE
 }
 
 $projProfile = Get-ProjectProfile -TargetRoot $Path
@@ -103,18 +101,6 @@ Write-Host ('[profil] ' + $Profile + ' · stack=' + $Stack + ' · tur=' + $projP
 $alignmentBefore = $null
 if ($RecordAlignment -or (Test-Path -LiteralPath (Join-Path $Path 'agent.config.json'))) {
     $alignmentBefore = Get-KitAlignmentBaseline $root $Path $Profile
-}
-
-$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-
-function Ensure-FileText([string]$TargetFile, [string]$Text, [switch]$Overwrite) {
-    if ((-not (Test-Path -LiteralPath $TargetFile)) -or $Overwrite) {
-        $parentDir = Split-Path -Parent $TargetFile
-        if (-not (Test-Path -LiteralPath $parentDir)) { New-Item -ItemType Directory -Path $parentDir -Force | Out-Null }
-        [System.IO.File]::WriteAllText($TargetFile, $Text, $utf8NoBom)
-        return $true
-    }
-    return $false
 }
 
 function Ensure-GitHooks([string]$TargetRoot, [switch]$DoInit) {
@@ -132,130 +118,6 @@ function Ensure-GitHooks([string]$TargetRoot, [switch]$DoInit) {
         & git -C $TargetRoot config core.hooksPath .githooks 2>$null
         Write-Host '[git]    core.hooksPath = .githooks ayarlandı' -ForegroundColor DarkGray
     }
-}
-
-if ($Profile -eq 'lite') {
-    if (-not (Test-Path -LiteralPath $Path)) {
-        New-Item -ItemType Directory -Path $Path -Force | Out-Null
-    }
-
-    foreach ($dir in @('.agents', '.agents/rules', '.agents/workflows', '.agents/adapters', '.agents/logs', 'skills', '.githooks', 'scripts', 'docs', 'docs/adr')) {
-        $p = Join-Path $Path $dir
-        if (-not (Test-Path -LiteralPath $p)) { New-Item -ItemType Directory -Path $p -Force | Out-Null }
-    }
-
-    # Hafif kit dosyalarını kopyala (mevcut kodu/dokümanı ezmez)
-    foreach ($lf in (Get-LiteKitFiles)) {
-        $src = Join-Path $root $lf
-        $dst = Join-Path $Path $lf
-        if (Test-Path -LiteralPath $src) { Copy-LiteKitFile $src $dst }
-    }
-
-    # Adaptör dizini ve claims yalnız yoksa kopyalanır (mevcut proje kayıtları korunur)
-    $seedFiles = Get-LiteSeedFiles
-    foreach ($seedTarget in $seedFiles.Keys) {
-        $src = Join-Path $root $seedFiles[$seedTarget]
-        $dst = Join-Path $Path $seedTarget
-        if ((Test-Path -LiteralPath $src) -and (-not (Test-Path -LiteralPath $dst))) {
-            Copy-Item -LiteralPath $src -Destination $dst -Force
-        }
-    }
-
-    # Metinler tek kaynaktan: scripts/lib/lite/*.tpl (node scripts/kit.mjs init aynı şablonları okur).
-    $verifyCmds = if ($projProfile.verifyCommands.Count -gt 0) {
-        ($projProfile.verifyCommands -join "`n")
-    } else {
-        switch ($Stack) {
-            'rust'   { "cargo test`ncargo clippy --all-targets -- -D warnings`ncargo fmt --check" }
-            'ts'     { "npm test`nnpm run build" }
-            'py'     { "pytest`nruff check ." }
-            'delphi' { '# Delphi proje dosyasi (.groupproj / .dproj) ile build ve DUnitX calistir' }
-            'go'     { "go test ./...`ngo vet ./..." }
-            'dotnet' { "dotnet test`ndotnet build" }
-            default  { '# Projenin build / test komutlarini buraya ekle' }
-        }
-    }
-
-    # Skill adları sözleşmeye yazılmaz: makineye özgüdür, başka makinede/bulutta yoksa ajan uydurur.
-    # Seçim çalışma anında kit.mjs open ile, diskte gerçekten bulunan SKILL.md dosyalarından yapılır.
-    $kind = [string]$projProfile.projectKind
-    $tplVars = @{
-        NAME          = $Name
-        TODAY         = (Get-Date).ToString('yyyy-MM-dd')
-        STACK         = $Stack
-        STACK_DISPLAY = $(if ($projProfile.stacks.Count -gt 1) { $Stack + ' (' + ($projProfile.stacks -join ', ') + ')' } else { $Stack })
-        KIND          = $kind
-        TOP_DIRS_LINE = $(if ($projProfile.topDirs.Count -gt 0) { "`n- **Üst Dizinler:** " + ($projProfile.topDirs -join ', ') } else { '' })
-        KIND_NOTE     = $(if ($projProfile.topDirs.Count -gt 0) { ' (tür: `' + $kind + '`, dizinler: ' + ($projProfile.topDirs -join ', ') + ')' } else { ' (tür: `' + $kind + '`)' })
-        VERIFY_CMDS   = $verifyCmds
-    }
-    [void](Ensure-FileText -TargetFile (Join-Path $Path '.agents/rules/audit.rules') -Text (Get-LiteTemplate 'audit.rules.tpl' $tplVars))
-    foreach ($pair in @(
-        @('AGENTS.md', 'AGENTS.md.tpl'), @('CONTEXT.md', 'CONTEXT.md.tpl'), @('CHANGELOG.md', 'CHANGELOG.md.tpl'),
-        @('docs/handoff.md', 'handoff.md.tpl'), @('docs/adr/README.md', 'adr-README.md.tpl'), @('.agents/logs/README.md', 'logs-README.md.tpl')
-    )) {
-        [void](Ensure-FileText -TargetFile (Join-Path $Path $pair[0]) -Text (Get-LiteTemplate $pair[1] $tplVars) -Overwrite:$Force)
-    }
-    if ($Stack -eq 'rust') {
-        [void](Ensure-FileText -TargetFile (Join-Path $Path 'clippy.toml') -Text (Get-LiteTemplate 'clippy.toml.tpl' $tplVars))
-    }
-
-    Initialize-ProjectCoordination $Path $root
-    & (Join-Path $Path 'scripts/project-workflow.ps1') -Mode Initialize -Path $Path -Stack $Stack
-    if ($WithDocs -or $projProfile.hasMkDocs) {
-        & (Join-Path $Path 'scripts/docs-site.ps1') -Action Init -Path $Path
-        if ($LASTEXITCODE -ne 0) { throw "docs-site init basarisiz: $LASTEXITCODE" }
-    }
-    Ensure-GitHooks -TargetRoot $Path -DoInit:$InitGit
-
-    Write-Manifest -Path (Join-Path $Path 'agent.config.json') -Kind 'project' -Name $Name `
-        -Slug (Split-Path -Leaf $Path) -KitVersion (Get-KitVersion $Path) `
-        -Templates @() -Outputs @('AGENTS.md', 'CONTEXT.md', 'CHANGELOG.md', 'docs/handoff.md') `
-        -Action 'init' -Profile 'lite' -Stack $Stack -SourceKit $root
-    Write-KitLock $root $Path
-
-    Push-Location $Path
-    try {
-        & (Join-Path $Path 'scripts/index.ps1') | Out-Null
-        if ($alignmentBefore) { Write-KitAlignmentNote $root $Path $alignmentBefore }
-        & (Join-Path $Path 'scripts/verify.ps1') -Root $Path
-        $code = $LASTEXITCODE
-    }
-    finally {
-        Pop-Location
-    }
-
-    if ($InitGit -and ($code -eq 0) -and (Test-Path -LiteralPath (Join-Path $Path '.git'))) {
-        $prevEap = $ErrorActionPreference
-        $ErrorActionPreference = 'Continue'
-        try {
-            $hasHead = $null -ne (& git -C $Path rev-parse --verify --quiet HEAD 2>&1 | Where-Object { $_ -notmatch 'fatal:' })
-            if ($LASTEXITCODE -ne 0) {
-                & git -C $Path add -A 2>$null
-                & git -C $Path -c user.name='agent-kit' -c user.email='agent@local' commit -q -m 'chore: bootstrap lite harness from agent-env-setup' 2>$null
-                & git -C $Path checkout -b develop -q 2>$null
-                Write-Host '[git]    master + develop dallari olusturuldu (aktif: develop)' -ForegroundColor DarkGray
-            }
-        }
-        finally {
-            $ErrorActionPreference = $prevEap
-        }
-    }
-
-    Write-Host ''
-    if ($code -eq 0) {
-        Write-Host '=== Workspace Devir Talimati ===' -ForegroundColor Green
-        Write-Host ('Proje dis klasorde hazir: ' + $Path) -ForegroundColor Cyan
-        Write-Host ('1) IDE / Workspace icinde bu klasoru ac: ' + $Path)
-        Write-Host '2) Yeni oturumda acilis ozetini calistir:'
-        Write-Host '   powershell -ExecutionPolicy Bypass -File scripts\sync-context.ps1 -Mode Open'
-        Write-Host '3) Ileride kit guncellenince bu projeyi tazelemek icin:'
-        Write-Host ('   powershell -ExecutionPolicy Bypass -File "' + $root + '\scripts\sync-kit.ps1" -External "' + $Path + '"')
-    }
-    else {
-        Write-Host 'Denetim FAIL verdi; yukaridaki bulgulari duzelt.' -ForegroundColor Yellow
-    }
-    exit $code
 }
 
 # ── FULL PROFIL (mevcut akış korunur) ────────────────────────────────────────
@@ -372,7 +234,8 @@ try {
     }
 
     Initialize-ProjectCoordination $Path $root
-    & (Join-Path $Path 'scripts/project-workflow.ps1') -Mode Initialize -Path $Path -Stack $Stack
+    & node (Join-Path $root 'scripts/kit.mjs') workflow-init --root $Path --stack $Stack
+    if ($LASTEXITCODE -ne 0) { throw "workflow-init basarisiz: $LASTEXITCODE" }
     if ($WithDocs -or $projProfile.hasMkDocs) {
         & (Join-Path $Path 'scripts/docs-site.ps1') -Action Init -Path $Path
         if ($LASTEXITCODE -ne 0) { throw "docs-site init basarisiz: $LASTEXITCODE" }

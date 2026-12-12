@@ -7,6 +7,8 @@
 //   node scripts/kit.mjs lock --project <klasör> [--profile lite|full]
 //   node scripts/kit.mjs status [--root <proje>] [--json]
 //   node scripts/kit.mjs index [--root <klasör>] [--check] [--json]
+//   node scripts/kit.mjs init "<Ad>" [--path <klasör>] [--stack ...] [--git] [--align]
+//   node scripts/kit.mjs workflow-init --root <proje> [--stack generic]
 //   node scripts/kit.mjs help
 //
 // PowerShell betikleri (scripts/*.ps1) geçiş süresince çalışmaya devam eder; taşınan
@@ -43,7 +45,8 @@ const COMMANDS = {
   open: (o) => runOpenCli({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, task: o.task ? String(o.task) : '', asJson: !!o.json }),
   manifest: (o) => lazy('./lib/manifest.mjs', 'runManifestCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, profile: o.profile ? String(o.profile) : 'lite', out: o.out ? path.resolve(String(o.out)) : '' }),
   lock: (o) => lazy('./lib/lock.mjs', 'runLockCli')({ kitRoot: defaultRoot, project: o.project ? path.resolve(String(o.project)) : '', profile: o.profile }),
-  init: (o) => lazy('./lib/init.mjs', 'runInitCli')({ kitRoot: defaultRoot, name: o._[0] ?? o.name, target: o.path ? path.resolve(String(o.path)) : '', profile: o.profile ? String(o.profile) : 'lite', stack: o.stack ? String(o.stack) : 'auto', initGit: !!o.git, force: !!o.force, docs: !!o.docs }),
+  init: (o) => lazy('./lib/init.mjs', 'runInitCli')({ kitRoot: defaultRoot, name: o._[0] ?? o.name, target: o.path ? path.resolve(String(o.path)) : '', profile: o.profile ? String(o.profile) : 'lite', stack: o.stack ? String(o.stack) : 'auto', initGit: !!o.git, force: !!o.force, docs: !!o.docs, align: !!o.align }),
+  'workflow-init': (o) => lazy('./lib/init.mjs', 'runWorkflowInitCli')({ kitRoot: defaultRoot, root: o.root ? path.resolve(String(o.root)) : '', stack: o.stack ? String(o.stack) : 'generic' }),
   index: (o) => lazy('./lib/index.mjs', 'runIndexCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, check: !!o.check, asJson: !!o.json, out: o.out ? String(o.out) : 'INDEX.md' }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
   help: () => {
@@ -53,6 +56,8 @@ komutlar:
   open     oturum açılış raporu: Stack / Skill / Ekip / Mod / Eksik + denetim  (--root --task "<görev>" --json)
   verify   audit.rules kurallarını uygular  (--root <klasör> --strict --compact)
   init     [kit] yeni proje kurar: lite, etkileşimsiz  ("<Ad>" --path <klasör> --stack auto --git)
+           --align: mevcut projeyi kayıpsız hizalar (proje malı korunur, .agents/kit-alignment.json)
+  workflow-init [kit] projeye ekip ve kapı profilini yazar, varsa korur  (--root <proje> --stack generic)
   index    INDEX.md üretir; --check güncel mi (0 güncel, 1 bayat)  (--root <klasör> --check --json)
   status   projenin kit kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
   manifest [kit] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)

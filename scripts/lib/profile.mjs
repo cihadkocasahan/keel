@@ -1,5 +1,5 @@
 // profile.mjs — hedef klasörün stack / tür / doğrulama komutu tespiti.
-// scripts/_lib.ps1 → Get-ProjectProfile ile aynı kurallar (tests/init-parity.ps1 ölçer).
+// scripts/_lib.ps1 → Get-ProjectProfile ile aynı kurallar (full init ve align-project önizlemesi PowerShell sürümünü kullanır).
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 

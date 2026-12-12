@@ -15,10 +15,10 @@ function put(root, rel, text) {
 
 function fixtureKit() {
   const kit = mkdtempSync(path.join(os.tmpdir(), 'kit-'));
-  put(kit, 'scripts/lib/payload.json', JSON.stringify({
+  put(kit, 'payload/payload.json', JSON.stringify({
     schema: 1,
     lite: { files: ['scripts/a.ps1', '.agents/workflows/flow.md', 'scripts/missing.ps1'], seed: { '.agents/claims.md': '.agents/claims.md' } },
-    full: { dirs: ['.agents', 'scripts'], files: ['.gitignore'] },
+    full: { dirs: ['.agents', 'scripts', 'payload'], files: ['.gitignore'] },
     local: '^\\.agents/(claims\\.md|sessions\\.json)$',
   }));
   put(kit, '.agents/VERSION', '1.2.3\n');
@@ -59,7 +59,7 @@ test('full manifest: klasörler gezilir, yerel dosyalar (sessions, claims) dış
   try {
     const m = buildManifest(kit, { profile: 'full', git: false });
     const keys = Object.keys(m.files);
-    assert.ok(keys.includes('.gitignore') && keys.includes('scripts/lib/payload.json'));
+    assert.ok(keys.includes('.gitignore') && keys.includes('payload/payload.json'));
     assert.ok(!keys.includes('.agents/sessions.json') && !keys.includes('.agents/claims.md'));
     assert.equal(m.files['.agents/workflows/flow.md'].sha256, sha256(readFileSync(path.join(kit, '.agents/workflows/flow.md'))));
   } finally { rmSync(kit, { recursive: true, force: true }); }
