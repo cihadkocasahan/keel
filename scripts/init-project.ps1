@@ -141,167 +141,43 @@ if ($Profile -eq 'lite') {
         }
     }
 
-    # Lite audit.rules (yalnız yoksa yaz)
-    $liteRules = @'
-# audit.rules (lite profil) - scripts/verify.ps1 tarafindan uygulanir
-R01	FAIL	file-exists	AGENTS.md		Ajan giris sozlesmesi (AGENTS.md) yok.
-R02	FAIL	file-exists	CONTEXT.md		Canli durum dosyasi (CONTEXT.md) yok.
-R03	FAIL	file-exists	.agents/workflows/lifecycle.md		Is akisi dosyasi yok.
-R04	FAIL	file-exists	.agents/rules/terminology.md		Terim sozlugu yok.
-R05	FAIL	heading-exists	AGENTS.md	## 2. Değişmez kurallar	AGENTS.md icinde degismez kurallar bolumu yok.
-R06	FAIL	heading-exists	AGENTS.md	## 3. Komutlar	AGENTS.md icinde komutlar bolumu yok.
-R07	FAIL	heading-exists	AGENTS.md	## 6. Bitirme kriteri	AGENTS.md icinde bitirme kriteri bolumu yok.
-R08	FAIL	placeholders	.		Uretilen dokumanda cozulmemis placeholder kaldi.
-R09	FAIL	links	.		Kirik goreli markdown linki var.
-R11	WARN	heading-exists	CONTEXT.md	Son güncelleme:	CONTEXT.md icinde tazelik damgasi yok.
-R15	WARN	manifest	.		Kimlik karti (agent.config.json) yok veya tutarsiz.
-R22	FAIL	file-exists	INDEX.md		Makine uretimi dizin yok; scripts/index.ps1 calistir.
-R25	FAIL	ref-integrity	.		Referans butunlugu bozuk: manifest ciktisi veya git hook hedefi eksik.
-R30	FAIL	file-exists	.agents/claims.md		Paralel oturum sahiplenme dosyasi (.agents/claims.md) yok.
-R31	FAIL	file-exists	.agents/adapters/README.md		Evrensel agent adaptor dizini (.agents/adapters/README.md) yok.
-R26	WARN	max-lines	CONTEXT.md	60	tarihceyi docs/handoffs/ altina tasi.
-R27	WARN	max-lines	AGENTS.md	160	detayi skill veya ADR'ye bol.
-R32	FAIL	generated-integrity	AGENTS.md,CONTEXT.md,CHANGELOG.md		Uretilen dosyada kacis bozulmasi (kontrol karakteri / acilmamis degisken); init-project ile yeniden uret.
-R33	FAIL	path-refs	AGENTS.md,CONTEXT.md,docs/handoff.md,.agents/workflows,.agents/adapters,.agents/rules,skills,teams	.agents/sessions.json,.agents/logs/,.agents/kit-alignment.json,.agents/kit.lock.json,.agents/skills,.claude/skills,.kiro/skills,docs/handoffs/,tools/,.agents/project-workflow.json,research/,specs/	Ajanin okudugu metin var olmayan yola yonlendiriyor; yolu duzelt veya metni kaldir.
-'@
-    [void](Ensure-FileText -TargetFile (Join-Path $Path '.agents/rules/audit.rules') -Text $liteRules)
-
+    # Metinler tek kaynaktan: scripts/lib/lite/*.tpl (node scripts/kit.mjs init aynı şablonları okur).
     $verifyCmds = if ($projProfile.verifyCommands.Count -gt 0) {
-        ($projProfile.verifyCommands -join "`r`n")
+        ($projProfile.verifyCommands -join "`n")
     } else {
         switch ($Stack) {
-            'rust'   { "cargo test`r`ncargo clippy --all-targets -- -D warnings`r`ncargo fmt --check" }
-            'ts'     { "npm test`r`nnpm run build" }
-            'py'     { "pytest`r`nruff check ." }
-            'delphi' { "# Delphi proje dosyasi (.groupproj / .dproj) ile build ve DUnitX calistir" }
-            'go'     { "go test ./...`r`ngo vet ./..." }
-            'dotnet' { "dotnet test`r`ndotnet build" }
-            default  { "# Projenin build / test komutlarini buraya ekle" }
+            'rust'   { "cargo test`ncargo clippy --all-targets -- -D warnings`ncargo fmt --check" }
+            'ts'     { "npm test`nnpm run build" }
+            'py'     { "pytest`nruff check ." }
+            'delphi' { '# Delphi proje dosyasi (.groupproj / .dproj) ile build ve DUnitX calistir' }
+            'go'     { "go test ./...`ngo vet ./..." }
+            'dotnet' { "dotnet test`ndotnet build" }
+            default  { '# Projenin build / test komutlarini buraya ekle' }
         }
     }
 
-    # Skill adları sözleşmeye yazılmaz: makineye özgüdür, başka makinede/bulutta yoktur.
+    # Skill adları sözleşmeye yazılmaz: makineye özgüdür, başka makinede/bulutta yoksa ajan uydurur.
     # Seçim çalışma anında kit.mjs open ile, diskte gerçekten bulunan SKILL.md dosyalarından yapılır.
-    $stackDisplay = if ($projProfile.stacks.Count -gt 1) { "$Stack ($($projProfile.stacks -join ', '))" } else { $Stack }
-    $topDirsLine = if ($projProfile.topDirs.Count -gt 0) { "`r`n- **Üst Dizinler:** " + ($projProfile.topDirs -join ', ') } else { '' }
-    $kindContextNote = if ($projProfile.topDirs.Count -gt 0) { " (tür: ``$($projProfile.projectKind)``, dizinler: $($projProfile.topDirs -join ', '))" } else { " (tür: ``$($projProfile.projectKind)``)" }
-
-    $today = (Get-Date).ToString('yyyy-MM-dd')
-
-    $agentsTxt = @"
-# AGENTS.md — $Name
-
-Bu dosya bu projeye giren **her AI ajanın** ilk okuduğu sözleşmedir.
-
-## 1. Oturum Açılışı (Session Openup)
-
-İşe başlamadan ve devir alırken [.agents/workflows/orchestration.md](.agents/workflows/orchestration.md) kurallarını uygula.
-
-1. ``AGENTS.md`` ve ``CONTEXT.md`` dosyalarını oku.
-2. **İlk komut:** ``node scripts/kit.mjs open --task "<kullanıcının isteği>"``. Çıktıdaki ``Stack / Skill / Ekip / Mod / Eksik`` satırını ilk cevabına **aynen** koy; ``Skill: yok`` diyorsa skill uydurma (``skills/README.md``). ``Denetim`` BAŞARISIZ ise yeni işe başlamadan onu düzelt.
-3. Çıktıdaki ``Platform`` satırının gösterdiği adaptörü oku; platform belirlenmediyse ``.agents/adapters/README.md`` tablosundan kendininkini seç (yoksa ``_template.md`` ile ekle — kopya talimat dosyası üretme).
-4. Eksik bilgiyi uydurma: ``[?]`` ile işaretle ve ``CONTEXT.md`` → Açık sorular'a yaz. Alt ajan aracın yoksa seri ilerle ve bunu raporda yaz.
-5. Bitirmeden önce ``node scripts/kit.mjs verify`` (``scripts\verify.ps1`` ile aynı denetim). Node yoksa ölçemediğini risk olarak yaz; "doğrulandı" deme.
-6. Paralel çalışma veya devir varsa ``scripts/session.ps1 -Action List`` ve ``git status --short`` ile kapsamı kontrol et (ayrıntı: orkestrasyon §2).
-
-## 2. Değişmez kurallar
-
-- **Single Source of Truth:** Çalışma kökü yalnız bu proje klasörüdür.
-- **Branch + Commit:** ``develop`` = günlük iş; ``master`` = milestone kapanınca merge + tag (``main`` dalı kullanılmaz).
-- **Sır Yazma:** Token, parola, API anahtarı, ``.creds``/``.env`` içeriği asla commitlenmez ve dokümana/loga yazılmaz.
-- **Paralel Koordinasyon:** Başlamadan ``scripts\session.ps1 -Action Start -Agent "<ad>" -Scope "<kapsam>"`` çalıştır; bitince ``-Action End`` ile kapat.
-- **Kendi Kendini Genişletme:** Runtime'ına özel ihtiyacın varsa ``.agents/adapters/<runtime>.md`` oluştur ve ``.agents/adapters/README.md`` tablosuna işle.
-- **Orkestrasyon (Ekip / Subagent / Loop):** ``.agents/workflows/orchestration.md`` ve ``teams/project-delivery/TEAM.md`` zorunludur: 2+ bağımsız modülde subagent/swarm (derinlik max 2), ``Review``/``Release`` için bağımsız inceleyici (``implementer != reviewer``), hata durumunda 2 tekrar kilidili doğrulama döngüsü uygula; milestone kapanışında ``scripts\checkpoint.ps1 -All -Milestone "<ad>" -Message "<özet>"`` ile otomatik handoff arşivle.
-- **Kullanıcı Profili ve İsterler:** ``.agents/user-profile.md`` içindeki tarz ve öncelikleri (``P0``/``P1``) işe başlarken oku; yeni bir tercih veya ister geldiğinde güncelle (sohbet bölünse de kaybolmasın).
-- **Doğrulamasız Bitiş Yok:** ``scripts\verify.ps1`` FAIL vermeden ve ``scripts\doc-check.ps1`` ile kod-doküman senkronu kontrol edilmeden iş "bitti" sayılmaz. Hedefte dokümantasyon düzeni mutlaka seçilir (varsayılan standart: ``mkdocs`` → ``scripts\docs-site.ps1 -Action Init``; özel düzen varsa ``AGENTS.md``'ye yazılır). Kod/kontrat değişince ilgili ``docs/*.md`` sayfası güncellenir (``mkdocs.yml`` varsa ``scripts\docs-site.ps1 -Action Build``). Dokümana yalnız diskte var olan yollar ve ölçülmüş çıktılar yazılır.
-- **Kesintisiz Bitir, Kısa Yaz:** Teknik adımlarda onay isteme veya işi yarım bırakıp sorma; uçtan uca bitir, doğrula ve sonucu kısa raporla (uzun anlatımla context şişirme). Yalnız geri alınamaz yıkıcı işlem, kapsam değişikliği veya iş kararı varsa tek soru sor.
-- **Odak Kilidi (Daldan Dala Atlama Yok):** Aktif iş bitip doğrulanmadan farklı konuda yeni istek gelirse elindekini yarım bırakma; yeni isteği ``.agents/user-profile.md`` → ``Bekleyen Kuyruk`` altına öncelik sırasıyla (``P0``/``P1``/``P2``) not et, mevcut işi bitirip sonra kuyruktan devam et (kullanıcı açıkça "elindekini durdur" demedikçe).
-
-## 3. Komutlar
-
-``````powershell
-# Açılış raporu + denetim (tek bağımlılık: Node; PowerShell gerekmez)
-node scripts/kit.mjs open --task "<istek>"
-node scripts/kit.mjs verify
-node scripts/kit.mjs status   # kit dosyalarında sapma (kilit: .agents/kit.lock.json)
-
-# Oturum açılış özeti (ayrıntılı, PowerShell)
-powershell -ExecutionPolicy Bypass -File scripts\sync-context.ps1 -Mode Open
-
-# Dizin + bütünlük/doğruluk denetimi
-powershell -ExecutionPolicy Bypass -File scripts\index.ps1
-powershell -ExecutionPolicy Bypass -File scripts\verify.ps1
-
-# Oturum kapanış kontrolü
-powershell -ExecutionPolicy Bypass -File scripts\sync-context.ps1
-
-# Stack doğrulaması ($Stack)
-$verifyCmds
-``````
-
-## 4. Proje Bölümü & Skill Referansları
-
-- **Stack:** ``$stackDisplay``
-- **Tür:** ``$($projProfile.projectKind)``$topDirsLine
-- **Kaynak Kit:** ``agent-env-setup`` (```$env:AGENT_KIT_DIR\scripts\sync-kit.ps1 -External .`` ile güncellenir)
-- **Skill seçimi:** ``node scripts/kit.mjs open`` proje (``skills/``) ve makinedeki global skill dizinlerini tarar, işe uyanı raporlar. Listede olmayan skill'i varsayma; uyan yoksa ``Skill: yok`` yaz (ayrıntı: ``skills/README.md``).
-- Proje özelinde tekrarlayan işler için ``skills/<skill>/SKILL.md`` ekle; platform dizinlerine köprü: ``node scripts/link-skills.mjs``.
-- ``.agents/project-workflow.json`` içindeki ekip ve doğrulama adımlarını işe başlamadan oku.
-
-## 6. Bitirme kriteri
-
-- [ ] İlgili test/derleme/lint komutları yeşil.
-- [ ] ``CONTEXT.md``, ``CHANGELOG.md`` ve gerekiyorsa ``docs/handoff.md`` güncel.
-- [ ] ``scripts\verify.ps1`` → ``0 FAIL``.
-- [ ] Oturum kimliğiyle devir kaydı yazıldı ve kapsam serbest bırakıldı.
-"@
-    [void](Ensure-FileText -TargetFile (Join-Path $Path 'AGENTS.md') -Text $agentsTxt -Overwrite:$Force)
-
-    $contextTxt = @"
-# CONTEXT — $Name
-
-> Son güncelleme: $today · Profil: lite · Stack: $Stack
-
-## Şu an neredeyiz
-
-- **Aktif iş:** Proje iskeleti ve agent harness (``lite``) kuruldu$kindContextNote; ilk geliştirme dilimi tanımlanacak.
-- **Hazır olan:** ``AGENTS.md``, ``.agents/claims.md``, ``.agents/adapters/``, ``.githooks/pre-commit``, ``scripts/verify.ps1``.
-- **Sıradaki adım:** İlk özelliği/hedefi belirle ve ``CONTEXT.md`` içine işle.
-
-## Açık sorular
-
-- (yok) — bilmediğini uydurma; ``[?]`` ile işaretle ve buraya ekle.
-
-## Referanslar
-
-- Kurallar: [AGENTS.md](AGENTS.md)
-- Son devir: [docs/handoff.md](docs/handoff.md)
-- Kararlar: [docs/adr/README.md](docs/adr/README.md)
-"@
-    [void](Ensure-FileText -TargetFile (Join-Path $Path 'CONTEXT.md') -Text $contextTxt -Overwrite:$Force)
-
-    $changelogTxt = @"
-# CHANGELOG — $Name
-
-## [Unreleased]
-
-- İlk ``lite`` agentic harness kurulumu (``agent-env-setup``).
-"@
-    [void](Ensure-FileText -TargetFile (Join-Path $Path 'CHANGELOG.md') -Text $changelogTxt -Overwrite:$Force)
-
-    $handoffTxt = @"
-# Handoff — $Name
-
-- **Tarih:** $today
-- **Durum:** Başlangıç (``lite`` profil kuruldu).
-- **Sonraki adım:** ``scripts\sync-context.ps1 -Mode Open`` ile başla ve ilk dilimi ``CONTEXT.md`` içinde netleştir.
-"@
-    [void](Ensure-FileText -TargetFile (Join-Path $Path 'docs/handoff.md') -Text $handoffTxt -Overwrite:$Force)
-    [void](Ensure-FileText -TargetFile (Join-Path $Path 'docs/adr/README.md') -Text "# Mimari Karar Kayıtları (ADR)`r`n`r`nKilitli kararlar bu klasörde numaralı olarak tutulur.`r`n" -Overwrite:$Force)
-    [void](Ensure-FileText -TargetFile (Join-Path $Path '.agents/logs/README.md') -Text "# Rol Bazlı Agent Logları`r`n`r`nKısa kronolojik çalışma kayıtları bu dizine eklenir.`r`n" -Overwrite:$Force)
-
+    $kind = [string]$projProfile.projectKind
+    $tplVars = @{
+        NAME          = $Name
+        TODAY         = (Get-Date).ToString('yyyy-MM-dd')
+        STACK         = $Stack
+        STACK_DISPLAY = $(if ($projProfile.stacks.Count -gt 1) { $Stack + ' (' + ($projProfile.stacks -join ', ') + ')' } else { $Stack })
+        KIND          = $kind
+        TOP_DIRS_LINE = $(if ($projProfile.topDirs.Count -gt 0) { "`n- **Üst Dizinler:** " + ($projProfile.topDirs -join ', ') } else { '' })
+        KIND_NOTE     = $(if ($projProfile.topDirs.Count -gt 0) { ' (tür: `' + $kind + '`, dizinler: ' + ($projProfile.topDirs -join ', ') + ')' } else { ' (tür: `' + $kind + '`)' })
+        VERIFY_CMDS   = $verifyCmds
+    }
+    [void](Ensure-FileText -TargetFile (Join-Path $Path '.agents/rules/audit.rules') -Text (Get-LiteTemplate 'audit.rules.tpl' $tplVars))
+    foreach ($pair in @(
+        @('AGENTS.md', 'AGENTS.md.tpl'), @('CONTEXT.md', 'CONTEXT.md.tpl'), @('CHANGELOG.md', 'CHANGELOG.md.tpl'),
+        @('docs/handoff.md', 'handoff.md.tpl'), @('docs/adr/README.md', 'adr-README.md.tpl'), @('.agents/logs/README.md', 'logs-README.md.tpl')
+    )) {
+        [void](Ensure-FileText -TargetFile (Join-Path $Path $pair[0]) -Text (Get-LiteTemplate $pair[1] $tplVars) -Overwrite:$Force)
+    }
     if ($Stack -eq 'rust') {
-        [void](Ensure-FileText -TargetFile (Join-Path $Path 'clippy.toml') -Text "# Testlerde unwrap serbest, production kodunda uyari`r`nallow-unwrap-in-tests = true`r`n")
+        [void](Ensure-FileText -TargetFile (Join-Path $Path 'clippy.toml') -Text (Get-LiteTemplate 'clippy.toml.tpl' $tplVars))
     }
 
     Initialize-ProjectCoordination $Path $root

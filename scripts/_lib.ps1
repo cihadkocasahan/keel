@@ -70,6 +70,19 @@ function Get-LiteKitFiles {
 }
 
 # Yalnız yoksa yazılan (seed) dosyalar: hedef yol -> kit içindeki kaynak yol.
+# Lite metin şablonu: scripts/lib/lite/<ad> içindeki {{DEĞİŞKEN}} yerlerini doldurur.
+# Node tarafı (lib/init.mjs → renderTemplate) aynı dosyaları okur; verilmeyen değişken hatadır.
+function Get-LiteTemplate([string]$Name, [hashtable]$Vars) {
+    $file = Join-Path $PSScriptRoot ('lib/lite/' + $Name)
+    $text = [System.IO.File]::ReadAllText($file, [System.Text.Encoding]::UTF8)
+    return [regex]::Replace($text, '\{\{([A-Z_]+)\}\}', {
+        param($m)
+        $key = $m.Groups[1].Value
+        if (-not $Vars.ContainsKey($key)) { throw "Şablon değişkeni verilmedi: $key ($Name)" }
+        return [string]$Vars[$key]
+    })
+}
+
 # Kit kilidi (.agents/kit.lock.json, ADR 0016): init ve sync sonrası projedeki kit dosyaları
 # bu kitin baytlarıyla aynıdır; kilit bu anı kayda alır. Node yoksa yazılmaz, söylenir.
 function Write-KitLock([string]$KitRoot, [string]$Target) {
