@@ -1,61 +1,42 @@
 ﻿# link-skills.ps1 — Zed/Cursor/Antigravity gibi `.agents/skills` okuyan platformlar için köprü kurar.
 # Neden: kit yetenekleri `skills/` altında; bu platformlar `<worktree>/.agents/skills` arıyor.
-# Kopya değil junction: tek kaynak korunur, iki kopya bakım derdi doğmaz.
+# Kopya değil köprü (Windows'ta junction): tek kaynak korunur.
 # Kullanım:
-#   .\scripts\link-skills.ps1                      # kit kökü + tüm projeler + kit kopyaları
+#   .\scripts\link-skills.ps1                      # kit kökü + yerel projects/* ve kits/*
 #   .\scripts\link-skills.ps1 -Project projects/<proje>
+# Uygulama: node scripts/link-skills.mjs --project <klasör> --targets agents (her hedef için).
 [CmdletBinding()]
 param(
     [string]$Project
 )
 
-$ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot '_lib.ps1')
-
+$node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $node) {
+    Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
+    exit 2
+}
 $root = (Resolve-Path -LiteralPath (Split-Path -Parent $PSScriptRoot)).Path
 
 $targets = @()
 if ($Project) {
-    $p = Resolve-AbsPath (Get-Location).Path $Project
-    if (-not (Test-Path -LiteralPath $p)) { $p = Resolve-AbsPath $root $Project }
-    if (-not (Test-Path -LiteralPath $p)) { throw "Hedef yok: $p" }
+    $p = $Project
+    if (-not [IO.Path]::IsPathRooted($p)) { $p = Join-Path (Get-Location).Path $Project }
+    if (-not (Test-Path -LiteralPath $p)) { $p = Join-Path $root $Project }
+    if (-not (Test-Path -LiteralPath $p)) { Write-Host ('Hedef yok: ' + $Project) -ForegroundColor Red; exit 2 }
     $targets += (Resolve-Path -LiteralPath $p).Path
 }
 else {
     $targets += $root
     foreach ($group in @('projects', 'kits')) {
         $g = Join-Path $root $group
-        if (Test-Path -LiteralPath $g) {
-            $targets += (Get-ChildItem -LiteralPath $g -Directory | ForEach-Object { $_.FullName })
-        }
+        if (Test-Path -LiteralPath $g) { $targets += (Get-ChildItem -LiteralPath $g -Directory | ForEach-Object { $_.FullName }) }
     }
 }
 
-$made = 0
-$kept = 0
-$skipped = @()
-
+$code = 0
 foreach ($t in $targets) {
-    $skills = Join-Path $t 'skills'
-    $agents = Join-Path $t '.agents'
-    if (-not (Test-Path -LiteralPath $skills) -or -not (Test-Path -LiteralPath $agents)) { continue }
-
-    $link = Join-Path $agents 'skills'
-    if (Test-Path -LiteralPath $link) {
-        $item = Get-Item -LiteralPath $link -Force
-        if ($item.LinkType -eq 'Junction') { $kept++; continue }
-        $skipped += (Split-Path -Leaf $t)
-        continue
-    }
-
-    New-Item -ItemType Junction -Path $link -Target $skills | Out-Null
-    $made++
-    Write-Host ('  junction: ' + (Split-Path -Leaf $t) + '\.agents\skills → skills') -ForegroundColor DarkGray
+    if (-not (Test-Path -LiteralPath (Join-Path $t '.agents'))) { continue }
+    & $node.Source (Join-Path $PSScriptRoot 'link-skills.mjs') --project $t --targets agents
+    if ($LASTEXITCODE -ne 0) { $code = $LASTEXITCODE }
 }
-
-Write-Host ''
-Write-Host ('link-skills: ' + $made + ' yeni, ' + $kept + ' zaten bağlı') -ForegroundColor Green
-if ($skipped.Count -gt 0) {
-    Write-Host ('  atlandı (gerçek klasör var): ' + ($skipped -join ', ')) -ForegroundColor Yellow
-}
-exit 0
+exit $code

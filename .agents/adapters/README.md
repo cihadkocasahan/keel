@@ -5,7 +5,7 @@ Bu dizin, farklı AI agent runtime'larının (Antigravity, Claude Code, Codex, D
 ## Nasıl Çalışır?
 
 1. **Tek Evrensel Çekirdek:** Tüm agent'lar önce `AGENTS.md` ve `CONTEXT.md` kurallarına uyar.
-2. **Oturum Açılışı (`session-openup`):** Her agent oturum başında bu dosyadaki **Kayıtlı Adaptörler** tablosunu ve kendi runtime dosyasını okur (kısayol: `powershell -ExecutionPolicy Bypass -File scripts\sync-context.ps1 -Mode Open`).
+2. **Oturum Açılışı (`session-openup`):** Her agent oturum başında bu dosyadaki **Kayıtlı Adaptörler** tablosunu ve kendi runtime dosyasını okur (kısayol: `node scripts/kit.mjs context open`).
 3. **Kendi Kendini Genişletme (Self-Extension):** Kullandığın runtime için burada henüz adaptör yoksa veya yeni bir özel ihtiyaç keşfettiysen:
    - [`_template.md`](_template.md) şablonundan `.agents/adapters/<runtime>.md` oluştur.
    - Aşağıdaki **Kayıtlı Adaptörler** tablosuna satır ekle.
@@ -17,7 +17,7 @@ Bu dizin, farklı AI agent runtime'larının (Antigravity, Claude Code, Codex, D
 |---|---|---|---|
 | Claude Code | [`claude-code.md`](claude-code.md) | `AGENTS.md` yalnız `CLAUDE.md` yoksa okunur; skill dizini `.claude/skills` (köprü: `node scripts/link-skills.mjs --targets claude`); `SessionStart` hook | 2026-12-12 |
 | Codex | [`codex.md`](codex.md) | `AGENTS.md` birincil zincir, 32 KiB sınır; skill `.agents/skills`; `SessionStart` hook (trusted proje) | 2026-12-12 |
-| Kiro | [`kiro.md`](kiro.md) | `AGENTS.md` her zaman eklenir; skill `.kiro/skills`; etkileşimli init kilidi (`-NonInteractive` şart) | 2026-12-12 |
+| Kiro | [`kiro.md`](kiro.md) | `AGENTS.md` her zaman eklenir; skill `.kiro/skills`; etkileşimli init kilidi (`--non-interactive` şart) | 2026-12-12 |
 | Devin | [`devin.md`](devin.md) | `AGENTS.md` ilk 16 KiB enjekte edilir; skill `.agents/skills`; `.devin/rules` | 2026-12-12 |
 | Antigravity | [`antigravity.md`](antigravity.md) | `AGENTS.md`/`GEMINI.md` always_on, `.agents/rules/*.md`; skill `.agents/skills` | 2026-12-12 |
 | Yeni Runtime Şablonu | [`_template.md`](_template.md) | Yeni bir AI agent eklenirken kopyalanacak şablon | 2026-12-04 |

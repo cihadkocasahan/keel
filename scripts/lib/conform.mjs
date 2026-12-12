@@ -1,0 +1,130 @@
+// conform.mjs — proje (veya kit) kitin standartlarına ve tek dil hedefine uyuyor mu (ADR 0020).
+//
+//   node scripts/kit.mjs conform [--root <klasör>] [--fix] [--json]
+//
+// Salt okunur denetim; --fix yalnız güvenle onarılabileni yapar (komut çevirisi, dizin). Bulgu türleri:
+//   ps1        ajanın okuduğu metinde .ps1 komutu (tek dil: node kit.mjs <komut>)      --fix çevirir
+//   eski-kopya kitin artık taşımadığı eski kit kopyası (lite'ta scripts/*.ps1)          upgrade siler
+//   kilit      kit dosyası elle değişmiş ya da eksik (status)                            upgrade / .kit-new
+//   dizin      AGENTS.md skill dizinini (kit-akis) anmıyor (ADR 0019)                     elle (upgrade-onarim)
+//   index      INDEX.md bayat                                                             --fix üretir
+//   paket      lite projede algılanan stack paketi künyede seçili değil (ADR 0022)          kit.mjs packs --add + upgrade
+//   stack      paketi olmayan stack (dotnet) için projede skill yok                       skill-uretici
+// Çıkış: 0 uyumlu, 2 bulgu var (--fix sonrası kalanlara göre).
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { COMMAND_TEXT_DIRS, COMMAND_TEXT_FILES, PS_COMMANDS, findPsCommands, rewriteCommands, rewriteProjectCommands } from './commands.mjs';
+import { lockStatus, readLock } from './lock.mjs';
+import { buildIndex } from './index.mjs';
+import { projectProfile } from './profile.mjs';
+import { detectPacks, readCardPacks, readSkippedPacks } from './packs.mjs';
+
+// Kitte paketi olmayan stack → projede yeterli sayılan skill adı önekleri (paketli stack'ler künyeden denetlenir).
+export const STACK_SKILL_PREFIX = { dotnet: ['dotnet', 'csharp'] };
+
+function textFiles(root, { kit }) {
+  const out = [];
+  const isFile = (rel) => { try { return statSync(path.join(root, rel)).isFile(); } catch { return false; } };
+  // Kitte CONTEXT.md ve docs/handoff.md tarih kaydıdır: eski komut adları geçmişi anlatır, talimat değildir.
+  for (const rel of COMMAND_TEXT_FILES) if (isFile(rel) && !(kit && (rel === 'CONTEXT.md' || rel === 'docs/handoff.md'))) out.push(rel);
+  const dirs = kit ? [...COMMAND_TEXT_DIRS, 'templates', 'designer'] : COMMAND_TEXT_DIRS;
+  const walk = (dir) => {
+    let entries = [];
+    try { entries = readdirSync(path.join(root, dir), { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      const rel = `${dir}/${e.name}`;
+      if (e.isDirectory()) walk(rel);
+      else if (/\.(md|json|rules)$/i.test(e.name)) out.push(rel);
+    }
+  };
+  for (const d of dirs) walk(d);
+  return [...new Set(out)];
+}
+
+export function conform(rootArg, { fix = false } = {}) {
+  const root = path.resolve(rootArg);
+  let card = {};
+  try { card = JSON.parse(readFileSync(path.join(root, 'agent.config.json'), 'utf8').replace(/^﻿/, '')); } catch { /* künyesiz */ }
+  const kit = card.kind === 'kit';
+  let lock = null;
+  try { lock = readLock(root); } catch { /* bozuk kilit: kilit bulgusu */ }
+  const profile = lock?.profile ?? (kit ? 'kit' : existsSync(path.join(root, '.agents/bin/kit.mjs')) ? 'lite' : 'full');
+  const bin = profile === 'lite' ? '.agents/bin' : 'scripts';
+  const findings = [];
+  const fixed = [];
+  const kitOwned = (rel) => lock?.files?.[rel]?.owner === 'kit';
+
+  if (fix && !kit) for (const rel of rewriteProjectCommands(root, { bin, skip: kitOwned })) fixed.push({ kind: 'ps1', path: rel });
+
+  // Yalnız çalıştırılabilir komut biçimi sayılır (çeviricinin değiştireceği satırlar); düz dosya adı anmak bulgu değildir.
+  for (const rel of textFiles(root, { kit })) {
+    const lines = readFileSync(path.join(root, rel), 'utf8').split('\n');
+    const json = rel.endsWith('.json');
+    const names = lines.filter((l) => rewriteCommands(l, { bin, json }) !== l).flatMap(findPsCommands);
+    if (names.length) findings.push({ kind: 'ps1', path: rel, message: `.ps1 komutu: ${[...new Set(names)].join(', ')} → node ${bin}/kit.mjs <komut>${kitOwned(rel) ? ' (kit dosyası: upgrade yeniler)' : ''}` });
+  }
+
+  if (profile === 'lite') {
+    let old = [];
+    try { old = readdirSync(path.join(root, 'scripts')).filter((f) => f.endsWith('.ps1') && (f.slice(0, -4) in PS_COMMANDS || f === '_lib.ps1')); } catch { /* scripts/ yok */ }
+    for (const f of old) findings.push({ kind: 'eski-kopya', path: `scripts/${f}`, message: 'eski düzenin kit kopyası; kit artık .agents/bin/ kullanır — upgrade (kilitsizse adopt) dokunulmamışsa siler' });
+  }
+
+  if (lock) {
+    for (const e of lockStatus(root, lock).filter((x) => x.state !== 'clean' && x.owner === 'kit')) {
+      findings.push({ kind: 'kilit', path: e.path, message: e.state === 'missing' ? 'kit dosyası eksik — upgrade yeniden yazar' : 'kit dosyası elle değişmiş — upgrade ezmez (.kit-new); farkı kite taşı' });
+    }
+  } else if (!kit && existsSync(path.join(root, 'agent.config.json'))) {
+    findings.push({ kind: 'kilit', path: '.agents/kit.lock.json', message: 'kilit yok (eski düzen) — upgrade kendisi adopt yapar' });
+  }
+
+  const agents = path.join(root, 'AGENTS.md');
+  if (existsSync(agents) && existsSync(path.join(root, 'skills/kit-akis/SKILL.md')) && !readFileSync(agents, 'utf8').includes('kit-akis')) {
+    findings.push({ kind: 'dizin', path: 'AGENTS.md', message: 'skill dizini yok (ADR 0019): §1 okuma sırasına skills/kit-akis/SKILL.md, §3\'e skill dizini ekle' });
+  }
+
+  const indexPath = path.join(root, 'INDEX.md');
+  if (existsSync(indexPath)) {
+    const disk = readFileSync(indexPath, 'utf8');
+    const lf = buildIndex(root).markdown.replace(/\r\n/g, '\n');
+    const want = disk.includes('\r\n') ? lf.replace(/\n/g, '\r\n') : lf;
+    if (disk.replace(/\r\n/g, '\n') !== lf) {
+      if (fix) { writeFileSync(indexPath, want); fixed.push({ kind: 'index', path: 'INDEX.md' }); }
+      else findings.push({ kind: 'index', path: 'INDEX.md', message: `bayat — node ${bin}/kit.mjs index` });
+    }
+  }
+
+  if (!kit) {
+    const prof = projectProfile(root);
+    if (profile === 'lite') {
+      let stack = '';
+      try { stack = JSON.parse(readFileSync(path.join(root, 'agent.config.json'), 'utf8').replace(/^\uFEFF/, '')).stack ?? ''; } catch { /* künyesiz */ }
+      const chosen = readCardPacks(root);
+      const detected = detectPacks(root, { stack, profile: prof });
+      if (!chosen) findings.push({ kind: 'paket', path: 'agent.config.json', message: `skillPacks yok; algılanan: ${detected.join(', ')} — node ${bin}/kit.mjs upgrade künyeye yazar ve skill'leri getirir` });
+      else for (const p of detected.filter((x) => !chosen.includes(x) && !readSkippedPacks(root).includes(x))) {
+        findings.push({ kind: 'paket', path: 'agent.config.json', message: `"${p}" paketi algılandı ama seçili değil — node ${bin}/kit.mjs packs --add ${p}, sonra upgrade (istemiyorsan: packs --remove ${p})` });
+      }
+    }
+    let skills = [];
+    try { skills = readdirSync(path.join(root, 'skills'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name); } catch { /* skills yok */ }
+    for (const st of prof.stacks ?? []) {
+      const pre = STACK_SKILL_PREFIX[st];
+      if (pre && !skills.some((s) => pre.some((p) => s.startsWith(p)))) {
+        findings.push({ kind: 'stack', path: 'skills/', message: `stack "${st}" algılandı ama kitte paketi ve projede skill'i yok — skills/skill-uretici/SKILL.md` });
+      }
+    }
+  }
+  return { root, profile, findings, fixed };
+}
+
+export function runConformCli({ root, fix = false, asJson = false, log = console.log }) {
+  if (!existsSync(root)) { console.error(`conform: klasör yok: ${root}`); return 2; }
+  const r = conform(root, { fix });
+  if (asJson) { process.stdout.write(JSON.stringify(r, null, 2) + '\n'); return r.findings.length ? 2 : 0; }
+  log(`conform: ${r.root} · ${r.profile}`);
+  for (const f of r.fixed) log(`  [onarıldı] ${f.kind} ${f.path}`);
+  for (const f of r.findings) log(`  [${f.kind}] ${f.path} — ${f.message}`);
+  log(r.findings.length ? `Uyum: ${r.findings.length} bulgu${fix ? '' : ' (--fix güvenle onarılabileni onarır)'}` : 'Uyum: TAMAM');
+  return r.findings.length ? 2 : 0;
+}

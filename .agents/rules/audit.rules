@@ -1,7 +1,7 @@
-# audit.rules — scripts/verify.ps1 tarafından uygulanır
+# audit.rules — `node scripts/kit.mjs verify` (scripts/lib/verify.mjs) tarafından uygulanır
 # Format (TAB ile ayrık): id <TAB> severity <TAB> kind <TAB> arg1 <TAB> arg2 <TAB> mesaj
 # severity : FAIL | WARN
-# kind     : file-exists | heading-exists | anchors | placeholders | required-blocks | skill-description | skill-kinds | team-gates | links | parity | manifest | frontmatter | ref-integrity | max-lines | generated-integrity | path-refs
+# kind     : file-exists | heading-exists | anchors | placeholders | required-blocks | skill-description | skill-kinds | team-gates | links | parity | manifest | frontmatter | ref-integrity | max-lines | generated-integrity | path-refs | branch-strategy
 # Aynı kimlik her profilde aynı anlamı taşır (lite: R26/R27 eşikleri 60/160; R30 claims, R31 adaptörler).
 # path-refs: arg1 taranacak dosya/klasörler, arg2 çalışma anında oluşan (yoksa normal) yol önekleri.
 # arg1     : dosya/klasör yolu (kind=anchors için klasör); placeholders/links için "." (tüm ağaç)
@@ -27,11 +27,12 @@ R18	FAIL	file-exists	skills/session-close/SKILL.md		Oturum kapanış skill'i yok
 R19	FAIL	required-blocks	.		Zorunlu blok (@required:true) boş kaldı; cevap gelmemiş demektir.
 R20	FAIL	skill-description	.	30,500	Skill description 30–500 karakter aralığında olmalı (seçim anında görünen tek metin).
 R21	FAIL	file-exists	skills/session-bootstrap/SKILL.md		Oturum açılışında platform ve yapı hizası skill'i yok: session-bootstrap/SKILL.md.
-R22	FAIL	file-exists	INDEX.md		Makine üretimli dizin yok; `scripts/index.ps1` çalıştır.
+R22	FAIL	file-exists	INDEX.md		Makine üretimli dizin yok; `node scripts/kit.mjs index` çalıştır.
 R23	FAIL	team-gates	.		Ekip kapısı ölçülemez: her satır komut/artefakt + "→ beklenen" taşımalı.
 R24	FAIL	skill-kinds	.		Her skill'in türü `.agents/rules/skills.rules` içinde tanımlı olmalı (component | capability).
 R25	FAIL	ref-integrity	.		Referans bütünlüğü bozuk: manifest çıktısı veya git hook hedefi eksik.
 R26	WARN	max-lines	CONTEXT.md	120	tarihçeyi docs/handoff.md veya arşive taşı.
 R27	WARN	max-lines	AGENTS.md	320	detayları skill veya ADR'ye ayır.
 R32	FAIL	generated-integrity	AGENTS.md,CONTEXT.md,CHANGELOG.md		Üretilen dosyada kaçış bozulması (kontrol karakteri / açılmamış değişken).
-R33	FAIL	path-refs	AGENTS.md,BOOTSTRAP.md,.agents/workflows,.agents/adapters	.agents/sessions.json,.agents/logs/,.agents/kit-alignment.json,.agents/kit.lock.json,.agents/skills,.claude/skills,.kiro/skills,docs/handoffs/,tools/,.agents/project-workflow.json,specs/,research/	Ajanın okuduğu metin var olmayan yola yönlendiriyor; yolu düzelt veya metni kaldır.
+R33	FAIL	path-refs	AGENTS.md,BOOTSTRAP.md,.agents/workflows,.agents/adapters	.agents/sessions.json,.agents/logs/,.agents/kit-alignment.json,.agents/kit.lock.json,.agents/skills,.claude/skills,.kiro/skills,docs/handoffs/,tools/,.agents/project-workflow.json,specs/,research/,.agents/queue.md,.agents/toolbox.json	Ajanın okuduğu metin var olmayan yola yönlendiriyor; yolu düzelt veya metni kaldır.
+R34	WARN	branch-strategy			Dal stratejisi (agent.config.json → branchStrategy) depo dallarıyla uyuşmuyor; align --normalize-branches veya ADR 0017.

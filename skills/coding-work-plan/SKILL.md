@@ -8,7 +8,7 @@ based_on: "(kök skill)"
 
 # Kodlama İş Planı — dilim, bağımlılık, doğrulama
 
-> Şablon: `templates/skill.md` · Üretim: `scripts/new-skill.ps1` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -26,21 +26,21 @@ based_on: "(kök skill)"
 - `CONTEXT.md` (aşama, açık sorular) ve `docs/handoff.md`
 - Repo haritası: `AGENTS.md` §4, mevcut `scripts/`, test düzeni
 - Kısıtlar: süre, ekip boyu, dış servis, veri göçü, geriye uyumluluk
-- Başlangıç ölçümü: `scripts/verify.ps1` ve test çıktısı
+- Başlangıç ölçümü: `node scripts/kit.mjs verify` ve test çıktısı
 <!-- @end -->
 
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
 1. Hedefi tek cümleye indir; **kapsam dışı** listesini ayrı yaz. İkisi çelişiyorsa `[?]` ile işaretle ve `CONTEXT.md` → Açık sorular'a ekle.
-2. Her kabul kriterini çalıştırılabilir doğrulama komutuna çevir (`cargo test <ad>`, `scripts/verify.ps1`, HTTP isteği). Komut yazılamıyorsa kriter doğrulanamaz: kriteri yeniden yaz.
+2. Her kabul kriterini çalıştırılabilir doğrulama komutuna çevir (`cargo test <ad>`, `node scripts/kit.mjs verify`, HTTP isteği). Komut yazılamıyorsa kriter doğrulanamaz: kriteri yeniden yaz.
 3. Dilimleri **dikey** kes: her dilim veri → mantık → arayüz → test hattını uçtan uca çalıştırsın. Katman katman yatay kesme.
 4. Bağımlılık grafiğini çıkar: her dilim için "önce bitmesi gerekenler"; kritik yolu ve paralel koşabilecek dilimleri işaretle.
 5. Her dilimde beş alanı doldur: dokunulacak dosyalar, çıktı artefaktı, doğrulama komutu, risk, boyut (S ≤ yarım gün, M ≤ 2 gün, L = bölünecek).
 6. L boyutundaki dilimi böl; bölünemiyorsa neden bölünemediğini ve riskini yaz.
 7. İlk dilimi **yürüyen iskelet** yap: uçtan uca en ince çalışan yol; sonraki dilimler onu kalınlaştırsın.
 8. Riskleri sırala (teknik bilinmez > dış servis > veri göçü > arayüz); en yüksek riski en erken dilime al veya ayrı spike olarak çıkar.
-9. Kapıları yaz: her dilim sonunda `scripts/verify.ps1` + test + commit; kırmızıysa sonraki dilime geçilmez.
-10. Planı kalıcılaştır: her dilim için `scripts/ask.ps1 -Schema story` → `scripts/fill.ps1 -Schema story -Out docs/stories/STORY-00N.md`; sıra `CONTEXT.md` → "Sıradaki adım".
+9. Kapıları yaz: her dilim sonunda `node scripts/kit.mjs verify` + test + commit; kırmızıysa sonraki dilime geçilmez.
+10. Planı kalıcılaştır: her dilim için `node scripts/kit.mjs ask story` → `node scripts/kit.mjs fill story --out docs/stories/STORY-00N.md`; sıra `CONTEXT.md` → "Sıradaki adım".
 11. Planı devret: `docs/handoff.md`'ye ilk dilim + doğrulama komutu; açık sorular `CONTEXT.md` → Açık sorular.
 <!-- @end -->
 
@@ -63,7 +63,7 @@ based_on: "(kök skill)"
 - [ ] En yüksek risk en erken dilimde veya ayrı spike
 - [ ] Dilim başına story dosyası üretildi
 - [ ] `CONTEXT.md` ve `docs/handoff.md` güncel
-- [ ] `scripts/verify.ps1` → 0 FAIL (plan sonrası repo durumu)
+- [ ] `node scripts/kit.mjs verify` → 0 FAIL (plan sonrası repo durumu)
 <!-- @end -->
 
 ## 6. Yapma

@@ -1,6 +1,6 @@
 ---
 name: template-designer
-description: "Yeni doküman tipini designer brifiyle tasarlar: `designer/briefs/<id>.json` yazar, `new-template.ps1` ile `templates/<id>.md` + `.agents/schemas/<id>.json` üretir ve R14 paritesini doğrular; yeni doküman tipi veya şema değişikliği gerektiğinde kullanılır."
+description: "Yeni doküman tipini designer brifiyle tasarlar: `designer/briefs/<id>.json` yazar, `node scripts/kit.mjs new-template` ile `templates/<id>.md` + `.agents/schemas/<id>.json` üretir ve R14 paritesini doğrular; yeni doküman tipi veya şema değişikliği gerektiğinde kullanılır."
 version: 0.1.0
 updated: 2026-11-16
 based_on: kit-yonetimi, designer/DESIGNER.md
@@ -8,14 +8,14 @@ based_on: kit-yonetimi, designer/DESIGNER.md
 
 # Şablon Tasarımcısı — brif → şablon + şema
 
-> Şablon: `templates/skill.md` · Üretim: `scripts/new-skill.ps1` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
 - Yeni bir doküman tipi gerektiğinde ("bana X şablonu lazım")
 - Mevcut şablon bir bölümü karşılamıyorsa
 - Şablon ile şema ayrıştığında (R14 uyarısı)
-- Mevcut brifi güncelleyip `-Force` ile yeniden üretmek gerektiğinde
+- Mevcut brifi güncelleyip `--force` ile yeniden üretmek gerektiğinde
 <!-- @end -->
 
 ## 2. Girdiler
@@ -33,10 +33,10 @@ based_on: kit-yonetimi, designer/DESIGNER.md
 3. `required` yalnız doğrulanabilir bölümlerde `true` olsun; "iyi yazılmış olsun" doğrulanamaz.
 4. Anchor adlarını BÜYÜK_HARF ve kısa tut; meta alanları satır içi (`{{ANS:...}}`) planla.
 5. Brifi `designer/briefs/<id>.json` olarak yaz (id kebab-case, output `docs/` altında).
-6. `scripts/new-template.ps1 -Brief designer/briefs/<id>.json` çalıştır; tasarım kapısı reddederse brifi düzelt (id/anchor/bölüm sayısı).
-7. Pariteyi doğrula: `scripts/verify.ps1` → 0 FAIL; şemasız zorunlu blok kalmamalı (R14).
+6. `node scripts/kit.mjs new-template designer/briefs/<id>.json` çalıştır; tasarım kapısı reddederse brifi düzelt (id/anchor/bölüm sayısı).
+7. Pariteyi doğrula: `node scripts/kit.mjs verify` → 0 FAIL; şemasız zorunlu blok kalmamalı (R14).
 8. `designer/DESIGNER.md` §5 tablosuna yeni satır ekle.
-9. Örnek üretim yap: `ask.ps1 -Schema <id> -NonInteractive` + `fill.ps1 -Schema <id> -Out docs/_smoke.md` + `verify.ps1`; sonra `docs/_smoke.md` sil.
+9. Örnek üretim yap: `node scripts/kit.mjs ask <id> --non-interactive` + `node scripts/kit.mjs fill <id> --out docs/_smoke.md` + `node scripts/kit.mjs verify`; sonra `docs/_smoke.md` sil.
 <!-- @end -->
 
 ## 4. Çıktılar
@@ -53,7 +53,7 @@ based_on: kit-yonetimi, designer/DESIGNER.md
 - [ ] Her `required` bölüm makineyle doğrulanabilir
 - [ ] Anchor adları tekil ve BÜYÜK_HARF
 - [ ] Çıktı yolu `docs/` altında
-- [ ] `verify.ps1` → 0 FAIL (R14 parite)
+- [ ] `node scripts/kit.mjs verify` → 0 FAIL (R14 parite)
 - [ ] Örnek üretim temiz, deneme dosyası silindi
 - [ ] DESIGNER.md tablosu güncel
 <!-- @end -->
@@ -79,5 +79,5 @@ based_on: kit-yonetimi, designer/DESIGNER.md
 <!-- @id:REFS @required:false -->
 - `designer/DESIGNER.md`
 - `templates/skill.md`
-- `scripts/new-template.ps1`
+- `node scripts/kit.mjs new-template`
 <!-- @end -->

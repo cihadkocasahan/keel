@@ -28,6 +28,6 @@
 ## 5. Bitirme kriteri
 <!-- @id:DOD @required:true @static:true -->
 - [ ] Testler yeşil
-- [ ] `scripts/verify.ps1` → 0 FAIL
+- [ ] `node scripts/kit.mjs verify` → 0 FAIL
 - [ ] `CONTEXT.md` güncel
 <!-- @end -->

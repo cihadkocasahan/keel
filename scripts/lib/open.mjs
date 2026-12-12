@@ -3,8 +3,13 @@
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { verify } from './verify.mjs';
+import { checkBranches, readStrategy } from './branch.mjs';
 import { LOCK_PATH, lockStatus, readLock, validateLock } from './lock.mjs';
+import { findKit, isKitRoot, kitVersionAt, versionNewer } from './util.mjs';
+import { findMem0, memoryLine } from './memory-sink.mjs';
+import { formatSummary, queueSummary } from './queue.mjs';
 
 const read = (p) => readFileSync(p, 'utf8').replace(/^\uFEFF/, '');
 const json = (p) => { try { return JSON.parse(read(p)); } catch { return null; } };
@@ -131,7 +136,17 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
   const v = verify(root, { env });
   const q = openQuestions(ctx);
   const lock = kitLock(root);
+  // Projeyi kuran kit daha yeni bir sürümdeyse ajan yükseltmeyi buradan görür (ADR 0016).
+  let kitUpdate = null;
+  if (!isKitRoot(root) && card.kind !== 'kit') {
+    const kit = findKit(root, env);
+    const avail = kit ? kitVersionAt(kit) : '';
+    const have = (lock && lock.version) || card.kitVersion || '';
+    if (avail && versionNewer(avail, have)) kitUpdate = { from: have, to: avail, kit };
+  }
 
+  // Proje tarifi (ADR 0020): lite init soru sormaz; hedef/alan/bitiş ölçütü kaydı yoksa ilk açılışta proje-tarifi.
+  const thinBrief = !isKitRoot(root) && card.kind !== 'kit' && !card.brief && !card.answers && !/^## Proje tarifi/m.test(ctx);
   if (!stack) missing.push('stack [?]');
   if (q === null && ctx) missing.push('CONTEXT "## Açık sorular" bölümü');
 
@@ -143,6 +158,11 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     openQuestions: q, next: nextStep(ctx),
     verify: { fail: v.fail, warn: v.warn, findings: v.findings },
     lock,
+    kitUpdate,
+    memory: findMem0({ root, env, home: home ?? env.USERPROFILE ?? env.HOME }),
+    branch: { strategy: readStrategy(root).name ?? 'geçersiz', notes: checkBranches(root).filter((f) => f.severity === 'INFO').map((f) => f.message) },
+    briefMissing: thinBrief,
+    queue: queueSummary(root),
     missing,
   };
 }
@@ -173,19 +193,74 @@ export function formatOpen(r) {
   lines.push(`Stack: ${r.stack || '[?]'} / Skill: ${skill} / Ekip: ${team} / Mod: tek ajan; Review/Release → ekip + bağımsız inceleme / Eksik: ${eksik.length ? eksik.join('; ') : 'yok'}`);
   if (r.lock) {
     const l = r.lock;
-    lines.push('Kit kilidi: ' + (l.state === 'none' ? `yok (${LOCK_PATH}) — eski düzen; yükseltme öncesi adopt gerekir`
+    lines.push('Kit kilidi: ' + (l.state === 'none' ? `yok (${LOCK_PATH}) — eski düzen; node <kit>/scripts/kit.mjs upgrade <proje> --dry-run (kilitsizse adopt yapar)`
       : l.state === 'invalid' ? `GEÇERSİZ (${LOCK_PATH}) — elle düzenleme; kit kökünden yeniden yaz`
       : l.state === 'clean' ? `${l.version} · temiz`
-      : `${l.version} · SAPMA ${l.drift.length} dosya (${l.drift.slice(0, 3).join(', ')}${l.drift.length > 3 ? ', …' : ''}) — kit dosyasını elle değiştirme; node scripts/kit.mjs status`));
+      : `${l.version} · SAPMA ${l.drift.length} dosya (${l.drift.slice(0, 3).join(', ')}${l.drift.length > 3 ? ', …' : ''}) — kit dosyasını elle değiştirme; node ${existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts'}/kit.mjs status`));
   }
+  if (r.kitUpdate) {
+    const bin = existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts';
+    lines.push(`Kit güncellemesi: ${r.kitUpdate.from || '?'} → ${r.kitUpdate.to} — node ${bin}/kit.mjs upgrade --dry-run, sonra --dry-run olmadan; manual / .kit-new satırlarını çöz`);
+  }
+  if (r.memory) lines.push(memoryLine(r.memory));
+  if (r.branch) lines.push(`Dal stratejisi: ${r.branch.strategy}${r.branch.notes.length ? ' — ' + r.branch.notes.join('; ') + ' (align --apply --normalize-branches)' : ''}`);
   lines.push(`Denetim: verify ${r.verify.fail ? 'BAŞARISIZ' : 'TAMAM'} (${r.verify.fail} FAIL, ${r.verify.warn} WARN)`);
   for (const f of r.verify.findings.slice(0, 5)) lines.push(`  [${f.severity}] ${f.id} ${f.message}${f.file ? ' → ' + f.file : ''}`);
   lines.push(`Sıradaki adım: ${r.next || '[?] CONTEXT.md içinde yok'}`);
+  // ADR 0023: odak kilidi kalıcı sırada; ajan yeni isteği sıraya alır, aktif iş bitmeden konuyu değiştirmez.
+  if (r.queue) lines.push(formatSummary(r.queue, { bin: existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts', skill: existsSync(path.join(r.root, 'skills/odak-sira/SKILL.md')) }));
+  if (r.briefMissing && existsSync(path.join(r.root, 'skills/proje-tarifi/SKILL.md'))) lines.push('Proje tarifi: eksik — skills/proje-tarifi/SKILL.md (algılanamayanı kullanıcıya sor: amaç, alan, bitiş ölçütü…; CONTEXT.md ve agent.config.json brief alanına yaz)');
+  // ADR 0019: AGENTS.md kısa kural + dizin; akış orkestratör skill'inde. Hook'la açılan araç da bunu görür.
+  if (existsSync(path.join(r.root, 'skills/kit-akis/SKILL.md'))) lines.push('Akış: skills/kit-akis/SKILL.md — duruma uyan skill\'i seç (AGENTS.md §3 dizini); araç skill yüklemiyorsa SKILL.md dosyasını oku');
   return lines.join('\n');
 }
 
-export function runOpenCli({ root, task = '', asJson = false, log = console.log } = {}) {
-  const r = open(root, { task });
-  log(asJson ? JSON.stringify(r, null, 2) : formatOpen(r));
-  return r.verify.fail ? 1 : 0;
+// Proje kitle hizalı mı (sürüm aynı olsa da): kit bulunursa onun yükseltme planı kuru çalıştırılır (dosya yazmaz).
+// Kit yolu künyedeki sourceKit, AGENT_KIT_DIR, makine kurulumu (kit.mjs install) ya da ~/.agent-env-setup; hiçbiri yoksa ajan kullanıcıya sorar.
+export async function kitAlignment(root, { env = process.env } = {}) {
+  const card = json(path.join(root, 'agent.config.json')) || {};
+  if (isKitRoot(root) || (card.kind && card.kind !== 'project')) return null;
+  const kit = findKit(root, env);
+  if (!kit) return { state: 'unknown' };
+  if (!existsSync(path.join(root, LOCK_PATH))) return { state: 'nolock', kit };
+  try {
+    const { planUpgrade } = await import(pathToFileURL(path.join(kit, 'scripts/lib/upgrade.mjs')).href);
+    const plan = await planUpgrade(kit, root, { git: false });
+    const changes = plan.actions.filter((a) => a.action !== 'keep').length
+      + plan.migrations.reduce((n, m) => n + m.changes.length, 0) + (plan.reconcile ?? []).length + (plan.projectDocs ?? []).length + (plan.adrList ? 1 : 0);
+    return { state: changes || plan.manual.length ? 'behind' : 'aligned', kit, changes, manual: plan.manual.length, to: plan.to.version };
+  } catch (e) {
+    return { state: 'error', kit, error: e.message };
+  }
+}
+
+export function formatAlignment(a, bin) {
+  if (!a) return '';
+  const up = `node ${bin}/kit.mjs upgrade --dry-run, sonra --dry-run olmadan; manual / .kit-new satırlarını çöz, verify ile bitir`;
+  if (a.state === 'unknown') return `Kit hizası: kit klasörü bilinmiyor — kullanıcıya kit klasörünü sor; AGENT_KIT_DIR=<kit> ile open'ı tekrarla (upgrade künyedeki sourceKit'i yazar; kalıcı kayıt: node <kit>/scripts/kit.mjs install)`;
+  if (a.state === 'nolock') return `Kit hizası: kilit yok → ${up} (kilitsizse adopt yapar) · kit ${a.kit}`;
+  if (a.state === 'error') return `Kit hizası: ölçülemedi (${a.error}) · kit ${a.kit}`;
+  if (a.state === 'aligned') return `Kit hizası: hizalı · kit ${a.kit}`;
+  return `Kit hizası: ${a.changes} değişiklik${a.manual ? `, ${a.manual} manual` : ''} bekliyor (kit ${a.to}) — ${up} · kit ${a.kit}`;
+}
+
+// hook: ajan aracının oturum açılış hook'u çağırır (ADR 0018); çıktı bağlama girer, çıkış hep 0 (oturum durmaz).
+export async function runOpenCli({ root, task = '', asJson = false, hook = false, log = console.log, env = process.env } = {}) {
+  const r = open(root, { task, env });
+  r.alignment = await kitAlignment(r.root, { env });
+  if (asJson) log(JSON.stringify(r, null, 2));
+  else {
+    const text = formatOpen(r);
+    const line = formatAlignment(r.alignment, existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts');
+    if (!line) log(text);
+    else {
+      // Kilit (ve varsa "Kit güncellemesi") satırının altına: sürüm aynı olsa da bekleyen kit farkını söyler.
+      const out = text.split('\n');
+      let at = out.findIndex((l) => l.startsWith('Kit güncellemesi:'));
+      if (at < 0) at = out.findIndex((l) => l.startsWith('Kit kilidi:'));
+      out.splice(at >= 0 ? at + 1 : 2, 0, line);
+      log(out.join('\n'));
+    }
+  }
+  return r.verify.fail && !hook ? 1 : 0;
 }

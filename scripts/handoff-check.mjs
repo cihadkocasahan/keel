@@ -6,11 +6,12 @@
 // Kullanım: node scripts/handoff-check.mjs   (çıkış 0 = geçti, 1 = FAIL)
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, dirname, resolve, relative } from 'node:path';
+import { basename, join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
+// Kök: kit deposunda <kök>/scripts, üretilen projede <kök>/.agents/bin (ADR 0016).
+const root = basename(here) === 'bin' && basename(dirname(here)) === '.agents' ? resolve(here, '..', '..') : resolve(here, '..');
 const skipDirs = new Set(['.git', 'node_modules', '.answers', 'templates', '.zwork']);
 
 const fails = [];
@@ -127,5 +128,5 @@ if (fails.length > 0) {
   console.log(`HANDOFF CHECK: ${fails.length} FAIL — bu hâliyle devredilmez.`);
   process.exit(1);
 }
-console.log('HANDOFF CHECK: TAMAM (asgari ölçüm — tam denetim: .\\scripts\\verify.ps1)');
+console.log(`HANDOFF CHECK: TAMAM (asgari ölçüm — tam denetim: node ${relative(root, join(here, 'kit.mjs')).split('\\').join('/')} verify)`);
 process.exit(0);

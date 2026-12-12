@@ -1,0 +1,132 @@
+// util.mjs — Node araçlarının paylaştığı küçük yardımcılar (projeye de taşınır).
+import { createHash, randomUUID } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+export const readText = (p) => readFileSync(p, 'utf8').replace(/^﻿/, '');
+const pad = (n, w = 2) => String(n).padStart(w, '0');
+// Yerel saat: PowerShell (Get-Date).ToString('yyyy-MM-dd') ve ToString('s') ile aynı biçim.
+export const today = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const isoLocal = (d = new Date()) => `${today(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+export const stamp = (d = new Date()) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+
+// Eski _lib.ps1 → ConvertTo-Slug ile aynı kural.
+export function slugify(text) {
+  const map = { 'ı': 'i', 'İ': 'i', 'ş': 's', 'Ş': 's', 'ğ': 'g', 'Ğ': 'g', 'ü': 'u', 'Ü': 'u', 'ö': 'o', 'Ö': 'o', 'ç': 'c', 'Ç': 'c' };
+  const t = String(text).replace(/[ıİşŞğĞüÜöÖçÇ]/g, (c) => map[c]);
+  // .NET ToCharArray UTF-16 birimi gezer: BMP dışı karakter iki tire üretir, sonra tek tireye iner.
+  let out = '';
+  for (const ch of t.split('')) out += /[A-Za-z0-9]/.test(ch) ? ch.toLowerCase() : '-';
+  return out.replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
+}
+
+// Dosyayı yarım bırakmadan yazar (önce geçici dosya, sonra yer değiştirme; rename mevcut dosyayı değiştirir).
+export function writeAtomic(file, text) {
+  const temp = `${file}.${randomUUID().replace(/-/g, '')}.tmp`;
+  try { writeFileSync(temp, text); renameSync(temp, file); }
+  finally { rmSync(temp, { force: true }); }
+}
+
+export const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+// Proje başına makine çapında kilit (oturum kaydı ve checkpoint aynı anda yazmasın).
+// PowerShell'deki adlandırılmış Mutex'in karşılığı: geçici klasörde tek bir dizin.
+// Aynı süreç içinde iç içe çağrı kilidi yeniden almaz (araçlar eşzamanlıdır; iç içe çağrı güvenlidir).
+const heldLocks = new Set();
+export function withProjectLock(root, fn, { timeoutMs = 30000, staleMs = 120000 } = {}) {
+  let key = path.resolve(root);
+  if (path.sep === '\\') key = key.toUpperCase();
+  if (heldLocks.has(key)) return fn();
+  const dir = path.join(os.tmpdir(), 'agent-kit-' + createHash('sha256').update(key).digest('hex').slice(0, 32) + '.lock');
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    try { mkdirSync(dir); break; }
+    catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      try { if (Date.now() - statSync(dir).mtimeMs > staleMs) { rmSync(dir, { recursive: true, force: true }); continue; } } catch { continue; }
+      if (Date.now() > deadline) throw new Error('Oturum kaydı meşgul. İşlemi yeniden deneyin.');
+      sleep(50);
+    }
+  }
+  heldLocks.add(key);
+  try { return fn(); } finally { heldLocks.delete(key); rmSync(dir, { recursive: true, force: true }); }
+}
+
+
+// Kit araçlarının yeri: üretilen projede .agents/bin (ADR 0016), kit deposunda ve eski düzendeki projede scripts.
+export const BIN_DIRS = ['.agents/bin', 'scripts'];
+export function toolRel(root, name) {
+  for (const dir of BIN_DIRS) if (existsSync(path.join(root, dir, name))) return `${dir}/${name}`;
+  return null;
+}
+export const hasTool = (root, ...names) => names.some((n) => toolRel(root, n) !== null);
+// Komut örneklerinde gösterilecek klasör: projede .agents/bin varsa o, yoksa scripts.
+export const binRel = (root) => (existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts');
+// kit.mjs'in bulunduğu klasörden kök: <kök>/.agents/bin veya <kök>/scripts.
+// Projeyi yükseltecek kiti bulur (ADR 0016, 0021): aşağıdaki findKit.
+// Kit = scripts/kit.mjs ve payload/payload.json taşıyan klasör; bulunamazsa null.
+export const isKitRoot = (dir) => Boolean(dir) && existsSync(path.join(dir, 'scripts/kit.mjs')) && existsSync(path.join(dir, 'payload/payload.json'));
+// Makine kurulumunun yapılandırması (ADR 0021, kit.mjs install): kitDir burada kayıtlıdır.
+export function configPath({ env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = {}) {
+  if (env.AGENT_KIT_CONFIG) return path.resolve(env.AGENT_KIT_CONFIG);
+  if (platform === 'win32') return path.join(env.APPDATA || path.join(home, 'AppData/Roaming'), 'agent-env-setup', 'config.json');
+  return path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), 'agent-env-setup', 'config.json');
+}
+export function readConfig(opts = {}) {
+  try { return JSON.parse(readFileSync(configPath(opts), 'utf8').replace(/^\uFEFF/, '')); } catch { return null; }
+}
+
+// Kit klasörü sırası: künyedeki sourceKit, AGENT_KIT_DIR, makine kurulumunun yapılandırması, ~/.agent-env-setup.
+export function findKit(root, env = process.env) {
+  let card = {};
+  try { card = JSON.parse(readText(path.join(root, 'agent.config.json'))) ?? {}; } catch { /* künyesiz */ }
+  const home = env.USERPROFILE || env.HOME;
+  const cfg = readConfig({ env, ...(home ? { home } : {}) });
+  for (const c of [card.sourceKit, env.AGENT_KIT_DIR, cfg?.kitDir, home ? path.join(home, '.agent-env-setup') : '']) {
+    const d = String(c ?? '').trim();
+    if (d && !d.startsWith('$') && isKitRoot(path.resolve(d))) return path.resolve(d);
+  }
+  return null;
+}
+export function kitVersionAt(dir) {
+  try { return readText(path.join(dir, '.agents/VERSION')).trim(); } catch { return ''; }
+}
+// a, b'den yeni mi (SemVer çekirdeği; ön sürüm eki yok sayılır).
+export function versionNewer(a, b) {
+  const n = (v) => String(v || '0').split('-')[0].split('.').map((x) => Number.parseInt(x, 10) || 0);
+  const [x, y] = [n(a), n(b)];
+  for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0);
+  return false;
+}
+
+export const rootFromBin = (binDir) => (path.basename(binDir) === 'bin' && path.basename(path.dirname(binDir)) === '.agents'
+  ? path.resolve(binDir, '..', '..') : path.resolve(binDir, '..'));
+
+// Git hook'ları çalıştırılabilir olmalı, yoksa git onları sessizce atlar. İki yerde: dosya sistemi izni (Linux/macOS)
+// ve git dizinindeki kip (Windows'ta core.fileMode=false iken `git add` 100644 yazar; o depo Linux/macOS'ta
+// klonlanınca hook yine atlanır). Dizinde 100644 duran hook +x yapılır (sahnelenir). Düzeltilen (dryRun: düzeltilecek)
+// yolları döner.
+export function makeHooksExecutable(root, { dryRun = false } = {}) {
+  const dir = path.join(root, '.githooks');
+  if (!existsSync(dir)) return [];
+  const fixed = [];
+  for (const name of readdirSync(dir)) {
+    const p = path.join(dir, name);
+    if (!statSync(p).isFile() || name.endsWith('.sample')) continue;
+    const rel = `.githooks/${name}`;
+    let need = false;
+    if (process.platform !== 'win32' && (statSync(p).mode & 0o111) !== 0o111) {
+      need = true;
+      if (!dryRun) try { chmodSync(p, 0o755); } catch { /* izin verilemedi */ }
+    }
+    const ls = spawnSync('git', ['-C', root, 'ls-files', '-s', '--', rel], { encoding: 'utf8' });
+    if (ls.status === 0 && ls.stdout.startsWith('100644 ')) {
+      need = true;
+      if (!dryRun) spawnSync('git', ['-C', root, 'update-index', '--chmod=+x', '--', rel]);
+    }
+    if (need) fixed.push(rel);
+  }
+  return fixed;
+}

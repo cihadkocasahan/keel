@@ -1,0 +1,24 @@
+{
+  "pack": "skill-uretici",
+  "title": "Skill ve ekip üretici (tek skill)",
+  "common": {
+    "VERSION": "0.1.0",
+    "DATE": "2026-12-12"
+  },
+  "skills": [
+    {
+      "name": "skill-uretici",
+      "TITLE": "Skill ve Ekip Üretici — projeye kendi yeteneğini kit standardıyla eklemek",
+      "DESCRIPTION": "Projede tekrar eden bir iş, projeye özel bir kural ya da birlikte çalışan roller için kit standardında yeni skill, türev skill veya ekip üretir ve kaydeder; 'skill oluştur', 'bunu skill yap', 'ekip kur', 'şu skilli projeye uyarla' dendiğinde kullanılır.",
+      "BASED_ON": "skill-creator (Anthropic), kit-yonetimi, templates/skill.md, templates/team.md",
+      "WHEN": "- Aynı iş bu projede ikinci kez elle anlatılıyorsa (tekrar eden adım yetenek olmalı)\n- Projeye özel bir kural, araç ya da kapı ajanlara kalıcı öğretilecekse\n- Kitteki bir skill bu projede farklı uygulanacaksa (türev skill)\n- Birden çok rol birlikte bir çıktı üretecekse (ekip)\n- Proje tarifi yeni bir yetenek gerektiriyorsa",
+      "INPUTS": "- Kullanıcının isteği ve işin bu projedeki örnekleri\n- `AGENTS.md` ve `CONTEXT.md` (proje kuralları, aktif iş)\n- Var olan `skills/` ve `teams/` (aynı işi yapan yetenek var mı)\n- Kit skill şablonu ve şeması (`templates/skill.md`, `.agents/schemas/skill.json`), ekip için `templates/team.md`\n- Kitteki skiller (türev için temel): künyedeki kit yolu",
+      "STEPS": "1. Önce ara: `skills/` ve `teams/` içinde aynı işi yapan yetenek varsa yenisini üretme; ya onu kullan ya türevini üret.\n2. Türü seç: tek iş → skill; kitteki bir skillin projeye uyarlanması → türev; birden çok rol ve kapı → ekip.\n3. Adı kısa ve küçük harfli seç (slug otomatik üretilir); açıklamaya ne yaptığını ve hangi cümlelerle tetiklendiğini yaz.\n4. Cevapları bir JSON dosyasına yaz (alanlar: TITLE, DESCRIPTION, WHEN, INPUTS, STEPS, OUTPUTS, CHECKLIST, ANTI, SOURCES, REFS) ve etkileşimsiz üret: `node scripts/kit.mjs new-skill \"<Ad>\" --answers <json> --non-interactive`.\n5. Türev için: `node scripts/kit.mjs extend-skill <temel> \"<Ad>\" --context \"<neden>\" --delta \"<fark maddeleri>\" --non-interactive`; temel skill projede yoksa kitte aranır.\n6. Ekip için: önce üye skilleri üret, sonra `node scripts/kit.mjs new-team \"<Ad>\" --members a,b --non-interactive`; üye eklemek için `new-skill \"<Ad>\" --team <ekip>`.\n7. Üretilen dosyada yalnız anchor blokları (`<!-- @id:... -->`) içini düzelt; yeniden üretmek için cevap dosyasını değiştirip `--force` ile tekrar çalıştır.\n8. Tür kaydını kontrol et: proje skilli `.agents/rules/` altındaki skills.local.rules dosyasına `capability` olarak otomatik yazılır; satır yoksa ekle.\n9. Ekip kapılarını koş: `node scripts/kit.mjs team <ekip> --run` (kapılar TEAM.md §5'ten okunur, sonuç ekip defterine yazılır).\n10. Bitirmeden `node scripts/kit.mjs index` ve `node scripts/kit.mjs verify --strict` çalıştır; skill bağlantıları için gerekiyorsa `node scripts/link-skills.mjs --project . --targets agents`.",
+      "OUTPUTS": "- `skills/<slug>/SKILL.md` (ya da `teams/<ekip>/members/<slug>/SKILL.md`)\n- Türev skillde `## 0. Türetim` ve `## 9. Bu projede geçerli olanlar` bölümleri\n- Ekipte `teams/<slug>/TEAM.md` ve üye tablosu\n- skills.local.rules satırı ve güncel `INDEX.md`\n- Kısa rapor: ne üretildi, neden, hangi komutla",
+      "CHECKLIST": "- [ ] Aynı işi yapan skill yoktu (ya da türev seçildi)\n- [ ] Frontmatter'da `name` ve tetikleyici cümleli `description` var\n- [ ] Adımlar ölçülebilir; her adım ne yapılacağını söylüyor\n- [ ] Tür kaydı var (capability)\n- [ ] `verify --strict` 0 FAIL, `index --check` güncel\n- [ ] Ekipse kapılar TEAM.md §5'te ve `team --run` sonucu yazıldı",
+      "ANTI": "- Şablonsuz, elle sıfırdan SKILL.md yazmak (standart ve denetim dışı kalır)\n- Kitteki skilli projede kopyalayıp değiştirmek (türev üret; kit güncellemesi kopyayı ezmez ama farkı kaybettirir)\n- Tek seferlik iş için skill üretmek\n- Gizli bilgi, şifre ya da kişisel veri yazmak\n- Kitin kendi dosyalarını (`.agents/bin/`) projede değiştirmek",
+      "SOURCES": "- Anthropic skill-creator ve Agent Skills standardı (SKILL.md frontmatter: name, description)\n- Kit skill şablonu ve şeması",
+      "REFS": "- `AGENTS.md` (proje kuralları)\n- `.agents/rules/terminology.md` (skill, ekip, türev terimleri)"
+    }
+  ]
+}

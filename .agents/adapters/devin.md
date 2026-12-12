@@ -25,7 +25,7 @@
 ## 4. Bilinen Ortam Tuzakları
 
 - 16 KiB sonrası sessizce enjekte edilmez: uzun `AGENTS.md`'de sondaki kurallar (ör. §8 tuzaklar) kaybolur.
-- `pwsh`/`powershell` yoksa `.ps1` çalışmaz; `node scripts/handoff-check.mjs` yalnız asgari ölçümdür.
+- Komutlar Node'dadır (`node scripts/kit.mjs …`); PowerShell gerekmez. Node yoksa ölçemediğini risk olarak yaz.
 
 ## 5. Diğer Agent'lara Notlar
 

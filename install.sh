@@ -1,0 +1,36 @@
+#!/bin/sh
+# install.sh — Linux/macOS kurulumu: kiti klonlar ya da gunceller, makine kurulumunu Node'a devreder
+# (node scripts/kit.mjs install). Sir istemez; arac secimi bayraklarla, yoksa makinede bulunan araclar.
+#
+#   AGENT_KIT_REPO=<git-url> curl -fsSL <raw-url>/install.sh | sh -s -- --claude --codex
+#   ./install.sh --all                 (kit klonunun icinden; klonu guncellemez)
+#   ./install.sh --dry-run             (yalniz plani gosterir)
+#
+# Kit klasoru: AGENT_KIT_DIR, yoksa ~/.agent-env-setup. Kaldirmak: node <kit>/scripts/kit.mjs uninstall
+set -eu
+
+if ! command -v node >/dev/null 2>&1 || ! node -e 'process.exit(+process.versions.node.split(".")[0] < 18)'; then
+  echo "[kit] Node 18 veya ustu gerekli: https://nodejs.org" >&2
+  exit 1
+fi
+
+here=$(cd "$(dirname "$0")" 2>/dev/null && pwd || true)
+if [ -n "$here" ] && [ -f "$here/scripts/kit.mjs" ] && [ -f "$here/payload/payload.json" ]; then
+  DIR=$here
+else
+  DIR=${AGENT_KIT_DIR:-$HOME/.agent-env-setup}
+  if [ -d "$DIR/.git" ]; then
+    echo "[kit] Guncelleniyor: $DIR"
+    git -C "$DIR" pull --ff-only
+  elif [ -f "$DIR/scripts/kit.mjs" ]; then
+    :
+  elif [ -n "${AGENT_KIT_REPO:-}" ]; then
+    echo "[kit] Klonlaniyor: $AGENT_KIT_REPO -> $DIR"
+    git clone "$AGENT_KIT_REPO" "$DIR"
+  else
+    echo "[kit] Kit bulunamadi ($DIR) ve AGENT_KIT_REPO verilmedi." >&2
+    exit 1
+  fi
+fi
+
+exec node "$DIR/scripts/kit.mjs" install "$@"

@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "stack": "generic",
+  "projectKind": "generic",
+  "stacks": null,
+  "team": "teams/project-delivery/TEAM.md",
+  "roles": [
+    "coordination",
+    "implementation",
+    "review"
+  ],
+  "signals": {},
+  "gates": [
+    {
+      "area": "core",
+      "id": "scope",
+      "independent": false,
+      "stages": [
+        "Review",
+        "Release"
+      ]
+    },
+    {
+      "area": "core",
+      "id": "verification",
+      "independent": false,
+      "stages": [
+        "Review",
+        "Release"
+      ]
+    },
+    {
+      "area": "core",
+      "id": "independent-review",
+      "independent": true,
+      "stages": [
+        "Review",
+        "Release"
+      ]
+    },
+    {
+      "area": "core",
+      "id": "product-acceptance",
+      "independent": false,
+      "stages": [
+        "Release"
+      ]
+    }
+  ]
+}

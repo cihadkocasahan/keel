@@ -38,3 +38,11 @@ site/
 # Yerel gelistirici profili
 /.devin/developer.local.json
 /.devin/developer.local.json.*.tmp
+
+# Eski düzen: kit içindeki yerel proje/kit kopyaları depoya girmez (ADR 0016 dilim 5).
+# Projeler kit deposunun dışında yaşar; tazeleme: node scripts/kit.mjs upgrade|adopt <proje>.
+/projects/
+/kits/
+
+/.claude/skills
+/.kiro/skills

@@ -1,0 +1,32 @@
+# Adaptör: Claude Code
+
+> Kaynak: kit deposu research/2026-11-16-platform-dortlu.md §2 (resmî dokümanlar: code.claude.com/docs/en/memory, hooks, claude-directory). İçerik kopyalanmaz; tek kaynak `AGENTS.md` (ADR 0001).
+
+## 1. Runtime Kimliği ve Otomatik Yükleme
+
+- **Çalışma ortamı:** Claude Code. Tespit: `CLAUDECODE=1` (Bash/PowerShell aracı, hook, stdio MCP alt süreçlerinde set edilir); `CLAUDE_CONFIG_DIR` varsa `~/.claude` o dizine taşınır.
+- **Kök yönlendirme dosyası:** `AGENTS.md` doğrudan okunur (v2.1.277+) **yalnız** çalışma dizininde veya üstünde `CLAUDE.md`/`CLAUDE.local.md` yoksa. Varsa yalnız `CLAUDE.md` okunur ve `AGENTS.md` **sessizce devre dışı kalır**. Bu durumda `CLAUDE.md` en fazla şu işaretçiyi taşır: `@AGENTS.md` (import).
+- **Yetenek keşfi:** `.claude/skills/` ve `~/.claude/skills/`. `.agents/skills` **okunmaz**; kit yetenekleri `skills/` altında olduğundan köprü gerekir: `node scripts/link-skills.mjs --targets claude`. Doğrulama: oturumda yetenek listesinde kit skill'leri görünüyor mu (sembolik bağın izlenmesi bu repoda ölçülmedi).
+- **Otomatik Hook / Steering:** `SessionStart` hook'u var (`startup`/`resume`/`clear`/`compact`/`fork`). Resmî uyarı: statik bağlam için hook değil `CLAUDE.md` kullan; `AGENTS.md` zaten okunuyorsa hook ile tekrar basma (çift kopya).
+
+## 2. Bu Runtime'a Özel İhtiyaçlar ve Kısıtlar
+
+- `.agents/` altındaki dosyalar talimat olarak **otomatik yüklenmez**; `AGENTS.md` okuma sırası onlara yol verir, ajan açıkça okur.
+- Bulut/Linux/macOS oturumunda `pwsh`/`powershell` olmayabilir: `.ps1` betikleri çalışmaz. Asgari ölçüm: `node scripts/handoff-check.mjs`. Tam `verify` çalışmadıysa "doğrulandı" yazma.
+- Sürüm farkı: v2.1.277 öncesinde veya `AGENTS.md` eklentisi kapalıysa yalnız `CLAUDE.md` okunur; `@AGENTS.md` importu bu durumda da çalışır.
+
+## 3. Subagent / Swarm / Loop Eşlemesi (`.agents/workflows/orchestration.md`)
+
+- **Alt ajan ve paralel yürütme:** Oturumda sunulan alt ajan aracı (Agent) kullanılır; proje düzeyi tanım `.claude/agents/`. Alt ajana hedef, okuyacağı dosyalar, yazabileceği yollar ve doğrulama komutu verilir (orchestration §2.9).
+- **Bağımsız inceleme:** İnceleyici ayrı alt ajan; `implementer != reviewer`. Bulguyu dosya + kanıtla bildirmesi istenir.
+- **Doğrulama Döngüsü (Loop):** `uygula → test/verify → düzelt`; aynı hata 2 kez birebir tekrarlanırsa dur, kanıtı yaz, tek soru sor.
+- **Kısıt / Sınır:** derinlik en fazla 2; alt ajan alt ajan açmaz. Alt ajan aracı yoksa seri ilerle ve raporda "alt ajan yok, seri" yaz.
+
+## 4. Bilinen Ortam Tuzakları
+
+- Repoya tek bir `CLAUDE.md` eklemek `AGENTS.md` okumayı kapatır; `align-project.ps1` eski `CLAUDE.md` bulursa içeriği `AGENTS.md`'ye taşıyıp kökte yalnız `@AGENTS.md` bırak.
+- `AGENTS.local.md`, `AGENTS.override.md` ve `.agents/` altı Claude Code tarafından talimat olarak okunmaz.
+
+## 5. Diğer Agent'lara Notlar
+
+- Aynı repoda Codex/Devin/Kiro/Antigravity da çalışıyorsa `.claude/skills` köprüsü yalnız Claude Code içindir; diğerleri `.agents/skills` (Kiro: `.kiro/skills`) okur.

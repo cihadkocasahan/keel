@@ -7,7 +7,7 @@ updated: 2026-11-16
 
 # Kit Geliştirme — kitin kendi organizasyonu
 
-> Şablon: `templates/team.md` · Üretim: `scripts/new-team.ps1` · Üyeler: `scripts/new-skill.ps1 -Team <bu-team>`
+> Şablon: `templates/team.md` · Üretim: `node scripts/kit.mjs new-team` · Üyeler: `node scripts/kit.mjs new-skill --team <bu-team>`
 
 ## 1. Misyon
 <!-- @id:MISSION @required:true -->
@@ -55,7 +55,7 @@ Bütçe sınıfı işin başında yazılır: S = ≤3 tur / ≤2 dosya, M = ≤6
 **Devir sözleşmesi — altı alan, eksikse devir kabul edilmez:**
 1. Girdi dosyaları (yol listesi)
 2. Çıktı yolu + şablon id
-3. Kabul komutu + beklenen (ör. `verify.ps1` → 0 FAIL); alıcı komutu **kendi çalıştırır**
+3. Kabul komutu + beklenen (ör. `node scripts/kit.mjs verify` → 0 FAIL); alıcı komutu **kendi çalıştırır**
 4. Dokunulmayacak yollar
 5. Bütçe sınıfı (S/M/L)
 6. Dönüş biçimi: tek satır özet + dosya yolu (sohbet dökümü değil)
@@ -63,12 +63,12 @@ Bütçe sınıfı işin başında yazılır: S = ≤3 tur / ≤2 dosya, M = ≤6
 
 ## 5. Kalite kapıları
 <!-- @id:GATES @required:true -->
-1. Kök denetim: `scripts/verify.ps1 -Strict` → 0 FAIL / 0 WARN
-2. Kopya hizası: `scripts/sync-kit.ps1 -DryRun` → exit 0 (fark varsa 2)
-3. Dizin: `scripts/index.ps1 -Check` → exit 0
-4. Devir kabulü: alıcı `scripts/verify.ps1` çalıştırır → exit 0
+1. Kök denetim: `node scripts/kit.mjs verify --strict` → 0 FAIL / 0 WARN
+2. Kopya hizası: `node scripts/kit.mjs sync --dry-run` → exit 0 (fark varsa 2)
+3. Dizin: `node scripts/kit.mjs index --check` → exit 0
+4. Devir kabulü: alıcı `node scripts/kit.mjs verify` çalıştırır → exit 0
 5. Kapsam: `git status --porcelain` → yalnız devredilen yollar
-6. Şablon paritesi: `scripts/verify.ps1` → R14 FAIL yok (yeni şablon eklendiyse)
+6. Şablon paritesi: `node scripts/kit.mjs verify` → R14 FAIL yok (yeni şablon eklendiyse)
 <!-- @end -->
 
 ## 6. Eskalasyon

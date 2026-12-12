@@ -10,12 +10,20 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        # adopt, eski projelerdeki kit kopyalarını kitin Git geçmişiyle tanır (tests/adopt.test.mjs).
+        with:
+          fetch-depth: 0
+      # node --test glob deseni Node 21+ ister; runner'ın varsayılan Node 20'si dosyaları bulamaz.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
       - name: Verify kit (strict)
         shell: powershell
         run: .\scripts\verify.ps1 -Strict
 
-      - name: Copies are in sync with the kit
+      # Depo proje kopyası taşımaz (ADR 0016 dilim 5); adım sarmalayıcının kendisini sınar.
+      - name: sync-kit wrapper (dry run)
         shell: powershell
         run: .\scripts\sync-kit.ps1 -DryRun
 
@@ -31,7 +39,7 @@ jobs:
         shell: powershell
         run: .\scripts\project-workflow-test.ps1
 
-      - name: Node tests (workflow, open, handoff-check)
+      - name: Node tests (workflow, open, handoff-check, init, manifest)
         run: node --test "tests/*.test.mjs"
 
       - name: PowerShell here-string lint and MCP smoke
@@ -51,43 +59,19 @@ jobs:
         shell: powershell
         run: .\scripts\production-converge.ps1 -Runs 2
 
-      - name: Verify every copy (strict)
-        shell: powershell
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $dirs = @()
-          foreach ($group in @('kits', 'projects')) {
-            if (Test-Path -LiteralPath $group) {
-              $dirs += Get-ChildItem -LiteralPath $group -Directory
-            }
-          }
-          foreach ($d in $dirs) {
-            $v = Join-Path $d.FullName 'scripts/verify.ps1'
-            if (-not (Test-Path -LiteralPath $v)) { continue }
-            Write-Host "verify: $($d.FullName)"
-            & $v -Strict
-            if ($LASTEXITCODE -ne 0) { exit 1 }
-            $idx = Join-Path $d.FullName 'scripts/index.ps1'
-            if (Test-Path -LiteralPath $idx) {
-              & $idx -Check
-              if ($LASTEXITCODE -ne 0) { exit 1 }
-            }
-          }
-
   # Ajanların çoğu PowerShell'siz çalışır: tek bağımlılık (Node) yolu burada ölçülür.
   node-only:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        # adopt, eski projelerdeki kit kopyalarını kitin Git geçmişiyle tanır (tests/adopt.test.mjs).
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: Verify kit and every copy with Node (strict)
-        run: |
-          node scripts/kit.mjs verify --strict
-          for d in projects/*/ kits/*/; do
-            if [ -f "$d/scripts/kit.mjs" ]; then node "$d/scripts/kit.mjs" verify --strict || exit 1; fi
-          done
+          node-version: 22
+      - name: Verify kit with Node (strict)
+        run: node scripts/kit.mjs verify --strict
       - name: Opening report
         run: node scripts/kit.mjs open --task "smoke"
       - name: Node tests

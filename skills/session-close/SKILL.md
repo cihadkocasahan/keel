@@ -1,77 +1,65 @@
 ---
 name: session-close
-description: "Oturum kapanışında çalışır: doğrulamayı yeşile alır, canlı durumu, changelog'u ve devir notunu yazar; bir sonraki oturumun sıfırdan başlamasını engeller. İş bittiğinde, commit öncesinde veya devretmeden önce kullanılır."
-version: 0.1.0
-updated: 2026-11-15
-based_on: kit-yonetimi
+description: "Oturum kapanışında çalışır: doğrulamayı yeşile alır, canlı durumu, changelog'u ve devir notunu yazar, oturum kaydını kapatır; bir sonraki oturumun sıfırdan başlamasını engeller. İş bittiğinde, oturum kapanırken veya başka ajana devretmeden önce kullanılır."
+version: 0.5.0
+updated: 2026-12-12
+based_on: kit-akis
 ---
 
-# Session Close — oturum kapanış ritüeli
+# Session Close — kapanış ve devir
 
-> Şablon: `templates/skill.md` · Üretim: `scripts/new-skill.ps1` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Orkestratör: `skills/kit-akis/SKILL.md`. Adım commit'leri `checkpoint-commit` ile zaten atılmış olmalı.
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
-- Bir dilim/iş bittiğinde
-- Oturum kapanmadan veya commit öncesinde
-- Başka bir ajana/kullanıcıya devrederken
+- Bir iş ya da oturum bittiğinde
+- Başka bir ajana veya kullanıcıya devrederken
+- Bağlam dolmak üzereyken (devir notu sohbetten önce gelir)
 <!-- @end -->
 
 ## 2. Girdiler
 <!-- @id:INPUTS @required:true -->
-- Yeşil `verify.ps1` çıktısı
 - `CONTEXT.md`, `CHANGELOG.md`, `docs/handoff.md`
-- Değişen dosya listesi
+- Varsa oturum kimliği
+- Bu oturumda ölçülmüş doğrulama çıktıları
 <!-- @end -->
 
 ## 3. Adımlar
-
-Aktif bir iş oturumunda seçici commit ve kimlikle devir için `.agents/workflows/orchestration.md` §2 ve §6 adımlarını uygula. Aşağıdaki ortak proje kapanışını aktif oturumlar kapandıktan sonra yap.
 <!-- @id:STEPS @required:true -->
-1. `.\scripts\verify.ps1` → 0 FAIL olana kadar düzelt. Kırmızı kapatma yok.
-2. `CONTEXT.md` güncelle: aşama, son kararlar, açık sorular, sıradaki adım.
-3. `CHANGELOG.md` → `[Unreleased]` altına eklenen/değişen/düzeltilen satırlarını yaz.
-4. `docs/handoff.md` yaz (en fazla 30 satır): biten, yarım kalan, sıradaki komut, tuzaklar, dosya işaretleri.
-5. Karar niteliğinde seçim yapıldıysa `docs/adr/NNNN-*.md` ekle (`ask.ps1 -Schema adr -Out docs/adr/NNNN-*.md`).
-6. Künyeyi kontrol et: `agent.config.json` → `kitVersion`, `templates` listesi gerçeği yansıtıyor mu.
-7. Commit mesajını yaz: tek satır İngilizce özet + gövdede "why".
+1. `node scripts/kit.mjs verify` → 0 FAIL ve `node scripts/kit.mjs doc-check` temiz olana kadar düzelt. Kırmızı kapatma yok.
+2. `CONTEXT.md`: aşama, son kararlar, açık sorular, sıradaki adım (tek komut).
+3. `CHANGELOG.md` → `[Unreleased]`; karar niteliğinde seçim yapıldıysa ADR (`docs-sync`).
+4. `docs/handoff.md` (en fazla 30 satır): biten, yarım kalan, sıradaki komut, tuzaklar. İş sırası: biten iş `node scripts/kit.mjs queue done`, yarım iş aktif kalır; devre aktif işi ve sıradaki ilk işi yaz (`odak-sira`).
+4a. Araç taraması: `node scripts/kit.mjs toolbox scan`. Bu oturumda yazılan ve tekrar kullanılacak betiği kaydet (`toolbox add` / `toolbox new`), tek seferliği sil (`arac-disiplini`).
+5. Oturum kaydı açtıysan kapat: `node scripts/kit.mjs session end --id <kimlik> --summary "<biten ve kalan>" --next "<komut>"`; başka ajana devrediyorsan `--to-agent "<ad>" --verification "<komut ve sonuç>"` ekle ve kimliği ilet. Oturumun kendi çalışma ağacı ve dalı varsa (izole oturum) iş bittiğinde `--merge` ekle: iş dalındaki yenileri dalına alır, `verify --strict` koşar, iş dalına `--no-ff` birleştirir, ağacı ve dalı siler. Çakışırsa durur ve oturum açık kalır: ağaçta `git merge <iş dalı>` ile çöz, commit et, yeniden dene. Devrederken `--merge` verme; devralan `session start --from-handoff <kimlik>` ile aynı ağaçta sürer (ADR 0025). Projede uzak dal modu açıksa (`agent.config.json` → `sessionRemote`, ayrı klonlar ve bulut ajanları) `--merge` dalı uzağa **teslim eder**; iş dalına birleştirme iş dalının bulunduğu klonda `session merge --id <kimlik>` (ya da `--all`) ile yapılır ve iş dalını uzağa göndermek kullanıcının adımıdır (ADR 0026).
+6. Kapanış denetimi: `node scripts/kit.mjs context close --compact` (çıkış kodu sorun sayısıdır; 0 olmalı).
+7. Son durumu `checkpoint-commit` ile commitle (yalnız durum ve devir dosyaları).
+8. İsteğe bağlı: tekrar eden tuzaklar için `node scripts/kit.mjs session-retro --last 5`.
 <!-- @end -->
 
 ## 4. Çıktılar
 <!-- @id:OUTPUTS @required:true -->
-- Güncel `CONTEXT.md`, `CHANGELOG.md`, `docs/handoff.md`
-- Gerekiyorsa yeni ADR
-- Tek satırlık commit özeti
+- Güncel `CONTEXT.md`, `CHANGELOG.md`, `docs/handoff.md`; kapalı oturum kaydı (izole oturumda iş dalına birleşmiş dal)
+- Kapanış commit'i
 <!-- @end -->
 
 ## 5. Kontrol listesi
 <!-- @id:CHECKLIST @required:true -->
-- [ ] `verify.ps1` 0 FAIL
+- [ ] `verify` 0 FAIL, `doc-check` temiz
 - [ ] `CONTEXT.md` "Sıradaki adım" tek komut içeriyor
-- [ ] `handoff.md` 30 satırı geçmiyor ve "sıradaki komut" var
-- [ ] `CHANGELOG.md` Unreleased güncel
-- [ ] Kararlar için ADR var
-- [ ] Künye güncel
+- [ ] `docs/handoff.md` 30 satırı geçmiyor
+- [ ] Oturum kaydı kapandı, `context close` 0
 <!-- @end -->
 
 ## 6. Yapma
 <!-- @id:ANTI @required:false -->
-- Handoff yazmadan kapatmak ("yarın devam ederim" bir devir notu değildir)
-- Kırmızı verify ile commit atmak
-- `CONTEXT.md`'yi "aynı kaldı" diye geçmek
+- Handoff yazmadan kapatmak ("yarın devam ederim" devir notu değildir)
+- Kırmızı verify ile kapatmak
 - ADR yerine sohbet geçmişine güvenmek
 <!-- @end -->
 
-## 7. Kaynaklar (mix)
-<!-- @id:SOURCES @required:false -->
-- Bu kitin akışı: `.agents/workflows/lifecycle.md` §5 close + `templates/handoff.md` + Keep a Changelog
-- Keep a Changelog — https://keepachangelog.com/ — Unreleased bölümü ve kategori başlıkları
-- agent-conventions kiti (bu makinede kurulu `milestone-close` skill'i) — kapanışta CONTEXT + CHANGELOG disiplini
-<!-- @end -->
-
-## 8. Referanslar
+## 7. Referanslar
 <!-- @id:REFS @required:false -->
+- `.agents/workflows/orchestration.md` §6 (işe özel devir)
 - `.agents/workflows/lifecycle.md`
-- `templates/handoff.md`
-- `templates/adr.md`
 <!-- @end -->

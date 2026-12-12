@@ -1,7 +1,7 @@
 # ADR 0001 — Kit kökü ve projeler aynı klasörde, tek araç bağımsız sözleşme
 
 - **Tarih:** 2026-11-15
-- **Durum:** Kabul edildi
+- **Durum:** Kabul edildi; "projeler kit deposunda" ve "kit kopyalanır" kısımlarının yerini [ADR 0016](0016-kit-yuku-ve-yukseltme.md) aldı (2026-12-12)
 
 ## 1. Bağlam
 

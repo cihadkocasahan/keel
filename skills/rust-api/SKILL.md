@@ -8,7 +8,9 @@ based_on: rust-core
 
 # Rust API — axum/tower servis katmanı
 
-> Şablon: `templates/skill.md` · Üretim: `scripts/new-skill.ps1` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+<!-- @profile:full -->
+> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+<!-- @end-profile -->
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -19,7 +21,7 @@ based_on: rust-core
 
 ## 2. Girdiler
 <!-- @id:INPUTS @required:true -->
-- `docs/spec.md` (endpoint sözleşmesi + AC listesi)
+- Varsa `docs/spec.md` (endpoint sözleşmesi + AC listesi)
 - Mevcut router ve `AppState`
 - Hata tipi (`AppError`)
 <!-- @end -->
@@ -38,7 +40,7 @@ based_on: rust-core
 <!-- @id:OUTPUTS @required:true -->
 - Router + handler + DTO dosyaları
 - `AppError` eşlemesi
-- Endpoint sözleşmesi (`docs/spec.md` güncel)
+- Endpoint sözleşmesi (varsa `docs/spec.md` güncel)
 <!-- @end -->
 
 ## 5. Kontrol listesi
@@ -65,8 +67,10 @@ based_on: rust-core
 3. Newmcpe/rust-coding-skill — https://github.com/Newmcpe/rust-coding-skill — tipli hata ve clippy disiplini
 <!-- @end -->
 
+<!-- @profile:full -->
 ## 8. Referanslar
 <!-- @id:REFS @required:false -->
 - `templates/spec.md`
 - `teams/ozellik-teslimi/TEAM.md`
 <!-- @end -->
+<!-- @end-profile -->

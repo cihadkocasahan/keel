@@ -12,6 +12,7 @@ local-skill-scout	component	yerel mağaza taraması ve iyileştirme
 repo-research	component	önce yerel sonra web araştırma
 quality-review	component	üretilen artefaktın türüne göre kalite denetimi (lens'li bulgu)
 project-bootstrap	component	yeni proje kurulumu veya mevcut projeyi hizalama (BOOTSTRAP.md)
+kit-kurulum	component	bilgisayara kurulum: kit klasörü kaydı, araçlara global skill (kit.mjs install)
 coding-work-plan	capability	kodlama hedefini dilimlere bölme
 plan-to-spec	capability	dilim → spec sözleşmesi
 spec-to-slices	capability	spec → alt dilim (tasks.md)
@@ -21,3 +22,31 @@ rust-api	capability	axum/tower HTTP katmanı
 rust-db	capability	sqlx/PostgreSQL erişim katmanı
 rust-testing	capability	Rust test piramidi
 rust-pro-coder	capability	Rust dil yüzeyinin tamamı (kıdemli)
+skill-uretici	component	projeye kit standardıyla skill/türev/ekip üretme
+kit-akis	component	iş akışı orkestratörü: hangi durumda hangi skill
+checkpoint-commit	component	adım commit'i: kapılar + seçili dosyalar + milestone
+kit-upgrade	component	projeyi kitle kayıpsız hizalama (upgrade)
+docs-sync	component	kod-doküman senkronu, ADR, doc-check
+dal-stratejisi	component	dal stratejisi: dal açma, birleştirme, sürüm
+upgrade-onarim	component	yükseltme sonrası denetim ve onarım (.kit-new, eski komut, kırık referans)
+uyum-denetimi	component	kit standardına ve tek komut diline uyum (kit.mjs conform)
+proje-tarifi	component	ilk görüşme: algılanamayanı sorar, tarifi kaydeder, skill seçtirir
+python-core	capability	stack paketi py: tipli Python, pytest, ruff
+typescript-core	capability	stack paketi ts: strict TypeScript, tsc kapısı
+javascript-core	capability	stack paketi js/ts: modern JS ve Node
+react-ui	capability	stack paketi react: bileşen ve durum düzeni
+html-core	capability	stack paketi web: anlamsal, erişilebilir HTML
+css-core	capability	stack paketi web: değişkenli, duyarlı CSS
+frontend-design	capability	stack paketi web: görsel tasarım yönü (Anthropic, Apache 2.0)
+webapp-testing	capability	stack paketi webtest: Playwright ile yerel web testi (Anthropic, Apache 2.0)
+markdown-docs	capability	stack paketi base: Markdown doküman yazımı
+json-yaml	capability	stack paketi base: JSON/YAML yapılandırma
+delphi-core	capability	stack paketi delphi: kodlama/CRLF korumalı Delphi
+pascal-fpc	capability	stack paketi pascal: Free Pascal ve Lazarus
+go-core	capability	stack paketi go: hata sarmalama, context, -race
+sql-core	capability	stack paketi sql: parametreli sorgu ve göç
+shell-bash	capability	stack paketi shell: güvenli Bash betiği
+powershell-core	capability	stack paketi powershell: StrictMode, 5.1/7 uyumu
+docker-core	capability	stack paketi docker: çok aşamalı, root olmayan imaj
+odak-sira	component	odak kilidi ve iş sırası: tek aktif iş, öncelikli sıra (kit.mjs queue)
+arac-disiplini	component	araç sırası ve tekrar eden betiği kalıcı araca çevirme (kit.mjs toolbox)

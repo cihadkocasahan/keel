@@ -8,14 +8,14 @@
 Tek bir komut iki dosya yazar:
 
 ```
-designer/briefs/<id>.json  ──new-template.ps1──▶  templates/<id>.md
+designer/briefs/<id>.json  ──node scripts/kit.mjs new-template──▶  templates/<id>.md
                                                  .agents/schemas/<id>.json
 ```
 
 - `templates/<id>.md` — anchor'lı markdown (başlıklar sabit, gövde boş)
 - `.agents/schemas/<id>.json` — aynı bölümlerin soru listesi + çıktı yolu
 
-Böylece şablon ile şema **yapısal olarak ayrışamaz**: `verify.ps1` → R14 parite kuralı her `@id`/`{{ANS:}}` için şemada soru arar.
+Böylece şablon ile şema **yapısal olarak ayrışamaz**: `node scripts/kit.mjs verify` → R14 parite kuralı her `@id`/`{{ANS:}}` için şemada soru arar.
 
 ## 2. Tasarım kuralları (brif yazarken)
 
@@ -51,17 +51,17 @@ Alanlar: `id` (kebab-case, dosya adı), `title`, `output`, `purpose`, `docTitle`
 
 ## 4. Komut
 
-```powershell
-.\scripts\new-template.ps1 -Brief designer\briefs\research.json
-.\scripts\new-template.ps1 -Brief designer\briefs\research.json -Force   # üzerine yaz
+```bash
+node scripts/kit.mjs new-template designer/briefs/research.json
+node scripts/kit.mjs new-template designer/briefs/research.json --force # üzerine yaz
 ```
 
 Üretimden sonra:
 
-```powershell
-.\scripts\ask.ps1 -Schema research
-.\scripts\fill.ps1 -Schema research
-.\scripts\verify.ps1
+```bash
+node scripts/kit.mjs ask research
+node scripts/kit.mjs fill research
+node scripts/kit.mjs verify
 ```
 
 ## 5. Mevcut şablonlar

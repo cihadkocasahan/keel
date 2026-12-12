@@ -1,7 +1,7 @@
 # ADR 0006 — Kit tazelemesinin tek komuta indirilmesi
 
 - **Tarih:** 2026-11-16
-- **Durum:** Kabul edildi
+- **Durum:** Kabul edildi; lite projelerde klasör kopyalama modelinin yerini [ADR 0016](0016-kit-yuku-ve-yukseltme.md) aldı (`kit.mjs upgrade`/`adopt`, 2026-12-12)
 
 ## 1. Bağlam
 <!-- @id:CONTEXT @required:true -->

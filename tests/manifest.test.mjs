@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { appendFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { buildManifest, liteBytes, sha256 } from '../scripts/lib/manifest.mjs';
+import { buildManifest, liteBytes, loadPayload, pathRewrites, rewritePaths, sha256 } from '../scripts/lib/manifest.mjs';
 import { createLock, lockProject, lockStatus, readLock, validateLock, writeLock, LOCK_PATH } from '../scripts/lib/lock.mjs';
 
 function put(root, rel, text) {
@@ -15,10 +15,13 @@ function put(root, rel, text) {
 
 function fixtureKit() {
   const kit = mkdtempSync(path.join(os.tmpdir(), 'kit-'));
-  put(kit, 'scripts/lib/payload.json', JSON.stringify({
-    schema: 1,
-    lite: { files: ['scripts/a.ps1', '.agents/workflows/flow.md', 'scripts/missing.ps1'], seed: { '.agents/claims.md': '.agents/claims.md' } },
-    full: { dirs: ['.agents', 'scripts'], files: ['.gitignore'] },
+  put(kit, 'payload/payload.json', JSON.stringify({
+    schema: 2,
+    lite: {
+      files: { '.agents/bin/a.ps1': 'scripts/a.ps1', '.agents/workflows/flow.md': '.agents/workflows/flow.md', '.agents/bin/missing.ps1': 'scripts/missing.ps1' },
+      seed: { '.agents/claims.md': '.agents/claims.md' },
+    },
+    full: { dirs: ['.agents', 'scripts', 'payload'], files: ['.gitignore'] },
     local: '^\\.agents/(claims\\.md|sessions\\.json)$',
   }));
   put(kit, '.agents/VERSION', '1.2.3\n');
@@ -32,10 +35,8 @@ function fixtureKit() {
 
 function copyLite(kit, project) {
   const m = buildManifest(kit, { profile: 'lite', git: false });
-  for (const [rel, f] of Object.entries(m.files)) {
-    const src = path.join(kit, f.source ?? rel);
-    put(project, rel, f.owner === 'seed' ? readFileSync(src) : liteBytes(src));
-  }
+  const rewrites = pathRewrites(loadPayload(kit));
+  for (const [rel, f] of Object.entries(m.files)) put(project, rel, liteBytes(path.join(kit, f.source ?? rel), rewrites));
   put(project, 'agent.config.json', JSON.stringify({ kind: 'project', name: 'Deneme', slug: 'deneme', stack: 'py', profile: 'lite' }));
 }
 
@@ -43,7 +44,8 @@ test('lite manifest: sıralı, eksik dosya atlanır, profil bölümü hash önce
   const kit = fixtureKit();
   try {
     const m = buildManifest(kit, { profile: 'lite', git: false });
-    assert.deepEqual(Object.keys(m.files), ['.agents/claims.md', '.agents/workflows/flow.md', 'scripts/a.ps1']);
+    assert.deepEqual(Object.keys(m.files), ['.agents/bin/a.ps1', '.agents/claims.md', '.agents/workflows/flow.md']);
+    assert.equal(m.files['.agents/bin/a.ps1'].source, 'scripts/a.ps1');
     assert.equal(m.kit.version, '1.2.3');
     assert.equal(m.files['.agents/claims.md'].owner, 'seed');
     assert.equal(m.files['.agents/claims.md'].source, '.agents/claims.md');
@@ -59,7 +61,7 @@ test('full manifest: klasörler gezilir, yerel dosyalar (sessions, claims) dış
   try {
     const m = buildManifest(kit, { profile: 'full', git: false });
     const keys = Object.keys(m.files);
-    assert.ok(keys.includes('.gitignore') && keys.includes('scripts/lib/payload.json'));
+    assert.ok(keys.includes('.gitignore') && keys.includes('payload/payload.json'));
     assert.ok(!keys.includes('.agents/sessions.json') && !keys.includes('.agents/claims.md'));
     assert.equal(m.files['.agents/workflows/flow.md'].sha256, sha256(readFileSync(path.join(kit, '.agents/workflows/flow.md'))));
   } finally { rmSync(kit, { recursive: true, force: true }); }
@@ -85,11 +87,11 @@ test('lockProject: birebir aynıysa yazar; status elle değişikliği ve yokluğ
     assert.ok(!('dirty' in lock.kit));
     assert.ok(lockStatus(project, lock).every((e) => e.state === 'clean'));
 
-    appendFileSync(path.join(project, 'scripts/a.ps1'), '# elle\n');
+    appendFileSync(path.join(project, '.agents/bin/a.ps1'), '# elle\n');
     appendFileSync(path.join(project, '.agents/claims.md'), 'proje notu\n');
     rmSync(path.join(project, '.agents/workflows/flow.md'));
     const drift = lockStatus(project, lock).filter((e) => e.state !== 'clean');
-    assert.deepEqual(drift.map((e) => `${e.path}:${e.state}`).sort(), ['.agents/workflows/flow.md:missing', 'scripts/a.ps1:modified']);
+    assert.deepEqual(drift.map((e) => `${e.path}:${e.state}`).sort(), ['.agents/bin/a.ps1:modified', '.agents/workflows/flow.md:missing']);
 
     // Uyuşmazlık varken kilit yeniden yazılmaz: dosyanın kökeni bilinmiyor.
     const again = lockProject(kit, project);
@@ -109,4 +111,27 @@ test('writeLock geçersiz kilidi diske yazmaz', () => {
     assert.equal(readLock(project), null);
     assert.equal(LOCK_PATH, '.agents/kit.lock.json');
   } finally { rmSync(project, { recursive: true, force: true }); }
+});
+
+test('yük şeması 2: eski dizi biçimi reddedilir', () => {
+  const kit = mkdtempSync(path.join(os.tmpdir(), 'kit-'));
+  try {
+    put(kit, 'payload/payload.json', JSON.stringify({ schema: 1, lite: { files: ['scripts/a.ps1'] }, full: { dirs: [] } }));
+    assert.throws(() => loadPayload(kit), /schema 2/);
+  } finally { rmSync(kit, { recursive: true, force: true }); }
+});
+
+test('yol çevirisi: proje komutları .agents/bin olur, kit deposunu gösteren yollar kalır', () => {
+  const rw = pathRewrites({ lite: { files: { '.agents/bin/kit.mjs': 'scripts/kit.mjs', '.agents/bin/verify.ps1': 'scripts/verify.ps1', '.agents/bin/lib/util.mjs': 'scripts/lib/util.mjs' } } });
+  const cases = [
+    ['node scripts/kit.mjs open', 'node .agents/bin/kit.mjs open'],
+    ['.\\scripts\\verify.ps1 -Strict', '.\\.agents\\bin\\verify.ps1 -Strict'],
+    ['./scripts/lib/other.mjs', './.agents/bin/lib/other.mjs'],
+    ['`scripts/verify.ps1`', '`.agents/bin/verify.ps1`'],
+    ['node <kit>/scripts/kit.mjs init', 'node <kit>/scripts/kit.mjs init'],
+    ['$env:AGENT_KIT_DIR\\scripts\\verify.ps1', '$env:AGENT_KIT_DIR\\scripts\\verify.ps1'],
+    ['projects/a/scripts/kit.mjs', 'projects/a/scripts/kit.mjs'],
+    ['myscripts/kit.mjs', 'myscripts/kit.mjs'],
+  ];
+  for (const [input, want] of cases) assert.equal(rewritePaths(input, rw), want, input);
 });

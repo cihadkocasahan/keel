@@ -8,7 +8,7 @@ based_on: session-bootstrap, kit-yonetimi
 
 # Platform Adaptörü — hook, steering ve talimat tasarımı
 
-> Şablon: `templates/skill.md` · Üretim: `scripts/new-skill.ps1` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -25,7 +25,7 @@ based_on: session-bootstrap, kit-yonetimi
 - Platform talimat yüzeyi: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.kiro/steering`, `.cursor/rules`, `.github/copilot-instructions.md`
 - Kapsam bilgisi: kural projeye mi (repo içi, ekipçe paylaşılır) kullanıcıya mı (profil) ait
 - `docs/adr/0001-kit-ve-projects-birlikte.md` (shim yok kuralı)
-- Hook hedefi: `scripts/verify.ps1`, `scripts/index.ps1 -Check`, `scripts/session-bootstrap` çıktısı
+- Hook hedefi: `node scripts/kit.mjs verify`, `node scripts/kit.mjs index --check`, `scripts/session-bootstrap` çıktısı
 <!-- @end -->
 
 ## 3. Adımlar
@@ -37,7 +37,7 @@ based_on: session-bootstrap, kit-yonetimi
 5. İşaretçi kuralı: **içerik kopyalanmaz**; en fazla 5 satır ve tek kaynağa işaret (ADR 0001).
 6. Hook tasarımı: tetikleyici + komut + kısa stdout; hook hatası oturumu **bloklamaz** (exit 0), yalnız uyarı basar.
 7. Kullanıcı bazlıysa profil yoluna, proje bazlıysa repoya yaz; ikisini karıştırma, sır yazma (R7).
-8. Doğrula: dosya platformun beklediği yolda mı, `scripts/verify.ps1` 0 FAIL, `scripts/index.ps1 -Check` 0.
+8. Doğrula: dosya platformun beklediği yolda mı, `node scripts/kit.mjs verify` 0 FAIL, `node scripts/kit.mjs index --check` 0.
 9. Kaydet: `CHANGELOG.md` satırı; kapsam kararı karar niteliğindeyse ADR.
 <!-- @end -->
 
@@ -55,7 +55,7 @@ based_on: session-bootstrap, kit-yonetimi
 - [ ] İşaretçi ≤5 satır ve tek kaynağa işaret ediyor (kopya yok)
 - [ ] Hook stdout kısa; hata oturumu bloklamıyor
 - [ ] Sır yok (R7)
-- [ ] `verify.ps1` → 0 FAIL, `index.ps1 -Check` → 0
+- [ ] `node scripts/kit.mjs verify` → 0 FAIL, `node scripts/kit.mjs index --check` → 0
 - [ ] `CHANGELOG.md` satırı var
 <!-- @end -->
 

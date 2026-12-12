@@ -16,61 +16,24 @@ param(
     [string]$Answers
 )
 
-$ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot '_lib.ps1')
+# Uygulama: node scripts/kit.mjs new-skill (scripts/lib/make.mjs). Bu betik yalnız argümanları aktarır.
+$arguments = @('new-skill', $Name)
+if (-not [string]::IsNullOrWhiteSpace($Team)) { $arguments += "--team=$Team" }
+if (-not [string]::IsNullOrWhiteSpace($Answers)) { $arguments += "--answers=$Answers" }
+if ($NonInteractive) { $arguments += '--non-interactive' }
+if ($Force) { $arguments += '--force' }
 
-$root = Split-Path -Parent $PSScriptRoot
-$slug = ConvertTo-Slug $Name
-if ([string]::IsNullOrWhiteSpace($slug)) { throw "Skill adı boş olamaz: '$Name'" }
-
-if ($Team) {
-    $teamDir = Join-Path $root ('teams/' + $Team)
-    if (-not (Test-Path -LiteralPath $teamDir)) {
-        throw "Ekip yok: teams/$Team`nÖnce: .\scripts\new-team.ps1 -Name `"...`""
-    }
-    $skillDir = Join-Path $teamDir ('members/' + $slug)
+$node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $node) {
+    Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
+    exit 2
 }
-else {
-    $skillDir = Join-Path $root ('skills/' + $slug)
-}
+$cli = Join-Path $PSScriptRoot 'kit.mjs'
 
-if ((Test-Path -LiteralPath $skillDir) -and (-not $Force)) {
-    throw "Skill zaten var: $skillDir`nGüncellemek için -Force kullan."
-}
-
-New-Item -ItemType Directory -Path $skillDir -Force | Out-Null
-
-if (-not $Answers) { $Answers = Join-Path $root ('.answers/skill-' + $slug + '.json') }
-else { $Answers = Resolve-AbsPath $root $Answers }
-
-# İlk çalıştırmada cevap dosyasını tohumla (ad/tarih/sürüm sorulmasın diye varsayılan olur)
-if (-not (Test-Path -LiteralPath $Answers)) {
-    $seed = [PSCustomObject][ordered]@{
-        SKILL_NAME  = $slug
-        TITLE       = $Name
-        VERSION     = '0.1.0'
-        DATE        = (Get-Date).ToString('yyyy-MM-dd')
-    }
-    $dir = Split-Path -Parent $Answers
-    if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
-    [System.IO.File]::WriteAllText($Answers, ($seed | ConvertTo-Json), (New-Object System.Text.UTF8Encoding($false)))
-}
-
-Write-Host ''
-Write-Host ('Skill: ' + $Name + '  →  ' + $skillDir) -ForegroundColor Cyan
-
-& (Join-Path $PSScriptRoot 'ask.ps1') -Schema skill -Answers $Answers -NonInteractive:$NonInteractive
-& (Join-Path $PSScriptRoot 'fill.ps1') -Schema skill -Answers $Answers -Out (Join-Path $skillDir 'SKILL.md')
-
-# Ekip üyesi ise TEAM.md üye tablosuna satır ekle
-if ($Team) {
-    $teamFile = Join-Path $root ('teams/' + $Team + '/TEAM.md')
-    $row = '| ' + $slug + ' | `members/' + $slug + '/SKILL.md` | (bkz. SKILL.md → Çıktılar) |'
-    if (Add-LineToBlock -File $teamFile -Key 'MEMBERS' -Line $row -Marker $slug) {
-        Write-Host ('Ekip tablosuna eklendi: ' + $teamFile) -ForegroundColor DarkGray
-    }
-}
-
-Write-Host ''
-Write-Host 'Sonraki adım:' -ForegroundColor Cyan
-Write-Host ('  type "' + (Join-Path $skillDir 'SKILL.md') + '"')
+# Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
+[Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath
+# Tek ASCII argüman: yollar, tırnaklar ve Türkçe karakterler Windows PowerShell 5.1'de bozulmaz.
+$payload = ConvertTo-Json -InputObject @($arguments) -Compress
+$encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($payload))
+& $node.Source $cli "--powershell-args=$encoded"
+exit $LASTEXITCODE

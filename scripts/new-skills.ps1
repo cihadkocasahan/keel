@@ -14,91 +14,23 @@ param(
     [switch]$Force
 )
 
-$ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot '_lib.ps1')
+# Uygulama: node scripts/kit.mjs new-skills (scripts/lib/make.mjs). Bu betik yalnız argümanları aktarır.
+$arguments = @('new-skills', $Pack)
+if (-not [string]::IsNullOrWhiteSpace($Destination)) { $arguments += "--destination=$Destination" }
+if ($NonInteractive) { $arguments += '--non-interactive' }
+if ($Force) { $arguments += '--force' }
 
-$root = Split-Path -Parent $PSScriptRoot
-
-$packPath = $Pack
-if (-not (Test-Path -LiteralPath $packPath)) {
-    foreach ($candidate in @(
-            (Join-Path $root ('designer/briefs/' + $Pack)),
-            (Join-Path $root ('designer/briefs/' + $Pack + '.json'))
-        )) {
-        if (Test-Path -LiteralPath $candidate) { $packPath = $candidate; break }
-    }
+$node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $node) {
+    Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
+    exit 2
 }
-if (-not (Test-Path -LiteralPath $packPath)) { throw "Paket brifi bulunamadı: $Pack`nBeklenen: designer/briefs/<pack>-pack.json" }
+$cli = Join-Path $PSScriptRoot 'kit.mjs'
 
-$p = [System.IO.File]::ReadAllText($packPath, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
-$skills = @($p.skills)
-if ($skills.Count -eq 0) { throw "Pakette 'skills' dizisi boş: $packPath" }
-
-if (-not $Destination) { $Destination = Join-Path $root 'skills' }
-else { $Destination = Resolve-AbsPath $root $Destination }
-
-$defaults = [ordered]@{
-    VERSION = '0.1.0'
-    DATE    = (Get-Date).ToString('yyyy-MM-dd')
-}
-if ($p.common) {
-    foreach ($k in @('VERSION', 'DATE')) {
-        if ($p.common.$k) { $defaults[$k] = [string]$p.common.$k }
-    }
-}
-if ($defaults['DATE'] -eq '') { $defaults['DATE'] = (Get-Date).ToString('yyyy-MM-dd') }
-
-$fields = @('SKILL_NAME', 'TITLE', 'DESCRIPTION', 'VERSION', 'DATE', 'BASED_ON', 'WHEN', 'INPUTS', 'STEPS', 'OUTPUTS', 'CHECKLIST', 'ANTI', 'SOURCES', 'REFS')
-
-Write-Host ''
-Write-Host ('Paket: ' + $(if ($p.title) { $p.title } else { $packPath })) -ForegroundColor Cyan
-Write-Host ('Adet : ' + $skills.Count)
-
-$made = 0
-$skipped = 0
-
-foreach ($s in $skills) {
-    $name = [string]$s.name
-    if ([string]::IsNullOrWhiteSpace($name)) { throw '"skills[]" içinde "name" boş olan kayıt var.' }
-    $slug = ConvertTo-Slug $name
-
-    $dir = Join-Path $Destination $slug
-    $skillFile = Join-Path $dir 'SKILL.md'
-    if ((Test-Path -LiteralPath $skillFile) -and (-not $Force)) {
-        Write-Host ('[atla] ' + $slug + ' — zaten var (-Force ile üzerine yaz)') -ForegroundColor Yellow
-        $skipped++
-        continue
-    }
-    if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
-
-    $ans = [ordered]@{}
-    foreach ($f in $fields) {
-        if ($f -eq 'SKILL_NAME') { $ans[$f] = $slug; continue }
-        $val = $null
-        if ($null -ne $s.$f) { $val = [string]$s.$f }
-        elseif ($f -eq 'BASED_ON') { $val = '-' }
-        elseif ($f -eq 'REFERENCE' -or $f -eq 'REFS') { $val = '- (yok)' }
-        elseif ($f -eq 'SOURCES') { $val = '- (harici kaynak kullanılmadı)' }
-        elseif ($f -eq 'ANTI') { $val = '- (tanımlanmadı)' }
-        elseif ($defaults.Contains($f)) { $val = [string]$defaults[$f] }
-        else { $val = '' }
-        $ans[$f] = $val
-    }
-
-    $answersPath = Join-Path $root ('.answers/skill-' + $slug + '.json')
-    $answersDir = Split-Path -Parent $answersPath
-    if (-not (Test-Path -LiteralPath $answersDir)) { New-Item -ItemType Directory -Path $answersDir -Force | Out-Null }
-    [System.IO.File]::WriteAllText($answersPath, ([PSCustomObject]$ans | ConvertTo-Json -Depth 4), (New-Object System.Text.UTF8Encoding($false)))
-
-    & (Join-Path $PSScriptRoot 'ask.ps1') -Schema skill -Answers $answersPath -NonInteractive:$NonInteractive | Out-Null
-    & (Join-Path $PSScriptRoot 'fill.ps1') -Schema skill -Answers $answersPath -Out $skillFile | Out-Null
-
-    Write-Host ('[ok]   ' + $slug + '  →  ' + $skillFile) -ForegroundColor Green
-    $made++
-}
-
-Write-Host ''
-Write-Host ("Üretilen: $made    Atlanan: $skipped")
-Write-Host 'Sonraki adım:' -ForegroundColor Cyan
-Write-Host '  .\scripts\verify.ps1'
-Write-Host '  .\scripts\new-team.ps1 -Name "<ekip>" -Members "<skill1,skill2>"'
+# Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
+[Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath
+# Tek ASCII argüman: yollar, tırnaklar ve Türkçe karakterler Windows PowerShell 5.1'de bozulmaz.
+$payload = ConvertTo-Json -InputObject @($arguments) -Compress
+$encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($payload))
+& $node.Source $cli "--powershell-args=$encoded"
+exit $LASTEXITCODE

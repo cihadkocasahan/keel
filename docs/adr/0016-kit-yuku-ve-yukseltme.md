@@ -2,7 +2,7 @@
 # ADR 0016 — Kit yükü, proje içi ad alanı ve kilit dosyalı yükseltme
 
 - **Tarih:** 2026-12-12
-- **Durum:** Kabul edildi
+- **Durum:** Kabul edildi; dilim 1–5 uygulandı (2026-12-12)
 
 ## 1. Bağlam
 <!-- @id:CONTEXT @required:true -->

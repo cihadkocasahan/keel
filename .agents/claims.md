@@ -1,5 +1,5 @@
 # Oturum Kapsamları
 
-Aktif kapsamı `scripts/session.ps1 -Action List` ile öğren. Başlamadan `-Action Start`, kapanırken `-Action End -Id <kimlik>` kullan. Güncel kapsam ve devir kaydı yerel oturum dosyasında tutulur.
+Aktif kapsamı `node scripts/kit.mjs session list` ile öğren. Başlamadan `session start`, kapanırken `session end --id <kimlik>` kullan. Başka oturum aktifken açılan oturum kendi çalışma ağacında ve dalında çalışır; bitince `session end --id <kimlik> --merge`. Güncel kapsam ve devir kaydı yerel oturum dosyasında tutulur; uzak dal modunda (`session remote on`) kayıt uzaktaki `refs/kit/sessions` başvurusunda klonlar arasında paylaşılır.
 
 [Orkestrasyon kuralları](workflows/orchestration.md)

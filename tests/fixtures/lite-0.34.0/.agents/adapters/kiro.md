@@ -1,0 +1,32 @@
+# Adaptör: Kiro
+
+> Kaynak: kit deposu research/2026-11-16-platform-editorler.md (kiro.dev/docs/steering, kiro.dev/docs/skills). İçerik kopyalanmaz (ADR 0001).
+
+## 1. Runtime Kimliği ve Otomatik Yükleme
+
+- **Çalışma ortamı:** Kiro (AWS). Kullanıcı dizini `~/.kiro/`.
+- **Kök yönlendirme dosyası:** `AGENTS.md` **otomatik ve her zaman** eklenir (alt dizinlerdeki de keşfedilir; `inclusion` modları `AGENTS.md` için geçerli değil). Kiro `.kiro/steering/` kullanıyorsa steering dosyası içeriği kopyalamaz, yalnız `AGENTS.md`'yi işaret eder.
+- **Yetenek keşfi:** `.kiro/skills/` ve `~/.kiro/skills/`. `.agents/skills` bu araştırmada Kiro için **kayıtlı değil**; köprü: `node scripts/link-skills.mjs --targets kiro`.
+- **Otomatik Hook / Steering:** Steering (`.kiro/steering/*.md`, `inclusion: always/fileMatch/manual/auto`) ve agent hook'ları var.
+
+## 2. Bu Runtime'a Özel İhtiyaçlar ve Kısıtlar
+
+- **Etkileşimli soru yasağı:** Kiro oturumu, ajanın cevaplayamadığı `Read-Host` soruları yüzünden kilitlendi (21 soruluk init; 19 başarısız araç çağrısı, sayfalarca tekrar). Ajanlar `init-project.ps1` ve `ask.ps1`'i **her zaman** `-NonInteractive` ve açık `-Path` ile çağırır; `-Profile` verilmezse varsayılan `full`'dür, `lite` için açıkça belirt.
+- `init-project.ps1` yalnız kit kökünden çalışır; proje içinden çağrılırsa exit 2 verir.
+- Oturumda `read`/`glob` araçları "not available" dönebilir (oturum ayarı/sürüm); bu durumda kabuk komutlarıyla dosya oku, ve sonucu raporla.
+
+## 3. Subagent / Swarm / Loop Eşlemesi (`.agents/workflows/orchestration.md`)
+
+- **Alt ajan ve paralel yürütme:** Kiro'nun alt ajan mekanizması bu repodaki araştırmada **kayıtlı değil**; doğrulanmadan varsayma. Yoksa seri ilerle ve raporda yaz.
+- **Bağımsız inceleme:** Ayrı oturum/ajan; `implementer != reviewer`.
+- **Doğrulama Döngüsü (Loop):** `uygula → test/verify → düzelt`; aynı komut iki kez birebir tekrarlanıyorsa dur ve tek soru sor (tekrar kilidi).
+- **Kısıt / Sınır:** derinlik en fazla 2.
+
+## 4. Bilinen Ortam Tuzakları
+
+- Takılan oturumda terminal `Exit Code: -1` verdi (kabuğun zaman aşımı mı betiğin çıkışı mı, arşivde ayrım yok); yeniden denemek yerine nedenini (soru bekleyen betik) ara.
+- `pwsh`/`powershell` yoksa `.ps1` çalışmaz; `node scripts/handoff-check.mjs` yalnız asgari ölçümdür.
+
+## 5. Diğer Agent'lara Notlar
+
+- Kiro ayrı bir `.kiro/skills` köprüsü ister; diğer platformların köprüsü onun yerine geçmez.

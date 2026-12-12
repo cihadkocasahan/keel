@@ -8,7 +8,9 @@ based_on: "(kök skill)"
 
 # Rust Core — idiyomatik yazım ve inceleme
 
-> Şablon: `templates/skill.md` · Üretim: `scripts/new-skill.ps1` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+<!-- @profile:full -->
+> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+<!-- @end-profile -->
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -67,8 +69,10 @@ based_on: "(kök skill)"
 5. Rust API Guidelines — https://rust-lang.github.io/api-guidelines/ — adlandırma ve tipli hata kuralları
 <!-- @end -->
 
+<!-- @profile:full -->
 ## 8. Referanslar
 <!-- @id:REFS @required:false -->
 - `templates/skill.md`
 - `.agents/personas/builder.md`
 <!-- @end -->
+<!-- @end-profile -->

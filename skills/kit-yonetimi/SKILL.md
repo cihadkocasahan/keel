@@ -8,7 +8,7 @@ based_on: "(kök işletim skill'i)"
 
 # Kit Yönetimi — agent-env-setup kökünü işletme
 
-> Şablon: `templates/skill.md` · Üretim: `scripts/new-skill.ps1` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -16,7 +16,7 @@ based_on: "(kök işletim skill'i)"
 - `templates/`, `.agents/schemas/` veya `scripts/` değiştirilecekken
 - Yeni skill / ekip / şablon / kit / proje üretilecekken
 - Araştırma yapılacaksa (önce yerel, sonra web)
-- `verify.ps1` FAIL verdiğinde kök nedeni bulmak için
+- `node scripts/kit.mjs verify` FAIL verdiğinde kök nedeni bulmak için
 <!-- @end -->
 
 ## 2. Girdiler
@@ -30,12 +30,12 @@ based_on: "(kök işletim skill'i)"
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
 1. `AGENTS.md` §1 okuma sırasını uygula: `session-bootstrap` → `session-openup` → bu skill → `CONTEXT.md` → `lifecycle.md`. Hangi katmanda olduğunu tek cümleyle yaz.
-2. Başlangıç durumunu ölç: `scripts/verify.ps1`. FAIL varsa yeni işe başlamadan önce onu düzelt.
-3. Katman kuralı: değişiklik **önce kit kökünde**. Projede bulunan hatayı burada düzelt, sonra `sync-kit.ps1` ile taşı. Projede yapılan düzeltme kiti atlıyorsa iş yarım sayılır.
-4. Doğru üretici komutu seç: yeni doküman tipi → `new-template`; tek yetenek → `new-skill`; çoklu yetenek → `new-skills -Pack`; türev yetenek → `extend-skill`; ekip → `new-team -Members`; yeni fabrika → `new-kit`; proje → `init-project`; kit tazeleme → `sync-kit`. Elle dosya kopyalayarak çoğaltma veya taşıma yapma.
+2. Başlangıç durumunu ölç: `node scripts/kit.mjs verify`. FAIL varsa yeni işe başlamadan önce onu düzelt.
+3. Katman kuralı: değişiklik **önce kit kökünde**. Projede bulunan hatayı burada düzelt, sonra `node scripts/kit.mjs sync` ile taşı. Projede yapılan düzeltme kiti atlıyorsa iş yarım sayılır.
+4. Doğru üretici komutu seç: yeni doküman tipi → `new-template`; tek yetenek → `new-skill`; çoklu yetenek → `new-skills <paket>`; türev yetenek → `extend-skill`; ekip → `new-team --members`; yeni fabrika → `new-kit`; proje → `init`; kit tazeleme → `sync` (hepsi `node scripts/kit.mjs <komut>`). Elle dosya kopyalayarak çoğaltma veya taşıma yapma.
 5. **Araştırma önce yerelden başlar:** repo (`research/`, `docs/adr`, `git log`), SkillHub (`$env:SKILLHUB_URL/api/items?q=...` — tanımlıysa), kurulu mağazalar (`local-skill-scout`). Yerelde yoksa web'e çık; raporda hangi katmanın tarandığını yaz.
 6. Script yazdıysan iki kural: UTF-8 **BOM** ile kaydet; harf sınıfı içeren regex'te `-cmatch` / `-cnotmatch` kullan (tr-TR'de `-match '[A-Z]'` 'I' harfini eşleştirmez).
-7. Doğrula: `scripts/verify.ps1` → kit kökü, `projects/*`, `kits/*`. Hepsi 0 FAIL olana kadar. Kopyalar için `sync-kit.ps1 -DryRun` exit 0 dönmeli (fark varsa 2).
+7. Doğrula: `node scripts/kit.mjs verify` → kit kökü 0 FAIL olana kadar. Dış projeler için `node scripts/kit.mjs upgrade <proje> --dry-run` (kilitsizse `adopt`) planını oku; `node scripts/kit.mjs sync --external <proje> --dry-run` fark varsa 2 döner.
 8. Kaydı kapat: `CONTEXT.md` (aşama, kararlar, açık sorular) + karar niteliğindeyse `docs/adr/NNNN-*.md`.
 9. Künyeyi kontrol et: `agent.config.json` → `kitVersion` + `templates` listesi güncel mi. `new-template` kendisi ekler; elle yapılan değişiklikte `init-project` çalıştır.
 <!-- @end -->
@@ -50,9 +50,9 @@ based_on: "(kök işletim skill'i)"
 
 ## 5. Kontrol listesi
 <!-- @id:CHECKLIST @required:true -->
-- [ ] `verify.ps1` → kit + tüm projeler + tüm kit kopyaları 0 FAIL
-- [ ] `sync-kit.ps1 -DryRun` → exit 0
-- [ ] Değişiklik kit kökünde yapıldı, kopyalara `sync-kit` ile taşındı
+- [ ] `node scripts/kit.mjs verify` → kit kökü 0 FAIL
+- [ ] `node scripts/kit.mjs sync --dry-run` → exit 0
+- [ ] Değişiklik kit kökünde yapıldı; projeler `kit.mjs upgrade` (kilitsizse `adopt`) ile taşınır
 - [ ] Yeni/değişen `.ps1` dosyaları UTF-8 BOM'lu
 - [ ] Araştırmada yerel katmanlar (repo, SkillHub, mağazalar) tarandı
 - [ ] `CONTEXT.md` güncel; karar için ADR var
@@ -62,7 +62,7 @@ based_on: "(kök işletim skill'i)"
 ## 6. Yapma
 <!-- @id:ANTI @required:false -->
 - Projede düzeltip kiti atlamak (sonraki tüm projeler eski hatayı devralır)
-- `kits/*` veya `projects/*` kopyasını elle `Copy-Item` ile tazelemek (künye sürümü geride kalır, `verify` R15 uyarır)
+- Projedeki kit kopyasını elle `Copy-Item` ile tazelemek (kilit ve künye geride kalır; `upgrade` elle değişmiş sayar)
 - Araştırmada yalnız web'e bakmak: repo + SkillHub + yerel mağaza taranmadan karar vermek
 - `-match '[A-Z]'` yazmak (tr-TR'de sessizce yanlış sonuç verir)
 - BOM'suz `.ps1` yazmak (PS 5.1 Türkçe karakteri bozar)
@@ -94,29 +94,29 @@ based_on: "(kök işletim skill'i)"
 
 ### Yetenek ve ekip üretimi
 
-```powershell
+```bash
 # Ekip (altına skill eklenebilir)
-.\scripts\new-team.ps1 -Name "Özellik Teslimi"
-.\scripts\new-skill.ps1 -Name "Spec Yazımı" -Team ozellik-teslimi
+node scripts/kit.mjs new-team "Özellik Teslimi"
+node scripts/kit.mjs new-skill "Spec Yazımı" --team ozellik-teslimi
 
 # Tek başına yetenek
-.\scripts\new-skill.ps1 -Name "Sözleşme İncelemesi"
+node scripts/kit.mjs new-skill "Sözleşme İncelemesi"
 ```
 
 Her ikisi de `skills/<slug>/SKILL.md` ya da `teams/<team>/members/<slug>/SKILL.md` üretir. Frontmatter (`name`, `description`) zorunludur (R12/R13). `-Team` verildiğinde üye satırı `TEAM.md` → `@id:MEMBERS` bloğuna otomatik eklenir.
 
 **Paket — kökten çoklu skill (araştır + mix):**
 
-```powershell
-.\scripts\new-skills.ps1 -Pack designer\briefs\rust-pack.json
+```bash
+node scripts/kit.mjs new-skills designer/briefs/rust-pack.json
 ```
 
 Bir brif → N skill. Her skill `sources` (hangi önceki çalışmalardan harmanlandı) ve `based_on` (köken) alanı taşır; böylece "bu yetenek nereden geldi" kaybolmaz.
 
 **Türetme — projeye özel skill:**
 
-```powershell
-.\scripts\extend-skill.ps1 -From rust-db -Name "rust-db-backend" -Project projects\veri-api
+```bash
+node scripts/kit.mjs extend-skill rust-db "rust-db-backend" --project projects/veri-api
 ```
 
 Temel skill'in gövdesini devralır, üstüne `## 0. Türetim` ve `## 9. Bu projede geçerli olanlar` bloklarını ekler; türev projenin `skills/` klasörüne yazılır. Böylece en küçük yapı taşı (skill) → proje skill'i → team member → team zinciri kurulur.
@@ -125,44 +125,61 @@ Temel skill'in gövdesini devralır, üstüne `## 0. Türetim` ve `## 9. Bu proj
 
 Yeni bir doküman tipi gerekiyorsa şablon elle yazılmaz; **brif** yazılır, kit üretir:
 
-```powershell
-.\scripts\new-template.ps1 -Brief designer\briefs\research.json
+```bash
+node scripts/kit.mjs new-template designer/briefs/research.json
 ```
 
-Brif → `templates/<id>.md` + `.agents/schemas/<id>.json`. Tasarım kuralları ve brif formatı: `designer/DESIGNER.md`. Şablon–şema paritesi `verify.ps1` → R14 ile denetlenir.
+Brif → `templates/<id>.md` + `.agents/schemas/<id>.json`. Tasarım kuralları ve brif formatı: `designer/DESIGNER.md`. Şablon–şema paritesi `node scripts/kit.mjs verify` → R14 ile denetlenir.
 
 ### Kit üretimi (makineyi üreten makine)
 
 Bu kittten yeni bir fabrika kopyası üretmek için:
 
-```powershell
-.\scripts\new-kit.ps1 -Name "Mobil Uygulama Kiti"
+```bash
+node scripts/kit.mjs new-kit "Mobil Uygulama Kiti"
 ```
 
 `kits/<slug>/` altında tam kopya doğar (`scripts/`, `templates/`, `.agents/`, `designer/`). Kopyanın `AGENTS.md` dosyası `kit-agents` şablonundan **sorularla** doldurulur; künyesi `agent.config.json`'a yazılır. Kopya kendi şablonunu üretebilir, kendi projelerini açabilir.
 
 ### Proje init — universal iskeleti projeye özel doldur
 
-```powershell
-.\scripts\init-project.ps1 -Name "Sipariş Servisi"
+```bash
+node scripts/kit.mjs init "Sipariş Servisi" --profile full
 ```
 
-Tek görüşmede dört dosya üretir: `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/handoff.md`. Klasör varsa kit klasörlerini tazeler (`scripts/`, `templates/`, `.agents/`, `skills/`, `teams/`); proje dosyalarına (`AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/`) yalnızca yoksa dokunur. — mevcut dört doküman **ezilmez**, eksik olan `fill -Only` ile tamamlanır. `-Force` verilirse dördü de cevaplardan yeniden yazılır (yıkıcı).
+Varsayılan profil `lite`: yeni lite proje `node scripts/kit.mjs init "<Ad>" --path <klasör>` ile kurulur (PowerShell girişi de buna devreder). Aşağıdaki akış `full` profil içindir.
 
-### Kit güncellemesini kopyalara taşıma
+Tek görüşmede dört dosya üretir: `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/handoff.md`. Klasör varsa kit klasörlerini tazeler (`scripts/`, `templates/`, `.agents/`, `skills/`, `teams/`); proje dosyalarına (`AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/`) yalnızca yoksa dokunur. — mevcut dört doküman **ezilmez**, eksik olan `fill -Only` ile tamamlanır. `--force` verilirse dördü de cevaplardan yeniden yazılır (yıkıcı).
 
-```powershell
-.\scripts\sync-kit.ps1                 # kits/* + projects/*, her kopyada verify
-.\scripts\sync-kit.ps1 -DryRun         # yalnız plan; fark varsa exit 2
-.\scripts\sync-kit.ps1 -Only veri-api  # tek kopya
+### Kit güncellemesini projelere taşıma
+
+```bash
+node scripts/kit.mjs upgrade <proje> --dry-run         # kilitli proje: plan; sonra --dry-run olmadan uygula
+node scripts/kit.mjs adopt <proje> --dry-run           # kilitsiz eski proje: geriye dönük kilit + yükseltme
+node scripts/kit.mjs sync --external <proje> [--dry-run]     # sarmalayıcı: lite → upgrade/adopt, full → klasör kopyası
 ```
+
+Lite projede plan kilide göre karar verir: elle değişmiş kit dosyası ezilmez (`.kit-new` + `manual`), `AGENTS.md` yalnız `kit:begin/end` bloğunda değişir, `INDEX.md` yeniden üretilir. Kit deposu proje kopyası taşımaz (ADR 0016); `projects/` ve `kits/` git'e girmeyen yerel çalışma alanıdır. Künyeli full proje de kilitle yükselir; aşağıdaki klasör kopyası yalnız kit kopyaları (`kind=kit`) ve künyesiz klasörler içindir. Uygulama `node scripts/kit.mjs sync` (`scripts/lib/sync.mjs`); `node scripts/kit.mjs sync` ona devreder.
 
 Kit-malı klasörler (`.agents`, `templates`, `scripts`, `designer`, `skills`, `teams`, `mcp`) ve `.gitignore` taşınır; `docs/`, `AGENTS.md`, `CONTEXT.md`, `agent.config.json` **taşınmaz** — kopyaya özel içerik taşırlar. Kopyanın kimlik kartında `kitVersion` güncellenir, `history`'ye `sync` satırı düşer. Kök `verify` kırmızıysa sync hiç başlamaz. Kopyada olup kökte olmayan dosya (proje türevi skill, kopyaya özel şablon) **silinmez**, "korunan" olarak raporlanır.
 
-`-DryRun` aynı zamanda **CI kapısıdır**: `0` kopyalar güncel, `2` fark var, `1` kök verify kırmızı.
+`--dry-run` aynı zamanda **CI kapısıdır**: `0` kopyalar güncel, `2` fark var, `1` kök verify kırmızı.
 
-Tek projede hem kit tazelemesi hem sorularla init gerekiyorsa `init-project.ps1` doğru komuttur; ikisi aynı listeyi (`_lib.ps1` → `Get-KitOwnedDirs`) okur.
+Tek projede hem kit tazelemesi hem sorularla init gerekiyorsa `node scripts/kit.mjs init` doğru komuttur; ikisi aynı listeyi (`payload/payload.json` → `full.dirs`) okur.
 
 ### CI (GitHub Actions)
 
-`.github/workflows/verify.yml` üç kapı çalıştırır: kök `verify -Strict`, `sync-kit -DryRun` (kopyalar geride kalmasın), her kopyada `verify -Strict`. Kapılar insan değil **exit kodu** ile konuşur: `0` geçti, `1` FAIL, `2` fark var.
+`.github/workflows/verify.yml` kök `verify -Strict`, `sync-kit -DryRun`, `index -Check`, akış/iş akışı testleri ve Node testlerini (adopt fikstürü dahil) çalıştırır. Kapılar insan değil **exit kodu** ile konuşur: `0` geçti, `1` FAIL, `2` fark var.
+
+## 10. Bilinen tuzaklar (AGENTS.md §8'den taşındı)
+
+- **Türkçe yerel ayar + regex.** `tr-TR` altında `'TOPIC' -match '^[A-Z]+$'` **False** döner (`I`.ToLower() = `ı`). Harf sınıfı kullanan her yerde `-cmatch` / `-cnotmatch` kullan.
+- **PowerShell değişken adları harf duyarsız.** `$Answers` (yol) ile `$answers` (JSON) aynı değişkendir; ikinci atama birinciyi ezer.
+- **UTF-8 BOM.** PS 5.1, BOM'suz `.ps1` dosyasını ANSI okur ve Türkçe karakterleri bozar. Script yazdıktan **ve her düzenlemeden** sonra BOM'u geri ekle (`apply_patch`/`edit` BOM'u düşürür).
+- **Eski kopya.** Kopyadaki `scripts/` kitin eski sürümünü çalıştırırsa `fill` sessizce hiçbir şey doldurmaz; `node scripts/kit.mjs sync` ile tazele. `verify` bunu R15 ile "kopya geride" diye uyarır.
+- **Kendi örneğini denetleme.** Kural metninde yazılı `<!-- @id:... -->` örneği anchor sanılabilir; `verify` kod span'lerini taramaz, sen de yazarken backtick içine al.
+- **`.gitignore` kökten gelir.** `sync-kit` kopyanın `.gitignore`'unu kökten yazar; projede elle eklenen satır (ör. `target/`) sonraki sync'te silinir. Ortak build çıktıları (`target/`, `node_modules/`, `dist/`) kök `.gitignore`'da tutulur.
+- **Here-string içinde tek backtick.** `@" ... "@` (çift tırnaklı) içinde tek backtick kaçış karakteridir: `` `t `` TAB, `` `a `` BEL, `` `0 `` NUL, `` `$ `` literal `$` olur; bu yüzden `` `teams/x.md` `` gibi Markdown kod span'i bozulur ve `` `$Stack` `` doldurulmaz. Kod span'i için çift backtick yaz, ya da `@' ... '@` kullan. Denetim: `node tests/lint-ps-strings.mjs` (PowerShell gerekmez).
+- **Ajan PowerShell'siz ortamda.** `pwsh`/`powershell` yoksa `node scripts/kit.mjs verify` yerine `node scripts/kit.mjs verify` çalıştır (aynı kurallar). Node da yoksa ölçemediğini risk olarak yaz; "doğrulandı" deme.
+- **Platform boyut sınırları.** Devin `AGENTS.md`'nin ilk 16 KiB'ını enjekte eder, Codex 32 KiB'ta keser; bu dosyayı 16 KiB altında tut, ayrıntıyı skill'e taşı.
+- **Tekrar döngüsü.** Aynı cümle veya aynı komut iki kez birebir tekrarlanıyorsa ilerleme yoktur: dur, elde edilen kanıtı tek paragrafa indir, kullanıcıya **tek** soru sor. Komutu parametre değiştirmeden yeniden çalıştırma (§7).

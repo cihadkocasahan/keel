@@ -1,0 +1,65 @@
+---
+name: checkpoint-commit
+description: "Her biten adımı kapılardan geçirip commitler: verify, index, handoff denetimi, seçili dosyalar, İngilizce mesaj ve bellek notu tek komutta (checkpoint). Paralel oturumda kapsamlı commit, milestone kapanışında tek arşiv. 'Commit at', 'adımı kaydet', 'milestone kapat' dendiğinde ve her dilim bitişinde kullanılır."
+version: 0.3.0
+updated: 2026-12-12
+based_on: kit-akis, .agents/workflows/orchestration.md §2 ve §7
+---
+
+# Checkpoint Commit — adım commit'i
+
+> Orkestratör: `skills/kit-akis/SKILL.md`. Commit elle `git commit` ile değil `checkpoint` ile atılır; kapılar orada koşar.
+
+## 1. Ne zaman kullanılır
+<!-- @id:WHEN @required:true -->
+- Bir adım, dilim ya da düzeltme bittiğinde (her adım ayrı commit)
+- Milestone veya sprint kapanışında (sprint için `sprint close` bunu kendisi çağırır)
+- Kit hizalamasından gelen değişiklikleri ayrı commit'e almak gerektiğinde
+<!-- @end -->
+
+## 2. Girdiler
+<!-- @id:INPUTS @required:true -->
+- `git status --short` (yalnız bu adımın dosyaları seçilir)
+- Varsa oturum kimliği (`session start` çıktısı)
+- Adımın İngilizce tek satır özeti
+<!-- @end -->
+
+## 3. Adımlar
+<!-- @id:STEPS @required:true -->
+1. Adımın testini/derlemesini koş; kırmızıysa commit yok. Aynı hata iki kez birebir tekrarlanırsa dur, kanıtı yaz, tek soru sor (orkestrasyon §3).
+2. Kod/kontrat değiştiyse aynı adımda dokümanı güncelle (`docs-sync`), `CHANGELOG.md` → `[Unreleased]` satırını ekle ve bu dosyaları `--files` listesine koy.
+3. Önce dene: `node scripts/kit.mjs checkpoint --message "<feat|fix|docs|chore>: <özet>" --files <a,b> --dry-run`.
+4. Sonra commit: aynı komut `--dry-run` olmadan. Komut sırayla `verify` → `index` → handoff denetimi → doküman kapısı → commit → bellek notu çalıştırır; kapı kırmızıysa commit atmaz. Doküman kapısı yalnız seçilen dosyalara bakar: seçilen dokümanda kırık yol, kod var doküman yok, kod içeren `feat`/`fix`'te `CHANGELOG.md` yok. Doküman gerçekten gerekmiyorsa `--no-docs "<neden>"` (gerekçe commit gövdesine girer). `CONTEXT.md` seçilirse devir notu (`docs/handoff.md`) eşitlenip commit'e eklenir.
+5. Paralel oturumdaysan kapsamını ver: `--session-id <kimlik>`; dosya listesi uzunsa `--files-from <liste>`. İzole oturumda komutu kendi çalışma ağacında çalıştır (başka ağaçtan reddedilir); commit oturumun dalına gider. Oturum içinde `INDEX.md` kapısı koşmaz ve `INDEX.md` seçilmez: aynı ağaçtaki son oturum kapanırken tazelenir. `CHANGELOG.md`, `CONTEXT.md` ve devir dosyaları da oturum commit'ine girmez; kod için `--no-docs "<neden>"` ya da kapsamındaki `docs/` dosyası.
+6. Milestone kapanışı: `node scripts/kit.mjs checkpoint --all --milestone "<ad>" --message "<özet>"` (tek arşiv ve devir kaydı).
+7. Kit hizalaması bekleyen dosyaları kendi işinle karıştırma: ayrı `chore: align project with agent kit` commit'i (orkestrasyon §7).
+8. `git status --short` temiz mi bak; kalan dosya bu adımın değilse dokunma.
+9. Commitlenen adım aktif işi bitirdiyse `node scripts/kit.mjs queue done --note "<kanıt>"`; sırayı yeniden düzenleyip sıradakine geç (`odak-sira`).
+<!-- @end -->
+
+## 4. Çıktılar
+<!-- @id:OUTPUTS @required:true -->
+- Kapılardan geçmiş tek commit (mesaj İngilizce: tek satır özet, gövdede "why")
+- Güncel `INDEX.md` ve bellek notu (`.zwork/memory`, varsa mem0)
+<!-- @end -->
+
+## 5. Kontrol listesi
+<!-- @id:CHECKLIST @required:true -->
+- [ ] Test/derleme yeşil
+- [ ] `checkpoint` kapıları geçti (verify 0 FAIL)
+- [ ] Yalnız bu adımın dosyaları committe
+- [ ] `CHANGELOG.md` güncel
+<!-- @end -->
+
+## 6. Yapma
+<!-- @id:ANTI @required:false -->
+- `git add -A` ile başka ajanın dosyalarını almak
+- Kırmızı kapıyla `--no-verify` commit atmak
+- Birden çok adımı tek dev commit'e yığmak
+- Sır içeren dosyayı commitlemek
+<!-- @end -->
+
+## 7. Referanslar
+<!-- @id:REFS @required:false -->
+- `.agents/workflows/orchestration.md` §2 (seçici commit) ve §7 (kit commit'i)
+<!-- @end -->

@@ -1,49 +1,22 @@
-// kit-server.mjs — Bu kiti MCP üzerinden yönetim için salt-okunur adaptör.
-// Kural: scriptler tek kaynak; bu sunucu yalnız çağırır (ADR 0013).
+// kit-server.mjs — Bu kiti MCP üzerinden yönetim için adaptör.
+// Kural: kit.mjs tek kaynak; bu sunucu yalnız çağırır (ADR 0013, ADR 0015).
 // Çalıştır: node mcp/kit-server.mjs   (stdio, newline-delimited JSON-RPC)
 import { spawnSync } from 'node:child_process';
 import { readFileSync, existsSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { slugify } from '../scripts/lib/util.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
 const PROTOCOL = '2024-11-05';
 
-// PowerShell ikilisini bulur: Windows'ta önce `powershell` (5.1), diğer sistemlerde önce `pwsh`.
-// Hiçbiri yoksa null döner; çağıran taraf açık mesaj verir (sessiz boş çıktı yok).
-let psBin;
-function psBinary() {
-  if (psBin !== undefined) return psBin;
-  psBin = null;
-  const candidates = process.platform === 'win32' ? ['powershell', 'pwsh'] : ['pwsh', 'powershell'];
-  for (const c of candidates) {
-    const r = spawnSync(c, ['-NoProfile', '-Command', 'exit 0'], { encoding: 'utf8', timeout: 20000, windowsHide: true });
-    if (!r.error && r.status === 0) { psBin = c; break; }
-  }
-  return psBin;
-}
-
-const NO_PS = 'PowerShell (pwsh/powershell) bulunamadı; bu araç .ps1 betiğine dayanır. '
-  + 'Kur: https://learn.microsoft.com/powershell/scripting/install/installing-powershell — '
-  + 'ya da asgari ölçüm için: node scripts/handoff-check.mjs';
-
-function runPS(script, args = [], timeout = 180000) {
-  const file = path.join(ROOT, 'scripts', script);
-  if (!existsSync(file)) return { code: 1, out: `script yok: ${script}` };
-  const bin = psBinary();
-  if (!bin) return { code: 127, out: NO_PS };
-  // Çıktıyı UTF-8'e sabitle: aksi halde Türkçe karakterler bozulur.
-  const q = `'${file.replace(/'/g, "''")}'`;
-  const quoted = args.map((a) => (/\s/.test(String(a)) ? `'${String(a).replace(/'/g, "''")}'` : String(a)));
-  const command = `[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; & ${q} ${quoted.join(' ')}`.trim();
-  const r = spawnSync(bin, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', command], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    timeout,
-    windowsHide: true,
-  });
+// Tüm araçlar kitin tek giriş noktasını çağırır: node scripts/kit.mjs (ADR 0015, PowerShell gerekmez).
+function runKit(args = [], timeout = 180000) {
+  const cli = path.join(ROOT, 'scripts', 'kit.mjs');
+  if (!existsSync(cli)) return { code: 1, out: 'scripts/kit.mjs yok' };
+  const r = spawnSync(process.execPath, [cli, ...args.map(String)], { cwd: ROOT, encoding: 'utf8', timeout, windowsHide: true });
   return { code: r.status === null ? 1 : r.status, out: (r.stdout || '') + (r.stderr || '') };
 }
 
@@ -134,7 +107,7 @@ function platformHints() {
   const home = process.env.USERPROFILE || '';
   const dirs = ['.codex', '.gemini', '.kiro', '.codebuddy', '.qoder', '.trae', '.antigravity', '.devin', '.grok', '.zcode', '.comate'];
   const present = dirs.filter((d) => home && existsSync(path.join(home, d)));
-  const structure = ['AGENTS.md', 'CONTEXT.md', 'CHANGELOG.md', '.agents/VERSION', '.agents/rules/audit.rules', 'templates', 'scripts/verify.ps1', 'skills', 'teams', 'agent.config.json']
+  const structure = ['AGENTS.md', 'CONTEXT.md', 'CHANGELOG.md', '.agents/VERSION', '.agents/rules/audit.rules', 'templates', 'scripts/kit.mjs', 'skills', 'teams', 'agent.config.json']
     .map((p) => ({ path: p, present: existsSync(path.join(ROOT, p)) }));
   return { markers, editorDirs: present, structure, agentsSkillsLink: existsSync(path.join(ROOT, '.agents/skills')) };
 }
@@ -162,23 +135,14 @@ const TOOLS = [
     name: 'kit_status',
     description: 'Kitin sayıları (şablon, şema, skill, ekip, komut, kopya) ve sürümü. Salt okunur.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    run: () => runPS('index.ps1', ['-Json']).out.trim(),
+    run: () => runKit(['index', '--json']).out.trim(),
   },
   {
     name: 'kit_verify',
     description: 'Denetimi çalıştırır (verify -Strict) ve çıkış kodunu döndürür. 0 = yeşil.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     run: () => {
-      const r = runPS('verify.ps1', ['-Strict'], 300000);
-      if (r.code === 127) {
-        // PowerShell yok: asgari ölçüme düş (placeholder, boş zorunlu blok, devir tutarlılığı).
-        const m = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'handoff-check.mjs')], {
-          cwd: ROOT, encoding: 'utf8', timeout: 60000,
-        });
-        const out = (m.stdout || '') + (m.stderr || '');
-        return `exit=${m.status === null ? 1 : m.status}\n${NO_PS}\n`
-          + `ASGARİ ÖLÇÜM (handoff-check.mjs) — tam denetim DEĞİL:\n${tail(out, 12)}`;
-      }
+      const r = runKit(['verify', '--strict'], 300000);
       return `exit=${r.code}\n${tail(r.out, 12)}`;
     },
   },
@@ -187,7 +151,7 @@ const TOOLS = [
     description: 'INDEX.md güncel mi (0 güncel, 1 bayat).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     run: () => {
-      const r = runPS('index.ps1', ['-Check'], 120000);
+      const r = runKit(['index', '--check'], 120000);
       return `exit=${r.code}\n${tail(r.out, 4)}`;
     },
   },
@@ -233,24 +197,25 @@ const TOOLS = [
         if (!p) return 'RED: yol projects/ dışında.';
         rel = path.relative(ROOT, p).replace(/\\/g, '/');
       }
-      const psArgs = ['-Name', name, '-NonInteractive'];
-      if (rel) psArgs.push('-Path', rel);
+      // MCP init cevap dosyasıyla tam (full) proje açar; kit.mjs init'in varsayılanı lite.
+      // Yol verilmezse projects/<slug> (eski init-project.ps1 varsayılanı).
+      if (!rel) rel = `projects/${slugify(name)}`;
+      const created = path.join(ROOT, rel);
+      const kitArgs = ['init', name, '--profile', 'full', '--non-interactive', '--path', created];
       if (args.answers) {
         const abs = path.resolve(ROOT, String(args.answers));
         if (!abs.startsWith(ROOT + path.sep) || !existsSync(abs)) return 'RED: cevap dosyası repo içinde ve var olmalı.';
-        psArgs.push('-Answers', path.relative(ROOT, abs).replace(/\\/g, '/'));
+        kitArgs.push('--answers', abs);
       }
-      const r = runPS('init-project.ps1', psArgs, 300000);
+      const r = runKit(kitArgs, 300000);
       logWrite('kit_init_project', { name, path: rel }, r);
       if (r.code !== 0) return `exit=${r.code}\n${tail(r.out, 15)}`;
-      const m = r.out.match(/\[proje\]\s*(.+)/i);
-      const created = m ? m[1].trim() : rel;
       let verifyText = 'verify atlandı (yol okunamadı)';
-      if (created && existsSync(created)) {
-        const v = runPS('verify.ps1', ['-Root', created, '-Strict'], 300000);
+      if (existsSync(created)) {
+        const v = runKit(['verify', '--root', created, '--strict'], 300000);
         verifyText = `verify exit=${v.code}\n${tail(v.out, 8)}`;
       }
-      return `exit=0\nyol=${created || '(bilinmiyor)'}\n${verifyText}`;
+      return `exit=0\nyol=${rel}\n${verifyText}`;
     },
   },
   {
@@ -267,9 +232,9 @@ const TOOLS = [
     },
     run: (args) => {
       if (args.confirm !== true) return 'RED: confirm:true gerekli (yazma aracı).';
-      const psArgs = [];
-      if (args.only) psArgs.push('-Only', String(args.only));
-      const r = runPS('sync-kit.ps1', psArgs, 300000);
+      const kitArgs = ['sync'];
+      if (args.only) kitArgs.push('--only', String(args.only));
+      const r = runKit(kitArgs, 300000);
       logWrite('kit_sync', { only: args.only || null }, r);
       return `exit=${r.code}\n${tail(r.out, 14)}`;
     },
@@ -285,9 +250,9 @@ const TOOLS = [
     },
     run: (args) => {
       if (args.confirm !== true) return 'RED: confirm:true gerekli (yazma aracı).';
-      const w = runPS('index.ps1', [], 120000);
+      const w = runKit(['index'], 120000);
       logWrite('kit_index', {}, w);
-      const c = runPS('index.ps1', ['-Check'], 120000);
+      const c = runKit(['index', '--check'], 120000);
       return `write exit=${w.code}\ncheck exit=${c.code}\n${tail(w.out + c.out, 6)}`;
     },
   },

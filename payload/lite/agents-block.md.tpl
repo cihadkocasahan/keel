@@ -1,0 +1,59 @@
+## 1. Oturum Açılışı (Session Openup)
+
+1. **İlk komut:** `node .agents/bin/kit.mjs open --task "<kullanıcının isteği>"`. Çıktıdaki `Stack / Skill / Ekip / Mod / Eksik` satırını ilk cevabına **aynen** koy; `Denetim` BAŞARISIZ ise yeni işe başlamadan onu düzelt.
+2. Sonra orkestratörü izle: [skills/kit-akis/SKILL.md](skills/kit-akis/SKILL.md). Duruma uyan skill'i §3 dizininden seç ve onun adımlarını uygula. Bu dosya yalnız kurallar ve dizindir; ayrıntı skill'lerdedir.
+3. Aracın skill'leri kendiliğinden yüklemiyorsa (ya da emin değilsen) seçtiğin `skills/<ad>/SKILL.md` dosyasını açıp oku; skill'i okumadan adımını tahminle yapma.
+4. Eksik bilgiyi uydurma: `[?]` ile işaretle ve `CONTEXT.md` → Açık sorular'a yaz.
+
+## 2. Değişmez kurallar
+
+- **Single Source of Truth:** Çalışma kökü yalnız bu proje klasörüdür.
+- **Sır Yazma:** Token, parola, API anahtarı, `.creds`/`.env` içeriği asla commitlenmez ve dokümana/loga yazılmaz.
+- **Doğrulamasız Bitiş Yok:** `node .agents/bin/kit.mjs verify` 0 FAIL ve `node .agents/bin/kit.mjs doc-check` temiz olmadan iş bitmiş sayılmaz; kod/kontrat değişince doküman aynı adımda güncellenir (`docs-sync`); `checkpoint` doküman ya da `--no-docs "<neden>"` olmadan kodu commitlemez.
+- **Her Adım Commit:** Biten her adım `node .agents/bin/kit.mjs checkpoint` ile kapılardan geçip commitlenir (`checkpoint-commit`).
+- **Dal stratejisi:** `agent.config.json` → `branchStrategy` (ADR 0017); dal açıp birleştirmeden önce `dal-stratejisi`. `main` dalı kullanılmaz.
+- **Paralel Koordinasyon:** Başka ajanla çalışırken kapsamı `node .agents/bin/kit.mjs session start` ile al, `session end` ile bırak (`session-openup`, `session-close`).
+- **Orkestrasyon (Ekip / Subagent / Loop):** [.agents/workflows/orchestration.md](.agents/workflows/orchestration.md) ve `teams/project-delivery/TEAM.md`: 2+ bağımsız modülde alt ajan (derinlik max 2), `Review`/`Release` için bağımsız inceleyici (`implementer != reviewer`), hatada 2 tekrar kilitli doğrulama döngüsü.
+- **Kullanıcı Profili ve İsterler:** `.agents/user-profile.md` içindeki tarz ve öncelikleri (`P0`/`P1`) işe başlarken oku; yeni tercih veya ister gelince güncelle.
+- **Kesintisiz Bitir, Kısa Yaz:** Teknik adımlarda onay isteme; uçtan uca bitir, doğrula, kısa raporla. Yalnız geri alınamaz yıkıcı işlem, kapsam değişikliği veya iş kararı varsa tek soru sor.
+- **Odak Kilidi ve İş Sırası:** Tek aktif iş; doğrulanıp bitmeden başka konuya geçme (kullanıcı "elindekini durdur" demedikçe). Araya giren ayrı istek `kit.mjs queue add "<iş>" --p P0|P1|P2`, önemi belirsiz söz `--later` ile sıraya girer; iş bitince sırayı yeniden düzenle, sonra sıradakine geç (`odak-sira`).
+- **Araç Disiplini:** Betik yazmadan önce sırayla: MCP aracı → kit komutu → projenin kayıtlı aracı (`kit.mjs toolbox`) → stack aracı → yeni araç Node'da. Aynı ihtiyaç ikinci kez geliyorsa `kit.mjs toolbox new` ile kalıcı araca çevir (`arac-disiplini`).
+- **Kendi Kendini Genişletme:** Tekrar eden iş, projeye özel kural ya da birlikte çalışan roller için elle SKILL.md yazma, `skill-uretici` ile üret; runtime'a özel ihtiyaç için `.agents/adapters/<runtime>.md` ekle ve `.agents/adapters/README.md` tablosuna işle.
+
+## 3. Komutlar
+
+Skill dizini (orkestratör `kit-akis`; her skill `skills/<ad>/SKILL.md`):
+
+| Ne zaman | Skill | Ana komut (`node .agents/bin/` önekiyle) |
+|---|---|---|
+| Oturum başı, devir alındı, "nerede kaldık" | `session-openup` | `kit.mjs open --task "<istek>"` · `kit.mjs session start` |
+| Yeni istek, araya giren söz, iş bitti, "sıradaki ne" | `odak-sira` | `kit.mjs queue` · `queue add` · `queue done` |
+| Betik yazmadan önce, aynı işi ikinci kez yaparken | `arac-disiplini` | `kit.mjs toolbox` · `toolbox new` · `toolbox scan` |
+| Bir adım bitti, commit, milestone | `checkpoint-commit` | `kit.mjs checkpoint --message "<özet>" --files <a,b>` |
+| İş/oturum bitiyor, devir | `session-close` | `kit.mjs session end` · `kit.mjs context close` |
+| `open` "Kit hizası" geride, kit klasörü bilinmiyor, yükseltme isteği | `kit-upgrade` | `kit.mjs upgrade --dry-run` |
+| Kod/kontrat değişti, doküman, ADR | `docs-sync` | `kit.mjs doc-check` · `kit.mjs adr new --title` · `kit.mjs docs-site build` |
+| Sprint planı, açma, kapama | `sprint-plan` | `kit.mjs fill sprint` · `kit.mjs sprint close <NNN> --dry-run` |
+| Dal açma, birleştirme, sürüm | `dal-stratejisi` | `kit.mjs open` (Dal stratejisi satırı) |
+| Tekrar eden iş, yeni skill/ekip | `skill-uretici` | `kit.mjs new-skill` · `kit.mjs new-team` · `kit.mjs team` |
+| İlk oturum, `open` "Proje tarifi: eksik" | `proje-tarifi` | `kit.mjs open` |
+| Yükseltme sonrası `Denetim` FAIL/WARN, `[manual]`, kırılan | `upgrade-onarim` | `kit.mjs conform --fix` · `kit.mjs verify` |
+| Kit standardına / tek dile uyum | `uyum-denetimi` | `kit.mjs conform` |
+| Dile/teknolojiye özgü kod yazma ve inceleme | stack paketi skill'i (open raporunun Skill: satırı) | `kit.mjs packs` |
+| `verify` kırmızı, kalite denetimi | `audit-triage` · `quality-review` | `kit.mjs verify --strict` |
+
+`open` raporundaki `Skill:` satırı işe uyan stack ve proje skill'lerini ayrıca verir. Tüm komutlar: `node .agents/bin/kit.mjs help`. Windows'ta aynı komutlar `.agents\bin\*.ps1` sarmalayıcılarıyla da çalışır.
+
+```bash
+node .agents/bin/kit.mjs open --task "<istek>"
+node .agents/bin/kit.mjs verify
+
+# Stack doğrulaması: bu dosyanın proje bölümünde
+```
+
+## 6. Bitirme kriteri
+
+- [ ] İlgili test/derleme/lint komutları yeşil.
+- [ ] `CONTEXT.md`, `CHANGELOG.md` ve gerekiyorsa `docs/handoff.md` güncel.
+- [ ] `node .agents/bin/kit.mjs verify` → `0 FAIL`.
+- [ ] Oturum kimliğiyle devir kaydı yazıldı ve kapsam serbest bırakıldı.

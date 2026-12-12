@@ -6,13 +6,13 @@
 
 - **Çalışma ortamı:** Claude Code. Tespit: `CLAUDECODE=1` (Bash/PowerShell aracı, hook, stdio MCP alt süreçlerinde set edilir); `CLAUDE_CONFIG_DIR` varsa `~/.claude` o dizine taşınır.
 - **Kök yönlendirme dosyası:** `AGENTS.md` doğrudan okunur (v2.1.277+) **yalnız** çalışma dizininde veya üstünde `CLAUDE.md`/`CLAUDE.local.md` yoksa. Varsa yalnız `CLAUDE.md` okunur ve `AGENTS.md` **sessizce devre dışı kalır**. Bu durumda `CLAUDE.md` en fazla şu işaretçiyi taşır: `@AGENTS.md` (import).
-- **Yetenek keşfi:** `.claude/skills/` ve `~/.claude/skills/`. `.agents/skills` **okunmaz**; kit yetenekleri `skills/` altında olduğundan köprü gerekir: `node scripts/link-skills.mjs --targets claude`. Doğrulama: oturumda yetenek listesinde kit skill'leri görünüyor mu (sembolik bağın izlenmesi bu repoda ölçülmedi).
-- **Otomatik Hook / Steering:** `SessionStart` hook'u var (`startup`/`resume`/`clear`/`compact`/`fork`). Resmî uyarı: statik bağlam için hook değil `CLAUDE.md` kullan; `AGENTS.md` zaten okunuyorsa hook ile tekrar basma (çift kopya).
+- **Yetenek keşfi:** `.claude/skills/` ve `~/.claude/skills/`. `.agents/skills` **okunmaz**; kit yetenekleri `skills/` altında olduğundan köprü gerekir; kurulum ve `upgrade` `.claude/skills` köprüsünü kendisi kurar (ADR 0018), elle: `node scripts/link-skills.mjs --targets claude`. Doğrulama: oturumda yetenek listesinde kit skill'leri görünüyor mu (sembolik bağın izlenmesi bu repoda ölçülmedi).
+- **Otomatik Hook / Steering:** `SessionStart` hook'u var (`startup`/`resume`/`clear`/`compact`/`fork`). Kit `.claude/settings.json`'a `node scripts/kit.mjs open --hook` girdisini kurar (ADR 0018): açılış raporu ve kit hizası oturum başında bağlama girer; diğer ayarlara dokunulmaz. Resmî uyarı: statik bağlam için hook değil `CLAUDE.md` kullan; `AGENTS.md` zaten okunuyorsa hook ile tekrar basma (çift kopya).
 
 ## 2. Bu Runtime'a Özel İhtiyaçlar ve Kısıtlar
 
 - `.agents/` altındaki dosyalar talimat olarak **otomatik yüklenmez**; `AGENTS.md` okuma sırası onlara yol verir, ajan açıkça okur.
-- Bulut/Linux/macOS oturumunda `pwsh`/`powershell` olmayabilir: `.ps1` betikleri çalışmaz. Asgari ölçüm: `node scripts/handoff-check.mjs`. Tam `verify` çalışmadıysa "doğrulandı" yazma.
+- Bulut/Linux/macOS oturumunda PowerShell gerekmez: komutlar Node'dadır (`node scripts/kit.mjs verify --strict`). `verify` çalışmadıysa "doğrulandı" yazma.
 - Sürüm farkı: v2.1.277 öncesinde veya `AGENTS.md` eklentisi kapalıysa yalnız `CLAUDE.md` okunur; `@AGENTS.md` importu bu durumda da çalışır.
 
 ## 3. Subagent / Swarm / Loop Eşlemesi (`.agents/workflows/orchestration.md`)
@@ -24,7 +24,7 @@
 
 ## 4. Bilinen Ortam Tuzakları
 
-- Repoya tek bir `CLAUDE.md` eklemek `AGENTS.md` okumayı kapatır; `align-project.ps1` eski `CLAUDE.md` bulursa içeriği `AGENTS.md`'ye taşıyıp kökte yalnız `@AGENTS.md` bırak.
+- Repoya tek bir `CLAUDE.md` eklemek `AGENTS.md` okumayı kapatır; `node scripts/kit.mjs align` eski `CLAUDE.md` bulursa içeriği `AGENTS.md`'ye taşıyıp kökte yalnız `@AGENTS.md` bırak.
 - `AGENTS.local.md`, `AGENTS.override.md` ve `.agents/` altı Claude Code tarafından talimat olarak okunmaz.
 
 ## 5. Diğer Agent'lara Notlar

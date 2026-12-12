@@ -1,17 +1,11 @@
-// mcp-smoke.mjs — MCP sunucusunun PowerShell yokken de anlamlı cevap verdiğini ölçer.
+// mcp-smoke.mjs — MCP sunucusunun yalnız Node ile (PowerShell'siz) tam cevap verdiğini ölçer.
 // Çalıştır: node tests/mcp-smoke.mjs        (çıkış 0 = geçti, 1 = kaldı)
-// PowerShell YOKSA: araçlar boş dönmemeli; açık bir "PowerShell yok" mesajı vermeli ve
-//                   kit_verify asgari ölçüme (scripts/handoff-check.mjs) düşmeli.
-// PowerShell VARSA: kit_verify gerçek verify.ps1 sonucunu (exit=...) döndürmeli.
-import { spawn, spawnSync } from 'node:child_process';
+// Araçlar kit.mjs'i çağırır: kit_verify gerçek denetimin çıkış kodunu, kit_status sayıları döndürür.
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const hasPS = ['pwsh', 'powershell'].some((b) => {
-  const r = spawnSync(b, ['-NoProfile', '-Command', 'exit 0'], { encoding: 'utf8', timeout: 20000 });
-  return !r.error && r.status === 0;
-});
 
 const child = spawn(process.execPath, [path.join(ROOT, 'mcp', 'kit-server.mjs')], { cwd: ROOT, stdio: ['pipe', 'pipe', 'pipe'] });
 const pending = new Map();
@@ -44,7 +38,6 @@ const call = async (name, args = {}) => {
 };
 
 try {
-  console.log(`PowerShell: ${hasPS ? 'var' : 'YOK'}`);
   const init = await rpc('initialize', {});
   check(init.result?.serverInfo?.name === 'kit-server', 'initialize');
   const list = await rpc('tools/list', {});
@@ -57,14 +50,9 @@ try {
   const idx = await call('kit_index_check');
   check(idx.trim().length > 0, 'kit_index_check boş dönmüyor');
 
-  if (!hasPS) {
-    check(/PowerShell/i.test(verify) && /pwsh|powershell/i.test(verify), 'kit_verify: PowerShell yok mesajı açık');
-    check(/handoff-check|asgari/i.test(verify), 'kit_verify: asgari ölçüme (handoff-check) düştü');
-    check(/exit=0/.test(verify), 'kit_verify: asgari ölçüm yeşil (exit=0)');
-    check(/PowerShell/i.test(status), 'kit_status: PowerShell yok mesajı açık');
-  } else {
-    check(/exit=\d+/.test(verify), 'kit_verify: gerçek verify çıkış kodu döndü');
-  }
+  check(/^exit=0/.test(verify), 'kit_verify: denetim yeşil (exit=0)');
+  check(/"version"/.test(status) && /"skills"/.test(status), 'kit_status: sayılar JSON');
+  check(/^exit=0/.test(idx), 'kit_index_check: INDEX güncel');
 } catch (e) {
   failures.push(String(e.message || e));
   console.log('[FAIL] ' + (e.message || e));

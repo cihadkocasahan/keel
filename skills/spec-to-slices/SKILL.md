@@ -8,7 +8,7 @@ based_on: plan-to-spec, coding-work-plan
 
 # Spec'ten Alt Dilim — uygulama kırılımı
 
-> Şablon: `templates/skill.md` · Üretim: `scripts/new-skill.ps1` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -25,7 +25,7 @@ based_on: plan-to-spec, coding-work-plan
 - `docs/stories/STORY-00N.md` (dilim bağlamı)
 - Repo haritası: mevcut modül/dosya düzeni, derleme durumu
 - `.agents/rules/terminology.md` (alt dilim tanımı)
-- Doğrulama komutları: test, `scripts/verify.ps1`, derleme
+- Doğrulama komutları: test, `node scripts/kit.mjs verify`, derleme
 <!-- @end -->
 
 ## 3. Adımlar
@@ -36,9 +36,9 @@ based_on: plan-to-spec, coding-work-plan
 4. Her alt dilim için yaz: no, dosyalar, değişiklik (tek cümle), doğrulama komutu, boyut (S ≤ yarım gün, M ≤ 2 gün, L = bölünecek), bağımlılık.
 5. Sırayı derleme yeşil kalacak şekilde kur: önce tip/model, sonra davranış, sonra uç; kırıcı değişiklik varsa tek alt dilimde topla.
 6. Riskleri işaretle (veri göçü, dış servis, eşzamanlılık) ve her risk için geri alma adımını yaz.
-7. Kapıları yaz: her alt dilim sonunda `scripts/verify.ps1` + test + commit; kırmızıysa sonraki alt dilime geçilmez.
-8. Şablondan üret: `scripts/ask.ps1 -Schema tasks` → `scripts/fill.ps1 -Schema tasks -Answers .answers/tasks-<slug>.json -Out specs/NNN-<slug>/tasks.md`.
-9. Kapı: `scripts/verify.ps1` 0 FAIL; AC→alt dilim eşlemesi tam (her AC en az bir satırda).
+7. Kapıları yaz: her alt dilim sonunda `node scripts/kit.mjs verify` + test + commit; kırmızıysa sonraki alt dilime geçilmez.
+8. Şablondan üret: `node scripts/kit.mjs ask tasks` → `node scripts/kit.mjs fill tasks --answers .answers/tasks-<slug>.json --out specs/NNN-<slug>/tasks.md`.
+9. Kapı: `node scripts/kit.mjs verify` 0 FAIL; AC→alt dilim eşlemesi tam (her AC en az bir satırda).
 10. Devret: `CONTEXT.md` → "Sıradaki adım" = ilk alt dilim + komutu; spec ve story'ye tasks bağlantısı ekle.
 <!-- @end -->
 
@@ -58,7 +58,7 @@ based_on: plan-to-spec, coding-work-plan
 - [ ] L boyutlu alt dilim yok (ya da bölünememe gerekçesi)
 - [ ] Risk + geri alma yazılı
 - [ ] `specs/NNN-<slug>/tasks.md` şablondan üretildi (R1)
-- [ ] `scripts/verify.ps1` → 0 FAIL
+- [ ] `node scripts/kit.mjs verify` → 0 FAIL
 - [ ] `CONTEXT.md` sıradaki adım güncel
 <!-- @end -->
 

@@ -1,23 +1,38 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — agent-env-setup
 
-- **Tarih:** 2026-12-09
-- **Son iş:** Kalıcı iş akışına PowerShell girişi ve 13 kit kopyasına dağıtım.
-- **Durum:** Yerel teslim tamamlandı.
+- **Tarih:** 2026-12-12
+- **Son iş:** feat: separate clones share sessions through a remote ref and session branches (ADR 0026)
+- **Durum:** Bulut oturumunda tamamlandı; Windows CI sonucu GitHub'da okunmalı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
-- Kitin `develop` dalında `f4d83a9` yürütücüyü ve MCP durum sorgusunu, `c4a049e` demo kopyası hizalamasını içeriyor. Önceki eklenti paketleme kaydı `1c2920e`.
-- `28d5b03` PowerShell girişini ekledi. Windows PowerShell 5.1’de Init Lite/Full, hizalama ve tırnaklı Türkçe kanıt aktarımı geçti. `List` komutu 13 kopyada doğrulandı.
-- 12 dış proje doğrulandı: proje-e, proje-m, proje-t, proje-a, proje-p, proje-c, proje-d, proje-e-delphi, proje-g, proje-h, proje-r ve proje-s. Demo dahil 13 kopyada son `DryRun` fark bulmadı.
+- `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `kit.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.
+- Projeden yükseltme: `util.mjs` `findKit`/`isKitRoot`/`kitVersionAt`/`versionNewer`; `kit.mjs` projede `upgrade`/`adopt` kitte çalıştırır (`viaKit`); kitteki `upgrade` CLI kilitsiz projede `adopt`; `open` `Kit güncellemesi` satırı; yönetilen blokta yükseltme komutu; `project-bootstrap` Mod D, `session-bootstrap` adım 5–6; `tests/self-upgrade.test.mjs`.
+- Dilim 5: `.gitkeep` dosyaları silindi, `/projects/` ve `/kits/` `.gitignore`'da; `sync-kit.ps1` lite dalı `kit.mjs upgrade|adopt --json` çağırıp özetler, `-DryRun` fark varsa 2; `upgrade.mjs` planı `index` alanı taşır ve uygularken `INDEX.md`'yi üretir; `index.mjs` kopya bölümü ve `projects/`, `kits/` satırları kalktı; CI kopya döngüleri kalktı; ADR 0001/0006 durum satırı 0016'ya bağlandı.
+- Dilim 4: `scripts/lib/adopt.mjs` + `kit.mjs adopt`; `upgrade.mjs` verilen kilit ve AGENTS metniyle plan çıkarabiliyor (adopt dry-run); `manifest.mjs` `liteTransform`; fikstür `tests/fixtures/lite-0.34.0` ve `tests/adopt.test.mjs` (5 test); CI `fetch-depth: 0`.
+- Dilim 3: `scripts/lib/upgrade.mjs` + `kit.mjs upgrade`; `migrations/0.35.0.mjs` (proje metinlerinde yol çevirisi, `align.mjs` `rewriteProjectText`); kilit ve künye yazımı; `tests/upgrade.test.mjs` (karar tablosu, dry-run, ret durumları, CLI). 0.34.0 kitle kurulmuş kilitli proje yükseltildi: 74 değişiklik, 2 manual, `verify` TAMAM, ikinci çalıştırma yalnız manual satırlarını gösterdi.
+- Dilim 2b son kısım: yük şeması 2 (`lite.files` hedef → kaynak, `lite.retired`); lite kopya `.agents/bin/`; projeye giden `.md` metinlerinde kit yolları çevrilir; `AGENTS.md` yönetilen blok (`payload/lite/agents-block.md.tpl`, `scripts/lib/block.mjs`); `migrateLayout` eski düzeni taşır; `kit.mjs memory-sink`; `index.ps1` ince sarmalayıcı, `tests/index-parity.ps1` kalktı; `sync-kit.ps1` lite kopyaları Node'a devreder. Eski düzende kurulan bir proje taşındı ve `verify` TAMAM verdi.
+- Dilim 2b üçüncü kısım: `kit.mjs doc-check|docs-site|session-retro|project-workflow`; dört `.ps1` ince sarmalayıcı, çıktıları eski PowerShell sürümüyle karşılaştırıldı; `context close`, `checkpoint` ve `init --docs` PowerShell başlatmıyor (yalnız `memory-sink` kaldı); 10 yeni Node testi (toplam 52).
+- Dilim 2b ikinci kısım: `kit.mjs session|checkpoint|context`; `session.ps1`, `checkpoint.ps1`, `sync-context.ps1` ince sarmalayıcı (argümanlar tek base64 JSON olarak geçer); proje kilidi Node'da geçici klasörde; `_lib.ps1`'den dört yardımcı kalktı; 16 yeni Node testi (toplam 42).
+- Dilim 2b ilk kısım: `payload/payload.json` + `payload/lite/*.tpl`; `kit.mjs init --align` mevcut projeyi hizalar ve hizalama kaydını yazar; `init-project.ps1` lite her durumda Node'a devreder; `-Legacy` ve `tests/init-parity.ps1` kalktı, `tests/init.test.mjs` eklendi; full init ekibi `kit.mjs workflow-init` ile yazar.
+- Dilim 2a: `f436290` (INDEX Node'da), `ae088e9` (lite init Node'da, ortak lite şablonları, bugün `payload/lite/*.tpl`), ardından CI düzeltmesi (INDEX `docs/team` satırı, Node 22), `init-project.ps1` varsayılanı lite + Node'a devir, `tests/init-parity.ps1` (boş, Rust, Python, `--git`).
+- Linux `pwsh` 7.7 ile geçenler: verify -Strict, index -Check, flow, project-workflow, alignment, verify-parity, evals, self-test, Node testleri (2b sonrası: 26/26).
+- Geçmiş `67e4fff` ile kit 0.34.0'da temiz başladı; eski 39 commit ve demo projesi depo dışında bundle olarak arşivli.
+- `scripts/workflow.ps1` PowerShell girişi eklendi. Windows PowerShell 5.1’de Init Lite/Full, hizalama ve tırnaklı Türkçe kanıt aktarımı geçti. `List` komutu dış kopyalarda doğrulandı.
+- 12 dış proje doğrulandı: proje-e, proje-m, proje-t, proje-a, proje-p, proje-c, proje-d, proje-e-delphi, proje-g, proje-h, proje-r ve proje-s. Son `DryRun` fark bulmadı.
 - Handoff pilotunda kit ve relay adımları tamamlandı. Node testleri 4/4, Init Lite/Full, hizalama, yeniden üretim ve MCP sorgusu geçti.
+- 2026-12-12 — feat: separate clones share sessions through a remote ref and session branches (ADR 0026)
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
-- Dış proje hizalamaları çalışma ağaçlarında. Demo dilim 004 ayrı iş olarak açık.
+- Windows PowerShell 5.1 ve `D:\projects` klasörleriyle ölçüm bulutta yapılamadı; Windows CI ve yerel bir tur gerekir. Dış projeler yeni düzene `kit.mjs init --align` (veya `sync-kit.ps1`) ile geçer; elle değiştirilmiş eski kopyalar `[manual]` satırıyla kalır.
+- Dış proje hizalamaları çalışma ağaçlarında.
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-ADR 0016 dilim 2: `payload/` ayrımı ve proje içi `.agents/` ad alanı; `kit.mjs init` yeni düzene göre Node'da (varsayılan lite, etkileşimsiz). Önce `node scripts/kit.mjs manifest` çıktısını yeni yerleşime eşle; kilit ve `status` dilim 1'de hazır.
+
+Full profil Node'a (karar 2026-12-12): `fill`/`ask`, `kit.mjs init --profile full` ve hizalama bitti, `sync-kit` full projeleri de `upgrade`/`adopt` ile yükseltir; kit tarafı üreticiler (`new-template`, `new-skill(s)`, `new-team`, `extend-skill`, `team`, `new-kit`) de Node'da, `align` ve `sync` de; test betikleri (`flow-test`, `flow-converge`, `alignment-test`, `rebuild`, `production-converge`) ve MCP sunucusu da Node'da, `_lib.ps1` kalktı; `project-workflow-test.ps1` yalnız projelere giden PowerShell giriş noktalarını sınar. Projeler kendi skill/türev/ekibini kit standardında üretir (`skills/skill-uretici`, `upgrade` ile eski projelere de gider). Lite projeler de sprint planlar (`sprint-plan`, `docs/sprint-NNN.md`). Dal stratejisi seçilebilir (`branchStrategy`: develop-master, trunk, gitflow; ADR 0017). Sprintler `kit.mjs sprint open/close` ile açılıp kapanır (kapılar, milestone commit, stratejiye göre merge + tag). Onaylanan SDLC adımları bitti. Mevcut projeler ajanın işi: projede `node .agents/bin/kit.mjs upgrade --dry-run` (eski düzende kit kökünden `upgrade <proje>`).
+
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->

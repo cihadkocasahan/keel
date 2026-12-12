@@ -1,8 +1,9 @@
 // manifest.mjs — kitin projeye yazdığı dosyaların haritası (ADR 0016, dilim 1).
-// Liste scripts/lib/payload.json'dan okunur (PowerShell de aynı dosyayı okur). Her dosyanın
+// Liste payload/payload.json'dan okunur (PowerShell de aynı dosyayı okur). lite.files proje yolunu
+// kit kaynağına eşler: betikler projede .agents/bin/ altındadır (kit deposunda scripts/). Her dosyanın
 // SHA-256 değeri, projeye YAZILACAK bayt üzerinden hesaplanır: lite profilde .md dosyalarından
-// `@profile:full` bölümleri çıkarılmış hali. Böylece kilit dosyasındaki hash projedeki dosyayla
-// birebir karşılaştırılabilir.
+// `@profile:full` bölümleri çıkarılmış ve kit yolları proje yollarına çevrilmiş hali. Böylece kilit
+// dosyasındaki hash projedeki dosyayla birebir karşılaştırılabilir.
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -14,22 +15,78 @@ export const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 const toPosix = (p) => p.split(path.sep).join('/');
 
 export function loadPayload(kitRoot) {
-  const file = path.join(kitRoot, 'scripts', 'lib', 'payload.json');
+  const file = path.join(kitRoot, 'payload', 'payload.json');
   if (!existsSync(file)) throw new Error(`yük listesi bulunamadı: ${file}`);
   const payload = JSON.parse(readFileSync(file, 'utf8').replace(/^﻿/, ''));
-  if (payload.schema !== 1 || !Array.isArray(payload.lite?.files) || !Array.isArray(payload.full?.dirs)) {
-    throw new Error(`yük listesi biçimi geçersiz: ${file}`);
+  const files = payload.lite?.files;
+  if (payload.schema !== 2 || !files || typeof files !== 'object' || Array.isArray(files) || !Array.isArray(payload.full?.dirs)) {
+    throw new Error(`yük listesi biçimi geçersiz (schema 2 bekleniyor): ${file}`);
   }
   return payload;
 }
 
-// Lite kopyada .md dosyasının projeye yazılan baytları (Get-LiteFileBytes ile aynı kural).
-export function liteBytes(absPath) {
-  const bytes = readFileSync(absPath);
-  if (path.extname(absPath) !== '.md') return bytes;
+// Kit yolu -> proje yolu çevirileri (scripts/kit.mjs -> .agents/bin/kit.mjs); uzun yol önce.
+// Hem / hem \ yazımı çevrilir: dokümanlarda PowerShell komutları ters bölüyle yazılır.
+export function pathRewrites(payload) {
+  const pairs = [];
+  for (const [target, source] of Object.entries(payload.lite.files)) {
+    if (target === source) continue;
+    pairs.push([source, target], [source.replace(/\//g, '\\'), target.replace(/\//g, '\\')]);
+  }
+  const libSrc = 'scripts/lib/', libDst = '.agents/bin/lib/';
+  if (Object.entries(payload.lite.files).some(([t, s]) => t.startsWith(libDst) && s.startsWith(libSrc))) {
+    pairs.push([libSrc, libDst], ['scripts\\lib\\', '.agents\\bin\\lib\\']);
+  }
+  return pairs.sort((a, b) => b[0].length - a[0].length);
+}
+
+// Kit yolunu proje yoluna çevirir. Önündeki bölüm başka bir klasörse (<kit>/scripts, $env:X\\scripts,
+// projects/a/scripts) çevrilmez: o yol kit deposunu gösterir. ./ ve .\\ öneki çevrilir.
+export function rewritePaths(text, rewrites) {
+  let out = text;
+  for (const [from, to] of rewrites) {
+    const esc = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    out = out.replace(new RegExp(`(?<![A-Za-z0-9_\\-}>])(?<![A-Za-z0-9_\\-}>][/\\\\])${esc}`, 'g'), to);
+  }
+  return out;
+}
+
+// Lite kopyada .md dosyasının projeye yazılan baytları (Get-LiteFileBytes ile aynı kural):
+// `@profile:full` bölümleri çıkar, kit yolları proje yollarına çevrilir.
+export function liteBytes(absPath, rewrites = []) {
+  return liteTransform(readFileSync(absPath), absPath, rewrites);
+}
+
+// liteBytes'ın bellekteki baytlar için hali (adopt kitin eski sürümlerini Git'ten okur).
+export function liteTransform(bytes, name, rewrites = []) {
+  if (path.extname(name) !== '.md') return bytes;
   const text = bytes.toString('utf8');
-  if (!text.includes('<!-- @profile:full -->')) return bytes;
-  return Buffer.from(text.replace(PROFILE_BLOCK, ''), 'utf8');
+  let out = text.includes('<!-- @profile:full -->') ? text.replace(PROFILE_BLOCK, '') : text;
+  if (rewrites.length) out = rewritePaths(out, rewrites);
+  return out === text ? bytes : Buffer.from(out, 'utf8');
+}
+
+// Lite kit dosyaları: [proje yolu, kaynak yolu] çiftleri. packs verilirse seçili stack paketlerinin skill
+// klasörlerindeki her dosya da eklenir (ADR 0022; eşleme payload.lite.packs, klasör kitte skills/<ad>/).
+export function liteEntries(payload, { kitRoot = null, packs = [] } = {}) {
+  const entries = Object.entries(payload.lite.files);
+  if (!kitRoot || !packs?.length) return entries;
+  const seen = new Set(entries.map(([rel]) => rel));
+  for (const rel of packFiles(kitRoot, payload, packs)) if (!seen.has(rel)) { seen.add(rel); entries.push([rel, rel]); }
+  return entries;
+}
+
+// Seçili paketlerin kit dosyaları (proje yolu = kit yolu): skills/<ad>/ altındaki her dosya.
+export function packFiles(kitRoot, payload, packs) {
+  const map = payload.lite.packs ?? {};
+  const names = [];
+  for (const p of packs ?? []) for (const s of map[p] ?? []) if (!names.includes(s)) names.push(s);
+  const out = [];
+  for (const name of names) {
+    const abs = path.join(kitRoot, 'skills', name);
+    if (existsSync(abs) && !lstatSync(abs).isSymbolicLink()) walkFiles(abs, `skills/${name}`, out);
+  }
+  return out.sort();
 }
 
 function walkFiles(abs, rel, out) {
@@ -65,7 +122,7 @@ function kitIdentity(kitRoot) {
   return { name, version };
 }
 
-export function buildManifest(kitRoot, { profile = 'lite', git = true } = {}) {
+export function buildManifest(kitRoot, { profile = 'lite', git = true, packs = [] } = {}) {
   if (!['lite', 'full'].includes(profile)) throw new Error(`profil lite veya full olmalı: ${profile}`);
   const payload = loadPayload(kitRoot);
   const local = new RegExp(payload.local);
@@ -75,13 +132,14 @@ export function buildManifest(kitRoot, { profile = 'lite', git = true } = {}) {
   };
 
   if (profile === 'lite') {
-    for (const rel of payload.lite.files) {
-      const abs = path.join(kitRoot, rel);
-      if (existsSync(abs)) add(rel, liteBytes(abs), 'kit');
+    const rewrites = pathRewrites(payload);
+    for (const [rel, src] of liteEntries(payload, { kitRoot, packs })) {
+      const abs = path.join(kitRoot, src);
+      if (existsSync(abs)) files[rel] = { sha256: sha256(liteBytes(abs, rewrites)), owner: 'kit', ...(rel === src ? {} : { source: src }) };
     }
     for (const [target, source] of Object.entries(payload.lite.seed ?? {})) {
       const abs = path.join(kitRoot, source);
-      if (existsSync(abs)) add(target, readFileSync(abs), 'seed', source);
+      if (existsSync(abs)) add(target, liteBytes(abs, rewrites), 'seed', source);
     }
   } else {
     const rels = [];

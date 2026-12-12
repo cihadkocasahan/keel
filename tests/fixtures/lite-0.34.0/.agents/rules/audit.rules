@@ -1,0 +1,20 @@
+# audit.rules (lite profil) - scripts/verify.ps1 tarafindan uygulanir
+R01	FAIL	file-exists	AGENTS.md		Ajan giris sozlesmesi (AGENTS.md) yok.
+R02	FAIL	file-exists	CONTEXT.md		Canli durum dosyasi (CONTEXT.md) yok.
+R03	FAIL	file-exists	.agents/workflows/lifecycle.md		Is akisi dosyasi yok.
+R04	FAIL	file-exists	.agents/rules/terminology.md		Terim sozlugu yok.
+R05	FAIL	heading-exists	AGENTS.md	## 2. Değişmez kurallar	AGENTS.md icinde degismez kurallar bolumu yok.
+R06	FAIL	heading-exists	AGENTS.md	## 3. Komutlar	AGENTS.md icinde komutlar bolumu yok.
+R07	FAIL	heading-exists	AGENTS.md	## 6. Bitirme kriteri	AGENTS.md icinde bitirme kriteri bolumu yok.
+R08	FAIL	placeholders	.		Uretilen dokumanda cozulmemis placeholder kaldi.
+R09	FAIL	links	.		Kirik goreli markdown linki var.
+R11	WARN	heading-exists	CONTEXT.md	Son güncelleme:	CONTEXT.md icinde tazelik damgasi yok.
+R15	WARN	manifest	.		Kimlik karti (agent.config.json) yok veya tutarsiz.
+R22	FAIL	file-exists	INDEX.md		Makine uretimi dizin yok; scripts/index.ps1 calistir.
+R25	FAIL	ref-integrity	.		Referans butunlugu bozuk: manifest ciktisi veya git hook hedefi eksik.
+R30	FAIL	file-exists	.agents/claims.md		Paralel oturum sahiplenme dosyasi (.agents/claims.md) yok.
+R31	FAIL	file-exists	.agents/adapters/README.md		Evrensel agent adaptor dizini (.agents/adapters/README.md) yok.
+R26	WARN	max-lines	CONTEXT.md	60	tarihceyi docs/handoffs/ altina tasi.
+R27	WARN	max-lines	AGENTS.md	160	detayi skill veya ADR'ye bol.
+R32	FAIL	generated-integrity	AGENTS.md,CONTEXT.md,CHANGELOG.md		Uretilen dosyada kacis bozulmasi (kontrol karakteri / acilmamis degisken); init-project ile yeniden uret.
+R33	FAIL	path-refs	AGENTS.md,CONTEXT.md,docs/handoff.md,.agents/workflows,.agents/adapters,.agents/rules,skills,teams	.agents/sessions.json,.agents/logs/,.agents/kit-alignment.json,.agents/kit.lock.json,.agents/skills,.claude/skills,.kiro/skills,docs/handoffs/,tools/,.agents/project-workflow.json,research/,specs/	Ajanin okudugu metin var olmayan yola yonlendiriyor; yolu duzelt veya metni kaldir.
