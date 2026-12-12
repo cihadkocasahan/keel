@@ -26,6 +26,8 @@
       ".agents/bin/lib/conform.mjs": "scripts/lib/conform.mjs",
       ".agents/bin/lib/packs.mjs": "scripts/lib/packs.mjs",
       ".agents/bin/lib/commands.mjs": "scripts/lib/commands.mjs",
+      ".agents/bin/lib/queue.mjs": "scripts/lib/queue.mjs",
+      ".agents/bin/lib/toolbox.mjs": "scripts/lib/toolbox.mjs",
       ".agents/bin/verify.ps1": "scripts/verify.ps1",
       ".agents/bin/doc-check.ps1": "scripts/doc-check.ps1",
       ".agents/bin/docs-site.ps1": "scripts/docs-site.ps1",
@@ -64,6 +66,8 @@
       "skills/proje-tarifi/SKILL.md": "skills/proje-tarifi/SKILL.md",
       "skills/audit-triage/SKILL.md": "skills/audit-triage/SKILL.md",
       "skills/quality-review/SKILL.md": "skills/quality-review/SKILL.md",
+      "skills/odak-sira/SKILL.md": "skills/odak-sira/SKILL.md",
+      "skills/arac-disiplini/SKILL.md": "skills/arac-disiplini/SKILL.md",
       ".agents/schemas/adr.json": ".agents/schemas/adr.json",
       ".agents/templates/adr.md": "templates/adr.md",
       ".agents/VERSION": ".agents/VERSION",
@@ -188,5 +192,5 @@
       ".gitignore"
     ]
   },
-  "local": "^\\.agents/(sessions\\.json(\\..*\\.tmp)?|claims\\.md(\\..*\\.tmp)?|logs/sessions\\.jsonl|kit-alignment\\.json(\\..*\\.tmp)?|kit\\.lock\\.json|tasks/.+)$"
+  "local": "^\\.agents/(sessions\\.json(\\..*\\.tmp)?|claims\\.md(\\..*\\.tmp)?|logs/sessions\\.jsonl|kit-alignment\\.json(\\..*\\.tmp)?|kit\\.lock\\.json|tasks/.+|queue\\.md|toolbox\\.json)$"
 }

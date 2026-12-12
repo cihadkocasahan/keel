@@ -7,7 +7,7 @@ Bu klasör projenin yetenek (skill) kaynağıdır. Platform dizinleri (`.agents/
 `node scripts/kit.mjs open` buradaki ve platform dizinlerindeki `SKILL.md` dosyalarının `description` satırlarını okur, işe ve stack'e uyanı raporlar. Uyan skill yoksa rapor `Skill: yok` der. Bu durumda:
 
 1. Skill varmış gibi davranma, başka projeden skill adı uydurma.
-2. İş tek seferlikse `AGENTS.md` komutları ve stack'in resmî araçlarıyla ilerle; raporda `Skill: yok` yaz.
+2. İş tek seferlikse `AGENTS.md` komutları ve stack'in resmî araçlarıyla ilerle; raporda `Skill: yok` yaz. Tekrar eden bir betikse skill değil araç: `node scripts/kit.mjs toolbox new <ad>` (`skills/arac-disiplini/SKILL.md`).
 3. İş bu projede tekrarlanacaksa aşağıdaki iskeletle `skills/<ad>/SKILL.md` ekle (en fazla 2–4 proje skill'i) ve `node scripts/kit.mjs verify` çalıştır.
 
 ## İskelet

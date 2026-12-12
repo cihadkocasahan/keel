@@ -1,9 +1,9 @@
 ---
 name: kit-akis
 description: "Kitin iş akışı orkestratörü: oturum başından kapanışa hangi durumda hangi skill'in okunacağını söyler (açılış, adım commit'i, kapanış/devir, kit yükseltmesi, doküman, sprint, dal, skill üretimi). Her oturumun başında ve 'şimdi ne yapmalıyım', 'hangi skill' sorusunda kullanılır."
-version: 0.2.0
+version: 0.3.0
 updated: 2026-12-12
-based_on: AGENTS.md §3 skill dizini, ADR 0019
+based_on: AGENTS.md §3 skill dizini, ADR 0019, ADR 0023
 ---
 
 # Kit Akışı — orkestratör
@@ -26,12 +26,14 @@ based_on: AGENTS.md §3 skill dizini, ADR 0019
 
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
-1. Akış her zaman şu sırayla döner: **açılış** (`session-openup`) → **iş** (open'ın önerdiği stack/proje skill'i) → **her adım sonunda commit** (`checkpoint-commit`) → **kapanış ve devir** (`session-close`).
+1. Akış her zaman şu sırayla döner: **açılış** (`session-openup`) → **iş** (open'ın önerdiği stack/proje skill'i; iş sıradaki aktif iştir) → **her adım sonunda commit** (`checkpoint-commit`) → **iş bitince sırayı yeniden düzenle ve sıradakine geç** (`odak-sira`) → **kapanış ve devir** (`session-close`).
 2. Duruma göre alt skill'i seç ve onun adımlarını izle:
 
 | Durum | Skill |
 |---|---|
 | Oturum başı, devir alındı, "nerede kaldık" | `session-openup` |
+| Yeni istek ya da araya giren söz, iş bitti, "sıradaki ne / öncelik ne" | `odak-sira` |
+| Betik ya da komut yazmadan önce; aynı işi ikinci kez yaparken; karışık dilli betikler | `arac-disiplini` |
 | Bir adım ya da dilim bitti; commit, milestone | `checkpoint-commit` |
 | İş/oturum bitiyor, başka ajana devrediliyor | `session-close` |
 | `open` "Kit hizası" geride ya da "kit klasörü bilinmiyor" diyor; kullanıcı yükseltme istiyor | `kit-upgrade` |
@@ -67,6 +69,7 @@ based_on: AGENTS.md §3 skill dizini, ADR 0019
 <!-- @id:CHECKLIST @required:true -->
 - [ ] Açılışta `session-openup` uygulandı
 - [ ] Her biten adım `checkpoint-commit` ile commitlendi
+- [ ] Araya giren istekler sıraya alındı, aktif iş bitmeden konu değişmedi (`odak-sira`)
 - [ ] Kapanışta `session-close` uygulandı
 <!-- @end -->
 

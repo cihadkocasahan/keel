@@ -1,6 +1,6 @@
 # INDEX — agent-env-setup
 
-> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.38.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.39.0` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/kit.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -42,10 +42,11 @@
 
 Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşeni, **capability** = üretilmiş yetenek.
 
-### 3.1 Kit bileşenleri (21)
+### 3.1 Kit bileşenleri (23)
 
 | Skill | Ne zaman / ne yapar (ilk 110) | Blok |
 |---|---|---:|
+| `arac-disiplini` | Bir iş için betik ya da komut yazmadan önce hangi aracın kullanılacağını belirler: önce oturumdaki MCP araçlar… | 7 |
 | `audit-triage` | `verify` FAIL/WARN çıktısını kök nedene indirir: kural → dosya → düzeltme sırası çıkarır, düzeltmeyi doğru kat… | 7 |
 | `checkpoint-commit` | Her biten adımı kapılardan geçirip commitler: verify, index, handoff denetimi, seçili dosyalar, İngilizce mesa… | 7 |
 | `dal-stratejisi` | Projenin dal stratejisini (develop-master, trunk, gitflow) okur ve uygular: günlük işin hangi dalda yapılacağı… | 7 |
@@ -55,6 +56,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `kit-upgrade` | Projeyi kaynak kitin güncel sürümüne kayıpsız hizalar: önce plan (upgrade --dry-run), sonra uygulama, elle değ… | 7 |
 | `kit-yonetimi` | agent-env-setup kökünde çalışan ajanın işletim kuralı: hangi katmanda değişiklik yapılacağını, hangi komutun h… | 9 |
 | `local-skill-scout` | Bu makinedeki AI editör/ajan mağazalarını (codex, codebuddy, kiro, trae, gemini, qoder, workbuddy, mimocode, a… | 8 |
+| `odak-sira` | Sohbette odağı ve iş sırasını korur: tek aktif iş, öncelikli sıra (P0/P1/P2) ve arada söylenip sonra bakılacak… | 7 |
 | `platform-adapter` | Her platformun okuduğu talimat/hook/steering yüzeyini tespit eder ve yalnız işaretçi adaptör tasarlar (kopya d… | 8 |
 | `project-bootstrap` | Yeni bir projeyi kurmak veya mevcut/eski bir projeyi agentic harness standardina hizalamak icin kullanilir; ag… | 6 |
 | `proje-tarifi` | Projenin tarifini çıkarır: önce algılanabileni (stack, dal, bellek, araç) ölçer, kullanıcıya yalnız algılanama… | 7 |
@@ -139,6 +141,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs packs` | stack skill paketleri: seçili, algılanan, eksik; künyeyi değiştirir, dosyaları upgrade yazar |
 | `node scripts/kit.mjs production-converge` | [kit] rebuild'i geçici klasörde tekrarlar, çıktı aynı mı |
 | `node scripts/kit.mjs project-workflow` | ekip profili (inspect) ve teslim kanıtı denetimi |
+| `node scripts/kit.mjs queue` | iş sırası (odak kilidi): tek aktif iş, öncelikli sıra, değerlendirilecekler; .agents/queue.md |
 | `node scripts/kit.mjs rebuild` | [kit] projeyi recipe/ tarifinden yeniden üretir; kapılar + hizalama |
 | `node scripts/kit.mjs session` | oturum kaydı, kapsam kilidi ve devir |
 | `node scripts/kit.mjs session-retro` | oturum izlerinden tekrarlayan tuzak ve öneri |
@@ -146,6 +149,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs status` | projenin kit kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok |
 | `node scripts/kit.mjs sync` | [kit] kiti kopyalara taşır: künyeli proje upgrade/adopt, kit kopyası klasör kopyası |
 | `node scripts/kit.mjs team` | ekip kapıları sırayla; kütük docs/team/<ekip>.json |
+| `node scripts/kit.mjs toolbox` | araç disiplini: araç sırası, projenin kayıtlı araçları (.agents/toolbox.json), tekrar eden betiği kalıcı araca çevirme |
 | `node scripts/kit.mjs uninstall` | makine kurulumunu geri alır (skill'ler, AGENT_KIT_DIR, kit komutu, yapılandırma); kit klasörüne dokunmaz |
 | `node scripts/kit.mjs upgrade` | projeyi kitin sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .kit-new + manual |
 | `node scripts/kit.mjs verify` | audit.rules kurallarını uygular |
@@ -177,6 +181,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0020-tek-komut-dili-upgrade-onarim.md` | ADR 0020 — Talimatlarda tek komut dili, yükseltme sonrası denetim ve onarım |
 | `docs/adr/0021-makine-kurulumu.md` | ADR 0021 — Makine kurulumu: kit klasörü kaydı, araçlara global skill, npm paketi |
 | `docs/adr/0022-stack-skill-paketleri.md` | ADR 0022 — Stack skill paketleri: dil ve teknoloji skill'leri projeye seçimle gider |
+| `docs/adr/0023-is-sirasi-arac-disiplini.md` | ADR 0023 — İş sırası ve araç disiplini: odak kalıcı sırada, tekrar eden betik kalıcı araçta |
 | `docs/handoff.md` | Handoff — agent-env-setup |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
 | `docs/index.md` | agent-env-setup — Dokümantasyon |
@@ -223,4 +228,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 47 · Ekip: 3 · Script: 39 · Doküman: 34
+- Şablon: 15 · Şema: 14 · Skill: 49 · Ekip: 3 · Script: 41 · Doküman: 35

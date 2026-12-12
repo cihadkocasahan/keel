@@ -48,3 +48,5 @@ sql-core	capability	stack paketi sql: parametreli sorgu ve göç
 shell-bash	capability	stack paketi shell: güvenli Bash betiği
 powershell-core	capability	stack paketi powershell: StrictMode, 5.1/7 uyumu
 docker-core	capability	stack paketi docker: çok aşamalı, root olmayan imaj
+odak-sira	component	odak kilidi ve iş sırası: tek aktif iş, öncelikli sıra (kit.mjs queue)
+arac-disiplini	component	araç sırası ve tekrar eden betiği kalıcı araca çevirme (kit.mjs toolbox)

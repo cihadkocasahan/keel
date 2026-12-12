@@ -5,6 +5,7 @@
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **İş sırası ve araç disiplini (2026-12-12, ADR 0023, 0.39.0):** `kit.mjs queue` + `.agents/queue.md` (yoksa ilk komut yazar; tek aktif iş, öncelikli sıra, değerlendirilecekler; `open` `İş sırası:` satırı) ve `kit.mjs toolbox` + `.agents/toolbox.json` + `tools/` (araç sırası, tekrar eden betiği kalıcı araca çevirme, `scan`). Skill'ler `odak-sira`, `arac-disiplini`; lite yük ve `0.39.0` göçü eski kuyruğu taşır.
 - **Şema motoru Node'da (2026-12-12):** `ask` ve `fill` `kit.mjs` komutları (`scripts/lib/{ask,fill}.mjs`); `.ps1` betikleri ince sarmalayıcı. 14 şemanın hepsinde PowerShell sürümüyle bayt bayt aynı cevap ve çıktı ölçüldü. Test: `tests/fill.test.mjs`.
 - **Ajan kendisi yükseltir (2026-12-12):** projede `node .agents/bin/kit.mjs upgrade [--dry-run]` kiti künyedeki `sourceKit`, `AGENT_KIT_DIR` ya da `~/.agent-env-setup` yolundan bulup orada çalıştırır; kitteki `upgrade` kilitsiz projede `adopt` yapar. `open` kit daha yeniyse `Kit güncellemesi` satırı verir; yönetilen blok, `project-bootstrap` (Mod D) ve `session-bootstrap` ajana planı okuyup uygulamasını ve `[manual]` satırlarını çözmesini söyler. Test: `tests/self-upgrade.test.mjs`.
 - **ADR 0016 dilim 5 — TAMAM (2026-12-12):** depo proje kopyası taşımaz: `projects/` ve `kits/` git'ten çıktı (`.gitignore`; yalnız yerel çalışma alanı). `sync-kit.ps1` lite projede `kit.mjs upgrade` (kilitli) ya da `adopt` (kilitsiz) çağırır ve sonra `verify` koşar; full profilde klasör kopyası sürer. Yükseltme projenin `INDEX.md` dosyasını yeniden üretir. `INDEX.md`'den kopya bölümü kalktı; CI kopya döngüleri kalktı.
@@ -54,6 +55,8 @@
 
 ## Son kararlar (ADR)
 <!-- @id:DECISIONS @required:false -->
+
+- ADR 0023: odak kilidi `.agents/queue.md` sırasında (yoksa ilk `queue add` yazar), komut `kit.mjs queue`; araç sırası MCP → kit → kayıtlı araç → stack → Node, tekrar eden betik `kit.mjs toolbox new` ile `tools/` altında kalıcı araç.
 
 - Açılış özeti iki proje yetenek dizinini tarar ve aynı klasör adında sürüm kontrolündeki kaynak dizini önce okur. Ortak orkestrasyon sözleşmesi alt ajan kapsamını, bekleyen işin sorumlusunu ve bağımsız inceleme kanıtını belirtir.
 

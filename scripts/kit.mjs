@@ -28,6 +28,8 @@
 //   node scripts/kit.mjs new-skill|new-skills|new-team|extend-skill|new-template|new-kit ... (make.mjs)
 //   node scripts/kit.mjs team <ekip> [--pass N [--run]] [--fail N --note ".."]
 //   node scripts/kit.mjs memory-sink --message "<özet>" [--project <ad>] [--sha <kısa>] [--next "<sıradaki>"]
+//   node scripts/kit.mjs queue [list|add|start|done|prio|move|drop|import] ... (queue.mjs, ADR 0023)
+//   node scripts/kit.mjs toolbox [list|new|add|remove|run|scan] ... (toolbox.mjs, ADR 0023)
 //   node scripts/kit.mjs help
 //
 // Üretilen projede aynı dosya .agents/bin/kit.mjs olarak durur (ADR 0016); komutlar aynıdır.
@@ -72,7 +74,7 @@ const self = path.relative(defaultRoot, path.join(here, 'kit.mjs')).split(path.s
 
 // PowerShell alışkanlığı da kabul edilir: -Root x / --root x, -Strict / --strict.
 function parseArgs(argv) {
-  const opts = { _: [] };
+  const opts = { _: [], __raw: argv };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const m = a.match(/^--?([A-Za-z][\w-]*)(?:=([\s\S]*))?$/);
@@ -129,6 +131,8 @@ const COMMANDS = {
     : (console.error('install kitin kendi klasöründen çalışır: node <kit>/scripts/kit.mjs install (ya da npx agent-env-setup install)'), 2)),
   uninstall: (o) => lazy('./lib/install.mjs', 'runUninstallCli')({ dryRun: !!o['dry-run'], asJson: !!o.json }),
   packs: (o) => lazy('./lib/packs.mjs', 'runPacksCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, add: o.add && o.add !== true ? String(o.add) : '', remove: o.remove && o.remove !== true ? String(o.remove) : '', set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json }),
+  queue: (o) => lazy('./lib/queue.mjs', 'runQueueCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, p: o.p ?? o.prio, later: !!o.later, note: o.note, force: !!o.force, json: !!o.json, dryRun: !!o['dry-run'] }),
+  toolbox: (o) => lazy('./lib/toolbox.mjs', 'runToolboxCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, desc: o.desc, run: o.run, file: o.file, force: !!o.force, json: !!o.json }),
   conform: (o) => lazy('./lib/conform.mjs', 'runConformCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, fix: !!o.fix, asJson: !!o.json }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
   help: () => {
@@ -178,6 +182,10 @@ komutlar:
   uninstall  makine kurulumunu geri alır (skill'ler, AGENT_KIT_DIR, kit komutu, yapılandırma); kit klasörüne dokunmaz  (--dry-run --json)
   packs    stack skill paketleri: seçili, algılanan, eksik; künyeyi değiştirir, dosyaları upgrade yazar  (--root <proje> --add a,b --remove a --set auto|a,b --json)
            paketler: base rust ts js react web webtest py go delphi pascal sql shell powershell docker
+  queue    iş sırası (odak kilidi): tek aktif iş, öncelikli sıra, değerlendirilecekler; .agents/queue.md  (list | add "<iş>" --p P0|P1|P2 --later --note
+           | start [<n>] --force | done [<n>] --note | prio <n> <P0|P1|P2|?> | move <n> <m> | drop <n> --note | import)
+  toolbox  araç disiplini: araç sırası, projenin kayıtlı araçları (.agents/toolbox.json), tekrar eden betiği kalıcı araca çevirme
+           (list | new <ad> --desc | add <ad> --run|--file --desc | remove <ad> | run <ad> [arg] | scan: 0 temiz, 2 bulgu)
   conform  kit standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack paketi; 0 uyumlu, 2 bulgu  (--root <proje> --fix --json)
   status   projenin kit kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
   manifest [kit] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)

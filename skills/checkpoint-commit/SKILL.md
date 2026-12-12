@@ -1,7 +1,7 @@
 ---
 name: checkpoint-commit
 description: "Her biten adımı kapılardan geçirip commitler: verify, index, handoff denetimi, seçili dosyalar, İngilizce mesaj ve bellek notu tek komutta (checkpoint). Paralel oturumda kapsamlı commit, milestone kapanışında tek arşiv. 'Commit at', 'adımı kaydet', 'milestone kapat' dendiğinde ve her dilim bitişinde kullanılır."
-version: 0.1.0
+version: 0.2.0
 updated: 2026-12-12
 based_on: kit-akis, .agents/workflows/orchestration.md §2 ve §7
 ---
@@ -34,6 +34,7 @@ based_on: kit-akis, .agents/workflows/orchestration.md §2 ve §7
 6. Milestone kapanışı: `node scripts/kit.mjs checkpoint --all --milestone "<ad>" --message "<özet>"` (tek arşiv ve devir kaydı).
 7. Kit hizalaması bekleyen dosyaları kendi işinle karıştırma: ayrı `chore: align project with agent kit` commit'i (orkestrasyon §7).
 8. `git status --short` temiz mi bak; kalan dosya bu adımın değilse dokunma.
+9. Commitlenen adım aktif işi bitirdiyse `node scripts/kit.mjs queue done --note "<kanıt>"`; sırayı yeniden düzenleyip sıradakine geç (`odak-sira`).
 <!-- @end -->
 
 ## 4. Çıktılar

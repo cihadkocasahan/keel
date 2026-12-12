@@ -39,7 +39,8 @@ Okumadan dosya yazma. `CONTEXT.md` yoksa veya bayatsa ilk iş onu güncellemek. 
 - **R6 — Doğrulamasız bitirme yok.** İş "bitti" demek için `node scripts/kit.mjs verify` FAIL üretmemeli.
 - **R7 — Sır yazma.** Token, parola, bağlantı dizesi hiçbir `.md`/`.json` dosyasına yazılmaz; env değişkeni adıyla anılır.
 - **R8 — Branch standardı.** `develop` = günlük iş; `master` = milestone kapanınca merge + tag (`main` dalı kullanılmaz). Projelerde dal seçimi `branchStrategy` (ADR 0017).
-- **R9 — Odak kilidi (daldan dala atlama yok).** Aktif dilim bitip doğrulanmadan farklı konuda yeni prompt gelirse elindeki işi yarım bırakıp yeni konuya geçme; yeni isteği `.agents/user-profile.md` → `Bekleyen Kuyruk` altına öncelik sırasıyla (`P0`/`P1`/`P2`) not et, mevcut işi bitirip sonra kuyruktan devam et (kullanıcı açıkça "elindekini durdur" demedikçe).
+- **R9 — Odak kilidi ve iş sırası.** Tek aktif iş; doğrulanıp bitmeden başka konuya geçme (kullanıcı açıkça "elindekini durdur" demedikçe). Araya giren ayrı istek `node scripts/kit.mjs queue add "<iş>" --p P0|P1|P2`, önemi belirsiz söz `--later` ile sıraya girer; iş bitince sırayı mevcut duruma göre yeniden düzenle, sonra sıradakine geç (`odak-sira`, ADR 0023).
+- **R10 — Araç disiplini.** Betik yazmadan önce sırayla: oturumdaki MCP aracı → kit komutu (`kit.mjs help`) → projenin kayıtlı aracı (`kit.mjs toolbox`) → stack'in kendi aracı → yeni araç Node'da. Aynı ihtiyaç ikinci kez geliyorsa geçici betik yazma, `kit.mjs toolbox new` ile kalıcı araca çevir (`arac-disiplini`).
 
 ## 3. Komutlar
 
@@ -48,6 +49,8 @@ Skill dizini (orkestratör `kit-akis`; ayrıntı skill'de, burada yalnız ne zam
 | Ne zaman | Skill |
 |---|---|
 | Oturum başı, devir alındı | `session-bootstrap` → `session-openup` |
+| Yeni istek ya da araya giren söz, iş bitti, "sıradaki ne" | `odak-sira` (`kit.mjs queue`) |
+| Betik yazmadan önce, aynı işi ikinci kez yaparken | `arac-disiplini` (`kit.mjs toolbox`) |
 | Kit kökünde katman/komut kararı; skill/ekip/şablon/kit/proje üretimi; CI | `kit-yonetimi` (§9 komutlar, §10 tuzaklar) |
 | Bir adım bitti, commit, milestone | `checkpoint-commit` |
 | Oturum/iş bitiyor, devir | `session-close` |
@@ -90,6 +93,8 @@ agent.config.json      kimlik kartı: kind, kitVersion, şablonlar, init geçmi�
   kit-alignment.json    hizalama sonrası kaydedilen commit kapsamı
   claims.md            oturum kapsamı sorgulama talimatı (`node scripts/kit.mjs session` yönetir)
   user-profile.md      kullanıcı tarzı, kırmızı çizgiler, P0/P1 isterler (`.template.md` şablonundan)
+  queue.md             iş sırası: tek aktif iş, öncelikli sıra, değerlendirilecekler (`kit.mjs queue`; yoksa ilk `add` yazar)
+  toolbox.json         projenin kayıtlı araçları (`kit.mjs toolbox`; projede, yoksa ilk `new`/`add` yazar)
   adapters/            platform runtime eşlemeleri (`README.md` kayıt tablosu, `_template.md`; Claude Code · Codex · Kiro · Devin · Antigravity)
   rules/audit.rules    node scripts/kit.mjs verify'in uyguladığı makine kuralları (TSV)
   rules/skills.rules   skill türleri: component | capability (TSV)

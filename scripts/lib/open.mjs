@@ -9,6 +9,7 @@ import { checkBranches, readStrategy } from './branch.mjs';
 import { LOCK_PATH, lockStatus, readLock, validateLock } from './lock.mjs';
 import { findKit, isKitRoot, kitVersionAt, versionNewer } from './util.mjs';
 import { findMem0, memoryLine } from './memory-sink.mjs';
+import { formatSummary, queueSummary } from './queue.mjs';
 
 const read = (p) => readFileSync(p, 'utf8').replace(/^\uFEFF/, '');
 const json = (p) => { try { return JSON.parse(read(p)); } catch { return null; } };
@@ -161,6 +162,7 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     memory: findMem0({ root, env, home: home ?? env.USERPROFILE ?? env.HOME }),
     branch: { strategy: readStrategy(root).name ?? 'geçersiz', notes: checkBranches(root).filter((f) => f.severity === 'INFO').map((f) => f.message) },
     briefMissing: thinBrief,
+    queue: queueSummary(root),
     missing,
   };
 }
@@ -205,6 +207,8 @@ export function formatOpen(r) {
   lines.push(`Denetim: verify ${r.verify.fail ? 'BAŞARISIZ' : 'TAMAM'} (${r.verify.fail} FAIL, ${r.verify.warn} WARN)`);
   for (const f of r.verify.findings.slice(0, 5)) lines.push(`  [${f.severity}] ${f.id} ${f.message}${f.file ? ' → ' + f.file : ''}`);
   lines.push(`Sıradaki adım: ${r.next || '[?] CONTEXT.md içinde yok'}`);
+  // ADR 0023: odak kilidi kalıcı sırada; ajan yeni isteği sıraya alır, aktif iş bitmeden konuyu değiştirmez.
+  if (r.queue) lines.push(formatSummary(r.queue, { bin: existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts', skill: existsSync(path.join(r.root, 'skills/odak-sira/SKILL.md')) }));
   if (r.briefMissing && existsSync(path.join(r.root, 'skills/proje-tarifi/SKILL.md'))) lines.push('Proje tarifi: eksik — skills/proje-tarifi/SKILL.md (algılanamayanı kullanıcıya sor: amaç, alan, bitiş ölçütü…; CONTEXT.md ve agent.config.json brief alanına yaz)');
   // ADR 0019: AGENTS.md kısa kural + dizin; akış orkestratör skill'inde. Hook'la açılan araç da bunu görür.
   if (existsSync(path.join(r.root, 'skills/kit-akis/SKILL.md'))) lines.push('Akış: skills/kit-akis/SKILL.md — duruma uyan skill\'i seç (AGENTS.md §3 dizini); araç skill yüklemiyorsa SKILL.md dosyasını oku');

@@ -30,7 +30,7 @@ based_on: skill-creator (Anthropic), kit-yonetimi, templates/skill.md, templates
 
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
-1. Önce ara: `skills/` ve `teams/` içinde aynı işi yapan yetenek varsa yenisini üretme; ya onu kullan ya türevini üret.
+1. Önce ara: `skills/` ve `teams/` içinde aynı işi yapan yetenek varsa yenisini üretme; ya onu kullan ya türevini üret. Tekrar eden şey bir prosedür değil bir betikse skill değil araç üret: `node scripts/kit.mjs toolbox new <ad>` (`arac-disiplini`).
 2. Türü seç: tek iş → skill; kitteki bir skillin projeye uyarlanması → türev; birden çok rol ve kapı → ekip.
 3. Adı kısa ve küçük harfli seç (slug otomatik üretilir); açıklamaya ne yaptığını ve hangi cümlelerle tetiklendiğini yaz.
 4. Cevapları bir JSON dosyasına yaz (alanlar: TITLE, DESCRIPTION, WHEN, INPUTS, STEPS, OUTPUTS, CHECKLIST, ANTI, SOURCES, REFS) ve etkileşimsiz üret: `node scripts/kit.mjs new-skill "<Ad>" --answers <json> --non-interactive`.

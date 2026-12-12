@@ -1,7 +1,7 @@
 ---
 name: session-close
 description: "Oturum kapanışında çalışır: doğrulamayı yeşile alır, canlı durumu, changelog'u ve devir notunu yazar, oturum kaydını kapatır; bir sonraki oturumun sıfırdan başlamasını engeller. İş bittiğinde, oturum kapanırken veya başka ajana devretmeden önce kullanılır."
-version: 0.2.0
+version: 0.3.0
 updated: 2026-12-12
 based_on: kit-akis
 ---
@@ -29,7 +29,8 @@ based_on: kit-akis
 1. `node scripts/kit.mjs verify` → 0 FAIL ve `node scripts/kit.mjs doc-check` temiz olana kadar düzelt. Kırmızı kapatma yok.
 2. `CONTEXT.md`: aşama, son kararlar, açık sorular, sıradaki adım (tek komut).
 3. `CHANGELOG.md` → `[Unreleased]`; karar niteliğinde seçim yapıldıysa ADR (`docs-sync`).
-4. `docs/handoff.md` (en fazla 30 satır): biten, yarım kalan, sıradaki komut, tuzaklar.
+4. `docs/handoff.md` (en fazla 30 satır): biten, yarım kalan, sıradaki komut, tuzaklar. İş sırası: biten iş `node scripts/kit.mjs queue done`, yarım iş aktif kalır; devre aktif işi ve sıradaki ilk işi yaz (`odak-sira`).
+4a. Araç taraması: `node scripts/kit.mjs toolbox scan`. Bu oturumda yazılan ve tekrar kullanılacak betiği kaydet (`toolbox add` / `toolbox new`), tek seferliği sil (`arac-disiplini`).
 5. Oturum kaydı açtıysan kapat: `node scripts/kit.mjs session end --id <kimlik> --summary "<biten ve kalan>" --next "<komut>"`; başka ajana devrediyorsan `--to-agent "<ad>" --verification "<komut ve sonuç>"` ekle ve kimliği ilet.
 6. Kapanış denetimi: `node scripts/kit.mjs context close --compact` (çıkış kodu sorun sayısıdır; 0 olmalı).
 7. Son durumu `checkpoint-commit` ile commitle (yalnız durum ve devir dosyaları).

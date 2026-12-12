@@ -46,7 +46,8 @@
 - **Her adım commit.** Biten adım `node scripts/kit.mjs checkpoint` ile kapılardan geçip commitlenir (`checkpoint-commit`).
 - **Dal stratejisi.** `agent.config.json` → `branchStrategy` (ADR 0017); dal açıp birleştirmeden önce `dal-stratejisi`. `main` kullanılmaz.
 - **Projeye Skill ve Ekip.** Tekrar eden iş ya da birlikte çalışan roller için elle SKILL.md yazma; `skill-uretici` ile üret.
-- **R9 — Odak kilidi.** Aktif dilim bitip doğrulanmadan farklı konuda istek gelirse onu `.agents/user-profile.md` → `Bekleyen Kuyruk` altına (`P0`/`P1`/`P2`) yaz, elindekini bitir (kullanıcı "elindekini durdur" demedikçe).
+- **R9 — Odak kilidi ve iş sırası.** Tek aktif iş; doğrulanıp bitmeden başka konuya geçme (kullanıcı "elindekini durdur" demedikçe). Araya giren istek `node scripts/kit.mjs queue add "<iş>" --p P0|P1|P2` (belirsizse `--later`); iş bitince sırayı yeniden düzenle (`odak-sira`).
+- **R10 — Araç disiplini.** Betik yazmadan önce: MCP aracı → kit komutu → kayıtlı araç (`node scripts/kit.mjs toolbox`) → stack aracı → yeni araç Node'da; ikinci kez gelen ihtiyaç `toolbox new` ile kalıcı araç olur (`arac-disiplini`).
 
 ## 3. Komutlar
 
@@ -55,6 +56,8 @@ Skill dizini (orkestratör `kit-akis`; her skill `skills/<ad>/SKILL.md`):
 | Ne zaman | Skill | Ana komut |
 |---|---|---|
 | Oturum başı, devir alındı | `session-bootstrap` → `session-openup` | `node scripts/kit.mjs open --task "<istek>"` |
+| Yeni istek, araya giren söz, iş bitti | `odak-sira` | `node scripts/kit.mjs queue` |
+| Betik yazmadan önce, tekrar eden iş | `arac-disiplini` | `node scripts/kit.mjs toolbox` |
 | Bir adım bitti, commit, milestone | `checkpoint-commit` | `node scripts/kit.mjs checkpoint --message "<özet>" --files <a,b>` |
 | İş/oturum bitiyor, devir | `session-close` | `node scripts/kit.mjs context close` |
 | Kit hizası geride, yükseltme | `kit-upgrade` | `node scripts/kit.mjs upgrade --dry-run` |

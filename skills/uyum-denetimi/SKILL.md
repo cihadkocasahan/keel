@@ -38,6 +38,7 @@ based_on: kit-akis, ADR 0015, ADR 0019, ADR 0020
 | `stack` | Algılanan stack için skill yok | `proje-tarifi`, sonra `skill-uretici` |
 
 3. Güvenli onarım için `node scripts/kit.mjs conform --fix`, kalanlar için tablodaki skill.
+3a. Projenin kendi betikleri için tek dil ve kayıt: `node scripts/kit.mjs toolbox scan` (kayıtsız, çift dilli, karışık dilli betik; `arac-disiplini`).
 4. Yeni yazdığın komut örnekleri tek dilde olsun: `node scripts/kit.mjs <komut> --uzun-ad`. PowerShell yalnız Windows sarmalayıcısı olarak kalır, talimatta yazılmaz.
 5. Sonucu tek satırla raporla: bulgu sayısı, onarılan, kalan ve kalanın sahibi.
 <!-- @end -->

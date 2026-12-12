@@ -10,11 +10,12 @@
 ## 2. Kırmızı Çizgiler (Unutma)
 - Ajan inisiyatifine bırakınca atlanan adımları (ekip, test, oturum kilidi, handoff) script/şablonla otomatikleştir.
 - Mevcut kodu veya kullanıcı verisini ezmeden, kayıpsız ilerle.
-- Daldan dala atlama yok: farklı konuda yeni istek gelirse elindeki işi bitirmeden geçme; `Bekleyen Kuyruk` altına öncelik sırasıyla not et, elindekini bitirip sonra geç.
+- Daldan dala atlama yok: farklı konuda yeni istek gelirse elindeki işi bitirmeden geçme; `kit.mjs queue add` ile sıraya al (ADR 0023), elindekini bitirip sırayı yeniden düzenle, sonra geç.
+- Aynı ihtiyaç için tekrar tekrar betik yazma: önce MCP, kit komutu ve kayıtlı araç (`kit.mjs toolbox`); ikinci kez gelen iş kalıcı araca çevrilir.
 
 ## 3. Aktif İsterler ve Öncelikler
 - **[P0]** `(aktif birincil ister veya hedef)`
 - **[P1]** `(ikincil isterler — sohbet bölünse de atlanmaz)`
 
 ## 4. Bekleyen Kuyruk (Sıraya Alınanlar)
-- **[KUYRUK]** `(aktif iş bitince sıraya alınacak yeni istekler — P0/P1/P2 sırasıyla)`
+- İş sırası artık `.agents/queue.md` dosyasında (`kit.mjs queue`, ADR 0023).
