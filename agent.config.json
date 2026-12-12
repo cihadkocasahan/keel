@@ -3,7 +3,7 @@
     "kind":  "kit",
     "name":  "agent-env-setup",
     "slug":  "agent-env-setup",
-    "kitVersion":  "0.41.0",
+    "kitVersion":  "0.42.0",
     "initializedAt":  "2026-11-15T18:27:08",
     "updatedAt":  "2026-12-05T04:35:00",
     "answers":  "",

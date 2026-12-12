@@ -16,7 +16,7 @@ export function writeManifest(file, { kind, name, slug, kitVersion, templates = 
     answers: answers || (prev?.answers ? String(prev.answers) : ''),
     templates: [...templates], outputs: [...outputs], history,
   };
-  for (const [k, v] of Object.entries({ profile, stack, sourceKit, branchStrategy })) {
+  for (const [k, v] of Object.entries({ profile, stack, sourceKit, branchStrategy, sessionRemote: '' })) {
     if (v) card[k] = v;
     else if (prev && prev[k] !== undefined) card[k] = String(prev[k]);
   }

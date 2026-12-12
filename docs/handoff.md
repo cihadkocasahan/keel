@@ -2,7 +2,7 @@
 # Handoff — agent-env-setup
 
 - **Tarih:** 2026-12-12
-- **Son iş:** Full profil taşımasının ilk adımı: şema motoru (`ask`, `fill`) Node'da; `.ps1` sarmalayıcı.
+- **Son iş:** feat: separate clones share sessions through a remote ref and session branches (ADR 0026)
 - **Durum:** Bulut oturumunda tamamlandı; Windows CI sonucu GitHub'da okunmalı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -21,6 +21,7 @@
 - `scripts/workflow.ps1` PowerShell girişi eklendi. Windows PowerShell 5.1’de Init Lite/Full, hizalama ve tırnaklı Türkçe kanıt aktarımı geçti. `List` komutu dış kopyalarda doğrulandı.
 - 12 dış proje doğrulandı: proje-e, proje-m, proje-t, proje-a, proje-p, proje-c, proje-d, proje-e-delphi, proje-g, proje-h, proje-r ve proje-s. Son `DryRun` fark bulmadı.
 - Handoff pilotunda kit ve relay adımları tamamlandı. Node testleri 4/4, Init Lite/Full, hizalama, yeniden üretim ve MCP sorgusu geçti.
+- 2026-12-12 — feat: separate clones share sessions through a remote ref and session branches (ADR 0026)
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
@@ -29,7 +30,9 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
+
 Full profil Node'a (karar 2026-12-12): `fill`/`ask`, `kit.mjs init --profile full` ve hizalama bitti, `sync-kit` full projeleri de `upgrade`/`adopt` ile yükseltir; kit tarafı üreticiler (`new-template`, `new-skill(s)`, `new-team`, `extend-skill`, `team`, `new-kit`) de Node'da, `align` ve `sync` de; test betikleri (`flow-test`, `flow-converge`, `alignment-test`, `rebuild`, `production-converge`) ve MCP sunucusu da Node'da, `_lib.ps1` kalktı; `project-workflow-test.ps1` yalnız projelere giden PowerShell giriş noktalarını sınar. Projeler kendi skill/türev/ekibini kit standardında üretir (`skills/skill-uretici`, `upgrade` ile eski projelere de gider). Lite projeler de sprint planlar (`sprint-plan`, `docs/sprint-NNN.md`). Dal stratejisi seçilebilir (`branchStrategy`: develop-master, trunk, gitflow; ADR 0017). Sprintler `kit.mjs sprint open/close` ile açılıp kapanır (kapılar, milestone commit, stratejiye göre merge + tag). Onaylanan SDLC adımları bitti. Mevcut projeler ajanın işi: projede `node .agents/bin/kit.mjs upgrade --dry-run` (eski düzende kit kökünden `upgrade <proje>`).
+
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->

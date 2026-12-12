@@ -29,13 +29,16 @@ export function writeAtomic(file, text) {
   finally { rmSync(temp, { force: true }); }
 }
 
-const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+export const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
 // Proje başına makine çapında kilit (oturum kaydı ve checkpoint aynı anda yazmasın).
 // PowerShell'deki adlandırılmış Mutex'in karşılığı: geçici klasörde tek bir dizin.
+// Aynı süreç içinde iç içe çağrı kilidi yeniden almaz (araçlar eşzamanlıdır; iç içe çağrı güvenlidir).
+const heldLocks = new Set();
 export function withProjectLock(root, fn, { timeoutMs = 30000, staleMs = 120000 } = {}) {
   let key = path.resolve(root);
   if (path.sep === '\\') key = key.toUpperCase();
+  if (heldLocks.has(key)) return fn();
   const dir = path.join(os.tmpdir(), 'agent-kit-' + createHash('sha256').update(key).digest('hex').slice(0, 32) + '.lock');
   const deadline = Date.now() + timeoutMs;
   for (;;) {
@@ -47,7 +50,8 @@ export function withProjectLock(root, fn, { timeoutMs = 30000, staleMs = 120000 
       sleep(50);
     }
   }
-  try { return fn(); } finally { rmSync(dir, { recursive: true, force: true }); }
+  heldLocks.add(key);
+  try { return fn(); } finally { heldLocks.delete(key); rmSync(dir, { recursive: true, force: true }); }
 }
 
 

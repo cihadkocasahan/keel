@@ -74,12 +74,14 @@ function excludeWorktrees(info) {
 }
 
 // Yeni çalışma ağacı ve dal: base dalından `branch` açılır. Dönüş: { top, project } (project = ağaçtaki proje kökü).
+export const worktreeTop = (info, name) => path.join(info.mainTop, WORKTREE_DIR, name);
+
 export function addWorktree(info, { name, branch, base }) {
-  const top = path.join(info.mainTop, WORKTREE_DIR, name);
+  const top = worktreeTop(info, name);
   if (existsSync(top)) throw new Error(`Çalışma ağacı klasörü zaten var: ${top}`);
   excludeWorktrees(info);
   mkdirSync(path.dirname(top), { recursive: true });
-  const args = branch ? ['worktree', 'add', '-q', '-b', branch, top, base] : ['worktree', 'add', '-q', top, base];
+  const args = branch ? ['worktree', 'add', '-q', '--no-track', '-b', branch, top, base] : ['worktree', 'add', '-q', top, base];
   const r = gitIn(info.mainTop, args);
   if (r.status !== 0) throw new Error(`Çalışma ağacı açılamadı: ${(r.stderr || r.stdout).trim()}`);
   return { top: real(top), project: path.join(real(top), info.rel) };

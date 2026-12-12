@@ -1,6 +1,6 @@
 # INDEX — agent-env-setup
 
-> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.41.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.42.0` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/kit.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -185,6 +185,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0023-is-sirasi-arac-disiplini.md` | ADR 0023 — İş sırası ve araç disiplini: odak kalıcı sırada, tekrar eden betik kalıcı araçta |
 | `docs/adr/0024-dokuman-kapisi.md` | ADR 0024 — Doküman kapısı, ADR komutu ve eksik proje dokümanları |
 | `docs/adr/0025-paralel-oturum-worktree.md` | ADR 0025 — Paralel oturumlar için worktree ve kısa ömürlü dal |
+| `docs/adr/0026-uzak-oturum-dali.md` | ADR 0026 — Ayrı klonlar için uzak dal ve uzak oturum kaydı |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/handoff.md` | Handoff — agent-env-setup |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
@@ -232,4 +233,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 49 · Ekip: 3 · Script: 42 · Doküman: 38
+- Şablon: 15 · Şema: 14 · Skill: 49 · Ekip: 3 · Script: 42 · Doküman: 39

@@ -10,7 +10,7 @@
 //   node scripts/kit.mjs init "<Ad>" [--path <klasör> | --destination <üst>] [--stack ...] [--packs auto|a,b] [--git] [--align] [--replace]
 //   node scripts/kit.mjs packs [--root <proje>] [--add a,b] [--remove a] [--set auto|a,b] [--json]
 //   node scripts/kit.mjs workflow-init --root <proje> [--stack generic]
-//   node scripts/kit.mjs session <start|heartbeat|end|release|list|show|redact> [--path <proje>] ...
+//   node scripts/kit.mjs session <start|heartbeat|end|release|list|show|redact|merge|remote> [--path <proje>] ...
 //   node scripts/kit.mjs checkpoint --message "<özet>" (--files a,b | --files-from <dosya> | --all) [--project <klasör>]
 //   node scripts/kit.mjs context <open|close> [--root <proje>] [--compact] [--handoff-id <kimlik>] [--skip-verify]
 //   node scripts/kit.mjs doc-check [--root <proje>] [--strict]
@@ -150,6 +150,7 @@ komutlar:
   workflow-init [kit] projeye ekip ve kapı profilini yazar, varsa korur  (--root <proje> --stack generic)
   session  oturum kaydı, kapsam kilidi, devir; paralelde worktree + dal  (start|heartbeat|end|release|list|show|redact --path <proje>
            --agent --scope a,b --scope-from <dosya> --from-handoff --to-agent --stage --summary --next --force --isolate --no-isolate --merge --skip-gates)
+           ayrı klonlar: remote on [--remote origin]|off|status (uzak dal modu); merge --id <kimlik>|--all (teslim edilen dalları birleştirir)
   checkpoint kapıları koşar ve seçilen dosyaları commit eder  (--message --files a,b|--files-from|--all
            --project --session-id --dry-run --milestone --evidence|--acknowledge-critical
            --no-docs "<neden>": doküman kapısını gerekçeyle geçer)

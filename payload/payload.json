@@ -18,6 +18,7 @@
       ".agents/bin/lib/util.mjs": "scripts/lib/util.mjs",
       ".agents/bin/lib/session.mjs": "scripts/lib/session.mjs",
       ".agents/bin/lib/worktree.mjs": "scripts/lib/worktree.mjs",
+      ".agents/bin/lib/session-remote.mjs": "scripts/lib/session-remote.mjs",
       ".agents/bin/lib/checkpoint.mjs": "scripts/lib/checkpoint.mjs",
       ".agents/bin/lib/context.mjs": "scripts/lib/context.mjs",
       ".agents/bin/lib/doc-check.mjs": "scripts/lib/doc-check.mjs",

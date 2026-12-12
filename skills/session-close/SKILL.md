@@ -1,7 +1,7 @@
 ---
 name: session-close
 description: "Oturum kapanışında çalışır: doğrulamayı yeşile alır, canlı durumu, changelog'u ve devir notunu yazar, oturum kaydını kapatır; bir sonraki oturumun sıfırdan başlamasını engeller. İş bittiğinde, oturum kapanırken veya başka ajana devretmeden önce kullanılır."
-version: 0.4.0
+version: 0.5.0
 updated: 2026-12-12
 based_on: kit-akis
 ---
@@ -31,7 +31,7 @@ based_on: kit-akis
 3. `CHANGELOG.md` → `[Unreleased]`; karar niteliğinde seçim yapıldıysa ADR (`docs-sync`).
 4. `docs/handoff.md` (en fazla 30 satır): biten, yarım kalan, sıradaki komut, tuzaklar. İş sırası: biten iş `node scripts/kit.mjs queue done`, yarım iş aktif kalır; devre aktif işi ve sıradaki ilk işi yaz (`odak-sira`).
 4a. Araç taraması: `node scripts/kit.mjs toolbox scan`. Bu oturumda yazılan ve tekrar kullanılacak betiği kaydet (`toolbox add` / `toolbox new`), tek seferliği sil (`arac-disiplini`).
-5. Oturum kaydı açtıysan kapat: `node scripts/kit.mjs session end --id <kimlik> --summary "<biten ve kalan>" --next "<komut>"`; başka ajana devrediyorsan `--to-agent "<ad>" --verification "<komut ve sonuç>"` ekle ve kimliği ilet. Oturumun kendi çalışma ağacı ve dalı varsa (izole oturum) iş bittiğinde `--merge` ekle: iş dalındaki yenileri dalına alır, `verify --strict` koşar, iş dalına `--no-ff` birleştirir, ağacı ve dalı siler. Çakışırsa durur ve oturum açık kalır: ağaçta `git merge <iş dalı>` ile çöz, commit et, yeniden dene. Devrederken `--merge` verme; devralan `session start --from-handoff <kimlik>` ile aynı ağaçta sürer (ADR 0025).
+5. Oturum kaydı açtıysan kapat: `node scripts/kit.mjs session end --id <kimlik> --summary "<biten ve kalan>" --next "<komut>"`; başka ajana devrediyorsan `--to-agent "<ad>" --verification "<komut ve sonuç>"` ekle ve kimliği ilet. Oturumun kendi çalışma ağacı ve dalı varsa (izole oturum) iş bittiğinde `--merge` ekle: iş dalındaki yenileri dalına alır, `verify --strict` koşar, iş dalına `--no-ff` birleştirir, ağacı ve dalı siler. Çakışırsa durur ve oturum açık kalır: ağaçta `git merge <iş dalı>` ile çöz, commit et, yeniden dene. Devrederken `--merge` verme; devralan `session start --from-handoff <kimlik>` ile aynı ağaçta sürer (ADR 0025). Projede uzak dal modu açıksa (`agent.config.json` → `sessionRemote`, ayrı klonlar ve bulut ajanları) `--merge` dalı uzağa **teslim eder**; iş dalına birleştirme iş dalının bulunduğu klonda `session merge --id <kimlik>` (ya da `--all`) ile yapılır ve iş dalını uzağa göndermek kullanıcının adımıdır (ADR 0026).
 6. Kapanış denetimi: `node scripts/kit.mjs context close --compact` (çıkış kodu sorun sayısıdır; 0 olmalı).
 7. Son durumu `checkpoint-commit` ile commitle (yalnız durum ve devir dosyaları).
 8. İsteğe bağlı: tekrar eden tuzaklar için `node scripts/kit.mjs session-retro --last 5`.

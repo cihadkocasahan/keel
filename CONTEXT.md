@@ -5,6 +5,7 @@
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **Ayrı klonlar için uzak dal modu (2026-12-12, ADR 0026, 0.42.0):** `session remote on` ile oturum kaydı uzaktaki `refs/kit/sessions` başvurusunda karşılaştır-değiştir push ile paylaşılır; oturum dalı checkpoint'te uzağa gider, `end --merge` teslim eder, `session merge` iş dalının olduğu klonda birleştirir. Kit iş dalına ve master'a push etmez.
 - **Paralel oturumlar worktree + kısa dal (2026-12-12, ADR 0025, 0.41.0):** ikinci aktif oturum `session start` ile kendi `.zwork/worktrees/` ağacında ve iş dalından açılan `feature/<ajan>-<id>` dalında çalışır; kayıt ana ağaçta tek, `session end --merge` iş dalına `--no-ff` birleştirir ve temizler, çakışmada durur. `sprint close` ve dal normalizasyonu aktif oturumda dal değiştirmez.
 - **İş sırası ve araç disiplini (2026-12-12, ADR 0023, 0.39.0):** `kit.mjs queue` + `.agents/queue.md` (yoksa ilk komut yazar; tek aktif iş, öncelikli sıra, değerlendirilecekler; `open` `İş sırası:` satırı) ve `kit.mjs toolbox` + `.agents/toolbox.json` + `tools/` (araç sırası, tekrar eden betiği kalıcı araca çevirme, `scan`). Skill'ler `odak-sira`, `arac-disiplini`; lite yük ve `0.39.0` göçü eski kuyruğu taşır.
 - **Şema motoru Node'da (2026-12-12):** `ask` ve `fill` `kit.mjs` komutları (`scripts/lib/{ask,fill}.mjs`); `.ps1` betikleri ince sarmalayıcı. 14 şemanın hepsinde PowerShell sürümüyle bayt bayt aynı cevap ve çıktı ölçüldü. Test: `tests/fill.test.mjs`.

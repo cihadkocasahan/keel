@@ -18,7 +18,7 @@ import path from 'node:path';
 import { readStrategy, STRATEGIES } from './branch.mjs';
 import { verify } from './verify.mjs';
 import { isoLocal } from './util.mjs';
-import { readSessions } from './session.mjs';
+import { localSession, readSessions } from './session.mjs';
 
 export const STATE = '.agents/sprints.json';
 const fail = (message, exitCode = 2) => Object.assign(new Error(message), { exitCode });
@@ -167,7 +167,8 @@ export function rollChangelog(root, heading, { date = isoLocal().slice(0, 10), d
 
 export function assertNoActiveSessions(root, what) {
   let active = [];
-  try { active = readSessions(root).filter((x) => x.status === 'active'); } catch { active = []; }
+  // Uzak dal modunda başka klonların oturumları bu klonun dallarını kullanmaz (ADR 0026).
+  try { active = readSessions(root).filter((x) => x.status === 'active' && localSession(x, root)); } catch { active = []; }
   if (!active.length) return;
   throw fail(`${what} dal değiştirir; önce aktif oturumları kapatın (session end --merge ya da session end):\n  ${active.map((x) => `${x.id} (${x.agent}${x.isolated ? `, dal ${x.branch}` : ''})`).join('\n  ')}`);
 }

@@ -6,6 +6,8 @@
 #   .\scripts\session.ps1 -Action End -Id 20261205-034000-a1b2 -Merge   (izole oturumun dalını iş dalına birleştirir, ADR 0025)
 #   .\scripts\session.ps1 -Action Release -Id 20261205-034000-a1b2 -Reason "stale session"
 #   .\scripts\session.ps1 -Action List
+#   .\scripts\session.ps1 -Action Remote -Mode On -Remote origin   (ayrı klonlar için uzak dal modu, ADR 0026)
+#   .\scripts\session.ps1 -Action Merge -All   (uzak modda teslim edilen oturum dallarını iş dalına birleştirir)
 <#
 .SYNOPSIS
 Oturum kaydeder, kapsamı denetler ve kimlikle devir yapar.
@@ -19,9 +21,12 @@ Get-Help ./scripts/session.ps1 -Examples
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('Start', 'Heartbeat', 'End', 'Release', 'List', 'Show', 'Redact')]
+    [ValidateSet('Start', 'Heartbeat', 'End', 'Release', 'List', 'Show', 'Redact', 'Merge', 'Remote')]
     [string]$Action,
 
+    [ValidateSet('', 'On', 'Off', 'Status')]
+    [string]$Mode = '',
+    [string]$Remote,
     [string]$Path = '.',
     [string]$Id,
     [string]$Agent,
@@ -40,15 +45,18 @@ param(
     [switch]$Isolate,
     [switch]$NoIsolate,
     [switch]$Merge,
-    [switch]$SkipGates
+    [switch]$SkipGates,
+    [switch]$All
 )
 
 # Uygulama: node scripts/kit.mjs session (scripts/lib/session.mjs). Bu betik yalnız argümanları aktarır.
-$arguments = @('session', $Action.ToLowerInvariant(), "--path=$Path")
+$arguments = @('session', $Action.ToLowerInvariant())
+if ($Mode) { $arguments += $Mode.ToLowerInvariant() }
+$arguments += "--path=$Path"
 $options = [ordered]@{
     Id = 'id'; Agent = 'agent'; FromHandoff = 'from-handoff'; ToAgent = 'to-agent'; Verification = 'verification'
     Stage = 'stage'; Scope = 'scope'; ScopeFrom = 'scope-from'; Summary = 'summary'; Next = 'next'
-    Reason = 'reason'; StaleHours = 'stale-hours'
+    Reason = 'reason'; StaleHours = 'stale-hours'; Remote = 'remote'
 }
 foreach ($key in $options.Keys) {
     if ($PSBoundParameters.ContainsKey($key)) { $arguments += "--$($options[$key])=$($PSBoundParameters[$key])" }
@@ -58,6 +66,7 @@ if ($Isolate) { $arguments += '--isolate' }
 if ($NoIsolate) { $arguments += '--no-isolate' }
 if ($Merge) { $arguments += '--merge' }
 if ($SkipGates) { $arguments += '--skip-gates' }
+if ($All) { $arguments += '--all' }
 
 $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $node) {

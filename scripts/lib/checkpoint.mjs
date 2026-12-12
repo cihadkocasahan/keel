@@ -13,7 +13,8 @@ import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { pathWithin, protectRecord, readPathList, readSessions, sessionFiles, sessionTree } from './session.mjs';
+import { loadSessions, pathWithin, protectRecord, readPathList, sessionFiles, sessionTree } from './session.mjs';
+import { pushBranch, remoteOf } from './session-remote.mjs';
 import { samePath } from './worktree.mjs';
 import { verifyEvidence } from './project-workflow.mjs';
 import { docGate } from './doc-check.mjs';
@@ -219,12 +220,13 @@ export async function checkpoint(kitRoot, o, log = console.log) {
     throw fail('Kaydedilecek dosyaları --files veya --files-from ile belirtin. Tek başına çalışırken tüm değişiklikler için --all kullanın.');
   }
 
-  let sha = '', nextText = '';
+  let sha = '', nextText = '', pushOwn = null;
   try {
     const coord = sessionFiles(target).root;
     withProjectLock(coord, () => {
-      const active = readSessions(target).filter((s) => s.status === 'active');
+      const active = loadSessions(target, log).filter((s) => s.status === 'active');
       const own = o.sessionId ? active.find((s) => s.id === o.sessionId) : null;
+      if (own?.mergeState === 'ready') throw fail(`Oturum teslim edildi; yeni iş için yeni oturum açın: ${own.id}`);
       if (o.sessionId && !own) throw fail(`Aktif oturum bulunamadı: ${o.sessionId}`);
       // İzole oturum yalnız kendi çalışma ağacında commit atar; başka ağaçtaki oturumlar bu ağacı paylaşmaz.
       if (own?.worktree && !samePath(own.worktree, target)) throw fail(`Bu oturumun checkpoint'i kendi çalışma ağacında atılır: ${own.worktree}`);
@@ -315,10 +317,21 @@ export async function checkpoint(kitRoot, o, log = console.log) {
       sha = git(target, ['rev-parse', '--short', 'HEAD']).stdout.trim();
       log('');
       log(`CHECKPOINT: TAMAM — ${sha} · ${staged.length} dosya`);
+      if (own?.isolated && own.branch) pushOwn = own;
     });
   } catch (e) {
     if (e instanceof Exit) return e.code;
     throw e;
+  }
+
+  // Uzak dal modu (ADR 0026): oturum dalı her checkpoint'te uzağa gider; diğer klonlar işi görür.
+  if (pushOwn) {
+    let remote = null;
+    try { remote = remoteOf(target); } catch (e) { log(`  UYARI: ${e.message}`); }
+    if (remote) {
+      const p = pushBranch(remote, pushOwn.branch, pushOwn.base);
+      log(p.ok ? `  uzak   : ${remote.name}/${pushOwn.branch}` : `  UYARI: oturum dalı uzağa gönderilemedi (${p.error}); teslimde yeniden denenir.`);
+    }
   }
 
   // Bellek notu: her kökte yerel (.zwork/memory, git dışı), mem0 bulunursa oraya da (memory-sink.mjs).

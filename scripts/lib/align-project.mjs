@@ -8,7 +8,7 @@ import { projectProfile } from './profile.mjs';
 import { inspect, STACKS } from './project-workflow.mjs';
 import { readText } from './util.mjs';
 import { DEFAULT_STRATEGY, readStrategy, STRATEGIES } from './branch.mjs';
-import { readSessions } from './session.mjs';
+import { localSession, readSessions } from './session.mjs';
 
 const HEADINGS = ['## 2. Değişmez kurallar', '## 3. Komutlar', '## 6. Bitirme kriteri'];
 const LEGACY = ['CLAUDE.md', 'GEMINI.md', '.cursorrules', '.cursor/rules', '.kiro/steering', '.devin/rules.md', '.husky'];
@@ -118,7 +118,7 @@ export async function alignProject(kitRoot, { path: p, name = '', stack = 'auto'
   const initCode = await runInitCli({ kitRoot, name: projName, target, profile, stack: detected, initGit, align: true, nonInteractive: true });
 
   let activeSessions = [];
-  try { activeSessions = normalizeBranches ? readSessions(target).filter((s) => s.status === 'active') : []; } catch { activeSessions = []; }
+  try { activeSessions = normalizeBranches ? readSessions(target).filter((s) => s.status === 'active' && localSession(s, target)) : []; } catch { activeSessions = []; }
   if (normalizeBranches && activeSessions.length) {
     log(`[UYARI] Aktif oturum var (${activeSessions.length}); dal normalizasyonu dal değiştirir, atlandı. Oturumlar kapanınca yeniden çalıştırın (ADR 0025).`);
   } else if (normalizeBranches && existsSync(path.join(target, '.git'))) {

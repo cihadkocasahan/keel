@@ -30,4 +30,5 @@ Kilitli kararlar bu klasörde numaralı olarak tutulur. Yeni karar: `node script
 - [ADR 0023 — İş sırası ve araç disiplini: odak kalıcı sırada, tekrar eden betik kalıcı araçta](0023-is-sirasi-arac-disiplini.md) · Kabul edildi
 - [ADR 0024 — Doküman kapısı, ADR komutu ve eksik proje dokümanları](0024-dokuman-kapisi.md) · Kabul edildi
 - [ADR 0025 — Paralel oturumlar için worktree ve kısa ömürlü dal](0025-paralel-oturum-worktree.md) · Kabul edildi
+- [ADR 0026 — Ayrı klonlar için uzak dal ve uzak oturum kaydı](0026-uzak-oturum-dali.md) · Kabul edildi
 <!-- adr:list:end -->
