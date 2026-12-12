@@ -227,7 +227,7 @@ export async function kitAlignment(root, { env = process.env } = {}) {
     const { planUpgrade } = await import(pathToFileURL(path.join(kit, 'scripts/lib/upgrade.mjs')).href);
     const plan = await planUpgrade(kit, root, { git: false });
     const changes = plan.actions.filter((a) => a.action !== 'keep').length
-      + plan.migrations.reduce((n, m) => n + m.changes.length, 0) + (plan.reconcile ?? []).length;
+      + plan.migrations.reduce((n, m) => n + m.changes.length, 0) + (plan.reconcile ?? []).length + (plan.projectDocs ?? []).length + (plan.adrList ? 1 : 0);
     return { state: changes || plan.manual.length ? 'behind' : 'aligned', kit, changes, manual: plan.manual.length, to: plan.to.version };
   } catch (e) {
     return { state: 'error', kit, error: e.message };

@@ -186,5 +186,27 @@ test('kit.mjs upgrade CLI: gerçek kitle kurulan proje güncel; --json plan veri
     assert.equal(cli('upgrade').status, 2);
     assert.equal(cli('upgrade', path.join(tmp, 'yok')).status, 2);
     assert.ok(statSync(path.join(project, '.agents/kit.lock.json')).isFile());
+
+    // Eksik proje dokümanları (ADR 0024): plan gösterir, uygulama başlangıç metniyle ekler, var olana dokunmaz.
+    for (const rel of ['CHANGELOG.md', 'README.md', 'docs/adr/README.md']) rmSync(path.join(project, rel));
+    writeFileSync(path.join(project, 'CONTEXT.md'), readFileSync(path.join(project, 'CONTEXT.md'), 'utf8') + '\nproje notu\n');
+    const dry = JSON.parse(cli('upgrade', project, '--dry-run', '--json').stdout);
+    assert.deepEqual(dry.projectDocs.sort(), ['CHANGELOG.md', 'README.md', 'docs/adr/README.md']);
+    const up = cli('upgrade', project);
+    assert.match(up.stdout, /\[ekle\] README\.md \(proje dokümanı/);
+    assert.match(readFileSync(path.join(project, 'CHANGELOG.md'), 'utf8'), /## \[Unreleased\]/);
+    assert.match(readFileSync(path.join(project, 'README.md'), 'utf8'), /^# P\b/);
+    assert.match(readFileSync(path.join(project, 'docs/adr/README.md'), 'utf8'), /adr:list:begin/);
+    assert.match(readFileSync(path.join(project, 'CONTEXT.md'), 'utf8'), /proje notu/);
+    assert.deepEqual(JSON.parse(cli('upgrade', project, '--dry-run', '--json').stdout).projectDocs, []);
+    // Eski projenin işaretsiz ADR listesi: upgrade listeyi kendiliğinden üretir.
+    writeFileSync(path.join(project, 'docs/adr/README.md'), '# ADR\n\nEl yazısı liste.\n');
+    writeFileSync(path.join(project, 'docs/adr/0001-ilk-karar.md'), '# ADR 0001 — İlk karar\n\n- **Durum:** Kabul edildi\n');
+    assert.equal(JSON.parse(cli('upgrade', project, '--dry-run', '--json').stdout).adrList, true);
+    cli('upgrade', project);
+    const adrReadme = readFileSync(path.join(project, 'docs/adr/README.md'), 'utf8');
+    assert.match(adrReadme, /El yazısı liste\./);
+    assert.match(adrReadme, /\[ADR 0001 — İlk karar\]\(0001-ilk-karar\.md\)/);
+    assert.equal(JSON.parse(cli('upgrade', project, '--dry-run', '--json').stdout).adrList, false);
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 });

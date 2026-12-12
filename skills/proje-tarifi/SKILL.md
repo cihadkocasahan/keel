@@ -1,7 +1,7 @@
 ---
 name: proje-tarifi
 description: "Projenin tarifini çıkarır: önce algılanabileni (stack, dal, bellek, araç) ölçer, kullanıcıya yalnız algılanamayanı tek mesajda sorar (amaç, alan, bitiş ölçütü, kısıtlar, gereken ekip/skill), cevabı CONTEXT.md, agent.config.json ve AGENTS.md proje bölümüne yazar, sonra stack ve proje skill'lerini seçtirir. Yeni projenin ilk oturumunda ya da open 'Proje tarifi: eksik' dediğinde kullanılır."
-version: 0.1.0
+version: 0.1.1
 updated: 2026-12-12
 based_on: kit-akis, skill-uretici, ADR 0020
 ---
@@ -41,6 +41,7 @@ based_on: kit-akis, skill-uretici, ADR 0020
    - `CONTEXT.md` içine `## Proje tarifi` bölümü: Amaç, Alan, Kullanıcı, Bitiş ölçütü, Kısıtlar; "Sıradaki adım" satırını ilk işle güncelle.
    - `agent.config.json` → `brief`: `{ "goal", "domain", "done": [...], "constraints": [...], "recordedAt": "YYYY-MM-DD" }`. Dal stratejisi değiştiyse `branchStrategy`.
    - `AGENTS.md` proje bölümüne (kit işaretlerinin dışı) bir satır amaç ve projeye özel kurallar.
+   - `README.md` başındaki `> Amaç:` satırı (yoksa başlığın altına ekle): bir iki cümle amaç ve kullanıcı; kurulum kalıbı metni kalmasın.
 5. **Stack ve skill:** stack kayıtlıdan farklıysa `agent.config.json` → `stack`, `.agents/project-workflow.json` → `stack` ve `AGENTS.md` proje bölümündeki Stack satırını birlikte güncelle. Stack paketlerini `node scripts/kit.mjs packs` ile gözden geçir; cevaplarda yeni dil ya da teknoloji çıktıysa `packs --add <paket>`, istenmeyen için `packs --remove <paket>`, sonra `node scripts/kit.mjs upgrade` skill'leri yazar. `open` raporundaki `Skill:` satırını oku; kit paketinde olmayan alan bilgisi ya da madde 8'de tekrar eden iş çıktıysa `skill-uretici` ile üret.
 6. Doğrula: `node scripts/kit.mjs open` artık `Proje tarifi: eksik` demez; `node scripts/kit.mjs verify` 0 FAIL.
 7. Commit (`checkpoint-commit`): `docs: record project brief`. Kullanıcıya iki satırda özetle: neyi algıladın, neyi kaydettin.
@@ -48,7 +49,7 @@ based_on: kit-akis, skill-uretici, ADR 0020
 
 ## 4. Çıktılar
 <!-- @id:OUTPUTS @required:true -->
-- `CONTEXT.md` → `## Proje tarifi`, `agent.config.json` → `brief`, `AGENTS.md` proje satırı
+- `CONTEXT.md` → `## Proje tarifi`, `agent.config.json` → `brief`, `AGENTS.md` proje satırı, `README.md` amaç satırı
 - Gerekirse stack hizası ve yeni proje skill'leri
 <!-- @end -->
 
@@ -56,7 +57,7 @@ based_on: kit-akis, skill-uretici, ADR 0020
 <!-- @id:CHECKLIST @required:true -->
 - [ ] Algılanabilen hiçbir şey sorulmadı
 - [ ] Sorular tek mesajdaydı; cevapsız madde `[?]` olarak açık sorularda
-- [ ] Üç yere kaydedildi; `open` tarifi eksik demiyor
+- [ ] Dört yere kaydedildi (CONTEXT, künye, AGENTS, README); `open` tarifi eksik demiyor
 <!-- @end -->
 
 ## 6. Yapma

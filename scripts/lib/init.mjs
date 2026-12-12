@@ -39,6 +39,38 @@ export function renderTemplate(kitRoot, name, vars) {
   return text;
 }
 
+// Proje dokümanları (proje malı): init yoksa yazar, upgrade eski projede eksik olanı ekler (ADR 0024).
+export const PROJECT_DOCS = [
+  ['CONTEXT.md', 'CONTEXT.md.tpl'],
+  ['CHANGELOG.md', 'CHANGELOG.md.tpl'],
+  ['docs/handoff.md', 'handoff.md.tpl'],
+  ['docs/adr/README.md', 'adr-README.md.tpl'],
+  ['README.md', 'README.md.tpl'],
+];
+
+export function docVars(name, stack, prof, rewrites = []) {
+  return {
+    NAME: name, TODAY: today(), STACK: stack,
+    STACK_DISPLAY: prof.stacks.length > 1 ? `${stack} (${prof.stacks.join(', ')})` : stack,
+    KIND: prof.projectKind,
+    TOP_DIRS_LINE: prof.topDirs.length ? '\n- **Üst Dizinler:** ' + prof.topDirs.join(', ') : '',
+    KIND_NOTE: prof.topDirs.length ? ` (tür: \`${prof.projectKind}\`, dizinler: ${prof.topDirs.join(', ')})` : ` (tür: \`${prof.projectKind}\`)`,
+    VERIFY_CMDS: rewritePaths(prof.verifyCommands.length ? prof.verifyCommands.join('\n') : defaultVerifyCommands(stack), rewrites),
+  };
+}
+
+// Eski projede eksik proje dokümanları: [yol, metin]. Lite tümünü, full yalnız ADR listesini (diğerleri
+// full şablonlarından init --align ile üretilir) döner.
+export function missingProjectDocs(kitRoot, target, { profile = 'lite', name = '', stack = '' } = {}) {
+  const missing = PROJECT_DOCS.filter(([rel, tpl]) => !existsSync(path.join(target, rel)) && existsSync(path.join(kitRoot, 'payload', 'lite', tpl)));
+  if (!missing.length) return [];
+  if (profile !== 'lite') return missing.filter(([rel]) => rel === 'docs/adr/README.md').map(([rel, tpl]) => [rel, renderTemplate(kitRoot, tpl, {}).replace(/\.agents\/bin\/kit\.mjs/g, 'scripts/kit.mjs')]);
+  const prof = projectProfile(target);
+  const st = stack && STACKS.includes(stack) && stack !== 'auto' ? stack : prof.primaryStack;
+  const vars = docVars(name || path.basename(target), st, prof, pathRewrites(loadPayload(kitRoot)));
+  return missing.map(([rel, tpl]) => [rel, renderTemplate(kitRoot, tpl, vars)]);
+}
+
 function defaultVerifyCommands(stack) {
   return {
     rust: 'cargo test\ncargo clippy --all-targets -- -D warnings\ncargo fmt --check',
@@ -194,14 +226,7 @@ export function initProject(kitRoot, { name, target, stack = 'auto', packs: pack
   }
   for (const c of reconcile(kitRoot, target)) log(`[araç]   ${c.path} — ${c.reason}`);
 
-  const vars = {
-    NAME: name, TODAY: today(), STACK: stack,
-    STACK_DISPLAY: prof.stacks.length > 1 ? `${stack} (${prof.stacks.join(', ')})` : stack,
-    KIND: prof.projectKind,
-    TOP_DIRS_LINE: prof.topDirs.length ? '\n- **Üst Dizinler:** ' + prof.topDirs.join(', ') : '',
-    KIND_NOTE: prof.topDirs.length ? ` (tür: \`${prof.projectKind}\`, dizinler: ${prof.topDirs.join(', ')})` : ` (tür: \`${prof.projectKind}\`)`,
-    VERIFY_CMDS: rewritePaths(prof.verifyCommands.length ? prof.verifyCommands.join('\n') : defaultVerifyCommands(stack), rewrites),
-  };
+  const vars = docVars(name, stack, prof, rewrites);
   const t = (n) => renderTemplate(kitRoot, n, vars);
   writeIfMissing(path.join(target, '.agents/rules/audit.rules'), t('audit.rules.tpl'), false);
   // AGENTS.md proje malıdır; yalnız kit:begin/kit:end arası (yönetilen blok) her hizalamada yenilenir.
@@ -213,10 +238,7 @@ export function initProject(kitRoot, { name, target, stack = 'auto', packs: pack
     if (next === null) log('[manual] AGENTS.md yönetilen blok (kit:begin/kit:end) yok; kit metni bu dosyada güncellenmez (ADR 0016 adopt).');
     else if (next !== current) { writeFileSync(agentsFile, next); log('[kit]    AGENTS.md yönetilen blok yenilendi'); }
   }
-  writeIfMissing(path.join(target, 'CONTEXT.md'), t('CONTEXT.md.tpl'), force);
-  writeIfMissing(path.join(target, 'CHANGELOG.md'), t('CHANGELOG.md.tpl'), force);
-  writeIfMissing(path.join(target, 'docs/handoff.md'), t('handoff.md.tpl'), force);
-  writeIfMissing(path.join(target, 'docs/adr/README.md'), t('adr-README.md.tpl'), force);
+  for (const [rel, tpl] of PROJECT_DOCS) writeIfMissing(path.join(target, rel), t(tpl), force);
   writeIfMissing(path.join(target, '.agents/logs/README.md'), t('logs-README.md.tpl'), force);
   if (stack === 'rust') writeIfMissing(path.join(target, 'clippy.toml'), t('clippy.toml.tpl'), false);
 

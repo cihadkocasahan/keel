@@ -31,6 +31,8 @@ import { buildIndex } from './index.mjs';
 import { findPsCommands, rewriteProjectCommands } from './commands.mjs';
 import { verify } from './verify.mjs';
 import { docCheck } from './doc-check.mjs';
+import { missingProjectDocs } from './init.mjs';
+import { adrIndex, adrIndexState } from './adr.mjs';
 
 export const KIT_NEW = '.kit-new';
 
@@ -175,9 +177,21 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
     migrations.push({ version: m.version, description: String(mod.description ?? ''), changes });
   }
 
+  // Proje dokümanları (ADR 0024): eski projede eksik olan CONTEXT/CHANGELOG/handoff/ADR listesi/README
+  // kitin başlangıç metniyle eklenir; var olana dokunulmaz, kilide girmez (projenin malıdır).
+  const projectDocs = missingProjectDocs(kitRoot, target, { profile, name: card?.name ?? '', stack: card?.stack ?? '' })
+    .map(([rel, text]) => ({ path: rel, text }));
+  // ADR listesi: var olan docs/adr/README.md işaretsizse ya da diskteki ADR'lerle uyuşmuyorsa yenilenir.
+  const adrList = !projectDocs.some((d) => d.path === 'docs/adr/README.md') && adrIndexState(target).stale;
+  if (profile !== 'lite') {
+    for (const rel of ['CONTEXT.md', 'CHANGELOG.md', 'docs/handoff.md']) {
+      if (!existsSync(path.join(target, rel))) manual.push({ path: rel, reason: 'proje dokümanı yok; full şablonundan üret: node <kit>/scripts/kit.mjs init "<Ad>" --path <proje> --profile full --align' });
+    }
+  }
+
   // INDEX.md üretilmiş dosyadır (elle düzenlenmez): yükseltme bir şey değiştirirse komut yolları ve sürüm
   // satırı bayatlar; uygulama onu yeniden üretir ki projedeki `index --check` kapısı kırmızıya düşmesin.
-  const changed = actions.some((a) => a.action !== 'keep') || migrations.some((m) => m.changes.length) || from !== to;
+  const changed = actions.some((a) => a.action !== 'keep') || migrations.some((m) => m.changes.length) || projectDocs.length > 0 || adrList || from !== to;
   const index = changed && existsSync(path.join(target, 'INDEX.md'));
 
   return {
@@ -190,6 +204,8 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
     migrations,
     reconcile: reconcile(kitRoot, target, { dryRun: true }),
     manual,
+    projectDocs,
+    adrList,
     index,
     packs: profile === 'lite' ? { list: packs, record: recordPacks } : null,
     _internal: { manifest, lock, rewrites, card },
@@ -237,6 +253,14 @@ export async function applyUpgrade(kitRoot, plan) {
     }
   }
 
+  for (const d of plan.projectDocs ?? []) {
+    const abs = path.join(target, d.path);
+    if (existsSync(abs)) continue;
+    mkdirSync(path.dirname(abs), { recursive: true });
+    writeFileSync(abs, d.text);
+  }
+  if (adrIndexState(target).stale) adrIndex(target, { log: () => {} });
+
   for (const mod of mods) if (typeof mod.after === 'function') await mod.after(ctx);
   // Hook baytı yazılınca izin kaybolur; eski kurulumlarda hiç verilmemişti (git hook'u atlar).
   reconcile(kitRoot, target);
@@ -279,7 +303,7 @@ const LABELS = { add: 'ekle', update: 'güncelle', 'kit-new': 'kit-new', remove:
 
 export function publicPlan(plan) {
   const { _internal, ...rest } = plan;
-  return rest;
+  return { ...rest, projectDocs: (plan.projectDocs ?? []).map((d) => d.path) };
 }
 
 export function printPlan(plan, { dryRun, log = console.log }) {
@@ -294,9 +318,11 @@ export function printPlan(plan, { dryRun, log = console.log }) {
   }
   for (const c of plan.reconcile ?? []) log(`  [hizala] ${c.path} — ${c.reason}`);
   if (plan.packs?.record) log(`  [paket] künyeye yazılır: ${plan.packs.list.join(', ')} (algılanan; değiştirmek: kit.mjs packs)`);
+  for (const d of plan.projectDocs ?? []) log(`  [ekle] ${d.path} (proje dokümanı; yoktu, başlangıç metniyle)`);
+  if (plan.adrList) log('  [hizala] docs/adr/README.md (ADR listesi kendiliğinden üretilir)');
   if (plan.index) log('  [dizin] INDEX.md yeniden üretilir');
   for (const m of plan.manual) log(`  [manual] ${m.path} — ${m.reason}`);
-  const changes = plan.actions.filter((a) => a.action !== 'keep').length + plan.migrations.reduce((n, m) => n + m.changes.length, 0) + (plan.reconcile ?? []).length;
+  const changes = plan.actions.filter((a) => a.action !== 'keep').length + plan.migrations.reduce((n, m) => n + m.changes.length, 0) + (plan.reconcile ?? []).length + (plan.projectDocs ?? []).length + (plan.adrList ? 1 : 0);
   if (!changes && !plan.manual.length && plan.from.version === plan.to.version) log('Güncel: değişiklik yok.');
   else log(`Plan: ${changes} değişiklik, ${plan.manual.length} manual${dryRun ? ' (dry-run: dosya yazılmadı)' : ''}`);
 }
