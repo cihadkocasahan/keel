@@ -1,6 +1,6 @@
 # INDEX — agent-env-setup
 
-> Otomatik üretildi: `scripts/index.ps1` · Sürüm `0.34.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `scripts/index.ps1` · Sürüm `0.35.0` · **elle düzenlenmez**.
 > Güncellik kapısı: `.\scripts\index.ps1 -Check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var

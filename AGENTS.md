@@ -109,12 +109,12 @@ node mcp/kit-server.mjs
 .\scripts\production-converge.ps1
 .\scripts\production-converge.ps1 -Runs 3 -Project projects/<proje>
 
-# Açılış raporu (Stack / Skill / Ekip / Mod / Eksik + denetim) ve tam denetim — yalnız Node
+# Açılış raporu, tam denetim, kilit ve yükseltme — yalnız Node
 node scripts/kit.mjs open --task "<istek>"
 node scripts/kit.mjs verify
 node scripts/kit.mjs status                     # projede: kit dosyalarında sapma (kilit)
 node scripts/kit.mjs manifest --profile lite    # kitte: projeye yazılan dosyalar + SHA-256 (yük: payload/payload.json)
-node scripts/kit.mjs lock --project <klasör>    # kitte: kilidi yazar (init ve sync-kit kendisi çağırır)
+node scripts/kit.mjs upgrade <proje> --dry-run  # kitte: yükseltme planı; --dry-run'sız uygular
 
 # PowerShell olmayan kabukta asgari ölçüm (placeholder · boş zorunlu blok · devir tutarlılığı)
 node scripts/handoff-check.mjs
@@ -166,12 +166,13 @@ designer/              initiator katmanı: DESIGNER.md + briefs/ (şablon tasar�
 templates/             *.md — üretilmiş anchor'lı şablonlar (15 adet)
 skills/                tek başına yetenekler (SKILL.md) — paketler ve proje türevleri
 payload/               projeye giden yük: payload.json + lite/*.tpl; lite projede kit .agents/bin'de, AGENTS.md'de kit:begin/end bloğu
-scripts/               kit.mjs + lib/ (Node çekirdeği, komutlar: `node scripts/kit.mjs help` — ADR 0015/0016) · link-skills.mjs (Node, platform yetenek köprüsü) · new-project · init-project · align-project · new-template · new-kit · new-skill · new-skills · extend-skill · new-team · sync-kit · sync-context · session · session-retro · doc-check · docs-site · project-workflow · checkpoint · ask · fill · verify · index · team · flow-test · flow-converge · alignment-test · rebuild-project · _lib
+scripts/               kit.mjs + lib/ (Node çekirdeği; `node scripts/kit.mjs help`) · link-skills.mjs (Node, platform yetenek köprüsü) · new-project · init-project · align-project · new-template · new-kit · new-skill · new-skills · extend-skill · new-team · sync-kit · sync-context · session · session-retro · doc-check · docs-site · project-workflow · checkpoint · ask · fill · verify · index · team · flow-test · flow-converge · alignment-test · rebuild-project · _lib
 teams/                 ekipler (TEAM.md + members/<slug>/SKILL.md)
 tests/                 yalnız kit kökü için kalıcı testler: `self-test.ps1`, `evals.ps1`, `verify-parity.ps1`; PowerShell'siz çalışanlar `lint-ps-strings.mjs`, `mcp-smoke.mjs`, `*.test.mjs` (projelere taşınmaz)
 projects/              kitten türetilmiş projeler (kendi `recipe/` tarifini taşır)
 kits/                  kitten üretilmiş yeni fabrikalar
 docs/adr/              bu kitin kendi kararları
+migrations/            <sürüm>.mjs yükseltme göçleri (kit.mjs upgrade)
 mcp/                   kit-server.mjs + README — MCP adaptörü (salt-okunur)
 research/              dış tarama raporları (tarih damgalı, kit-malı değil)
 ```

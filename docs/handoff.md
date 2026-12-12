@@ -2,10 +2,11 @@
 # Handoff — agent-env-setup
 
 - **Tarih:** 2026-12-12
-- **Son iş:** ADR 0016 dilim 2b son kısım: lite projede kit betikleri `.agents/bin/` altında, `AGENTS.md` yönetilen blok, `memory-sink` Node'da.
+- **Son iş:** ADR 0016 dilim 3: `kit.mjs upgrade` (plan, `.kit-new`, yönetilen blok, `migrations/`), kit 0.35.0.
 - **Durum:** Bulut oturumunda tamamlandı; Windows CI sonucu GitHub'da okunmalı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
+- Dilim 3: `scripts/lib/upgrade.mjs` + `kit.mjs upgrade`; `migrations/0.35.0.mjs` (proje metinlerinde yol çevirisi, `align.mjs` `rewriteProjectText`); kilit ve künye yazımı; `tests/upgrade.test.mjs` (karar tablosu, dry-run, ret durumları, CLI). 0.34.0 kitle kurulmuş kilitli proje yükseltildi: 74 değişiklik, 2 manual, `verify` TAMAM, ikinci çalıştırma yalnız manual satırlarını gösterdi.
 - Dilim 2b son kısım: yük şeması 2 (`lite.files` hedef → kaynak, `lite.retired`); lite kopya `.agents/bin/`; projeye giden `.md` metinlerinde kit yolları çevrilir; `AGENTS.md` yönetilen blok (`payload/lite/agents-block.md.tpl`, `scripts/lib/block.mjs`); `migrateLayout` eski düzeni taşır; `kit.mjs memory-sink`; `index.ps1` ince sarmalayıcı, `tests/index-parity.ps1` kalktı; `sync-kit.ps1` lite kopyaları Node'a devreder. Eski düzende kurulan bir proje taşındı ve `verify` TAMAM verdi.
 - Dilim 2b üçüncü kısım: `kit.mjs doc-check|docs-site|session-retro|project-workflow`; dört `.ps1` ince sarmalayıcı, çıktıları eski PowerShell sürümüyle karşılaştırıldı; `context close`, `checkpoint` ve `init --docs` PowerShell başlatmıyor (yalnız `memory-sink` kaldı); 10 yeni Node testi (toplam 52).
 - Dilim 2b ikinci kısım: `kit.mjs session|checkpoint|context`; `session.ps1`, `checkpoint.ps1`, `sync-context.ps1` ince sarmalayıcı (argümanlar tek base64 JSON olarak geçer); proje kilidi Node'da geçici klasörde; `_lib.ps1`'den dört yardımcı kalktı; 16 yeni Node testi (toplam 42).
@@ -24,7 +25,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-Dilim 3: `node scripts/kit.mjs upgrade <proje>` — `--dry-run` planı, kilitteki hash'e göre karar tablosu (değişmemiş kit dosyası yazılır, elle değişene `.kit-new` + `manual` satırı, kitten kalkan ve değişmemiş dosya silinir), `AGENTS.md` yalnız blok arası, `migrations/<sürüm>.mjs` adımları ve sürüm artışı. Ardından dilim 4 (`adopt` + `tests/fixtures/`) ve dilim 5 (`projects/`, `kits/` kalkar; `sync-kit.ps1` upgrade sarmalayıcısı).
+Dilim 4: `node scripts/kit.mjs adopt <proje>` — kilitsiz eski projeyi içeri alır: `agent.config.json` `kitVersion` değerine karşılık gelen kit dosya haritasından kilidi geriye dönük kurar, eski `AGENTS.md`'nin kit bölümlerini yönetilen bloğa çevirir, sonra `upgrade` çalışır; `tests/fixtures/` altında eski sürüm projeleriyle yükseltme testi. Ardından dilim 5 (`projects/`, `kits/` kalkar; `sync-kit.ps1` upgrade sarmalayıcısı).
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->

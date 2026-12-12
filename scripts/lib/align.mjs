@@ -131,7 +131,7 @@ export function migrateLayout(kitRoot, target, log = () => {}) {
   const retired = payload.lite.retired ?? {};
   let lock = null;
   try { lock = JSON.parse(readText(path.join(target, '.agents/kit.lock.json'))); } catch { /* kilitsiz eski proje */ }
-  const removed = [], kept = [], rewritten = [];
+  const removed = [], kept = [];
   for (const old of Object.keys(retired).sort()) {
     const file = path.join(target, old);
     if (!isFile(file)) continue;
@@ -147,23 +147,37 @@ export function migrateLayout(kitRoot, target, log = () => {}) {
     try { if (statSync(abs).isDirectory() && readdirSync(abs).length === 0) rmdirSync(abs); } catch { /* yok */ }
   }
 
-  const rewrites = pathRewrites(payload).filter(([, to]) => existsSync(path.join(target, to.replace(/\\/g, '/'))) || to.endsWith('/') || to.endsWith('\\'));
+  const rewritten = rewriteProjectText(kitRoot, target, { payload });
+
+  if (removed.length) log(`[taşıma] eski kit kopyası kaldırıldı (${removed.length}): scripts/ → .agents/bin/`);
+  for (const p of rewritten) log(`[taşıma] yol güncellendi: ${p}`);
+  for (const p of kept) log(`[manual] ${p} elle değiştirilmiş; korundu. Kitin güncel kopyası: ${retired[p] ?? 'yok (kaldırıldı)'}`);
+  return { removed, kept, rewritten };
+}
+
+// Proje malı metinlerde kit yolunu (scripts/...) projedeki yerine (.agents/bin/...) çevirir; yalnız hedefi
+// projede var olan çeviriler uygulanır. AGENTS.md'de yönetilen blok varsa yalnız dışı. dryRun yazmaz.
+// Çevrilen dosyaların göreli yollarını döner. Tekrar çalıştırılabilir: ikinci çağrı boş döner.
+// has(rel): hedef yol projede var mı (yükseltme planında: yazılacak olanlar da sayılır).
+export function rewriteProjectText(kitRoot, target, { payload = loadPayload(kitRoot), dryRun = false, has = (rel) => existsSync(path.join(target, rel)), skip = () => false } = {}) {
+  const rewritten = [];
+  const rewrites = pathRewrites(payload).filter(([, to]) => has(to.replace(/\\/g, '/')) || to.endsWith('/') || to.endsWith('\\'));
   const files = TEXT_FILES.map((p) => path.join(target, p)).filter(isFile);
   for (const dir of TEXT_DIRS) {
     const abs = path.join(target, dir);
     if (existsSync(abs)) { const out = []; walk(abs, dir, out); files.push(...out.filter((p) => p.endsWith('.md')).map((p) => path.join(target, p))); }
   }
   for (const file of files) {
+    if (skip(path.relative(target, file).split(path.sep).join('/'))) continue;
     const text = readFileSync(file, 'utf8');
     let next;
     const block = path.basename(file) === 'AGENTS.md' && path.dirname(file) === target ? findBlock(text) : null;
     if (block) next = rewritePaths(text.slice(0, block.begin), rewrites) + block.inner + rewritePaths(text.slice(block.end), rewrites);
     else next = rewritePaths(text, rewrites);
-    if (next !== text) { writeFileSync(file, next); rewritten.push(path.relative(target, file).split(path.sep).join('/')); }
+    if (next !== text) {
+      if (!dryRun) writeFileSync(file, next);
+      rewritten.push(path.relative(target, file).split(path.sep).join('/'));
+    }
   }
-
-  if (removed.length) log(`[taşıma] eski kit kopyası kaldırıldı (${removed.length}): scripts/ → .agents/bin/`);
-  for (const p of rewritten) log(`[taşıma] yol güncellendi: ${p}`);
-  for (const p of kept) log(`[manual] ${p} elle değiştirilmiş; korundu. Kitin güncel kopyası: ${retired[p] ?? 'yok (kaldırıldı)'}`);
-  return { removed, kept, rewritten };
+  return rewritten;
 }

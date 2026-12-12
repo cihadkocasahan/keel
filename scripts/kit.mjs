@@ -16,6 +16,7 @@
 //   node scripts/kit.mjs docs-site <init|build|serve> [--root <proje>] [--strict] [--port 8899]
 //   node scripts/kit.mjs session-retro [--root <proje>] [--last 50] [--stale-hours 4] [--run-checks] [--write-report] [--json]
 //   node scripts/kit.mjs project-workflow <inspect|verify> [--path <proje>] [--stack ...] [--stage --revision --evidence --candidate --area]
+//   node scripts/kit.mjs upgrade <proje> [--dry-run] [--json]
 //   node scripts/kit.mjs memory-sink --message "<özet>" [--project <ad>] [--sha <kısa>] [--next "<sıradaki>"]
 //   node scripts/kit.mjs help
 //
@@ -69,6 +70,7 @@ const COMMANDS = {
   'project-workflow': (o) => lazy('./lib/project-workflow.mjs', 'runProjectWorkflowCli')(o),
   'memory-sink': (o) => lazy('./lib/memory-sink.mjs', 'runMemorySinkCli')({ ...o, root: o.root ? path.resolve(String(o.root)) : defaultRoot }),
   index: (o) => lazy('./lib/index.mjs', 'runIndexCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, check: !!o.check, asJson: !!o.json, out: o.out ? String(o.out) : 'INDEX.md' }),
+  upgrade: (o) => lazy('./lib/upgrade.mjs', 'runUpgradeCli')({ kitRoot: defaultRoot, target: o._[0] ?? (o.path && o.path !== true ? o.path : '') ? path.resolve(String(o._[0] ?? o.path)) : '', dryRun: !!o['dry-run'], asJson: !!o.json }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
   help: () => {
     console.log(`kullanım: node ${self} <komut> [seçenekler]
@@ -90,6 +92,7 @@ komutlar:
   project-workflow ekip profili (inspect) ve teslim kanıtı denetimi (verify --stage --revision --evidence --candidate --area)
   memory-sink tur notunu yerel belleğe (.zwork/memory), varsa mem0'a yazar  (--message --project --sha --next --state)
   index    INDEX.md üretir; --check güncel mi (0 güncel, 1 bayat)  (--root <klasör> --check --json)
+  upgrade  [kit] projeyi bu kitin sürümüne yükseltir; önce plan, elle değişen dosyaya .kit-new + manual  (<proje> --dry-run --json)
   status   projenin kit kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
   manifest [kit] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)
   lock     [kit] projeye .agents/kit.lock.json yazar; kit dosyaları birebir aynı değilse yazmaz  (--project <klasör>)

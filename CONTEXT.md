@@ -1,10 +1,11 @@
 # CONTEXT — agent-env-setup
 
 > Canlı durum dosyası. Her oturum açılışında okunur, her dilim kapanışında güncellenir.
-> Son güncelleme: 2026-12-12 · Sürüm: 0.34.1 (ADR 0016 dilim 2b, ilk kısım)
+> Son güncelleme: 2026-12-12 · Sürüm: 0.35.0 (ADR 0016 dilim 3)
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **ADR 0016 dilim 3 — TAMAM (2026-12-12):** `node scripts/kit.mjs upgrade <proje> [--dry-run]` kilide göre plan çıkarır ve uygular: dokunulmamış kit dosyası yenilenir, elle değişene `.kit-new` + `manual`, kitten kalkan ve dokunulmamış dosya silinir, `AGENTS.md`'de yalnız blok değişir, `migrations/<sürüm>.mjs` sırayla çalışır. Kit 0.35.0; ilk göç yolları `.agents/bin/`'e çevirir. Eski düzende kilitli bir proje bu komutla yeni düzene geçti, `verify` TAMAM.
 - **ADR 0016 dilim 2b, son kısım — TAMAM (2026-12-12):** lite projede kit betikleri `.agents/bin/` altında (`node .agents/bin/kit.mjs ...`); yük listesi şema 2 (`lite.files` hedef → kaynak, `lite.retired`). `AGENTS.md` kit metni `kit:begin`/`kit:end` bloğunda; `--align` yalnız bloğu yeniler. Eski düzenli proje `kit.mjs init --align` ile taşınır (değişmemiş `scripts/` kopyaları kalkar, elle değişen `[manual]` ile korunur, yollar çevrilir). `memory-sink` ve `index` Node'da; `index-parity` kalktı.
 - **ADR 0016 dilim 2b, üçüncü kısım — TAMAM (2026-12-12):** `doc-check`, `docs-site`, `session-retro` ve `project-workflow` (inspect + verify) Node'da (`kit.mjs` aynı adlı komutlar, `scripts/lib/{doc-check,docs-site,session-retro,project-workflow}.mjs`); `.ps1` betikleri ince sarmalayıcı. Projede PowerShell'e kalan araç `memory-sink`. Testler: `tests/{docs,session-retro,project-workflow}.test.mjs`.
 - **ADR 0016 dilim 2b, ikinci kısım — TAMAM (2026-12-12):** `session`, `checkpoint` ve `sync-context` Node'da (`kit.mjs session|checkpoint|context`, `scripts/lib/{util,session,checkpoint,context}.mjs`); aynı adlı `.ps1` betikleri argümanı Node'a aktaran ince sarmalayıcı. Lite projeler bu modülleri alır. Testler: `tests/{session,checkpoint,context}.test.mjs`.
@@ -102,6 +103,6 @@
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
 
-Dilim 3: `node scripts/kit.mjs upgrade <proje>` — `--dry-run` planı, kilitteki hash'e göre karar tablosu (değişmemiş kit dosyası yazılır, elle değişene `.kit-new` + `manual` satırı, kitten kalkan ve değişmemiş dosya silinir), `AGENTS.md` yalnız blok arası, `migrations/<sürüm>.mjs` adımları ve sürüm artışı. Ardından dilim 4 (`adopt` + `tests/fixtures/`) ve dilim 5 (`projects/`, `kits/` kalkar; `sync-kit.ps1` upgrade sarmalayıcısı).
+Dilim 4: `node scripts/kit.mjs adopt <proje>` — kilitsiz eski projeyi içeri alır: `agent.config.json` `kitVersion` değerine karşılık gelen kit dosya haritasından kilidi geriye dönük kurar, eski `AGENTS.md`'nin kit bölümlerini yönetilen bloğa çevirir, sonra `upgrade` çalışır; `tests/fixtures/` altında eski sürüm projeleriyle yükseltme testi. Ardından dilim 5 (`projects/`, `kits/` kalkar; `sync-kit.ps1` upgrade sarmalayıcısı).
 
 <!-- @end -->

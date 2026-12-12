@@ -1,0 +1,266 @@
+// upgrade.mjs — projeyi kilitteki kit sürümünden bu kitin sürümüne yükseltir (ADR 0016, dilim 3).
+//
+//   node scripts/kit.mjs upgrade <proje> [--dry-run] [--json]
+//
+// Önce plan çıkar, sonra uygular; --dry-run yalnız planı yazar. Karar tablosu (kit dosyaları):
+//   projede yok                              → add      (yazılır)
+//   projede, yeni kit baytıyla aynı          → —        (dokunulmaz)
+//   projede, kilitteki hash ile aynı          → update   (üzerine yazılır)
+//   projede, ikisinden de farklı (elle)       → kit-new  (<yol>.kit-new yazılır, manual satırı)
+//   kitten kalkmış, kilitteki hash ile aynı   → remove   (silinir, boş klasör kalkar)
+//   kitten kalkmış, elle değiştirilmiş        → keep     (korunur, manual satırı)
+// seed dosyası projenindir: yalnız yoksa yazılır, hiç silinmez. AGENTS.md'de (lite) yalnız
+// kit:begin/kit:end arası değişir; blok yoksa manual satırı. Yapısal adımlar migrations/<sürüm>.mjs
+// (kilitteki sürümden sonra, bu kitin sürümüne kadar, sırayla; her adım tekrar çalıştırılabilir).
+// Sonunda kilit yeni yükle yazılır ve agent.config.json geçmişine satır eklenir.
+//
+// Çıkış: 0 tamam (manual satırı olabilir), 1 kilit yok / bozuk, 2 ret veya hata.
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { buildManifest, liteBytes, loadPayload, pathRewrites, sha256 } from './manifest.mjs';
+import { createLock, readLock, validateLock, writeLock, LOCK_PATH } from './lock.mjs';
+import { findBlock, kitBlock, normalizeBlock, replaceBlock } from './block.mjs';
+import { isoLocal, readText } from './util.mjs';
+
+export const KIT_NEW = '.kit-new';
+
+// SemVer karşılaştırması (ön sürüm etiketi sürümden küçük sayılır).
+export function semverCmp(a, b) {
+  const parse = (v) => {
+    const [core, pre = ''] = String(v).trim().split('-', 2);
+    return { nums: core.split('.').map((n) => Number.parseInt(n, 10) || 0), pre };
+  };
+  const x = parse(a), y = parse(b);
+  for (let i = 0; i < 3; i++) if ((x.nums[i] ?? 0) !== (y.nums[i] ?? 0)) return (x.nums[i] ?? 0) < (y.nums[i] ?? 0) ? -1 : 1;
+  if (x.pre === y.pre) return 0;
+  if (!x.pre) return 1;
+  if (!y.pre) return -1;
+  return x.pre < y.pre ? -1 : 1;
+}
+
+// migrations/<sürüm>.mjs dosyaları, sürüme göre sıralı.
+export function listMigrations(kitRoot) {
+  const dir = path.join(kitRoot, 'migrations');
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => /^\d+\.\d+\.\d+(-[\w.]+)?\.mjs$/.test(f))
+    .map((f) => ({ version: f.slice(0, -4), file: path.join(dir, f) }))
+    .sort((a, b) => semverCmp(a.version, b.version));
+}
+
+const fileSha = (abs) => sha256(readFileSync(abs));
+
+function kitBytes(kitRoot, profile, rewrites, rel, entry) {
+  if (profile === 'full') return readFileSync(path.join(kitRoot, rel));
+  return liteBytes(path.join(kitRoot, entry.source ?? rel), rewrites);
+}
+
+function readCard(target) {
+  const file = path.join(target, 'agent.config.json');
+  if (!existsSync(file)) return null;
+  try { return JSON.parse(readText(file)); } catch { return null; }
+}
+
+// Planı çıkarır; diske yazmaz. Göç adımları dryRun ile çalıştırılıp değiştirecekleri listelenir.
+export async function planUpgrade(kitRoot, target, { git = true } = {}) {
+  const card = readCard(target);
+  if (card?.kind === 'kit') throw Object.assign(new Error(`hedef bir kit (kind=kit); upgrade projeler içindir: ${target}`), { exitCode: 2 });
+  let lock;
+  try { lock = readLock(target); }
+  catch (e) { throw Object.assign(new Error(`kilit okunamadı (${e.message})`), { exitCode: 1 }); }
+  if (!lock) {
+    throw Object.assign(new Error(`${LOCK_PATH} yok — kilitsiz (eski düzen) proje. Önce içeri al: node <kit>/scripts/kit.mjs adopt "${target}" (ADR 0016, dilim 4)`), { exitCode: 1 });
+  }
+  const errors = validateLock(lock);
+  if (errors.length) throw Object.assign(new Error('kilit geçersiz — ' + errors.join('; ')), { exitCode: 1 });
+
+  const profile = lock.profile;
+  const manifest = buildManifest(kitRoot, { profile, git });
+  const from = lock.kit.version, to = manifest.kit.version;
+  if (semverCmp(from, to) > 0) {
+    throw Object.assign(new Error(`proje kit ${from} ile kurulmuş, bu kit ${to}; geri sürüme inilmez`), { exitCode: 2 });
+  }
+  const rewrites = profile === 'lite' ? pathRewrites(loadPayload(kitRoot)) : [];
+  const actions = [];
+  const manual = [];
+
+  for (const [rel, entry] of Object.entries(manifest.files)) {
+    const abs = path.join(target, rel);
+    if (entry.owner === 'seed') {
+      if (!existsSync(abs)) actions.push({ path: rel, action: 'add', owner: 'seed' });
+      continue;
+    }
+    if (!existsSync(abs)) { actions.push({ path: rel, action: 'add', owner: 'kit' }); continue; }
+    const disk = fileSha(abs);
+    if (disk === entry.sha256) continue;
+    const locked = lock.files[rel]?.sha256;
+    if (locked && disk === locked) { actions.push({ path: rel, action: 'update', owner: 'kit' }); continue; }
+    actions.push({ path: rel, action: 'kit-new', owner: 'kit' });
+    manual.push({ path: rel, reason: `elle değiştirilmiş; kitin yeni sürümü ${rel}${KIT_NEW} — farkı birleştir, sonra ${rel}${KIT_NEW} dosyasını sil` });
+  }
+
+  for (const [rel, entry] of Object.entries(lock.files)) {
+    if (entry.owner !== 'kit' || manifest.files[rel]) continue;
+    const abs = path.join(target, rel);
+    if (!existsSync(abs)) continue;
+    if (fileSha(abs) === entry.sha256) actions.push({ path: rel, action: 'remove', owner: 'kit' });
+    else {
+      actions.push({ path: rel, action: 'keep', owner: 'kit' });
+      manual.push({ path: rel, reason: 'kitten kaldırıldı ama elle değiştirilmiş; korundu — gerekmiyorsa sil' });
+    }
+  }
+
+  if (profile === 'lite') {
+    const agentsFile = path.join(target, 'AGENTS.md');
+    if (existsSync(agentsFile)) {
+      const text = readFileSync(agentsFile, 'utf8');
+      let found = null;
+      try { found = findBlock(text); }
+      catch (e) { manual.push({ path: 'AGENTS.md', reason: e.message }); found = undefined; }
+      if (found === null) {
+        manual.push({ path: 'AGENTS.md', reason: 'yönetilen blok (kit:begin/kit:end) yok; kit metni bu dosyada güncellenmez — bloğu ekle (metin: <kit>/payload/lite/agents-block.md.tpl)' });
+      } else if (found && normalizeBlock(found.inner) !== kitBlock(kitRoot)) {
+        actions.push({ path: 'AGENTS.md', action: 'block', owner: 'managed' });
+      }
+    }
+  }
+
+  const has = (rel) => Boolean(manifest.files[rel]) || existsSync(path.join(target, rel));
+  const migrations = [];
+  for (const m of listMigrations(kitRoot)) {
+    if (semverCmp(m.version, from) <= 0 || semverCmp(m.version, to) > 0) continue;
+    const mod = await import(pathToFileURL(m.file).href);
+    const changes = [];
+    if (typeof mod.before === 'function') changes.push(...(await mod.before({ kitRoot, target, dryRun: true, has, lock, manifest }) ?? []));
+    if (typeof mod.after === 'function') changes.push(...(await mod.after({ kitRoot, target, dryRun: true, has, lock, manifest }) ?? []));
+    migrations.push({ version: m.version, description: String(mod.description ?? ''), changes });
+  }
+
+  return {
+    schema: 1,
+    target,
+    profile,
+    from: { version: from, commit: lock.kit.commit ?? null },
+    to: { version: to, commit: manifest.kit.commit ?? null },
+    actions,
+    migrations,
+    manual,
+    _internal: { manifest, lock, rewrites, card },
+  };
+}
+
+function removeEmptyParents(target, rel) {
+  let dir = path.dirname(rel);
+  while (dir && dir !== '.') {
+    const abs = path.join(target, dir);
+    try { if (readdirSync(abs).length) break; rmdirSync(abs); } catch { break; }
+    dir = path.dirname(dir);
+  }
+}
+
+// Planı uygular: önce göçlerin "before" adımı, sonra dosya tablosu, blok, "after" adımı, kilit ve künye.
+export async function applyUpgrade(kitRoot, plan) {
+  const { manifest, lock, rewrites, card } = plan._internal;
+  const target = plan.target;
+  const has = (rel) => Boolean(manifest.files[rel]) || existsSync(path.join(target, rel));
+  const mods = [];
+  for (const m of listMigrations(kitRoot)) {
+    if (!plan.migrations.some((x) => x.version === m.version)) continue;
+    mods.push(await import(pathToFileURL(m.file).href));
+  }
+  const ctx = { kitRoot, target, dryRun: false, has, lock, manifest };
+  for (const mod of mods) if (typeof mod.before === 'function') await mod.before(ctx);
+
+  for (const a of plan.actions) {
+    const abs = path.join(target, a.path);
+    if (a.action === 'add' || a.action === 'update' || a.action === 'kit-new') {
+      const entry = manifest.files[a.path];
+      const bytes = kitBytes(kitRoot, plan.profile, rewrites, a.path, entry);
+      if (sha256(bytes) !== entry.sha256) throw new Error(`kit baytı yükle uyuşmuyor: ${a.path}`);
+      const out = a.action === 'kit-new' ? abs + KIT_NEW : abs;
+      mkdirSync(path.dirname(out), { recursive: true });
+      writeFileSync(out, bytes);
+    } else if (a.action === 'remove') {
+      rmSync(abs);
+      removeEmptyParents(target, a.path);
+    } else if (a.action === 'block') {
+      const file = path.join(target, 'AGENTS.md');
+      const next = replaceBlock(readFileSync(file, 'utf8'), kitBlock(kitRoot));
+      if (next !== null) writeFileSync(file, next);
+    }
+  }
+
+  for (const mod of mods) if (typeof mod.after === 'function') await mod.after(ctx);
+
+  // Kilit yeni yükle yazılır: elle değiştirilen dosya (kit-new) projede farklı kalır, status onu "değişti" gösterir.
+  // Kitten kalkıp elle değiştirildiği için korunan dosya eski hash'iyle kilitte kalır: silinene kadar
+  // status "değişti" der ve sonraki yükseltme manual satırını yeniden açar.
+  const answers = lock.answers && typeof lock.answers === 'object' ? lock.answers : {};
+  const next = createLock(manifest, { answers });
+  const kept = plan.actions.filter((a) => a.action === 'keep');
+  if (kept.length) {
+    const files = { ...next.files };
+    for (const a of kept) files[a.path] = { sha256: lock.files[a.path].sha256, owner: 'kit' };
+    next.files = Object.fromEntries(Object.keys(files).sort().map((k) => [k, files[k]]));
+  }
+  writeLock(target, next);
+
+  if (card) {
+    const now = isoLocal();
+    card.kitVersion = manifest.kit.version;
+    card.updatedAt = now;
+    card.history = [...(Array.isArray(card.history) ? card.history.filter(Boolean) : []),
+      { at: now, action: 'upgrade', kitVersion: manifest.kit.version, from: plan.from.version }].slice(-20);
+    writeFileSync(path.join(target, 'agent.config.json'), JSON.stringify(card, null, 2));
+  }
+}
+
+const LABELS = { add: 'ekle', update: 'güncelle', 'kit-new': 'kit-new', remove: 'sil', keep: 'koru', block: 'blok' };
+
+export function publicPlan(plan) {
+  const { _internal, ...rest } = plan;
+  return rest;
+}
+
+export function printPlan(plan, { dryRun, log = console.log }) {
+  const fromC = plan.from.commit ? ` @ ${plan.from.commit.slice(0, 7)}` : '';
+  const toC = plan.to.commit ? ` @ ${plan.to.commit.slice(0, 7)}` : '';
+  log(`upgrade: ${plan.target}`);
+  log(`  kit ${plan.from.version}${fromC} → ${plan.to.version}${toC} · ${plan.profile}`);
+  for (const a of plan.actions) log(`  [${LABELS[a.action]}] ${a.path}`);
+  for (const m of plan.migrations) {
+    log(`  [göç] ${m.version}: ${m.description}`);
+    for (const c of m.changes) log(`         ${c}`);
+  }
+  for (const m of plan.manual) log(`  [manual] ${m.path} — ${m.reason}`);
+  const changes = plan.actions.filter((a) => a.action !== 'keep').length + plan.migrations.reduce((n, m) => n + m.changes.length, 0);
+  if (!changes && !plan.manual.length && plan.from.version === plan.to.version) log('Güncel: değişiklik yok.');
+  else log(`Plan: ${changes} değişiklik, ${plan.manual.length} manual${dryRun ? ' (dry-run: dosya yazılmadı)' : ''}`);
+}
+
+function gitDirty(target) {
+  const r = spawnSync('git', ['-C', target, 'status', '--porcelain'], { encoding: 'utf8' });
+  return r.status === 0 && r.stdout.trim().length > 0;
+}
+
+export async function upgradeProject(kitRoot, target, { dryRun = false, git = true } = {}) {
+  const plan = await planUpgrade(kitRoot, target, { git });
+  if (!dryRun) await applyUpgrade(kitRoot, plan);
+  return plan;
+}
+
+export async function runUpgradeCli({ kitRoot, target, dryRun, asJson }) {
+  if (!target) { console.error('upgrade: proje klasörü gerekli — node scripts/kit.mjs upgrade <proje> [--dry-run]'); return 2; }
+  if (!existsSync(target)) { console.error(`upgrade: klasör yok: ${target}`); return 2; }
+  if (!dryRun && !asJson && existsSync(path.join(target, '.git')) && gitDirty(target)) {
+    console.log('upgrade: uyarı — çalışma ağacında commit edilmemiş değişiklik var; yükseltme farkı onlarla karışır.');
+  }
+  let plan;
+  try { plan = await upgradeProject(kitRoot, target, { dryRun }); }
+  catch (e) { console.error(`upgrade: ${e.message}`); return e.exitCode ?? 2; }
+  if (asJson) process.stdout.write(JSON.stringify({ ...publicPlan(plan), dryRun: !!dryRun }, null, 2) + '\n');
+  else printPlan(plan, { dryRun });
+  return 0;
+}
