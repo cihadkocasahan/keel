@@ -46,16 +46,20 @@ test('dry-run commit atmaz; seçilen dosya kapılardan geçip commit edilir', ()
   mkdirSync(path.join(root, 'src'));
   writeFileSync(path.join(root, 'src/app.js'), 'console.log(1);\n');
   writeFileSync(path.join(root, 'notlar.txt'), 'seçilmedi\n');
-  const dry = run('--message=Add app', '--files=src/app.js', '--dry-run');
+  const gate = run('--message=Add app', '--files=src/app.js', '--dry-run');
+  assert.equal(gate.status, 1, 'kod var doküman yok: doküman kapısı');
+  assert.match(gate.stdout, /\[doküman\] kod değişti \(src\/app\.js\) ama doküman seçilmedi/);
+  const dry = run('--message=Add app', '--files=src/app.js', '--dry-run', '--no-docs=deneme betiği');
   assert.equal(dry.status, 0, dry.stdout + dry.stderr);
   assert.match(dry.stdout, /DRY-RUN/);
   assert.equal(count(root), 1);
 
-  const ok = run('--message=Add app — ğüş', '--files=src/app.js');
+  const ok = run('--message=Add app — ğüş', '--files=src/app.js', '--no-docs=deneme betiği');
   assert.equal(ok.status, 0, ok.stdout + ok.stderr);
   assert.match(ok.stdout, /CHECKPOINT: TAMAM/);
   assert.equal(count(root), 2);
   assert.equal(git(root, 'log', '-1', '--format=%s').stdout.trim(), 'Add app — ğüş');
+  assert.match(git(root, 'log', '-1', '--format=%b').stdout, /Docs: not updated \(deneme betiği\)/);
   assert.deepEqual(git(root, 'show', '--name-only', '--format=', 'HEAD').stdout.trim().split('\n'), ['src/app.js']);
   assert.match(git(root, 'status', '--porcelain').stdout, /notlar\.txt/, 'seçilmeyen dosya dokunulmadan kalır');
 }));
@@ -89,10 +93,10 @@ test('kritik yüzey onaysız 2 ile durur; açık onayla geçer', () => withProje
   const stop = run('--message=Add image', '--files=Dockerfile', '--skip-gates');
   assert.equal(stop.status, 0, 'kapılar atlanınca kritik denetim de atlanır');
   git(root, 'reset', '-q', '--soft', 'HEAD~1');
-  const r = run('--message=Add image', '--files=Dockerfile');
+  const r = run('--message=Add image', '--files=Dockerfile', '--no-docs=boş imaj');
   assert.equal(r.status, 2, r.stdout + r.stderr);
   assert.match(r.stdout, /\[INTERRUPT\]/);
-  const ack = run('--message=Add image', '--files=Dockerfile', '--acknowledge-critical');
+  const ack = run('--message=Add image', '--files=Dockerfile', '--acknowledge-critical', '--no-docs=boş imaj');
   assert.equal(ack.status, 0, ack.stdout + ack.stderr);
   assert.deepEqual(criticalHits(root, ['./Dockerfile', 'src/a.js', 'backups/x']), ['Dockerfile', 'backups/x']);
 }));
@@ -117,4 +121,38 @@ test('--all devri eşitler, DONE satırı ekler; milestone arşiv devri yazar', 
   assert.match(committed, /docs\/handoff\.md/);
   assert.match(committed, /yeni\.txt/);
   assert.equal(git(root, 'status', '--porcelain').stdout.trim(), '');
+}));
+
+test('doküman kapısı: feat/fix CHANGELOG ister, seçilen dokümanda kırık yol durdurur, test kodu kod sayılmaz', () => withProject(({ root, run }) => {
+  mkdirSync(path.join(root, 'src'));
+  writeFileSync(path.join(root, 'src/app.go'), 'package main\n');
+  writeFileSync(path.join(root, 'README.md'), '# P\n\nUygulama `src/app.go` içinde.\n');
+  const noLog = run('--message=feat: add app', '--files=src/app.go,README.md', '--dry-run');
+  assert.equal(noLog.status, 1, noLog.stdout);
+  assert.match(noLog.stdout, /CHANGELOG\.md \[Unreleased\] satırı eklenmedi/);
+  writeFileSync(path.join(root, 'CHANGELOG.md'), '# CHANGELOG\n\n## [Unreleased]\n\n- Uygulama eklendi.\n');
+  const ok = run('--message=feat: add app', '--files=src/app.go,README.md,CHANGELOG.md', '--dry-run');
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+
+  writeFileSync(path.join(root, 'docs/kurulum.md'), '# Kurulum\n\nBetik: `scripts/yok.sh`\n');
+  spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'index'], { cwd: root });
+  const broken = run('--message=docs: add setup', '--files=docs/kurulum.md,INDEX.md', '--dry-run');
+  assert.equal(broken.status, 1);
+  assert.match(broken.stdout, /kırık yol: docs\/kurulum\.md -> scripts\/yok\.sh/);
+
+  mkdirSync(path.join(root, 'tests'));
+  writeFileSync(path.join(root, 'tests/app.test.js'), '1\n');
+  const t = run('--message=test: cover app', '--files=tests/app.test.js', '--dry-run');
+  assert.equal(t.status, 0, t.stdout + t.stderr);
+}));
+
+test('lite: CONTEXT seçilince handoff "Sonraki adım" ve "Son iş" eşitlenir', () => withProject(({ root, run }) => {
+  const ctx = path.join(root, 'CONTEXT.md');
+  writeFileSync(ctx, readFileSync(ctx, 'utf8').replace(/- \*\*Sıradaki adım:\*\*.*/, '- **Sıradaki adım:** Giriş ekranını yaz.'));
+  const r = run('--message=docs: plan login', '--files=CONTEXT.md');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const handoff = readFileSync(path.join(root, 'docs/handoff.md'), 'utf8');
+  assert.match(handoff, /- \*\*Sonraki adım:\*\* Giriş ekranını yaz\./);
+  assert.match(handoff, /- \*\*Son iş:\*\* docs: plan login/);
+  assert.match(git(root, 'show', '--name-only', '--format=', 'HEAD').stdout, /docs\/handoff\.md/);
 }));

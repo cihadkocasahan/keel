@@ -27,9 +27,9 @@ based_on: kit-akis, .agents/workflows/orchestration.md §2 ve §7
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
 1. Adımın testini/derlemesini koş; kırmızıysa commit yok. Aynı hata iki kez birebir tekrarlanırsa dur, kanıtı yaz, tek soru sor (orkestrasyon §3).
-2. Kod/kontrat değiştiyse aynı adımda dokümanı güncelle (`docs-sync`), `CHANGELOG.md` → `[Unreleased]` satırını ekle.
+2. Kod/kontrat değiştiyse aynı adımda dokümanı güncelle (`docs-sync`), `CHANGELOG.md` → `[Unreleased]` satırını ekle ve bu dosyaları `--files` listesine koy.
 3. Önce dene: `node scripts/kit.mjs checkpoint --message "<feat|fix|docs|chore>: <özet>" --files <a,b> --dry-run`.
-4. Sonra commit: aynı komut `--dry-run` olmadan. Komut sırayla `verify` → `index` → handoff denetimi → commit → bellek notu çalıştırır; kapı kırmızıysa commit atmaz.
+4. Sonra commit: aynı komut `--dry-run` olmadan. Komut sırayla `verify` → `index` → handoff denetimi → doküman kapısı → commit → bellek notu çalıştırır; kapı kırmızıysa commit atmaz. Doküman kapısı yalnız seçilen dosyalara bakar: seçilen dokümanda kırık yol, kod var doküman yok, kod içeren `feat`/`fix`'te `CHANGELOG.md` yok. Doküman gerçekten gerekmiyorsa `--no-docs "<neden>"` (gerekçe commit gövdesine girer). `CONTEXT.md` seçilirse devir notu (`docs/handoff.md`) eşitlenip commit'e eklenir.
 5. Paralel oturumdaysan kapsamını ver: `--session-id <kimlik>`; dosya listesi uzunsa `--files-from <liste>`.
 6. Milestone kapanışı: `node scripts/kit.mjs checkpoint --all --milestone "<ad>" --message "<özet>"` (tek arşiv ve devir kaydı).
 7. Kit hizalaması bekleyen dosyaları kendi işinle karıştırma: ayrı `chore: align project with agent kit` commit'i (orkestrasyon §7).

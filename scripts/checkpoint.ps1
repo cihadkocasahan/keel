@@ -31,13 +31,16 @@ param(
 
     # Kritik yüzey (release/communications/recovery/platform) değişikliklerinde review kanıtı veya açık onay
     [string]$Evidence = '',
-    [switch]$AcknowledgeCritical
+    [switch]$AcknowledgeCritical,
+
+    # Doküman kapısını gerekçeyle geç (gerekçe commit gövdesine yazılır)
+    [string]$NoDocs = ''
 )
 
 # Uygulama: node scripts/kit.mjs checkpoint (scripts/lib/checkpoint.mjs). Bu betik yalnız argümanları aktarır.
 $arguments = @('checkpoint', "--message=$Message")
 $options = [ordered]@{
-    Project = 'project'; FilesFrom = 'files-from'; SessionId = 'session-id'; Milestone = 'milestone'; Evidence = 'evidence'
+    Project = 'project'; FilesFrom = 'files-from'; SessionId = 'session-id'; Milestone = 'milestone'; Evidence = 'evidence'; NoDocs = 'no-docs'
 }
 foreach ($key in $options.Keys) {
     if ($PSBoundParameters.ContainsKey($key) -and -not [string]::IsNullOrEmpty([string]$PSBoundParameters[$key])) {

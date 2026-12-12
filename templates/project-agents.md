@@ -61,7 +61,7 @@ Skill dizini (orkestratör `kit-akis`; her skill `skills/<ad>/SKILL.md`):
 | Bir adım bitti, commit, milestone | `checkpoint-commit` | `node scripts/kit.mjs checkpoint --message "<özet>" --files <a,b>` |
 | İş/oturum bitiyor, devir | `session-close` | `node scripts/kit.mjs context close` |
 | Kit hizası geride, yükseltme | `kit-upgrade` | `node scripts/kit.mjs upgrade --dry-run` |
-| Kod/kontrat değişti, doküman, ADR | `docs-sync` | `node scripts/kit.mjs doc-check` |
+| Kod/kontrat değişti, doküman, ADR | `docs-sync` | `node scripts/kit.mjs doc-check` · `node scripts/kit.mjs adr new --title` |
 | Hedefi dilimlere bölmek | `coding-work-plan` → `plan-to-spec` → `spec-to-slices` | `node scripts/kit.mjs ask <prd\|spec\|arch\|adr>` |
 | Sprint planı, açma, kapama | `sprint-plan` | `node scripts/kit.mjs sprint close <NNN> --dry-run` |
 | Dal, birleştirme, sürüm | `dal-stratejisi` | `node scripts/kit.mjs open` |

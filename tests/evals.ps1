@@ -95,9 +95,9 @@ try {
         [IO.File]::WriteAllText((Join-Path $proj 'Dockerfile'), 'FROM scratch', [Text.UTF8Encoding]::new($false))
         & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $proj '.agents/bin/index.ps1') | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'Eval projesinin dizini yenilenemedi' }
-        $interruptOutput = (& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $proj '.agents/bin/checkpoint.ps1') -Files 'Dockerfile' -Message 'chore: add dockerfile' -DryRun 2>&1 | Out-String)
+        $interruptOutput = (& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $proj '.agents/bin/checkpoint.ps1') -Files 'Dockerfile' -Message 'chore: add dockerfile' -NoDocs 'eval: bos imaj' -DryRun 2>&1 | Out-String)
         if ($LASTEXITCODE -ne 2) { throw "Kritik yuzey interrupt exit 2 donmeliydi, donen: $LASTEXITCODE`n$interruptOutput" }
-        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $proj '.agents/bin/checkpoint.ps1') -Files 'Dockerfile' -Message 'chore: add dockerfile' -AcknowledgeCritical -DryRun | Out-Null
+        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $proj '.agents/bin/checkpoint.ps1') -Files 'Dockerfile' -Message 'chore: add dockerfile' -NoDocs 'eval: bos imaj' -AcknowledgeCritical -DryRun | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "AcknowledgeCritical ile gecmeliydi, donen: $LASTEXITCODE" }
     }
 

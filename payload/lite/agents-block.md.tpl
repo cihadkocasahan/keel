@@ -9,7 +9,7 @@
 
 - **Single Source of Truth:** Çalışma kökü yalnız bu proje klasörüdür.
 - **Sır Yazma:** Token, parola, API anahtarı, `.creds`/`.env` içeriği asla commitlenmez ve dokümana/loga yazılmaz.
-- **Doğrulamasız Bitiş Yok:** `node .agents/bin/kit.mjs verify` 0 FAIL ve `node .agents/bin/kit.mjs doc-check` temiz olmadan iş bitmiş sayılmaz; kod/kontrat değişince doküman aynı adımda güncellenir (`docs-sync`).
+- **Doğrulamasız Bitiş Yok:** `node .agents/bin/kit.mjs verify` 0 FAIL ve `node .agents/bin/kit.mjs doc-check` temiz olmadan iş bitmiş sayılmaz; kod/kontrat değişince doküman aynı adımda güncellenir (`docs-sync`); `checkpoint` doküman ya da `--no-docs "<neden>"` olmadan kodu commitlemez.
 - **Her Adım Commit:** Biten her adım `node .agents/bin/kit.mjs checkpoint` ile kapılardan geçip commitlenir (`checkpoint-commit`).
 - **Dal stratejisi:** `agent.config.json` → `branchStrategy` (ADR 0017); dal açıp birleştirmeden önce `dal-stratejisi`. `main` dalı kullanılmaz.
 - **Paralel Koordinasyon:** Başka ajanla çalışırken kapsamı `node .agents/bin/kit.mjs session start` ile al, `session end` ile bırak (`session-openup`, `session-close`).
@@ -32,7 +32,7 @@ Skill dizini (orkestratör `kit-akis`; her skill `skills/<ad>/SKILL.md`):
 | Bir adım bitti, commit, milestone | `checkpoint-commit` | `kit.mjs checkpoint --message "<özet>" --files <a,b>` |
 | İş/oturum bitiyor, devir | `session-close` | `kit.mjs session end` · `kit.mjs context close` |
 | `open` "Kit hizası" geride, kit klasörü bilinmiyor, yükseltme isteği | `kit-upgrade` | `kit.mjs upgrade --dry-run` |
-| Kod/kontrat değişti, doküman, ADR | `docs-sync` | `kit.mjs doc-check` · `kit.mjs docs-site build` · `kit.mjs fill adr` |
+| Kod/kontrat değişti, doküman, ADR | `docs-sync` | `kit.mjs doc-check` · `kit.mjs adr new --title` · `kit.mjs docs-site build` |
 | Sprint planı, açma, kapama | `sprint-plan` | `kit.mjs fill sprint` · `kit.mjs sprint close <NNN> --dry-run` |
 | Dal açma, birleştirme, sürüm | `dal-stratejisi` | `kit.mjs open` (Dal stratejisi satırı) |
 | Tekrar eden iş, yeni skill/ekip | `skill-uretici` | `kit.mjs new-skill` · `kit.mjs new-team` · `kit.mjs team` |

@@ -3,6 +3,7 @@
 //   node scripts/kit.mjs checkpoint --message "<tek satır özet>" (--files a,b | --files-from <dosya> | --all)
 //        [--project <klasör>] [--session-id <kimlik>] [--dry-run] [--skip-gates] [--no-handoff]
 //        [--milestone "<ad>"] [--evidence <review.json> | --acknowledge-critical] [--include-project-code]
+//        [--no-docs "<neden>"]   doküman kapısını gerekçeyle geçer (gerekçe commit gövdesine yazılır)
 //
 // Çıkış: 0 commit atıldı (veya değişiklik yok) · 1 kapı kırmızı / git hatası · 2 kullanım hatası veya
 // kritik yüzey duraklaması · 3 kit kökünde projelerin commit edilmemiş kodu var.
@@ -14,6 +15,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathWithin, protectRecord, readPathList, readSessions } from './session.mjs';
 import { verifyEvidence } from './project-workflow.mjs';
+import { docGate } from './doc-check.mjs';
 import { hasTool, readText, slugify, today, toolRel, withProjectLock } from './util.mjs';
 
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
@@ -45,6 +47,15 @@ export function updateHandoff(base, message) {
     if (hn) hfText = hfText.slice(0, hn.start) + nextBody + hfText.slice(hn.end);
   }
   const day = today();
+  // Lite profil: anchor yok; CONTEXT "Sıradaki adım" satırı handoff "Sonraki adım" satırına taşınır.
+  if (!cn) {
+    const step = /^\s*-\s*\*\*Sıradaki adım:\*\*\s*(.+)$/m.exec(ctxText)?.[1]?.trim() ?? '';
+    if (step && /^- \*\*Sonraki adım:\*\*.*$/m.test(hfText)) {
+      hfText = hfText.replace(/^- \*\*Sonraki adım:\*\*.*$/m, () => `- **Sonraki adım:** ${step}`);
+      nextBody = step;
+    }
+    if (!/^- \*\*Son iş:\*\*/m.test(hfText)) hfText = hfText.replace(/^(- \*\*Tarih:\*\*.*)$/m, (m) => `${m}\n- **Son iş:** ${oneLine}`);
+  }
   hfText = hfText.replace(/^- \*\*Tarih:\*\*.*$/m, () => `- **Tarih:** ${day}`);
   hfText = hfText.replace(/^- \*\*Son iş:\*\*.*$/m, () => `- **Son iş:** ${oneLine}`);
   const done = block(hfText, 'DONE');
@@ -147,6 +158,15 @@ function gates(kitRoot, target, selected, o, log) {
     }
   }
 
+  // Doküman kapısı: seçilen dosyalarda kırık yol, kod var doküman yok, feat/fix'te CHANGELOG yok → commit yok.
+  const docProblems = docGate(target, selected, { message: o.message ?? '', session: !!o.sessionId, noDocs: o.noDocs ?? '' });
+  if (docProblems.length) {
+    for (const p of docProblems) log(`  [doküman] ${p}`);
+    log('CHECKPOINT: FAIL — doküman kapısı kırmızı, commit atılmadı (skills/docs-sync/SKILL.md).');
+    throw new Exit(1);
+  }
+  if (o.noDocs) log(`  doküman: gerekmedi — ${o.noDocs}`);
+
   const hits = criticalHits(target, selected);
   if (!hits.length) return;
   if (o.evidence) {
@@ -232,7 +252,7 @@ export async function checkpoint(kitRoot, o, log = console.log) {
         return p;
       });
 
-      if (!o.sessionId && !o.noHandoff && !o.dryRun && (o.all || o.milestone || selected.includes('docs/handoff.md'))) {
+      if (!o.sessionId && !o.noHandoff && !o.dryRun && (o.all || o.milestone || selected.includes('docs/handoff.md') || selected.includes('CONTEXT.md'))) {
         nextText = updateHandoff(target, o.milestone ? `[milestone ${o.milestone}] ${message}` : message);
         if (existsSync(path.join(target, 'docs/handoff.md'))) selected.push('docs/handoff.md');
         if (nextText) log('  handoff: son iş + DONE + NEXT eşitlendi');
@@ -243,7 +263,7 @@ export async function checkpoint(kitRoot, o, log = console.log) {
         }
       }
 
-      if (!o.skipGates) gates(kitRoot, target, selected, o, log);
+      if (!o.skipGates) gates(kitRoot, target, selected, { ...o, message }, log);
 
       // Kit kökünde çalışırken projelerde yarıda kalan kod yanlışlıkla alınmasın (ölçüt künyedir: kind=kit).
       let kind = '';
@@ -279,7 +299,7 @@ export async function checkpoint(kitRoot, o, log = console.log) {
       if (check.status !== 0) throw fail('Seçilen dosyalarda boşluk hatası var.');
 
       const msgFile = path.join(os.tmpdir(), `checkpoint-msg-${randomUUID().replace(/-/g, '')}.txt`);
-      writeFileSync(msgFile, message);
+      writeFileSync(msgFile, o.noDocs ? `${message.trimEnd()}\n\nDocs: not updated (${o.noDocs})\n` : message);
       let commit;
       try { commit = git(target, ['--literal-pathspecs', 'commit', '-q', '-F', msgFile, '--only', '--', ...staged], { stdio: 'inherit' }); }
       finally { rmSync(msgFile, { force: true }); }
@@ -311,7 +331,7 @@ export async function runCheckpointCli(o) {
       message: str(o.message), project: str(o.project), files, filesFrom: str(o['files-from']), all: !!o.all,
       sessionId: str(o['session-id']), dryRun: !!o['dry-run'], skipGates: !!o['skip-gates'], noHandoff: !!o['no-handoff'],
       includeProjectCode: !!o['include-project-code'], milestone: str(o.milestone), evidence: str(o.evidence),
-      acknowledgeCritical: !!o['acknowledge-critical'],
+      acknowledgeCritical: !!o['acknowledge-critical'], noDocs: str(o['no-docs']) ?? '',
     });
   } catch (e) {
     console.error(`checkpoint: ${e.message}`);

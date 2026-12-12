@@ -1,7 +1,7 @@
 ---
 name: docs-sync
 description: "Kod ile dokümanı aynı adımda senkron tutar: hangi dokümanın güncelleneceğini seçer, doküman düzenini (varsayılan mkdocs) kurar, ADR ve CHANGELOG yazar, doc-check ile hayali yol ve sapmayı denetler. Kod/kontrat değiştiğinde, karar alındığında veya kapanıştan önce kullanılır."
-version: 0.1.0
+version: 0.2.0
 updated: 2026-12-12
 based_on: kit-akis, .agents/workflows/orchestration.md §2.6
 ---
@@ -27,19 +27,19 @@ based_on: kit-akis, .agents/workflows/orchestration.md §2.6
 
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
-1. Değişikliğin dokunduğu dokümanı bul: kullanıcıya görünen davranış → `README.md` veya `docs/<konu>.md`; aşama ve karar → `CONTEXT.md`; sürüm notu → `CHANGELOG.md` `[Unreleased]`.
+1. Değişikliğin dokunduğu dokümanı bul: kullanıcıya görünen davranış → `README.md` veya `docs/<konu>.md`; aşama ve karar → `CONTEXT.md`; sürüm notu → `CHANGELOG.md` `[Unreleased]` altına bir satır (her `feat`/`fix` adımında zorunlu; sprint kapanışı bu satırları sürüm bölümüne taşır).
 2. Doküman düzeni yoksa seç: varsayılan `node scripts/kit.mjs docs-site init` (mkdocs); özel düzen istenirse `AGENTS.md` proje bölümüne yaz.
-3. Karar için ADR: `node scripts/kit.mjs ask adr --answers .answers/adr-NNNN.json`, sonra `node scripts/kit.mjs fill adr --answers .answers/adr-NNNN.json --out docs/adr/NNNN-<konu>.md` (numara `docs/adr/` içindeki son numaradan bir fazla).
+3. Karar için ADR: cevapları bir JSON'a yaz (anahtarlar: `TITLE`, `STATUS`, `CONTEXT`, `DECISION`, `ALTERNATIVES`, `CONSEQUENCES`; soruları görmek için `node scripts/kit.mjs ask adr`), sonra `node scripts/kit.mjs adr new --title "<başlık>" --answers <json>`. Numarayı komut verir, `docs/adr/README.md` listesini yeniler. Elle ADR düzenlediysen `node scripts/kit.mjs adr index`.
 4. Yalnız ölçtüğünü yaz; yol yazmadan önce dosyanın var olduğuna bak.
 5. `mkdocs.yml` varsa `node scripts/kit.mjs docs-site build`.
-6. Denetle: `node scripts/kit.mjs doc-check` (gerekirse `--strict`). Kırık yol ve sapma kalmasın.
-7. Dokümanı ait olduğu adımın commit'ine koy (`checkpoint-commit`).
+6. Denetle: `node scripts/kit.mjs doc-check` (gerekirse `--strict`): kırık yol (`docs/**` dahil), sapma, CHANGELOG `[Unreleased]` bölümü ve ADR listesi temiz kalsın.
+7. Dokümanı ait olduğu adımın commit'ine koy (`checkpoint-commit`). `checkpoint` doküman kapısı koşar: kod seçilip doküman seçilmezse ya da kod içeren `feat`/`fix` commit'inde `CHANGELOG.md` yoksa commit atmaz. Doküman gerçekten gerekmiyorsa (ör. iç yeniden adlandırma) `--no-docs "<neden>"`; gerekçe commit gövdesine yazılır.
 <!-- @end -->
 
 ## 4. Çıktılar
 <!-- @id:OUTPUTS @required:true -->
 - Güncel doküman, gerekiyorsa yeni ADR ve CHANGELOG satırı
-- Temiz `doc-check`
+- Temiz `doc-check`, güncel ADR listesi
 <!-- @end -->
 
 ## 5. Kontrol listesi
@@ -53,7 +53,8 @@ based_on: kit-akis, .agents/workflows/orchestration.md §2.6
 <!-- @id:ANTI @required:false -->
 - Var olmayan yolu ya da ölçülmemiş sonucu dokümana yazmak
 - Dokümanı "sonra yazarım" diye ayrı, geç bir commit'e bırakmak
-- ADR'yi şablonu atlayıp serbest metinle yazmak
+- ADR'yi şablonu atlayıp serbest metinle yazmak ya da numarayı elle vermek
+- Gerekçesiz `--no-docs` ile kapıyı geçmek
 <!-- @end -->
 
 ## 7. Referanslar
