@@ -1,4 +1,4 @@
-<!-- template: sprint | schema: sprint | üretim: scripts/new-template.ps1 -->
+<!-- template: sprint | schema: sprint | üretim: scripts/kit.mjs new-template -->
 # Sprint — {{ANS:SPRINT_NO}} · {{ANS:GOAL}}
 
 - **Sprint numarası (ör. S1):** {{ANS:SPRINT_NO}}

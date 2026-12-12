@@ -1,18 +1,18 @@
 ---
 name: sprint-plan
-description: "Alt dilimleri sprintlere böler: her sprintin hedefi, kapsamı, kapasitesi (S/M/L), kapıları ve demo anı `docs/sprint.md` olarak yazılır; iş dilimlere ayrıldıktan sonra, uygulamaya geçmeden önce kullanılır."
-version: 0.1.0
-updated: 2026-11-16
+description: "Alt dilimleri sprintlere böler: her sprintin hedefi, kapsamı, kapasitesi (S/M/L), kapıları ve demo anı ayrı bir `docs/sprint-NNN.md` olarak yazılır; iş dilimlere ayrıldıktan sonra, uygulamaya geçmeden önce kullanılır."
+version: 0.2.0
+updated: 2026-12-12
 based_on: coding-work-plan, spec-to-slices
 ---
 
 # Sprint Planlama — dilimleri sprintlere bölme
 
-> Şablon: `templates/skill.md` · Üretim: `scripts/new-skill.ps1` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
-- `tasks.md` hazır ve iş birden çok oturuma yayılacaksa
+- İş listesi hazır ve iş birden çok oturuma yayılacaksa
 - "Sprintlere bölelim" dendiğinde
 - Kapasite sınırı var (tek ajan, kısa süre)
 - Demo tarihi verildiğinde
@@ -20,8 +20,8 @@ based_on: coding-work-plan, spec-to-slices
 
 ## 2. Girdiler
 <!-- @id:INPUTS @required:true -->
-- `specs/NNN-<slug>/tasks.md` (alt dilimler, S/M/L)
-- `CONTEXT.md` (açık sorular) ve `TEAM.md` (bütçe sınıfları)
+- İş listesi: `specs/NNN-<slug>/tasks.md` varsa alt dilimleri (S/M/L), yoksa `CONTEXT.md` → Sıradaki adım ve `docs/prd.md` hedefleri
+- `CONTEXT.md` (açık sorular); ekip varsa `teams/<ekip>/TEAM.md` (bütçe sınıfları)
 - Kapasite: kaç dilim, kaç paralel dal, süre
 - `templates/sprint.md` + `.agents/schemas/sprint.json`
 <!-- @end -->
@@ -31,17 +31,17 @@ based_on: coding-work-plan, spec-to-slices
 1. Sprint hedefini tek cümleye indir: "sonunda şu komut çalışır".
 2. Alt dilimleri sırayla sprintlere dağıt; her sprint 1–3 alt dilim (S/M) taşısın, L taşımasın.
 3. Her sprintin kapasitesini yaz: dilim sayısı + bütçe sınıfı + paralel dal sayısı.
-4. Sprint kapılarını yaz: komut + beklenen (ör. `cargo test` → yeşil, `verify -Strict` → 0).
+4. Sprint kapılarını yaz: komut + beklenen (ör. `npm test` → yeşil, `verify --strict` → 0 FAIL).
 5. Demo anını yaz: sprint sonunda çalışır gösterilecek **tek komut** ve beklenen çıktı.
 6. Bağımlılık kontrolü: sprint N'in kapısı geçmeden N+1 başlamaz.
-7. Şablondan üret: `scripts/ask.ps1 -Schema sprint` → `scripts/fill.ps1 -Schema sprint -Out docs/sprint.md`.
-8. Doğrula: `verify.ps1` 0 FAIL, `index.ps1 -Check` 0; sprint kapsamı `tasks.md` ile birebir eşleşiyor mu.
+7. Her sprint için şablondan üret (NNN = 001, 002 …): `node scripts/kit.mjs ask sprint --answers .answers/sprint-NNN.json --non-interactive` → `node scripts/kit.mjs fill sprint --answers .answers/sprint-NNN.json --out docs/sprint-NNN.md`.
+8. Doğrula: `node scripts/kit.mjs verify --strict` 0 FAIL, `node scripts/kit.mjs index --check` 0; sprint kapsamı iş listesiyle birebir eşleşiyor mu.
 9. Devret: `CONTEXT.md` → "Sıradaki adım" = sprint 1'in ilk alt dilimi.
 <!-- @end -->
 
 ## 4. Çıktılar
 <!-- @id:OUTPUTS @required:true -->
-- `docs/sprint.md` — hedef, kapsam, kapasite, kapılar, demo, risk
+- `docs/sprint-NNN.md` — sprint başına bir dosya: hedef, kapsam, kapasite, kapılar, demo, risk
 - Sprint→alt dilim eşlemesi (kayıp veya çift dilim yok)
 - `CONTEXT.md` güncel sıradaki adım
 <!-- @end -->
@@ -53,7 +53,7 @@ based_on: coding-work-plan, spec-to-slices
 - [ ] Sprint başına 1–3 alt dilim; L dilim yok
 - [ ] Her sprintin kapıları komut + beklenen
 - [ ] Her sprintin demo komutu var
-- [ ] `verify -Strict` → 0, `index -Check` → 0
+- [ ] `verify --strict` → 0 FAIL, `index --check` → 0
 <!-- @end -->
 
 ## 6. Yapma
@@ -67,15 +67,19 @@ based_on: coding-work-plan, spec-to-slices
 
 ## 7. Kaynaklar (mix)
 <!-- @id:SOURCES @required:false -->
-1. `templates/tasks.md` — alt dilim ve S/M/L
-2. `docs/adr/0010-ekip-tasarimi.md` — bütçe sınıfı ve kapı disiplini (K4/K6)
-3. Shape Up — https://basecamp.com/shapeup — iştah (appetite) ve kapsam budama
-4. github/spec-kit — https://github.com/github/spec-kit — aşamalı teslim ve `Converged` kapısı
+1. Shape Up — https://basecamp.com/shapeup — iştah (appetite) ve kapsam budama
+2. github/spec-kit — https://github.com/github/spec-kit — aşamalı teslim ve `Converged` kapısı
+<!-- @profile:full -->
+3. `templates/tasks.md` — alt dilim ve S/M/L
+4. `docs/adr/0010-ekip-tasarimi.md` — bütçe sınıfı ve kapı disiplini (K4/K6)
+<!-- @end-profile -->
 <!-- @end -->
 
 ## 8. Referanslar
 <!-- @id:REFS @required:false -->
 - `templates/sprint.md`
+<!-- @profile:full -->
 - `skills/coding-work-plan/SKILL.md`
 - `skills/spec-to-slices/SKILL.md`
+<!-- @end-profile -->
 <!-- @end -->

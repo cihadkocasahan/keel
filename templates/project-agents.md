@@ -63,6 +63,10 @@
 node scripts/kit.mjs new-skill "<Ad>" [--team <team-slug>]
 node scripts/kit.mjs extend-skill <temel> "<Ad>"
 node scripts/kit.mjs new-team "<Ad>" --members a,b
+
+# Sprint planlama (skills/sprint-plan/SKILL.md; sprint başına docs/sprint-NNN.md)
+node scripts/kit.mjs ask sprint --answers .answers/sprint-001.json
+node scripts/kit.mjs fill sprint --answers .answers/sprint-001.json --out docs/sprint-001.md
 ```
 
 Ekip ve orkestrasyon katmanı hazır: `teams/<ekip>/TEAM.md` (üyeler + kapılar), `team.ps1` kütüğü, `.agents/workflows/orchestration.md` (subagent/swarm + sınırlı doğrulama döngüsü) ve `.agents/user-profile.md` (kullanıcı tarzı ve öncelik/ister listesi). Varsa `.agents/project-workflow.json` dosyasından projeye atanmış ekibi, rolleri ve gerekli kanıtı oku. 2+ bağımsız modülde paralel oku/seri yaz (derinlik max 2), `Review`/`Release` kapısında bağımsız inceleyici (`implementer != reviewer`) ve hata durumunda 2 tekrar kilidili doğrulama döngüsü zorunludur; yeni kullanıcı tercihi/isteri `.agents/user-profile.md`'ye işlenir.

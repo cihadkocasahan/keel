@@ -40,6 +40,10 @@ node .agents/bin/kit.mjs new-skill "<Ad>" --answers <json> --non-interactive
 node .agents/bin/kit.mjs extend-skill <temel> "<Ad>" --non-interactive
 node .agents/bin/kit.mjs new-team "<Ad>" --members a,b --non-interactive
 
+# Sprint planlama (skills/sprint-plan/SKILL.md; sprint başına docs/sprint-NNN.md)
+node .agents/bin/kit.mjs ask sprint --answers .answers/sprint-001.json
+node .agents/bin/kit.mjs fill sprint --answers .answers/sprint-001.json --out docs/sprint-001.md
+
 # Oturum açılış özeti (ayrıntılı, PowerShell)
 powershell -ExecutionPolicy Bypass -File .agents\bin\sync-context.ps1 -Mode Open
 

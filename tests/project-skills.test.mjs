@@ -92,3 +92,26 @@ test('eski lite proje upgrade ile skill-uretici ve üreticileri alır', () => wi
     assert.ok(existsSync(path.join(root, rel)), rel);
   }
 }));
+
+test('lite proje sprint planlar: sprint-plan, şablon ve şema gelir, docs/sprint-NNN.md üretilir', () => withLite((root, run) => {
+  for (const rel of ['skills/sprint-plan/SKILL.md', '.agents/templates/sprint.md', '.agents/schemas/sprint.json']) {
+    assert.ok(existsSync(path.join(root, rel)), rel);
+  }
+  const skill = readFileSync(path.join(root, 'skills/sprint-plan/SKILL.md'), 'utf8');
+  assert.doesNotMatch(skill, /@profile:full|skills\/spec-to-slices/, 'full bölümleri lite skill\'den çıkar');
+  assert.match(readFileSync(path.join(root, 'AGENTS.md'), 'utf8'), /kit\.mjs fill sprint/);
+
+  const ans = path.join(root, '.answers/sprint-001.json');
+  mkdirSync(path.dirname(ans), { recursive: true });
+  writeFileSync(ans, JSON.stringify({
+    SPRINT_NO: '001', GOAL: 'Giriş sayfası çalışır', DATE: '2026-12-12', SCOPE: '- D1 — giriş formu',
+    CAPACITY: '- 1 dilim, S, 1 dal', GATES: '- `npm test` → yeşil', DEMO: '- `npm start` → giriş sayfası açılır',
+  }));
+  let r = run(['ask', 'sprint', '--answers', '.answers/sprint-001.json', '--non-interactive']);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  r = run(['fill', 'sprint', '--answers', '.answers/sprint-001.json', '--out', 'docs/sprint-001.md']);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(readFileSync(path.join(root, 'docs/sprint-001.md'), 'utf8'), /^# Sprint — 001 · Giriş sayfası çalışır/m);
+  r = run(['verify', '--strict']);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+}));

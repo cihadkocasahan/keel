@@ -1,21 +1,24 @@
 {
   "pack": "sprint-plan",
   "title": "Sprint Planlama (tek skill)",
-  "common": { "VERSION": "0.1.0", "DATE": "2026-11-16" },
+  "common": {
+    "VERSION": "0.2.0",
+    "DATE": "2026-12-12"
+  },
   "skills": [
     {
       "name": "sprint-plan",
       "TITLE": "Sprint Planlama — dilimleri sprintlere bölme",
-      "DESCRIPTION": "Alt dilimleri sprintlere böler: her sprintin hedefi, kapsamı, kapasitesi (S/M/L), kapıları ve demo anı `docs/sprint.md` olarak yazılır; iş dilimlere ayrıldıktan sonra, uygulamaya geçmeden önce kullanılır.",
+      "DESCRIPTION": "Alt dilimleri sprintlere böler: her sprintin hedefi, kapsamı, kapasitesi (S/M/L), kapıları ve demo anı ayrı bir `docs/sprint-NNN.md` olarak yazılır; iş dilimlere ayrıldıktan sonra, uygulamaya geçmeden önce kullanılır.",
       "BASED_ON": "coding-work-plan, spec-to-slices",
-      "WHEN": "- `tasks.md` hazır ve iş birden çok oturuma yayılacaksa\n- \"Sprintlere bölelim\" dendiğinde\n- Kapasite sınırı var (tek ajan, kısa süre)\n- Demo tarihi verildiğinde",
-      "INPUTS": "- `specs/NNN-<slug>/tasks.md` (alt dilimler, S/M/L)\n- `CONTEXT.md` (açık sorular) ve `TEAM.md` (bütçe sınıfları)\n- Kapasite: kaç dilim, kaç paralel dal, süre\n- `templates/sprint.md` + `.agents/schemas/sprint.json`",
-      "STEPS": "1. Sprint hedefini tek cümleye indir: \"sonunda şu komut çalışır\".\n2. Alt dilimleri sırayla sprintlere dağıt; her sprint 1–3 alt dilim (S/M) taşısın, L taşımasın.\n3. Her sprintin kapasitesini yaz: dilim sayısı + bütçe sınıfı + paralel dal sayısı.\n4. Sprint kapılarını yaz: komut + beklenen (ör. `cargo test` → yeşil, `verify -Strict` → 0).\n5. Demo anını yaz: sprint sonunda çalışır gösterilecek **tek komut** ve beklenen çıktı.\n6. Bağımlılık kontrolü: sprint N'in kapısı geçmeden N+1 başlamaz.\n7. Şablondan üret: `scripts/ask.ps1 -Schema sprint` → `scripts/fill.ps1 -Schema sprint -Out docs/sprint.md`.\n8. Doğrula: `verify.ps1` 0 FAIL, `index.ps1 -Check` 0; sprint kapsamı `tasks.md` ile birebir eşleşiyor mu.\n9. Devret: `CONTEXT.md` → \"Sıradaki adım\" = sprint 1'in ilk alt dilimi.",
-      "OUTPUTS": "- `docs/sprint.md` — hedef, kapsam, kapasite, kapılar, demo, risk\n- Sprint→alt dilim eşlemesi (kayıp veya çift dilim yok)\n- `CONTEXT.md` güncel sıradaki adım",
-      "CHECKLIST": "- [ ] Her sprintin hedefi tek cümle ve ölçülebilir\n- [ ] Hiçbir alt dilim iki sprintte değil, hiçbiri boşta değil\n- [ ] Sprint başına 1–3 alt dilim; L dilim yok\n- [ ] Her sprintin kapıları komut + beklenen\n- [ ] Her sprintin demo komutu var\n- [ ] `verify -Strict` → 0, `index -Check` → 0",
+      "WHEN": "- İş listesi hazır ve iş birden çok oturuma yayılacaksa\n- \"Sprintlere bölelim\" dendiğinde\n- Kapasite sınırı var (tek ajan, kısa süre)\n- Demo tarihi verildiğinde",
+      "INPUTS": "- İş listesi: `specs/NNN-<slug>/tasks.md` varsa alt dilimleri (S/M/L), yoksa `CONTEXT.md` → Sıradaki adım ve `docs/prd.md` hedefleri\n- `CONTEXT.md` (açık sorular); ekip varsa `teams/<ekip>/TEAM.md` (bütçe sınıfları)\n- Kapasite: kaç dilim, kaç paralel dal, süre\n- `templates/sprint.md` + `.agents/schemas/sprint.json`",
+      "STEPS": "1. Sprint hedefini tek cümleye indir: \"sonunda şu komut çalışır\".\n2. Alt dilimleri sırayla sprintlere dağıt; her sprint 1–3 alt dilim (S/M) taşısın, L taşımasın.\n3. Her sprintin kapasitesini yaz: dilim sayısı + bütçe sınıfı + paralel dal sayısı.\n4. Sprint kapılarını yaz: komut + beklenen (ör. `npm test` → yeşil, `verify --strict` → 0 FAIL).\n5. Demo anını yaz: sprint sonunda çalışır gösterilecek **tek komut** ve beklenen çıktı.\n6. Bağımlılık kontrolü: sprint N'in kapısı geçmeden N+1 başlamaz.\n7. Her sprint için şablondan üret (NNN = 001, 002 …): `node scripts/kit.mjs ask sprint --answers .answers/sprint-NNN.json --non-interactive` → `node scripts/kit.mjs fill sprint --answers .answers/sprint-NNN.json --out docs/sprint-NNN.md`.\n8. Doğrula: `node scripts/kit.mjs verify --strict` 0 FAIL, `node scripts/kit.mjs index --check` 0; sprint kapsamı iş listesiyle birebir eşleşiyor mu.\n9. Devret: `CONTEXT.md` → \"Sıradaki adım\" = sprint 1'in ilk alt dilimi.",
+      "OUTPUTS": "- `docs/sprint-NNN.md` — sprint başına bir dosya: hedef, kapsam, kapasite, kapılar, demo, risk\n- Sprint→alt dilim eşlemesi (kayıp veya çift dilim yok)\n- `CONTEXT.md` güncel sıradaki adım",
+      "CHECKLIST": "- [ ] Her sprintin hedefi tek cümle ve ölçülebilir\n- [ ] Hiçbir alt dilim iki sprintte değil, hiçbiri boşta değil\n- [ ] Sprint başına 1–3 alt dilim; L dilim yok\n- [ ] Her sprintin kapıları komut + beklenen\n- [ ] Her sprintin demo komutu var\n- [ ] `verify --strict` → 0 FAIL, `index --check` → 0",
       "ANTI": "- Sprinti \"iki hafta\" gibi takvimle tanımlamak (kapasite = dilim + bütçe)\n- L dilimi sprint içine sıkıştırmak\n- Demosuz sprint kapatmak\n- Aynı alt dilimi iki sprinte yazmak\n- Kapıları metinle geçmek (komut yoksa kapı değildir)",
-      "SOURCES": "1. `templates/tasks.md` — alt dilim ve S/M/L\n2. `docs/adr/0010-ekip-tasarimi.md` — bütçe sınıfı ve kapı disiplini (K4/K6)\n3. Shape Up — https://basecamp.com/shapeup — iştah (appetite) ve kapsam budama\n4. github/spec-kit — https://github.com/github/spec-kit — aşamalı teslim ve `Converged` kapısı",
-      "REFS": "- `templates/sprint.md`\n- `skills/coding-work-plan/SKILL.md`\n- `skills/spec-to-slices/SKILL.md`"
+      "SOURCES": "1. Shape Up — https://basecamp.com/shapeup — iştah (appetite) ve kapsam budama\n2. github/spec-kit — https://github.com/github/spec-kit — aşamalı teslim ve `Converged` kapısı\n<!-- @profile:full -->\n3. `templates/tasks.md` — alt dilim ve S/M/L\n4. `docs/adr/0010-ekip-tasarimi.md` — bütçe sınıfı ve kapı disiplini (K4/K6)\n<!-- @end-profile -->",
+      "REFS": "- `templates/sprint.md`\n<!-- @profile:full -->\n- `skills/coding-work-plan/SKILL.md`\n- `skills/spec-to-slices/SKILL.md`\n<!-- @end-profile -->"
     }
   ]
 }
