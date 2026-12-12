@@ -86,6 +86,8 @@ const COMMANDS = {
   'docs-site': (o) => lazy('./lib/docs-site.mjs', 'runDocsSiteCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, action: o._[0], strict: !!o.strict, port: o.port }),
   'session-retro': (o) => lazy('./lib/session-retro.mjs', 'runSessionRetroCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, last: o.last, staleHours: o['stale-hours'], runChecks: !!o['run-checks'], writeReport: !!o['write-report'], json: !!o.json }),
   'project-workflow': (o) => lazy('./lib/project-workflow.mjs', 'runProjectWorkflowCli')(o),
+  fill: (o) => lazy('./lib/fill.mjs', 'runFillCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, schema: o._[0] ?? (o.schema === true ? '' : o.schema), answers: o.answers === true ? '' : o.answers, out: o.out === true ? '' : o.out, only: o.only === true ? '' : o.only }),
+  ask: (o) => lazy('./lib/ask.mjs', 'runAskCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, schema: o._[0] ?? (o.schema === true ? '' : o.schema), answers: o.answers === true ? '' : o.answers, nonInteractive: !!(o['non-interactive'] || o.noninteractive), force: !!o.force }),
   'memory-sink': (o) => lazy('./lib/memory-sink.mjs', 'runMemorySinkCli')({ ...o, root: o.root ? path.resolve(String(o.root)) : defaultRoot }),
   index: (o) => lazy('./lib/index.mjs', 'runIndexCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, check: !!o.check, asJson: !!o.json, out: o.out ? String(o.out) : 'INDEX.md' }),
   adopt: (o) => !inKit ? viaKit('adopt', o) : lazy('./lib/adopt.mjs', 'runAdoptCli')({ kitRoot: defaultRoot, target: o._[0] ? path.resolve(String(o._[0])) : '', dryRun: !!o['dry-run'], asJson: !!o.json }),
@@ -109,6 +111,8 @@ komutlar:
   docs-site  MkDocs iskeleti, derleme, önizleme  (init|build|serve --root --strict --port)
   session-retro oturum izlerinden tekrarlayan tuzak ve öneri  (--root --last --stale-hours --run-checks --write-report --json)
   project-workflow ekip profili (inspect) ve teslim kanıtı denetimi (verify --stage --revision --evidence --candidate --area)
+  fill     şema cevaplarını şablon anchor'larına basar  (<şema> --answers <dosya> --out <yol> --only a.md,b.md --root)
+  ask      şemanın sorularını sorar, .answers/<id>.json yazar  (<şema> --answers --non-interactive --force --root)
   memory-sink tur notunu yerel belleğe (.zwork/memory), varsa mem0'a yazar  (--message --project --sha --next --state)
   index    INDEX.md üretir; --check güncel mi (0 güncel, 1 bayat)  (--root <klasör> --check --json)
   upgrade  projeyi kitin sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .kit-new + manual  (<proje> --dry-run --json)

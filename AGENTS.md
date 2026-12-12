@@ -133,7 +133,7 @@ node scripts/handoff-check.mjs
 
 **PowerShell yoksa** (Linux/macOS/bulut ajanı): `.ps1` betikleri çalışmaz. Node ile çalışanlar: `node scripts/kit.mjs verify` (**tam denetim**, `verify.ps1` ile eşdeğer; `tests/verify-parity.ps1` ölçer), `kit.mjs session|checkpoint|context|doc-check|docs-site|session-retro|project-workflow|memory-sink` (aynı adlı `.ps1`; `context` = `sync-context`), `node scripts/handoff-check.mjs` (asgari ölçüm), `node mcp/kit-server.mjs` (MCP; PowerShell yoksa açık mesaj verir ve `kit_verify` asgari ölçüme düşer), `node scripts/link-skills.mjs` (platform yetenek köprüleri), `node --test "tests/*.test.mjs"` + `tests/lint-ps-strings.mjs` + `tests/mcp-smoke.mjs` (kit testleri). Ölçemediğini "doğrulandı" diye yazma; riski raporla.
 
-`ask.ps1 -NonInteractive` varsayılanlarla doldurur (CI/duman testi için). `fill.ps1 -Out <yol>` çıktıyı ezer (birden çok spec için: `-Out specs/002-x/spec.md`).
+Uygulama Node'da: `node scripts/kit.mjs ask|fill <şema>`. `-NonInteractive` varsayılanlarla doldurur (CI). `fill -Out <yol>` çıktıyı ezer (ör. `-Out specs/002-x/spec.md`).
 
 ### Ayrıntılı komut rehberi
 
