@@ -37,6 +37,8 @@ based_on: coding-work-plan, spec-to-slices
 7. Her sprint için şablondan üret (NNN = 001, 002 …): `node scripts/kit.mjs ask sprint --answers .answers/sprint-NNN.json --non-interactive` → `node scripts/kit.mjs fill sprint --answers .answers/sprint-NNN.json --out docs/sprint-NNN.md`.
 8. Doğrula: `node scripts/kit.mjs verify --strict` 0 FAIL, `node scripts/kit.mjs index --check` 0; sprint kapsamı iş listesiyle birebir eşleşiyor mu.
 9. Devret: `CONTEXT.md` → "Sıradaki adım" = sprint 1'in ilk alt dilimi.
+10. Sprinti aç: `node scripts/kit.mjs sprint open NNN` (aynı anda tek açık sprint; iş dalı `agent.config.json` → `branchStrategy`).
+11. Sprinti kapat: `node scripts/kit.mjs sprint close NNN` (önce `--dry-run`): kapılar + `verify --strict` yeşilse milestone checkpoint, dal stratejisine göre merge + tag.
 <!-- @end -->
 
 ## 4. Çıktılar
@@ -44,6 +46,7 @@ based_on: coding-work-plan, spec-to-slices
 - `docs/sprint-NNN.md` — sprint başına bir dosya: hedef, kapsam, kapasite, kapılar, demo, risk
 - Sprint→alt dilim eşlemesi (kayıp veya çift dilim yok)
 - `CONTEXT.md` güncel sıradaki adım
+- Kapanışta milestone commit'i ve sürüm etiketi (`sprint-NNN` ya da `--tag`)
 <!-- @end -->
 
 ## 5. Kontrol listesi
@@ -54,6 +57,7 @@ based_on: coding-work-plan, spec-to-slices
 - [ ] Her sprintin kapıları komut + beklenen
 - [ ] Her sprintin demo komutu var
 - [ ] `verify --strict` → 0 FAIL, `index --check` → 0
+- [ ] Kapanış `sprint close` ile; kapılar elle geçilmedi
 <!-- @end -->
 
 ## 6. Yapma

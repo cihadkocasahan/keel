@@ -2,7 +2,7 @@
 # ADR 0017 — Proje dal stratejisi seçimi
 
 - **Tarih:** 2026-12-12
-- **Durum:** Kabul edildi; alan, kurulum, denetim ve hizalama uygulandı (2026-12-12)
+- **Durum:** Kabul edildi; alan, kurulum, denetim, hizalama ve sprint kapanışı uygulandı (2026-12-12)
 
 ## 1. Bağlam
 <!-- @id:CONTEXT @required:true -->
@@ -21,5 +21,5 @@ Projenin dal stratejisi künyede tek alanla tutulur: `agent.config.json` → `br
 
 ## 4. Sonuçlar
 <!-- @id:CONSEQUENCES @required:true -->
-Olumlu: dal kararı projede kayıtlı ve makine okur; kurulum, hizalama, denetim ve açılış özeti aynı kaynaktan okur; sprint kapanışı (sonraki adım) merge ve tag hedefini buradan alır. Olumsuz: üç akışın her birinin kapanış adımı ayrı test ister; `trunk` ve `gitflow` projelerinde yönetilen bloktaki genel metin ajanı künyeye bakmaya yönlendirir, proje özel metin taşımaz. Geri dönüş maliyeti düşük: alan yoksa davranış bugünküyle aynıdır.
+Olumlu: dal kararı projede kayıtlı ve makine okur; kurulum, hizalama, denetim ve açılış özeti aynı kaynaktan okur; `kit.mjs sprint close` merge ve tag hedefini buradan alır (develop-master: `master`'a merge + tag; trunk: `master` üzerinde tag; gitflow: `release/sprint-NNN` → `master` + tag → `develop` geri merge). Uzak depoya push yapılmaz. Olumsuz: üç akışın her birinin kapanış adımı ayrı test ister; `trunk` ve `gitflow` projelerinde yönetilen bloktaki genel metin ajanı künyeye bakmaya yönlendirir, proje özel metin taşımaz. Geri dönüş maliyeti düşük: alan yoksa davranış bugünküyle aynıdır.
 <!-- @end -->

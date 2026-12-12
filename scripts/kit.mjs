@@ -93,6 +93,7 @@ const COMMANDS = {
   'workflow-init': (o) => lazy('./lib/init.mjs', 'runWorkflowInitCli')({ kitRoot: defaultRoot, root: o.root ? path.resolve(String(o.root)) : '', stack: o.stack ? String(o.stack) : 'generic' }),
   session: (o) => lazy('./lib/session.mjs', 'runSessionCli')(o),
   checkpoint: (o) => lazy('./lib/checkpoint.mjs', 'runCheckpointCli')({ ...o, kitRoot: defaultRoot }),
+  sprint: (o) => lazy('./lib/sprint.mjs', 'runSprintCli')({ ...o, kitRoot: defaultRoot, root: o.root && o.root !== true ? path.resolve(String(o.root)) : defaultRoot }),
   context: (o) => lazy('./lib/context.mjs', 'runContextCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, mode: o._[0] ?? 'close', compact: !!o.compact, skipVerify: !!o['skip-verify'], handoffId: o['handoff-id'] && o['handoff-id'] !== true ? String(o['handoff-id']) : '' }),
   'doc-check': (o) => lazy('./lib/doc-check.mjs', 'runDocCheckCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, strict: !!o.strict }),
   'docs-site': (o) => lazy('./lib/docs-site.mjs', 'runDocsSiteCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, action: o._[0], strict: !!o.strict, port: o.port }),
@@ -126,7 +127,7 @@ komutlar:
   open     oturum açılış raporu: Stack / Skill / Ekip / Mod / Eksik + denetim  (--root --task "<görev>" --json)
   verify   audit.rules kurallarını uygular  (--root <klasör> --strict --compact)
   init     [kit] yeni proje kurar: lite (varsayılan, etkileşimsiz) veya --profile full
-           ("<Ad>" --path <klasör> --stack auto --git --docs --force)
+           ("<Ad>" --path <klasör> --stack auto --git --docs --force --branch-strategy develop-master|trunk|gitflow)
            --align: mevcut projeyi kayıpsız hizalar (proje malı korunur, .agents/kit-alignment.json)
            full: project şemasını sorar (--non-interactive varsayılanlar, --answers <json>)
   workflow-init [kit] projeye ekip ve kapı profilini yazar, varsa korur  (--root <proje> --stack generic)
@@ -134,6 +135,8 @@ komutlar:
            --agent --scope a,b --scope-from <dosya> --from-handoff --to-agent --stage --summary --next --force)
   checkpoint kapıları koşar ve seçilen dosyaları commit eder  (--message --files a,b|--files-from|--all
            --project --session-id --dry-run --milestone --evidence|--acknowledge-critical)
+  sprint   sprint aç/kapat: kapanışta kapılar, milestone checkpoint, dal stratejisine göre merge + tag  (open <NNN> | close <NNN>
+           --dry-run --no-release --tag <ad> --message | status --root)
   context  oturum açılış/kapanış kontrolü; çıkış sorun sayısı  (open|close --root --compact --handoff-id --skip-verify)
   doc-check  dokümandaki yolları ve kod-doküman sapmasını denetler  (--root --strict)
   docs-site  MkDocs iskeleti, derleme, önizleme  (init|build|serve --root --strict --port)

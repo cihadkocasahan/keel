@@ -43,6 +43,8 @@ node .agents/bin/kit.mjs new-team "<Ad>" --members a,b --non-interactive
 # Sprint planlama (skills/sprint-plan/SKILL.md; sprint başına docs/sprint-NNN.md)
 node .agents/bin/kit.mjs ask sprint --answers .answers/sprint-001.json
 node .agents/bin/kit.mjs fill sprint --answers .answers/sprint-001.json --out docs/sprint-001.md
+node .agents/bin/kit.mjs sprint open 001
+node .agents/bin/kit.mjs sprint close 001 --dry-run   # sonra --dry-run olmadan: kapılar, milestone commit, merge + tag
 
 # Oturum açılış özeti (ayrıntılı, PowerShell)
 powershell -ExecutionPolicy Bypass -File .agents\bin\sync-context.ps1 -Mode Open
