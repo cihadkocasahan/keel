@@ -61,15 +61,7 @@ export function liteBytes(absPath, rewrites = []) {
 export function liteTransform(bytes, name, rewrites = []) {
   if (path.extname(name) !== '.md') return bytes;
   const text = bytes.toString('utf8');
-  let out = text;
-  if (text.includes('<!-- @profile:full -->')) {
-    out = text.replace(PROFILE_BLOCK, '');
-    // `@profile:full` bloğu dosya sonunda kalınca önündeki boş satır geride kalır;
-    // sondaki boş satırları tek satır sonuna indir (pre-commit "blank line at EOF" kapısı).
-    // Yalnız profil bloğu çıkarılan dosyada: üçüncü taraf skill'ler bayt bayt korunur.
-    const eol = text.includes('\r\n') ? '\r\n' : '\n';
-    out = out.replace(/(?:[^\S\r\n]*\r?\n)+$/, '') + eol;
-  }
+  let out = text.includes('<!-- @profile:full -->') ? text.replace(PROFILE_BLOCK, '') : text;
   if (rewrites.length) out = rewritePaths(out, rewrites);
   return out === text ? bytes : Buffer.from(out, 'utf8');
 }

@@ -30,3 +30,4 @@
 <!-- @id:RISKS @required:false -->
 (doldurulacak: risk — etki — geri alma)
 <!-- @end -->
+
