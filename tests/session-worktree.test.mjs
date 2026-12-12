@@ -132,7 +132,7 @@ test('çakışmada durur, oturum açık kalır; çözülünce birleşir', () => 
   git(wt, ['commit', '-q', '--no-verify', '-m', 'merge develop']);
   const ok = run(['session', 'end', '--id', idB, '--merge', '--skip-gates']);
   assert.equal(ok.status, 0, out(ok));
-  assert.equal(readFileSync(path.join(root, 'src/a.js'), 'utf8'), 'export const a = 4;\n');
+  assert.equal(readFileSync(path.join(root, 'src/a.js'), 'utf8').replace(/\r\n/g, '\n'), 'export const a = 4;\n', 'çözülen hâl iş dalında (Windows autocrlf CRLF yazabilir)');
 }));
 
 test('trunk: dal master\'dan açılır; --no-isolate ana ağaçta tutar; devralan aynı ağaçta sürer', () => withProject('trunk', (root, kitIn) => {
