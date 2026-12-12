@@ -1,6 +1,6 @@
 # INDEX — agent-env-setup
 
-> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.39.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.40.0` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/kit.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -114,13 +114,14 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | Komut | İş |
 |---|---|
 | `node scripts/kit.mjs adopt` | kilitsiz eski projeyi içeri alır (geriye dönük kilit, AGENTS.md bloğu), sonra yükseltir |
+| `node scripts/kit.mjs adr` | mimari karar kaydı: numarayı verir, şablondan yazar, docs/adr/README.md listesini yeniler |
 | `node scripts/kit.mjs align` | [kit] eski projeye boşluk raporu; --apply ile kayıpsız hizalar |
 | `node scripts/kit.mjs alignment-test` | [kit] MCP ile yeni proje doğurur, 28 maddelik hizalama denetimi |
 | `node scripts/kit.mjs ask` | şemanın sorularını sorar, .answers/<id>.json yazar |
 | `node scripts/kit.mjs checkpoint` | kapıları koşar ve seçilen dosyaları commit eder |
 | `node scripts/kit.mjs conform` | kit standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack paketi; 0 uyumlu, 2 bulgu |
 | `node scripts/kit.mjs context` | oturum açılış/kapanış kontrolü; çıkış sorun sayısı |
-| `node scripts/kit.mjs doc-check` | dokümandaki yolları ve kod-doküman sapmasını denetler |
+| `node scripts/kit.mjs doc-check` | dokümandaki yolları (docs/** dahil), kod-doküman sapmasını, CHANGELOG ve ADR listesini denetler |
 | `node scripts/kit.mjs docs-site` | MkDocs iskeleti, derleme, önizleme |
 | `node scripts/kit.mjs extend-skill` | var olan skillden projeye özel türev |
 | `node scripts/kit.mjs fill` | şema cevaplarını şablon anchor'larına basar |
@@ -182,6 +183,8 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0021-makine-kurulumu.md` | ADR 0021 — Makine kurulumu: kit klasörü kaydı, araçlara global skill, npm paketi |
 | `docs/adr/0022-stack-skill-paketleri.md` | ADR 0022 — Stack skill paketleri: dil ve teknoloji skill'leri projeye seçimle gider |
 | `docs/adr/0023-is-sirasi-arac-disiplini.md` | ADR 0023 — İş sırası ve araç disiplini: odak kalıcı sırada, tekrar eden betik kalıcı araçta |
+| `docs/adr/0024-dokuman-kapisi.md` | ADR 0024 — Doküman kapısı, ADR komutu ve eksik proje dokümanları |
+| `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/handoff.md` | Handoff — agent-env-setup |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
 | `docs/index.md` | agent-env-setup — Dokümantasyon |
@@ -228,4 +231,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 49 · Ekip: 3 · Script: 41 · Doküman: 35
+- Şablon: 15 · Şema: 14 · Skill: 49 · Ekip: 3 · Script: 42 · Doküman: 37
