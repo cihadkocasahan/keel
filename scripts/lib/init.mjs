@@ -21,7 +21,7 @@ import { workflowProfile } from './project-workflow.mjs';
 import { docsInit } from './docs-site.mjs';
 import { verify, formatFinding } from './verify.mjs';
 import { alignmentBaseline, migrateLayout, writeAlignmentNote } from './align.mjs';
-import { isoLocal, readText, slugify, today } from './util.mjs';
+import { isoLocal, makeHooksExecutable, readText, slugify, today } from './util.mjs';
 import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './branch.mjs';
 
 const STACKS = ['auto', 'generic', 'rust', 'ts', 'py', 'delphi', 'go', 'dotnet'];
@@ -187,6 +187,7 @@ export function initProject(kitRoot, { name, target, stack = 'auto', initGit = f
     const src = path.join(kitRoot, srcRel), dest = path.join(target, rel);
     if (existsSync(src) && !existsSync(dest)) { mkdirSync(path.dirname(dest), { recursive: true }); writeFileSync(dest, liteBytes(src, rewrites)); }
   }
+  makeHooksExecutable(target);
 
   const vars = {
     NAME: name, TODAY: today(), STACK: stack,
@@ -251,6 +252,7 @@ export function initProject(kitRoot, { name, target, stack = 'auto', initGit = f
 
   if (initGit && v.fail === 0 && existsSync(path.join(target, '.git')) && git(target, ['rev-parse', '--verify', '--quiet', 'HEAD']).status !== 0) {
     git(target, ['add', '-A']);
+    makeHooksExecutable(target);
     git(target, ['-c', 'user.name=agent-kit', '-c', 'user.email=agent@local', 'commit', '-q', '-m', 'chore: bootstrap lite harness from agent-env-setup']);
     setupBranches(target, strategy, log);
   }

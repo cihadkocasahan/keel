@@ -24,7 +24,7 @@ import { verify, formatFinding } from './verify.mjs';
 import { alignmentBaseline, writeAlignmentNote } from './align.mjs';
 import { ask } from './ask.mjs';
 import { fill, loadSchema } from './fill.mjs';
-import { readText, slugify, today } from './util.mjs';
+import { makeHooksExecutable, readText, slugify, today } from './util.mjs';
 import { writeManifest } from './card.mjs';
 import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './branch.mjs';
 
@@ -168,6 +168,7 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
     git(target, ['init', '-b', 'master', '-q']);
     log('[git]    git init -b master yapildi');
   }
+  makeHooksExecutable(target);
   if (existsSync(path.join(target, '.git'))) {
     const hooks = git(target, ['config', '--get', 'core.hooksPath']);
     if (hooks.status === 0 && hooks.stdout.trim()) log('[git]    mevcut core.hooksPath korundu');
@@ -194,6 +195,7 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
 
   if (initGit && v.fail === 0 && existsSync(path.join(target, '.git')) && git(target, ['rev-parse', '--verify', '--quiet', 'HEAD']).status !== 0) {
     git(target, ['add', '-A']);
+    makeHooksExecutable(target);
     git(target, ['-c', 'user.name=agent-kit', '-c', 'user.email=agent@local', 'commit', '-q', '-m', 'chore: scaffold from agent-env-setup']);
     setupBranches(target, strategy, log);
   }

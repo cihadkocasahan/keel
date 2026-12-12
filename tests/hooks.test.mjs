@@ -1,0 +1,46 @@
+// hooks.test.mjs — kitin kurduğu git hook'u çalıştırılabilir: dosya izni (Linux/macOS) ve git dizinindeki kip
+// (Windows'ta core.fileMode=false iken `git add` 100644 yazar). Kurulum, yükseltme ve kitin kendi deposu.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, mkdtempSync, rmSync, statSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { upgradeProject } from '../scripts/lib/upgrade.mjs';
+
+const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const git = (cwd, args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
+const indexMode = (root) => git(root, ['ls-files', '-s', '--', '.githooks/pre-commit']).stdout.split(' ')[0];
+const execBit = (root) => (statSync(path.join(root, '.githooks/pre-commit')).mode & 0o111) === 0o111;
+const unix = process.platform !== 'win32';
+
+async function withLite(fn) {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-hooks-'));
+  const root = path.join(tmp, 'p');
+  try {
+    const r = spawnSync(process.execPath, [path.join(kit, 'scripts/kit.mjs'), 'init', 'Hook Proje', '--path', root, '--git', '--non-interactive'], { cwd: kit, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    return await fn(root);
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+}
+
+test('kitin kendi deposunda pre-commit çalıştırılabilir kaydedilmiş', () => {
+  const mode = indexMode(kit);
+  if (mode) assert.equal(mode, '100755');
+});
+
+test('lite init --git hook\'u çalıştırılabilir kurar ve öyle commit eder', () => withLite((root) => {
+  assert.equal(indexMode(root), '100755');
+  assert.equal(git(root, ['ls-tree', 'HEAD', '.githooks/pre-commit']).stdout.split(' ')[0], '100755');
+  if (unix) assert.ok(execBit(root));
+}));
+
+test('yükseltme izni kaybolmuş hook\'u yeniden çalıştırılabilir yapar', () => withLite(async (root) => {
+  if (unix) chmodSync(path.join(root, '.githooks/pre-commit'), 0o644);
+  git(root, ['update-index', '--chmod=-x', '--', '.githooks/pre-commit']);
+  assert.equal(indexMode(root), '100644');
+  await upgradeProject(kit, root, { git: false });
+  assert.equal(indexMode(root), '100755');
+  if (unix) assert.ok(execBit(root));
+}));

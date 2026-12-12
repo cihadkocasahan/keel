@@ -22,7 +22,7 @@ import { pathToFileURL } from 'node:url';
 import { buildManifest, liteBytes, loadPayload, pathRewrites, sha256 } from './manifest.mjs';
 import { createLock, readLock, validateLock, writeLock, LOCK_PATH } from './lock.mjs';
 import { findBlock, kitBlock, normalizeBlock, replaceBlock } from './block.mjs';
-import { isoLocal, readText } from './util.mjs';
+import { isoLocal, makeHooksExecutable, readText } from './util.mjs';
 import { buildIndex } from './index.mjs';
 
 export const KIT_NEW = '.kit-new';
@@ -201,6 +201,8 @@ export async function applyUpgrade(kitRoot, plan) {
   }
 
   for (const mod of mods) if (typeof mod.after === 'function') await mod.after(ctx);
+  // Hook baytı yazılınca izin kaybolur; eski kurulumlarda hiç verilmemişti (git hook'u atlar).
+  makeHooksExecutable(target);
 
   // Kilit yeni yükle yazılır: elle değiştirilen dosya (kit-new) projede farklı kalır, status onu "değişti" gösterir.
   // Kitten kalkıp elle değiştirildiği için korunan dosya eski hash'iyle kilitte kalır: silinene kadar

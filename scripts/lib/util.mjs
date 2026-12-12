@@ -1,6 +1,7 @@
 // util.mjs — Node araçlarının paylaştığı küçük yardımcılar (projeye de taşınır).
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -86,3 +87,23 @@ export function versionNewer(a, b) {
 
 export const rootFromBin = (binDir) => (path.basename(binDir) === 'bin' && path.basename(path.dirname(binDir)) === '.agents'
   ? path.resolve(binDir, '..', '..') : path.resolve(binDir, '..'));
+
+// Git hook'ları çalıştırılabilir olmalı, yoksa git onları sessizce atlar. İki yerde: dosya sistemi izni (Linux/macOS)
+// ve git dizinindeki kip (Windows'ta core.fileMode=false iken `git add` 100644 yazar; o depo Linux/macOS'ta
+// klonlanınca hook yine atlanır). Dizinde 100644 duran hook +x yapılır (sahnelenir). Değişen yolları döner.
+export function makeHooksExecutable(root) {
+  const dir = path.join(root, '.githooks');
+  if (!existsSync(dir)) return [];
+  const staged = [];
+  for (const name of readdirSync(dir)) {
+    const p = path.join(dir, name);
+    if (!statSync(p).isFile() || name.endsWith('.sample')) continue;
+    try { if ((statSync(p).mode & 0o111) !== 0o111) chmodSync(p, 0o755); } catch { /* Windows: izin biti yok */ }
+    const rel = `.githooks/${name}`;
+    const ls = spawnSync('git', ['-C', root, 'ls-files', '-s', '--', rel], { encoding: 'utf8' });
+    if (ls.status === 0 && ls.stdout.startsWith('100644 ')) {
+      if (spawnSync('git', ['-C', root, 'update-index', '--chmod=+x', '--', rel]).status === 0) staged.push(rel);
+    }
+  }
+  return staged;
+}
