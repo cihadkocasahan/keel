@@ -27,7 +27,7 @@ function withProject(fn) {
     const run = (...args) => spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'checkpoint', ...args], { cwd: root, encoding: 'utf8' });
     const session = (...args) => spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'session', ...args, `--path=${root}`], { encoding: 'utf8' });
     return fn({ root, run, session });
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
 const count = (root) => Number(git(root, 'rev-list', '--count', 'HEAD').stdout.trim());

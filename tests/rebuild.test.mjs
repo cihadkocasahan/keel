@@ -60,7 +60,7 @@ test('rebuild: plan, güvenlik, geçici hedefe ve yerinde yeniden üretim', asyn
     assert.equal(await rebuildProject(root, { project: 'projects/tarif-demo', force: true }, quiet), 0);
     assert.equal(readFileSync(path.join(proj, 'src/main.txt'), 'utf8'), 'kod\n', 'yerinde üretimde carry yedekten gelir');
     assert.ok(existsSync(path.join(proj, 'recipe/prd.json')));
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });
 
 test('production-converge: tarif yoksa atlar; iki tur aynı çıktı', async () => {
@@ -78,5 +78,5 @@ test('production-converge: tarif yoksa atlar; iki tur aynı çıktı', async () 
     assert.ok(lines.some((l) => l.includes('OLGUN')));
     assert.ok(!existsSync(path.join(root, 'projects/_uretim-kontrol')), 'geçici klasör temizlenir');
     assert.equal(artifactHash(proj), before, 'kaynak proje değişmez');
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });

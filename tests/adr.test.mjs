@@ -18,7 +18,7 @@ function withProject(fn) {
     initProject(kit, { name: 'ADR Deneme', target: root, stack: 'generic', log: () => {} });
     const run = (...a) => spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'adr', ...a], { cwd: root, encoding: 'utf8' });
     return fn(root, run);
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
 test('adr: boş projede 0001; new numarayı verir, şablondan yazar, listeyi yeniler', () => withProject((root, run) => {

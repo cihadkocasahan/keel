@@ -18,7 +18,7 @@ async function withLite(fn) {
     const r = spawnSync(process.execPath, [path.join(kit, 'scripts/kit.mjs'), 'init', 'Hiza', '--path', root, '--non-interactive'], { cwd: kit, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stdout + r.stderr);
     return await fn(root, tmp);
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
 test('kit bulunursa hizalı / bekleyen değişiklik; open çıktısında Kit hizası satırı', () => withLite(async (root) => {

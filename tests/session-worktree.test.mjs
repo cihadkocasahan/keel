@@ -29,7 +29,7 @@ function withProject(strategy, fn) {
     git(root, ['config', 'advice.ignoredHook', 'false']);
     const kitIn = (dir) => (args) => node(path.join(dir, '.agents/bin/kit.mjs'), args, dir);
     return fn(root, kitIn);
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 const worktrees = (root) => git(root, ['worktree', 'list', '--porcelain']).stdout.split(/\r?\n/).filter((l) => l.startsWith('worktree ')).length;
 const state = (root) => JSON.parse(readFileSync(path.join(root, '.agents/sessions.json'), 'utf8')).sessions;

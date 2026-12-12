@@ -54,7 +54,9 @@ export function copyKitItem(kitRoot, target, item, local = new RegExp(loadPayloa
   if (!statSync(src).isDirectory()) { mkdirSync(path.dirname(dest), { recursive: true }); copyFileSync(src, dest); return true; }
   const filter = item === '.agents'
     ? (rel) => { const p = `.agents/${rel}`; return !local.test(p) || (p === '.agents/claims.md' && !existsSync(path.join(target, p))); }
-    : () => true;
+    : item === 'docs'
+      ? (rel) => !/^team\/.+\.json$/i.test(rel) // docs/team/*.json = ekip kapı kütüğü (runtime state); yeni projeye taşınmaz
+      : () => true;
   copyTree(src, dest, filter);
   return true;
 }

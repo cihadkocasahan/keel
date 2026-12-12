@@ -1,8 +1,8 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — agent-env-setup
 
-- **Tarih:** 2026-12-12
-- **Son iş:** feat: separate clones share sessions through a remote ref and session branches (ADR 0026)
+- **Tarih:** 2026-12-13
+- **Son iş:** fix: stop leaking team gate ledger into new projects; harden mem0 stdio spawn and tmp cleanup on Windows
 - **Durum:** Bulut oturumunda tamamlandı; Windows CI sonucu GitHub'da okunmalı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -22,6 +22,7 @@
 - 12 dış proje doğrulandı: proje-e, proje-m, proje-t, proje-a, proje-p, proje-c, proje-d, proje-e-delphi, proje-g, proje-h, proje-r ve proje-s. Son `DryRun` fark bulmadı.
 - Handoff pilotunda kit ve relay adımları tamamlandı. Node testleri 4/4, Init Lite/Full, hizalama, yeniden üretim ve MCP sorgusu geçti.
 - 2026-12-12 — feat: separate clones share sessions through a remote ref and session branches (ADR 0026)
+- 2026-12-13 — fix: stop leaking team gate ledger into new projects; harden mem0 stdio spawn and tmp cleanup on Windows
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->

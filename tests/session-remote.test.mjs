@@ -45,7 +45,7 @@ function withClones(fn) {
     assert.equal(git(tmp, ['clone', '-q', '--branch', 'develop', bare, b]).status, 0);
     ident(b);
     return fn({ a, b, bare, kitIn });
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
 test('yalnız oturum dalı: iş dalı, master ve biçimsiz ad reddedilir', () => {

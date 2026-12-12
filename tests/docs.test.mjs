@@ -20,7 +20,7 @@ function withProject(fn) {
   try {
     initProject(kit, { name: 'Doküman Deneme', target: root, stack: 'generic', log: () => {} });
     return fn(root);
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
 test('doc-check: yeni lite proje temiz; kırık yol uyarı, --strict 1', () => withProject((root) => {

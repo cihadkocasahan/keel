@@ -18,7 +18,7 @@ const card = (root) => JSON.parse(readFileSync(path.join(root, 'agent.config.jso
 
 function withTmp(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-packs-'));
-  return Promise.resolve(fn(tmp)).finally(() => rmSync(tmp, { recursive: true, force: true }));
+  return Promise.resolve(fn(tmp)).finally(() => rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 }
 function touch(root, rel, text = '') {
   mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });

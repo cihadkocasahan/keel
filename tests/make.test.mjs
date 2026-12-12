@@ -21,7 +21,7 @@ function withProject(fn) {
     const r = run(['init', 'P', '--profile', 'full', '--path', root, '--non-interactive']);
     assert.equal(r.status, 0, r.stdout + r.stderr);
     return fn(root, tmp);
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
 test('new-team üye tablosuyla, new-skill --team ekibe satır ekler', () => withProject((root) => {

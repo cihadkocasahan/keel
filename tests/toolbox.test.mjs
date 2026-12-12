@@ -12,7 +12,7 @@ import { readToolbox, runToolboxCli, scanTools } from '../scripts/lib/toolbox.mj
 const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 function withTmp(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-tb-'));
-  return Promise.resolve(fn(tmp)).finally(() => rmSync(tmp, { recursive: true, force: true }));
+  return Promise.resolve(fn(tmp)).finally(() => rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 }
 const cli = (root, args, extra = {}) => {
   const out = [];

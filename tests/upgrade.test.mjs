@@ -73,7 +73,7 @@ function withFixture(fn) {
   };
   writeKit(kit, '1.0.0', v1, { seed: { '.agents/claims.md': '# claims v1\n' } });
   installProject(kit, project);
-  return Promise.resolve(fn({ tmp, kit, project, v1 })).finally(() => rmSync(tmp, { recursive: true, force: true }));
+  return Promise.resolve(fn({ tmp, kit, project, v1 })).finally(() => rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 }
 
 const v2Files = {
@@ -208,5 +208,5 @@ test('kit.mjs upgrade CLI: gerçek kitle kurulan proje güncel; --json plan veri
     assert.match(adrReadme, /El yazısı liste\./);
     assert.match(adrReadme, /\[ADR 0001 — İlk karar\]\(0001-ilk-karar\.md\)/);
     assert.equal(JSON.parse(cli('upgrade', project, '--dry-run', '--json').stdout).adrList, false);
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });

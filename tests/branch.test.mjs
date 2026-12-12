@@ -18,7 +18,7 @@ const current = (root) => git(root, ['branch', '--show-current']).stdout.trim();
 
 async function withTmp(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-branch-'));
-  try { return await fn(tmp); } finally { rmSync(tmp, { recursive: true, force: true }); }
+  try { return await fn(tmp); } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 const initLite = (root, extra = []) => {
   const r = node(kitCli, ['init', 'Dal Proje', '--path', root, '--git', '--non-interactive', ...extra], kit);

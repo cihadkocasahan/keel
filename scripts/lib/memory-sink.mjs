@@ -67,8 +67,17 @@ export function addViaMcp(text, metadata, settings) {
     { jsonrpc: '2.0', method: 'notifications/initialized' },
     { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'add_memory', arguments: { content: text, metadata } } },
   ].map((m) => JSON.stringify(m)).join('\n') + '\n';
-  const r = spawnSync(String(srv.command), [].concat(srv.args ?? []).filter(Boolean).map(String),
-    { input: lines, encoding: 'utf8', timeout: 30000, shell: process.platform === 'win32', windowsHide: true, env: { ...process.env, ...(srv.env ?? {}) } });
+  const cmd = String(srv.command);
+  const args = [].concat(srv.args ?? []).filter(Boolean).map(String);
+  // Windows'ta shell:true argümanları escape'siz birleştirir; boşluklu mutlak .exe yolu kırılır.
+  // .cmd/.bat/.ps1 ve PATH'teki çıplak isimler (npx, uvx) shell ister; .exe/doğrudan yol shell'siz koşar.
+  const needsShell = process.platform === 'win32'
+    && (/\.(cmd|bat|ps1)$/i.test(cmd) || (!/\.(exe|com)$/i.test(cmd) && !/[\\/]/.test(cmd)));
+  const env = { ...process.env, ...(srv.env ?? {}) };
+  const r = needsShell
+    ? spawnSync([cmd, ...args.map((a) => (/\s/.test(a) ? `"${a.replace(/"/g, '""')}"` : a))].join(' '),
+      { input: lines, encoding: 'utf8', timeout: 30000, shell: true, windowsHide: true, env })
+    : spawnSync(cmd, args, { input: lines, encoding: 'utf8', timeout: 30000, windowsHide: true, env });
   const out = String(r.stdout ?? '');
   return r.error == null && /"id":\s*2/.test(out) && !out.includes('"error"');
 }

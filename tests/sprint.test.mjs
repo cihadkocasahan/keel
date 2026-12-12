@@ -34,7 +34,7 @@ async function withSprint(strategy, gate, fn) {
     git(root, ['add', '-A']);
     git(root, ['commit', '-q', '--no-verify', '-m', 'docs: plan sprint 001']);
     return await fn(root, run);
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 const branches = (root) => git(root, ['branch', '--format=%(refname:short)']).stdout.split('\n').filter(Boolean).sort();
 const tags = (root) => git(root, ['tag']).stdout.split('\n').filter(Boolean);
