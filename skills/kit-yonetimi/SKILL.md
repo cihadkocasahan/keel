@@ -159,13 +159,13 @@ node scripts/kit.mjs adopt <proje> --dry-run           # kilitsiz eski proje: ge
 .\scripts\sync-kit.ps1 -External <proje> [-DryRun]     # sarmalayıcı: lite → upgrade/adopt, full → klasör kopyası
 ```
 
-Lite projede plan kilide göre karar verir: elle değişmiş kit dosyası ezilmez (`.kit-new` + `manual`), `AGENTS.md` yalnız `kit:begin/end` bloğunda değişir, `INDEX.md` yeniden üretilir. Kit deposu proje kopyası taşımaz (ADR 0016); `projects/` ve `kits/` git'e girmeyen yerel çalışma alanıdır. Aşağıdaki klasör kopyası `full` profil içindir.
+Lite projede plan kilide göre karar verir: elle değişmiş kit dosyası ezilmez (`.kit-new` + `manual`), `AGENTS.md` yalnız `kit:begin/end` bloğunda değişir, `INDEX.md` yeniden üretilir. Kit deposu proje kopyası taşımaz (ADR 0016); `projects/` ve `kits/` git'e girmeyen yerel çalışma alanıdır. Künyeli full proje de kilitle yükselir; aşağıdaki klasör kopyası yalnız kit kopyaları (`kind=kit`) ve künyesiz klasörler içindir. Uygulama `node scripts/kit.mjs sync` (`scripts/lib/sync.mjs`); `sync-kit.ps1` ona devreder.
 
 Kit-malı klasörler (`.agents`, `templates`, `scripts`, `designer`, `skills`, `teams`, `mcp`) ve `.gitignore` taşınır; `docs/`, `AGENTS.md`, `CONTEXT.md`, `agent.config.json` **taşınmaz** — kopyaya özel içerik taşırlar. Kopyanın kimlik kartında `kitVersion` güncellenir, `history`'ye `sync` satırı düşer. Kök `verify` kırmızıysa sync hiç başlamaz. Kopyada olup kökte olmayan dosya (proje türevi skill, kopyaya özel şablon) **silinmez**, "korunan" olarak raporlanır.
 
 `-DryRun` aynı zamanda **CI kapısıdır**: `0` kopyalar güncel, `2` fark var, `1` kök verify kırmızı.
 
-Tek projede hem kit tazelemesi hem sorularla init gerekiyorsa `init-project.ps1` doğru komuttur; ikisi aynı listeyi (`_lib.ps1` → `Get-KitOwnedDirs`) okur.
+Tek projede hem kit tazelemesi hem sorularla init gerekiyorsa `init-project.ps1` doğru komuttur; ikisi aynı listeyi (`payload/payload.json` → `full.dirs`) okur.
 
 ### CI (GitHub Actions)
 

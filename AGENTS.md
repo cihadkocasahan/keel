@@ -168,7 +168,7 @@ skills/                tek başına yetenekler (SKILL.md) — paketler ve proje 
 payload/               projeye giden yük: payload.json + lite/*.tpl; lite projede kit .agents/bin'de, AGENTS.md'de kit:begin/end bloğu
 scripts/               kit.mjs + lib/ (Node çekirdeği; `node scripts/kit.mjs help`) · link-skills.mjs · new-project · init-project · align-project · new-template · new-kit · new-skill · new-skills · extend-skill · new-team · sync-kit · sync-context · session · session-retro · doc-check · docs-site · project-workflow · checkpoint · ask · fill · verify · index · team · flow-test · flow-converge · alignment-test · rebuild-project · _lib
 teams/                 ekipler (TEAM.md + members/<slug>/SKILL.md)
-tests/                 yalnız kit kökü için kalıcı testler: `self-test.ps1`, `evals.ps1`, `verify-parity.ps1`, `fixtures/`; PowerShell'siz çalışanlar `lint-ps-strings.mjs`, `mcp-smoke.mjs`, `*.test.mjs` (projelere taşınmaz)
+tests/                 yalnız kit kökü için kalıcı testler: `evals.ps1`, `verify-parity.ps1`, `fixtures/`; PowerShell'siz çalışanlar `lint-ps-strings.mjs`, `mcp-smoke.mjs`, `*.test.mjs` (projelere taşınmaz)
 docs/adr/              bu kitin kendi kararları
 migrations/            <sürüm>.mjs yükseltme göçleri (kit.mjs upgrade)
 mcp/                   kit-server.mjs + README — MCP adaptörü (salt-okunur)

@@ -18,6 +18,8 @@
 //   node scripts/kit.mjs project-workflow <inspect|verify> [--path <proje>] [--stack ...] [--stage --revision --evidence --candidate --area]
 //   node scripts/kit.mjs upgrade <proje> [--dry-run] [--json]
 //   node scripts/kit.mjs adopt <proje> [--dry-run] [--json]
+//   node scripts/kit.mjs align <proje> [--apply] [--name] [--stack] [--git] [--normalize-branches]
+//   node scripts/kit.mjs sync [--external <proje>] [--only <ad>] [--dry-run] [--no-verify] [--skip-root-check]
 //   node scripts/kit.mjs new-skill|new-skills|new-team|extend-skill|new-template|new-kit ... (make.mjs)
 //   node scripts/kit.mjs team <ekip> [--pass N [--run]] [--fail N --note ".."]
 //   node scripts/kit.mjs memory-sink --message "<özet>" [--project <ad>] [--sha <kısa>] [--next "<sıradaki>"]
@@ -96,6 +98,8 @@ const COMMANDS = {
   index: (o) => lazy('./lib/index.mjs', 'runIndexCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, check: !!o.check, asJson: !!o.json, out: o.out ? String(o.out) : 'INDEX.md' }),
   adopt: (o) => !inKit ? viaKit('adopt', o) : lazy('./lib/adopt.mjs', 'runAdoptCli')({ kitRoot: defaultRoot, target: o._[0] ? path.resolve(String(o._[0])) : '', dryRun: !!o['dry-run'], asJson: !!o.json }),
   upgrade: (o) => !inKit ? viaKit('upgrade', o) : lazy('./lib/upgrade.mjs', 'runUpgradeCli')({ kitRoot: defaultRoot, target: o._[0] ?? (o.path && o.path !== true ? o.path : '') ? path.resolve(String(o._[0] ?? o.path)) : '', dryRun: !!o['dry-run'], asJson: !!o.json }),
+  align: (o) => !inKit ? (console.error('align: yalnız kit kökünde çalışır.'), 2) : lazy('./lib/align-project.mjs', 'runAlignCli')({ ...o, kitRoot: defaultRoot }),
+  sync: (o) => !inKit ? (console.error('sync: yalnız kit kökünde çalışır; projede `upgrade` kullanın.'), 2) : lazy('./lib/sync.mjs', 'runSyncCli')({ ...o, kitRoot: defaultRoot }),
   'new-template': (o) => makeCli('new-template', o),
   'new-skill': (o) => makeCli('new-skill', o),
   'new-skills': (o) => makeCli('new-skills', o),
@@ -130,6 +134,8 @@ komutlar:
   index    INDEX.md üretir; --check güncel mi (0 güncel, 1 bayat)  (--root <klasör> --check --json)
   upgrade  projeyi kitin sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .kit-new + manual  (<proje> --dry-run --json)
            projede: <proje> verilmez, kit künyeden (sourceKit), AGENT_KIT_DIR'den ya da ~/.agent-env-setup'tan bulunur
+  align    [kit] eski projeye boşluk raporu; --apply ile kayıpsız hizalar (init --align)  (<proje> --apply --name --stack --git --normalize-branches)
+  sync     [kit] kiti kopyalara taşır: künyeli proje upgrade/adopt, kit kopyası klasör kopyası  (--external <proje> --only <ad> --dry-run --no-verify)
   adopt    kilitsiz eski projeyi içeri alır (geriye dönük kilit, AGENTS.md bloğu), sonra yükseltir  (<proje> --dry-run --json)
   new-skill   şablon + sorularla skill üretir (skills/<slug>/SKILL.md)  ("<Ad>" --team <ekip> --answers --non-interactive --force)
   new-skills  paket brifinden birden çok skill  (<paket> --destination --non-interactive --force)

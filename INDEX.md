@@ -113,7 +113,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `session` | session.ps1 — Paralel ve sıralı AI ajan oturum takibi, kapsam kilidi ve devir kaydı. |
 | `session-retro` | session-retro.ps1 — Yerel oturum izleri ve doğrulama çıktılarından tekrarlayan tuzakları/iyileştirmeleri çıkarır. |
 | `sync-context` | sync-context.ps1 - oturum acilis (Open) ve kapanis (Close) kontrolu. |
-| `sync-kit` | sync-kit.ps1 — Kiti projelere taşır: lite → kit.mjs upgrade/adopt (ADR 0016), full → klasör kopyası. |
+| `sync-kit` | sync-kit.ps1 — Kiti kopyalara taşır: künyeli proje kit.mjs upgrade/adopt (ADR 0016), kit kopyası klasör kopyası. |
 | `team` | team.ps1 — Ekip kapılarını sıraya bağlar: bir sonraki adım, önceki geçmeden "geçti" sayılmaz. |
 | `verify` | verify.ps1 — .agents/rules/audit.rules dosyasındaki kuralları uygular. |
 | `workflow` | workflow.ps1 - PowerShell entry point for the persistent workflow runner. |
