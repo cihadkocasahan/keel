@@ -105,6 +105,6 @@
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
 
-Full profil Node'a (karar 2026-12-12): `fill`/`ask`, `kit.mjs init --profile full` ve hizalama bitti, `sync-kit` full projeleri de `upgrade`/`adopt` ile yükseltir; sıra kit tarafı üreticiler (`new-template`, `new-skill(s)`, `new-team`, `extend-skill`, `team`, `new-kit`) → test betikleri ve `_lib.ps1`. Ardından projelere skill/ekip üretme yeteneği (kit standardıyla, `upgrade` ile eski projelere de gider). Mevcut projeler ajanın işi: projede `node .agents/bin/kit.mjs upgrade --dry-run` (eski düzende kit kökünden `upgrade <proje>`).
+Full profil Node'a (karar 2026-12-12): `fill`/`ask`, `kit.mjs init --profile full` ve hizalama bitti, `sync-kit` full projeleri de `upgrade`/`adopt` ile yükseltir; kit tarafı üreticiler (`new-template`, `new-skill(s)`, `new-team`, `extend-skill`, `team`, `new-kit`) de Node'da; sıra test betikleri ve `_lib.ps1`. Ardından projelere skill/ekip üretme yeteneği (kit standardıyla, `upgrade` ile eski projelere de gider). Mevcut projeler ajanın işi: projede `node .agents/bin/kit.mjs upgrade --dry-run` (eski düzende kit kökünden `upgrade <proje>`).
 
 <!-- @end -->

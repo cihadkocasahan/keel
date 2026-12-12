@@ -1,0 +1,25 @@
+// card.mjs — kalıcı init kaydı: agent.config.json (eski _lib.ps1 → Write-Manifest).
+// "Bu klasörü hangi fabrika, hangi sürümle, hangi şablonlarla üretti" sorusunun tek cevabı.
+// Yeniden yazımda initializedAt korunur, geçmişe satır eklenir (son 20); profile, stack ve
+// sourceKit verilmezse önceki değer kalır.
+import { existsSync, writeFileSync } from 'node:fs';
+import { isoLocal, readText } from './util.mjs';
+
+export function writeManifest(file, { kind, name, slug, kitVersion, templates = [], answers = '', outputs = [], action = 'init', profile = '', stack = '', sourceKit = '' }) {
+  const prev = existsSync(file) ? JSON.parse(readText(file)) : null;
+  const now = isoLocal();
+  const history = [...(Array.isArray(prev?.history) ? prev.history.filter(Boolean) : []), { at: now, action, kitVersion }].slice(-20);
+  const card = {
+    schema: 1, kind, name, slug, kitVersion,
+    initializedAt: prev?.initializedAt ? String(prev.initializedAt) : now,
+    updatedAt: now,
+    answers: answers || (prev?.answers ? String(prev.answers) : ''),
+    templates: [...templates], outputs: [...outputs], history,
+  };
+  for (const [k, v] of Object.entries({ profile, stack, sourceKit })) {
+    if (v) card[k] = v;
+    else if (prev && prev[k] !== undefined) card[k] = String(prev[k]);
+  }
+  writeFileSync(file, JSON.stringify(card, null, 2));
+  return card;
+}

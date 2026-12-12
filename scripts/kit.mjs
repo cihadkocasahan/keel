@@ -18,6 +18,8 @@
 //   node scripts/kit.mjs project-workflow <inspect|verify> [--path <proje>] [--stack ...] [--stage --revision --evidence --candidate --area]
 //   node scripts/kit.mjs upgrade <proje> [--dry-run] [--json]
 //   node scripts/kit.mjs adopt <proje> [--dry-run] [--json]
+//   node scripts/kit.mjs new-skill|new-skills|new-team|extend-skill|new-template|new-kit ... (make.mjs)
+//   node scripts/kit.mjs team <ekip> [--pass N [--run]] [--fail N --note ".."]
 //   node scripts/kit.mjs memory-sink --message "<özet>" [--project <ad>] [--sha <kısa>] [--next "<sıradaki>"]
 //   node scripts/kit.mjs help
 //
@@ -54,6 +56,8 @@ function viaKit(cmd, o) {
   return spawnSync(process.execPath, args, { stdio: 'inherit' }).status ?? 2;
 }
 const inKit = isKitRoot(defaultRoot);
+// Üreticiler (new-skill, new-team ...) kökü hedef alır: kitte kit skill'i, projede proje skill'i.
+const makeCli = async (cmd, o) => (await import('./lib/make.mjs')).runMakeCli(cmd, o, o.root && o.root !== true ? path.resolve(String(o.root)) : defaultRoot);
 
 const self = path.relative(defaultRoot, path.join(here, 'kit.mjs')).split(path.sep).join('/');
 
@@ -92,6 +96,13 @@ const COMMANDS = {
   index: (o) => lazy('./lib/index.mjs', 'runIndexCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, check: !!o.check, asJson: !!o.json, out: o.out ? String(o.out) : 'INDEX.md' }),
   adopt: (o) => !inKit ? viaKit('adopt', o) : lazy('./lib/adopt.mjs', 'runAdoptCli')({ kitRoot: defaultRoot, target: o._[0] ? path.resolve(String(o._[0])) : '', dryRun: !!o['dry-run'], asJson: !!o.json }),
   upgrade: (o) => !inKit ? viaKit('upgrade', o) : lazy('./lib/upgrade.mjs', 'runUpgradeCli')({ kitRoot: defaultRoot, target: o._[0] ?? (o.path && o.path !== true ? o.path : '') ? path.resolve(String(o._[0] ?? o.path)) : '', dryRun: !!o['dry-run'], asJson: !!o.json }),
+  'new-template': (o) => makeCli('new-template', o),
+  'new-skill': (o) => makeCli('new-skill', o),
+  'new-skills': (o) => makeCli('new-skills', o),
+  'new-team': (o) => makeCli('new-team', o),
+  'extend-skill': (o) => makeCli('extend-skill', o),
+  'new-kit': (o) => makeCli('new-kit', o),
+  team: (o) => lazy('./lib/team.mjs', 'runTeamCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, team: o._[0] ?? (o.team === true ? '' : o.team), pass: o.pass, fail: o.fail, run: !!o.run, note: o.note === true ? '' : o.note }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
   help: () => {
     console.log(`kullanım: node ${self} <komut> [seçenekler]
@@ -120,6 +131,13 @@ komutlar:
   upgrade  projeyi kitin sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .kit-new + manual  (<proje> --dry-run --json)
            projede: <proje> verilmez, kit künyeden (sourceKit), AGENT_KIT_DIR'den ya da ~/.agent-env-setup'tan bulunur
   adopt    kilitsiz eski projeyi içeri alır (geriye dönük kilit, AGENTS.md bloğu), sonra yükseltir  (<proje> --dry-run --json)
+  new-skill   şablon + sorularla skill üretir (skills/<slug>/SKILL.md)  ("<Ad>" --team <ekip> --answers --non-interactive --force)
+  new-skills  paket brifinden birden çok skill  (<paket> --destination --non-interactive --force)
+  new-team    ekip üretir (teams/<slug>/TEAM.md + members/)  ("<Ad>" --members a,b --answers --non-interactive --force)
+  extend-skill var olan skillden projeye özel türev  (<temel> "<Ad>" --project <proje> --context --delta --non-interactive --force)
+  new-template briften şablon + şema  (<brif> --force)
+  new-kit     bu kitten fabrika kopyası (kits/<slug>/)  ("<Ad>" --destination --answers --non-interactive --force)
+  team        ekip kapıları sırayla; kütük docs/team/<ekip>.json  (<ekip> --pass N --run --fail N --note)
   status   projenin kit kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
   manifest [kit] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)
   lock     [kit] projeye .agents/kit.lock.json yazar; kit dosyaları birebir aynı değilse yazmaz  (--project <klasör>)

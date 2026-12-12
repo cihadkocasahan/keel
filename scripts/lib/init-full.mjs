@@ -24,7 +24,8 @@ import { verify, formatFinding } from './verify.mjs';
 import { alignmentBaseline, writeAlignmentNote } from './align.mjs';
 import { ask } from './ask.mjs';
 import { fill, loadSchema } from './fill.mjs';
-import { isoLocal, readText, slugify, today } from './util.mjs';
+import { readText, slugify, today } from './util.mjs';
+import { writeManifest } from './card.mjs';
 
 const PROJECT_OWNED = ['AGENTS.md', 'CONTEXT.md', 'README.md', '.gitignore', 'docs'];
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
@@ -77,21 +78,12 @@ Bu proje \`agent-env-setup\` kittinden türetildi. Ajanlar için giriş sözleş
 Kit tarafında bir düzeltme yaparsan **önce kit kökünde** yap; sonra bu projeye taşı.`;
 }
 
-// Künye (eski Write-Manifest): yeniden init'te initializedAt, answers ve geçmiş korunur.
+// Künye: kart yazımı card.mjs'te (lite dışındaki tüm üreticiler aynı kodu kullanır).
 export function writeFullCard(target, { name, stack, kitRoot, templates, outputs, answers, action = 'init' }) {
-  const file = path.join(target, 'agent.config.json');
-  const prev = existsSync(file) ? JSON.parse(readText(file)) : null;
-  const now = isoLocal();
   const versionFile = path.join(target, '.agents/VERSION');
   const kitVersion = existsSync(versionFile) ? readText(versionFile).trim() : '0.0.0';
-  const history = [...(Array.isArray(prev?.history) ? prev.history.filter(Boolean) : []), { at: now, action, kitVersion }].slice(-20);
-  const card = {
-    schema: 1, kind: 'project', name, slug: path.basename(target), kitVersion,
-    initializedAt: prev?.initializedAt ? String(prev.initializedAt) : now, updatedAt: now,
-    answers: answers || (prev?.answers ? String(prev.answers) : ''), templates, outputs,
-    history, profile: 'full', stack, sourceKit: kitRoot,
-  };
-  writeFileSync(file, JSON.stringify(card, null, 2));
+  writeManifest(path.join(target, 'agent.config.json'), { kind: 'project', name, slug: path.basename(target), kitVersion,
+    templates, outputs, answers, action, profile: 'full', stack, sourceKit: kitRoot });
 }
 
 export async function initFullProject(kitRoot, { name, target, stack = 'auto', initGit = false, force = false, docs = false, align = false,

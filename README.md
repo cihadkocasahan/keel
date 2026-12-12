@@ -15,7 +15,7 @@ Buradaki düzen, klasöre giren herhangi bir ajanın (Claude Code, Copilot, Code
 .\scripts\extend-skill.ps1 -From rust-db -Name "rust-db-backend" -Project projects\veri-api
 ```
 
-Sorular sorulur, cevaplar `.answers/` altında saklanır, çıktı `SKILL.md` / `TEAM.md` olur. Aynı cevapları düzelterek tekrar çalıştırmak yeterlidir.
+Sorular sorulur, cevaplar `.answers/` altında saklanır, çıktı `SKILL.md` / `TEAM.md` olur. Aynı cevapları düzelterek tekrar çalıştırmak yeterlidir. Betikler Node'a devreder; aynı komutlar `node scripts/kit.mjs new-team "<Ad>"`, `new-skill`, `new-skills`, `extend-skill`, `new-template`, `new-kit`, `team` olarak da çalışır.
 
 **2. Tasarım döngüsü** — "yeni bir doküman tipi lazım":
 

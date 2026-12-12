@@ -35,16 +35,6 @@ function Resolve-AbsPath([string]$Base, [string]$Path) {
     return (Join-Path $Base $Path)
 }
 
-# Bir yolu, verilen köke göre '/' ayraçlı göreli yola çevirir (markdown için)
-function Normalize-RelPath([string]$Root, [string]$Path) {
-    $r = (Resolve-Path -LiteralPath $Root).Path.TrimEnd('\', '/')
-    $p = (Resolve-Path -LiteralPath $Path).Path
-    if ($p.StartsWith($r, [StringComparison]::OrdinalIgnoreCase)) {
-        return $p.Substring($r.Length).TrimStart('\', '/') -replace '\\', '/'
-    }
-    return ($p -replace '\\', '/')
-}
-
 function Get-KitVersion([string]$Root) {
     $f = Join-Path $Root '.agents/VERSION'
     if (Test-Path -LiteralPath $f) {
@@ -139,45 +129,6 @@ function Write-Manifest {
 
     [System.IO.File]::WriteAllText($Path, ($m | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding($false)))
 }
-
-# Bir dosyadaki anchor bloğuna satır ekler (varsa tekrar eklemez).
-function Add-LineToBlock {
-    param(
-        [string]$File,
-        [string]$Key,
-        [string]$Line,
-        [string]$Marker
-    )
-
-    if (-not (Test-Path -LiteralPath $File)) { return $false }
-    $text = [System.IO.File]::ReadAllText($File, [System.Text.Encoding]::UTF8)
-    if ($text.Contains($Marker)) { return $false }
-
-    $tagOpen = '<!-- @id:'
-    $pos = 0
-    while ($true) {
-        $i = $text.IndexOf($tagOpen, $pos, [StringComparison]::Ordinal)
-        if ($i -lt 0) { return $false }
-        $keyStart = $i + $tagOpen.Length
-        $j = $keyStart
-        while ($j -lt $text.Length) {
-            $ch = $text[$j]
-            if ([char]::IsWhiteSpace($ch) -or $ch -eq '>' -or $ch -eq '-') { break }
-            $j++
-        }
-        if ($text.Substring($keyStart, $j - $keyStart) -ne $Key) { $pos = $keyStart; continue }
-
-        $openEnd = $text.IndexOf('-->', $j, [StringComparison]::Ordinal)
-        if ($openEnd -lt 0) { return $false }
-        $endIdx = $text.IndexOf('<!-- @end -->', $openEnd, [StringComparison]::Ordinal)
-        if ($endIdx -lt 0) { return $false }
-
-        $updated = $text.Substring(0, $endIdx) + $Line + "`r`n" + $text.Substring($endIdx)
-        [System.IO.File]::WriteAllText($File, $updated, (New-Object System.Text.UTF8Encoding($false)))
-        return $true
-    }
-}
-
 
 function Write-AtomicProjectText([string]$Path, [string]$Text) {
     $temp = $Path + '.' + [guid]::NewGuid().ToString('N') + '.tmp'
