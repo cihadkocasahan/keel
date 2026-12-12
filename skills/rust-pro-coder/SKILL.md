@@ -98,7 +98,6 @@ based_on: rust-core, rust-api, rust-db, rust-testing (üst küme)
 7. SkillHub kataloğu (yerel, 126.501 kayıt) — `rust-ecosystem`, `majiayu000-rust-design-patterns`, `arustydev-lang-rust-library-dev` — katalog taraması (2026-11-16)
 8. Kitin kendi skilleri — `rust-core`, `rust-api`, `rust-db`, `rust-testing` — bu skill onların üst kümesi
 <!-- @end -->
-
 <!-- @profile:full -->
 ## 8. Referanslar
 <!-- @id:REFS @required:false -->

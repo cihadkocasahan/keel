@@ -67,7 +67,6 @@ based_on: rust-core
 3. sqlx docs — https://docs.rs/sqlx — `query!`, pool ve offline mode
 4. clippy lint listesi — https://rust-lang.github.io/rust-clippy/master/ — `await_holding_lock`, `blocking` lintleri
 <!-- @end -->
-
 <!-- @profile:full -->
 ## 8. Referanslar
 <!-- @id:REFS @required:false -->

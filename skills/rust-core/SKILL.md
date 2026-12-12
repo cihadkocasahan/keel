@@ -68,7 +68,6 @@ based_on: "(kök skill)"
 4. clippy lint listesi — https://rust-lang.github.io/rust-clippy/master/ — deny/warn eşikleri
 5. Rust API Guidelines — https://rust-lang.github.io/api-guidelines/ — adlandırma ve tipli hata kuralları
 <!-- @end -->
-
 <!-- @profile:full -->
 ## 8. Referanslar
 <!-- @id:REFS @required:false -->

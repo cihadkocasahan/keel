@@ -74,7 +74,6 @@ Paket, servis veya harici sistem etkileyen senaryolarda yetkili izole ortamı ve
 <!-- @profile:full -->
 **Uygulama (full):** `skills/session-close/SKILL.md` (verify → CONTEXT → CHANGELOG → handoff → ADR → commit özeti).
 <!-- @end-profile -->
-
 <!-- @profile:full -->
 ## Rol → adım eşlemesi
 
