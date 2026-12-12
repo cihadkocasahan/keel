@@ -212,6 +212,8 @@ export async function applyUpgrade(kitRoot, plan) {
     const now = isoLocal();
     card.kitVersion = manifest.kit.version;
     card.updatedAt = now;
+    // Projeyi artık bu kit yükseltiyor; künye eski kit klasörünü gösterirse verify R25 uyarır (init de böyle yazar).
+    card.sourceKit = kitRoot;
     card.history = [...(Array.isArray(card.history) ? card.history.filter(Boolean) : []),
       { at: now, action: 'upgrade', kitVersion: manifest.kit.version, from: plan.from.version }].slice(-20);
     writeFileSync(path.join(target, 'agent.config.json'), JSON.stringify(card, null, 2));
