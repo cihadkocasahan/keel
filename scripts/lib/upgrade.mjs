@@ -22,6 +22,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, wr
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { buildManifest, liteBytes, loadPayload, pathRewrites, sha256 } from './manifest.mjs';
+import { detectPacks, readCardPacks } from './packs.mjs';
 import { createLock, readLock, validateLock, writeLock, LOCK_PATH } from './lock.mjs';
 import { findBlock, kitBlock, normalizeBlock, replaceBlock } from './block.mjs';
 import { isoLocal, readText } from './util.mjs';
@@ -85,7 +86,11 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
   if (errors.length) throw Object.assign(new Error('kilit geçersiz — ' + errors.join('; ')), { exitCode: 1 });
 
   const profile = lock.profile;
-  const manifest = buildManifest(kitRoot, { profile, git });
+  // Stack paketleri (ADR 0022): künyede seçim yoksa projeden algılanır ve uygulamada künyeye yazılır.
+  const cardPacks = profile === 'lite' ? readCardPacks(target) : null;
+  const packs = profile === 'lite' ? (cardPacks ?? detectPacks(target, { stack: card?.stack ?? '' })) : [];
+  const recordPacks = profile === 'lite' && Boolean(card) && !cardPacks;
+  const manifest = buildManifest(kitRoot, { profile, git, packs });
   const from = lock.kit.version, to = manifest.kit.version;
   if (semverCmp(from, to) > 0) {
     throw Object.assign(new Error(`proje kit ${from} ile kurulmuş, bu kit ${to}; geri sürüme inilmez`), { exitCode: 2 });
@@ -93,6 +98,22 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
   const rewrites = profile === 'lite' ? pathRewrites(loadPayload(kitRoot)) : [];
   const actions = [];
   const manual = [];
+
+  // Paket skill'i projede kilitsiz ve farklı olarak zaten varsa (proje aynı adla kendi skill'ini yazmış):
+  // dokunulmaz, kit malı sayılmaz; klasörün tamamı paketten düşer ve not düşülür.
+  if (profile === 'lite') {
+    const own = new Set();
+    for (const [rel, entry] of Object.entries(manifest.files)) {
+      const m = rel.match(/^skills\/([^/]+)\//);
+      if (!m || entry.owner !== 'kit' || lock.files[rel] || rel === 'skills/README.md') continue;
+      const abs = path.join(target, rel);
+      if (existsSync(abs) && fileSha(abs) !== entry.sha256) own.add(m[1]);
+    }
+    for (const name of own) {
+      for (const rel of Object.keys(manifest.files)) if (rel.startsWith(`skills/${name}/`) && !lock.files[rel]) delete manifest.files[rel];
+      manual.push({ path: `skills/${name}/`, reason: 'projede aynı adlı kendi skill\'i var; kit paketi yazılmadı — kitin sürümüyle karşılaştırmak istersen <kit>/skills/' + name + '/' });
+    }
+  }
 
   for (const [rel, entry] of Object.entries(manifest.files)) {
     const abs = path.join(target, rel);
@@ -170,6 +191,7 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
     reconcile: reconcile(kitRoot, target, { dryRun: true }),
     manual,
     index,
+    packs: profile === 'lite' ? { list: packs, record: recordPacks } : null,
     _internal: { manifest, lock, rewrites, card },
   };
 }
@@ -238,6 +260,7 @@ export async function applyUpgrade(kitRoot, plan) {
     card.updatedAt = now;
     // Projeyi artık bu kit yükseltiyor; künye eski kit klasörünü gösterirse verify R25 uyarır (init de böyle yazar).
     card.sourceKit = kitRoot;
+    if (plan.packs?.record) card.skillPacks = plan.packs.list;
     card.history = [...(Array.isArray(card.history) ? card.history.filter(Boolean) : []),
       { at: now, action: 'upgrade', kitVersion: manifest.kit.version, from: plan.from.version }].slice(-20);
     writeFileSync(path.join(target, 'agent.config.json'), JSON.stringify(card, null, 2));
@@ -270,6 +293,7 @@ export function printPlan(plan, { dryRun, log = console.log }) {
     for (const c of m.changes) log(`         ${c}`);
   }
   for (const c of plan.reconcile ?? []) log(`  [hizala] ${c.path} — ${c.reason}`);
+  if (plan.packs?.record) log(`  [paket] künyeye yazılır: ${plan.packs.list.join(', ')} (algılanan; değiştirmek: kit.mjs packs)`);
   if (plan.index) log('  [dizin] INDEX.md yeniden üretilir');
   for (const m of plan.manual) log(`  [manual] ${m.path} — ${m.reason}`);
   const changes = plan.actions.filter((a) => a.action !== 'keep').length + plan.migrations.reduce((n, m) => n + m.changes.length, 0) + (plan.reconcile ?? []).length;

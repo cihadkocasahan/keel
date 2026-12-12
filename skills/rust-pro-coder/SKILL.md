@@ -8,7 +8,9 @@ based_on: rust-core, rust-api, rust-db, rust-testing (üst küme)
 
 # Rust Pro Coder — kıdemli Rust mühendisi
 
+<!-- @profile:full -->
 > Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+<!-- @end-profile -->
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -97,9 +99,11 @@ based_on: rust-core, rust-api, rust-db, rust-testing (üst küme)
 8. Kitin kendi skilleri — `rust-core`, `rust-api`, `rust-db`, `rust-testing` — bu skill onların üst kümesi
 <!-- @end -->
 
+<!-- @profile:full -->
 ## 8. Referanslar
 <!-- @id:REFS @required:false -->
 - `skills/rust-core/SKILL.md`
 - `teams/rust-backend/TEAM.md`
 - `templates/skill.md`
 <!-- @end -->
+<!-- @end-profile -->

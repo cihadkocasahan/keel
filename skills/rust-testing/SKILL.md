@@ -8,7 +8,9 @@ based_on: rust-core
 
 # Rust Testing — test piramidi ve fixture'lar
 
+<!-- @profile:full -->
 > Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+<!-- @end-profile -->
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -19,7 +21,7 @@ based_on: rust-core
 
 ## 2. Girdiler
 <!-- @id:INPUTS @required:true -->
-- `docs/spec.md` AC listesi
+- Varsa `docs/spec.md` AC listesi
 - Mevcut test düzeni (`tests/`, `#[cfg(test)]`)
 <!-- @end -->
 
@@ -64,8 +66,10 @@ based_on: rust-core
 3. sqlx docs — https://docs.rs/sqlx — `#[sqlx::test]` fixture'ları
 <!-- @end -->
 
+<!-- @profile:full -->
 ## 8. Referanslar
 <!-- @id:REFS @required:false -->
 - `templates/spec.md`
 - `.agents/personas/reviewer.md`
 <!-- @end -->
+<!-- @end-profile -->

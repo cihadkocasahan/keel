@@ -1,6 +1,6 @@
 # INDEX — agent-env-setup
 
-> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.37.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.38.0` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/kit.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -68,19 +68,36 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `upgrade-onarim` | Kit yükseltmesinden (upgrade/adopt) sonra kalanları çözer: [manual] satırları ve .kit-new birleştirmesi, 'Dene… | 7 |
 | `uyum-denetimi` | Projenin (ya da kitin) kit standartlarına ve tek komut diline uyumunu denetler: talimatlarda kalan .ps1 komutl… | 7 |
 
-### 3.2 Üretilen yetenekler (9)
+### 3.2 Üretilen yetenekler (26)
 
 | Skill | Ne zaman / ne yapar (ilk 110) | Blok |
 |---|---|---:|
 | `coding-work-plan` | Bir kodlama hedefini doğrulanabilir dilimlere böler: kapsam sınırı, bağımlılık sırası, risk, dosya dokunuşu ve… | 8 |
+| `css-core` | CSS yazar ve inceler: tasarım değişkenleri, mobil önce düzen (flex/grid), özgüllüğü düşük seçiciler, erişilebi… | 6 |
+| `delphi-core` | Delphi (Object Pascal, VCL/FMX) kodu yazar ve inceler: dosya kodlaması ve CRLF koruma, DFM/PAS eşleşmesi, try/… | 7 |
+| `docker-core` | Dockerfile ve Docker Compose yazar ve inceler: çok aşamalı derleme, sabit sürümlü taban imaj, katman önbelleği… | 6 |
+| `frontend-design` | Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps w… | 0 |
+| `go-core` | Go kodu yazar ve inceler: küçük paketler, açık hata dönüşü ve sarmalama, context ile iptal, goroutine sızıntıs… | 6 |
+| `html-core` | HTML sayfası ve şablonu yazar ve inceler: anlamsal etiketler, erişilebilir formlar, başlık sırası, meta ve per… | 6 |
+| `javascript-core` | JavaScript ve Node kodu yazar ve inceler: ES modülleri, async/await hata yönetimi, bağımlılık ve kilit dosyası… | 6 |
+| `json-yaml` | JSON ve YAML yapılandırma dosyası yazar ve inceler: şema doğrulama, tutarlı girinti, YAML tuzakları (norway, t… | 6 |
+| `markdown-docs` | Markdown dokümanı yazar ve düzenler: tek h1, sıralı başlıklar, çalışan bağlantılar, dil etiketli kod blokları,… | 6 |
+| `pascal-fpc` | Free Pascal ve Lazarus kodu yazar ve inceler: derleyici kipi ({$mode objfpc}{$H+}), LCL formları, lazbuild/fpc… | 7 |
 | `plan-to-spec` | İş planındaki bir dilimi koddan önce uygulanabilir spec'e çevirir: kapsam sınırı, davranış, arayüz sözleşmesi,… | 8 |
+| `powershell-core` | PowerShell betiği yazar ve inceler: StrictMode ve ErrorActionPreference, parametre doğrulama, Windows PowerShe… | 6 |
+| `python-core` | Python kodu yazar ve inceler: tip ipuçları, sanal ortam ve bağımlılık düzeni, pytest ile test, ruff/mypy kapıs… | 6 |
+| `react-ui` | React arayüz bileşeni yazar ve inceler: tek sorumluluklu bileşen, durumun doğru yerde tutulması, hook kurallar… | 6 |
 | `rust-api` | axum + tower ile HTTP katmanı kurar: DTO ayrımı, hata→durum kodu eşlemesi, tracing ve sayfalama. Yeni endpoint… | 8 |
 | `rust-core` | Idiyomatik Rust yazar ve inceler: tip-önce tasarım, ownership/borrow disiplini, tipli hata yönetimi ve clippy … | 8 |
 | `rust-db` | sqlx ile PostgreSQL erişimini kurar: migration, transaction sınırı, bağlantı havuzu, N+1 önleme. Veritabanı iş… | 8 |
 | `rust-pro-coder` | Rust'un tüm yüzeyini (ownership/lifetime, trait sistemi, async, unsafe/FFI, makrolar, performans, API/semver, … | 8 |
 | `rust-testing` | Rust test katmanını kurar: birim, entegrasyon, özellik tabanlı testler ve DB fixture'ları. Yeni davranış test … | 8 |
+| `shell-bash` | Bash/POSIX kabuk betiği yazar ve inceler: set -euo pipefail, tırnaklanmış değişkenler, güvenli geçici dosya, t… | 6 |
 | `spec-to-slices` | Kabul edilmiş bir spec'i, her biri tek doğrulama komutuyla test edilebilen alt dilimlere böler; AC→alt dilim e… | 8 |
 | `sprint-plan` | Alt dilimleri sprintlere böler: her sprintin hedefi, kapsamı, kapasitesi (S/M/L), kapıları ve demo anı ayrı bi… | 8 |
+| `sql-core` | SQL sorgusu, şema ve göç (migration) yazar ve inceler: parametreli sorgu, ileri-geri göç, dizin ve sorgu planı… | 6 |
+| `typescript-core` | TypeScript kodu yazar ve inceler: strict tip ayarı, any yerine daraltma, modül sınırları, tsc/eslint ve test k… | 6 |
+| `webapp-testing` | Toolkit for interacting with and testing local web applications using Playwright. Supports verifying frontend … | 0 |
 
 ## 4. Ekipler
 
@@ -99,7 +116,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs alignment-test` | [kit] MCP ile yeni proje doğurur, 28 maddelik hizalama denetimi |
 | `node scripts/kit.mjs ask` | şemanın sorularını sorar, .answers/<id>.json yazar |
 | `node scripts/kit.mjs checkpoint` | kapıları koşar ve seçilen dosyaları commit eder |
-| `node scripts/kit.mjs conform` | kit standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack skill'i; 0 uyumlu, 2 bulgu |
+| `node scripts/kit.mjs conform` | kit standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack paketi; 0 uyumlu, 2 bulgu |
 | `node scripts/kit.mjs context` | oturum açılış/kapanış kontrolü; çıkış sorun sayısı |
 | `node scripts/kit.mjs doc-check` | dokümandaki yolları ve kod-doküman sapmasını denetler |
 | `node scripts/kit.mjs docs-site` | MkDocs iskeleti, derleme, önizleme |
@@ -119,6 +136,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs new-team` | ekip üretir |
 | `node scripts/kit.mjs new-template` | briften şablon + şema |
 | `node scripts/kit.mjs open` | oturum açılış raporu: Stack / Skill / Ekip / Mod / Eksik + denetim + kit hizası |
+| `node scripts/kit.mjs packs` | stack skill paketleri: seçili, algılanan, eksik; künyeyi değiştirir, dosyaları upgrade yazar |
 | `node scripts/kit.mjs production-converge` | [kit] rebuild'i geçici klasörde tekrarlar, çıktı aynı mı |
 | `node scripts/kit.mjs project-workflow` | ekip profili (inspect) ve teslim kanıtı denetimi |
 | `node scripts/kit.mjs rebuild` | [kit] projeyi recipe/ tarifinden yeniden üretir; kapılar + hizalama |
@@ -158,6 +176,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0019-agents-skill-dizini.md` | ADR 0019 — AGENTS.md kısa kural ve skill dizini, ayrıntı skill'lerde |
 | `docs/adr/0020-tek-komut-dili-upgrade-onarim.md` | ADR 0020 — Talimatlarda tek komut dili, yükseltme sonrası denetim ve onarım |
 | `docs/adr/0021-makine-kurulumu.md` | ADR 0021 — Makine kurulumu: kit klasörü kaydı, araçlara global skill, npm paketi |
+| `docs/adr/0022-stack-skill-paketleri.md` | ADR 0022 — Stack skill paketleri: dil ve teknoloji skill'leri projeye seçimle gider |
 | `docs/handoff.md` | Handoff — agent-env-setup |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
 | `docs/index.md` | agent-env-setup — Dokümantasyon |
@@ -204,4 +223,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 30 · Ekip: 3 · Script: 38 · Doküman: 33
+- Şablon: 15 · Şema: 14 · Skill: 47 · Ekip: 3 · Script: 39 · Doküman: 34

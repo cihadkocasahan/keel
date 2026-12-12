@@ -8,7 +8,9 @@ based_on: rust-core
 
 # Rust DB — sqlx/PostgreSQL erişim katmanı
 
+<!-- @profile:full -->
 > Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+<!-- @end-profile -->
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -66,8 +68,10 @@ based_on: rust-core
 4. clippy lint listesi — https://rust-lang.github.io/rust-clippy/master/ — `await_holding_lock`, `blocking` lintleri
 <!-- @end -->
 
+<!-- @profile:full -->
 ## 8. Referanslar
 <!-- @id:REFS @required:false -->
 - `templates/spec.md`
 - `.agents/rules/terminology.md`
 <!-- @end -->
+<!-- @end-profile -->

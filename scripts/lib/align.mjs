@@ -8,6 +8,7 @@ import { existsSync, readdirSync, readFileSync, renameSync, rmdirSync, rmSync, s
 import os from 'node:os';
 import path from 'node:path';
 import { liteBytes, liteEntries, loadPayload, pathRewrites, rewritePaths } from './manifest.mjs';
+import { readCardPacks } from './packs.mjs';
 import { findBlock } from './block.mjs';
 
 // Get-FileHash ile aynı biçim: büyük harfli SHA-256.
@@ -52,7 +53,7 @@ export function alignmentBaseline(kitRoot, target, profile) {
   const expected = new Map();
   if (profile === 'lite') {
     const rewrites = pathRewrites(payload);
-    for (const [rel, src] of liteEntries(payload)) {
+    for (const [rel, src] of liteEntries(payload, { kitRoot, packs: readCardPacks(target) ?? [] })) {
       const abs = path.join(kitRoot, src);
       if (isFile(abs)) expected.set(rel, bufHash(liteBytes(abs, rewrites)));
     }

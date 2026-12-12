@@ -42,6 +42,7 @@ based_on: AGENTS.md §3 skill dizini, ADR 0019
 | İlk oturum, `open` "Proje tarifi: eksik" diyor; proje yönü değişti | `proje-tarifi` |
 | Yükseltme `Denetim` satırında FAIL/WARN, `[manual]`, `.kit-new`; yükseltmeden sonra kırılan | `upgrade-onarim` |
 | "Standarda / tek dile uyuyor muyuz", sprint kapanışı bakımı | `uyum-denetimi` |
+| Dile/teknolojiye özgü kod yazma ya da inceleme (Rust, Python, TS/JS, React, HTML/CSS, Delphi, Pascal, Go, SQL, shell, PowerShell, Docker) | stack paketi skill'i: open raporundaki Skill: satırı; paket eksikse `kit.mjs packs --add <paket>` ve `kit.mjs upgrade` |
 | `verify` kırmızısının kök nedeni | `audit-triage` |
 | Üretilen artefaktın kalite denetimi | `quality-review` |
 <!-- @profile:full -->

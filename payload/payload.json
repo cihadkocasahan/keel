@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "description": "Kitin projeye yazdığı dosyaların tek kaynağı (ADR 0016). lite.files: proje yolu -> kit kaynağı; kit dosyaları projede .agents/ altında, betikler .agents/bin/. kit: her yükseltmede kitle aynı tutulur; seed: yalnız yoksa yazılır, sonra projenin malıdır. retired: eski düzende projeye yazılmış yol -> yeni yeri (yoksa null); hizalama değişmemiş eski kopyayı kaldırır.",
+  "description": "Kitin projeye yazdığı dosyaların tek kaynağı (ADR 0016). lite.files: proje yolu -> kit kaynağı; kit dosyaları projede .agents/ altında, betikler .agents/bin/. kit: her yükseltmede kitle aynı tutulur; seed: yalnız yoksa yazılır, sonra projenin malıdır. retired: eski düzende projeye yazılmış yol -> yeni yeri (yoksa null); hizalama değişmemiş eski kopyayı kaldırır. packs: stack paketi -> skill klasörleri (ADR 0022); lite proje künyedeki skillPacks paketlerinin skills/<ad>/ klasörlerini kit malı olarak alır.",
   "lite": {
     "files": {
       ".githooks/pre-commit": ".githooks/pre-commit",
@@ -24,6 +24,7 @@
       ".agents/bin/lib/project-workflow.mjs": "scripts/lib/project-workflow.mjs",
       ".agents/bin/lib/profile.mjs": "scripts/lib/profile.mjs",
       ".agents/bin/lib/conform.mjs": "scripts/lib/conform.mjs",
+      ".agents/bin/lib/packs.mjs": "scripts/lib/packs.mjs",
       ".agents/bin/lib/commands.mjs": "scripts/lib/commands.mjs",
       ".agents/bin/verify.ps1": "scripts/verify.ps1",
       ".agents/bin/doc-check.ps1": "scripts/doc-check.ps1",
@@ -77,6 +78,61 @@
       ".agents/adapters/antigravity.md": ".agents/adapters/antigravity.md",
       "skills/README.md": "skills/README.md",
       ".agents/user-profile.template.md": ".agents/user-profile.template.md"
+    },
+    "packs": {
+      "base": [
+        "markdown-docs",
+        "json-yaml"
+      ],
+      "rust": [
+        "rust-core",
+        "rust-testing",
+        "rust-api",
+        "rust-db",
+        "rust-pro-coder"
+      ],
+      "ts": [
+        "typescript-core",
+        "javascript-core"
+      ],
+      "js": [
+        "javascript-core"
+      ],
+      "react": [
+        "react-ui"
+      ],
+      "web": [
+        "html-core",
+        "css-core",
+        "frontend-design"
+      ],
+      "webtest": [
+        "webapp-testing"
+      ],
+      "py": [
+        "python-core"
+      ],
+      "go": [
+        "go-core"
+      ],
+      "delphi": [
+        "delphi-core"
+      ],
+      "pascal": [
+        "pascal-fpc"
+      ],
+      "sql": [
+        "sql-core"
+      ],
+      "shell": [
+        "shell-bash"
+      ],
+      "powershell": [
+        "powershell-core"
+      ],
+      "docker": [
+        "docker-core"
+      ]
     },
     "seed": {
       ".agents/adapters/README.md": ".agents/adapters/README.md",

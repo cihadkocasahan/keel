@@ -17,6 +17,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { buildManifest, sha256 } from './manifest.mjs';
+import { readCardPacks } from './packs.mjs';
 
 export const LOCK_PATH = '.agents/kit.lock.json';
 const OWNERS = new Set(['kit', 'seed', 'managed']);
@@ -116,7 +117,7 @@ export function lockProject(kitRoot, projectRoot, { profile } = {}) {
   const cardFile = path.join(projectRoot, 'agent.config.json');
   if (existsSync(cardFile)) card = JSON.parse(readFileSync(cardFile, 'utf8').replace(/^\uFEFF/, ''));
   const prof = profile || card.profile || 'full';
-  const manifest = buildManifest(kitRoot, { profile: prof });
+  const manifest = buildManifest(kitRoot, { profile: prof, packs: prof === 'lite' ? (readCardPacks(projectRoot) ?? []) : [] });
   const mismatches = [];
   for (const [rel, f] of Object.entries(manifest.files)) {
     if (f.owner !== 'kit') continue;

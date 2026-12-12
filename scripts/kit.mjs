@@ -7,7 +7,8 @@
 //   node scripts/kit.mjs lock --project <klasör> [--profile lite|full]
 //   node scripts/kit.mjs status [--root <proje>] [--json]
 //   node scripts/kit.mjs index [--root <klasör>] [--check] [--json]
-//   node scripts/kit.mjs init "<Ad>" [--path <klasör> | --destination <üst>] [--stack ...] [--git] [--align] [--replace]
+//   node scripts/kit.mjs init "<Ad>" [--path <klasör> | --destination <üst>] [--stack ...] [--packs auto|a,b] [--git] [--align] [--replace]
+//   node scripts/kit.mjs packs [--root <proje>] [--add a,b] [--remove a] [--set auto|a,b] [--json]
 //   node scripts/kit.mjs workflow-init --root <proje> [--stack generic]
 //   node scripts/kit.mjs session <start|heartbeat|end|release|list|show|redact> [--path <proje>] ...
 //   node scripts/kit.mjs checkpoint --message "<özet>" (--files a,b | --files-from <dosya> | --all) [--project <klasör>]
@@ -127,6 +128,7 @@ const COMMANDS = {
     })
     : (console.error('install kitin kendi klasöründen çalışır: node <kit>/scripts/kit.mjs install (ya da npx agent-env-setup install)'), 2)),
   uninstall: (o) => lazy('./lib/install.mjs', 'runUninstallCli')({ dryRun: !!o['dry-run'], asJson: !!o.json }),
+  packs: (o) => lazy('./lib/packs.mjs', 'runPacksCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, add: o.add && o.add !== true ? String(o.add) : '', remove: o.remove && o.remove !== true ? String(o.remove) : '', set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json }),
   conform: (o) => lazy('./lib/conform.mjs', 'runConformCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, fix: !!o.fix, asJson: !!o.json }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
   help: () => {
@@ -136,7 +138,7 @@ komutlar:
   open     oturum açılış raporu: Stack / Skill / Ekip / Mod / Eksik + denetim + kit hizası  (--root --task "<görev>" --json --hook: araç hook'u, çıkış 0)
   verify   audit.rules kurallarını uygular  (--root <klasör> --strict --compact)
   init     [kit] yeni proje kurar: lite (varsayılan, etkileşimsiz) veya --profile full
-           ("<Ad>" --path <klasör> --stack auto --git --docs --force --branch-strategy develop-master|trunk|gitflow)
+           ("<Ad>" --path <klasör> --stack auto --packs auto|a,b --git --docs --force --branch-strategy develop-master|trunk|gitflow)
            --align: mevcut projeyi kayıpsız hizalar (proje malı korunur, .agents/kit-alignment.json)
            full: project şemasını sorar (--non-interactive varsayılanlar, --answers <json>)
   workflow-init [kit] projeye ekip ve kapı profilini yazar, varsa korur  (--root <proje> --stack generic)
@@ -174,7 +176,9 @@ komutlar:
   team        ekip kapıları sırayla; kütük docs/team/<ekip>.json  (<ekip> --pass N --run --fail N --note)
   install  [kit] makine kurulumu: kit klasörünü kaydeder (AGENT_KIT_DIR + yapılandırma), araçlara global skill, kit komutu  (--claude --codex --kiro --antigravity --all --kit-dir --no-env --no-shim --dry-run --json)
   uninstall  makine kurulumunu geri alır (skill'ler, AGENT_KIT_DIR, kit komutu, yapılandırma); kit klasörüne dokunmaz  (--dry-run --json)
-  conform  kit standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack skill'i; 0 uyumlu, 2 bulgu  (--root <proje> --fix --json)
+  packs    stack skill paketleri: seçili, algılanan, eksik; künyeyi değiştirir, dosyaları upgrade yazar  (--root <proje> --add a,b --remove a --set auto|a,b --json)
+           paketler: base rust ts js react web webtest py go delphi pascal sql shell powershell docker
+  conform  kit standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack paketi; 0 uyumlu, 2 bulgu  (--root <proje> --fix --json)
   status   projenin kit kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
   manifest [kit] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)
   lock     [kit] projeye .agents/kit.lock.json yazar; kit dosyaları birebir aynı değilse yazmaz  (--project <klasör>)

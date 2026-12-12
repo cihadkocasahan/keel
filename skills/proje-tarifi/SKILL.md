@@ -41,7 +41,7 @@ based_on: kit-akis, skill-uretici, ADR 0020
    - `CONTEXT.md` içine `## Proje tarifi` bölümü: Amaç, Alan, Kullanıcı, Bitiş ölçütü, Kısıtlar; "Sıradaki adım" satırını ilk işle güncelle.
    - `agent.config.json` → `brief`: `{ "goal", "domain", "done": [...], "constraints": [...], "recordedAt": "YYYY-MM-DD" }`. Dal stratejisi değiştiyse `branchStrategy`.
    - `AGENTS.md` proje bölümüne (kit işaretlerinin dışı) bir satır amaç ve projeye özel kurallar.
-5. **Stack ve skill:** stack kayıtlıdan farklıysa `agent.config.json` → `stack`, `.agents/project-workflow.json` → `stack` ve `AGENTS.md` proje bölümündeki Stack satırını birlikte güncelle. `open` raporundaki `Skill:` satırını oku; stack için skill yoksa ya da madde 8'de tekrar eden iş çıktıysa `skill-uretici` ile üret.
+5. **Stack ve skill:** stack kayıtlıdan farklıysa `agent.config.json` → `stack`, `.agents/project-workflow.json` → `stack` ve `AGENTS.md` proje bölümündeki Stack satırını birlikte güncelle. Stack paketlerini `node scripts/kit.mjs packs` ile gözden geçir; cevaplarda yeni dil ya da teknoloji çıktıysa `packs --add <paket>`, istenmeyen için `packs --remove <paket>`, sonra `node scripts/kit.mjs upgrade` skill'leri yazar. `open` raporundaki `Skill:` satırını oku; kit paketinde olmayan alan bilgisi ya da madde 8'de tekrar eden iş çıktıysa `skill-uretici` ile üret.
 6. Doğrula: `node scripts/kit.mjs open` artık `Proje tarifi: eksik` demez; `node scripts/kit.mjs verify` 0 FAIL.
 7. Commit (`checkpoint-commit`): `docs: record project brief`. Kullanıcıya iki satırda özetle: neyi algıladın, neyi kaydettin.
 <!-- @end -->

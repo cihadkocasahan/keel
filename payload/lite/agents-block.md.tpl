@@ -36,6 +36,7 @@ Skill dizini (orkestratör `kit-akis`; her skill `skills/<ad>/SKILL.md`):
 | İlk oturum, `open` "Proje tarifi: eksik" | `proje-tarifi` | `kit.mjs open` |
 | Yükseltme sonrası `Denetim` FAIL/WARN, `[manual]`, kırılan | `upgrade-onarim` | `kit.mjs conform --fix` · `kit.mjs verify` |
 | Kit standardına / tek dile uyum | `uyum-denetimi` | `kit.mjs conform` |
+| Dile/teknolojiye özgü kod yazma ve inceleme | stack paketi skill'i (open raporunun Skill: satırı) | `kit.mjs packs` |
 | `verify` kırmızı, kalite denetimi | `audit-triage` · `quality-review` | `kit.mjs verify --strict` |
 
 `open` raporundaki `Skill:` satırı işe uyan stack ve proje skill'lerini ayrıca verir. Tüm komutlar: `node .agents/bin/kit.mjs help`. Windows'ta aynı komutlar `.agents\bin\*.ps1` sarmalayıcılarıyla da çalışır.

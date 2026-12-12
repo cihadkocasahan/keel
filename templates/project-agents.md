@@ -67,6 +67,7 @@ Skill dizini (orkestratör `kit-akis`; her skill `skills/<ad>/SKILL.md`):
 | İlk oturum, `open` "Proje tarifi: eksik" | `proje-tarifi` | `node scripts/kit.mjs open` |
 | Yükseltme sonrası `Denetim` FAIL/WARN, `[manual]`, kırılan | `upgrade-onarim` | `node scripts/kit.mjs conform --fix` |
 | Kit standardına / tek dile uyum | `uyum-denetimi` | `node scripts/kit.mjs conform` |
+| Dile/teknolojiye özgü kod yazma ve inceleme | stack paketi skill'i (open raporunun Skill: satırı) | `node scripts/kit.mjs packs` |
 
 Ekip ve orkestrasyon: `teams/<ekip>/TEAM.md` (üyeler + kapılar), `kit.mjs team` kütüğü, `.agents/workflows/orchestration.md` (alt ajan derinlik max 2, `implementer != reviewer`, 2 tekrar kilitli döngü), `.agents/user-profile.md`. Varsa `.agents/project-workflow.json` atanmış ekibi ve kanıtı verir. Tüm komutlar: `node scripts/kit.mjs help`; Windows'ta `scripts\*.ps1` sarmalayıcıları da çalışır.
 

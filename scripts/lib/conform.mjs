@@ -8,7 +8,8 @@
 //   kilit      kit dosyası elle değişmiş ya da eksik (status)                            upgrade / .kit-new
 //   dizin      AGENTS.md skill dizinini (kit-akis) anmıyor (ADR 0019)                     elle (upgrade-onarim)
 //   index      INDEX.md bayat                                                             --fix üretir
-//   stack      algılanan stack için projede stack skill'i yok                             proje-tarifi / skill-uretici
+//   paket      lite projede algılanan stack paketi künyede seçili değil (ADR 0022)          kit.mjs packs --add + upgrade
+//   stack      paketi olmayan stack (dotnet) için projede skill yok                       skill-uretici
 // Çıkış: 0 uyumlu, 2 bulgu var (--fix sonrası kalanlara göre).
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -16,12 +17,10 @@ import { COMMAND_TEXT_DIRS, COMMAND_TEXT_FILES, PS_COMMANDS, findPsCommands, rew
 import { lockStatus, readLock } from './lock.mjs';
 import { buildIndex } from './index.mjs';
 import { projectProfile } from './profile.mjs';
+import { detectPacks, readCardPacks, readSkippedPacks } from './packs.mjs';
 
-// Stack → projede bu stack için yeterli sayılan skill adı önekleri (stack paketleri kitte genişler).
-export const STACK_SKILL_PREFIX = {
-  rust: ['rust-'], ts: ['typescript', 'ts-', 'javascript', 'node'], py: ['python', 'py-'], go: ['go-', 'golang'],
-  delphi: ['delphi', 'pascal'], dotnet: ['dotnet', 'csharp'],
-};
+// Kitte paketi olmayan stack → projede yeterli sayılan skill adı önekleri (paketli stack'ler künyeden denetlenir).
+export const STACK_SKILL_PREFIX = { dotnet: ['dotnet', 'csharp'] };
 
 function textFiles(root, { kit }) {
   const out = [];
@@ -97,12 +96,22 @@ export function conform(rootArg, { fix = false } = {}) {
 
   if (!kit) {
     const prof = projectProfile(root);
+    if (profile === 'lite') {
+      let stack = '';
+      try { stack = JSON.parse(readFileSync(path.join(root, 'agent.config.json'), 'utf8').replace(/^\uFEFF/, '')).stack ?? ''; } catch { /* künyesiz */ }
+      const chosen = readCardPacks(root);
+      const detected = detectPacks(root, { stack, profile: prof });
+      if (!chosen) findings.push({ kind: 'paket', path: 'agent.config.json', message: `skillPacks yok; algılanan: ${detected.join(', ')} — node ${bin}/kit.mjs upgrade künyeye yazar ve skill'leri getirir` });
+      else for (const p of detected.filter((x) => !chosen.includes(x) && !readSkippedPacks(root).includes(x))) {
+        findings.push({ kind: 'paket', path: 'agent.config.json', message: `"${p}" paketi algılandı ama seçili değil — node ${bin}/kit.mjs packs --add ${p}, sonra upgrade (istemiyorsan: packs --remove ${p})` });
+      }
+    }
     let skills = [];
     try { skills = readdirSync(path.join(root, 'skills'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name); } catch { /* skills yok */ }
     for (const st of prof.stacks ?? []) {
       const pre = STACK_SKILL_PREFIX[st];
       if (pre && !skills.some((s) => pre.some((p) => s.startsWith(p)))) {
-        findings.push({ kind: 'stack', path: 'skills/', message: `stack "${st}" algılandı ama stack skill'i yok — skills/proje-tarifi/SKILL.md (ya da skill-uretici)` });
+        findings.push({ kind: 'stack', path: 'skills/', message: `stack "${st}" algılandı ama kitte paketi ve projede skill'i yok — skills/skill-uretici/SKILL.md` });
       }
     }
   }

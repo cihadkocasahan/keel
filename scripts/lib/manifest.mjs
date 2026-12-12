@@ -66,8 +66,28 @@ export function liteTransform(bytes, name, rewrites = []) {
   return out === text ? bytes : Buffer.from(out, 'utf8');
 }
 
-// Lite kit dosyaları: [proje yolu, kaynak yolu] çiftleri.
-export const liteEntries = (payload) => Object.entries(payload.lite.files);
+// Lite kit dosyaları: [proje yolu, kaynak yolu] çiftleri. packs verilirse seçili stack paketlerinin skill
+// klasörlerindeki her dosya da eklenir (ADR 0022; eşleme payload.lite.packs, klasör kitte skills/<ad>/).
+export function liteEntries(payload, { kitRoot = null, packs = [] } = {}) {
+  const entries = Object.entries(payload.lite.files);
+  if (!kitRoot || !packs?.length) return entries;
+  const seen = new Set(entries.map(([rel]) => rel));
+  for (const rel of packFiles(kitRoot, payload, packs)) if (!seen.has(rel)) { seen.add(rel); entries.push([rel, rel]); }
+  return entries;
+}
+
+// Seçili paketlerin kit dosyaları (proje yolu = kit yolu): skills/<ad>/ altındaki her dosya.
+export function packFiles(kitRoot, payload, packs) {
+  const map = payload.lite.packs ?? {};
+  const names = [];
+  for (const p of packs ?? []) for (const s of map[p] ?? []) if (!names.includes(s)) names.push(s);
+  const out = [];
+  for (const name of names) {
+    const abs = path.join(kitRoot, 'skills', name);
+    if (existsSync(abs) && !lstatSync(abs).isSymbolicLink()) walkFiles(abs, `skills/${name}`, out);
+  }
+  return out.sort();
+}
 
 function walkFiles(abs, rel, out) {
   for (const entry of readdirSync(abs, { withFileTypes: true })) {
@@ -102,7 +122,7 @@ function kitIdentity(kitRoot) {
   return { name, version };
 }
 
-export function buildManifest(kitRoot, { profile = 'lite', git = true } = {}) {
+export function buildManifest(kitRoot, { profile = 'lite', git = true, packs = [] } = {}) {
   if (!['lite', 'full'].includes(profile)) throw new Error(`profil lite veya full olmalı: ${profile}`);
   const payload = loadPayload(kitRoot);
   const local = new RegExp(payload.local);
@@ -113,7 +133,7 @@ export function buildManifest(kitRoot, { profile = 'lite', git = true } = {}) {
 
   if (profile === 'lite') {
     const rewrites = pathRewrites(payload);
-    for (const [rel, src] of liteEntries(payload)) {
+    for (const [rel, src] of liteEntries(payload, { kitRoot, packs })) {
       const abs = path.join(kitRoot, src);
       if (existsSync(abs)) files[rel] = { sha256: sha256(liteBytes(abs, rewrites)), owner: 'kit', ...(rel === src ? {} : { source: src }) };
     }
