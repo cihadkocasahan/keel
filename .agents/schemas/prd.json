@@ -1,0 +1,20 @@
+{
+  "id": "prd",
+  "title": "PRD — Ürün Gereksinim Dokümanı",
+  "template": "templates/prd.md",
+  "output": "docs/prd.md",
+  "questions": [
+    { "id": "PROJECT_NAME", "prompt": "Proje adı", "type": "text", "required": true, "default": "" },
+    { "id": "OWNER", "prompt": "Ürün sahibi / sorumlu kişi", "type": "text", "required": true, "default": "" },
+    { "id": "DATE", "prompt": "Tarih", "type": "date", "required": true, "default": "" },
+    { "id": "PROBLEM", "prompt": "Çözülen problem (2-4 cümle)", "type": "multiline", "required": true, "default": "" },
+    { "id": "USERS", "prompt": "Hedef kullanıcılar ve ana kullanım senaryosu", "type": "multiline", "required": true, "default": "" },
+    { "id": "SUCCESS", "prompt": "Başarı ölçütü (ölçülebilir olmalı)", "type": "multiline", "required": true, "default": "" },
+    { "id": "SCOPE_IN", "prompt": "Kapsam içi maddeler (virgülle ayır)", "type": "text", "required": true, "default": "" },
+    { "id": "SCOPE_OUT", "prompt": "Bilinçli olarak kapsam dışı bırakılanlar", "type": "text", "required": false, "default": "- (tanımlanmadı)" },
+    { "id": "FR_LIST", "prompt": "Fonksiyonel gereksinimler — her satır 'FR-NN: davranış'", "type": "multiline", "required": true, "default": "" },
+    { "id": "NFR_LIST", "prompt": "Fonksiyonel olmayan gereksinimler (performans, güvenlik, uyum)", "type": "multiline", "required": false, "default": "- (tanımlanmadı)" },
+    { "id": "RISKS", "prompt": "Riskler ve varsayımlar ('olursa ne olur' formatında)", "type": "multiline", "required": false, "default": "- (tanımlanmadı)" },
+    { "id": "OPEN_QUESTIONS", "prompt": "Açık sorular ('[?] ...')", "type": "multiline", "required": false, "default": "- [?] (yok)" }
+  ]
+}

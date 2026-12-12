@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "agent-env-setup": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["mcp/kit-server.mjs"]
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+    "id":  "research",
+    "title":  "Araştırma Notu",
+    "template":  "templates/research.md",
+    "output":  "docs/research.md",
+    "purpose":  "Bir soruyu kaynaklı biçimde yanıtlayıp karar önerisi çıkarmak. Sıra: önce yerel (repo, SkillHub, kurulu mağazalar), sonra web.",
+    "questions":  [
+                      {
+                          "id":  "TOPIC",
+                          "prompt":  "Araştırma konusu",
+                          "type":  "text",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "DATE",
+                          "prompt":  "Tarih",
+                          "type":  "date",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "OWNER",
+                          "prompt":  "Araştırmayı yapan",
+                          "type":  "text",
+                          "required":  false,
+                          "default":  "(belirtilmedi)"
+                      },
+                      {
+                          "id":  "QUESTION",
+                          "prompt":  "Yanıtlanacak tek soru (ölçülebilir olmalı)",
+                          "type":  "multiline",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "SOURCES",
+                          "prompt":  "Kaynaklar — her satır: başlık — URL — neden güvenilir",
+                          "type":  "multiline",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "FINDINGS",
+                          "prompt":  "Bulgular — her satır bir iddia + kaynak numarası",
+                          "type":  "multiline",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "LOCAL",
+                          "prompt":  "Yerel kaynaklar: repo (research/, docs/adr, git log), SkillHub API, kurulu mağazalar — ne bulundu",
+                          "type":  "multiline",
+                          "required":  false,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "GAPS",
+                          "prompt":  "Kaynakların çeliştiği veya veri bulunmayan noktalar",
+                          "type":  "multiline",
+                          "required":  false,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "DECISION",
+                          "prompt":  "Bulgulara dayanan öneri + gerekçe",
+                          "type":  "multiline",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "ACTIONS",
+                          "prompt":  "Bu araştırma hangi işi başlatır / hangi kararı bekler",
+                          "type":  "multiline",
+                          "required":  false,
+                          "default":  ""
+                      }
+                  ]
+}

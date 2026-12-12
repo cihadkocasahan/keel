@@ -1,0 +1,18 @@
+{
+  "id": "spec",
+  "title": "Spec — Teknik Dilim Tanımı",
+  "template": "templates/spec.md",
+  "output": "docs/spec.md",
+  "questions": [
+    { "id": "PROJECT_NAME", "prompt": "Proje adı", "type": "text", "required": true, "default": "" },
+    { "id": "FEATURE", "prompt": "Dilim / özellik adı", "type": "text", "required": true, "default": "" },
+    { "id": "DATE", "prompt": "Tarih", "type": "date", "required": true, "default": "" },
+    { "id": "PRD_PATH", "prompt": "PRD yolu (spec'in çıktı konumuna göre göreli)", "type": "text", "required": false, "default": "prd.md" },
+    { "id": "CONTEXT", "prompt": "Bu dilim neden var, hangi PRD maddesine hizmet ediyor", "type": "multiline", "required": true, "default": "" },
+    { "id": "BEHAVIOR", "prompt": "Davranış: girdi → işlem → çıktı adımları", "type": "multiline", "required": true, "default": "" },
+    { "id": "AC_LIST", "prompt": "Kabul kriterleri — her satır 'AC-NN: doğrulanabilir koşul'", "type": "multiline", "required": true, "default": "" },
+    { "id": "FILES", "prompt": "Etkilenen dosyalar (yol — ne değişiyor)", "type": "multiline", "required": false, "default": "- (henüz belirlenmedi)" },
+    { "id": "TEST_PLAN", "prompt": "Test planı: her AC için doğrulama yolu + komut", "type": "multiline", "required": true, "default": "" },
+    { "id": "ROLLBACK", "prompt": "Geri alma adımı", "type": "multiline", "required": false, "default": "- Değişiklikleri geri al: `git revert <sha>`" }
+  ]
+}

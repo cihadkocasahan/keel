@@ -1,0 +1,40 @@
+# ask.ps1'in ürettiği geçici cevap dosyaları
+.answers/
+*.answers.json
+
+# loglar
+*.log
+
+# araç çalışma klasörü (ajan koşuları)
+.zwork/
+
+# ekip kütüğü (yerel yürütme kaydı)
+docs/team/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# derleme çıktıları (kopyalarda da geçerli; sync .gitignore'u kökten taşır)
+target/
+**/target/
+node_modules/
+dist/
+
+# platform köprüsü (junction; içerik skills/ altında izlenir)
+.agents/skills
+**/.agents/skills
+
+
+# mkdocs derleme çıktısı
+site/
+
+# Yerel oturum kayıtları ve atomik yazım dosyaları
+.agents/sessions.json
+.agents/sessions.json.*.tmp
+.agents/logs/sessions.jsonl
+.agents/kit-alignment.json.*.tmp
+
+# Yerel gelistirici profili
+/.devin/developer.local.json
+/.devin/developer.local.json.*.tmp

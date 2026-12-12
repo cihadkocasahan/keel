@@ -1,0 +1,22 @@
+{
+  "id": "skill",
+  "title": "Skill — yeniden kullanılabilir yetenek",
+  "template": "templates/skill.md",
+  "output": "",
+  "questions": [
+    { "id": "SKILL_NAME", "prompt": "Skill adı (kebab-case, klasör adı olur)", "type": "text", "required": true, "default": "" },
+    { "id": "TITLE", "prompt": "Başlık (insan okur hâli)", "type": "text", "required": true, "default": "" },
+    { "id": "DESCRIPTION", "prompt": "Tek cümle: ne yapar + NE ZAMAN kullanılır (ajan bu satırla seçer)", "type": "text", "required": true, "default": "" },
+    { "id": "VERSION", "prompt": "Sürüm", "type": "text", "required": true, "default": "0.1.0" },
+    { "id": "DATE", "prompt": "Tarih", "type": "date", "required": true, "default": "" },
+    { "id": "BASED_ON", "prompt": "Köken: hangi skill(ler)den türedi (yoksa '-')", "type": "text", "required": false, "default": "-" },
+    { "id": "WHEN", "prompt": "Ne zaman kullanılır (tetikleyici durumlar)", "type": "multiline", "required": true, "default": "" },
+    { "id": "INPUTS", "prompt": "Girdiler (zorunlu/opsiyonel, nereden gelir)", "type": "multiline", "required": true, "default": "" },
+    { "id": "STEPS", "prompt": "Adımlar — her satır '1. fiil ...'", "type": "multiline", "required": true, "default": "" },
+    { "id": "OUTPUTS", "prompt": "Çıktılar (dosya/karar, nereye yazılır)", "type": "multiline", "required": true, "default": "" },
+    { "id": "CHECKLIST", "prompt": "Kontrol listesi — her satır '- [ ] ...'", "type": "multiline", "required": true, "default": "" },
+    { "id": "ANTI", "prompt": "Yapma (sık hatalar, sınır ihlalleri)", "type": "multiline", "required": false, "default": "- (tanımlanmadı)" },
+    { "id": "SOURCES", "prompt": "Kaynaklar: hangi önceki çalışmalardan harmanlandı (kaynak — ne alındı)", "type": "multiline", "required": false, "default": "- (harici kaynak kullanılmadı)" },
+    { "id": "REFS", "prompt": "Referanslar (dosya, şablon, dış kaynak)", "type": "multiline", "required": false, "default": "- (yok)" }
+  ]
+}

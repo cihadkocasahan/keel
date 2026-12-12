@@ -1,0 +1,32 @@
+# Adaptör: Devin
+
+> Kaynak: kit deposu research/2026-11-16-platform-editorler.md (docs.devin.ai: agents-md, skills, devin-local customizations). İçerik kopyalanmaz (ADR 0001).
+
+## 1. Runtime Kimliği ve Otomatik Yükleme
+
+- **Çalışma ortamı:** Devin (Cognition) ve Devin Local. Kullanıcı dizinleri `~/.config/devin/`, `~/.devin/`.
+- **Kök yönlendirme dosyası:** `AGENTS.md` / `AGENT.md` / `AGENTS.local.md` (her dizinde); Devin kodlamaya başlamadan önce arar. Yalnız **ilk 16 KiB** otomatik enjekte edilir. Ek kurallar: `.devin/rules/*.md`, `.devin/global_rules.md`.
+- **Yetenek keşfi:** `.agents/skills/` (önerilen); ayrıca `.devin/skills/`, `.github/skills/`, `.claude/skills/`, `.cognition/skills/`, `.windsurf/skills/`. Kit için: `node scripts/link-skills.mjs --targets agents`.
+- **Otomatik Hook / Steering:** Rules, Skills, Playbooks, Knowledge; Devin Local'de kurallarda `trigger` frontmatter'ı. Mekanizma dosyası yok (adaptör işaretçisi gerekmez).
+
+## 2. Bu Runtime'a Özel İhtiyaçlar ve Kısıtlar
+
+- 16 KiB sınırı: kit kökü `AGENTS.md` bu sınırın altında tutulur (ayrıntı: kit deposu, kit-yonetimi skill §9). Proje `AGENTS.md` için `wc -c AGENTS.md` ile kontrol et.
+- Yerel geliştirici bilgisi `.devin/developer.local.json` içinde olabilir; kişisel veriyi Git dosyasına, devir kaydına veya belleğe yazma (orchestration §8).
+- Aynı skill'lere hem `.agents/skills` hem `.claude/skills` köprüsü varsa Devin ikisini de görebilir; aynı klasör adı iki yerdeyse `skills/` altındaki yol esastır (orchestration §5.5).
+
+## 3. Subagent / Swarm / Loop Eşlemesi (`.agents/workflows/orchestration.md`)
+
+- **Alt ajan ve paralel yürütme:** Devin'in alt ajan mekanizması bu repodaki araştırmada **kayıtlı değil**; doğrulanmadan varsayma. Yoksa seri ilerle ve raporda "alt ajan yok, seri" yaz.
+- **Bağımsız inceleme:** Ayrı oturum/ajan; `implementer != reviewer`.
+- **Doğrulama Döngüsü (Loop):** `uygula → test/verify → düzelt`; 2 tekrar kilidi.
+- **Kısıt / Sınır:** derinlik en fazla 2.
+
+## 4. Bilinen Ortam Tuzakları
+
+- 16 KiB sonrası sessizce enjekte edilmez: uzun `AGENTS.md`'de sondaki kurallar (ör. §8 tuzaklar) kaybolur.
+- `pwsh`/`powershell` yoksa `.ps1` çalışmaz; `node scripts/handoff-check.mjs` yalnız asgari ölçümdür.
+
+## 5. Diğer Agent'lara Notlar
+
+- `.devin/developer.local.json` Git dışında tutulur; başka oturuma devrederken içeriğini aktarma.

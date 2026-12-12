@@ -1,0 +1,54 @@
+// open.test.mjs — `kit.mjs open` skill seçimi ve rapor alanları (PowerShell gerekmez).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { matchSkills, discoverSkills, open, formatOpen } from '../scripts/lib/open.mjs';
+
+const sk = (name, description) => ({ name, description, scope: 'global', file: '' });
+
+test('başka stack adını taşıyan skill aday olmaz', () => {
+  const m = matchSkills([sk('rust-patterns', 'Rust idioms, unlike python')], { stack: 'py', task: 'python test' });
+  assert.equal(m.length, 0);
+});
+
+test('stack ve görev sözcüğü eşleşen skill seçilir', () => {
+  const m = matchSkills([sk('python-testing', 'pytest ile test yazımı'), sk('ui', 'arayüz')], { stack: 'py', task: 'order_total için test ekle' });
+  assert.deepEqual(m.map((s) => s.name), ['python-testing']);
+});
+
+test('uyan yoksa rapor "Skill: yok" der, uydurmaz', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'kit-open-'));
+  const home = mkdtempSync(path.join(os.tmpdir(), 'kit-home-'));
+  try {
+    mkdirSync(path.join(dir, '.agents/rules'), { recursive: true });
+    writeFileSync(path.join(dir, '.agents/rules/audit.rules'), 'R01\tFAIL\tfile-exists\tAGENTS.md\t\tyok\n');
+    writeFileSync(path.join(dir, 'AGENTS.md'), '# a\n');
+    writeFileSync(path.join(dir, 'CONTEXT.md'), '# c\n- **Sıradaki adım:** testleri yaz\n\n## Açık sorular\n\n- [?] müşteri kim\n');
+    writeFileSync(path.join(dir, 'agent.config.json'), JSON.stringify({ kind: 'project', profile: 'lite', stack: 'py', kitVersion: '0.0.0' }));
+    const r = open(dir, { task: 'Dockerfile ekle', env: {}, home });
+    assert.equal(r.stack, 'py');
+    assert.equal(r.skills.matches.length, 0);
+    assert.equal(r.openQuestions, 1);
+    assert.equal(r.next, 'testleri yaz');
+    const text = formatOpen(r);
+    assert.match(text, /Stack: py \/ Skill: yok/);
+    assert.match(text, /Eksik: 1 açık soru/);
+    assert.match(text, /Denetim: verify TAMAM/);
+  } finally { rmSync(dir, { recursive: true, force: true }); rmSync(home, { recursive: true, force: true }); }
+});
+
+test('aynı ad iki dizinde varsa proje skill kazanır', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'kit-open-'));
+  const home = mkdtempSync(path.join(os.tmpdir(), 'kit-home-'));
+  try {
+    for (const [base, desc] of [[path.join(dir, 'skills'), 'proje sürümü'], [path.join(home, '.agents/skills'), 'global sürüm']]) {
+      mkdirSync(path.join(base, 'x'), { recursive: true });
+      writeFileSync(path.join(base, 'x', 'SKILL.md'), `---\nname: x\ndescription: "${desc}"\n---\n`);
+    }
+    const all = discoverSkills(dir, home);
+    assert.equal(all.length, 1);
+    assert.equal(all[0].scope, 'proje');
+  } finally { rmSync(dir, { recursive: true, force: true }); rmSync(home, { recursive: true, force: true }); }
+});

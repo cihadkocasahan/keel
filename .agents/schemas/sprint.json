@@ -1,0 +1,72 @@
+{
+    "id":  "sprint",
+    "title":  "Sprint — dilim grubu ve kapıları",
+    "template":  "templates/sprint.md",
+    "output":  "docs/sprint.md",
+    "purpose":  "Dilimleri sprintlere böler: her sprintin hedefi, kapsamı, bütçesi, kapıları ve demo anı yazılı olur.",
+    "questions":  [
+                      {
+                          "id":  "SPRINT_NO",
+                          "prompt":  "Sprint numarası (ör. S1)",
+                          "type":  "text",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "GOAL",
+                          "prompt":  "Sprint hedefi (tek cümle, ölçülebilir)",
+                          "type":  "text",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "DATE",
+                          "prompt":  "Tarih",
+                          "type":  "date",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "OWNER",
+                          "prompt":  "Sorumlu",
+                          "type":  "text",
+                          "required":  false,
+                          "default":  "(belirtilmedi)"
+                      },
+                      {
+                          "id":  "SCOPE",
+                          "prompt":  "Bu sprinte giren dilimler/alt dilimler (numaralarıyla)",
+                          "type":  "multiline",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "CAPACITY",
+                          "prompt":  "Sprint kapasitesi: dilim sayısı, bütçe sınıfları (S/M/L), paralel dal sayısı",
+                          "type":  "multiline",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "GATES",
+                          "prompt":  "Sprint sonunda geçilmesi gereken kapılar (komut + beklenen)",
+                          "type":  "multiline",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "DEMO",
+                          "prompt":  "Sprint sonunda çalışır gösterilecek tek şey (komut + beklenen çıktı)",
+                          "type":  "multiline",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "RISKS",
+                          "prompt":  "Sprinti riske atan şeyler ve geri alma yolu",
+                          "type":  "multiline",
+                          "required":  false,
+                          "default":  ""
+                      }
+                  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "sprint",
+  "title": "Sprint — dilim grubu ve kapıları",
+  "output": "docs/sprint.md",
+  "purpose": "Dilimleri sprintlere böler: her sprintin hedefi, kapsamı, bütçesi, kapıları ve demo anı yazılı olur.",
+  "docTitle": "# Sprint — {{ANS:SPRINT_NO}} · {{ANS:GOAL}}",
+  "meta": [
+    { "id": "SPRINT_NO", "prompt": "Sprint numarası (ör. S1)", "type": "text", "required": true },
+    { "id": "GOAL", "prompt": "Sprint hedefi (tek cümle, ölçülebilir)", "type": "text", "required": true },
+    { "id": "DATE", "prompt": "Tarih", "type": "date", "required": true },
+    { "id": "OWNER", "prompt": "Sorumlu", "type": "text", "required": false, "default": "(belirtilmedi)" }
+  ],
+  "sections": [
+    {
+      "id": "SCOPE",
+      "heading": "Kapsam",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Bu sprinte giren dilimler/alt dilimler (numaralarıyla)",
+      "hint": "her satır: dilim no — dosya/davranış"
+    },
+    {
+      "id": "CAPACITY",
+      "heading": "Kapasite ve bütçe",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Sprint kapasitesi: dilim sayısı, bütçe sınıfları (S/M/L), paralel dal sayısı",
+      "hint": "S = ≤3 tur/≤2 dosya, M = ≤6 tur/≤5 dosya"
+    },
+    {
+      "id": "GATES",
+      "heading": "Kapılar",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Sprint sonunda geçilmesi gereken kapılar (komut + beklenen)",
+      "hint": "her satır: komut → beklenen"
+    },
+    {
+      "id": "DEMO",
+      "heading": "Demo",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Sprint sonunda çalışır gösterilecek tek şey (komut + beklenen çıktı)",
+      "hint": "tek komut; çıktıdan kopyalanabilir"
+    },
+    {
+      "id": "RISKS",
+      "heading": "Risk ve geri alma",
+      "required": false,
+      "type": "multiline",
+      "prompt": "Sprinti riske atan şeyler ve geri alma yolu",
+      "hint": "risk — etki — geri alma"
+    }
+  ]
+}

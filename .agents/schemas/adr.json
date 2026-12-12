@@ -1,0 +1,16 @@
+{
+  "id": "adr",
+  "title": "ADR — Mimari Karar Kaydı",
+  "template": "templates/adr.md",
+  "output": "docs/adr/0002-yeni-karar.md",
+  "questions": [
+    { "id": "NUMBER", "prompt": "ADR numarası (dört hane, ör. 0015)", "type": "text", "required": true, "default": "" },
+    { "id": "TITLE", "prompt": "Karar başlığı (kısa, fiil içermeyen isim tamlaması)", "type": "text", "required": true, "default": "" },
+    { "id": "DATE", "prompt": "Tarih", "type": "date", "required": true, "default": "" },
+    { "id": "STATUS", "prompt": "Durum (Önerildi / Kabul edildi / Reddedildi / Yerini aldı)", "type": "text", "required": true, "default": "Önerildi" },
+    { "id": "CONTEXT", "prompt": "Bağlam: bu kararı gerektiren durum ve kısıtlar", "type": "multiline", "required": true, "default": "" },
+    { "id": "DECISION", "prompt": "Karar: seçilen yol (tek paragraf, geniş zaman)", "type": "multiline", "required": true, "default": "" },
+    { "id": "ALTERNATIVES", "prompt": "Alternatifler ve neden seçilmedi", "type": "multiline", "required": true, "default": "" },
+    { "id": "CONSEQUENCES", "prompt": "Sonuçlar: olumlu/olumsuz, geri dönüş maliyeti", "type": "multiline", "required": true, "default": "" }
+  ]
+}

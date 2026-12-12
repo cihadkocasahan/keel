@@ -1,0 +1,15 @@
+{
+  "id": "story",
+  "title": "Story — tek dilimlik iş tanımı",
+  "template": "templates/story.md",
+  "output": "docs/stories/STORY-001.md",
+  "questions": [
+    { "id": "STORY_TITLE", "prompt": "Story başlığı", "type": "text", "required": true, "default": "" },
+    { "id": "DATE", "prompt": "Tarih", "type": "date", "required": true, "default": "" },
+    { "id": "SPEC_PATH", "prompt": "İlgili spec yolu", "type": "text", "required": false, "default": "docs/spec.md" },
+    { "id": "STORY", "prompt": "Hikâye — '<rol> olarak <ihtiyaç> istiyorum, böylece <fayda>'", "type": "multiline", "required": true, "default": "" },
+    { "id": "AC_LIST", "prompt": "Kabul kriterleri — her satır 'AC-NN: doğrulanabilir koşul'", "type": "multiline", "required": true, "default": "" },
+    { "id": "NOTES", "prompt": "Teknik notlar (dosya/sınıf işaretleri, kırılgan noktalar)", "type": "multiline", "required": false, "default": "- (yok)" },
+    { "id": "DEPS", "prompt": "Bağımlılıklar (önce bitmesi gereken story/dilim)", "type": "multiline", "required": false, "default": "- (yok)" }
+  ]
+}

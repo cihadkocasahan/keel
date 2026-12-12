@@ -1,0 +1,72 @@
+{
+    "id":  "tasks",
+    "title":  "Uygulama Planı — alt dilimler",
+    "template":  "templates/tasks.md",
+    "output":  "docs/tasks.md",
+    "purpose":  "Kabul edilmiş bir spec\u0027i, her biri tek doğrulama komutuyla test edilebilen alt dilimlere böler ve AC eşlemesini kaydeder.",
+    "questions":  [
+                      {
+                          "id":  "PROJECT_NAME",
+                          "prompt":  "Proje adı",
+                          "type":  "text",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "FEATURE",
+                          "prompt":  "Dilim / özellik adı",
+                          "type":  "text",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "SPEC_PATH",
+                          "prompt":  "Kaynak spec yolu",
+                          "type":  "text",
+                          "required":  true,
+                          "default":  "docs/spec.md"
+                      },
+                      {
+                          "id":  "DATE",
+                          "prompt":  "Tarih",
+                          "type":  "date",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "CONTEXT",
+                          "prompt":  "Hangi spec ve dilim; kırılımın gerekçesi",
+                          "type":  "multiline",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "SLICES",
+                          "prompt":  "Alt dilim tablosu — her satır: no | dosya | değişiklik | doğrulama komutu | S/M/L",
+                          "type":  "multiline",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "ORDER",
+                          "prompt":  "Uygulama sırası — her alt dilimin bağımlılığı ve derlemenin yeşil kaldığı nokta",
+                          "type":  "multiline",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "VERIFY",
+                          "prompt":  "Her kabul kriterinin hangi alt dilimde ve hangi komutla doğrulandığı",
+                          "type":  "multiline",
+                          "required":  true,
+                          "default":  ""
+                      },
+                      {
+                          "id":  "RISKS",
+                          "prompt":  "Riskler ve her risk için geri alma adımı",
+                          "type":  "multiline",
+                          "required":  false,
+                          "default":  ""
+                      }
+                  ]
+}

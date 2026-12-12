@@ -1,0 +1,55 @@
+{
+  "id": "tasks",
+  "title": "Uygulama Planı — alt dilimler",
+  "output": "docs/tasks.md",
+  "purpose": "Kabul edilmiş bir spec'i, her biri tek doğrulama komutuyla test edilebilen alt dilimlere böler ve AC eşlemesini kaydeder.",
+  "docTitle": "# Uygulama Planı — {{ANS:FEATURE}}",
+  "meta": [
+    { "id": "PROJECT_NAME", "prompt": "Proje adı", "type": "text", "required": true },
+    { "id": "FEATURE", "prompt": "Dilim / özellik adı", "type": "text", "required": true },
+    { "id": "SPEC_PATH", "prompt": "Kaynak spec yolu", "type": "text", "required": true, "default": "docs/spec.md" },
+    { "id": "DATE", "prompt": "Tarih", "type": "date", "required": true }
+  ],
+  "sections": [
+    {
+      "id": "CONTEXT",
+      "heading": "Bağlam",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Hangi spec ve dilim; kırılımın gerekçesi",
+      "hint": "spec yolu + dilim numarası + neden bu kırılım"
+    },
+    {
+      "id": "SLICES",
+      "heading": "Alt dilimler",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Alt dilim tablosu — her satır: no | dosya | değişiklik | doğrulama komutu | S/M/L",
+      "hint": "her satır: 1 | src/x.rs | ... | cargo test x | S"
+    },
+    {
+      "id": "ORDER",
+      "heading": "Sıra ve bağımlılık",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Uygulama sırası — her alt dilimin bağımlılığı ve derlemenin yeşil kaldığı nokta",
+      "hint": "1 → 2 → 3; her satırda 'önce: N' veya 'bağımsız'"
+    },
+    {
+      "id": "VERIFY",
+      "heading": "AC eşlemesi",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Her kabul kriterinin hangi alt dilimde ve hangi komutla doğrulandığı",
+      "hint": "AC-01 → alt dilim 1 → komut"
+    },
+    {
+      "id": "RISKS",
+      "heading": "Risk ve geri alma",
+      "required": false,
+      "type": "multiline",
+      "prompt": "Riskler ve her risk için geri alma adımı",
+      "hint": "risk — etki — geri alma"
+    }
+  ]
+}

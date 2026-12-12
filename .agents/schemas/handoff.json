@@ -1,0 +1,16 @@
+{
+  "id": "handoff",
+  "title": "Handoff — oturum devir notu",
+  "template": "templates/handoff.md",
+  "output": "docs/handoff.md",
+  "questions": [
+    { "id": "PROJECT_NAME", "prompt": "Proje / kit adı", "type": "text", "required": true, "default": "" },
+    { "id": "DATE", "prompt": "Tarih", "type": "date", "required": true, "default": "" },
+    { "id": "LAST_WORK", "prompt": "Son yapılan iş (tek cümle)", "type": "text", "required": true, "default": "" },
+    { "id": "DONE", "prompt": "Biten işler (kanıtıyla: dosya/komut)", "type": "multiline", "required": true, "default": "" },
+    { "id": "WIP", "prompt": "Yarım kalanlar (nerede kalındı, neyi bekliyor)", "type": "multiline", "required": true, "default": "" },
+    { "id": "NEXT", "prompt": "Sıradaki komut (kopyala-çalıştır, tek adım)", "type": "multiline", "required": true, "default": "" },
+    { "id": "TRAPS", "prompt": "Tuzaklar (bir kez yanılan yerler)", "type": "multiline", "required": false, "default": "- (henüz yok)" },
+    { "id": "ANCHORS", "prompt": "Dosya işaretleri (sonraki oturumun önce açacağı 2-3 dosya)", "type": "multiline", "required": false, "default": "- (yok)" }
+  ]
+}

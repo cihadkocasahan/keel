@@ -1,0 +1,168 @@
+---
+name: kit-yonetimi
+description: "agent-env-setup kökünde çalışan ajanın işletim kuralı: hangi katmanda değişiklik yapılacağını, hangi komutun hangi işi ürettiğini ve işin ne zaman 'bitti' sayılacağını bilir. Bu klasöre girildiğinde, şablon/script değiştirilecekken, araştırma yapılacakken veya yeni skill-ekip-kit-proje üretilecekken kullanılır."
+version: 0.2.0
+updated: 2026-11-16
+based_on: "(kök işletim skill'i)"
+---
+
+# Kit Yönetimi — agent-env-setup kökünü işletme
+
+> Şablon: `templates/skill.md` · Üretim: `scripts/new-skill.ps1` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+
+## 1. Ne zaman kullanılır
+<!-- @id:WHEN @required:true -->
+- Bu klasöre (agent-env-setup) her girişte, ilk üç dosyadan biri olarak
+- `templates/`, `.agents/schemas/` veya `scripts/` değiştirilecekken
+- Yeni skill / ekip / şablon / kit / proje üretilecekken
+- Araştırma yapılacaksa (önce yerel, sonra web)
+- `verify.ps1` FAIL verdiğinde kök nedeni bulmak için
+<!-- @end -->
+
+## 2. Girdiler
+<!-- @id:INPUTS @required:true -->
+- `AGENTS.md` (sözleşme) ve `CONTEXT.md` (canlı durum) — zorunlu
+- `.agents/VERSION` ve `agent.config.json` (künye)
+- Değişecek dosyanın hangi katmana ait olduğu: designer / kit / proje
+- Araştırma için: `research/`, `docs/adr`, git log, SkillHub API, yerel mağazalar
+<!-- @end -->
+
+## 3. Adımlar
+<!-- @id:STEPS @required:true -->
+1. `AGENTS.md` §1 okuma sırasını uygula: `session-bootstrap` → `session-openup` → bu skill → `CONTEXT.md` → `lifecycle.md`. Hangi katmanda olduğunu tek cümleyle yaz.
+2. Başlangıç durumunu ölç: `scripts/verify.ps1`. FAIL varsa yeni işe başlamadan önce onu düzelt.
+3. Katman kuralı: değişiklik **önce kit kökünde**. Projede bulunan hatayı burada düzelt, sonra `sync-kit.ps1` ile taşı. Projede yapılan düzeltme kiti atlıyorsa iş yarım sayılır.
+4. Doğru üretici komutu seç: yeni doküman tipi → `new-template`; tek yetenek → `new-skill`; çoklu yetenek → `new-skills -Pack`; türev yetenek → `extend-skill`; ekip → `new-team -Members`; yeni fabrika → `new-kit`; proje → `init-project`; kit tazeleme → `sync-kit`. Elle dosya kopyalayarak çoğaltma veya taşıma yapma.
+5. **Araştırma önce yerelden başlar:** repo (`research/`, `docs/adr`, `git log`), SkillHub (`$env:SKILLHUB_URL/api/items?q=...` — tanımlıysa), kurulu mağazalar (`local-skill-scout`). Yerelde yoksa web'e çık; raporda hangi katmanın tarandığını yaz.
+6. Script yazdıysan iki kural: UTF-8 **BOM** ile kaydet; harf sınıfı içeren regex'te `-cmatch` / `-cnotmatch` kullan (tr-TR'de `-match '[A-Z]'` 'I' harfini eşleştirmez).
+7. Doğrula: `scripts/verify.ps1` → kit kökü, `projects/*`, `kits/*`. Hepsi 0 FAIL olana kadar. Kopyalar için `sync-kit.ps1 -DryRun` exit 0 dönmeli (fark varsa 2).
+8. Kaydı kapat: `CONTEXT.md` (aşama, kararlar, açık sorular) + karar niteliğindeyse `docs/adr/NNNN-*.md`.
+9. Künyeyi kontrol et: `agent.config.json` → `kitVersion` + `templates` listesi güncel mi. `new-template` kendisi ekler; elle yapılan değişiklikte `init-project` çalıştır.
+<!-- @end -->
+
+## 4. Çıktılar
+<!-- @id:OUTPUTS @required:true -->
+- Değişen kit dosyaları + yeşil `verify` çıktısı
+- Güncel `CONTEXT.md` ve gerekiyorsa yeni ADR
+- Gerekirse yeni `templates/<id>.md` + `.agents/schemas/<id>.json`, `skills/<slug>/SKILL.md`, `teams/<slug>/TEAM.md`
+- Araştırma yapıldıysa `research/<tarih>-<konu>.md` (taranan katmanlar yazılı)
+<!-- @end -->
+
+## 5. Kontrol listesi
+<!-- @id:CHECKLIST @required:true -->
+- [ ] `verify.ps1` → kit + tüm projeler + tüm kit kopyaları 0 FAIL
+- [ ] `sync-kit.ps1 -DryRun` → exit 0
+- [ ] Değişiklik kit kökünde yapıldı, kopyalara `sync-kit` ile taşındı
+- [ ] Yeni/değişen `.ps1` dosyaları UTF-8 BOM'lu
+- [ ] Araştırmada yerel katmanlar (repo, SkillHub, mağazalar) tarandı
+- [ ] `CONTEXT.md` güncel; karar için ADR var
+- [ ] `agent.config.json` şablon listesi gerçeği yansıtıyor
+<!-- @end -->
+
+## 6. Yapma
+<!-- @id:ANTI @required:false -->
+- Projede düzeltip kiti atlamak (sonraki tüm projeler eski hatayı devralır)
+- `kits/*` veya `projects/*` kopyasını elle `Copy-Item` ile tazelemek (künye sürümü geride kalır, `verify` R15 uyarır)
+- Araştırmada yalnız web'e bakmak: repo + SkillHub + yerel mağaza taranmadan karar vermek
+- `-match '[A-Z]'` yazmak (tr-TR'de sessizce yanlış sonuç verir)
+- BOM'suz `.ps1` yazmak (PS 5.1 Türkçe karakteri bozar)
+- Şablonu elle yazıp şemayı atlamak (R14 parite yakalar)
+- `verify` çalıştırmadan "bitti" demek
+- Aynı bilgiyi ikinci bir dosyada tekrar etmek (tek kaynak: `AGENTS.md` + şablonlar)
+<!-- @end -->
+
+## 7. Kaynaklar (mix)
+<!-- @id:SOURCES @required:false -->
+- Bu kitin kendi birikimi: `AGENTS.md` (R1–R7, §3 komutlar, §8 tuzaklar) + `docs/adr/0001-0009` + `.agents/rules/audit.rules`
+- Anthropic SKILL.md standardı — https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview — frontmatter (name, description) ve "ne zaman kullanılır" önceliği
+- Yerel mağaza taraması (2026-11-16) — `research/2026-11-16-local-skill-envanteri.md`: 1.202 skill / 12 mağaza; yerel arama kaynağı olarak kullanılır
+<!-- @end -->
+
+## 8. Referanslar
+<!-- @id:REFS @required:false -->
+- `AGENTS.md`
+- `CONTEXT.md`
+- `.agents/workflows/lifecycle.md`
+- `.agents/rules/audit.rules`
+- `designer/DESIGNER.md`
+- `research/2026-11-16-local-skill-envanteri.md`
+<!-- @end -->
+
+## 9. Komut ayrıntıları (AGENTS.md'den taşındı)
+
+> `AGENTS.md` 16 KiB altında kalsın diye (Devin yalnız ilk 16 KiB'ı enjekte eder) ayrıntılı komut rehberi buraya taşındı. Davranış değişmedi.
+
+### Yetenek ve ekip üretimi
+
+```powershell
+# Ekip (altına skill eklenebilir)
+.\scripts\new-team.ps1 -Name "Özellik Teslimi"
+.\scripts\new-skill.ps1 -Name "Spec Yazımı" -Team ozellik-teslimi
+
+# Tek başına yetenek
+.\scripts\new-skill.ps1 -Name "Sözleşme İncelemesi"
+```
+
+Her ikisi de `skills/<slug>/SKILL.md` ya da `teams/<team>/members/<slug>/SKILL.md` üretir. Frontmatter (`name`, `description`) zorunludur (R12/R13). `-Team` verildiğinde üye satırı `TEAM.md` → `@id:MEMBERS` bloğuna otomatik eklenir.
+
+**Paket — kökten çoklu skill (araştır + mix):**
+
+```powershell
+.\scripts\new-skills.ps1 -Pack designer\briefs\rust-pack.json
+```
+
+Bir brif → N skill. Her skill `sources` (hangi önceki çalışmalardan harmanlandı) ve `based_on` (köken) alanı taşır; böylece "bu yetenek nereden geldi" kaybolmaz.
+
+**Türetme — projeye özel skill:**
+
+```powershell
+.\scripts\extend-skill.ps1 -From rust-db -Name "rust-db-backend" -Project projects\veri-api
+```
+
+Temel skill'in gövdesini devralır, üstüne `## 0. Türetim` ve `## 9. Bu projede geçerli olanlar` bloklarını ekler; türev projenin `skills/` klasörüne yazılır. Böylece en küçük yapı taşı (skill) → proje skill'i → team member → team zinciri kurulur.
+
+### Şablon üretimi (designer)
+
+Yeni bir doküman tipi gerekiyorsa şablon elle yazılmaz; **brif** yazılır, kit üretir:
+
+```powershell
+.\scripts\new-template.ps1 -Brief designer\briefs\research.json
+```
+
+Brif → `templates/<id>.md` + `.agents/schemas/<id>.json`. Tasarım kuralları ve brif formatı: `designer/DESIGNER.md`. Şablon–şema paritesi `verify.ps1` → R14 ile denetlenir.
+
+### Kit üretimi (makineyi üreten makine)
+
+Bu kittten yeni bir fabrika kopyası üretmek için:
+
+```powershell
+.\scripts\new-kit.ps1 -Name "Mobil Uygulama Kiti"
+```
+
+`kits/<slug>/` altında tam kopya doğar (`scripts/`, `templates/`, `.agents/`, `designer/`). Kopyanın `AGENTS.md` dosyası `kit-agents` şablonundan **sorularla** doldurulur; künyesi `agent.config.json`'a yazılır. Kopya kendi şablonunu üretebilir, kendi projelerini açabilir.
+
+### Proje init — universal iskeleti projeye özel doldur
+
+```powershell
+.\scripts\init-project.ps1 -Name "Sipariş Servisi"
+```
+
+Tek görüşmede dört dosya üretir: `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/handoff.md`. Klasör varsa kit klasörlerini tazeler (`scripts/`, `templates/`, `.agents/`, `skills/`, `teams/`); proje dosyalarına (`AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/`) yalnızca yoksa dokunur. — mevcut dört doküman **ezilmez**, eksik olan `fill -Only` ile tamamlanır. `-Force` verilirse dördü de cevaplardan yeniden yazılır (yıkıcı).
+
+### Kit güncellemesini kopyalara taşıma
+
+```powershell
+.\scripts\sync-kit.ps1                 # kits/* + projects/*, her kopyada verify
+.\scripts\sync-kit.ps1 -DryRun         # yalnız plan; fark varsa exit 2
+.\scripts\sync-kit.ps1 -Only veri-api  # tek kopya
+```
+
+Kit-malı klasörler (`.agents`, `templates`, `scripts`, `designer`, `skills`, `teams`, `mcp`) ve `.gitignore` taşınır; `docs/`, `AGENTS.md`, `CONTEXT.md`, `agent.config.json` **taşınmaz** — kopyaya özel içerik taşırlar. Kopyanın kimlik kartında `kitVersion` güncellenir, `history`'ye `sync` satırı düşer. Kök `verify` kırmızıysa sync hiç başlamaz. Kopyada olup kökte olmayan dosya (proje türevi skill, kopyaya özel şablon) **silinmez**, "korunan" olarak raporlanır.
+
+`-DryRun` aynı zamanda **CI kapısıdır**: `0` kopyalar güncel, `2` fark var, `1` kök verify kırmızı.
+
+Tek projede hem kit tazelemesi hem sorularla init gerekiyorsa `init-project.ps1` doğru komuttur; ikisi aynı listeyi (`_lib.ps1` → `Get-KitOwnedDirs`) okur.
+
+### CI (GitHub Actions)
+
+`.github/workflows/verify.yml` üç kapı çalıştırır: kök `verify -Strict`, `sync-kit -DryRun` (kopyalar geride kalmasın), her kopyada `verify -Strict`. Kapılar insan değil **exit kodu** ile konuşur: `0` geçti, `1` FAIL, `2` fark var.

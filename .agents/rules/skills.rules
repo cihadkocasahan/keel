@@ -1,0 +1,23 @@
+# skills.rules — skills/ altındaki her yeteneğin türü (tek kaynak)
+# Format (TAB ile ayrık): slug <TAB> kind <TAB> not
+# kind: component = kitin kendi işleyişi/bakımı (kök işi) · capability = proje işinde kullanılan üretilmiş yetenek
+kit-yonetimi	component	kök işletim kuralı; hangi katmanda ne yapılır
+session-bootstrap	component	platform tespiti + yapı hizası (açılış)
+session-openup	component	oturum açılış ritüeli
+session-close	component	oturum kapanış ritüeli
+template-designer	component	designer: brif → şablon + şema
+audit-triage	component	verify kırmızısını kök nedene indirme
+platform-adapter	component	hook/steering/talimat tasarımı (işaretçi)
+local-skill-scout	component	yerel mağaza taraması ve iyileştirme
+repo-research	component	önce yerel sonra web araştırma
+quality-review	component	üretilen artefaktın türüne göre kalite denetimi (lens'li bulgu)
+project-bootstrap	component	yeni proje kurulumu veya mevcut projeyi hizalama (BOOTSTRAP.md)
+coding-work-plan	capability	kodlama hedefini dilimlere bölme
+plan-to-spec	capability	dilim → spec sözleşmesi
+spec-to-slices	capability	spec → alt dilim (tasks.md)
+sprint-plan	capability	alt dilimleri sprintlere bölme (docs/sprint.md)
+rust-core	capability	idiyomatik Rust yazımı ve incelemesi
+rust-api	capability	axum/tower HTTP katmanı
+rust-db	capability	sqlx/PostgreSQL erişim katmanı
+rust-testing	capability	Rust test piramidi
+rust-pro-coder	capability	Rust dil yüzeyinin tamamı (kıdemli)

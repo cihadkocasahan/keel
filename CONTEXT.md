@@ -1,0 +1,101 @@
+# CONTEXT — agent-env-setup
+
+> Canlı durum dosyası. Her oturum açılışında okunur, her dilim kapanışında güncellenir.
+> Son güncelleme: 2026-12-12 · Sürüm: 0.34.1 (handoff)
+
+## Şu an neredeyiz
+<!-- @id:NOW @required:true -->
+- **Kalıcı iş akışı:** `scripts/workflow.mjs` kit, Lite ve Full projelerde kullanılabilir. Uygulama ve inceleme ayrı adımlar, durum yerelde kalıcı. Özel tarifler `.devin/workflows/` altında tutulur.
+- **Dağıtım ve devir (2026-12-09):** `f4d83a9` kit entegrasyonu, `c4a049e` demo hizalaması. 12 dış projede doğrulama ve CLI sorgusu geçti. Demo dahil 13 kit kopyasında son `DryRun` fark bulmadı. Dış proje değişiklikleri yerel çalışma ağaçlarında.
+- **PowerShell girişi (2026-12-09):** `28d5b03` ile `scripts/workflow.ps1` aynı yürütücüyü PowerShell’den çağırıyor. Demo dahil 13 kopya güncellendi ve `List` doğrulandı.
+
+- **Agent Plugins 1.0.0 (0.34.1) — TAMAMLANDI:** `plugin.json` (name `agent-env-setup`, v0.34.1, author object, keywords) ve `mcp.json` (stdio, `node mcp/kit-server.mjs`) köke eklendi. 20 skills SKILL.md frontmatter (`name`+`description`) zaten uygundu, değişiklik gerekmedi. `AGENTS.md` §4 klasör haritası güncellendi. Commit: `289a234` (feat) + `8bafed7` (fix: version sync) → `develop` branch'inde.
+- **Aşama:** Fabrika + denetim + kalite katmanı tamam. MCP yüzeyi (9 araç) çalışıyor; uçtan uca akış `flow-test.ps1` ile CI'da doğrulanıyor. Türe göre kalite denetimi `quality-review` skill'i olarak eklendi. **Hizalanma katmanı** eklendi: `alignment-test.ps1` taze ajanın projeyi yalnızca dosyalardan okuyabildiğini 28 kontrolle kanıtlıyor; proje sözleşmesi “İlk komut” satırı ve platform vaadi taşıyor. **Yeniden üretim** eklendi: `rebuild-project.ps1` projeyi kendi `recipe/` tarifinden sıfırdan üretiyor; aynı tariften iki üretim birebir aynı çıktı verdi. **Kabuk yedeği** eklendi: “İlk komut” bash için `powershell.exe -File ./scripts/verify.ps1` eşdeğerini ve “powershell yoksa risk yaz” kuralını taşıyor.
+- **Ürün kabulü:** Yaşam döngüsü, bootstrap ve `quality-review` güncellendi. Lite/full init, önizleme, hizalama ve Review/Release kanıtı geçici örneklerde doğrulandı. **Demo durumu:** — demo projesi `list`, `ax`, `click` ve **dilim 003 (`type`)** tamam (`20` birim + `10` smoke testi, `clippy` temiz), sıradaki dilim 004 (ekran görüntüsü).
+- **Asgari kapı (0.27.0):** PowerShell'siz ortamlar için `node scripts/handoff-check.mjs` — placeholder, boş `@required`, `CONTEXT NEXT = handoff NEXT`. Kök `CONTEXT.md` ilk kez anchor'landı (NOW/DECISIONS/OPEN_QUESTIONS/NEXT).
+- **Ekip keşfi (0.28.0):** proje sözleşmesi `teams/<ekip>/TEAM.md` + `team.ps1` kütüğünü anıyor; `alignment-test` 29. kontrolle bunu zorunlu tutuyor. Amaç: prompt'ta “ekip kullan” demeden ajanın keşfetmesi.
+- **Git yönetimi (0.29.0):** `checkpoint.ps1` — kapılar yeşilse commit, kırmızıysa hayır. Gerçek ajan turu dilimi bitirdi (Cargo iskeleti, 3 test, verify 0) ama commit atmadı; diskte 7 değişiklik sahipsiz kaldı. Ayrıca ajanın `CONTEXT NEXT` ≠ `handoff NEXT` drift'ini `handoff-check` yakaladı.
+- **Üretim doğrulama (0.30.0):** `production-converge.ps1` — tariften geçici kopya doğurur, her turda silip yeniden üretir, kapıları koşar ve sha karşılaştırır. Demo: 2 tur = aynı sha, ~6-7 sn/tur, `ÜRETİM: OLGUN`. Gerçek proje (ajanın dilim 1 kodu) yıkılmaz.
+- **Araştırma (2026-11-16):** `research/2026-11-16-github.md`, `-forge-alternatifleri.md`, `-uretim-motorlari.md`, `-local-skill-envanteri.md`, `-platform-dortlu.md`, `-platform-editorler.md`, `-ekip-tasarimi.md`.
+- **Depo:** `git init` + commit'ler atıldı; CI dört kapı: kök `verify -Strict`, `sync-kit -DryRun`, `index -Check`, `flow-test`, ardından her kopyada `verify -Strict` + `index -Check`.
+- **Hazır olan:** 15 şablon + 14 şema · 19 script (18 komut + `_lib`) · 24 denetim kuralı (R01–R24) · `designer/` (15 brif) · 19 skill (10 kit bileşeni + 9 kapasite) · 3 ekip (`kit-gelistirme`, `ozellik-teslimi`, `rust-backend`) · ADR 0001–0014 · `INDEX.md` · `team.ps1` kütüğü · MCP (9 araç) · `flow-test.ps1` v2 (25 kontrol) · `flow-converge.ps1` (2 ardışık yeşil) · `alignment-test.ps1` (28 kontrol, `-AuditOnly`) · `rebuild-project.ps1` (tariften sıfırdan üretim) · `sprint` şablonu + `sprint-plan`
+- **Hazır olmayan:** türev skill otomatik tazeleme, SkillHub entegrasyonu, platform adaptörleri (hook/steering), `.agents/skills` junction.
+- **Veri kaybı koruması (0.33.0):** `init-project` mevcut proje dokümanlarını ezmez (yalnız eksikleri `fill -Only` ile üretir; `-Force` yıkıcı), `rebuild-project` tarifteki `carry` listesiyle kodu taşır.
+- **Ajan disiplini (0.33.1):** tekrar döngüsü durdurma kuralı (kit `AGENTS.md` §8) ve Kiro `.kiro/steering` işaretçisi (proje şablonu); steering içeriği kopyalamaz.
+- **Şema çözümü (0.33.2):** `fill`/`ask` `-Schema research` gibi bir adı, aynı adlı klasör varsa şema sanıp okumaya çalışıyordu; artık yalnız dosya kabul edilir.
+- **Evrensel Harness + `lite` Profil + `BOOTSTRAP.md` (2026-12-04):** `init-project.ps1 -Profile lite` (`master` + `develop`, `main` yok), `align-project.ps1 -NormalizeBranches`, `verify.ps1` `R25`/`R26`/`R27` + `-Compact`, `sync-context.ps1 -Compact`, `install-global-bootstrap.ps1` ve kök `install.ps1` tamamlandı.
+- **Orkestrasyon Sözleşmesi (2026-12-05):** `.agents/workflows/orchestration.md` (subagent/swarm derinlik 2, ekip/bağımsız inceleme, 2 tekrar kilidili sınırlı doğrulama döngüsü) + `.agents/adapters/_template.md` platform eşlemesi eklendi; `init-project`, `align-project` ve `sync-context -Mode Open` üzerinden hem `lite` hem `full` projelere otomatik aktarılıyor.
+- **Oturum Takibi + Milestone Handoff (2026-12-05):** `scripts/session.ps1` (`Start` kapsam çakışma kilidi, `Heartbeat`, `End`, `Release`, `List` → `.agents/sessions.json` + `.agents/claims.md` + `.agents/logs/sessions.jsonl`) ve `scripts/checkpoint.ps1 -Milestone` (`docs/handoffs/<tarih>-<slug>.md` otomatik arşiv) eklendi; `sync-context -Mode Open` aktif ve son oturumları gösterir.
+- **Kullanıcı Profili ve İster Hafızası (2026-12-05):** `.agents/user-profile.template.md` + `.agents/user-profile.md` (tarz, kırmızı çizgiler, `P0`/`P1` aktif isterler) eklendi; `init-project`/`align-project` projeye kopyalar (`sync-kit` ezmez), `sync-context -Mode Open` açılışta gösterir.
+- **Doküman Gerçeklik & Drift Kapısı (2026-12-05):** `scripts/doc-check.ps1` (kod değişti ama doküman güncellenmedi uyarısı + dokümandaki somut dosya yolu referanslarının diskte varlık kontrolü) eklendi; `sync-context` (Close), `Get-LiteKitFiles` ve `orchestration.md` içine bağlandı.
+- **Kesintisiz Tamamlama & Kısa Çıktı (2026-12-05):** `orchestration.md`, `user-profile.template.md`, `init-project.ps1` (`lite`) ve `project-agents.md` (`full`) içinde gereksiz onay sorma, iş bitmeden duraklama ve uzun anlatımla context şişirme yasaklandı.
+- **Kit-Özel Self-Test (2026-12-05):** `tests/self-test.ps1` (projelere taşınmaz; `$env:TEMP\agent-kit-self-test\` altında kalıcı `lite` + `kit-kopya` + `session` testleri) eklendi.
+- **Standart MkDocs Sürekli Dokümantasyon (2026-12-05):** `scripts/docs-site.ps1` (`Init`/`Build`/`Serve` → `mkdocs.yml`, `docs/index.md`, `docs/nasil-guncellenir.md`), `init-project.ps1 -WithDocs`, `doc-check.ps1` `mkdocs.yml` `nav:` doğrulaması ve `.gitignore` `site/` eklendi; ajanların kod değişince `docs/` güncellemesi zorunlu kılındı.
+- **Brownfield `verify.ps1` Filtresi (2026-12-05):** `worktrees`, `.qoder` ve `samples` dizinleri `R09` tarama dışı bırakıldı.
+- **Proje Yapısı ve Komut Tarayıcısı (2026-12-09):** `Get-ProjectProfile` (`_lib.ps1`) derinlik 0–2 taramayla çoklu stack (`rust`, `delphi`, `ts`, `py`, `go`, `dotnet`), proje türü (`desktop-tauri`, `desktop-delphi`, `mcp-server`, `monorepo`, `web-app`, `ops-infra`, `service-cli`), gerçek `verify` komutları ve `project-workflow` sinyallerini (`recovery`, `installer`, `mcp`) otomatik çıkarıp `init`/`align` içine işliyor.
+- **Yerel Trace ve Retrospektif (2026-12-09):** `scripts/session-retro.ps1` (`.agents/logs/sessions.jsonl`, `.agents/sessions.json`, `.zwork/memory/notes.jsonl` ve opsiyonel `-RunChecks` çıktılarından bayat kilit, doğrulamasız kapanış, gizlenen sır, sıcak kapsam ve iyileştirme önerileri) eklendi.
+- **Odak Kilidi ve Bekleyen Kuyruk (2026-12-09):** `AGENTS.md` (`R9`), `project-agents.md`, `init-project.ps1`, `orchestration.md` ve `user-profile.template.md` içine "elindeki iş bitmeden yeni konuya atlama, `.agents/user-profile.md` → `Bekleyen Kuyruk` altına öncelik sırasıyla not et" kuralı eklendi; `sync-context -Mode Open` kuyruğu da gösterir.
+- **Aşama Checkpointer, Telemetri ve Trace→Kural Taslağı (2026-12-09):** `session.ps1` içine `-Stage` (`plan`/`build`/`verify`/`review`/`release`) ve kapanış telemetrisi (`durationSec`, `changedFilesCount`), `session-retro.ps1` içine `avgDurationSec`, `stageCounts` ve tekrarlayan anomaliler için `ruleDrafts` (AGENTS.md/TEAM.md kural taslağı) eklendi.
+- **Kit Kökü MkDocs + Zorunlu Doküman Seçimi (2026-12-09):** Kit kökünde `mkdocs.yml`, `docs/index.md`, `docs/nasil-guncellenir.md` kuruldu; `BOOTSTRAP.md`, `orchestration.md`, `init-project.ps1` ve `project-agents.md` içine hedefte dokümantasyon düzenini mutlaka seçme kuralı (varsayılan `mkdocs`) eklendi.
+- **Eval Seti + Kritik Yüzey Interrupt + Demo Dilim 003 (2026-12-09):** `tests/evals.ps1` (`5/5` davranışsal regresyon eval), `checkpoint.ps1` kritik yüzey `interrupt` kilidi (`-Evidence` / `-AcknowledgeCritical`) ve `projects/demo-computer-use` `type` alt komutu (`30` test + `clippy` temiz) tamamlandı.
+
+<!-- @end -->
+
+## Son kararlar (ADR)
+<!-- @id:DECISIONS @required:false -->
+
+- Açılış özeti iki proje yetenek dizinini tarar ve aynı klasör adında sürüm kontrolündeki kaynak dizini önce okur. Ortak orkestrasyon sözleşmesi alt ajan kapsamını, bekleyen işin sorumlusunu ve bağımsız inceleme kanıtını belirtir.
+
+- proje-m pilotunun dört bulgusu işlendi: UTF-8 dosya listesi girişi, ayrı kit commit örneği, görünür kimlikle devir akışı ve hassas devir metninin gizlenmesi.
+
+- Kit hizalaması değişen dosyaları kayda alır. Sonraki ajan bu kayıtla Git durumunu karşılaştırır ve doğrulanan kit farkını commit eder.
+
+- İşe özel devir oturum kimliğiyle okunur. Oturum yazımları çalışma ağacı başına kilitlenir ve seçici commit yalnız bildirilen dosyaları alır. Lite ve Full projeler araç keşfi ve betik yeniden kullanımı kurallarını açılışta uygular.
+
+| No | Karar | Tarih |
+|---|---|---|
+| [0001](docs/adr/0001-kit-ve-projects-birlikte.md) | Kit kökü + `projects/` birlikte; araç bağımsız tek `AGENTS.md` | 2026-11-15 |
+| [0002](docs/adr/0002-fabrika-skill-team-proje.md) | Fabrika: skill/ekip/proje aynı şablon+şema hattını kullanır | 2026-11-15 |
+| [0003](docs/adr/0003-designer-katmani.md) | Şablonları üreten `designer/` katmanı; parite R14 ile garantili | 2026-11-15 |
+| [0004](docs/adr/0004-kalici-init-ve-kit-uretimi.md) | `agent.config.json` künyesi + `new-kit` ile kit üreten kit | 2026-11-15 |
+| [0005](docs/adr/0005-skill-kompozisyonu.md) | Paket (`new-skills`) → türetme (`extend-skill`) → ekip (`-Members`) zinciri | 2026-11-15 |
+| [0006](docs/adr/0006-sync-kit.md) | Kit tazelemesi tek komut: `sync-kit.ps1` (kök kapısı + kopya başına verify) | 2026-11-16 |
+| [0007](docs/adr/0007-denetim-sikilastirma.md) | R19 boş zorunlu blok, `sync-kit -DryRun` fark varsa exit 2 | 2026-11-16 |
+| [0008](docs/adr/0008-coklu-spec.md) | Çoklu spec: `specs/NNN-<slug>/spec.md`, PRD yolu `{{ANS:PRD_PATH}}` ile şemadan | 2026-11-16 |
+| [0009](docs/adr/0009-skill-hiyerarsisi.md) | Dört eksen: kapsam, kompozisyon, türetme, delegasyon | 2026-11-16 |
+| [0010](docs/adr/0010-ekip-tasarimi.md) | Kit geliştirme ekibi: artefakt bazlı üyelik, paralel oku/seri yaz, altı alanlı devir, R23 | 2026-11-16 |
+| [0011](docs/adr/0011-skill-turu.md) | Skill türü: `component` / `capability`, R24 ile zorunlu | 2026-11-16 |
+| [0012](docs/adr/0012-delegasyon-agaci.md) | Skill ajan sahiplenmez; sınırı `TEAM.md` çizer, ağacı çalışma zamanı kurar (derinlik 2) | 2026-11-16 |
+| [0013](docs/adr/0013-mcp-adaptoru.md) | MCP: scriptler tek kaynak, MCP gözlem yüzeyi | 2026-11-16 |
+| [0014](docs/adr/0014-mcp-yazma.md) | MCP yazma: `confirm` + doğrulama + kütük; `kit_init_project` yalnız `projects/` altına | 2026-11-16 |
+| [0015](docs/adr/0015-tek-bagimlilik-node.md) | Tek çalışma bağımlılığı Node: `kit.mjs`; her taşıma eşdeğerlik testiyle | 2026-12-12 |
+| [0016](docs/adr/0016-kit-yuku-ve-yukseltme.md) | Kit yükü `payload/`, projede `.agents/` ad alanı, `kit.lock.json` + `upgrade`/`adopt`; 0001 ve 0006'nın kopyalama kısmının yerini alır | 2026-12-12 |
+
+<!-- @end -->
+
+## Açık sorular
+<!-- @id:OPEN_QUESTIONS @required:false -->
+
+
+- [?] Türev skill, temel skill güncellenince nasıl tazelenir: `extend-skill -Force` mi, otomatik diff mi?
+- [?] `sync-kit` silme yapmıyor: kökten kaldırılan dosya kopyalarda kalıyor. `-Prune` gerekli mi?
+- [?] `project` şeması 20 soru soruyor; "hızlı init" (8 soru) profili gerekli mi?
+- [?] SkillHub API (`$env:SKILLHUB_URL`, opsiyonel yerel sunucu) `new-skills -Pack` için arama kaynağı olmalı mı?
+- [?] Taşıma yüzeyi: GitLab.com (hosted Windows runner) mı, kendi Gitea/Forgejo mu?
+- [?] copier tarzı üç yönlü diff: `sync-kit` hâlâ kopyala-ez.
+- [?] Platform skill keşfi için `.agents/skills` junction kurulsun mu?
+- [?] Hook/steering adaptörleri ilk hangi platform için üretilecek?
+- [?] Akış testi v2 yayımlandı (proje + şablon + skill + ekip); kapsam dışı kalan: çoklu şablon paketi, `new-kit`, `extend-skill`.
+- [?] `alignment-test` yalnız kökte mi koşsun, her kopyada da (kendi `-AuditOnly` moduyla) mı? Şimdilik kök + CI; kopya başına maliyet ~3 sn.
+- [?] `project` şemasındaki `START` cevabı ürün komutuyla mı (`cargo build`) değişmeli, yoksa `verify` kalıcı mı?
+- [?] `kit-agents` şablonu aynı “İlk komut” sözleşmesini taşımalı mı? `alignment-test` şimdilik yalnız `kind=project` ölçüyor, kit kopyasını atlıyor.
+- [?] PowerShell bulunmayan (bash-only) ortamlar için Node tabanlı bir doğrulama (`verify.mjs`) gerekli mi? Şimdilik sözleşme “risk yaz” diyor.
+
+<!-- @end -->
+
+## Sıradaki adım
+<!-- @id:NEXT @required:true -->
+
+ADR 0016 dilim 2: `payload/` ayrımı ve proje içi `.agents/` ad alanı; `kit.mjs init` yeni düzene göre Node'da (varsayılan lite, etkileşimsiz). Önce `node scripts/kit.mjs manifest` çıktısını yeni yerleşime eşle; kilit ve `status` dilim 1'de hazır.
+
+<!-- @end -->

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "agent-env-setup",
+  "version": "0.34.1",
+  "description": "Agent kit factory and workspace manager. Provides a convention-driven scaffold for agent skills, teams, templates, and project lifecycle tooling via MCP/CLI. Skills cover session management, coding workflows, Rust development, spec authoring, and kit operations.",
+  "author": {
+    "name": "agent-env-setup contributors"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "agent-kit",
+    "mcp",
+    "skills",
+    "project-scaffold",
+    "workflow",
+    "templates"
+  ]
+}

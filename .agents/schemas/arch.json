@@ -1,0 +1,16 @@
+{
+  "id": "arch",
+  "title": "Mimari — Teknik Kırılım",
+  "template": "templates/arch.md",
+  "output": "docs/arch.md",
+  "questions": [
+    { "id": "PROJECT_NAME", "prompt": "Proje adı", "type": "text", "required": true, "default": "" },
+    { "id": "DATE", "prompt": "Tarih", "type": "date", "required": true, "default": "" },
+    { "id": "STACK", "prompt": "Teknoloji yığını (dil, çalışma zamanı, veritabanı, dış servisler — sürümle)", "type": "multiline", "required": true, "default": "" },
+    { "id": "COMPONENTS", "prompt": "Bileşenler — her satır 'bileşen — sorumluluk — bağımlılık'", "type": "multiline", "required": true, "default": "" },
+    { "id": "DATA_FLOW", "prompt": "Veri akışı: girdi nereden gelir, nerede dönüşür, nerede saklanır", "type": "multiline", "required": true, "default": "" },
+    { "id": "BOUNDARIES", "prompt": "Sınırlar: hangi katman neyi bilmez, hangi bağımlılık yasak", "type": "multiline", "required": true, "default": "" },
+    { "id": "RISKS", "prompt": "Teknik riskler ve etkileri", "type": "multiline", "required": false, "default": "- (tanımlanmadı)" },
+    { "id": "ADR_REFS", "prompt": "İlgili ADR'ler ([0001](adr/0001-...md) — özet)", "type": "multiline", "required": false, "default": "- (henüz yok)" }
+  ]
+}

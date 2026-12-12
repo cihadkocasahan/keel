@@ -1,0 +1,371 @@
+// verify.mjs — .agents/rules/audit.rules kurallarını uygular (scripts/verify.ps1 ile eşdeğer).
+// Yalnız Node standart kütüphanesi; PowerShell gerekmez.
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+
+// .zwork: araç çalışma klasörü; worktrees/.qoder/samples: dış ajan iş ağacı ve örnek dokümanlar — denetim dışı.
+const SKIP_DIRS = new Set(['.git', 'node_modules', '.answers', 'templates', '.zwork', 'worktrees', '.qoder', 'samples']);
+const CODE_SPAN = /`[^`]*`/g;
+const ANCHOR = /<!--\s*@id:([A-Z0-9_]+)([^>]*)-->/g;
+
+const read = (p) => readFileSync(p, 'utf8').replace(/^﻿/, '');
+const lines = (t) => { const a = t.split(/\r\n|\r|\n/); if (a.length && a[a.length - 1] === '') a.pop(); return a; };
+const isDir = (p) => { try { return statSync(p).isDirectory(); } catch { return false; } };
+
+// Dizin ağacını gezer; bağlantıları (symlink/junction) izlemez.
+function walk(base, { skip = null, filter = () => true } = {}) {
+  const out = [];
+  const visit = (dir) => {
+    let ents;
+    try { ents = readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    ents.sort((a, b) => a.name.localeCompare(b.name));
+    for (const e of ents) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) { if (!(skip && skip.has(e.name))) visit(full); }
+      else if (e.isFile() && filter(e.name, full)) out.push(full);
+    }
+  };
+  if (isDir(base)) visit(base);
+  return out;
+}
+
+export function parseRules(text) {
+  const rules = [];
+  for (const line of lines(text)) {
+    if (!line.trim() || line.trimStart().startsWith('#')) continue;
+    const p = line.split('\t');
+    if (p.length < 6) continue;
+    rules.push({ id: p[0].trim(), severity: p[1].trim(), kind: p[2].trim(), arg1: p[3].trim(), arg2: p[4].trim(), message: p[5].trim() });
+  }
+  return rules;
+}
+
+export function verify(rootArg, { env = process.env } = {}) {
+  const root = path.resolve(rootArg);
+  const findings = [];
+  const add = (severity, id, message, file) => findings.push({ severity, id, message, file: file || '' });
+  const rel = (f) => path.relative(root, f);
+  const mdFiles = () => walk(root, { skip: SKIP_DIRS, filter: (n) => n.toLowerCase().endsWith('.md') });
+  // Üretilmiş dokümanlar: kök CONTEXT.md + docs/specs/research altındaki .md (verify.ps1 ile aynı kapsam).
+  const generatedDocs = () => {
+    const docs = [];
+    const ctx = path.join(root, 'CONTEXT.md');
+    if (existsSync(ctx)) docs.push(ctx);
+    for (const f of walk(root, { filter: (n) => n.toLowerCase().endsWith('.md') })) {
+      if (/(^|[\\/])(docs|specs|research)([\\/]|$)/i.test(path.dirname(rel(f)))) docs.push(f);
+    }
+    return [...new Set(docs)];
+  };
+
+  const handlers = {
+    'file-exists'(r, target) {
+      if (!existsSync(target)) add(r.severity, r.id, r.message, r.arg1);
+    },
+    'heading-exists'(r, target) {
+      if (!existsSync(target)) return add(r.severity, r.id, r.message + ' — dosya yok', r.arg1);
+      if (!read(target).includes(r.arg2)) add(r.severity, r.id, `${r.message} (aranan: '${r.arg2}')`, r.arg1);
+    },
+    anchors(r, target) {
+      for (const f of walk(target, { filter: (n) => n.toLowerCase().endsWith('.md') })) {
+        if (!read(f).includes('@id:')) add(r.severity, r.id, r.message, path.basename(f));
+      }
+    },
+    placeholders(r) {
+      for (const f of generatedDocs()) {
+        const scan = read(f).replace(CODE_SPAN, '');
+        const hits = [];
+        if (scan.includes('{{ANS:')) hits.push('{{ANS:...}}');
+        if (scan.includes('(doldurulacak')) hits.push('(doldurulacak)');
+        if (hits.length) add(r.severity, r.id, `${r.message} [${hits.join(', ')}]`, rel(f));
+      }
+    },
+    'required-blocks'(r) {
+      const docs = generatedDocs();
+      for (const sub of ['skills', 'teams']) {
+        docs.push(...walk(path.join(root, sub), { filter: (n) => n === 'SKILL.md' || n === 'TEAM.md' }));
+      }
+      for (const f of [...new Set(docs)]) {
+        const scan = read(f).replace(CODE_SPAN, '');
+        for (const m of scan.matchAll(ANCHOR)) {
+          if (!m[2].includes('@required:true')) continue;
+          const start = m.index + m[0].length;
+          const end = scan.indexOf('<!-- @end -->', start);
+          if (end < 0) continue;
+          if (!scan.slice(start, end).trim()) add(r.severity, r.id, `${r.message} ('${m[1]}')`, rel(f));
+        }
+      }
+    },
+    'skill-description'(r) {
+      let [min, max] = [30, 500];
+      const parts = r.arg2 ? r.arg2.split(',') : [];
+      if (parts.length === 2) { min = parseInt(parts[0], 10); max = parseInt(parts[1], 10); }
+      for (const sub of ['skills', 'teams']) {
+        for (const f of walk(path.join(root, sub), { filter: (n) => n === 'SKILL.md' })) {
+          const m = read(f).match(/^description:[ \t]*(.+?)\r?$/im);
+          const desc = m ? m[1].trim().replace(/^[ "]+|[ "]+$/g, '') : '';
+          if (!desc) continue;
+          if (desc.length < min || desc.length > max) add(r.severity, r.id, `${r.message} (${desc.length} karakter)`, rel(f));
+        }
+      }
+    },
+    'team-gates'(r) {
+      for (const f of walk(path.join(root, 'teams'), { filter: (n) => n === 'TEAM.md' })) {
+        const text = read(f);
+        const s = text.indexOf('<!-- @id:GATES');
+        if (s < 0) continue;
+        const openEnd = text.indexOf('-->', s);
+        if (openEnd < 0) continue;
+        const end = text.indexOf('<!-- @end -->', openEnd);
+        if (end < 0) continue;
+        for (const line of text.slice(openEnd + 3, end).split(/\r?\n/)) {
+          const t = line.trim();
+          if (!t) continue;
+          if (!(t.includes('→') && /`[^`]+`/.test(t))) {
+            add(r.severity, r.id, `${r.message} (${rel(f)} → ${t.slice(0, 50)})`, rel(f));
+          }
+        }
+      }
+    },
+    'skill-kinds'(r) {
+      const rulesPath = path.join(root, '.agents/rules/skills.rules');
+      if (!existsSync(rulesPath)) return add('WARN', r.id, r.message + ' — skills.rules yok', '.agents/rules/skills.rules');
+      const map = new Map();
+      for (const rf of [rulesPath, path.join(root, '.agents/rules/skills.local.rules')]) {
+        if (!existsSync(rf)) continue;
+        for (const line of lines(read(rf))) {
+          if (!line.trim() || line.trimStart().startsWith('#')) continue;
+          const p = line.split('\t');
+          if (p.length >= 2) map.set(p[0].trim(), p[1].trim());
+        }
+      }
+      const skillsDir = path.join(root, 'skills');
+      if (!isDir(skillsDir)) return;
+      for (const d of readdirSync(skillsDir, { withFileTypes: true }).filter((e) => e.isDirectory())) {
+        if (!existsSync(path.join(skillsDir, d.name, 'SKILL.md'))) continue;
+        const k = map.get(d.name) || '';
+        if (k !== 'component' && k !== 'capability') add(r.severity, r.id, `${r.message} (${d.name})`, 'skills');
+      }
+      for (const slug of map.keys()) {
+        if (!existsSync(path.join(skillsDir, slug))) add(r.severity, r.id, `${r.message} (satır var, skill yok: ${slug})`, '.agents/rules/skills.rules');
+      }
+    },
+    links(r) {
+      for (const f of mdFiles()) {
+        for (const m of read(f).matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
+          const link = m[1];
+          if (/^(https?:|mailto:|#)/i.test(link)) continue;
+          if (!/\.md(#|$)/i.test(link)) continue;
+          if (!existsSync(path.join(path.dirname(f), link.split('#')[0]))) add(r.severity, r.id, `Kırık link: '${link}'`, rel(f));
+        }
+      }
+    },
+    parity(r) {
+      const tplDir = path.join(root, 'templates');
+      const schDir = path.join(root, '.agents/schemas');
+      if (!isDir(tplDir)) return;
+      const qmap = new Map();
+      const tplToSchema = new Map();
+      for (const sf of walk(schDir, { skip: new Set(readdirSync(schDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)), filter: (n) => n.toLowerCase().endsWith('.json') })) {
+        const base = path.basename(sf, path.extname(sf));
+        const obj = JSON.parse(read(sf));
+        qmap.set(base, (obj.questions || []).filter(Boolean).map((q) => String(q.id).toUpperCase()));
+        const refs = [obj.template, ...((obj.outputs || []).filter(Boolean).map((o) => o.template))];
+        for (const t of refs) {
+          if (!t || !String(t).trim()) continue;
+          const tb = path.basename(String(t), path.extname(String(t)));
+          if (tb) tplToSchema.set(tb, base);
+        }
+      }
+      for (const tf of readdirSync(tplDir, { withFileTypes: true }).filter((e) => e.isFile() && e.name.toLowerCase().endsWith('.md')).map((e) => e.name).sort()) {
+        const base = path.basename(tf, '.md');
+        const relT = 'templates/' + tf;
+        const scan = read(path.join(tplDir, tf)).replace(CODE_SPAN, '');
+        const schemaKey = tplToSchema.get(base) ?? (qmap.has(base) ? base : null);
+        if (!schemaKey) { add('WARN', r.id, `${r.message} — '${base}' şeması yok`, relT); continue; }
+        const known = qmap.get(schemaKey) || [];
+        for (const m of scan.matchAll(/\{\{ANS:([A-Z0-9_]+)\}\}/g)) {
+          if (!known.includes(m[1].toUpperCase())) add(r.severity, r.id, `Şemada sorusu yok: {{ANS:${m[1]}}}`, relT);
+        }
+        for (const m of scan.matchAll(ANCHOR)) {
+          if (known.includes(m[1].toUpperCase()) || /@static:true/i.test(m[2])) continue;
+          if (/@required:true/i.test(m[2])) add(r.severity, r.id, `Zorunlu blok '${m[1]}' için şemada soru yok`, relT);
+          else add('WARN', r.id, `Opsiyonel blok '${m[1]}' için şema sorusu yok`, relT);
+        }
+      }
+    },
+    manifest(r) {
+      const mf = path.join(root, 'agent.config.json');
+      if (!existsSync(mf)) return add('WARN', r.id, r.message + ' — agent.config.json yok (init çalıştır)', 'agent.config.json');
+      const m = JSON.parse(read(mf));
+      for (const fld of ['kind', 'name', 'kitVersion']) {
+        if (!String(m[fld] ?? '').trim()) add(r.severity, r.id, 'Kimlik kartı alanı boş: ' + fld, 'agent.config.json');
+      }
+      const vf = path.join(root, '.agents/VERSION');
+      const kitVer = existsSync(vf) ? read(vf).trim() : '';
+      if (kitVer && String(m.kitVersion ?? '') !== kitVer) {
+        add('WARN', r.id, `Kit sürümü farklı: kart ${m.kitVersion ?? ''}, kit ${kitVer} → init çalıştır`, 'agent.config.json');
+      }
+      for (const t of [].concat(m.templates ?? [])) {
+        if (!String(t ?? '').trim()) continue;
+        if (!existsSync(path.join(root, 'templates', t + '.md'))) add(r.severity, r.id, 'Kartta yazan şablon yok: ' + t, 'agent.config.json');
+      }
+      for (const group of ['projects', 'kits']) {
+        const g = path.join(root, group);
+        if (!isDir(g)) continue;
+        for (const d of readdirSync(g, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort()) {
+          if (!existsSync(path.join(g, d, 'AGENTS.md'))) continue;
+          const card = path.join(g, d, 'agent.config.json');
+          const where = `${group}/${d}`;
+          if (!existsSync(card)) { add('WARN', r.id, 'Alt klasörde kimlik kartı yok: ' + where, where); continue; }
+          if (kitVer) {
+            const subVer = String(JSON.parse(read(card)).kitVersion ?? '');
+            if (subVer && subVer !== kitVer) add('WARN', r.id, `Kopya geride: ${where} kart ${subVer}, kök ${kitVer} → sync-kit çalıştır`, where + '/agent.config.json');
+          }
+        }
+      }
+    },
+    frontmatter(r, target) {
+      if (!existsSync(target)) return;
+      for (const f of walk(target, { filter: (n) => n === 'SKILL.md' || n === 'TEAM.md' })) {
+        const content = read(f);
+        let ok = content.startsWith('---');
+        if (ok) for (const k of r.arg2.split(',')) if (!content.includes(k.trim() + ':')) ok = false;
+        if (ok) {
+          const all = content.split(/\r?\n/);
+          let fmEnd = 0;
+          for (let i = 1; i < Math.min(all.length, 40); i++) if (all[i].trim() === '---') { fmEnd = i; break; }
+          for (let i = 1; i < fmEnd; i++) if (/^[A-Za-z_]+:\s+-\s/.test(all[i])) { ok = false; break; }
+          // YAML: çift tırnaklı description içinde kaçışsız " olamaz.
+          const descLine = all.find((l) => /^description:/i.test(l));
+          if (descLine) {
+            const val = descLine.replace(/^description:\s*/i, '').trim();
+            if (val.startsWith('"') && val.replace(/"+$/, '').slice(1).includes('"')) ok = false;
+          }
+        }
+        if (!ok) add(r.severity, r.id, `${r.message} (beklenen alanlar: ${r.arg2})`, rel(f));
+      }
+    },
+    'ref-integrity'(r) {
+      const cardPath = path.join(root, 'agent.config.json');
+      if (existsSync(cardPath)) {
+        try {
+          const card = JSON.parse(read(cardPath));
+          for (const out of [].concat(card.outputs ?? [])) {
+            if (!String(out ?? '').trim()) continue;
+            if (!existsSync(path.join(root, String(out)))) add(r.severity, r.id, 'Manifest çıktısı eksik: ' + out, 'agent.config.json');
+          }
+          const sk = String(card.sourceKit ?? '').trim();
+          if (sk) {
+            const kitAt = (dir) => ['scripts/kit.mjs', 'scripts/init-project.ps1'].some((s) => existsSync(path.join(dir, s)));
+            let ok = sk.startsWith('$') || existsSync(sk);
+            if (!ok && env.AGENT_KIT_DIR) ok = kitAt(env.AGENT_KIT_DIR);
+            const home = env.USERPROFILE || env.HOME;
+            if (!ok && home) ok = kitAt(path.join(home, '.agent-env-setup'));
+            if (!ok) add('WARN', r.id, 'sourceKit yolu erişilemiyor: ' + sk, 'agent.config.json');
+          }
+        } catch (e) {
+          add(r.severity, r.id, 'agent.config.json okunamadı: ' + e.message, 'agent.config.json');
+        }
+      }
+      if (existsSync(path.join(root, '.git'))) {
+        let hp = '';
+        try { hp = execFileSync('git', ['-C', root, 'config', '--get', 'core.hooksPath'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { /* ayarlı değil */ }
+        if (hp) {
+          const hookDir = path.isAbsolute(hp) ? hp : path.join(root, hp);
+          if (!existsSync(path.join(hookDir, 'pre-commit'))) add(r.severity, r.id, `core.hooksPath='${hp}' ancak pre-commit yok`, hp + '/pre-commit');
+        }
+      }
+    },
+    'max-lines'(r, target) {
+      if (!existsSync(target)) return;
+      const max = parseInt(r.arg2, 10);
+      if (!(max > 0)) return;
+      const n = lines(read(target)).length;
+      if (n > max) add(r.severity, r.id, `${r.arg1} cok uzun (${n}/${max} satir) - ${r.message}`, r.arg1);
+    },
+    // Ajanın okuduğu metinde var olmayan yol: ajan dosyayı arar, bulamaz, uydurur.
+    // arg1: virgülle ayrık dosya/klasör (klasörde *.md taranır). Kod span'i ve link hedefi taranır.
+    // Yalnız kök klasörle başlayan yollar ölçülür; <yer-tutucu>, joker ve "varsa/yoksa" geçen satırlar atlanır.
+    'path-refs'(r) {
+      const ROOTS = /^(scripts|skills|teams|templates|docs|tools|specs|\.agents|\.githooks|mcp|designer|research|projects|kits)\//;
+      const runtime = r.arg2.split(',').map((s) => s.trim()).filter(Boolean);
+      const files = [];
+      for (const item of r.arg1.split(',').map((s) => s.trim()).filter(Boolean)) {
+        const p = path.join(root, item);
+        if (isDir(p)) files.push(...walk(p, { skip: SKIP_DIRS, filter: (n) => n.toLowerCase().endsWith('.md') }));
+        else if (existsSync(p)) files.push(p);
+      }
+      for (const f of [...new Set(files)]) {
+        const seen = new Set();
+        for (const line of read(f).split(/\r?\n/)) {
+          if (/\b(varsa|yoksa)\b/i.test(line)) continue;
+          const tokens = [];
+          for (const m of line.matchAll(/`([^`]+)`/g)) tokens.push(...m[1].split(/\s+/));
+          for (const m of line.matchAll(/\]\(([^)\s]+)\)/g)) if (!/^(https?:|mailto:|#)/i.test(m[1])) tokens.push(m[1]);
+          for (let tok of tokens) {
+            tok = tok.replace(/\\/g, '/').replace(/^\.\//, '').replace(/[#?].*$/, '').replace(/[),.;:'"]+$/, '');
+            if (!ROOTS.test(tok) || /[<>*{}$|]|NNN|XXX/.test(tok)) continue;
+            if (runtime.some((p) => tok === p || tok.startsWith(p.endsWith('/') ? p : p + '/') || tok === p + '/')) continue;
+            if (seen.has(tok)) continue;
+            seen.add(tok);
+            if (!existsSync(path.join(root, tok)) && !existsSync(path.join(path.dirname(f), tok))) {
+              add(r.severity, r.id, `${r.message} (${tok})`, rel(f));
+            }
+          }
+        }
+      }
+    },
+    // Üretilmiş sözleşmede kaçış bozulması: kontrol karakteri veya açılmamış PowerShell değişkeni.
+    // arg1: virgülle ayrık dosyalar (yoksa atlanır).
+    'generated-integrity'(r) {
+      for (const f of r.arg1.split(',').map((s) => s.trim()).filter(Boolean)) {
+        const p = path.join(root, f);
+        if (!existsSync(p)) continue;
+        const t = read(p);
+        const ctrl = t.match(/[\x00-\x08\x0B\x0C\x0E-\x1F]/);
+        if (ctrl) {
+          const line = t.slice(0, ctrl.index).split('\n').length;
+          add(r.severity, r.id, `${r.message} (kontrol karakteri U+${ctrl[0].charCodeAt(0).toString(16).padStart(4, '0').toUpperCase()}, satır ${line})`, f);
+        }
+        const v = t.replace(CODE_SPAN, '').match(/\$\(\$[A-Za-z_]|\$(stackDisplay|topDirsLine|projProfile|slug|Name|Stack)\b/);
+        if (v) add(r.severity, r.id, `${r.message} (açılmamış değişken: ${v[0]})`, f);
+      }
+    },
+  };
+
+  const rulesPath = path.join(root, '.agents/rules/audit.rules');
+  if (!existsSync(rulesPath)) {
+    add('FAIL', 'R00', 'audit.rules bulunamadı, denetim yapılamaz.', '.agents/rules/audit.rules');
+  } else {
+    for (const r of parseRules(read(rulesPath))) {
+      const target = r.arg1 ? (path.isAbsolute(r.arg1) ? r.arg1 : path.join(root, r.arg1)) : '';
+      const h = handlers[r.kind];
+      if (h) h(r, target);
+      else add('WARN', r.id, 'Bilinmeyen kural türü: ' + r.kind);
+    }
+  }
+  const fail = findings.filter((f) => f.severity === 'FAIL').length;
+  return { root, findings, fail, warn: findings.length - fail };
+}
+
+export function formatFinding(f) {
+  return `[${f.severity}] ${f.id} ${f.message}${f.file ? '  → ' + f.file : ''}`;
+}
+
+// CLI: çıktı ve çıkış kodu verify.ps1 ile aynıdır (0 TAMAM, 1 BAŞARISIZ).
+export function runVerifyCli({ root, strict = false, compact = false, log = console.log } = {}) {
+  const color = process.stdout.isTTY && !process.env.NO_COLOR;
+  const paint = (c, s) => (color ? `\x1b[${c}m${s}\x1b[0m` : s);
+  const res = verify(root);
+  if (!compact) { log(''); log(paint(36, 'verify: ' + res.root)); }
+  for (const f of res.findings) log(paint(f.severity === 'FAIL' ? 31 : 33, formatFinding(f)));
+  if (compact && res.fail === 0 && res.warn === 0) { log(paint(32, 'verify: TAMAM (0 FAIL, 0 WARN) - ' + res.root)); return 0; }
+  log('');
+  log(paint(90, '────────────────────────────────'));
+  log(`FAIL: ${res.fail}    WARN: ${res.warn}`);
+  if (res.fail > 0) { log(paint(31, 'Sonuç: BAŞARISIZ')); return 1; }
+  if (strict && res.warn > 0) { log(paint(31, 'Sonuç: BAŞARISIZ (-Strict: WARN kapatılmadı)')); return 1; }
+  log(paint(32, 'Sonuç: TAMAM'));
+  return 0;
+}

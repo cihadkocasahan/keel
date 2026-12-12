@@ -1,0 +1,19 @@
+{
+  "id": "team",
+  "title": "Team — alt skillerden oluşan ekip",
+  "template": "templates/team.md",
+  "output": "",
+  "questions": [
+    { "id": "TEAM_NAME", "prompt": "Ekip adı (kebab-case, klasör adı olur)", "type": "text", "required": true, "default": "" },
+    { "id": "TITLE", "prompt": "Başlık (insan okur hâli)", "type": "text", "required": true, "default": "" },
+    { "id": "DESCRIPTION", "prompt": "Tek cümle: hangi işi uçtan uca bitirir + ne zaman çağrılır", "type": "text", "required": true, "default": "" },
+    { "id": "VERSION", "prompt": "Sürüm", "type": "text", "required": true, "default": "0.1.0" },
+    { "id": "DATE", "prompt": "Tarih", "type": "date", "required": true, "default": "" },
+    { "id": "MISSION", "prompt": "Misyon: bu ekip hangi işi uçtan uca bitirir", "type": "multiline", "required": true, "default": "" },
+    { "id": "WHEN", "prompt": "Ne zaman çağrılır — neden tek skill yerine ekip", "type": "multiline", "required": true, "default": "" },
+    { "id": "MEMBERS", "prompt": "Üyeler — her satır 'üye | members/<slug>/SKILL.md | çıktı'", "type": "multiline", "required": true, "default": "" },
+    { "id": "HANDOFF", "prompt": "Devir teslim: hangi üye hangi çıktıyı kime, hangi formatta verir", "type": "multiline", "required": true, "default": "" },
+    { "id": "GATES", "prompt": "Kalite kapıları — her satır 'kapı: komut → beklenen sonuç'", "type": "multiline", "required": true, "default": "" },
+    { "id": "ESCALATION", "prompt": "Eskalasyon: hangi durumda durup kullanıcıya sorulur", "type": "multiline", "required": false, "default": "- Geri alınamaz işlem, kapsam değişikliği, yalnızca kullanıcının bilebileceği bilgi." }
+  ]
+}

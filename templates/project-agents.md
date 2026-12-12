@@ -1,0 +1,109 @@
+<!-- template: project-agents | schema: project | üretim: scripts/init-project.ps1 -->
+# AGENTS.md — {{ANS:PROJECT_NAME}}
+
+> Bu proje `agent-env-setup` kittinden türetildi. Bu dosya projeye özel sözleşmedir; kitin genel sözleşmesinin yerini alır.
+> Sahip: {{ANS:OWNER}} · Güncelleme: {{ANS:DATE}} · Sürüm: {{ANS:VERSION}}
+
+## 0. Bu proje nedir
+
+- **Alan:** {{ANS:DOMAIN}}
+- **Hedef:** {{ANS:GOAL}}
+- **Yığın:** {{ANS:STACK}}
+
+**Kısıtlar:**
+<!-- @id:CONSTRAINTS @required:false -->
+(doldurulacak: süre, bütçe, uyum, teknik zorunluluk)
+<!-- @end -->
+
+> Kısıtlar **ürünün** davranışını bağlar; ajanın `verify.ps1`, `cargo`, `git` gibi doğrulama komutlarını çalıştırmasını engellemez. Ürün“terminal otomasyonu yasak” diyorsa bu, ürünün terminal penceresine tıklamayacağı anlamına gelir — ajanın kendi ölçümünü değil.
+
+## 1. Okuma sırası (zorunlu)
+
+| # | Dosya | Ne için |
+|---|---|---|
+| 1 | `skills/session-bootstrap/SKILL.md` | platform + yapı hizası — ilk eylem |
+| 2 | `AGENTS.md` | bu sözleşme |
+| 3 | `CONTEXT.md` | şu anki durum |
+| 4 | `.agents/kit-alignment.json` (varsa) | bekleyen kit değişiklikleri ve commit kapsamı |
+| 5 | `.agents/workflows/orchestration.md` | **§0 karar adımı** (stack → skill → ekip → alt ajan → eksik), araç seçimi, oturum kapsamı ve devir |
+| 6 | `CHANGELOG.md` | ne değişti |
+| 7 | `.agents/workflows/lifecycle.md` | hangi adımdasın |
+
+**İlk komut (taze ajan buradan başlar):** `{{ANS:START}}` — ölç; FAIL varsa yeni işe başlama.
+- bash/zsh kabuğunda aynı ölçüm: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/verify.ps1`
+- `powershell`/`pwsh` hiç yoksa: `node scripts/handoff-check.mjs` (asgari ölçüm: placeholder, boş zorunlu blok, devir tutarlılığı). Node da yoksa ölçüm yapılamadığını **risk** olarak yaz ve salt-okunur devam et; "doğrulandı" deme.
+
+> Oturum açılışı `skills/session-bootstrap/SKILL.md` → `skills/session-openup/SKILL.md`, kapanışı `skills/session-close/SKILL.md` ile yapılır (R17/R18/R21).
+> Bu proje **`AGENTS.md` okuyan her platformda** aynı şekilde açılır (Codex, Copilot, Cursor, Kiro, Antigravity, AutoClaw…). Platforma özel kopya talimat dosyası (`CLAUDE.md`, `GEMINI.md`, `.cursor/rules`) üretilmez (ADR 0001); platform `AGENTS.md` okumuyorsa ayar önerilir. Kiro `.kiro/steering` kullanıyorsa steering dosyası içeriği kopyalamaz, yalnız `AGENTS.md`'yi işaret eder.
+
+## 2. Değişmez kurallar
+
+- **R1 — Doküman elle yazılmaz.** PRD/spec/arch/ADR `templates/` + `.agents/schemas/` + `scripts/fill.ps1` hattından geçer.
+- **R2 — Anchor silinmez.** `<!-- @id:KEY @required:true -->` … `<!-- @end -->` makine sözleşmesidir.
+- **R3 — Cevapsız soru işaretlenir.** Bilmediğini uydurma; `[?]` yaz ve `CONTEXT.md` → Açık sorular'a ekle.
+- **R4 — Dil ayrımı.** Kullanıcıya görünen metin Türkçe; kod, dosya adı, commit mesajı İngilizce.
+- **R5 — Terminoloji.** `.agents/rules/terminology.md` bağlayıcıdır.
+- **R6 — Doğrulamasız bitirme yok.** `scripts/verify.ps1` FAIL üretmemeli.
+- **R7 — Sır yazma.** Token/parola hiçbir dosyaya yazılmaz; env değişkeni adıyla anılır.
+- **R8 — Araştırma önce yerelden.** Soru geldiğinde önce repo (`research/`, `docs/adr`, `git log`), SkillHub ve kurulu mağazalar taranır; yetmezse web'e çıkılır. Rapor `research/<tarih>-<konu>.md` olur ve `LOCAL` bölümü dolu gelir.
+- **R9 — Odak kilidi (daldan dala atlama yok).** Aktif dilim bitip doğrulanmadan farklı konuda yeni prompt gelirse elindeki işi yarım bırakıp yeni konuya geçme; yeni isteği `.agents/user-profile.md` → `Bekleyen Kuyruk` altına öncelik sırasıyla (`P0`/`P1`/`P2`) not et, mevcut işi bitirip sonra kuyruktan devam et (kullanıcı açıkça "elindekini durdur" demedikçe).
+
+## 3. Komutlar
+
+```powershell
+# Doküman üretimi
+.\scripts\ask.ps1 -Schema <prd|spec|arch|adr|project>
+.\scripts\fill.ps1 -Schema <prd|spec|arch|adr>
+
+# Denetim
+.\scripts\verify.ps1
+
+# Yeni yetenek / ekip (bu projede de çalışır; proje kendi ekibini kurabilir)
+.\scripts\new-skill.ps1 -Name "..." [-Team <team-slug>]
+.\scripts\new-team.ps1 -Name "..."
+```
+
+Ekip ve orkestrasyon katmanı hazır: `teams/<ekip>/TEAM.md` (üyeler + kapılar), `team.ps1` kütüğü, `.agents/workflows/orchestration.md` (subagent/swarm + sınırlı doğrulama döngüsü) ve `.agents/user-profile.md` (kullanıcı tarzı ve öncelik/ister listesi). Varsa `.agents/project-workflow.json` dosyasından projeye atanmış ekibi, rolleri ve gerekli kanıtı oku. 2+ bağımsız modülde paralel oku/seri yaz (derinlik max 2), `Review`/`Release` kapısında bağımsız inceleyici (`implementer != reviewer`) ve hata durumunda 2 tekrar kilidili doğrulama döngüsü zorunludur; yeni kullanıcı tercihi/isteri `.agents/user-profile.md`'ye işlenir.
+
+İşe başlamadan orkestrasyon kurallarındaki araç keşfi ve betik yeniden kullanımını uygula. İşe özel commit için `checkpoint.ps1 -SessionId <kimlik> -Files <dosyalar> -Message <özet>`, devir için `session.ps1 -Action End -Id <kimlik>` kullan. Ortak proje devri aktif oturumlar kapandıktan sonra güncellenir.
+
+Projeye özel çalıştırma komutları (build/test/lint) — bu bölümü doldur:
+
+<!-- @id:DEV_COMMANDS @required:true -->
+(doldurulacak: kurulum, çalıştırma, test, lint komutları — kopyala-çalıştır formatında)
+<!-- @end -->
+
+## 4. Klasör haritası
+
+```
+AGENTS.md  CONTEXT.md  CHANGELOG.md   sözleşme + durum + tarihçe
+docs/                                prd, spec, arch, handoff; `docs/adr/` kit ADR kopyaları + proje kararları (yeni numaradan)
+specs/                               çoklu dilim (NNN-slug)
+.agents/                             kurallar, personalar, şemalar
+templates/  scripts/                 üretim hattı
+skills/  teams/                      bu projeye alınmış yetenekler
+```
+
+## 5. Doküman üretim zinciri
+
+```
+.agents/schemas/X.json ──ask──▶ .answers/X.json ──fill──▶ docs/X.md
+templates/X.md ────────────────────┘
+```
+
+## 6. Bitirme kriteri
+
+- [ ] Değişen davranış `CONTEXT.md` veya ADR ile kayıtlı
+- [ ] `CHANGELOG.md` → Unreleased güncel
+- [ ] `docs/handoff.md` son durumu anlatıyor
+- [ ] `scripts/verify.ps1` → 0 FAIL
+- [ ] `scripts/doc-check.ps1` → kod-doküman drift ve hayali dosya referansı yok (doküman düzeni seçildi: varsayılan `mkdocs` → `scripts/docs-site.ps1 -Action Init` + `-Action Build`)
+- [ ] {{ANS:DONE_CRITERIA}}
+
+## 7. Dur ve sor
+
+"Devam edeyim mi / onaylıyor musun?" diye gereksiz duraklama ve uzun anlatımla context şişirme yok: teknik işi uçtan uca bitir, doğrula ve sonucu kısa raporla. Yalnız geri alınamaz yıkıcı işlem, kapsam değişikliği veya kullanıcının bilebileceği iş bilgisi varsa dur ve **tek** soru sor. Aynı cümle veya komut iki kez birebir tekrarlanıyorsa ilerleme yoktur: dur, kanıtı yaz ve **tek** soru sor.
+
+## 8. Roller
+
+{{ANS:ROLES}}

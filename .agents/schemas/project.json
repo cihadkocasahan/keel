@@ -1,0 +1,35 @@
+{
+  "id": "project",
+  "title": "Project init — universal iskeleti projeye özel doldur",
+  "template": "templates/project-agents.md",
+  "output": "",
+  "outputs": [
+    { "template": "templates/project-agents.md", "output": "AGENTS.md" },
+    { "template": "templates/context.md", "output": "CONTEXT.md" },
+    { "template": "templates/changelog.md", "output": "CHANGELOG.md" },
+    { "template": "templates/handoff.md", "output": "docs/handoff.md" }
+  ],
+  "questions": [
+    { "id": "PROJECT_NAME", "prompt": "Proje adı", "type": "text", "required": true, "default": "" },
+    { "id": "OWNER", "prompt": "Sahip / sorumlu", "type": "text", "required": true, "default": "" },
+    { "id": "DATE", "prompt": "Tarih", "type": "date", "required": true, "default": "" },
+    { "id": "VERSION", "prompt": "Sürüm", "type": "text", "required": true, "default": "0.1.0" },
+    { "id": "START", "prompt": "İlk komut — taze ajanın bu projede çalıştıracağı tek komut", "type": "text", "required": true, "default": ".\\scripts\\verify.ps1" },
+    { "id": "DOMAIN", "prompt": "Alan / domain (ör. sipariş yönetimi, sağlık randevu)", "type": "text", "required": true, "default": "" },
+    { "id": "GOAL", "prompt": "Hedef — tek cümle, ölçülebilir", "type": "text", "required": true, "default": "" },
+    { "id": "STACK", "prompt": "Yığın (dil, çalışma zamanı, veritabanı, dış servis)", "type": "text", "required": false, "default": "(henüz seçilmedi)" },
+    { "id": "CONSTRAINTS", "prompt": "Kısıtlar (süre, bütçe, uyum, ekip, teknik zorunluluk)", "type": "multiline", "required": false, "default": "- (tanımlanmadı)" },
+    { "id": "ROLES", "prompt": "Roller — her satır '- rol: hangi persona/skill, çıktısı'", "type": "multiline", "required": true, "default": "- analyst: .agents/personas/analyst.md — PRD\n- builder: .agents/personas/builder.md — kod\n- reviewer: .agents/personas/reviewer.md — denetim raporu" },
+    { "id": "DEV_COMMANDS", "prompt": "Projeye özel komutlar (kurulum, çalıştırma, test, lint)", "type": "multiline", "required": true, "default": "- (doldurulacak: .\\scripts\\verify.ps1 dışında henüz komut yok)" },
+    { "id": "DONE_CRITERIA", "prompt": "Bu projede 'bitti' demek için ek koşul (tek satır)", "type": "text", "required": false, "default": "Kabul kriterleri karşılandı ve demo adımı çalışıyor." },
+    { "id": "NOW", "prompt": "Şu an neredeyiz — aşama + aktif iş + hazır/hazır olmayan", "type": "multiline", "required": true, "default": "- **Aşama:** iskelet kuruldu.\n- **Aktif iş:** ilk dilim.\n- **Hazır olan:** sözleşme, şablonlar, doğrulama.\n- **Hazır olmayan:** ürün kodu." },
+    { "id": "DECISIONS", "prompt": "Verilmiş kararlar (tablo satırı: '| No | Karar | Tarih |')", "type": "multiline", "required": false, "default": "| — | Henüz ADR yok | — |" },
+    { "id": "OPEN_QUESTIONS", "prompt": "Açık sorular — her satır '- [?] ...'", "type": "multiline", "required": false, "default": "- [?] (yok)" },
+    { "id": "NEXT", "prompt": "Sıradaki adım (kopyala-çalıştır tek adım)", "type": "multiline", "required": true, "default": "1. .\\scripts\\ask.ps1 -Schema prd" },
+    { "id": "LAST_WORK", "prompt": "Son yapılan iş (tek cümle)", "type": "text", "required": true, "default": "Proje iskeleti kuruldu." },
+    { "id": "DONE", "prompt": "Biten işler (kanıtıyla)", "type": "multiline", "required": true, "default": "- İskelet: AGENTS.md, CONTEXT.md, CHANGELOG.md, docs/handoff.md — `verify.ps1` 0 FAIL." },
+    { "id": "WIP", "prompt": "Yarım kalanlar (nerede kalındı)", "type": "multiline", "required": true, "default": "- Ürün gereksinimleri henüz yazılmadı." },
+    { "id": "TRAPS", "prompt": "Tuzaklar (bu projede bir kez yanılan yerler)", "type": "multiline", "required": false, "default": "- (henüz yok)" },
+    { "id": "ANCHORS", "prompt": "Dosya işaretleri (sonraki oturumun önce açacağı 2-3 dosya)", "type": "multiline", "required": false, "default": "- AGENTS.md — sözleşme\n- CONTEXT.md — durum" }
+  ]
+}

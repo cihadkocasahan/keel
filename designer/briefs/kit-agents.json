@@ -1,0 +1,79 @@
+{
+  "id": "kit-agents",
+  "title": "Kit sözleşmesi — fabrika kopyasının AGENTS.md dosyası",
+  "output": "AGENTS.md",
+  "purpose": "Yeni bir fabrika kopyası (kit) üretirken o kitin ajan sözleşmesini sorularla doldurmak.",
+  "docTitle": "# AGENTS.md — {{ANS:KIT_NAME}}",
+  "meta": [
+    { "id": "KIT_NAME", "prompt": "Kit adı", "type": "text", "required": true },
+    { "id": "PURPOSE", "prompt": "Kitin amacı (tek cümle)", "type": "text", "required": true },
+    { "id": "DOMAIN", "prompt": "Alan / domain", "type": "text", "required": false, "default": "(genel)" },
+    { "id": "DATE", "prompt": "Tarih", "type": "date", "required": true },
+    { "id": "VERSION", "prompt": "Kit sürümü", "type": "text", "required": true, "default": "0.5.0" }
+  ],
+  "sections": [
+    {
+      "id": "READING",
+      "heading": "Okuma sırası (zorunlu)",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Okuma sırası maddeleri",
+      "hint": "hangi dosya, hangi sırayla",
+      "default": "- `AGENTS.md` → `CONTEXT.md` → `.agents/workflows/lifecycle.md` → ilgili persona\n- Görev bir projeye aitse: `projects/<proje>/AGENTS.md` (en yakın dosya kazanır)"
+    },
+    {
+      "id": "RULES",
+      "heading": "Değişmez kurallar",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Değişmez kurallar (R1..Rn)",
+      "hint": "her satır bir kural: R-N — başlık. tek cümle gerekçe",
+      "default": "- **R1 — Doküman elle yazılmaz.** Şablon + şema + `fill.ps1` hattı kullanılır.\n- **R2 — Anchor silinmez.** `@id` işaretleri makine sözleşmesidir.\n- **R3 — Cevapsız soru işaretlenir.** Bilinmeyen `[?]` ile yazılır, uydurulmaz.\n- **R4 — Dil ayrımı.** Kullanıcı metni Türkçe; kod/dosya/commit İngilizce.\n- **R5 — Terminoloji.** `.agents/rules/terminology.md` bağlayıcıdır.\n- **R6 — Doğrulamasız bitirme yok.** `verify.ps1` FAIL üretmemeli.\n- **R7 — Sır yazma.** Token/parola dosyaya yazılmaz."
+    },
+    {
+      "id": "COMMANDS",
+      "heading": "Komutlar",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Komut listesi (powershell bloğu içeriği)",
+      "hint": "kopyala-çalıştır komutlar",
+      "default": "```powershell\n.\\scripts\\new-template.ps1 -Brief designer\\briefs\\<id>.json   # şablon üret\n.\\scripts\\new-skill.ps1 -Name \"...\" [-Team <slug>]            # yetenek üret\n.\\scripts\\new-team.ps1 -Name \"...\"                             # ekip üret\n.\\scripts\\new-kit.ps1 -Name \"...\"                              # yeni fabrika kopyası\n.\\scripts\\init-project.ps1 -Name \"...\"                         # projeye özel kalıcı init\n.\\scripts\\ask.ps1 -Schema <id>                                 # soruları sor\n.\\scripts\\fill.ps1 -Schema <id>                                # anchor'lara bas\n.\\scripts\\verify.ps1                                           # denetle\n```"
+    },
+    {
+      "id": "MAP",
+      "heading": "Klasör haritası",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Klasör haritası",
+      "hint": "her satır: klasör — ne işe yarar",
+      "default": "```\nAGENTS.md  CONTEXT.md  agent.config.json   sözleşme + durum + kimlik kartı\ndesigner/      şablon tasarım katmanı (DESIGNER.md + briefs/)\ntemplates/     üretilmiş anchor'lı şablonlar\n.agents/       kurallar, personalar, şemalar, iş akışı, VERSION\nscripts/       üretim hattı\nskills/ teams/ üretilmiş yetenek ve ekipler\nprojects/      bu kittten türetilmiş projeler\nkits/          bu kittten üretilmiş yeni fabrikalar\ndocs/adr/      kararlar\n```"
+    },
+    {
+      "id": "CHAIN",
+      "heading": "Doküman üretim zinciri",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Üretim zinciri açıklaması",
+      "hint": "brif → şablon → sorular → çıktı → denetim",
+      "default": "```\ndesigner/briefs/X.json ──new-template──▶ templates/X.md + .agents/schemas/X.json\ntemplates/X.md ──ask.ps1──▶ .answers/X.json ──fill.ps1──▶ docs/X.md\n                                                        └─ verify.ps1 ─┘\n```\n\nKural: şemadaki her `id` şablonda karşılık bulmalı (R14 parite)."
+    },
+    {
+      "id": "DOD",
+      "heading": "Bitirme kriteri",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Bitirme kriteri (DoD) maddeleri",
+      "hint": "her satır '- [ ] ...'",
+      "default": "- [ ] Değişen davranış `CONTEXT.md` veya ADR ile kayıtlı\n- [ ] `scripts/verify.ps1` → 0 FAIL\n- [ ] `agent.config.json` güncel (kit sürümü + şablon listesi)\n- [ ] Commit mesajı İngilizce, gövdede \"why\""
+    },
+    {
+      "id": "ESCALATION",
+      "heading": "Dur ve sor",
+      "required": false,
+      "type": "multiline",
+      "prompt": "Hangi durumlarda durup kullanıcıya sorulur",
+      "hint": "geri alınamaz işlem, kapsam değişikliği, kullanıcıya özel bilgi",
+      "default": "1. Geri alınamaz işlem (silme, force-push, dış servise yazma).\n2. Kapsam değişikliği (mevcut şablon/persona sınırının dışına çıkan iş).\n3. Yalnızca kullanıcının bilebileceği bilgi.\n\nDiğer her şeyde en makul varsayımı tek cümleyle yaz ve devam et."
+    }
+  ]
+}

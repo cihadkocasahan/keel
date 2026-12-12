@@ -1,0 +1,3 @@
+# Keep bytes as-is. sync-kit compares file hashes between the kit and its copies;
+# git line-ending normalization would make identical files hash differently in CI.
+* -text

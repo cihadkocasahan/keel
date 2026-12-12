@@ -1,0 +1,63 @@
+{
+  "pack": "rust",
+  "title": "Rust Yetenek Paketi (4 skill)",
+  "common": { "VERSION": "0.1.0", "DATE": "2026-11-15" },
+  "skills": [
+    {
+      "name": "rust-core",
+      "TITLE": "Rust Core — idiyomatik yazım ve inceleme",
+      "DESCRIPTION": "Idiyomatik Rust yazar ve inceler: tip-önce tasarım, ownership/borrow disiplini, tipli hata yönetimi ve clippy kapısı. Rust kodu yazılırken, incelenirken veya refactor edilirken kullanılır.",
+      "BASED_ON": "- (kök skill)",
+      "WHEN": "- Borrow checker veya clippy hatası çözülürken\n- Yeni modül/crate yazılırken\n- Rust PR'ı incelenirken",
+      "INPUTS": "- Hedef crate/modül ve mevcut tipler\n- `cargo test` + `cargo clippy -- -D warnings` çıktısı\n- Varsa API sözleşmesi (public fn imzaları)",
+      "STEPS": "1. Veri modelini tip olarak yaz; geçersiz durumu temsil edilemez kıl (enum + newtype).\n2. Ownership kararını ver: ödünç (`&T`), paylaşımlı sahiplik (`Arc<T>`) veya sahiplik transferi. `clone()` son çare.\n3. Hata tipini seç: kütüphanede `thiserror` ile tipli hata, uygulamada `anyhow` ile bağlam.\n4. `cargo clippy -- -D warnings` ve `cargo fmt --check` temiz olana kadar düzelt.\n5. Davranış değiştiyse test ekle; `cargo test` yeşil olsun.\n6. Public API değiştiyse rustdoc yorumunu güncelle (`///` + `# Errors`).",
+      "OUTPUTS": "- Değişen `.rs` dosyaları\n- Temiz `clippy` ve `fmt` çıktısı\n- Kısa karar notu (hangi tip/ownership tercihi, neden)",
+      "CHECKLIST": "- [ ] Üretim yolunda `unwrap()`/`expect()` yok (ya da gerekçeli)\n- [ ] Hatalar tipli ve `?` ile akıyor\n- [ ] Gereksiz `clone()` yok\n- [ ] `clippy -D warnings` + `fmt --check` temiz\n- [ ] Yeni davranış testli",
+      "ANTI": "- Borrow checker'ı `clone()` ile susturmak\n- `unsafe` bloğunu gerekçesiz kullanmak\n- `String` yerine `&str` alınabilecek yerde `String` almak\n- Hata mesajını kullanıcıya sızdırmak",
+      "SOURCES": "1. Newmcpe/rust-coding-skill — https://github.com/Newmcpe/rust-coding-skill — tip-önce tasarım, borrow disiplini, clippy temizliği\n2. leonardomso/rust-skills — https://github.com/leonardomso/rust-skills — 26 kategoride 265 kural (sınıflandırma)\n3. github/awesome-copilot rust.instructions — https://github.com/github/awesome-copilot/blob/main/instructions/rust.instructions.md — okunabilirlik/güvenlik önceliği\n4. clippy lint listesi — https://rust-lang.github.io/rust-clippy/master/ — deny/warn eşikleri\n5. Rust API Guidelines — https://rust-lang.github.io/api-guidelines/ — adlandırma ve tipli hata kuralları",
+      "REFS": "- `templates/skill.md`\n- `.agents/personas/builder.md`"
+    },
+    {
+      "name": "rust-api",
+      "TITLE": "Rust API — axum/tower servis katmanı",
+      "DESCRIPTION": "axum + tower ile HTTP katmanı kurar: DTO ayrımı, hata→durum kodu eşlemesi, tracing ve sayfalama. Yeni endpoint eklenirken veya API sözleşmesi değişirken kullanılır.",
+      "BASED_ON": "rust-core",
+      "WHEN": "- Yeni endpoint/route eklenirken\n- API hata gövdesi standartlaştırılırken\n- Sayfalama/filtreleme tasarlanırken",
+      "INPUTS": "- `docs/spec.md` (endpoint sözleşmesi + AC listesi)\n- Mevcut router ve `AppState`\n- Hata tipi (`AppError`)",
+      "STEPS": "1. Sözleşmeyi yaz: yol, metot, istek/yanıt DTO, durum kodları, hata gövdeleri.\n2. DTO'ları domain tipinden ayır (`serde` + `#[serde(rename_all)]`); domain tipini doğrudan serialize etme.\n3. Handler'ı ince tut: doğrulama → servis çağrısı → DTO dönüşümü.\n4. `AppError` → `IntoResponse` eşlemesi yaz; 4xx/5xx ayrımını tek yerde tut.\n5. `tracing` ile istek kimliği + süre kaydı ekle; kişisel veri loglama.\n6. Sayfalama için imleç (cursor) tercih et; `limit` üst sınırı koy.",
+      "OUTPUTS": "- Router + handler + DTO dosyaları\n- `AppError` eşlemesi\n- Endpoint sözleşmesi (`docs/spec.md` güncel)",
+      "CHECKLIST": "- [ ] Bilinmeyen alanlar reddediliyor (`deny_unknown_fields`)\n- [ ] Hata gövdesi tek şemada (`code`, `message`, `request_id`)\n- [ ] `limit` üst sınırı var\n- [ ] PII loglanmıyor\n- [ ] AC'ler testli",
+      "ANTI": "- Domain tipini doğrudan JSON'a açmak\n- Handler içinde iş kuralı yazmak\n- 200 ile hata dönmek\n- Sınırsız `limit` kabul etmek",
+      "SOURCES": "1. github/awesome-copilot rust.instructions — https://github.com/github/awesome-copilot/blob/main/instructions/rust.instructions.md — modül/hata düzeni\n2. Rust API Guidelines — https://rust-lang.github.io/api-guidelines/ — public API ve dokümantasyon kuralları\n3. Newmcpe/rust-coding-skill — https://github.com/Newmcpe/rust-coding-skill — tipli hata ve clippy disiplini",
+      "REFS": "- `templates/spec.md`\n- `teams/ozellik-teslimi/TEAM.md`"
+    },
+    {
+      "name": "rust-db",
+      "TITLE": "Rust DB — sqlx/PostgreSQL erişim katmanı",
+      "DESCRIPTION": "sqlx ile PostgreSQL erişimini kurar: migration, transaction sınırı, bağlantı havuzu, N+1 önleme. Veritabanı işi yazılırken veya yavaş sorgu incelenirken kullanılır.",
+      "BASED_ON": "rust-core",
+      "WHEN": "- Yeni tablo/sorgu/migration eklenirken\n- Transaction sınırı tasarlanırken\n- Yavaş sorgu veya N+1 şüphesi olduğunda",
+      "INPUTS": "- Şema (`migrations/`)\n- Sorgu ihtiyacı + beklenen hacim\n- `DATABASE_URL` (sır olarak env'de)",
+      "STEPS": "1. Migration'ı yaz (`sqlx migrate add`); geri alma yolu yoksa gerekçesini not et.\n2. Sorguyu `sqlx::query!` / `query_as!` ile derleme zamanında doğrula (offline mode CI'da).\n3. Transaction sınırını iş kuralına göre çiz: tek iş = tek transaction; dış servis çağrısını transaction içine alma.\n4. Havuz ayarını yaz (`max_connections`, `acquire_timeout`); uzun süren işi havuzdan ayır.\n5. N+1 tara: döngü içinde sorgu varsa JOIN veya `WHERE id = ANY($1)` ile topla.\n6. İndeks ihtiyacını `EXPLAIN ANALYZE` ile kanıtla, tahminle ekleme.",
+      "OUTPUTS": "- `migrations/*.sql`\n- Repository fonksiyonları (tipli satır struct'ları)\n- `EXPLAIN ANALYZE` çıktısı (kanıt)",
+      "CHECKLIST": "- [ ] Sorgular derleme zamanında doğrulanıyor\n- [ ] Transaction sınırı tek iş kuralına uyuyor\n- [ ] Havuz `max_connections` + `acquire_timeout` ayarlı\n- [ ] N+1 yok (döngü içinde sorgu yok)\n- [ ] Sırlar env'de, kodda değil",
+      "ANTI": "- Döngü içinde sorgu (N+1)\n- Transaction içinde HTTP çağrısı\n- `SELECT *` ile gereksiz kolon çekmek\n- Migration'ı üretimde elle düzeltmek",
+      "SOURCES": "1. leonardomso/rust-skills — https://github.com/leonardomso/rust-skills — async/DB kategorileri\n2. Newmcpe/rust-coding-skill — https://github.com/Newmcpe/rust-coding-skill — async'te bloklama yasağı\n3. sqlx docs — https://docs.rs/sqlx — `query!`, pool ve offline mode\n4. clippy lint listesi — https://rust-lang.github.io/rust-clippy/master/ — `await_holding_lock`, `blocking` lintleri",
+      "REFS": "- `templates/spec.md`\n- `.agents/rules/terminology.md`"
+    },
+    {
+      "name": "rust-testing",
+      "TITLE": "Rust Testing — test piramidi ve fixture'lar",
+      "DESCRIPTION": "Rust test katmanını kurar: birim, entegrasyon, özellik tabanlı testler ve DB fixture'ları. Yeni davranış test edilirken veya kapsam düşükken kullanılır.",
+      "BASED_ON": "rust-core",
+      "WHEN": "- Yeni davranış/AC test edilirken\n- Testler yavaş veya kırılgan olduğunda\n- DB'li kod için fixture gerektiğinde",
+      "INPUTS": "- `docs/spec.md` AC listesi\n- Mevcut test düzeni (`tests/`, `#[cfg(test)]`)",
+      "STEPS": "1. Her AC için tek test yaz; test adı AC numarasını içersin (`ac_02_rejects_negative_qty`).\n2. Saf mantık için birim testi; DB/HTTP sınırı için `tests/` altında entegrasyon testi.\n3. DB testlerinde `sqlx::test` ile izole şema kullan; testler arası paylaşılan durum bırakma.\n4. Sınır durumlarını `proptest` ile tara (sayı aralığı, boş liste, unicode).\n5. Hata yollarını da test et: beklenen hata tipi ve mesajı.\n6. `cargo test` süresini ölç; 30 sn üstü testi işaretle.",
+      "OUTPUTS": "- Test dosyaları (`tests/`, modül içi testler)\n- Fixture/helper modülü\n- Kapsam notu: hangi AC hangi testte",
+      "CHECKLIST": "- [ ] Her AC'nin testi var\n- [ ] Hata yolları test edildi\n- [ ] DB testleri izole\n- [ ] Test süresi < 30 sn (veya gerekçeli)\n- [ ] Flaky test yok",
+      "ANTI": "- AC'siz test yazmak (kapsam ölçülemez)\n- Testte üretim verisine dokunmak\n- Rastgele sıralı testlere bağımlı olmak\n- `sleep` ile bekleyen test",
+      "SOURCES": "1. morganlinton/BeautifulRust — https://github.com/morganlinton/BeautifulRust — test edilmiş clippy yapılandırması ve inceleme skill'i\n2. leonardomso/rust-skills — https://github.com/leonardomso/rust-skills — test kategorisi kuralları\n3. sqlx docs — https://docs.rs/sqlx — `#[sqlx::test]` fixture'ları",
+      "REFS": "- `templates/spec.md`\n- `.agents/personas/reviewer.md`"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "changelog",
+  "title": "CHANGELOG — sürüm kaydı",
+  "template": "templates/changelog.md",
+  "output": "CHANGELOG.md",
+  "questions": [
+    { "id": "PROJECT_NAME", "prompt": "Proje / kit adı", "type": "text", "required": true, "default": "" },
+    { "id": "GOAL", "prompt": "Hedef — tek cümle, ölçülebilir", "type": "text", "required": true, "default": "" },
+    { "id": "VERSION", "prompt": "Sürüm", "type": "text", "required": true, "default": "0.1.0" },
+    { "id": "DATE", "prompt": "Tarih", "type": "date", "required": true, "default": "" }
+  ]
+}

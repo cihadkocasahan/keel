@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "description": "Kitin projeye yazdığı dosyaların tek kaynağı (ADR 0016). kit: her yükseltmede kitle aynı tutulur; seed: yalnız yoksa yazılır, sonra projenin malıdır.",
+  "lite": {
+    "files": [
+      ".githooks/pre-commit",
+      "scripts/_lib.ps1",
+      "scripts/verify.ps1",
+      "scripts/doc-check.ps1",
+      "scripts/docs-site.ps1",
+      "scripts/sync-context.ps1",
+      "scripts/session.ps1",
+      "scripts/session-retro.ps1",
+      "scripts/checkpoint.ps1",
+      "scripts/project-workflow.ps1",
+      "scripts/workflow.mjs",
+      "scripts/workflow.ps1",
+      "scripts/handoff-check.mjs",
+      "scripts/index.ps1",
+      "scripts/link-skills.ps1",
+      ".agents/VERSION",
+      ".agents/rules/terminology.md",
+      ".agents/workflows/lifecycle.md",
+      ".agents/workflows/orchestration.md",
+      ".agents/adapters/_template.md",
+      ".agents/adapters/claude-code.md",
+      ".agents/adapters/codex.md",
+      ".agents/adapters/kiro.md",
+      ".agents/adapters/devin.md",
+      ".agents/adapters/antigravity.md",
+      "scripts/link-skills.mjs",
+      "scripts/kit.mjs",
+      "skills/README.md",
+      "scripts/lib/verify.mjs",
+      "scripts/lib/open.mjs",
+      "scripts/lib/lock.mjs",
+      "scripts/lib/manifest.mjs",
+      ".agents/user-profile.template.md"
+    ],
+    "seed": {
+      ".agents/adapters/README.md": ".agents/adapters/README.md",
+      ".agents/claims.md": ".agents/claims.md",
+      ".agents/user-profile.md": ".agents/user-profile.template.md"
+    }
+  },
+  "full": {
+    "dirs": [".agents", ".githooks", "templates", "scripts", "designer", "skills", "teams", "mcp"],
+    "files": [".gitignore"]
+  },
+  "local": "^\\.agents/(sessions\\.json(\\..*\\.tmp)?|claims\\.md(\\..*\\.tmp)?|logs/sessions\\.jsonl|kit-alignment\\.json(\\..*\\.tmp)?|kit\\.lock\\.json|tasks/.+)$"
+}

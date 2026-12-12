@@ -1,0 +1,37 @@
+# audit.rules — scripts/verify.ps1 tarafından uygulanır
+# Format (TAB ile ayrık): id <TAB> severity <TAB> kind <TAB> arg1 <TAB> arg2 <TAB> mesaj
+# severity : FAIL | WARN
+# kind     : file-exists | heading-exists | anchors | placeholders | required-blocks | skill-description | skill-kinds | team-gates | links | parity | manifest | frontmatter | ref-integrity | max-lines | generated-integrity | path-refs
+# Aynı kimlik her profilde aynı anlamı taşır (lite: R26/R27 eşikleri 60/160; R30 claims, R31 adaptörler).
+# path-refs: arg1 taranacak dosya/klasörler, arg2 çalışma anında oluşan (yoksa normal) yol önekleri.
+# arg1     : dosya/klasör yolu (kind=anchors için klasör); placeholders/links için "." (tüm ağaç)
+# arg2     : heading-exists için aranan metin (içerikte geçmesi yeterli)
+R01	FAIL	file-exists	AGENTS.md		Ajan giriş sözleşmesi (AGENTS.md) yok.
+R02	FAIL	file-exists	CONTEXT.md		Canlı durum dosyası (CONTEXT.md) yok.
+R03	FAIL	file-exists	.agents/workflows/lifecycle.md		İş akışı dosyası yok; ajan hangi adımda olduğunu bilemez.
+R04	FAIL	file-exists	.agents/rules/terminology.md		Terim sözlüğü yok; R5 denetlenemez.
+R05	FAIL	heading-exists	AGENTS.md	## 2. Değişmez kurallar	AGENTS.md içinde değişmez kurallar bölümü yok.
+R06	FAIL	heading-exists	AGENTS.md	## 3. Komutlar	AGENTS.md içinde komutlar bölümü yok.
+R07	FAIL	heading-exists	AGENTS.md	## 6. Bitirme kriteri	AGENTS.md içinde bitirme kriteri (DoD) bölümü yok.
+R08	FAIL	placeholders	.		docs/ veya specs/ altındaki üretilmiş dokümanda çözülmemiş placeholder kaldı.
+R09	FAIL	links	.		Kırık göreli markdown linki var.
+R10	WARN	anchors	templates		Şablonda hiç @id anchor yok; bölüm denetimi yapılamaz.
+R11	WARN	heading-exists	CONTEXT.md	Son güncelleme:	CONTEXT.md'de tazelik damgası yok; openup kapısı denetlenemez.
+R12	FAIL	frontmatter	skills	name,description	SKILL.md frontmatter standardına uymuyor (name + description zorunlu).
+R13	FAIL	frontmatter	teams	name,description	TEAM.md frontmatter standardına uymuyor (name + description zorunlu).
+R14	FAIL	parity	.		Şablon-şema paritesi bozuk: anchor var ama şemada sorusu yok.
+R15	WARN	manifest	.		Kimlik kartı (agent.config.json) yok veya tutarsız; kalıcı init kaydı denetlenemedi.
+R16	FAIL	file-exists	skills/kit-yonetimi/SKILL.md		Kökün işletim skill'i yok: kit-yonetimi/SKILL.md.
+R17	FAIL	file-exists	skills/session-openup/SKILL.md		Oturum açılış skill'i yok: session-openup/SKILL.md.
+R18	FAIL	file-exists	skills/session-close/SKILL.md		Oturum kapanış skill'i yok: session-close/SKILL.md.
+R19	FAIL	required-blocks	.		Zorunlu blok (@required:true) boş kaldı; cevap gelmemiş demektir.
+R20	FAIL	skill-description	.	30,500	Skill description 30–500 karakter aralığında olmalı (seçim anında görünen tek metin).
+R21	FAIL	file-exists	skills/session-bootstrap/SKILL.md		Oturum açılışında platform ve yapı hizası skill'i yok: session-bootstrap/SKILL.md.
+R22	FAIL	file-exists	INDEX.md		Makine üretimli dizin yok; `scripts/index.ps1` çalıştır.
+R23	FAIL	team-gates	.		Ekip kapısı ölçülemez: her satır komut/artefakt + "→ beklenen" taşımalı.
+R24	FAIL	skill-kinds	.		Her skill'in türü `.agents/rules/skills.rules` içinde tanımlı olmalı (component | capability).
+R25	FAIL	ref-integrity	.		Referans bütünlüğü bozuk: manifest çıktısı veya git hook hedefi eksik.
+R26	WARN	max-lines	CONTEXT.md	120	tarihçeyi docs/handoff.md veya arşive taşı.
+R27	WARN	max-lines	AGENTS.md	320	detayları skill veya ADR'ye ayır.
+R32	FAIL	generated-integrity	AGENTS.md,CONTEXT.md,CHANGELOG.md		Üretilen dosyada kaçış bozulması (kontrol karakteri / açılmamış değişken).
+R33	FAIL	path-refs	AGENTS.md,BOOTSTRAP.md,.agents/workflows,.agents/adapters	.agents/sessions.json,.agents/logs/,.agents/kit-alignment.json,.agents/kit.lock.json,.agents/skills,.claude/skills,.kiro/skills,docs/handoffs/,tools/,.agents/project-workflow.json,specs/,research/	Ajanın okuduğu metin var olmayan yola yönlendiriyor; yolu düzelt veya metni kaldır.
