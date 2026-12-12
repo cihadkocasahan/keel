@@ -35,6 +35,7 @@
       "scripts/lib/open.mjs",
       "scripts/lib/lock.mjs",
       "scripts/lib/manifest.mjs",
+      "scripts/lib/index.mjs",
       ".agents/user-profile.template.md"
     ],
     "seed": {

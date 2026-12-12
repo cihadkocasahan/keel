@@ -43,6 +43,10 @@ jobs:
         shell: powershell
         run: .\tests\verify-parity.ps1
 
+      - name: Node index matches PowerShell index
+        shell: powershell
+        run: .\tests\index-parity.ps1
+
       - name: Alignment test (fresh agent readiness)
         shell: powershell
         run: .\scripts\alignment-test.ps1

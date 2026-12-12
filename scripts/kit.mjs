@@ -6,6 +6,7 @@
 //   node scripts/kit.mjs manifest [--profile lite|full] [--out <dosya>]
 //   node scripts/kit.mjs lock --project <klasör> [--profile lite|full]
 //   node scripts/kit.mjs status [--root <proje>] [--json]
+//   node scripts/kit.mjs index [--root <klasör>] [--check] [--json]
 //   node scripts/kit.mjs help
 //
 // PowerShell betikleri (scripts/*.ps1) geçiş süresince çalışmaya devam eder; taşınan
@@ -42,6 +43,7 @@ const COMMANDS = {
   open: (o) => runOpenCli({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, task: o.task ? String(o.task) : '', asJson: !!o.json }),
   manifest: (o) => lazy('./lib/manifest.mjs', 'runManifestCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, profile: o.profile ? String(o.profile) : 'lite', out: o.out ? path.resolve(String(o.out)) : '' }),
   lock: (o) => lazy('./lib/lock.mjs', 'runLockCli')({ kitRoot: defaultRoot, project: o.project ? path.resolve(String(o.project)) : '', profile: o.profile }),
+  index: (o) => lazy('./lib/index.mjs', 'runIndexCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, check: !!o.check, asJson: !!o.json, out: o.out ? String(o.out) : 'INDEX.md' }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
   help: () => {
     console.log(`kullanım: node scripts/kit.mjs <komut> [seçenekler]
@@ -49,6 +51,7 @@ const COMMANDS = {
 komutlar:
   open     oturum açılış raporu: Stack / Skill / Ekip / Mod / Eksik + denetim  (--root --task "<görev>" --json)
   verify   audit.rules kurallarını uygular  (--root <klasör> --strict --compact)
+  index    INDEX.md üretir; --check güncel mi (0 güncel, 1 bayat)  (--root <klasör> --check --json)
   status   projenin kit kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
   manifest [kit] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)
   lock     [kit] projeye .agents/kit.lock.json yazar; kit dosyaları birebir aynı değilse yazmaz  (--project <klasör>)

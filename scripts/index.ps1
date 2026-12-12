@@ -7,13 +7,27 @@
 param(
     [switch]$Check,
     [switch]$Json,
-    [string]$Out = 'INDEX.md'
+    [string]$Out = 'INDEX.md',
+    [string]$Root,
+    # Eski PowerShell uygulaması: yalnız eşdeğerlik ölçümü (tests/index-parity.ps1) için.
+    [switch]$Legacy
 )
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '_lib.ps1')
 
-$root = (Resolve-Path -LiteralPath (Split-Path -Parent $PSScriptRoot)).Path
+if ([string]::IsNullOrWhiteSpace($Root)) { $Root = Split-Path -Parent $PSScriptRoot }
+$root = (Resolve-Path -LiteralPath $Root).Path
+
+# Tek bağımlılık Node (ADR 0015): node ve lib/index.mjs varsa iş oraya devredilir.
+$kitMjs = Join-Path $PSScriptRoot 'kit.mjs'
+if (-not $Legacy -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'lib/index.mjs')) -and (Get-Command node -ErrorAction SilentlyContinue)) {
+    $nodeArgs = @($kitMjs, 'index', '--root', $root, '--out', $Out)
+    if ($Check) { $nodeArgs += '--check' }
+    if ($Json) { $nodeArgs += '--json' }
+    & node @nodeArgs
+    exit $LASTEXITCODE
+}
 $version = Get-KitVersion $root
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
