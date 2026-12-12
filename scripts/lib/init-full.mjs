@@ -26,6 +26,7 @@ import { ask } from './ask.mjs';
 import { fill, loadSchema } from './fill.mjs';
 import { makeHooksExecutable, readText, slugify, today } from './util.mjs';
 import { writeManifest } from './card.mjs';
+import { findMem0, memoryLine } from './memory-sink.mjs';
 import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './branch.mjs';
 
 const PROJECT_OWNED = ['AGENTS.md', 'CONTEXT.md', 'README.md', '.gitignore', 'docs'];
@@ -181,6 +182,7 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
   }
   const strategy = writeStrategy(target, strategyIn) ?? strategyIn;
   log(`[dal]    strateji: ${strategy} (ADR 0017)`);
+  log(`[bellek] ${memoryLine(findMem0({ root: target }))}`);
   const locked = lockProject(kitRoot, target, { profile: 'full' });
   log(locked.ok ? '[kilit]  .agents/kit.lock.json yazıldı' : `[kilit]  yazılmadı: ${locked.mismatches.length} kit dosyası farklı`);
 

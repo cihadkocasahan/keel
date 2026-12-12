@@ -90,20 +90,27 @@ export const rootFromBin = (binDir) => (path.basename(binDir) === 'bin' && path.
 
 // Git hook'ları çalıştırılabilir olmalı, yoksa git onları sessizce atlar. İki yerde: dosya sistemi izni (Linux/macOS)
 // ve git dizinindeki kip (Windows'ta core.fileMode=false iken `git add` 100644 yazar; o depo Linux/macOS'ta
-// klonlanınca hook yine atlanır). Dizinde 100644 duran hook +x yapılır (sahnelenir). Değişen yolları döner.
-export function makeHooksExecutable(root) {
+// klonlanınca hook yine atlanır). Dizinde 100644 duran hook +x yapılır (sahnelenir). Düzeltilen (dryRun: düzeltilecek)
+// yolları döner.
+export function makeHooksExecutable(root, { dryRun = false } = {}) {
   const dir = path.join(root, '.githooks');
   if (!existsSync(dir)) return [];
-  const staged = [];
+  const fixed = [];
   for (const name of readdirSync(dir)) {
     const p = path.join(dir, name);
     if (!statSync(p).isFile() || name.endsWith('.sample')) continue;
-    try { if ((statSync(p).mode & 0o111) !== 0o111) chmodSync(p, 0o755); } catch { /* Windows: izin biti yok */ }
     const rel = `.githooks/${name}`;
+    let need = false;
+    if (process.platform !== 'win32' && (statSync(p).mode & 0o111) !== 0o111) {
+      need = true;
+      if (!dryRun) try { chmodSync(p, 0o755); } catch { /* izin verilemedi */ }
+    }
     const ls = spawnSync('git', ['-C', root, 'ls-files', '-s', '--', rel], { encoding: 'utf8' });
     if (ls.status === 0 && ls.stdout.startsWith('100644 ')) {
-      if (spawnSync('git', ['-C', root, 'update-index', '--chmod=+x', '--', rel]).status === 0) staged.push(rel);
+      need = true;
+      if (!dryRun) spawnSync('git', ['-C', root, 'update-index', '--chmod=+x', '--', rel]);
     }
+    if (need) fixed.push(rel);
   }
-  return staged;
+  return fixed;
 }

@@ -294,11 +294,9 @@ export async function checkpoint(kitRoot, o, log = console.log) {
     throw e;
   }
 
-  // Bellek notu (yerel + varsa mem0): yalnız memory-sink taşıyan kökte (kit deposu, full proje); lite projede yok.
-  if (hasTool(kitRoot, 'memory-sink.ps1')) {
-    const { memorySink } = await import('./memory-sink.mjs');
-    await memorySink(kitRoot, { message, project: path.basename(target), sha, next: nextText });
-  }
+  // Bellek notu: her kökte yerel (.zwork/memory, git dışı), mem0 bulunursa oraya da (memory-sink.mjs).
+  const { memorySink } = await import('./memory-sink.mjs');
+  await memorySink(kitRoot, { message, project: path.basename(target), sha, next: nextText });
   return 0;
 }
 

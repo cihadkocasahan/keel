@@ -23,6 +23,8 @@ import { verify, formatFinding } from './verify.mjs';
 import { alignmentBaseline, migrateLayout, writeAlignmentNote } from './align.mjs';
 import { isoLocal, makeHooksExecutable, readText, slugify, today } from './util.mjs';
 import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './branch.mjs';
+import { findMem0, memoryLine } from './memory-sink.mjs';
+import { missingIgnores } from './reconcile.mjs';
 
 const STACKS = ['auto', 'generic', 'rust', 'ts', 'py', 'delphi', 'go', 'dotnet'];
 export { slugify };
@@ -74,10 +76,7 @@ function git(cwd, args) {
 export function initCoordination(kitRoot, target) {
   const ignorePath = path.join(target, '.gitignore');
   const lines = existsSync(ignorePath) ? readText(ignorePath).split(/\r?\n/) : [];
-  const wanted = ['.agents/sessions.json', '.agents/sessions.json.*.tmp', '.agents/logs/sessions.jsonl', '.agents/kit-alignment.json.*.tmp',
-    '/.devin/developer.local.json', '/.devin/developer.local.json.*.tmp'];
-  if (!lines.includes('.zwork/')) wanted.push('/.zwork/workflow-runs/');
-  const missing = wanted.filter((l) => !lines.includes(l));
+  const missing = missingIgnores(lines);
   if (missing.length) appendFileSync(ignorePath, os.EOL + missing.join(os.EOL) + os.EOL);
 
   // Yerel geliştirici profili: kitte varsa projeye yalnız yolunu taşıyan bir başvuru yazılır (Git dışında).
@@ -238,6 +237,7 @@ export function initProject(kitRoot, { name, target, stack = 'auto', initGit = f
   writeCard(target, { name, stack, kitRoot });
   const strategy = writeStrategy(target, strategyIn);
   log(`[dal]    strateji: ${strategy} (ADR 0017)`);
+  log(`[bellek] ${memoryLine(findMem0({ root: target }))}`);
   const locked = lockProject(kitRoot, target, { profile: 'lite' });
   log(locked.ok ? '[kilit]  .agents/kit.lock.json yazıldı' : `[kilit]  yazılmadı: ${locked.mismatches.length} kit dosyası farklı`);
 

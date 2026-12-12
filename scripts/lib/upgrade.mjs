@@ -22,7 +22,8 @@ import { pathToFileURL } from 'node:url';
 import { buildManifest, liteBytes, loadPayload, pathRewrites, sha256 } from './manifest.mjs';
 import { createLock, readLock, validateLock, writeLock, LOCK_PATH } from './lock.mjs';
 import { findBlock, kitBlock, normalizeBlock, replaceBlock } from './block.mjs';
-import { isoLocal, makeHooksExecutable, readText } from './util.mjs';
+import { isoLocal, readText } from './util.mjs';
+import { reconcile } from './reconcile.mjs';
 import { buildIndex } from './index.mjs';
 
 export const KIT_NEW = '.kit-new';
@@ -153,6 +154,7 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
     to: { version: to, commit: manifest.kit.commit ?? null },
     actions,
     migrations,
+    reconcile: reconcile(kitRoot, target, { dryRun: true }),
     manual,
     index,
     _internal: { manifest, lock, rewrites, card },
@@ -202,7 +204,7 @@ export async function applyUpgrade(kitRoot, plan) {
 
   for (const mod of mods) if (typeof mod.after === 'function') await mod.after(ctx);
   // Hook baytı yazılınca izin kaybolur; eski kurulumlarda hiç verilmemişti (git hook'u atlar).
-  makeHooksExecutable(target);
+  reconcile(kitRoot, target);
 
   // Kilit yeni yükle yazılır: elle değiştirilen dosya (kit-new) projede farklı kalır, status onu "değişti" gösterir.
   // Kitten kalkıp elle değiştirildiği için korunan dosya eski hash'iyle kilitte kalır: silinene kadar
@@ -254,9 +256,10 @@ export function printPlan(plan, { dryRun, log = console.log }) {
     log(`  [göç] ${m.version}: ${m.description}`);
     for (const c of m.changes) log(`         ${c}`);
   }
+  for (const c of plan.reconcile ?? []) log(`  [hizala] ${c.path} — ${c.reason}`);
   if (plan.index) log('  [dizin] INDEX.md yeniden üretilir');
   for (const m of plan.manual) log(`  [manual] ${m.path} — ${m.reason}`);
-  const changes = plan.actions.filter((a) => a.action !== 'keep').length + plan.migrations.reduce((n, m) => n + m.changes.length, 0);
+  const changes = plan.actions.filter((a) => a.action !== 'keep').length + plan.migrations.reduce((n, m) => n + m.changes.length, 0) + (plan.reconcile ?? []).length;
   if (!changes && !plan.manual.length && plan.from.version === plan.to.version) log('Güncel: değişiklik yok.');
   else log(`Plan: ${changes} değişiklik, ${plan.manual.length} manual${dryRun ? ' (dry-run: dosya yazılmadı)' : ''}`);
 }

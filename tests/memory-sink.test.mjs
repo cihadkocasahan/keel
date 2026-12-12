@@ -2,11 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { addViaMcp, memorySink } from '../scripts/lib/memory-sink.mjs';
+import { addViaMcp, findMem0, memoryLine, memorySink } from '../scripts/lib/memory-sink.mjs';
 
 const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -59,4 +59,21 @@ test('kit.mjs memory-sink: CLI yerel notu yazar', () => withTemp((root) => {
     { encoding: 'utf8', env: { ...process.env, APPDATA: '', MEM0_BASE_URL: '', MEM0_API_KEY: '' } });
   assert.equal(r.status, 0, r.stderr);
   assert.match(readFileSync(path.join(root, '.zwork/memory/notes.jsonl'), 'utf8'), /"message":"cli notu"/);
+}));
+
+test('findMem0: ajan aracının MCP ayarındaki mem0 sunucusunu bulur, yoksa yerel bellek önerir', () => withTemp((dir) => {
+  const home = path.join(dir, 'home'), root = path.join(dir, 'p');
+  mkdirSync(home, { recursive: true }); mkdirSync(root, { recursive: true });
+  const env = { HOME: home, USERPROFILE: home };
+  let m = findMem0({ root, env, home });
+  assert.equal(m.found, false);
+  assert.match(memoryLine(m), /mem0 bulunamadı — öneri/);
+  writeFileSync(path.join(root, '.mcp.json'), JSON.stringify({ mcpServers: { 'mem0-memory': { command: 'node', args: ['x.mjs'] } } }));
+  mkdirSync(path.join(home, '.codex'), { recursive: true });
+  writeFileSync(path.join(home, '.codex/config.toml'), '[mcp_servers.mem0]\ncommand = "npx"\n');
+  m = findMem0({ root, env: { ...env, MEM0_API_KEY: 'k' }, home });
+  assert.equal(m.found, true);
+  assert.deepEqual(m.server, { command: 'node', args: ['x.mjs'], env: {} });
+  assert.deepEqual(m.sources, ['Claude Code (.mcp.json)', 'Codex (~/.codex/config.toml)', 'MEM0_API_KEY']);
+  assert.match(memoryLine(m), /^Bellek: mem0 \(/);
 }));

@@ -3,11 +3,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdtempSync, rmSync, statSync } from 'node:fs';
+import { chmodSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { upgradeProject } from '../scripts/lib/upgrade.mjs';
+import { planUpgrade, upgradeProject } from '../scripts/lib/upgrade.mjs';
 
 const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const git = (cwd, args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
@@ -43,4 +43,14 @@ test('yükseltme izni kaybolmuş hook\'u yeniden çalıştırılabilir yapar', (
   await upgradeProject(kit, root, { git: false });
   assert.equal(indexMode(root), '100755');
   if (unix) assert.ok(execBit(root));
+}));
+
+test('yükseltme eksik .gitignore satırlarını (yerel bellek) ekler, planda gösterir; ikinci kez bir şey yapmaz', () => withLite(async (root) => {
+  const gi = path.join(root, '.gitignore');
+  writeFileSync(gi, readFileSync(gi, 'utf8').split(/\r?\n/).filter((l) => !l.includes('.zwork')).join('\n'));
+  const plan = await planUpgrade(kit, root, { git: false });
+  assert.ok(plan.reconcile.some((c) => c.path === '.gitignore' && c.reason.includes('/.zwork/memory/')));
+  await upgradeProject(kit, root, { git: false });
+  assert.ok(readFileSync(gi, 'utf8').includes('/.zwork/memory/'));
+  assert.deepEqual((await planUpgrade(kit, root, { git: false })).reconcile, []);
 }));
