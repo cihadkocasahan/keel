@@ -1,0 +1,191 @@
+// open.mjs — oturum açılış raporu. Ajanın ezberden yazdığı "Stack / Skill / Ekip / Mod / Eksik"
+// satırını diskten ölçerek üretir; uyan skill yoksa "yok" der, uydurmaz.
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { verify } from './verify.mjs';
+import { LOCK_PATH, lockStatus, readLock, validateLock } from './lock.mjs';
+
+const read = (p) => readFileSync(p, 'utf8').replace(/^\uFEFF/, '');
+const json = (p) => { try { return JSON.parse(read(p)); } catch { return null; } };
+const isDir = (p) => { try { return statSync(p).isDirectory(); } catch { return false; } };
+
+// Stack → skill eşleşmesinde aranan sözcükler (küçük harf).
+const STACK_WORDS = {
+  py: ['python', 'pytest', 'pip', 'django', 'fastapi', 'flask'],
+  ts: ['typescript', 'javascript', 'node', 'react', 'next', 'vite'],
+  rust: ['rust', 'cargo', 'tokio', 'axum'],
+  go: ['golang', ' go '],
+  dotnet: ['.net', 'dotnet', 'c#', 'csharp'],
+  delphi: ['delphi', 'pascal'],
+};
+const STOP = new Set('ve ile için bir bu da de the and for with to of in on a an ekle yap oluştur fonksiyonu fonksiyon dosya'.split(' '));
+
+function frontmatter(text) {
+  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  const out = {};
+  if (!m) return out;
+  for (const line of m[1].split(/\r?\n/)) {
+    const kv = line.match(/^([A-Za-z_]+):\s*(.*)$/);
+    if (kv) out[kv[1].toLowerCase()] = kv[2].trim().replace(/^"(.*)"$/, '$1');
+  }
+  return out;
+}
+
+// Proje dizinleri önce: aynı ad iki yerde varsa proje kazanır (orchestration §5.5).
+export function skillDirs(root, home = os.homedir()) {
+  return [
+    ['proje', path.join(root, 'skills')],
+    ['proje', path.join(root, '.agents/skills')],
+    ['proje', path.join(root, '.claude/skills')],
+    ['proje', path.join(root, '.kiro/skills')],
+    ['global', path.join(home, '.agents/skills')],
+    ['global', path.join(home, '.claude/skills')],
+    ['global', path.join(home, '.codex/skills')],
+    ['global', path.join(home, '.gemini/config/skills')],
+    ['global', path.join(home, '.kiro/skills')],
+  ];
+}
+
+export function discoverSkills(root, home) {
+  const skills = new Map();
+  const seenReal = new Set();
+  for (const [scope, dir] of skillDirs(root, home)) {
+    if (!isDir(dir)) continue;
+    let real; try { real = realpathSync(dir); } catch { continue; }
+    if (seenReal.has(real)) continue;
+    seenReal.add(real);
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, e.name, 'SKILL.md');
+      if (!existsSync(file)) continue;
+      const fm = frontmatter(read(file));
+      const name = fm.name || e.name;
+      if (skills.has(name)) continue;
+      skills.set(name, { name, description: fm.description || '', scope, file });
+    }
+  }
+  return [...skills.values()];
+}
+
+function words(s) {
+  return (s.toLowerCase().match(/[\p{L}\p{N}_#.+-]{3,}/gu) || []).filter((w) => !STOP.has(w));
+}
+
+// Puan: görev sözcüğü ad/açıklamada geçerse +1, stack sözcüğü geçerse +2. Eşik altı "uyan yok".
+export function matchSkills(skills, { stack = '', task = '' } = {}) {
+  const sw = STACK_WORDS[stack] || [];
+  const tw = [...new Set(words(task))];
+  // Adı başka bir stack'i gösteren skill (ör. python projesinde rust-patterns) aday olmaz.
+  const otherStack = Object.entries(STACK_WORDS).filter(([k]) => k !== stack).flatMap(([, ws]) => ws.map((w) => w.trim()));
+  const scored = skills.map((s) => {
+    const name = s.name.toLowerCase();
+    if (stack && otherStack.some((w) => name.split(/[-_ ]/).includes(w))) return { ...s, score: 0, why: [] };
+    const hay = ` ${name} ${s.description.toLowerCase()} `;
+    let score = 0;
+    const why = [];
+    for (const w of sw) if (hay.includes(w)) { score += 2; why.push(w.trim()); break; }
+    for (const w of tw) if (hay.includes(w) && !why.includes(w)) { score += 1; why.push(w); }
+    return { ...s, score, why };
+  });
+  return scored.filter((s) => s.score >= 2).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+}
+
+function nextStep(ctx) {
+  const block = ctx.match(/<!--\s*@id:NEXT[^>]*-->([\s\S]*?)<!--\s*@end\s*-->/);
+  if (block) return block[1].trim().split(/\r?\n/).filter((l) => l.trim())[0] || '';
+  const line = ctx.match(/^\s*-\s*\*\*Sıradaki adım:\*\*\s*(.+)$/m);
+  return line ? line[1].trim() : '';
+}
+
+function openQuestions(ctx) {
+  const sec = ctx.split(/^## Açık sorular\s*$/m)[1];
+  if (!sec) return null;
+  const body = sec.split(/^## /m)[0];
+  return (body.match(/^\s*-\s*\[\?\]/gm) || []).length;
+}
+
+function platform(env) {
+  if (env.CLAUDECODE === '1') return { name: 'claude-code', evidence: 'CLAUDECODE=1' };
+  return null;
+}
+
+export function open(rootArg, { task = '', env = process.env, home } = {}) {
+  const root = path.resolve(rootArg);
+  const card = json(path.join(root, 'agent.config.json')) || {};
+  const wf = json(path.join(root, '.agents/project-workflow.json')) || {};
+  const stack = String(wf.stack || card.stack || '').trim();
+  const missing = [];
+  for (const f of ['AGENTS.md', 'CONTEXT.md']) if (!existsSync(path.join(root, f))) missing.push(f);
+  const ctx = existsSync(path.join(root, 'CONTEXT.md')) ? read(path.join(root, 'CONTEXT.md')) : '';
+
+  const skills = discoverSkills(root, home);
+  const matches = matchSkills(skills, { stack, task });
+
+  const team = wf.team ? String(wf.team) : '';
+  const teamName = team ? path.basename(path.dirname(team)) : '';
+  const indep = (wf.gates || []).filter((g) => g && g.independent).flatMap((g) => g.stages || []);
+  const indepStages = [...new Set(indep)];
+
+  const plat = platform(env);
+  const adapter = plat && existsSync(path.join(root, '.agents/adapters', plat.name + '.md')) ? `.agents/adapters/${plat.name}.md` : '';
+  const v = verify(root, { env });
+  const q = openQuestions(ctx);
+  const lock = kitLock(root);
+
+  if (!stack) missing.push('stack [?]');
+  if (q === null && ctx) missing.push('CONTEXT "## Açık sorular" bölümü');
+
+  return {
+    root, kitVersion: card.kitVersion || '', profile: card.profile || card.kind || '', stack,
+    platform: plat, adapter,
+    skills: { total: skills.length, matches: matches.slice(0, 3) },
+    team: teamName, independentStages: indepStages,
+    openQuestions: q, next: nextStep(ctx),
+    verify: { fail: v.fail, warn: v.warn, findings: v.findings },
+    lock,
+    missing,
+  };
+}
+
+// Kit kilidi (ADR 0016): yok | geçersiz | temiz | sapma. Kit kökünde kilit beklenmez.
+function kitLock(root) {
+  const card = json(path.join(root, 'agent.config.json')) || {};
+  if (card.kind && card.kind !== 'project') return null;
+  let lock;
+  try { lock = readLock(root); } catch { return { state: 'invalid' }; }
+  if (!lock) return { state: 'none' };
+  if (validateLock(lock).length) return { state: 'invalid' };
+  const drift = lockStatus(root, lock).filter((e) => e.state !== 'clean');
+  return { state: drift.length ? 'drift' : 'clean', version: lock.kit.version, drift: drift.map((e) => e.path) };
+}
+
+export function formatOpen(r) {
+  const skill = r.skills.matches.length
+    ? r.skills.matches.map((s) => `${s.name} (${s.scope}; ${s.why.join(', ')})`).join(', ')
+    : `yok (${r.skills.total} skill tarandı, uyan yok → skills/README.md)`;
+  const team = r.team ? `${r.team}${r.independentStages.length ? ` (bağımsız inceleme: ${r.independentStages.join('/')})` : ''}` : 'yok';
+  const eksik = [...r.missing];
+  if (r.verify.fail) eksik.push(`verify ${r.verify.fail} FAIL`);
+  if (r.openQuestions) eksik.push(`${r.openQuestions} açık soru`);
+  const lines = [];
+  lines.push(`open: ${r.root}  (kit ${r.kitVersion || '?'} · profil ${r.profile || '?'})`);
+  lines.push(`Platform: ${r.platform ? `${r.platform.name} (${r.platform.evidence})${r.adapter ? ' → ' + r.adapter : ''}` : 'belirlenmedi → .agents/adapters/README.md tablosundan kendi adaptörünü oku'}`);
+  lines.push(`Stack: ${r.stack || '[?]'} / Skill: ${skill} / Ekip: ${team} / Mod: tek ajan; Review/Release → ekip + bağımsız inceleme / Eksik: ${eksik.length ? eksik.join('; ') : 'yok'}`);
+  if (r.lock) {
+    const l = r.lock;
+    lines.push('Kit kilidi: ' + (l.state === 'none' ? `yok (${LOCK_PATH}) — eski düzen; yükseltme öncesi adopt gerekir`
+      : l.state === 'invalid' ? `GEÇERSİZ (${LOCK_PATH}) — elle düzenleme; kit kökünden yeniden yaz`
+      : l.state === 'clean' ? `${l.version} · temiz`
+      : `${l.version} · SAPMA ${l.drift.length} dosya (${l.drift.slice(0, 3).join(', ')}${l.drift.length > 3 ? ', …' : ''}) — kit dosyasını elle değiştirme; node scripts/kit.mjs status`));
+  }
+  lines.push(`Denetim: verify ${r.verify.fail ? 'BAŞARISIZ' : 'TAMAM'} (${r.verify.fail} FAIL, ${r.verify.warn} WARN)`);
+  for (const f of r.verify.findings.slice(0, 5)) lines.push(`  [${f.severity}] ${f.id} ${f.message}${f.file ? ' → ' + f.file : ''}`);
+  lines.push(`Sıradaki adım: ${r.next || '[?] CONTEXT.md içinde yok'}`);
+  return lines.join('\n');
+}
+
+export function runOpenCli({ root, task = '', asJson = false, log = console.log } = {}) {
+  const r = open(root, { task });
+  log(asJson ? JSON.stringify(r, null, 2) : formatOpen(r));
+  return r.verify.fail ? 1 : 0;
+}

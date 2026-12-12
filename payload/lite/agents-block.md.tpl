@@ -40,7 +40,7 @@ powershell -ExecutionPolicy Bypass -File .agents\bin\verify.ps1
 # Oturum kapanış kontrolü
 powershell -ExecutionPolicy Bypass -File .agents\bin\sync-context.ps1
 
-# Stack doğrulaması: bu dosyanın proje bölümünde (§7)
+# Stack doğrulaması: bu dosyanın proje bölümünde
 ```
 
 ## 6. Bitirme kriteri

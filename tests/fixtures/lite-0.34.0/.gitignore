@@ -1,0 +1,8 @@
+
+.agents/sessions.json
+.agents/sessions.json.*.tmp
+.agents/logs/sessions.jsonl
+.agents/kit-alignment.json.*.tmp
+/.devin/developer.local.json
+/.devin/developer.local.json.*.tmp
+/.zwork/workflow-runs/

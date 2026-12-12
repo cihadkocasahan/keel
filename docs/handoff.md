@@ -2,10 +2,11 @@
 # Handoff — agent-env-setup
 
 - **Tarih:** 2026-12-12
-- **Son iş:** ADR 0016 dilim 3: `kit.mjs upgrade` (plan, `.kit-new`, yönetilen blok, `migrations/`), kit 0.35.0.
+- **Son iş:** ADR 0016 dilim 4: `kit.mjs adopt` (geriye dönük kilit, AGENTS.md bloğa çevrilir) ve `tests/fixtures/lite-0.34.0`.
 - **Durum:** Bulut oturumunda tamamlandı; Windows CI sonucu GitHub'da okunmalı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
+- Dilim 4: `scripts/lib/adopt.mjs` + `kit.mjs adopt`; `upgrade.mjs` verilen kilit ve AGENTS metniyle plan çıkarabiliyor (adopt dry-run); `manifest.mjs` `liteTransform`; fikstür `tests/fixtures/lite-0.34.0` ve `tests/adopt.test.mjs` (5 test); CI `fetch-depth: 0`.
 - Dilim 3: `scripts/lib/upgrade.mjs` + `kit.mjs upgrade`; `migrations/0.35.0.mjs` (proje metinlerinde yol çevirisi, `align.mjs` `rewriteProjectText`); kilit ve künye yazımı; `tests/upgrade.test.mjs` (karar tablosu, dry-run, ret durumları, CLI). 0.34.0 kitle kurulmuş kilitli proje yükseltildi: 74 değişiklik, 2 manual, `verify` TAMAM, ikinci çalıştırma yalnız manual satırlarını gösterdi.
 - Dilim 2b son kısım: yük şeması 2 (`lite.files` hedef → kaynak, `lite.retired`); lite kopya `.agents/bin/`; projeye giden `.md` metinlerinde kit yolları çevrilir; `AGENTS.md` yönetilen blok (`payload/lite/agents-block.md.tpl`, `scripts/lib/block.mjs`); `migrateLayout` eski düzeni taşır; `kit.mjs memory-sink`; `index.ps1` ince sarmalayıcı, `tests/index-parity.ps1` kalktı; `sync-kit.ps1` lite kopyaları Node'a devreder. Eski düzende kurulan bir proje taşındı ve `verify` TAMAM verdi.
 - Dilim 2b üçüncü kısım: `kit.mjs doc-check|docs-site|session-retro|project-workflow`; dört `.ps1` ince sarmalayıcı, çıktıları eski PowerShell sürümüyle karşılaştırıldı; `context close`, `checkpoint` ve `init --docs` PowerShell başlatmıyor (yalnız `memory-sink` kaldı); 10 yeni Node testi (toplam 52).
@@ -25,7 +26,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-Dilim 4: `node scripts/kit.mjs adopt <proje>` — kilitsiz eski projeyi içeri alır: `agent.config.json` `kitVersion` değerine karşılık gelen kit dosya haritasından kilidi geriye dönük kurar, eski `AGENTS.md`'nin kit bölümlerini yönetilen bloğa çevirir, sonra `upgrade` çalışır; `tests/fixtures/` altında eski sürüm projeleriyle yükseltme testi. Ardından dilim 5 (`projects/`, `kits/` kalkar; `sync-kit.ps1` upgrade sarmalayıcısı).
+Dilim 5: `projects/` ve `kits/` depodan kalkar; `sync-kit.ps1` dış projeler için `kit.mjs upgrade` (kilitli) ya da `adopt` (kilitsiz) çağıran sarmalayıcıya döner; MCP `kit_init_project` ve `production-converge` yeni düzene göre. Sonra tek Node yığınının kalanı: full profil, `verify.ps1` eski yolu, kit tarafı `_lib.ps1`.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->

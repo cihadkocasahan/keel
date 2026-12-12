@@ -1,0 +1,29 @@
+# Adaptör: <Runtime Adı>
+
+> Şablon — kendi runtime'ın için `.agents/adapters/<runtime>.md` olarak kopyala ve `README.md` tablosuna ekle.
+
+## 1. Runtime Kimliği ve Otomatik Yükleme
+
+- **Çalışma ortamı:** `<ad ve sürüm>`
+- **Kök yönlendirme dosyası (varsa):** `<AGENTS.md ve bu dosyaya işaret eden yol>`
+- **Yetenek keşfi:** `<çalışma ortamının okuduğu dizinler ve keşfi doğrulama komutu>`
+- **Otomatik Hook / Steering Mekanizması:** `<varsa dosya yolu veya yok>`
+
+## 2. Bu Runtime'a Özel İhtiyaçlar ve Kısıtlar
+
+- `<örn. subagent izinleri, worktree davranışı, shell farkları>`
+
+## 3. Subagent / Swarm / Loop Eşlemesi (`.agents/workflows/orchestration.md`)
+
+- **Alt ajan ve paralel yürütme:** `<mevcut araç ve kapsam aktarımı>`
+- **Bağımsız inceleme:** `<inceleyiciye revizyon ve kabul ölçütlerini aktarma yolu>`
+- **Doğrulama Döngüsü (Loop):** `<örn. test + verify.ps1 yeşil olana kadar; 2 tekrar kilidi>`
+- **Kısıt / Sınır:** `<örn. derinlik max 2, implementer != reviewer>`
+
+## 4. Bilinen Ortam Tuzakları
+
+- `<keşfedilen hata, encoding, timeout veya araç uyumsuzluğu>`
+
+## 5. Diğer Agent'lara Notlar
+
+- `<diğer oturumların bilmesi gereken koordinasyon bilgisi>`

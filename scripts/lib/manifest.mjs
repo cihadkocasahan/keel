@@ -54,8 +54,12 @@ export function rewritePaths(text, rewrites) {
 // Lite kopyada .md dosyasının projeye yazılan baytları (Get-LiteFileBytes ile aynı kural):
 // `@profile:full` bölümleri çıkar, kit yolları proje yollarına çevrilir.
 export function liteBytes(absPath, rewrites = []) {
-  const bytes = readFileSync(absPath);
-  if (path.extname(absPath) !== '.md') return bytes;
+  return liteTransform(readFileSync(absPath), absPath, rewrites);
+}
+
+// liteBytes'ın bellekteki baytlar için hali (adopt kitin eski sürümlerini Git'ten okur).
+export function liteTransform(bytes, name, rewrites = []) {
+  if (path.extname(name) !== '.md') return bytes;
   const text = bytes.toString('utf8');
   let out = text.includes('<!-- @profile:full -->') ? text.replace(PROFILE_BLOCK, '') : text;
   if (rewrites.length) out = rewritePaths(out, rewrites);

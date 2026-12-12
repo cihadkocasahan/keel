@@ -103,7 +103,6 @@ node mcp/kit-server.mjs
 # Tariften yeniden üretim: projeyi sil → recipe/ ile sıfırdan üret → kapılar (-Force şart)
 .\scripts\rebuild-project.ps1 -Project projects/<proje> -DryRun
 .\scripts\rebuild-project.ps1 -Project projects/<proje> -Force
-# Tarif carry taşımıyorsa kod kaybı uyarı olarak söylenir (src/ varsa).
 
 # Üretim doğrulama: gerçek projeyi yıkmadan kopya doğur → sil → tekrar üret → çıktı aynı mı
 .\scripts\production-converge.ps1
@@ -115,6 +114,7 @@ node scripts/kit.mjs verify
 node scripts/kit.mjs status                     # projede: kit dosyalarında sapma (kilit)
 node scripts/kit.mjs manifest --profile lite    # kitte: projeye yazılan dosyalar + SHA-256 (yük: payload/payload.json)
 node scripts/kit.mjs upgrade <proje> --dry-run  # kitte: yükseltme planı; --dry-run'sız uygular
+node scripts/kit.mjs adopt <proje> --dry-run    # kitte: kilitsiz eski proje
 
 # PowerShell olmayan kabukta asgari ölçüm (placeholder · boş zorunlu blok · devir tutarlılığı)
 node scripts/handoff-check.mjs
@@ -126,12 +126,12 @@ node scripts/handoff-check.mjs
 # Bellek notu (yerel .zwork/memory/notes.jsonl; mem0: Zed mem0-mcp ya da MEM0_BASE_URL + MEM0_API_KEY)
 .\scripts\memory-sink.ps1 -Message "..." -Project <proje> -Sha <kısa-sha> -Next "..."
 
-# Platform köprüsü: `.agents/skills` okuyan editörler (Zed/Cursor/Antigravity) yetenekleri görsün
+# Platform köprüsü: `.agents/skills` okuyan editörler (Zed/Cursor/Antigravity) için
 .\scripts\link-skills.ps1
 .\scripts\link-skills.ps1 -Project projects/<proje>
 ```
 
-**PowerShell yoksa** (Linux/macOS/bulut ajanı): `.ps1` betikleri çalışmaz. Node ile çalışanlar: `node scripts/kit.mjs verify` (**tam denetim**, `verify.ps1` ile eşdeğer; `tests/verify-parity.ps1` ölçer), `kit.mjs session|checkpoint|context|doc-check|docs-site|session-retro|project-workflow|memory-sink` (aynı adlı `.ps1`; `context` = `sync-context`), `node scripts/handoff-check.mjs` (asgari ölçüm), `node mcp/kit-server.mjs` (MCP; PowerShell yoksa açık mesaj verir ve `kit_verify` asgari ölçüme düşer), `node scripts/link-skills.mjs` (platform yetenek köprüleri), `node tests/lint-ps-strings.mjs` + `node tests/mcp-smoke.mjs` + `node --test tests/workflow.test.mjs` (kit geliştirici testleri). Ölçemediğini "doğrulandı" diye yazma; riski raporla.
+**PowerShell yoksa** (Linux/macOS/bulut ajanı): `.ps1` betikleri çalışmaz. Node ile çalışanlar: `node scripts/kit.mjs verify` (**tam denetim**, `verify.ps1` ile eşdeğer; `tests/verify-parity.ps1` ölçer), `kit.mjs session|checkpoint|context|doc-check|docs-site|session-retro|project-workflow|memory-sink` (aynı adlı `.ps1`; `context` = `sync-context`), `node scripts/handoff-check.mjs` (asgari ölçüm), `node mcp/kit-server.mjs` (MCP; PowerShell yoksa açık mesaj verir ve `kit_verify` asgari ölçüme düşer), `node scripts/link-skills.mjs` (platform yetenek köprüleri), `node --test "tests/*.test.mjs"` + `tests/lint-ps-strings.mjs` + `tests/mcp-smoke.mjs` (kit testleri). Ölçemediğini "doğrulandı" diye yazma; riski raporla.
 
 `ask.ps1 -NonInteractive` varsayılanlarla doldurur (CI/duman testi için). `fill.ps1 -Out <yol>` çıktıyı ezer (birden çok spec için: `-Out specs/002-x/spec.md`).
 
@@ -166,9 +166,9 @@ designer/              initiator katmanı: DESIGNER.md + briefs/ (şablon tasar�
 templates/             *.md — üretilmiş anchor'lı şablonlar (15 adet)
 skills/                tek başına yetenekler (SKILL.md) — paketler ve proje türevleri
 payload/               projeye giden yük: payload.json + lite/*.tpl; lite projede kit .agents/bin'de, AGENTS.md'de kit:begin/end bloğu
-scripts/               kit.mjs + lib/ (Node çekirdeği; `node scripts/kit.mjs help`) · link-skills.mjs (Node, platform yetenek köprüsü) · new-project · init-project · align-project · new-template · new-kit · new-skill · new-skills · extend-skill · new-team · sync-kit · sync-context · session · session-retro · doc-check · docs-site · project-workflow · checkpoint · ask · fill · verify · index · team · flow-test · flow-converge · alignment-test · rebuild-project · _lib
+scripts/               kit.mjs + lib/ (Node çekirdeği; `node scripts/kit.mjs help`) · link-skills.mjs · new-project · init-project · align-project · new-template · new-kit · new-skill · new-skills · extend-skill · new-team · sync-kit · sync-context · session · session-retro · doc-check · docs-site · project-workflow · checkpoint · ask · fill · verify · index · team · flow-test · flow-converge · alignment-test · rebuild-project · _lib
 teams/                 ekipler (TEAM.md + members/<slug>/SKILL.md)
-tests/                 yalnız kit kökü için kalıcı testler: `self-test.ps1`, `evals.ps1`, `verify-parity.ps1`; PowerShell'siz çalışanlar `lint-ps-strings.mjs`, `mcp-smoke.mjs`, `*.test.mjs` (projelere taşınmaz)
+tests/                 yalnız kit kökü için kalıcı testler: `self-test.ps1`, `evals.ps1`, `verify-parity.ps1`, `fixtures/`; PowerShell'siz çalışanlar `lint-ps-strings.mjs`, `mcp-smoke.mjs`, `*.test.mjs` (projelere taşınmaz)
 projects/              kitten türetilmiş projeler (kendi `recipe/` tarifini taşır)
 kits/                  kitten üretilmiş yeni fabrikalar
 docs/adr/              bu kitin kendi kararları

@@ -10,6 +10,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        # adopt, eski projelerdeki kit kopyalarını kitin Git geçmişiyle tanır (tests/adopt.test.mjs).
+        with:
+          fetch-depth: 0
       # node --test glob deseni Node 21+ ister; runner'ın varsayılan Node 20'si dosyaları bulamaz.
       - uses: actions/setup-node@v4
         with:
@@ -85,6 +88,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        # adopt, eski projelerdeki kit kopyalarını kitin Git geçmişiyle tanır (tests/adopt.test.mjs).
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22

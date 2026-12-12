@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "kind": "project",
+  "name": "Eski Lite",
+  "slug": "eski-lite",
+  "kitVersion": "0.34.0",
+  "initializedAt": "2026-12-12T03:28:15",
+  "updatedAt": "2026-12-12T03:28:15",
+  "answers": "",
+  "templates": [],
+  "outputs": [
+    "AGENTS.md",
+    "CONTEXT.md",
+    "CHANGELOG.md",
+    "docs/handoff.md"
+  ],
+  "history": [
+    {
+      "at": "2026-12-12T03:28:15",
+      "action": "init",
+      "kitVersion": "0.34.0"
+    }
+  ],
+  "profile": "lite",
+  "stack": "generic",
+  "sourceKit": "/tmp/k034"
+}

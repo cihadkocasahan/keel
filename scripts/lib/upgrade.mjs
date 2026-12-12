@@ -64,11 +64,12 @@ function readCard(target) {
 }
 
 // Planı çıkarır; diske yazmaz. Göç adımları dryRun ile çalıştırılıp değiştirecekleri listelenir.
-export async function planUpgrade(kitRoot, target, { git = true } = {}) {
+// lock / agentsText: adopt'un dry-run'ı diske yazmadan kurduğu kilidi ve AGENTS.md metnini verir.
+export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock = null, agentsText = null } = {}) {
   const card = readCard(target);
   if (card?.kind === 'kit') throw Object.assign(new Error(`hedef bir kit (kind=kit); upgrade projeler içindir: ${target}`), { exitCode: 2 });
-  let lock;
-  try { lock = readLock(target); }
+  let lock = givenLock;
+  if (!lock) try { lock = readLock(target); }
   catch (e) { throw Object.assign(new Error(`kilit okunamadı (${e.message})`), { exitCode: 1 }); }
   if (!lock) {
     throw Object.assign(new Error(`${LOCK_PATH} yok — kilitsiz (eski düzen) proje. Önce içeri al: node <kit>/scripts/kit.mjs adopt "${target}" (ADR 0016, dilim 4)`), { exitCode: 1 });
@@ -114,8 +115,8 @@ export async function planUpgrade(kitRoot, target, { git = true } = {}) {
 
   if (profile === 'lite') {
     const agentsFile = path.join(target, 'AGENTS.md');
-    if (existsSync(agentsFile)) {
-      const text = readFileSync(agentsFile, 'utf8');
+    if (agentsText !== null || existsSync(agentsFile)) {
+      const text = agentsText ?? readFileSync(agentsFile, 'utf8');
       let found = null;
       try { found = findBlock(text); }
       catch (e) { manual.push({ path: 'AGENTS.md', reason: e.message }); found = undefined; }
