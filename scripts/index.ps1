@@ -404,7 +404,6 @@ $components = @(
     @{ N = 'Dizin'; P = 'INDEX.md' },
     @{ N = 'CI'; P = '.github/workflows/verify.yml' },
     @{ N = 'MCP sunucusu'; P = 'mcp/kit-server.mjs' },
-    @{ N = 'Kütük (yerel)'; P = 'docs/team' },
     @{ N = 'Hook (Claude Code)'; P = '.claude/settings.json' },
     @{ N = 'Steering (Kiro)'; P = '.kiro/steering' },
     @{ N = 'Rules (Cursor)'; P = '.cursor/rules' },

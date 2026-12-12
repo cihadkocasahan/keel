@@ -214,7 +214,7 @@ export function buildIndex(root) {
     ['Denetim kuralları', '.agents/rules/audit.rules'], ['Terminoloji', '.agents/rules/terminology.md'], ['Şablonlar', 'templates'], ['Şemalar', '.agents/schemas'],
     ['Komutlar', 'scripts'], ["Skill'ler", 'skills'], ['Ekipler', 'teams'], ['Personalar', '.agents/personas'], ['İş akışı', '.agents/workflows/lifecycle.md'],
     ['Designer', 'designer/DESIGNER.md'], ['Dizin', 'INDEX.md'], ['CI', '.github/workflows/verify.yml'], ['MCP sunucusu', 'mcp/kit-server.mjs'],
-    ['Kütük (yerel)', 'docs/team'], ['Hook (Claude Code)', '.claude/settings.json'], ['Steering (Kiro)', '.kiro/steering'], ['Rules (Cursor)', '.cursor/rules'],
+    ['Hook (Claude Code)', '.claude/settings.json'], ['Steering (Kiro)', '.kiro/steering'], ['Rules (Cursor)', '.cursor/rules'],
     ['Instructions (Copilot)', '.github/copilot-instructions.md'], ['Context (Gemini)', 'GEMINI.md']]) {
     let state = existsSync(path.join(root, p)) || p === 'INDEX.md' ? 'var' : required.has(p) ? 'eksik' : 'yok — gerekmez';
     add(`| ${n} | \`${p}\` | ${state} |`);
@@ -237,7 +237,9 @@ export function runIndexCli({ root, check = false, asJson = false, out = 'INDEX.
   const outPath = path.isAbsolute(out) ? out : path.join(root, out);
   const existing = isFile(outPath) ? readText(outPath) : '';
   if (check) {
-    if (existing === markdown) { console.log('INDEX: güncel'); return 0; }
+    // Satır sonu platforma göre (os.EOL) değişir; Windows'ta üretilen dizin Linux'ta da güncel sayılır.
+    const eol = (s) => s.replace(/\r\n/g, '\n');
+    if (eol(existing) === eol(markdown)) { console.log('INDEX: güncel'); return 0; }
     console.log('INDEX: BAYAT — `.\\scripts\\index.ps1` çalıştır ve commit et.');
     return 1;
   }

@@ -183,7 +183,6 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | Dizin | `INDEX.md` | var |
 | CI | `.github/workflows/verify.yml` | var |
 | MCP sunucusu | `mcp/kit-server.mjs` | var |
-| Kütük (yerel) | `docs/team` | var |
 | Hook (Claude Code) | `.claude/settings.json` | yok — gerekmez |
 | Steering (Kiro) | `.kiro/steering` | yok — gerekmez |
 | Rules (Cursor) | `.cursor/rules` | yok — gerekmez |

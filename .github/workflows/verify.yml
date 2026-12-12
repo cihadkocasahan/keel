@@ -10,6 +10,10 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      # node --test glob deseni Node 21+ ister; runner'ın varsayılan Node 20'si dosyaları bulamaz.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
       - name: Verify kit (strict)
         shell: powershell
@@ -85,7 +89,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Verify kit and every copy with Node (strict)
         run: |
           node scripts/kit.mjs verify --strict
