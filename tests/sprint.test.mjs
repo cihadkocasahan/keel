@@ -69,6 +69,9 @@ test('develop-master: aç, kapat → milestone commit, master\'a merge + tag, de
   assert.equal(r.status, 0, out(r));
   assert.equal(state(root).sprints[0].status, 'closed');
   assert.deepEqual(tags(root), ['sprint-001']);
+  const changelog = readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
+  assert.match(changelog, /## \[Unreleased\]\r?\n\r?\n## \[sprint-001\] - \d{4}-\d{2}-\d{2}\r?\n\r?\n- İlk `lite`/, 'Unreleased sürüm bölümüne taşındı');
+  assert.match(git(root, ['show', '--name-only', '--format=', 'develop']).stdout, /CHANGELOG\.md/);
   assert.equal(git(root, ['branch', '--show-current']).stdout.trim(), 'develop');
   assert.ok(isAncestor(root, 'develop', 'master'), 'develop master\'a birleşti');
   assert.ok(readdirSync(path.join(root, 'docs/handoffs')).some((f) => f.includes('sprint-001')), 'milestone devri yazıldı');

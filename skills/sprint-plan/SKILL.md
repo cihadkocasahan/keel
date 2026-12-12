@@ -1,7 +1,7 @@
 ---
 name: sprint-plan
 description: "Alt dilimleri sprintlere böler: her sprintin hedefi, kapsamı, kapasitesi (S/M/L), kapıları ve demo anı ayrı bir `docs/sprint-NNN.md` olarak yazılır; iş dilimlere ayrıldıktan sonra, uygulamaya geçmeden önce kullanılır."
-version: 0.2.0
+version: 0.2.1
 updated: 2026-12-12
 based_on: coding-work-plan, spec-to-slices
 ---
@@ -38,7 +38,7 @@ based_on: coding-work-plan, spec-to-slices
 8. Doğrula: `node scripts/kit.mjs verify --strict` 0 FAIL, `node scripts/kit.mjs index --check` 0; sprint kapsamı iş listesiyle birebir eşleşiyor mu.
 9. Devret: `CONTEXT.md` → "Sıradaki adım" = sprint 1'in ilk alt dilimi.
 10. Sprinti aç: `node scripts/kit.mjs sprint open NNN` (aynı anda tek açık sprint; iş dalı `agent.config.json` → `branchStrategy`).
-11. Sprinti kapat: `node scripts/kit.mjs sprint close NNN` (önce `--dry-run`): kapılar + `verify --strict` yeşilse milestone checkpoint, dal stratejisine göre merge + tag.
+11. Sprinti kapat: `node scripts/kit.mjs sprint close NNN` (önce `--dry-run`): kapılar + `verify --strict` yeşilse `CHANGELOG.md` → `[Unreleased]` satırları `[sprint-NNN] - <tarih>` bölümüne taşınır, milestone checkpoint, dal stratejisine göre merge + tag.
 <!-- @end -->
 
 ## 4. Çıktılar

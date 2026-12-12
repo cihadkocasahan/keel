@@ -3,7 +3,8 @@
 //   node kit.mjs sprint open <NNN>      docs/sprint-NNN.md (sprint-plan ile yazılmış) açık sprint olur; tek açık sprint
 //   node kit.mjs sprint close <NNN> [--dry-run] [--no-release] [--tag <ad>] [--message "<özet>"]
 //        1) kapılar: sprint dosyasının GATES bloğundaki her `komut` (çıkış 0 beklenir) + verify --strict
-//        2) .agents/sprints.json kapandı yazılır; checkpoint --milestone sprint-NNN (devir + milestone notu + commit)
+//        2) .agents/sprints.json kapandı yazılır; CHANGELOG [Unreleased] girdileri [<tag>] - <tarih> bölümüne taşınır;
+//           checkpoint --milestone sprint-NNN (devir + milestone notu + commit)
 //        3) sürüm, dal stratejisine göre (ADR 0017):
 //           develop-master: master'a develop --no-ff merge + tag · trunk: master üzerinde tag ·
 //           gitflow: release/sprint-NNN → master merge + tag → develop geri merge
@@ -140,6 +141,29 @@ export function openSprint(root, value, { log = console.log } = {}) {
 
 const binOf = (root) => (existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts');
 
+// CHANGELOG.md "## [Unreleased]" altındaki girdileri "## [<başlık>] - <tarih>" bölümüne taşır; Unreleased boş kalır.
+// Döner: taşınan satır sayısı (0: dosya yok, bölüm yok ya da boş).
+export function rollChangelog(root, heading, { date = isoLocal().slice(0, 10), dryRun = false } = {}) {
+  const file = path.join(root, 'CHANGELOG.md');
+  if (!existsSync(file)) return 0;
+  const text = readFileSync(file, 'utf8');
+  const nl = text.includes('\r\n') ? '\r\n' : '\n';
+  const m = /^##\s*\[Unreleased\][^\r\n]*\r?\n/im.exec(text);
+  if (!m) return 0;
+  const start = m.index + m[0].length;
+  const rest = text.slice(start);
+  const next = /^##\s/m.exec(rest);
+  const body = (next ? rest.slice(0, next.index) : rest).replace(/^\s+|\s+$/g, '');
+  const count = body.split(/\r?\n/).filter((l) => l.trim()).length;
+  if (!count) return 0;
+  if (!dryRun) {
+    const tail = next ? rest.slice(next.index) : '';
+    const out = text.slice(0, start) + nl + `## [${heading}] - ${date}` + nl + nl + body + nl + (tail ? nl + tail : '');
+    writeFileSync(file, out);
+  }
+  return count;
+}
+
 export async function closeSprint(kitRoot, root, value, { dryRun = false, noRelease = false, tag = '', message = '', log = console.log, runner } = {}) {
   const no = sprintNo(value);
   if (!no) throw fail('sprint close: sprint numarası gerekli (ör. 001)');
@@ -171,15 +195,23 @@ export async function closeSprint(kitRoot, root, value, { dryRun = false, noRele
   log('kapılar:');
   const gates = await runGates(root, no, { log, runner });
   if (gates.some((g) => !g.ok)) { log(`SPRINT ${no}: kapılar kırmızı — kapanmadı.`); return 1; }
-  if (dryRun) { log(`DRY-RUN: kapılar yeşil; kapanış, commit ve sürüm (${noRelease || !repo ? 'yok' : tagName}) yazılmadı.`); return 0; }
+  if (dryRun) {
+    const n = rollChangelog(root, tagName, { dryRun: true });
+    if (n) log(`  CHANGELOG: [Unreleased] altındaki ${n} satır [${tagName}] bölümüne taşınacak`);
+    log(`DRY-RUN: kapılar yeşil; kapanış, commit ve sürüm (${noRelease || !repo ? 'yok' : tagName}) yazılmadı.`);
+    return 0;
+  }
 
   Object.assign(entry, { status: 'closed', closedAt: isoLocal(), strategy: st.name, gates: gates.map((g) => ({ gate: g.gate, ok: g.ok })) });
   if (repo && !noRelease) entry.tag = tagName;
   writeState(root, state);
+  // Sürüm notu: Unreleased girdileri sprint bölümüne geçer (tag ile aynı ad); kapanış commit'ine girer.
+  const rolled = rollChangelog(root, tagName);
+  if (rolled) log(`  CHANGELOG: ${rolled} satır [${tagName}] bölümüne taşındı`);
   if (!repo) { log(`sprint ${no} kapandı (git yok: commit ve sürüm atlandı).`); return 0; }
 
   const { checkpoint } = await import('./checkpoint.mjs');
-  const cp = await checkpoint(kitRoot, { project: root, cwd: root, files: [STATE], milestone: `sprint-${no}`, skipGates: true,
+  const cp = await checkpoint(kitRoot, { project: root, cwd: root, files: rolled ? [STATE, 'CHANGELOG.md'] : [STATE], milestone: `sprint-${no}`, skipGates: true,
     message: message || `chore: close sprint ${no}` }, log);
   if (cp !== 0) { log(`SPRINT ${no}: kapanış commit'i atılamadı (checkpoint ${cp}).`); return 1; }
   if (noRelease) { log(`SPRINT ${no}: kapandı; sürüm adımı istenmedi.`); return 0; }
