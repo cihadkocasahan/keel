@@ -31,7 +31,8 @@ node .agents/bin/kit.mjs open --task "<istek>"
 node .agents/bin/kit.mjs verify
 node .agents/bin/kit.mjs status   # kit dosyalarında sapma (kilit: .agents/kit.lock.json)
 
-# Kit yükseltmesi: open "Kit güncellemesi" diyorsa ya da kullanıcı isterse. Önce plan, sonra uygula;
+# Kit yükseltmesi: open "Kit hizası" bekleyen değişiklik ya da "Kit güncellemesi" diyorsa veya kullanıcı isterse;
+# "kit klasörü bilinmiyor" diyorsa kullanıcıya kit klasörünü sor, AGENT_KIT_DIR=<kit> ile tekrarla. Önce plan, sonra uygula;
 # [manual] satırlarını çöz (.kit-new'i dosyayla birleştir, sonra sil), verify ile bitir, ayrı commit at.
 node .agents/bin/kit.mjs upgrade --dry-run
 

@@ -3,6 +3,7 @@
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { verify } from './verify.mjs';
 import { checkBranches, readStrategy } from './branch.mjs';
 import { LOCK_PATH, lockStatus, readLock, validateLock } from './lock.mjs';
@@ -204,8 +205,51 @@ export function formatOpen(r) {
   return lines.join('\n');
 }
 
-export function runOpenCli({ root, task = '', asJson = false, log = console.log } = {}) {
-  const r = open(root, { task });
-  log(asJson ? JSON.stringify(r, null, 2) : formatOpen(r));
+// Proje kitle hizalı mı (sürüm aynı olsa da): kit bulunursa onun yükseltme planı kuru çalıştırılır (dosya yazmaz).
+// Kit yolu künyedeki sourceKit, AGENT_KIT_DIR ya da ~/.agent-env-setup; hiçbiri yoksa ajan kullanıcıya sorar.
+export async function kitAlignment(root, { env = process.env } = {}) {
+  const card = json(path.join(root, 'agent.config.json')) || {};
+  if (isKitRoot(root) || (card.kind && card.kind !== 'project')) return null;
+  const kit = findKit(root, env);
+  if (!kit) return { state: 'unknown' };
+  if (!existsSync(path.join(root, LOCK_PATH))) return { state: 'nolock', kit };
+  try {
+    const { planUpgrade } = await import(pathToFileURL(path.join(kit, 'scripts/lib/upgrade.mjs')).href);
+    const plan = await planUpgrade(kit, root, { git: false });
+    const changes = plan.actions.filter((a) => a.action !== 'keep').length
+      + plan.migrations.reduce((n, m) => n + m.changes.length, 0) + (plan.reconcile ?? []).length;
+    return { state: changes || plan.manual.length ? 'behind' : 'aligned', kit, changes, manual: plan.manual.length, to: plan.to.version };
+  } catch (e) {
+    return { state: 'error', kit, error: e.message };
+  }
+}
+
+export function formatAlignment(a, bin) {
+  if (!a) return '';
+  const up = `node ${bin}/kit.mjs upgrade --dry-run, sonra --dry-run olmadan; manual / .kit-new satırlarını çöz, verify ile bitir`;
+  if (a.state === 'unknown') return `Kit hizası: kit klasörü bilinmiyor — kullanıcıya kit klasörünü sor; AGENT_KIT_DIR=<kit> ile open'ı tekrarla (upgrade künyedeki sourceKit'i yazar)`;
+  if (a.state === 'nolock') return `Kit hizası: kilit yok → ${up} (kilitsizse adopt yapar) · kit ${a.kit}`;
+  if (a.state === 'error') return `Kit hizası: ölçülemedi (${a.error}) · kit ${a.kit}`;
+  if (a.state === 'aligned') return `Kit hizası: hizalı · kit ${a.kit}`;
+  return `Kit hizası: ${a.changes} değişiklik${a.manual ? `, ${a.manual} manual` : ''} bekliyor (kit ${a.to}) — ${up} · kit ${a.kit}`;
+}
+
+export async function runOpenCli({ root, task = '', asJson = false, log = console.log, env = process.env } = {}) {
+  const r = open(root, { task, env });
+  r.alignment = await kitAlignment(r.root, { env });
+  if (asJson) log(JSON.stringify(r, null, 2));
+  else {
+    const text = formatOpen(r);
+    const line = formatAlignment(r.alignment, existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts');
+    if (!line) log(text);
+    else {
+      // Kilit (ve varsa "Kit güncellemesi") satırının altına: sürüm aynı olsa da bekleyen kit farkını söyler.
+      const out = text.split('\n');
+      let at = out.findIndex((l) => l.startsWith('Kit güncellemesi:'));
+      if (at < 0) at = out.findIndex((l) => l.startsWith('Kit kilidi:'));
+      out.splice(at >= 0 ? at + 1 : 2, 0, line);
+      log(out.join('\n'));
+    }
+  }
   return r.verify.fail ? 1 : 0;
 }
