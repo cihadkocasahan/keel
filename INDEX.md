@@ -84,8 +84,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 | Komut | İş |
 |---|---|
-| `_lib` | _lib.ps1 — scriptler arası ortak yardımcılar (dot-source edilir, doğrudan çalıştırılmaz). |
-| `alignment-test` | alignment-test.ps1 — "taze ajan hizalanma" testi. |
+| `alignment-test` | alignment-test.ps1 — "taze ajan hizalanma" testi: hafızasız bir ajan yalnız proje dosyalarından |
 | `align-project` | align-project.ps1 — Mevcut / eski bir projeyi kayipsiz olarak agentic harness standardina hizalar. |
 | `ask` | ask.ps1 — Şemadan soru sorar, cevapları .answers/<id>.json dosyasına yazar. |
 | `checkpoint` | checkpoint.ps1 — Kapıları koşar, sonra commit atar. "Bitti" ile "kaydedildi" arasındaki boşluğu kapatır. |
@@ -93,8 +92,8 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs-site` | docs-site.ps1 — Standart MkDocs dokumantasyon iskeleti, build ve canli onizleme. |
 | `extend-skill` | extend-skill.ps1 — Var olan bir skillden projeye özel türev üretir. |
 | `fill` | fill.ps1 — Cevapları şablondaki anchor'lara basar, anchor'lı markdown üretir. |
-| `flow-converge` | flow-converge.ps1 — Hattı olgunlaşana kadar koşturur: flow-test'i tekrarlar, aynı hata tekrarlarsa durur. |
-| `flow-test` | flow-test.ps1 — Uçtan uca akış testi (v2): proje doğuşu + fabrika üretimi (şablon, skill, ekip). |
+| `flow-converge` | flow-converge.ps1 — flow-test'i tekrar koşar; hat ardışık yeşil turlarla olgunlaşmalı. |
+| `flow-test` | flow-test.ps1 — uçtan uca akış testi: MCP ile proje doğuşu, şablon/skill/ekip üretimi ve kapılar (R14, R24, R23). |
 | `index` | index.ps1 — Deponun makine üretimli dizini: ne nerede + tekrar raporu. |
 | `init-project` | init-project.ps1 — Evrensel iskeleti o projeye özel doldurur (lite veya full profil). |
 | `install-global-bootstrap` | install-global-bootstrap.ps1 — project-bootstrap skill'ini bu PC'deki tum ajan dizinlerine kurar. |
@@ -108,7 +107,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `new-template` | new-template.ps1 — Briften şablon + şema üretir (designer katmanı). |
 | `production-converge` | production-converge.ps1 — "Sil → üret → doğrula" hattını tekrarlar ve çıktının aynı olduğunu kanıtlar. |
 | `project-workflow` | project-workflow.ps1 - Inspect project roles and verify delivery evidence. |
-| `project-workflow-test` | Project workflow smoke checks. Only fixture projects in a new temp directory. |
+| `project-workflow-test` | project-workflow-test.ps1 — projelere giden PowerShell giriş noktalarının duman testi. |
 | `rebuild-project` | rebuild-project.ps1 — Bir projeyi kendi recipe/ tarifinden sıfırdan yeniden üretir. |
 | `session` | session.ps1 — Paralel ve sıralı AI ajan oturum takibi, kapsam kilidi ve devir kaydı. |
 | `session-retro` | session-retro.ps1 — Yerel oturum izleri ve doğrulama çıktılarından tekrarlayan tuzakları/iyileştirmeleri çıkarır. |
@@ -184,4 +183,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 20 · Ekip: 3 · Script: 33 · Doküman: 28
+- Şablon: 15 · Şema: 14 · Skill: 20 · Ekip: 3 · Script: 32 · Doküman: 28

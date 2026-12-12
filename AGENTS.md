@@ -131,7 +131,7 @@ node scripts/handoff-check.mjs
 .\scripts\link-skills.ps1 -Project projects/<proje>
 ```
 
-**PowerShell yoksa** (Linux/macOS/bulut ajanı): `.ps1` betikleri çalışmaz. Node ile çalışanlar: `node scripts/kit.mjs verify` (**tam denetim**, `verify.ps1` ile eşdeğer; `tests/verify-parity.ps1` ölçer), `kit.mjs session|checkpoint|context|doc-check|docs-site|session-retro|project-workflow|memory-sink` (aynı adlı `.ps1`; `context` = `sync-context`), `node scripts/handoff-check.mjs` (asgari ölçüm), `node mcp/kit-server.mjs` (MCP; PowerShell yoksa açık mesaj verir ve `kit_verify` asgari ölçüme düşer), `node scripts/link-skills.mjs` (platform yetenek köprüleri), `node --test "tests/*.test.mjs"` + `tests/lint-ps-strings.mjs` + `tests/mcp-smoke.mjs` (kit testleri). Ölçemediğini "doğrulandı" diye yazma; riski raporla.
+**PowerShell yoksa** (Linux/macOS/bulut ajanı): `.ps1` betikleri çalışmaz. Node ile çalışanlar: `node scripts/kit.mjs verify` (**tam denetim**, `verify.ps1` ile eşdeğer; `tests/verify-parity.ps1` ölçer), `kit.mjs session|checkpoint|context|init|align|sync|flow-test|alignment-test|rebuild|production-converge` ve diğerleri (aynı adlı `.ps1` ince sarmalayıcı; `context` = `sync-context`; liste: `kit.mjs help`), `node scripts/handoff-check.mjs` (asgari ölçüm), `node mcp/kit-server.mjs` (MCP, PowerShell'siz), `node scripts/link-skills.mjs` (platform yetenek köprüleri), `node --test "tests/*.test.mjs"` + `tests/lint-ps-strings.mjs` + `tests/mcp-smoke.mjs` (kit testleri). Ölçemediğini "doğrulandı" diye yazma; riski raporla.
 
 Uygulama Node'da: `node scripts/kit.mjs ask|fill <şema>`. `-NonInteractive` varsayılanlarla doldurur (CI). `fill -Out <yol>` çıktıyı ezer (ör. `-Out specs/002-x/spec.md`).
 

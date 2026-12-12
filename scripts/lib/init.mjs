@@ -9,7 +9,7 @@
 // yenilenir, proje malı dosyalar (AGENTS.md, CONTEXT.md, ekip, profil) korunur, agent.config.json
 // geçmişi sürer ve etkilenen yollar .agents/kit-alignment.json'a yazılır.
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { buildManifest, liteBytes, liteEntries, loadPayload, pathRewrites, rewritePaths } from './manifest.mjs';
@@ -292,6 +292,47 @@ async function runFullInit({ kitRoot, name, target, stack, initGit, force, docs,
   console.log('  2) node scripts/kit.mjs open --task "<istek>"');
   console.log('  3) node scripts/kit.mjs ask prd');
   return 0;
+}
+
+// kit.mjs init komutu: hedefi belirler, sonra runInitCli'yi çağırır.
+//   --path <klasör>         hedefin kendisi
+//   --destination <klasör>  hedefin üst klasörü; hedef <klasör>/<slug>
+//   (ikisi de yoksa)        lite: etkileşimliyse sorar, değilse kitin yanındaki <slug>; full: kitin yanındaki <slug>
+//   --new                   hedef zaten varsa kurmaz (eski new-project)
+//   --replace               hedef varsa önce siler (eski new-project -Force); kit kökü ve kitin üst klasörleri silinmez
+//   --align-if-project      hedefte agent.config.json varsa --align ile hizalar (eski init-project.ps1 davranışı)
+export async function runInitCommand(kitRoot, o) {
+  const name = o._?.[0] ?? (o.name === true ? '' : o.name);
+  const profile = o.profile ? String(o.profile) : 'lite';
+  const str = (v) => (v && v !== true ? String(v) : '');
+  const slug = slugify(name ?? '');
+  if (!slug) { console.error(`init: proje adı boş olamaz: '${name ?? ''}'`); return 2; }
+  const explicitNonInteractive = !!(o['non-interactive'] || o.noninteractive);
+  let target = str(o.path) ? path.resolve(str(o.path)) : str(o.destination) ? path.join(path.resolve(str(o.destination)), slug) : '';
+  const fallback = path.join(path.dirname(kitRoot), slug);
+  if (!target && profile === 'lite' && !explicitNonInteractive && process.stdin.isTTY) {
+    const { createInterface } = await import('node:readline/promises');
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    try {
+      const answer = (await rl.question(`Hedef proje klasörü (kit dışı önerilir) [${fallback}]: `)).trim();
+      target = answer ? path.resolve(answer) : fallback;
+    } finally { rl.close(); }
+  }
+  if (o.new && !o.replace && existsSync(target || fallback)) {
+    console.error(`init: hedef klasör zaten var: ${target || fallback}\n  Üzerine yazmak için --replace (new-project.ps1 -Force) kullan.`);
+    return 2;
+  }
+  if (o.replace && existsSync(target || fallback)) {
+    const doomed = target || fallback;
+    const rel = path.relative(doomed, kitRoot);
+    if (!rel || !rel.startsWith('..')) { console.error(`init: --replace kit kökünü ya da onu içeren klasörü silmez: ${doomed}`); return 2; }
+    rmSync(doomed, { recursive: true, force: true });
+  }
+  const align = !!o.align || (!!o['align-if-project'] && existsSync(path.join(target || fallback, 'agent.config.json')));
+  return runInitCli({
+    kitRoot, name, target, profile, stack: o.stack ? String(o.stack) : 'auto', initGit: !!o.git, force: !!o.force, docs: !!o.docs, align,
+    answers: str(o.answers), nonInteractive: profile !== 'full' || !process.stdin.isTTY || explicitNonInteractive,
+  });
 }
 
 // Full init (init-project.ps1 -Profile full) ekip ve kapı profilini buradan yazar; metin tek yerde kalır.

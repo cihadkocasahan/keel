@@ -39,6 +39,7 @@ test('yeni full proje: kit dosyaları birebir, kilit full, künye full, denetim 
   assert.ok(!existsSync(path.join(target, '.agents/sessions.json')), 'yerel dosya kopyalanmaz');
   const wf = JSON.parse(readFileSync(path.join(target, '.agents/project-workflow.json'), 'utf8'));
   assert.notEqual(wf.projectKind, 'mcp-server', 'kitin mcp/ klasörü projeyi MCP sunucusu yapmaz');
+  for (const f of ['scripts/workflow.mjs', 'scripts/workflow.ps1']) assert.ok(existsSync(path.join(target, f)), `full kurulum ${f} taşır`);
 }));
 
 test('yeniden full kurulum proje malını korur, kit dosyasını tazeler; sonra upgrade temiz', () => withTmp((tmp) => {

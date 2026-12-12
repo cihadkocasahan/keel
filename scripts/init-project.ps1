@@ -2,8 +2,9 @@
 # Kullanım:
 #   .\scripts\init-project.ps1 -Name "Sipariş Servisi" -Path D:\projects\siparis-servisi -Profile lite -Stack rust -InitGit
 #   .\scripts\init-project.ps1 -Name "Sipariş Servisi" -Profile full -NonInteractive
-# Varsayılan profil lite. İki profilin de tek uygulaması Node'dadır: node scripts/kit.mjs init [--profile full]
-# (ADR 0015/0016). Mevcut proje (agent.config.json var) veya -RecordAlignment, --align ile kayıpsız hizalanır.
+# Varsayılan profil lite. Uygulama Node'dadır: node scripts/kit.mjs init (ADR 0015/0016). -Path ve -Answers göreli
+# verilirse kit köküne göre çözülür. -Path yoksa lite kitin yanındaki <slug> klasörünü (etkileşimliyse sorar), full
+# kit içindeki projects/<slug> klasörünü kullanır. Hedef zaten projeyse (agent.config.json) kayıpsız hizalanır.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true, Position = 0)]
@@ -29,63 +30,30 @@ param(
     [switch]$RecordAlignment
 )
 
-$ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot '_lib.ps1')
-
+# Uygulama: node scripts/kit.mjs init (scripts/lib/init.mjs → runInitCommand). Bu betik yalnız argümanları aktarır.
 $root = Split-Path -Parent $PSScriptRoot
-$slug = ConvertTo-Slug $Name
-if ([string]::IsNullOrWhiteSpace($slug)) { throw "Proje adı boş olamaz: '$Name'" }
+function Get-KitPath([string]$p) { if ([System.IO.Path]::IsPathRooted($p)) { $p } else { Join-Path $root $p } }
+$arguments = @('init', $Name, ('--profile=' + $Profile), ('--stack=' + $Stack), '--align-if-project')
+if ($Path) { $arguments += ('--path=' + (Get-KitPath $Path)) }
+elseif ($Profile -eq 'full') { $arguments += ('--destination=' + (Join-Path $root 'projects')) }
+if ($Answers) { $arguments += ('--answers=' + (Get-KitPath $Answers)) }
+if ($InitGit) { $arguments += '--git' }
+if ($Force) { $arguments += '--force' }
+if ($WithDocs) { $arguments += '--docs' }
+if ($NonInteractive) { $arguments += '--non-interactive' }
+if ($RecordAlignment) { $arguments += '--align' }
 
-# Bu script kit kökünden çalışır.
-$rootCard = Join-Path $root 'agent.config.json'
-if (Test-Path -LiteralPath $rootCard) {
-    $rootMeta = $null
-    try { $rootMeta = [System.IO.File]::ReadAllText($rootCard, [System.Text.Encoding]::UTF8) | ConvertFrom-Json } catch { $rootMeta = $null }
-    if ($rootMeta -and ([string]$rootMeta.kind -eq 'project')) {
-        Write-Host ('init-project kit kökünden çalışır; bu klasör bir proje: ' + $root) -ForegroundColor Red
-        Write-Host '  Proje tazelemesi için kit kökünde: .\scripts\sync-kit.ps1 -Only <proje>' -ForegroundColor Red
-        exit 2
-    }
-}
-
-# Hedef yol belirleme:
-# - lite profilde varsayılan = kit dışı klasör ((Split-Path -Parent $root)\<slug>)
-# - full profilde geriye uyumluluk için projects\<slug>
-$defaultExternal = Join-Path (Split-Path -Parent $root) $slug
-if (-not $Path) {
-    if ($Profile -eq 'lite') {
-        if (-not $NonInteractive) {
-            $ansPath = Read-Host "Hedef proje klasörü (kit dışı önerilir) [$defaultExternal]"
-            if ([string]::IsNullOrWhiteSpace($ansPath)) { $Path = $defaultExternal }
-            else { $Path = Resolve-AbsPath $root $ansPath.Trim() }
-        }
-        else {
-            $Path = $defaultExternal
-        }
-    }
-    else {
-        $Path = Join-Path $root ('projects/' + $slug)
-        if (-not $NonInteractive) {
-            Write-Host ('[NOT] -Path verilmediği için kit içi projects/ altına kuruluyor. Bağımsız proje için -Path "' + $defaultExternal + '" kullanın.') -ForegroundColor Yellow
-        }
-    }
-}
-else {
-    $Path = Resolve-AbsPath $root $Path
-}
-
-# Tek uygulama Node'da (ADR 0015): kit.mjs init aynı yük listesini, şablonları ve project şemasını okur.
-$nodeCmd = Get-Command node -ErrorAction SilentlyContinue
-if (-not $nodeCmd) {
-    Write-Host '[ENGEL] Kurulum Node ister (ADR 0015: tek çalışma zamanı bağımlılığı). Node 18+ kurup tekrar çalıştırın.' -ForegroundColor Red
+$node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $node) {
+    Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
     exit 2
 }
-$nodeArgs = @((Join-Path $PSScriptRoot 'kit.mjs'), 'init', $Name, '--path', $Path, '--stack', $Stack, '--profile', $Profile)
-if ($InitGit) { $nodeArgs += '--git' }
-if ($Force) { $nodeArgs += '--force' }
-if ($WithDocs) { $nodeArgs += '--docs' }
-if ($NonInteractive) { $nodeArgs += '--non-interactive' }
-if ($Answers) { $nodeArgs += @('--answers', (Resolve-AbsPath $root $Answers)) }
-if ($RecordAlignment -or (Test-Path -LiteralPath (Join-Path $Path 'agent.config.json'))) { $nodeArgs += '--align' }
-& $nodeCmd.Source @nodeArgs
+$cli = Join-Path $PSScriptRoot 'kit.mjs'
+
+# Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
+[Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath
+# Tek ASCII argüman: yollar, tırnaklar ve Türkçe karakterler Windows PowerShell 5.1'de bozulmaz.
+$payload = ConvertTo-Json -InputObject @($arguments) -Compress
+$encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($payload))
+& $node.Source $cli "--powershell-args=$encoded"
 exit $LASTEXITCODE

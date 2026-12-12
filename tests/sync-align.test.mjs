@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, appendFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, appendFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -116,4 +116,51 @@ test('profil taraması: Delphi kurulumu, Tauri monorepo, ops/altyapı', () => wi
   assert.equal(o.primaryStack, 'generic');
   assert.equal(o.projectKind, 'ops-infra');
   assert.match(wf(path.join(tmp, 'ops')), /recovery-acceptance/);
+}));
+
+// Eski project-workflow-test.ps1'in PowerShell'e bağlı olmayan kısmı: mevcut projeyi hizalama, tekrar hizalamada
+// proje malının korunması, yerel koşuların Git dışında kalması ve hizalama sonrası sync'in fark görmemesi.
+test('mevcut proje: önizleme yazmaz, hizalama hook/profil/ekip/tarif/koşuyu korur, sonra sync fark görmez', () => withTmp((tmp) => {
+  const p = path.join(tmp, 'existing');
+  mkdirSync(p);
+  writeFileSync(path.join(p, 'setup.iss'), 'fixture');
+  const preview = run(['align', p]);
+  assert.equal(preview.status, 0, preview.stdout + preview.stderr);
+  assert.match(preview.stdout, /release-acceptance/, 'kurulum sinyali release-acceptance kapısı ister');
+  assert.match(preview.stdout, /\.agents\/bin\/workflow\.mjs/);
+  assert.deepEqual(readdirSync(p), ['setup.iss'], 'önizleme projeye yazmaz');
+
+  assert.equal(git(p, 'init', '-q').status, 0);
+  mkdirSync(path.join(p, 'custom-hooks'));
+  writeFileSync(path.join(p, 'custom-hooks/pre-commit'), '# fixture');
+  git(p, 'config', 'core.hooksPath', 'custom-hooks');
+  const first = run(['align', p, '--apply']);
+  assert.equal(first.status, 0, first.stdout + first.stderr);
+  assert.equal(git(p, 'config', '--get', 'core.hooksPath').stdout.trim(), 'custom-hooks', 'hook yolu korunur');
+  assert.equal(readFileSync(path.join(p, 'setup.iss'), 'utf8'), 'fixture');
+
+  const profileFile = path.join(p, '.agents/project-workflow.json');
+  const profile = JSON.parse(readFileSync(profileFile, 'utf8'));
+  const teamFile = path.join(p, profile.team);
+  const before = { profile: readFileSync(profileFile), team: readFileSync(teamFile) };
+  mkdirSync(path.join(p, '.devin/workflows'), { recursive: true });
+  const recipe = path.join(p, '.devin/workflows/custom.json');
+  writeFileSync(recipe, '{"schema":1,"stages":[[{"id":"check","role":"reviewer"}]]}');
+  const wf = (...args) => spawnSync(process.execPath, [path.join(p, '.agents/bin/workflow.mjs'), ...args, '--root', p], { encoding: 'utf8' });
+  const started = wf('start', '--file', recipe);
+  assert.equal(started.status, 0, started.stderr);
+  const runInfo = JSON.parse(started.stdout);
+  assert.equal(runInfo.steps[0].id, 'check');
+  assert.equal(git(p, 'check-ignore', '-q', '--', `.zwork/workflow-runs/${runInfo.id}/0000000001.json`).status, 0, 'yerel koşular Git dışında');
+
+  assert.equal(run(['align', p, '--apply']).status, 0);
+  assert.ok(readFileSync(profileFile).equals(before.profile), 'profil korunur');
+  assert.ok(readFileSync(teamFile).equals(before.team), 'ekip korunur');
+  assert.equal(readFileSync(recipe, 'utf8'), '{"schema":1,"stages":[[{"id":"check","role":"reviewer"}]]}', 'tarif korunur');
+  const saved = wf('inspect', '--run', runInfo.id);
+  assert.equal(saved.status, 0, saved.stderr);
+  assert.equal(JSON.parse(saved.stdout).revision, runInfo.revision, 'koşu korunur');
+
+  const sync = run(['sync', '--external', p, '--only', p, '--dry-run', '--skip-root-check']);
+  assert.equal(sync.status, 0, sync.stdout + sync.stderr);
 }));

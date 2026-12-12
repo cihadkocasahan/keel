@@ -7,7 +7,7 @@
 //   node scripts/kit.mjs lock --project <klasör> [--profile lite|full]
 //   node scripts/kit.mjs status [--root <proje>] [--json]
 //   node scripts/kit.mjs index [--root <klasör>] [--check] [--json]
-//   node scripts/kit.mjs init "<Ad>" [--path <klasör>] [--stack ...] [--git] [--align]
+//   node scripts/kit.mjs init "<Ad>" [--path <klasör> | --destination <üst>] [--stack ...] [--git] [--align] [--replace]
 //   node scripts/kit.mjs workflow-init --root <proje> [--stack generic]
 //   node scripts/kit.mjs session <start|heartbeat|end|release|list|show|redact> [--path <proje>] ...
 //   node scripts/kit.mjs checkpoint --message "<özet>" (--files a,b | --files-from <dosya> | --all) [--project <klasör>]
@@ -20,6 +20,10 @@
 //   node scripts/kit.mjs adopt <proje> [--dry-run] [--json]
 //   node scripts/kit.mjs align <proje> [--apply] [--name] [--stack] [--git] [--normalize-branches]
 //   node scripts/kit.mjs sync [--external <proje>] [--only <ad>] [--dry-run] [--no-verify] [--skip-root-check]
+//   node scripts/kit.mjs alignment-test [--project <rel>] [--audit-only] [--keep]
+//   node scripts/kit.mjs flow-test [--keep] · flow-converge [--runs 3] [--require-green 2]
+//   node scripts/kit.mjs rebuild <projects/proje> [--target projects/_x] [--force] [--dry-run]
+//   node scripts/kit.mjs production-converge [--project projects/proje] [--runs 2] [--scratch <rel>] [--keep]
 //   node scripts/kit.mjs new-skill|new-skills|new-team|extend-skill|new-template|new-kit ... (make.mjs)
 //   node scripts/kit.mjs team <ekip> [--pass N [--run]] [--fail N --note ".."]
 //   node scripts/kit.mjs memory-sink --message "<özet>" [--project <ad>] [--sha <kısa>] [--next "<sıradaki>"]
@@ -83,7 +87,7 @@ const COMMANDS = {
   open: (o) => runOpenCli({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, task: o.task ? String(o.task) : '', asJson: !!o.json }),
   manifest: (o) => lazy('./lib/manifest.mjs', 'runManifestCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, profile: o.profile ? String(o.profile) : 'lite', out: o.out ? path.resolve(String(o.out)) : '' }),
   lock: (o) => lazy('./lib/lock.mjs', 'runLockCli')({ kitRoot: defaultRoot, project: o.project ? path.resolve(String(o.project)) : '', profile: o.profile }),
-  init: (o) => lazy('./lib/init.mjs', 'runInitCli')({ kitRoot: defaultRoot, name: o._[0] ?? o.name, target: o.path ? path.resolve(String(o.path)) : '', profile: o.profile ? String(o.profile) : 'lite', stack: o.stack ? String(o.stack) : 'auto', initGit: !!o.git, force: !!o.force, docs: !!o.docs, align: !!o.align, answers: o.answers && o.answers !== true ? String(o.answers) : '', nonInteractive: o.profile !== 'full' || !process.stdin.isTTY || !!(o['non-interactive'] || o.noninteractive) }),
+  init: async (o) => (await import('./lib/init.mjs')).runInitCommand(defaultRoot, o),
   'workflow-init': (o) => lazy('./lib/init.mjs', 'runWorkflowInitCli')({ kitRoot: defaultRoot, root: o.root ? path.resolve(String(o.root)) : '', stack: o.stack ? String(o.stack) : 'generic' }),
   session: (o) => lazy('./lib/session.mjs', 'runSessionCli')(o),
   checkpoint: (o) => lazy('./lib/checkpoint.mjs', 'runCheckpointCli')({ ...o, kitRoot: defaultRoot }),
@@ -100,6 +104,11 @@ const COMMANDS = {
   upgrade: (o) => !inKit ? viaKit('upgrade', o) : lazy('./lib/upgrade.mjs', 'runUpgradeCli')({ kitRoot: defaultRoot, target: o._[0] ?? (o.path && o.path !== true ? o.path : '') ? path.resolve(String(o._[0] ?? o.path)) : '', dryRun: !!o['dry-run'], asJson: !!o.json }),
   align: (o) => !inKit ? (console.error('align: yalnız kit kökünde çalışır.'), 2) : lazy('./lib/align-project.mjs', 'runAlignCli')({ ...o, kitRoot: defaultRoot }),
   sync: (o) => !inKit ? (console.error('sync: yalnız kit kökünde çalışır; projede `upgrade` kullanın.'), 2) : lazy('./lib/sync.mjs', 'runSyncCli')({ ...o, kitRoot: defaultRoot }),
+  'alignment-test': (o) => !inKit ? (console.error('alignment-test: yalnız kit kökünde çalışır.'), 2) : lazy('./lib/alignment-test.mjs', 'runAlignmentTestCli')({ ...o, kitRoot: defaultRoot }),
+  'flow-test': (o) => !inKit ? (console.error('flow-test: yalnız kit kökünde çalışır.'), 2) : lazy('./lib/flow-test.mjs', 'runFlowTestCli')({ ...o, kitRoot: defaultRoot }),
+  'flow-converge': (o) => !inKit ? (console.error('flow-converge: yalnız kit kökünde çalışır.'), 2) : lazy('./lib/flow-test.mjs', 'runFlowConvergeCli')({ ...o, kitRoot: defaultRoot }),
+  rebuild: (o) => !inKit ? (console.error('rebuild: yalnız kit kökünde çalışır.'), 2) : lazy('./lib/rebuild.mjs', 'runRebuildCli')({ ...o, kitRoot: defaultRoot }),
+  'production-converge': (o) => !inKit ? (console.error('production-converge: yalnız kit kökünde çalışır.'), 2) : lazy('./lib/rebuild.mjs', 'runProductionConvergeCli')({ ...o, kitRoot: defaultRoot }),
   'new-template': (o) => makeCli('new-template', o),
   'new-skill': (o) => makeCli('new-skill', o),
   'new-skills': (o) => makeCli('new-skills', o),
@@ -136,6 +145,11 @@ komutlar:
            projede: <proje> verilmez, kit künyeden (sourceKit), AGENT_KIT_DIR'den ya da ~/.agent-env-setup'tan bulunur
   align    [kit] eski projeye boşluk raporu; --apply ile kayıpsız hizalar (init --align)  (<proje> --apply --name --stack --git --normalize-branches)
   sync     [kit] kiti kopyalara taşır: künyeli proje upgrade/adopt, kit kopyası klasör kopyası  (--external <proje> --only <ad> --dry-run --no-verify)
+  alignment-test  [kit] MCP ile yeni proje doğurur, 28 maddelik hizalama denetimi  (--project <rel> --audit-only --keep)
+  flow-test       [kit] geçici kit kopyasında doğuş + şablon/skill/ekip üretimi ve kapılar  (--keep)
+  flow-converge   [kit] flow-test'i tekrar koşar; ardışık yeşil ister  (--runs 3 --require-green 2)
+  rebuild         [kit] projeyi recipe/ tarifinden yeniden üretir; kapılar + hizalama  (<projects/proje> --target projects/_x --force --dry-run)
+  production-converge  [kit] rebuild'i geçici klasörde tekrarlar, çıktı aynı mı  (--project --runs 2 --scratch --keep)
   adopt    kilitsiz eski projeyi içeri alır (geriye dönük kilit, AGENTS.md bloğu), sonra yükseltir  (<proje> --dry-run --json)
   new-skill   şablon + sorularla skill üretir (skills/<slug>/SKILL.md)  ("<Ad>" --team <ekip> --answers --non-interactive --force)
   new-skills  paket brifinden birden çok skill  (<paket> --destination --non-interactive --force)
