@@ -94,12 +94,20 @@ foreach ($sc in $Scenarios) {
         New-Fixture $nodeDir $sc
         $git = $sc -eq 'git'
 
-        $psLog = & powershell -NoProfile -ExecutionPolicy Bypass -File $initPs -Name 'Parite Deneme' -Path $psDir -Profile lite -NonInteractive -Legacy -InitGit:$git 2>&1 | Out-String
-        $psCode = $LASTEXITCODE
+        # -File ile -InitGit:$false geçilemez (Windows PowerShell 5.1 anahtarı dönüştüremez); yalnız gerekince eklenir.
+        $psArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $initPs, '-Name', 'Parite Deneme', '-Path', $psDir, '-Profile', 'lite', '-NonInteractive', '-Legacy')
+        if ($git) { $psArgs += '-InitGit' }
         $nodeArgs = @($kitMjs, 'init', 'Parite Deneme', '--path', $nodeDir)
         if ($git) { $nodeArgs += '--git' }
-        $nodeLog = & node @nodeArgs 2>&1 | Out-String
-        $nodeCode = $LASTEXITCODE
+        # Stop altında 5.1, yerel komutun stderr satırını hataya çevirir; çıkış kodu yeterli.
+        $prevEap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+        try {
+            $psLog = & powershell @psArgs 2>&1 | Out-String
+            $psCode = $LASTEXITCODE
+            $nodeLog = & node @nodeArgs 2>&1 | Out-String
+            $nodeCode = $LASTEXITCODE
+        }
+        finally { $ErrorActionPreference = $prevEap }
 
         $diffs = New-Object System.Collections.ArrayList
         if ($psCode -ne 0 -or $nodeCode -ne 0) { [void]$diffs.Add("çıkış kodu: ps $psCode, node $nodeCode") }
