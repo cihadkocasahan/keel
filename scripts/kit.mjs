@@ -77,7 +77,7 @@ const COMMANDS = {
   open: (o) => runOpenCli({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, task: o.task ? String(o.task) : '', asJson: !!o.json }),
   manifest: (o) => lazy('./lib/manifest.mjs', 'runManifestCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, profile: o.profile ? String(o.profile) : 'lite', out: o.out ? path.resolve(String(o.out)) : '' }),
   lock: (o) => lazy('./lib/lock.mjs', 'runLockCli')({ kitRoot: defaultRoot, project: o.project ? path.resolve(String(o.project)) : '', profile: o.profile }),
-  init: (o) => lazy('./lib/init.mjs', 'runInitCli')({ kitRoot: defaultRoot, name: o._[0] ?? o.name, target: o.path ? path.resolve(String(o.path)) : '', profile: o.profile ? String(o.profile) : 'lite', stack: o.stack ? String(o.stack) : 'auto', initGit: !!o.git, force: !!o.force, docs: !!o.docs, align: !!o.align }),
+  init: (o) => lazy('./lib/init.mjs', 'runInitCli')({ kitRoot: defaultRoot, name: o._[0] ?? o.name, target: o.path ? path.resolve(String(o.path)) : '', profile: o.profile ? String(o.profile) : 'lite', stack: o.stack ? String(o.stack) : 'auto', initGit: !!o.git, force: !!o.force, docs: !!o.docs, align: !!o.align, answers: o.answers && o.answers !== true ? String(o.answers) : '', nonInteractive: o.profile !== 'full' || !process.stdin.isTTY || !!(o['non-interactive'] || o.noninteractive) }),
   'workflow-init': (o) => lazy('./lib/init.mjs', 'runWorkflowInitCli')({ kitRoot: defaultRoot, root: o.root ? path.resolve(String(o.root)) : '', stack: o.stack ? String(o.stack) : 'generic' }),
   session: (o) => lazy('./lib/session.mjs', 'runSessionCli')(o),
   checkpoint: (o) => lazy('./lib/checkpoint.mjs', 'runCheckpointCli')({ ...o, kitRoot: defaultRoot }),
@@ -99,8 +99,10 @@ const COMMANDS = {
 komutlar:
   open     oturum açılış raporu: Stack / Skill / Ekip / Mod / Eksik + denetim  (--root --task "<görev>" --json)
   verify   audit.rules kurallarını uygular  (--root <klasör> --strict --compact)
-  init     [kit] yeni proje kurar: lite, etkileşimsiz  ("<Ad>" --path <klasör> --stack auto --git)
+  init     [kit] yeni proje kurar: lite (varsayılan, etkileşimsiz) veya --profile full
+           ("<Ad>" --path <klasör> --stack auto --git --docs --force)
            --align: mevcut projeyi kayıpsız hizalar (proje malı korunur, .agents/kit-alignment.json)
+           full: project şemasını sorar (--non-interactive varsayılanlar, --answers <json>)
   workflow-init [kit] projeye ekip ve kapı profilini yazar, varsa korur  (--root <proje> --stack generic)
   session  oturum kaydı, kapsam kilidi ve devir  (start|heartbeat|end|release|list|show|redact --path <proje>
            --agent --scope a,b --scope-from <dosya> --from-handoff --to-agent --stage --summary --next --force)

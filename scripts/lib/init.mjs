@@ -70,7 +70,7 @@ function git(cwd, args) {
   return spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
 }
 
-function initCoordination(kitRoot, target) {
+export function initCoordination(kitRoot, target) {
   const ignorePath = path.join(target, '.gitignore');
   const lines = existsSync(ignorePath) ? readText(ignorePath).split(/\r?\n/) : [];
   const wanted = ['.agents/sessions.json', '.agents/sessions.json.*.tmp', '.agents/logs/sessions.jsonl', '.agents/kit-alignment.json.*.tmp',
@@ -254,11 +254,9 @@ export function initProject(kitRoot, { name, target, stack = 'auto', initGit = f
   return { target, stack, fail: v.fail, warn: v.warn };
 }
 
-export function runInitCli({ kitRoot, name, target, profile = 'lite', stack = 'auto', initGit, force, docs, align }) {
-  if (profile !== 'lite') {
-    console.error('init: Node yalnız lite profili kurar. Full profil: .\\scripts\\init-project.ps1 -Profile full.');
-    return 2;
-  }
+export async function runInitCli({ kitRoot, name, target, profile = 'lite', stack = 'auto', initGit, force, docs, align, answers, nonInteractive = true }) {
+  if (!['lite', 'full'].includes(profile)) { console.error(`init: profil lite veya full olmalı: ${profile}`); return 2; }
+  if (profile === 'full') return runFullInit({ kitRoot, name, target, stack, initGit, force, docs, align, answers, nonInteractive });
   let r;
   try { r = initProject(kitRoot, { name, target, stack, initGit, force, docs, align }); }
   catch (e) { console.error(`init: ${e.message}`); return e.exitCode ?? 1; }
@@ -268,6 +266,31 @@ export function runInitCli({ kitRoot, name, target, profile = 'lite', stack = 'a
   console.log(`Proje hazır: ${r.target}`);
   console.log('1) Ajanı bu klasörde aç; ilk komut: node .agents/bin/kit.mjs open --task "<istek>"');
   console.log(`2) Kit güncellenince: node "${path.join(kitRoot, 'scripts', 'kit.mjs')}" status --root "${r.target}"  (yükseltme: ADR 0016 dilim 3)`);
+  return 0;
+}
+
+// Full profil: kit klasörlerinin kopyası + project şemasından dört doküman (init-full.mjs).
+// Etkileşimli kurulumda project şemasının soruları sorulur; --non-interactive varsayılanları yazar.
+async function runFullInit({ kitRoot, name, target, stack, initGit, force, docs, align, answers, nonInteractive }) {
+  if (!STACKS.includes(stack)) { console.error(`init: stack şunlardan biri olmalı: ${STACKS.join(', ')}`); return 2; }
+  const kitCard = path.join(kitRoot, 'agent.config.json');
+  if (existsSync(kitCard) && JSON.parse(readText(kitCard)).kind === 'project') {
+    console.error(`init: init kit kökünden çalışır; bu klasör bir proje: ${kitRoot}`);
+    return 2;
+  }
+  const { initFullProject } = await import('./init-full.mjs');
+  const { createInterface } = await import('node:readline/promises');
+  const rl = nonInteractive ? null : createInterface({ input: process.stdin, output: process.stdout });
+  let r;
+  try { r = await initFullProject(kitRoot, { name, target, stack, initGit, force, docs, align, answers, nonInteractive, prompt: (t) => rl.question(t) }); }
+  catch (e) { console.error(`init: ${e.message}`); return e.exitCode ?? 1; }
+  finally { rl?.close(); }
+  console.log('');
+  if (r.fail) { console.log('Denetim FAIL verdi; CONTEXT.md → Açık sorular bölümüne bak.'); return 1; }
+  console.log('Proje hazır. Sonraki adım:');
+  console.log(`  1) Workspace icinde bu klasoru ac: ${r.target}`);
+  console.log('  2) node scripts/kit.mjs open --task "<istek>"');
+  console.log('  3) node scripts/kit.mjs ask prd');
   return 0;
 }
 

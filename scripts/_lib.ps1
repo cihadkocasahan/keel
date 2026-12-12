@@ -140,40 +140,6 @@ function Write-Manifest {
     [System.IO.File]::WriteAllText($Path, ($m | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding($false)))
 }
 
-# Proje kökünde ajanın önce okuyacağı işaret dosyası (PROJE.md).
-# Tek kaynak: new-project.ps1 ve init-project.ps1 buradan yazar; metin iki yerde tutulmaz.
-function Write-ProjectNote {
-    param(
-        [string]$Path,
-        [string]$Name,
-        [string]$Slug
-    )
-
-    $today = (Get-Date).ToString('yyyy-MM-dd')
-    $template = @'
-<!-- proje: {{SLUG}} | türetim: {{DATE}} | kaynak kit: agent-env-setup -->
-# {{NAME}}
-
-Bu proje `agent-env-setup` kittinden türetildi. Ajanlar için giriş sözleşmesi: [AGENTS.md](AGENTS.md).
-
-## İlk üç adım
-
-1. `CONTEXT.md` → "Şu an neredeyiz" bölümünü bu projeye göre düzelt.
-2. `.\scripts\ask.ps1 -Schema prd` → soruları yanıtla, sonra `.\scripts\fill.ps1 -Schema prd`.
-3. `.\scripts\verify.ps1` → 0 FAIL gör.
-
-## Bu projede kit ile aynı olan
-
-- `.agents/` (kurallar, personalar, şemalar)
-- `templates/` (anchor'lı şablonlar)
-- `scripts/` (ask, fill, verify, new-project)
-
-Kit tarafında bir düzeltme yaparsan **önce kit kökünde** yap; sonra bu projeye taşı.
-'@
-    $note = $template.Replace('{{SLUG}}', $Slug).Replace('{{DATE}}', $today).Replace('{{NAME}}', $Name)
-    [System.IO.File]::WriteAllText((Join-Path $Path 'PROJE.md'), $note, (New-Object System.Text.UTF8Encoding($false)))
-}
-
 # Bir dosyadaki anchor bloğuna satır ekler (varsa tekrar eklemez).
 function Add-LineToBlock {
     param(

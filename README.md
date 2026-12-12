@@ -52,8 +52,9 @@ Ajan giriş kapısı: `BOOTSTRAP.md`. Gerçek projeler kit reposunun içine değ
 .\scripts\install-global-bootstrap.ps1
 # irm https://raw.githubusercontent.com/<kullanici>/agent-env-setup/master/install.ps1 | iex
 
-# Tam şablonlu (PRD/spec/story/team) kurulum (full)
+# Tam şablonlu (PRD/spec/story/team) kurulum (full); ikisi de Node'da çalışır
 .\scripts\init-project.ps1 -Name "Sipariş Servisi" -Path D:\projects\siparis-servisi -Profile full
+node scripts/kit.mjs init "Sipariş Servisi" --profile full --path D:\projects\siparis-servisi
 ```
 
 Sonra `full` profilde dokümanlar aynı hatla üretilir:
@@ -69,7 +70,7 @@ Sonra `full` profilde dokümanlar aynı hatla üretilir:
 ```powershell
 node scripts/kit.mjs upgrade D:\projects\siparis --dry-run   # kilitli lite proje: plan, sonra uygula
 node scripts/kit.mjs adopt D:\projects\eski --dry-run      # kilitsiz eski lite proje
-.\scripts\sync-kit.ps1 -External D:\projects\siparis      # sarmalayıcı: lite → upgrade/adopt, full → kopya
+.\scripts\sync-kit.ps1 -External D:\projects\siparis      # sarmalayıcı: künyeli proje → upgrade/adopt
 ```
 
 Kopyanın `docs/`, `AGENTS.md`, `CONTEXT.md`, `agent.config.json` dosyalarına dokunulmaz; proje türevi skill ve kopyaya özel şablon silinmez.

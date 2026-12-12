@@ -101,7 +101,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `link-skills` | link-skills.ps1 — Zed/Cursor/Antigravity gibi `.agents/skills` okuyan platformlar için köprü kurar. |
 | `memory-sink` | memory-sink.ps1 — Tur notunu belleğe yazar: her zaman yerel JSONL, mem0 yapılandırıldıysa oraya da. |
 | `new-kit` | new-kit.ps1 — Bu kittten yeni bir fabrika kopyası üretir (kits/<slug>/). |
-| `new-project` | new-project.ps1 — Kitten yeni bir proje türetir (kit dosyalarını kopyalar, isim/tarih basar). |
+| `new-project` | new-project.ps1 — Kitten yeni bir full proje türetir (kit dosyalarını kopyalar, dokümanları varsayılanlarla doldurur). |
 | `new-skill` | new-skill.ps1 — Şablon + sorularla yeni skill üretir (skills/<slug>/SKILL.md). |
 | `new-skills` | new-skills.ps1 — Bir "paket brifi"nden birden çok skill üretir (ör. rust paketi). |
 | `new-team` | new-team.ps1 — Şablon + sorularla yeni ekip üretir (teams/<slug>/TEAM.md + members/). |

@@ -45,7 +45,7 @@ Okumadan dosya yazma. `CONTEXT.md` yoksa veya bayatsa ilk iş onu güncellemek.
 ## 3. Komutlar
 
 ```powershell
-# Yeni proje türet (lite, etkileşimsiz; kit dışı klasöre). init-project.ps1 lite için buna devreder.
+# Yeni proje türet (lite, etkileşimsiz; kit dışı klasöre; full: --profile full). init-project.ps1 buna devreder.
 node scripts/kit.mjs init "siparis-servisi" --path D:\projects\siparis-servisi --stack rust --git
 
 # Ajan giriş kapısı (yeni veya mevcut projede kurulum/hizalama): BOOTSTRAP.md
@@ -64,7 +64,7 @@ node scripts/kit.mjs init "siparis-servisi" --path D:\projects\siparis-servisi -
 # Dış projeyi tazele (lite: kilitliyse upgrade, değilse adopt):
 .\scripts\sync-kit.ps1 -External D:\projects\siparis-servisi
 
-# Tam şablonlu (full) proje türet (kit içi demo/test):
+# Full proje türet (kit.mjs init --profile full --non-interactive sarmalayıcısı):
 .\scripts\new-project.ps1 -Name "siparis-servisi"
 
 # Şemadan soruları sor, cevapları topla (.answers/<schema>.json)

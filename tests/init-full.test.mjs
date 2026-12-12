@@ -1,0 +1,73 @@
+// init-full.test.mjs — full profil kurulumu Node'da (kit.mjs init --profile full): yeni proje kitin
+// full yükünün birebir kopyasıdır ve kilitlenir; yeniden kurulum proje malını korur; upgrade çalışır.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildManifest, sha256 } from '../scripts/lib/manifest.mjs';
+
+const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const cli = path.join(kit, 'scripts/kit.mjs');
+const run = (args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
+
+function withTmp(fn) {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-full-'));
+  try { return fn(tmp); } finally { rmSync(tmp, { recursive: true, force: true }); }
+}
+
+test('yeni full proje: kit dosyaları birebir, kilit full, künye full, denetim 0 FAIL', () => withTmp((tmp) => {
+  const target = path.join(tmp, 'siparis');
+  const r = run(['init', 'Sipariş Servisi', '--profile', 'full', '--path', target, '--non-interactive']);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /FAIL: 0/);
+
+  const lock = JSON.parse(readFileSync(path.join(target, '.agents/kit.lock.json'), 'utf8'));
+  assert.equal(lock.profile, 'full');
+  const manifest = buildManifest(kit, { profile: 'full', git: false });
+  for (const [rel, f] of Object.entries(manifest.files)) {
+    assert.equal(sha256(readFileSync(path.join(target, rel))), f.sha256, rel);
+  }
+  const card = JSON.parse(readFileSync(path.join(target, 'agent.config.json'), 'utf8'));
+  assert.equal(card.profile, 'full');
+  assert.equal(card.sourceKit, kit);
+  assert.deepEqual(card.outputs, ['AGENTS.md', 'CONTEXT.md', 'CHANGELOG.md', 'docs/handoff.md']);
+  assert.ok(existsSync(path.join(target, '.answers/project.json')));
+  assert.match(readFileSync(path.join(target, 'PROJE.md'), 'utf8'), /proje: siparis-servisi/);
+  assert.ok(!existsSync(path.join(target, '.agents/sessions.json')), 'yerel dosya kopyalanmaz');
+  const wf = JSON.parse(readFileSync(path.join(target, '.agents/project-workflow.json'), 'utf8'));
+  assert.notEqual(wf.projectKind, 'mcp-server', 'kitin mcp/ klasörü projeyi MCP sunucusu yapmaz');
+}));
+
+test('yeniden full kurulum proje malını korur, kit dosyasını tazeler; sonra upgrade temiz', () => withTmp((tmp) => {
+  const target = path.join(tmp, 'p');
+  assert.equal(run(['init', 'P', '--profile', 'full', '--path', target, '--non-interactive']).status, 0);
+  const agents = path.join(target, 'AGENTS.md');
+  writeFileSync(agents, readFileSync(agents, 'utf8') + '\nözel satır\n');
+  const tpl = path.join(target, 'templates/adr.md');
+  writeFileSync(tpl, 'bozuk');
+
+  const again = run(['init', 'P', '--profile', 'full', '--path', target, '--non-interactive', '--align']);
+  assert.equal(again.status, 0, again.stdout + again.stderr);
+  assert.match(again.stdout, /\[korundu\] AGENTS\.md/);
+  assert.match(readFileSync(agents, 'utf8'), /özel satır/);
+  assert.equal(readFileSync(tpl, 'utf8'), readFileSync(path.join(kit, 'templates/adr.md'), 'utf8'));
+  const card = JSON.parse(readFileSync(path.join(target, 'agent.config.json'), 'utf8'));
+  assert.equal(card.history.length, 2);
+
+  const up = run(['upgrade', target, '--dry-run', '--json']);
+  assert.equal(up.status, 0, up.stdout + up.stderr);
+  const plan = JSON.parse(up.stdout);
+  assert.equal((plan.manual ?? []).length, 0);
+}));
+
+test('full kurulum cevap dosyasını okur', () => withTmp((tmp) => {
+  const target = path.join(tmp, 'q');
+  const answers = path.join(tmp, 'cevap.json');
+  writeFileSync(answers, JSON.stringify({ PROJECT_NAME: 'Q Servisi', OWNER: 'ekip', DOMAIN: 'lojistik', GOAL: 'teslimatı izle' }));
+  const r = run(['init', 'Q', '--profile', 'full', '--path', target, '--non-interactive', '--answers', answers]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(readFileSync(path.join(target, 'AGENTS.md'), 'utf8'), /lojistik/);
+}));

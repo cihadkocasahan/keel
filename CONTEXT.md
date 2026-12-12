@@ -89,7 +89,6 @@
 
 
 - [?] Türev skill, temel skill güncellenince nasıl tazelenir: `extend-skill -Force` mi, otomatik diff mi?
-- [?] `sync-kit` full profilde silme yapmıyor (lite'ta `upgrade` kilide göre siler). Full için de kilit mi, `-Prune` mu?
 - [?] `project` şeması 20 soru soruyor; "hızlı init" (8 soru) profili gerekli mi?
 - [?] SkillHub API (`$env:SKILLHUB_URL`, opsiyonel yerel sunucu) `new-skills -Pack` için arama kaynağı olmalı mı?
 - [?] Taşıma yüzeyi: GitLab.com (hosted Windows runner) mı, kendi Gitea/Forgejo mu?
@@ -106,6 +105,6 @@
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
 
-Full profil Node'a (karar 2026-12-12): `fill`/`ask` bitti; sıra `kit.mjs init --profile full` ve hizalama → `sync-kit` full projeleri de `upgrade`/`adopt` ile → kit tarafı üreticiler (`new-template`, `new-skill(s)`, `new-team`, `extend-skill`, `team`, `new-kit`) → test betikleri ve `_lib.ps1`. Ardından projelere skill/ekip üretme yeteneği (kit standardıyla, `upgrade` ile eski projelere de gider). Mevcut projeler ajanın işi: projede `node .agents/bin/kit.mjs upgrade --dry-run` (eski düzende kit kökünden `upgrade <proje>`).
+Full profil Node'a (karar 2026-12-12): `fill`/`ask`, `kit.mjs init --profile full` ve hizalama bitti, `sync-kit` full projeleri de `upgrade`/`adopt` ile yükseltir; sıra kit tarafı üreticiler (`new-template`, `new-skill(s)`, `new-team`, `extend-skill`, `team`, `new-kit`) → test betikleri ve `_lib.ps1`. Ardından projelere skill/ekip üretme yeteneği (kit standardıyla, `upgrade` ile eski projelere de gider). Mevcut projeler ajanın işi: projede `node .agents/bin/kit.mjs upgrade --dry-run` (eski düzende kit kökünden `upgrade <proje>`).
 
 <!-- @end -->
