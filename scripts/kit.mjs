@@ -14,6 +14,7 @@
 //   node scripts/kit.mjs checkpoint --message "<özet>" (--files a,b | --files-from <dosya> | --all) [--project <klasör>]
 //   node scripts/kit.mjs context <open|close> [--root <proje>] [--compact] [--handoff-id <kimlik>] [--skip-verify]
 //   node scripts/kit.mjs doc-check [--root <proje>] [--strict]
+//   node scripts/kit.mjs adr <next|new|index|list> [--title "<başlık>"] [--slug <konu>] [--answers <json>] [--check]
 //   node scripts/kit.mjs docs-site <init|build|serve> [--root <proje>] [--strict] [--port 8899]
 //   node scripts/kit.mjs session-retro [--root <proje>] [--last 50] [--stale-hours 4] [--run-checks] [--write-report] [--json]
 //   node scripts/kit.mjs project-workflow <inspect|verify> [--path <proje>] [--stack ...] [--stage --revision --evidence --candidate --area]
@@ -99,6 +100,7 @@ const COMMANDS = {
   sprint: (o) => lazy('./lib/sprint.mjs', 'runSprintCli')({ ...o, kitRoot: defaultRoot, root: o.root && o.root !== true ? path.resolve(String(o.root)) : defaultRoot }),
   context: (o) => lazy('./lib/context.mjs', 'runContextCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, mode: o._[0] ?? 'close', compact: !!o.compact, skipVerify: !!o['skip-verify'], handoffId: o['handoff-id'] && o['handoff-id'] !== true ? String(o['handoff-id']) : '' }),
   'doc-check': (o) => lazy('./lib/doc-check.mjs', 'runDocCheckCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, strict: !!o.strict }),
+  adr: (o) => lazy('./lib/adr.mjs', 'runAdrCli')({ ...o, root: o.root && o.root !== true ? path.resolve(String(o.root)) : defaultRoot }),
   'docs-site': (o) => lazy('./lib/docs-site.mjs', 'runDocsSiteCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, action: o._[0], strict: !!o.strict, port: o.port }),
   'session-retro': (o) => lazy('./lib/session-retro.mjs', 'runSessionRetroCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, last: o.last, staleHours: o['stale-hours'], runChecks: !!o['run-checks'], writeReport: !!o['write-report'], json: !!o.json }),
   'project-workflow': (o) => lazy('./lib/project-workflow.mjs', 'runProjectWorkflowCli')(o),
@@ -149,11 +151,13 @@ komutlar:
   session  oturum kaydı, kapsam kilidi ve devir  (start|heartbeat|end|release|list|show|redact --path <proje>
            --agent --scope a,b --scope-from <dosya> --from-handoff --to-agent --stage --summary --next --force)
   checkpoint kapıları koşar ve seçilen dosyaları commit eder  (--message --files a,b|--files-from|--all
-           --project --session-id --dry-run --milestone --evidence|--acknowledge-critical)
+           --project --session-id --dry-run --milestone --evidence|--acknowledge-critical
+           --no-docs "<neden>": doküman kapısını gerekçeyle geçer)
   sprint   sprint aç/kapat: kapanışta kapılar, milestone checkpoint, dal stratejisine göre merge + tag  (open <NNN> | close <NNN>
            --dry-run --no-release --tag <ad> --message | status --root)
   context  oturum açılış/kapanış kontrolü; çıkış sorun sayısı  (open|close --root --compact --handoff-id --skip-verify)
-  doc-check  dokümandaki yolları ve kod-doküman sapmasını denetler  (--root --strict)
+  doc-check  dokümandaki yolları (docs/** dahil), kod-doküman sapmasını, CHANGELOG ve ADR listesini denetler  (--root --strict)
+  adr      mimari karar kaydı: numarayı verir, şablondan yazar, docs/adr/README.md listesini yeniler  (next | new --title "<başlık>" --slug --answers --status | index --check | list)
   docs-site  MkDocs iskeleti, derleme, önizleme  (init|build|serve --root --strict --port)
   session-retro oturum izlerinden tekrarlayan tuzak ve öneri  (--root --last --stale-hours --run-checks --write-report --json)
   project-workflow ekip profili (inspect) ve teslim kanıtı denetimi (verify --stage --revision --evidence --candidate --area)

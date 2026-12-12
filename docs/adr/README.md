@@ -1,0 +1,32 @@
+# Mimari Karar Kayıtları (ADR)
+
+Kilitli kararlar bu klasörde numaralı olarak tutulur. Yeni karar: `node scripts/kit.mjs adr new --title "<başlık>"`; numarayı komut verir, liste kendiliğinden yenilenir.
+
+## Liste
+
+<!-- adr:list:begin -->
+- [ADR 0001 — Kit kökü ve projeler aynı klasörde, tek araç bağımsız sözleşme](0001-kit-ve-projects-birlikte.md) · Kabul edildi
+- [ADR 0002 — Klasör bir fabrika: şablon + sorular ile skill, ekip ve proje üretimi](0002-fabrika-skill-team-proje.md) · Kabul edildi
+- [ADR 0003 — Şablonları üreten initiator/designer katmanı](0003-designer-katmani.md) · Kabul edildi
+- [ADR 0004 — Kalıcı init kaydı ve kit üreten kit](0004-kalici-init-ve-kit-uretimi.md) · Kabul edildi
+- [ADR 0005 — Skill kompozisyonu: paket → türetme → ekip](0005-skill-kompozisyonu.md) · Kabul edildi
+- [ADR 0006 — Kit tazelemesinin tek komuta indirilmesi](0006-sync-kit.md) · Kabul edildi
+- [ADR 0007 — Zorunlu blok ve kopya farkı denetiminin sıkılaştırılması](0007-denetim-sikilastirma.md) · Kabul edildi
+- [ADR 0008 — Çoklu spec çıktısı: dilim başına klasör, PRD yolu şemadan](0008-coklu-spec.md) · Kabul edildi
+- [ADR 0009 — Skill hiyerarşisi: kapsam, kompozisyon, türetme, delegasyon](0009-skill-hiyerarsisi.md) · Kabul edildi
+- [ADR 0010 — Kit geliştirme ekibi: dallanma, devir sözleşmesi ve ölçülebilir kapılar](0010-ekip-tasarimi.md) · Kabul edildi
+- [ADR 0011 — Skill türü: kit bileşeni ve üretilen kapasite](0011-skill-turu.md) · Kabul edildi
+- [ADR 0012 — Delegasyon ağacı: sınırı ekip sözleşmesi çizer, ağacı çalışma zamanı kurar](0012-delegasyon-agaci.md) · Kabul edildi
+- [ADR 0013 — Kit yönetimi MCP adaptörü: scriptler tek kaynak, MCP gözlem yüzeyi](0013-mcp-adaptoru.md) · Kabul edildi
+- [ADR 0014 — MCP yazma araçları: onay, doğrulama ve kütük kapısı](0014-mcp-yazma.md) · Kabul edildi
+- [ADR 0015 — Tek bağımlılık: Node çekirdeği](0015-tek-bagimlilik-node.md) · Kabul edildi
+- [ADR 0016 — Kit yükü, proje içi ad alanı ve kilit dosyalı yükseltme](0016-kit-yuku-ve-yukseltme.md) · Kabul edildi
+- [ADR 0017 — Proje dal stratejisi seçimi](0017-dal-stratejisi.md) · Kabul edildi
+- [ADR 0018 — Ajan araçlarının tanımları kit tarafından kurulur](0018-ajan-arac-tanimlari.md) · Kabul edildi
+- [ADR 0019 — AGENTS.md kısa kural ve skill dizini, ayrıntı skill'lerde](0019-agents-skill-dizini.md) · Kabul edildi
+- [ADR 0020 — Talimatlarda tek komut dili, yükseltme sonrası denetim ve onarım](0020-tek-komut-dili-upgrade-onarim.md) · Kabul edildi
+- [ADR 0021 — Makine kurulumu: kit klasörü kaydı, araçlara global skill, npm paketi](0021-makine-kurulumu.md) · Kabul edildi
+- [ADR 0022 — Stack skill paketleri: dil ve teknoloji skill'leri projeye seçimle gider](0022-stack-skill-paketleri.md) · Kabul edildi
+- [ADR 0023 — İş sırası ve araç disiplini: odak kalıcı sırada, tekrar eden betik kalıcı araçta](0023-is-sirasi-arac-disiplini.md) · Kabul edildi
+- [ADR 0024 — Doküman kapısı, ADR komutu ve eksik proje dokümanları](0024-dokuman-kapisi.md) · Kabul edildi
+<!-- adr:list:end -->

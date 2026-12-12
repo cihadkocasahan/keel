@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initProject } from '../scripts/lib/init.mjs';
-import { docCheck } from '../scripts/lib/doc-check.mjs';
+import { brokenRefs, docCheck } from '../scripts/lib/doc-check.mjs';
 import { docsInit } from '../scripts/lib/docs-site.mjs';
 
 const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -82,4 +82,43 @@ test('docs-site: mkdocs.yml yoksa build ve serve durur; bilinmeyen işlem 2', ()
   assert.equal(cli(root, 'docs-site', 'yayinla').status, 2);
   assert.equal(cli(root, 'docs-site', 'init').status, 0);
   assert.ok(existsSync(path.join(root, 'mkdocs.yml')));
+}));
+
+test('doc-check: docs/ alt klasörleri taranır, handoffs arşivi atlanır; Go dosyası kod sayılır, test dosyası sayılmaz', () => withProject((root) => {
+  mkdirSync(path.join(root, 'docs/rehber'), { recursive: true });
+  writeFileSync(path.join(root, 'docs/rehber/kurulum.md'), '# Kurulum\n\n`scripts/yok.sh`\n');
+  mkdirSync(path.join(root, 'docs/handoffs'), { recursive: true });
+  writeFileSync(path.join(root, 'docs/handoffs/eski.md'), '`src/eski.rs`\n');
+  const log = capture();
+  docCheck(root, {}, log);
+  assert.match(log.text(), /\[HAYALI\/KIRIK REF\] docs\/rehber\/kurulum\.md -> scripts\/yok\.sh/);
+  assert.ok(!log.text().includes('eski.rs'), 'arşiv devirleri taranmaz');
+
+  const git = (...a) => spawnSync('git', ['-C', root, ...a], { encoding: 'utf8' });
+  rmSync(path.join(root, 'docs/rehber'), { recursive: true });
+  git('init', '-q'); git('add', '-A'); git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'ilk');
+  writeFileSync(path.join(root, 'main_test.go'), 'package main\n');
+  const t = capture(); docCheck(root, {}, t);
+  assert.ok(!t.text().includes('[DRIFT]'), 'test dosyası kod sayılmaz');
+  writeFileSync(path.join(root, 'main.go'), 'package main\n');
+  const g = capture(); docCheck(root, {}, g);
+  assert.match(g.text(), /\[DRIFT\] Kod\/script degisti \(1 dosya\)/);
+}));
+
+test('doc-check: CHANGELOG [Unreleased] ve ADR listesi denetlenir', () => withProject((root) => {
+  const ok = capture();
+  assert.equal(docCheck(root, { strict: true }, ok), 0, ok.text());
+  writeFileSync(path.join(root, 'CHANGELOG.md'), '# CHANGELOG\n\n## [0.1.0]\n');
+  writeFileSync(path.join(root, 'docs/adr/0001-ilk.md'), '# ADR 0001 — İlk karar\n\n- **Durum:** Kabul edildi\n');
+  const log = capture();
+  assert.equal(docCheck(root, { strict: true }, log), 1);
+  assert.match(log.text(), /\[CHANGELOG\] CHANGELOG\.md icinde "## \[Unreleased\]" bolumu yok/);
+  assert.match(log.text(), /\[ADR LISTESI\] docs\/adr\/README\.md bayat/);
+}));
+
+test('doc-check: audit.rules R33 çalışma yolları kırık sayılmaz', () => withProject((root) => {
+  mkdirSync(path.join(root, 'docs', 'adr'), { recursive: true });
+  writeFileSync(path.join(root, 'docs', 'adr', '0009-x.md'), '# ADR 0009 — x\n\nSıra `.agents/queue.md` ve `.agents/logs/a.json`; kırık `docs/yok.md`.\n');
+  const { broken } = brokenRefs(root, ['docs/adr/0009-x.md']);
+  assert.deepEqual(broken, ['docs/adr/0009-x.md -> docs/yok.md']);
 }));

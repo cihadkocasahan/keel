@@ -1,4 +1,4 @@
-<!-- template: adr | schema: adr | üretim: node scripts/kit.mjs fill adr --out docs/adr/NNNN-slug.md -->
+<!-- template: adr | schema: adr | üretim: node scripts/kit.mjs adr new --title "<başlık>" [--answers <json>] (numara ve liste kendiliğinden) -->
 # ADR {{ANS:NUMBER}} — {{ANS:TITLE}}
 
 - **Tarih:** {{ANS:DATE}}

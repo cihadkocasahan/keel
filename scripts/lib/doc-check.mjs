@@ -1,23 +1,130 @@
 // doc-check.mjs — doküman gerçeklik ve kod-doküman senkron (drift) denetimi.
 // Ajanın kodu değiştirip dokümanı unutmasını (geriden gelme) ya da diskte olmayan dosya adı yazmasını
-// (hayali doküman) yakalar.
+// (hayali doküman) yakalar. checkpoint aynı kuralları seçilen dosyalara kapı olarak uygular (docGate).
 //
 //   node scripts/kit.mjs doc-check [--root <proje>] [--strict]
+//
+// Denetimler: (1) kod değişti, doküman değişmedi (DRIFT) · (2) README/CONTEXT/AGENTS ve docs/** altındaki
+// somut yollar diskte var mı (docs/handoffs/ arşivdir, atlanır) · (3) mkdocs.yml nav hedefleri ·
+// (4) CHANGELOG.md "## [Unreleased]" bölümü · (5) docs/adr/README.md ADR listesi güncel mi (kit.mjs adr index).
 //
 // Çıkış: 0 TAMAM; --strict ile uyarı varsa 1. scripts/doc-check.ps1 bu modüle devreden ince sarmalayıcıdır.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { readText } from './util.mjs';
+import { adrIndexState } from './adr.mjs';
 
 const isFile = (p) => { try { return statSync(p).isFile(); } catch { return false; } };
 const lines = (s) => String(s).split(/\r\n|\n|\r/);
 
-const CODE = /^(src|scripts|templates|\.agents|webui|frontend|src-tauri)\/|^(Cargo\.toml|package\.json|pyproject\.toml)$/;
-const DOCS = /^(README\.md|CONTEXT\.md|CHANGELOG\.md|AGENTS\.md|docs\/|specs\/)/;
+// Kod sayılan yollar: kitin klasörleri, dil uzantıları ve manifestler. Test, doküman ve oturum durumu kod değildir.
+const CODE_DIR = /^(src|scripts|templates|webui|frontend|src-tauri|lib|app|cmd|internal|pkg|crates|packages|\.agents\/(bin|schemas|templates|rules|workflows))\//;
+const CODE_EXT = /\.(rs|go|py|pyi|ts|tsx|js|jsx|mjs|cjs|vue|svelte|pas|pp|inc|dpr|dpk|dfm|fmx|lpr|lfm|cs|fs|vb|java|kt|kts|swift|c|h|cc|cpp|hpp|m|rb|php|sql|sh|bash|ps1|psm1|lua|dart|zig|ex|exs)$/i;
+const CODE_FILE = /(^|\/)(Cargo\.toml|package\.json|pyproject\.toml|setup\.py|requirements\.txt|go\.mod|Gemfile|composer\.json|pubspec\.yaml|build\.gradle(\.kts)?|pom\.xml|CMakeLists\.txt|Makefile|Dockerfile)$|\.(dproj|groupproj|lpi|lpk|csproj|fsproj|vbproj|sln)$/i;
+const NOT_CODE = /(^|\/)(tests?|__tests__|testdata|fixtures|docs|specs|research|node_modules|target|dist|build|\.zwork)\/|(\.|_)(test|spec)\.[a-z]+$|_test\.(go|py)$|(^|\/)test_[^/]*\.py$|\.md$/i;
+const DOCS = /^(README\.md|CONTEXT\.md|CHANGELOG\.md|AGENTS\.md|docs\/|specs\/)|(^|\/)README\.md$/;
 const REF = /`((?:\.?agents|scripts|src|docs|teams|templates|skills)\/[A-Za-z0-9_.\-/]+\.[A-Za-z0-9]+)`/g;
 const PLACEHOLDER = /<|>|\*|NNN|example|foo|bar|baz|\/x\.|\/X\.|sessions\.json|sessions\.jsonl/i;
-const KIT_ONLY = /^src\/|project-workflow\.json|teams\/project-delivery\/|docs\/index\.md|docs\/nasil-guncellenir\.md/i;
+const KIT_ONLY = /^src\/|project-workflow\.json|teams\/project-delivery\/|docs\/index\.md|docs\/nasil-guncellenir\.md|docs\/spec\.md|\.agents\/kit\.lock\.json/i;
+
+export const isCodePath = (p) => {
+  const n = String(p).replace(/\\/g, '/').replace(/^\.\//, '');
+  if (NOT_CODE.test(n)) return false;
+  return CODE_DIR.test(n) || CODE_EXT.test(n) || CODE_FILE.test(n);
+};
+export const isDocPath = (p) => DOCS.test(String(p).replace(/\\/g, '/').replace(/^\.\//, ''));
+
+// Denetlenen doküman dosyaları (köke göre yol): kök README/CONTEXT/AGENTS ve docs/** (.md), docs/handoffs/ hariç.
+export function docFiles(root) {
+  const out = ['README.md', 'CONTEXT.md', 'AGENTS.md'].filter((n) => isFile(path.join(root, n)));
+  const walk = (dirRel) => {
+    let entries;
+    try { entries = readdirSync(path.join(root, dirRel), { withFileTypes: true }); } catch { return; }
+    entries.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+    for (const e of entries) {
+      const rel = `${dirRel}/${e.name}`;
+      if (e.isDirectory()) { if (rel !== 'docs/handoffs') walk(rel); }
+      else if (e.name.toLowerCase().endsWith('.md')) out.push(rel);
+    }
+  };
+  walk('docs');
+  return out;
+}
+
+const isKitRoot = (root) => {
+  try { return JSON.parse(readText(path.join(root, 'agent.config.json'))).kind === 'kit'; } catch { return false; }
+};
+
+// Verilen dokümanlardaki somut yol başvurularından diskte olmayanlar ("dosya -> yol").
+// Çalışma anında oluşan yollar (verify R33'ün ikinci sütunu): metin onları anabilir, diskte olmaları beklenmez.
+export function runtimePaths(root) {
+  const file = path.join(root, '.agents', 'rules', 'audit.rules');
+  if (!isFile(file)) return [];
+  for (const line of lines(readText(file))) {
+    const cols = line.split('\t');
+    if (cols[2] === 'path-refs') return (cols[4] ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  }
+  return [];
+}
+const isRuntime = (ref, runtime) => runtime.some((p) => ref === p || ref === p.replace(/\/$/, '') || ref.startsWith(p.endsWith('/') ? p : p + '/'));
+
+export function brokenRefs(root, files) {
+  const kitRoot = isKitRoot(root);
+  const runtime = runtimePaths(root);
+  const checked = new Set();
+  const broken = [];
+  for (const rel of files) {
+    const file = path.join(root, rel);
+    if (!isFile(file)) continue;
+    let inFence = false;
+    for (const line of lines(readText(file))) {
+      if (/^\s*(```|~~~)/.test(line)) { inFence = !inFence; continue; }
+      if (inFence) continue;
+      // "varsa"/"yoksa" diyen satır isteğe bağlı yolu anar (verify R33 ile aynı kural).
+      if (/\b(varsa|yoksa)\b/i.test(line)) continue;
+      for (const m of line.matchAll(REF)) {
+        const ref = m[1];
+        if (PLACEHOLDER.test(ref)) continue;
+        if (kitRoot && KIT_ONLY.test(ref)) continue;
+        if (isRuntime(ref, runtime)) continue;
+        const key = `${rel.includes('/') ? rel : path.basename(rel)} -> ${ref}`;
+        if (checked.has(key)) continue;
+        checked.add(key);
+        if (!existsSync(path.join(root, ...ref.split('/')))) broken.push(key);
+      }
+    }
+  }
+  return { broken, checked: checked.size };
+}
+
+// mkdocs.yml nav hedefleri docs_dir altında var mı.
+export function mkdocsNav(root) {
+  const mkdocs = path.join(root, 'mkdocs.yml');
+  if (!isFile(mkdocs)) return null;
+  const mk = lines(readText(mkdocs));
+  let docsDir = 'docs';
+  for (const l of mk) {
+    const m = /^\s*docs_dir:\s*(.+)$/i.exec(l);
+    if (m) docsDir = m[1].trim().replace(/^["']+|["']+$/g, '');
+  }
+  const bad = [];
+  let count = 0;
+  for (const l of mk) {
+    const m = /:\s*([A-Za-z0-9_.\-/]+\.md)\s*$/i.exec(l);
+    if (!m) continue;
+    count++;
+    if (!isFile(path.join(root, docsDir, ...m[1].trim().split('/')))) bad.push(`${docsDir}/${m[1].trim()}`);
+  }
+  return { bad, count };
+}
+
+// CHANGELOG.md varsa "## [Unreleased]" başlığı olmalı (sürüm notu oraya birikir; sprint close sürüme taşır).
+export function changelogProblem(root) {
+  const file = path.join(root, 'CHANGELOG.md');
+  if (!isFile(file)) return '';
+  return /^##\s*\[Unreleased\]/im.test(readText(file)) ? '' : 'CHANGELOG.md icinde "## [Unreleased]" bolumu yok';
+}
 
 export function docCheck(root, { strict = false } = {}, log = console.log) {
   let warns = 0;
@@ -26,10 +133,10 @@ export function docCheck(root, { strict = false } = {}, log = console.log) {
 
   // 1) Kod değişti ama doküman güncellenmedi mi? (Git çalışma ağacı)
   if (existsSync(path.join(root, '.git'))) {
-    const r = spawnSync('git', ['-C', root, 'status', '--porcelain'], { encoding: 'utf8' });
-    const dirty = r.status === 0 ? lines(r.stdout).filter((l) => l.length > 3).map((l) => l.slice(3).trim()) : [];
-    const code = dirty.filter((f) => CODE.test(f));
-    const docs = dirty.filter((f) => DOCS.test(f));
+    const r = spawnSync('git', ['-C', root, '-c', 'core.quotePath=false', 'status', '--porcelain', '--untracked-files=all'], { encoding: 'utf8' });
+    const dirty = r.status === 0 ? lines(r.stdout).filter((l) => l.length > 3).map((l) => l.slice(3).trim().replace(/^"|"$/g, '').replace(/^.* -> /, '')) : [];
+    const code = dirty.filter(isCodePath);
+    const docs = dirty.filter(isDocPath);
     if (code.length && !docs.length) {
       log(`  [DRIFT] Kod/script degisti (${code.length} dosya) ama hicbir dokuman (CONTEXT/CHANGELOG/README/docs) guncellenmedi.`);
       warns++;
@@ -37,69 +144,33 @@ export function docCheck(root, { strict = false } = {}, log = console.log) {
   }
 
   // 2) Dokümanlardaki somut dosya yolu referansları diskte var mı?
-  const docFiles = ['README.md', 'CONTEXT.md', 'AGENTS.md'].map((n) => path.join(root, n)).filter(isFile);
-  try {
-    docFiles.push(...readdirSync(path.join(root, 'docs'), { withFileTypes: true })
-      .filter((d) => d.isFile() && d.name.toLowerCase().endsWith('.md'))
-      .map((d) => d.name).sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }))
-      .map((n) => path.join(root, 'docs', n)));
-  } catch { /* docs/ yok */ }
-
-  let kitRoot = false;
-  try { kitRoot = JSON.parse(readText(path.join(root, 'agent.config.json'))).kind === 'kit'; } catch { /* künye yok */ }
-
-  const checked = new Set();
-  const broken = [];
-  for (const file of docFiles) {
-    let inFence = false;
-    for (const line of lines(readText(file))) {
-      if (/^\s*(```|~~~)/.test(line)) { inFence = !inFence; continue; }
-      if (inFence) continue;
-      // "varsa"/"yoksa" diyen satır isteğe bağlı yolu anar (verify R33 ile aynı kural).
-      if (/\b(varsa|yoksa)\b/i.test(line)) continue;
-      for (const m of line.matchAll(REF)) {
-        const rel = m[1];
-        if (PLACEHOLDER.test(rel)) continue;
-        if (kitRoot && KIT_ONLY.test(rel)) continue;
-        const key = `${path.basename(file)} -> ${rel}`;
-        if (checked.has(key)) continue;
-        checked.add(key);
-        if (!existsSync(path.join(root, ...rel.split('/')))) broken.push(key);
-      }
-    }
-  }
+  const { broken, checked } = brokenRefs(root, docFiles(root));
   if (broken.length) {
     for (const b of broken.slice(0, 15)) log(`  [HAYALI/KIRIK REF] ${b} (diskte yok)`);
     if (broken.length > 15) log(`  ... +${broken.length - 15} kirik referans`);
     warns += broken.length;
   } else {
-    log(`  [OK] Somut dokuman dosya referanslari dogrulandi (${checked.size} kontrol).`);
+    log(`  [OK] Somut dokuman dosya referanslari dogrulandi (${checked} kontrol).`);
   }
 
   // 3) mkdocs.yml varsa nav hedefleri docs_dir altında var mı?
-  const mkdocs = path.join(root, 'mkdocs.yml');
-  if (isFile(mkdocs)) {
-    const mk = lines(readText(mkdocs));
-    let docsDir = 'docs';
-    for (const l of mk) {
-      const m = /^\s*docs_dir:\s*(.+)$/i.exec(l);
-      if (m) docsDir = m[1].trim().replace(/^["']+|["']+$/g, '');
-    }
-    const bad = [];
-    let count = 0;
-    for (const l of mk) {
-      const m = /:\s*([A-Za-z0-9_.\-/]+\.md)\s*$/i.exec(l);
-      if (!m) continue;
-      count++;
-      if (!isFile(path.join(root, docsDir, ...m[1].trim().split('/')))) bad.push(m[1].trim());
-    }
-    if (bad.length) {
-      for (const b of bad) log(`  [MKDOCS KIRIK NAV] mkdocs.yml -> ${docsDir}/${b} (diskte yok)`);
-      warns += bad.length;
+  const nav = mkdocsNav(root);
+  if (nav) {
+    if (nav.bad.length) {
+      for (const b of nav.bad) log(`  [MKDOCS KIRIK NAV] mkdocs.yml -> ${b} (diskte yok)`);
+      warns += nav.bad.length;
     } else {
-      log(`  [OK] mkdocs.yml nav hedefleri dogrulandi (${count} sayfa).`);
+      log(`  [OK] mkdocs.yml nav hedefleri dogrulandi (${nav.count} sayfa).`);
     }
   }
+
+  // 4) CHANGELOG biçimi.
+  const cl = changelogProblem(root);
+  if (cl) { log(`  [CHANGELOG] ${cl}`); warns++; }
+
+  // 5) ADR listesi (docs/adr/README.md) diskteki ADR'lerle aynı mı?
+  const adr = adrIndexState(root);
+  if (adr.stale) { log(`  [ADR LISTESI] docs/adr/README.md bayat (${adr.reason}); node <bin>/kit.mjs adr index`); warns++; }
 
   if (strict && (warns > 0 || fails > 0)) {
     log(`doc-check: BASARISIZ (uyari=${warns}, hata=${fails})`);
@@ -107,6 +178,33 @@ export function docCheck(root, { strict = false } = {}, log = console.log) {
   }
   log(`doc-check: TAMAM (uyari=${warns})`);
   return 0;
+}
+
+// checkpoint kapısı: yalnız bu commit'e seçilen dosyalara bakar (eski, ilgisiz sorunlar commit'i durdurmaz).
+// Döner: sorun listesi (boşsa kapı yeşil).
+//   - seçilen dokümanlarda kırık yol · mkdocs.yml seçildiyse kırık nav · ADR seçildiyse liste bayat
+//   - kod seçildi ama hiçbir doküman seçilmedi (noDocs gerekçesiyle geçilir)
+//   - feat/fix commit'i kod içeriyor, CHANGELOG.md var ama seçilmedi (oturum commit'inde aranmaz; noDocs ile geçilir)
+export function docGate(root, selected, { message = '', session = false, noDocs = '' } = {}) {
+  const problems = [];
+  const sel = selected.map((p) => String(p).replace(/\\/g, '/'));
+  const docsSel = sel.filter((p) => p.toLowerCase().endsWith('.md') && (p === 'README.md' || p === 'CONTEXT.md' || p === 'AGENTS.md' || (p.startsWith('docs/') && !p.startsWith('docs/handoffs/'))));
+  const { broken } = brokenRefs(root, docsSel);
+  for (const b of broken) problems.push(`kırık yol: ${b}`);
+  if (sel.includes('mkdocs.yml')) for (const b of mkdocsNav(root)?.bad ?? []) problems.push(`mkdocs.yml nav hedefi yok: ${b}`);
+  if (sel.some((p) => /^docs\/adr\/\d{4}-/.test(p)) || sel.includes('docs/adr/README.md')) {
+    const adr = adrIndexState(root);
+    if (adr.stale) problems.push(`docs/adr/README.md ADR listesi bayat (${adr.reason}) — kit.mjs adr index`);
+  }
+  if (sel.includes('CHANGELOG.md')) { const cl = changelogProblem(root); if (cl) problems.push(cl); }
+  if (noDocs) return problems;
+  const code = sel.filter(isCodePath);
+  if (code.length && !sel.some(isDocPath)) {
+    problems.push(`kod değişti (${code.slice(0, 3).join(', ')}${code.length > 3 ? ` +${code.length - 3}` : ''}) ama doküman seçilmedi — CHANGELOG/README/CONTEXT/docs güncelle ya da --no-docs "<neden>"`);
+  } else if (code.length && !session && /^(feat|fix)(\([^)]*\))?!?:/i.test(message.trim()) && isFile(path.join(root, 'CHANGELOG.md')) && !sel.includes('CHANGELOG.md')) {
+    problems.push('feat/fix commit\'i: CHANGELOG.md [Unreleased] satırı eklenmedi — ekle ya da --no-docs "<neden>"');
+  }
+  return problems;
 }
 
 export function runDocCheckCli({ root, strict = false }) {
