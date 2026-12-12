@@ -36,6 +36,10 @@
       "scripts/lib/lock.mjs",
       "scripts/lib/manifest.mjs",
       "scripts/lib/index.mjs",
+      "scripts/lib/util.mjs",
+      "scripts/lib/session.mjs",
+      "scripts/lib/checkpoint.mjs",
+      "scripts/lib/context.mjs",
       ".agents/user-profile.template.md"
     ],
     "seed": {

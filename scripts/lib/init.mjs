@@ -18,22 +18,10 @@ import { buildIndex } from './index.mjs';
 import { projectProfile } from './profile.mjs';
 import { verify, formatFinding } from './verify.mjs';
 import { alignmentBaseline, writeAlignmentNote } from './align.mjs';
+import { isoLocal, readText, slugify, today } from './util.mjs';
 
 const STACKS = ['auto', 'generic', 'rust', 'ts', 'py', 'delphi', 'go', 'dotnet'];
-const readText = (p) => readFileSync(p, 'utf8').replace(/^﻿/, '');
-const pad = (n) => String(n).padStart(2, '0');
-const today = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const isoLocal = (d = new Date()) => `${today(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-
-// _lib.ps1 → ConvertTo-Slug ile aynı kural.
-export function slugify(text) {
-  const map = { 'ı': 'i', 'İ': 'i', 'ş': 's', 'Ş': 's', 'ğ': 'g', 'Ğ': 'g', 'ü': 'u', 'Ü': 'u', 'ö': 'o', 'Ö': 'o', 'ç': 'c', 'Ç': 'c' };
-  const t = String(text).replace(/[ıİşŞğĞüÜöÖçÇ]/g, (c) => map[c]);
-  // .NET ToCharArray UTF-16 birimi gezer: BMP dışı karakter iki tire üretir, sonra tek tireye iner.
-  let out = '';
-  for (const ch of t.split('')) out += /[A-Za-z0-9]/.test(ch) ? ch.toLowerCase() : '-';
-  return out.replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
-}
+export { slugify };
 
 export function renderTemplate(kitRoot, name, vars) {
   const file = path.join(kitRoot, 'payload', 'lite', name);

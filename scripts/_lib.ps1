@@ -244,25 +244,6 @@ function Add-LineToBlock {
 }
 
 
-function Open-ProjectCoordinationLock([string]$Root) {
-    $key = [System.IO.Path]::GetFullPath($Root)
-    if ([System.IO.Path]::DirectorySeparatorChar -eq '\') { $key = $key.ToUpperInvariant() }
-    $hash = [System.Security.Cryptography.SHA256]::Create()
-    try { $name = 'agent-kit-' + [BitConverter]::ToString($hash.ComputeHash([Text.Encoding]::UTF8.GetBytes($key))) }
-    finally { $hash.Dispose() }
-
-    $mutex = New-Object System.Threading.Mutex($false, $name)
-    try {
-        try { $acquired = $mutex.WaitOne([TimeSpan]::FromSeconds(30)) }
-        catch [System.Threading.AbandonedMutexException] { $acquired = $true }
-        if (-not $acquired) { throw 'Oturum kaydı meşgul. İşlemi yeniden deneyin.' }
-        return $mutex
-    } catch {
-        $mutex.Dispose()
-        throw
-    }
-}
-
 function Read-ProjectSessions([string]$Root) {
     $path = Join-Path $Root '.agents/sessions.json'
     if (-not (Test-Path -LiteralPath $path)) { return }
@@ -284,12 +265,6 @@ function Write-AtomicProjectText([string]$Path, [string]$Text) {
     }
 }
 
-function Test-SessionPathWithin([string]$Path, [string]$Scope) {
-    $comparison = if ([IO.Path]::DirectorySeparatorChar -eq '\') {
-        [StringComparison]::OrdinalIgnoreCase
-    } else { [StringComparison]::Ordinal }
-    return ($Scope -eq '*' -or $Path.Equals($Scope, $comparison) -or $Path.StartsWith($Scope + '/', $comparison))
-}
 
 function Initialize-ProjectCoordination([string]$Root, [string]$SourceRoot) {
     $ignorePath = Join-Path $Root '.gitignore'
@@ -430,47 +405,6 @@ function Write-KitAlignmentNote([string]$Source, [string]$Target, $Baseline) {
     if ((Test-Path -LiteralPath $note) -and [IO.File]::ReadAllText($note, [Text.Encoding]::UTF8) -eq $text) { return }
     Write-AtomicProjectText $note $text
     Write-Host '[kit] hizalama kaydı: .agents/kit-alignment.json' -ForegroundColor DarkGray
-}
-
-
-function Read-ProjectPathList([string]$Path) {
-    $absolute = (Resolve-Path -LiteralPath $Path).Path
-    $paths = @([IO.File]::ReadAllLines($absolute, [Text.Encoding]::UTF8) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
-    if ($paths.Count -eq 0) { throw 'Yol listesi boş. UTF-8 dosyasına her satırda bir yol yazın.' }
-    $paths
-}
-
-function Protect-SessionRecord($Record) {
-    $fields = @('summary', 'next', 'verification') | Where-Object { $Record.PSObject.Properties[$_] }
-    $value = '(?<value>"[^"\r\n]+"|''[^''\r\n]+''|[^\s,;()]+)'
-    $patterns = @(
-        '(?i)\b(?:password|passwd|passphrase|pwd|secret|token|api[ _-]?key|parola|şifre|sifre|parolası|şifresi|sifresi)\s*[:=]\s*' + $value
-        '(?i)\b(?:parolası|şifresi|sifresi)\s+' + $value
-        '(?i)\bAuthorization\s*:\s*(?:Bearer|Basic)\s+' + $value
-        '(?i)\b[a-z][a-z0-9+.-]*://[^\s:/@]+:(?<value>[^\s/@]+)@'
-        '(?i)\bWIFI:[^\r\n]*?;P:(?<value>[^;\r\n]+);'
-    )
-    $secrets = foreach ($field in $fields) {
-        foreach ($pattern in $patterns) {
-            foreach ($match in [regex]::Matches([string]$Record.$field, $pattern)) {
-                $secret = $match.Groups['value'].Value.Trim([char]34, [char]39)
-                if (-not [string]::IsNullOrWhiteSpace($secret) -and $secret -notmatch '^(?:\[gizlendi\]|\*+|\$env:[\w]+|\$\{[\w]+\}|<[^>]*>)$') { $secret }
-            }
-        }
-    }
-    $changed = $false
-    $unique = @($secrets | Sort-Object -Unique -CaseSensitive | Sort-Object Length -Descending)
-    if ($unique.Count -eq 0) { return $false }
-    $alternatives = '\[gizlendi\]|' + (($unique | ForEach-Object { [regex]::Escape($_) }) -join '|')
-    foreach ($field in $fields) {
-        $before = [string]$Record.$field
-        $after = [regex]::Replace($before, $alternatives, '[gizlendi]')
-        if ($after -cne $before) {
-            $Record.$field = $after
-            $changed = $true
-        }
-    }
-    return $changed
 }
 
 

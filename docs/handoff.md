@@ -2,10 +2,11 @@
 # Handoff — agent-env-setup
 
 - **Tarih:** 2026-12-12
-- **Son iş:** ADR 0016 dilim 2b ilk kısım: `payload/` klasörü, lite kurulum ve hizalama yalnız Node'da.
+- **Son iş:** ADR 0016 dilim 2b ikinci kısım: `session`, `checkpoint` ve `sync-context` Node'da.
 - **Durum:** Bulut oturumunda tamamlandı; Windows CI sonucu GitHub'da okunmalı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
+- Dilim 2b ikinci kısım: `kit.mjs session|checkpoint|context`; `session.ps1`, `checkpoint.ps1`, `sync-context.ps1` ince sarmalayıcı (argümanlar tek base64 JSON olarak geçer); proje kilidi Node'da geçici klasörde; `_lib.ps1`'den dört yardımcı kalktı; 16 yeni Node testi (toplam 42).
 - Dilim 2b ilk kısım: `payload/payload.json` + `payload/lite/*.tpl`; `kit.mjs init --align` mevcut projeyi hizalar ve hizalama kaydını yazar; `init-project.ps1` lite her durumda Node'a devreder; `-Legacy` ve `tests/init-parity.ps1` kalktı, `tests/init.test.mjs` eklendi; full init ekibi `kit.mjs workflow-init` ile yazar.
 - Dilim 2a: `f436290` (INDEX Node'da), `ae088e9` (lite init Node'da, ortak lite şablonları, bugün `payload/lite/*.tpl`), ardından CI düzeltmesi (INDEX `docs/team` satırı, Node 22), `init-project.ps1` varsayılanı lite + Node'a devir, `tests/init-parity.ps1` (boş, Rust, Python, `--git`).
 - Linux `pwsh` 7.7 ile geçenler: verify -Strict, index -Check, flow, project-workflow, alignment, verify-parity, evals, self-test, Node testleri (2b sonrası: 26/26).
@@ -21,7 +22,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-Dilim 2b'nin kalanı: projede kitin `.agents/` ad alanına taşınması. Önce projeye giden ve Node karşılığı olmayan PowerShell araçlarını (`session`, `checkpoint`, `sync-context`, `doc-check`, `docs-site`, `session-retro`, `project-workflow -Mode Verify` ve `_lib.ps1`; yaklaşık 2.500 satır) `kit.mjs` komutlarına taşı, sonra betikleri `.agents/bin/` altına al ve `AGENTS.md` yönetilen bloğunu ekle. Ardından dilim 3: `kit.mjs upgrade`.
+Dilim 2b'nin kalanı: projede kitin `.agents/` ad alanına taşınması. Önce projeye giden ve Node karşılığı olmayan kalan PowerShell araçlarını (`doc-check`, `docs-site`, `session-retro`, `project-workflow -Mode Verify`, `memory-sink` ve `_lib.ps1`'in kalanı; yaklaşık 1.500 satır) `kit.mjs` komutlarına taşı, sonra betikleri `.agents/bin/` altına al ve `AGENTS.md` yönetilen bloğunu ekle. Ardından dilim 3: `kit.mjs upgrade`.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->

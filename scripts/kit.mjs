@@ -9,6 +9,9 @@
 //   node scripts/kit.mjs index [--root <klasör>] [--check] [--json]
 //   node scripts/kit.mjs init "<Ad>" [--path <klasör>] [--stack ...] [--git] [--align]
 //   node scripts/kit.mjs workflow-init --root <proje> [--stack generic]
+//   node scripts/kit.mjs session <start|heartbeat|end|release|list|show|redact> [--path <proje>] ...
+//   node scripts/kit.mjs checkpoint --message "<özet>" (--files a,b | --files-from <dosya> | --all) [--project <klasör>]
+//   node scripts/kit.mjs context <open|close> [--root <proje>] [--compact] [--handoff-id <kimlik>] [--skip-verify]
 //   node scripts/kit.mjs help
 //
 // PowerShell betikleri (scripts/*.ps1) geçiş süresince çalışmaya devam eder; taşınan
@@ -30,7 +33,7 @@ function parseArgs(argv) {
   const opts = { _: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    const m = a.match(/^--?([A-Za-z][\w-]*)(?:=(.*))?$/);
+    const m = a.match(/^--?([A-Za-z][\w-]*)(?:=([\s\S]*))?$/);
     if (!m) { opts._.push(a); continue; }
     const key = m[1].toLowerCase();
     if (m[2] !== undefined) opts[key] = m[2];
@@ -47,6 +50,9 @@ const COMMANDS = {
   lock: (o) => lazy('./lib/lock.mjs', 'runLockCli')({ kitRoot: defaultRoot, project: o.project ? path.resolve(String(o.project)) : '', profile: o.profile }),
   init: (o) => lazy('./lib/init.mjs', 'runInitCli')({ kitRoot: defaultRoot, name: o._[0] ?? o.name, target: o.path ? path.resolve(String(o.path)) : '', profile: o.profile ? String(o.profile) : 'lite', stack: o.stack ? String(o.stack) : 'auto', initGit: !!o.git, force: !!o.force, docs: !!o.docs, align: !!o.align }),
   'workflow-init': (o) => lazy('./lib/init.mjs', 'runWorkflowInitCli')({ kitRoot: defaultRoot, root: o.root ? path.resolve(String(o.root)) : '', stack: o.stack ? String(o.stack) : 'generic' }),
+  session: (o) => lazy('./lib/session.mjs', 'runSessionCli')(o),
+  checkpoint: (o) => lazy('./lib/checkpoint.mjs', 'runCheckpointCli')({ ...o, kitRoot: defaultRoot }),
+  context: (o) => lazy('./lib/context.mjs', 'runContextCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, mode: o._[0] ?? 'close', compact: !!o.compact, skipVerify: !!o['skip-verify'], handoffId: o['handoff-id'] && o['handoff-id'] !== true ? String(o['handoff-id']) : '' }),
   index: (o) => lazy('./lib/index.mjs', 'runIndexCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, check: !!o.check, asJson: !!o.json, out: o.out ? String(o.out) : 'INDEX.md' }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
   help: () => {
@@ -58,6 +64,11 @@ komutlar:
   init     [kit] yeni proje kurar: lite, etkileşimsiz  ("<Ad>" --path <klasör> --stack auto --git)
            --align: mevcut projeyi kayıpsız hizalar (proje malı korunur, .agents/kit-alignment.json)
   workflow-init [kit] projeye ekip ve kapı profilini yazar, varsa korur  (--root <proje> --stack generic)
+  session  oturum kaydı, kapsam kilidi ve devir  (start|heartbeat|end|release|list|show|redact --path <proje>
+           --agent --scope a,b --scope-from <dosya> --from-handoff --to-agent --stage --summary --next --force)
+  checkpoint kapıları koşar ve seçilen dosyaları commit eder  (--message --files a,b|--files-from|--all
+           --project --session-id --dry-run --milestone --evidence|--acknowledge-critical)
+  context  oturum açılış/kapanış kontrolü; çıkış sorun sayısı  (open|close --root --compact --handoff-id --skip-verify)
   index    INDEX.md üretir; --check güncel mi (0 güncel, 1 bayat)  (--root <klasör> --check --json)
   status   projenin kit kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
   manifest [kit] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)
@@ -69,7 +80,12 @@ Taşınmamış komutlar için scripts/*.ps1 kullanılır (bkz. AGENTS.md §3).`)
   },
 };
 
-const [cmd = 'help', ...rest] = process.argv.slice(2);
+// PowerShell sarmalayıcıları argümanları tek parça base64 JSON dizisi olarak geçer
+// (--powershell-args=<b64>): tırnak, boşluk ve Türkçe karakterler PS 5.1'de bozulmadan ulaşır.
+let argv = process.argv.slice(2);
+const b64 = argv.find((a) => a.startsWith('--powershell-args='));
+if (b64) argv = JSON.parse(Buffer.from(b64.slice('--powershell-args='.length), 'base64').toString('utf8')).map(String);
+const [cmd = 'help', ...rest] = argv;
 const fn = COMMANDS[cmd.toLowerCase()];
 if (!fn) { console.error(`bilinmeyen komut: ${cmd}  (node scripts/kit.mjs help)`); process.exit(2); }
 process.exit(await fn(parseArgs(rest)));
