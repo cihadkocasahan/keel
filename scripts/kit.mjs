@@ -2,7 +2,7 @@
 // kit.mjs — kitin tek giriş noktası. Tek bağımlılık: Node (>=18), npm paketi yok.
 //
 //   node scripts/kit.mjs verify [--root <klasör>] [--strict] [--compact]
-//   node scripts/kit.mjs open [--root <klasör>] [--task "<görev>"] [--json]
+//   node scripts/kit.mjs open [--root <klasör>] [--task "<görev>"] [--json] [--hook]
 //   node scripts/kit.mjs manifest [--profile lite|full] [--out <dosya>]
 //   node scripts/kit.mjs lock --project <klasör> [--profile lite|full]
 //   node scripts/kit.mjs status [--root <proje>] [--json]
@@ -86,7 +86,7 @@ function parseArgs(argv) {
 
 const COMMANDS = {
   verify: (o) => runVerifyCli({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, strict: !!o.strict, compact: !!o.compact }),
-  open: (o) => runOpenCli({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, task: o.task ? String(o.task) : '', asJson: !!o.json }),
+  open: (o) => runOpenCli({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, task: o.task ? String(o.task) : '', asJson: !!o.json, hook: !!o.hook }),
   manifest: (o) => lazy('./lib/manifest.mjs', 'runManifestCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, profile: o.profile ? String(o.profile) : 'lite', out: o.out ? path.resolve(String(o.out)) : '' }),
   lock: (o) => lazy('./lib/lock.mjs', 'runLockCli')({ kitRoot: defaultRoot, project: o.project ? path.resolve(String(o.project)) : '', profile: o.profile }),
   init: async (o) => (await import('./lib/init.mjs')).runInitCommand(defaultRoot, o),
@@ -124,7 +124,7 @@ const COMMANDS = {
     console.log(`kullanım: node ${self} <komut> [seçenekler]
 
 komutlar:
-  open     oturum açılış raporu: Stack / Skill / Ekip / Mod / Eksik + denetim  (--root --task "<görev>" --json)
+  open     oturum açılış raporu: Stack / Skill / Ekip / Mod / Eksik + denetim + kit hizası  (--root --task "<görev>" --json --hook: araç hook'u, çıkış 0)
   verify   audit.rules kurallarını uygular  (--root <klasör> --strict --compact)
   init     [kit] yeni proje kurar: lite (varsayılan, etkileşimsiz) veya --profile full
            ("<Ad>" --path <klasör> --stack auto --git --docs --force --branch-strategy develop-master|trunk|gitflow)

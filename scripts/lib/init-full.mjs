@@ -27,6 +27,7 @@ import { fill, loadSchema } from './fill.mjs';
 import { makeHooksExecutable, readText, slugify, today } from './util.mjs';
 import { writeManifest } from './card.mjs';
 import { findMem0, memoryLine } from './memory-sink.mjs';
+import { reconcile } from './reconcile.mjs';
 import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './branch.mjs';
 
 const PROJECT_OWNED = ['AGENTS.md', 'CONTEXT.md', 'README.md', '.gitignore', 'docs'];
@@ -128,8 +129,8 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
     writeFileSync(path.join(target, 'PROJE.md'), projectNote(name, isNew ? slug : path.basename(target)));
     log('[eklendi] PROJE.md');
   }
-  const linker = path.join(kitRoot, 'scripts/link-skills.mjs');
-  if (existsSync(linker)) spawnSync(process.execPath, [linker, '--project', target, '--targets', 'agents'], { encoding: 'utf8' });
+  // Ajan araçlarının tanımları (skill köprüleri, oturum hook'u), .gitignore ve hook izni (ADR 0018).
+  for (const c of reconcile(kitRoot, target)) log(`[araç]   ${c.path} — ${c.reason}`);
 
   // Proje dokümanları: yeni projede hepsi; var olanda yalnız eksik, başlangıç metninde kalmış
   // veya kitin baytıyla aynı olanlar (--force hepsini yeniden yazar).
@@ -169,7 +170,6 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
     git(target, ['init', '-b', 'master', '-q']);
     log('[git]    git init -b master yapildi');
   }
-  makeHooksExecutable(target);
   if (existsSync(path.join(target, '.git'))) {
     const hooks = git(target, ['config', '--get', 'core.hooksPath']);
     if (hooks.status === 0 && hooks.stdout.trim()) log('[git]    mevcut core.hooksPath korundu');

@@ -26,6 +26,9 @@ try {
     Assert-Eval '1/5 Acilista ekip/orkestrasyon/R9/MkDocs gorunurlugu' {
         & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $kitRoot 'scripts/init-project.ps1') -Name 'Eval Proj' -Path $proj -Profile lite -Stack rust -InitGit -WithDocs -NonInteractive | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "init failed ($LASTEXITCODE)" }
+        # Kurulum .agents/skills'i skills/'e köprüler (ADR 0018); bu eval o dizini gerçek klasör tutan projeyi sınar.
+        $bridge = Get-Item -LiteralPath (Join-Path $proj '.agents/skills') -Force -ErrorAction SilentlyContinue
+        if ($bridge -and $bridge.LinkType) { $bridge.Delete() }
         foreach ($path in @('skills/eval-shared', '.agents/skills/eval-shared', '.agents/skills/eval-local')) {
             $skillDir = Join-Path $proj $path
             New-Item -Path $skillDir -ItemType Directory -Force | Out-Null

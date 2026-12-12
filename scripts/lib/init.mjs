@@ -24,7 +24,7 @@ import { alignmentBaseline, migrateLayout, writeAlignmentNote } from './align.mj
 import { isoLocal, makeHooksExecutable, readText, slugify, today } from './util.mjs';
 import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './branch.mjs';
 import { findMem0, memoryLine } from './memory-sink.mjs';
-import { missingIgnores } from './reconcile.mjs';
+import { missingIgnores, reconcile } from './reconcile.mjs';
 
 const STACKS = ['auto', 'generic', 'rust', 'ts', 'py', 'delphi', 'go', 'dotnet'];
 export { slugify };
@@ -186,7 +186,7 @@ export function initProject(kitRoot, { name, target, stack = 'auto', initGit = f
     const src = path.join(kitRoot, srcRel), dest = path.join(target, rel);
     if (existsSync(src) && !existsSync(dest)) { mkdirSync(path.dirname(dest), { recursive: true }); writeFileSync(dest, liteBytes(src, rewrites)); }
   }
-  makeHooksExecutable(target);
+  for (const c of reconcile(kitRoot, target)) log(`[araç]   ${c.path} — ${c.reason}`);
 
   const vars = {
     NAME: name, TODAY: today(), STACK: stack,

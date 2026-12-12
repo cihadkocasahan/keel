@@ -6,8 +6,8 @@
 
 - **Çalışma ortamı:** Codex (CLI/TUI). Ana dizin `CODEX_HOME` (varsayılan `~/.codex`).
 - **Kök yönlendirme dosyası:** `AGENTS.md` **birincil sözleşmedir**; her run başında zincir kurulur: global (`AGENTS.override.md` varsa o, yoksa `AGENTS.md`) → proje kökü → çalışma dizini; dizin başına en fazla bir dosya, çalışma dizinine yakın olan sonda eklenip öncekini ezer. Ek adaptör dosyası gerekmez.
-- **Yetenek keşfi:** `$CWD/.agents/skills`, `$REPO_ROOT/.agents/skills`, `$HOME/.agents/skills`. Kit `skills/` kullandığından: `node scripts/link-skills.mjs --targets agents`. `SKILL.md` içinde `name` + `description` zorunlu.
-- **Otomatik Hook / Steering:** `SessionStart` hook'u (`startup`/`resume`/`clear`/`compact`); düz `stdout` "extra developer context" olarak eklenir. Proje hook'ları (`<repo>/.codex/hooks.json`) yalnız proje **trusted** ise yüklenir.
+- **Yetenek keşfi:** `$CWD/.agents/skills`, `$REPO_ROOT/.agents/skills`, `$HOME/.agents/skills`. Kit `skills/` kullandığından `.agents/skills` köprüsü gerekir; kurulum ve `upgrade` kendisi kurar (ADR 0018), elle: `node scripts/link-skills.mjs --targets agents`. `SKILL.md` içinde `name` + `description` zorunlu.
+- **Otomatik Hook / Steering:** `SessionStart` hook'u (`startup`/`resume`/`clear`/`compact`); düz `stdout` "extra developer context" olarak eklenir. Proje hook'ları (`<repo>/.codex/hooks.json`) yalnız proje **trusted** ise yüklenir. Kit bu dosyaya `node scripts/kit.mjs open --hook` girdisini kurar (ADR 0018).
 
 ## 2. Bu Runtime'a Özel İhtiyaçlar ve Kısıtlar
 

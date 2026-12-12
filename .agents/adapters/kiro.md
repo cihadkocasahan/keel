@@ -6,7 +6,7 @@
 
 - **Çalışma ortamı:** Kiro (AWS). Kullanıcı dizini `~/.kiro/`.
 - **Kök yönlendirme dosyası:** `AGENTS.md` **otomatik ve her zaman** eklenir (alt dizinlerdeki de keşfedilir; `inclusion` modları `AGENTS.md` için geçerli değil). Kiro `.kiro/steering/` kullanıyorsa steering dosyası içeriği kopyalamaz, yalnız `AGENTS.md`'yi işaret eder.
-- **Yetenek keşfi:** `.kiro/skills/` ve `~/.kiro/skills/`. `.agents/skills` bu araştırmada Kiro için **kayıtlı değil**; köprü: `node scripts/link-skills.mjs --targets kiro`.
+- **Yetenek keşfi:** `.kiro/skills/` ve `~/.kiro/skills/`. `.agents/skills` bu araştırmada Kiro için **kayıtlı değil**; köprüyü kurulum ve `upgrade` kendisi kurar (ADR 0018), elle: `node scripts/link-skills.mjs --targets kiro`.
 - **Otomatik Hook / Steering:** Steering (`.kiro/steering/*.md`, `inclusion: always/fileMatch/manual/auto`) ve agent hook'ları var.
 
 ## 2. Bu Runtime'a Özel İhtiyaçlar ve Kısıtlar

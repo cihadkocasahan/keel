@@ -234,7 +234,8 @@ export function formatAlignment(a, bin) {
   return `Kit hizası: ${a.changes} değişiklik${a.manual ? `, ${a.manual} manual` : ''} bekliyor (kit ${a.to}) — ${up} · kit ${a.kit}`;
 }
 
-export async function runOpenCli({ root, task = '', asJson = false, log = console.log, env = process.env } = {}) {
+// hook: ajan aracının oturum açılış hook'u çağırır (ADR 0018); çıktı bağlama girer, çıkış hep 0 (oturum durmaz).
+export async function runOpenCli({ root, task = '', asJson = false, hook = false, log = console.log, env = process.env } = {}) {
   const r = open(root, { task, env });
   r.alignment = await kitAlignment(r.root, { env });
   if (asJson) log(JSON.stringify(r, null, 2));
@@ -251,5 +252,5 @@ export async function runOpenCli({ root, task = '', asJson = false, log = consol
       log(out.join('\n'));
     }
   }
-  return r.verify.fail ? 1 : 0;
+  return r.verify.fail && !hook ? 1 : 0;
 }

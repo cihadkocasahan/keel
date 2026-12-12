@@ -43,3 +43,6 @@ site/
 # Projeler kit deposunun dışında yaşar; tazeleme: node scripts/kit.mjs upgrade|adopt <proje>.
 /projects/
 /kits/
+
+/.claude/skills
+/.kiro/skills
