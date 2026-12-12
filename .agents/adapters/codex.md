@@ -13,12 +13,12 @@
 
 - Toplam talimat boyutu `project_doc_max_bytes` (varsayılan **32 KiB**) üstünde kesilir; kit kökü `AGENTS.md` 16 KiB altında tutulur.
 - İlk yetenek listesi bağlamın en fazla %2'sini (bilinmiyorsa 8.000 karakter) kullanır: çok skill varsa açıklamalar kısalır. Skill `description` alanını kısa ve ayırt edici yaz (R20: 30–500 karakter).
-- `pwsh`/`powershell` yoksa `.ps1` betikleri çalışmaz; asgari ölçüm `node scripts/handoff-check.mjs`.
+- Komutlar Node'dadır (`node scripts/kit.mjs …`); PowerShell gerekmez.
 
 ## 3. Subagent / Swarm / Loop Eşlemesi (`.agents/workflows/orchestration.md`)
 
 - **Alt ajan ve paralel yürütme:** Codex'in alt ajan mekanizması bu repodaki araştırmada **kayıtlı değil**; doğrulanmadan varsayma. Araç yoksa orchestration §0 adım 4: seri ilerle, raporda "alt ajan yok, seri" yaz.
-- **Bağımsız inceleme:** Ayrı bir oturum/ajan ile; `implementer != reviewer`. Aktarım `session.ps1 -Action End` devir kaydıyla.
+- **Bağımsız inceleme:** Ayrı bir oturum/ajan ile; `implementer != reviewer`. Aktarım `node scripts/kit.mjs session end` devir kaydıyla.
 - **Doğrulama Döngüsü (Loop):** `uygula → test/verify → düzelt`; 2 tekrar kilidi.
 - **Kısıt / Sınır:** derinlik en fazla 2.
 

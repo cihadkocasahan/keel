@@ -137,6 +137,7 @@ function writeCard(target, { name, stack, kitRoot }) {
     outputs: ['AGENTS.md', 'CONTEXT.md', 'CHANGELOG.md', 'docs/handoff.md'],
     history,
     profile: 'lite', stack, sourceKit: kitRoot,
+    ...(prev?.brief && typeof prev.brief === 'object' ? { brief: prev.brief } : {}),
   };
   writeFileSync(file, JSON.stringify(card, null, 2));
 }
@@ -153,7 +154,7 @@ export function initProject(kitRoot, { name, target, stack = 'auto', initGit = f
   const card = path.join(target, 'agent.config.json');
   if (existsSync(card)) {
     if (!align) {
-      throw Object.assign(new Error(`hedef zaten bir proje (agent.config.json var): ${target}\n  Hizalama: .\\scripts\\align-project.ps1 -Path "${target}" -DryRun  veya  node scripts/kit.mjs init "<Ad>" --path "${target}" --align`), { exitCode: 2 });
+      throw Object.assign(new Error(`hedef zaten bir proje (agent.config.json var): ${target}\n  Hizalama: node scripts/kit.mjs init "<Ad>" --path "${target}" --align`), { exitCode: 2 });
     }
     const kind = JSON.parse(readText(card)).kind;
     if (kind === 'kit') throw Object.assign(new Error(`hedef bir kit kopyası (kind=kit); hizalama projeler içindir: ${target}`), { exitCode: 2 });
@@ -238,6 +239,7 @@ export function initProject(kitRoot, { name, target, stack = 'auto', initGit = f
   const strategy = writeStrategy(target, strategyIn);
   log(`[dal]    strateji: ${strategy} (ADR 0017)`);
   log(`[bellek] ${memoryLine(findMem0({ root: target }))}`);
+  if (!readStrategy(target).card?.brief) log('[tarif]  hedef, alan ve bitiş ölçütü kayıtlı değil — ajan ilk oturumda skills/proje-tarifi/SKILL.md ile sorar (ADR 0020)');
   const locked = lockProject(kitRoot, target, { profile: 'lite' });
   log(locked.ok ? '[kilit]  .agents/kit.lock.json yazıldı' : `[kilit]  yazılmadı: ${locked.mismatches.length} kit dosyası farklı`);
 
@@ -324,7 +326,7 @@ export async function runInitCommand(kitRoot, o) {
     } finally { rl.close(); }
   }
   if (o.new && !o.replace && existsSync(target || fallback)) {
-    console.error(`init: hedef klasör zaten var: ${target || fallback}\n  Üzerine yazmak için --replace (new-project.ps1 -Force) kullan.`);
+    console.error(`init: hedef klasör zaten var: ${target || fallback}\n  Üzerine yazmak için --replace kullan.`);
     return 2;
   }
   if (o.replace && existsSync(target || fallback)) {

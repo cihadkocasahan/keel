@@ -11,10 +11,10 @@ Kodlamaya veya doküman yazmaya geçmeden `node scripts/kit.mjs open` çalışt�
 
 1. **Stack:** `AGENTS.md` §4 ve `agent.config.json` içindeki stack/tür bilgisini oku. Belirsizse uydurma; `[?]` yaz ve `CONTEXT.md` → Açık sorular'a ekle.
 2. **Yetenek:** `skills/`, `.agents/skills/` ve `teams/*/members/` altındaki `SKILL.md` dosyalarının yalnız `description` satırlarını listele (PowerShell gerekmez: dizini listele, frontmatter'ı oku). Stack ve görev türüyle eşleşeni seç, tamamını oku; eşleşmeyenleri açma. Seçimi `Skill: <ad> — neden` diye yaz.
-3. **Ekip:** `.agents/project-workflow.json` ve `teams/*/TEAM.md` oku. Görev bir ekibin kapılarına uyuyorsa kapıları sırayla yürüt; `team.ps1` çalışmıyorsa TEAM.md'deki "→ beklenen" satırlarını elle sırala. Önceki kapı geçmeden sonrakini açma.
+3. **Ekip:** `.agents/project-workflow.json` ve `teams/*/TEAM.md` oku. Görev bir ekibin kapılarına uyuyorsa kapıları sırayla yürüt; `node scripts/kit.mjs team` çalışmıyorsa TEAM.md'deki "→ beklenen" satırlarını elle sırala. Önceki kapı geçmeden sonrakini açma.
 4. **Mod:** Aşağıdaki §1 tablosundan seç. Ortamında alt ajan aracı yoksa (ör. Agent/Task/spawn) seri ilerle ve bunu raporda "alt ajan yok, seri" diye yaz; yapılmamış paralel işi yapılmış gibi anlatma.
 5. **Eksik:** Uyan skill veya ekip yoksa uydurma. Tekrarlayan iş ise projeye `skills/<ad>/SKILL.md` ekle (iskelet ve kurallar: `skills/README.md`; `name` + `description` frontmatter'ı zorunlu; en fazla 2–4 proje skill'i). Tek seferlik eksik bilgi ise `[?]` ile işaretle ve Açık sorular'a yaz.
-6. **Ölçüm:** `node scripts/kit.mjs verify` çalıştır (`scripts/verify.ps1` ile aynı denetim; PowerShell gerekmez). Node yoksa ölçülemediğini **risk** olarak yaz, "doğrulandı" deme.
+6. **Ölçüm:** `node scripts/kit.mjs verify` çalıştır (`node scripts/kit.mjs verify` ile aynı denetim; PowerShell gerekmez). Node yoksa ölçülemediğini **risk** olarak yaz, "doğrulandı" deme.
 
 ## 1. Çalışma Modu Seçimi (İsteğe Bağlı Değil, İşin Boyutuna Göre)
 
@@ -23,7 +23,7 @@ Kodlamaya veya doküman yazmaya geçmeden `node scripts/kit.mjs open` çalışt�
 | Tek dosya / küçük düzeltme | **Tek Ajan** | Doğrudan uygula, doğrula, bitir. |
 | 2+ bağımsız modül, paralel araştırma veya farklı uzmanlık | **Subagent / Swarm** | Araç erişimi varsa bağımsız işleri paralel yürüt. Derinlik en fazla **2** (`ana ajan → alt ajan`, ADR 0012). |
 | İş `Review`/`Release` aşamasında (birleştirme, sürüm, teslim) ve `.agents/project-workflow.json` bu aşamada `independent-review` kapısı istiyor | **Ekip + Bağımsız İnceleme** | Projenin ekibi (`.agents/project-workflow.json` → `team`) uygulanır; `implementer != reviewer` şarttır. |
-| Derleme / test / `verify.ps1` başarısız | **Sınırlı Doğrulama Döngüsü (Loop)** | `uygula → test/verify → düzelt` döngüsü yeşil olana kadar çalışır. |
+| Derleme / test / `node scripts/kit.mjs verify` başarısız | **Sınırlı Doğrulama Döngüsü (Loop)** | `uygula → test/verify → düzelt` döngüsü yeşil olana kadar çalışır. |
 
 ## 2. Subagent, Swarm ve Oturum Takibi Kuralları
 

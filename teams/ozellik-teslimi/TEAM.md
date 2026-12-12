@@ -7,7 +7,7 @@ updated: 2026-11-15
 
 # Özellik Teslimi Ekibi
 
-> Şablon: `templates/team.md` · Üretim: `scripts/new-team.ps1` · Üyeler: `scripts/new-skill.ps1 -Team <bu-team>`
+> Şablon: `templates/team.md` · Üretim: `node scripts/kit.mjs new-team` · Üyeler: `node scripts/kit.mjs new-skill --team <bu-team>`
 
 ## 1. Misyon
 <!-- @id:MISSION @required:true -->
@@ -42,7 +42,7 @@ Tek başına skill yerine ekip kullanılır çünkü adımlar birbirine bağıml
 <!-- @id:GATES @required:true -->
 - Kapı 1 (spec): her FR'nin en az bir `AC-NN`'si var → `grep -c 'AC-' docs/spec.md` > 0
 - Kapı 2 (kod): `cargo test` → yeşil, her AC'nin testi var
-- Kapı 3 (teslim): `scripts/verify.ps1` → 0 FAIL
+- Kapı 3 (teslim): `node scripts/kit.mjs verify` → 0 FAIL
 - Kapı 4 (kayıt): `CHANGELOG.md` → Unreleased güncel
 <!-- @end -->
 

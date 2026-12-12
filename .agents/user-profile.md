@@ -1,6 +1,6 @@
 # Kullanıcı Profili, Tarz ve Aktif İsterler — agent-env-setup
 
-> Bu dosya proje-özeldir. Ajanlar oturum açılışında (`sync-context.ps1 -Mode Open`) bunu okur; yeni bir tercih veya öncelik geldiğinde günceller.
+> Bu dosya proje-özeldir. Ajanlar oturum açılışında (`node scripts/kit.mjs context open`) bunu okur; yeni bir tercih veya öncelik geldiğinde günceller.
 
 ## 1. Tarz ve İletişim Tercihleri
 - **Dil ve ton:** Türkçe, kısa ve doğrudan; gereksiz açıklama veya tekrar yok.

@@ -1,4 +1,4 @@
-<!-- template: adr | schema: adr | üretim: scripts/fill.ps1 -Schema adr -Out docs/adr/NNNN-slug.md -->
+<!-- template: adr | schema: adr | üretim: node scripts/kit.mjs fill adr --out docs/adr/NNNN-slug.md -->
 # ADR {{ANS:NUMBER}} — {{ANS:TITLE}}
 
 - **Tarih:** {{ANS:DATE}}

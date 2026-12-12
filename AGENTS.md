@@ -10,7 +10,7 @@ Alt klasörlerde daha yakın bir `AGENTS.md` varsa **o kazanır**. Kullanıcın�
 1. **Kit** — ajanların anladığı çalışma düzenini barındırır: `.agents/` (kurallar, personalar, şemalar), `templates/`, `scripts/`.
 2. **Fabrika** — projeler bu kitten türetilir ve depo dışında yaşar; kit içindeki projects/ klasörü yalnız git'e girmeyen yerel çalışma alanıdır.
 
-Değişmez yön kuralı: **değişiklik önce kit kökünde yapılır**, sonra `new-project.ps1` ile projelere taşınır. Üretilen bir projede kit dosyasını düzeltip kiti atlama.
+Değişmez yön kuralı: **değişiklik önce kit kökünde yapılır**, sonra `node scripts/kit.mjs init --profile full` ile projelere taşınır. Üretilen bir projede kit dosyasını düzeltip kiti atlama.
 
 > Kökün işletim kuralı ayrı bir dosyadadır: `skills/kit-yonetimi/SKILL.md`. Ajan o skill'i okumadan `templates/`, `.agents/` veya `scripts/` altında değişiklik yapmaz.
 > Oturum **açılışı** önce `skills/session-bootstrap/SKILL.md` (platform + yapı hizası), sonra `skills/session-openup/SKILL.md`; **kapanışı** `skills/session-close/SKILL.md` ile yapılır. Üçü de zorunludur (R17/R18/R21).
@@ -31,12 +31,12 @@ Okumadan dosya yazma. `CONTEXT.md` yoksa veya bayatsa ilk iş onu güncellemek. 
 
 ## 2. Değişmez kurallar
 
-- **R1 — Doküman elle yazılmaz.** PRD/spec/arch/ADR üretimi `templates/` + `.agents/schemas/` + `scripts/fill.ps1` hattından geçer. Şablonu atlayıp serbest metin doküman üretme.
+- **R1 — Doküman elle yazılmaz.** PRD/spec/arch/ADR üretimi `templates/` + `.agents/schemas/` + `node scripts/kit.mjs fill` hattından geçer. Şablonu atlayıp serbest metin doküman üretme.
 - **R2 — Anchor silinmez.** `<!-- @id:KEY @required:true -->` … `<!-- @end -->` işaretleri makine sözleşmesidir. İçeriği değiştir, işareti koru. Yeni bölüm eklerken `@id` ver.
 - **R3 — Cevapsız soru işaretlenir.** Bilmediğin bilgiyi uydurma; `[?]` ile işaretle ve `CONTEXT.md` → "Açık sorular" listesine yaz.
 - **R4 — Dil ayrımı.** Kullanıcıya görünen her metin (doküman, doküman adı, rapor) **Türkçe**; kod, dosya/klasör adı, komut ve commit mesajı **İngilizce**.
 - **R5 — Terminoloji.** `.agents/rules/terminology.md` bağlayıcıdır; yasaklı terimi yazma, yeni terimi oraya kart olarak ekle.
-- **R6 — Doğrulamasız bitirme yok.** İş "bitti" demek için `scripts/verify.ps1` FAIL üretmemeli.
+- **R6 — Doğrulamasız bitirme yok.** İş "bitti" demek için `node scripts/kit.mjs verify` FAIL üretmemeli.
 - **R7 — Sır yazma.** Token, parola, bağlantı dizesi hiçbir `.md`/`.json` dosyasına yazılmaz; env değişkeni adıyla anılır.
 - **R8 — Branch standardı.** `develop` = günlük iş; `master` = milestone kapanınca merge + tag (`main` dalı kullanılmaz). Projelerde dal seçimi `branchStrategy` (ADR 0017).
 - **R9 — Odak kilidi (daldan dala atlama yok).** Aktif dilim bitip doğrulanmadan farklı konuda yeni prompt gelirse elindeki işi yarım bırakıp yeni konuya geçme; yeni isteği `.agents/user-profile.md` → `Bekleyen Kuyruk` altına öncelik sırasıyla (`P0`/`P1`/`P2`) not et, mevcut işi bitirip sonra kuyruktan devam et (kullanıcı açıkça "elindekini durdur" demedikçe).
@@ -51,7 +51,9 @@ Skill dizini (orkestratör `kit-akis`; ayrıntı skill'de, burada yalnız ne zam
 | Kit kökünde katman/komut kararı; skill/ekip/şablon/kit/proje üretimi; CI | `kit-yonetimi` (§9 komutlar, §10 tuzaklar) |
 | Bir adım bitti, commit, milestone | `checkpoint-commit` |
 | Oturum/iş bitiyor, devir | `session-close` |
-| Projeyi kitle hizalama, kit güncellemesini projelere taşıma | `kit-upgrade` |
+| Projeyi kitle hizalama, kit güncellemesini projelere taşıma | `kit-upgrade` → `upgrade-onarim` |
+| Standarda / tek dile uyum (`kit.mjs conform`) | `uyum-denetimi` |
+| Yeni projenin ilk görüşmesi, tarif eksik | `proje-tarifi` |
 | Kod/kontrat değişti, doküman, ADR | `docs-sync` |
 | Hedefi dilimlere bölme, spec, alt dilim, sprint | `coding-work-plan` → `plan-to-spec` → `spec-to-slices` → `sprint-plan` |
 | Dal, birleştirme, sürüm | `dal-stratejisi` |
@@ -61,22 +63,22 @@ Skill dizini (orkestratör `kit-akis`; ayrıntı skill'de, burada yalnız ne zam
 
 ```bash
 node scripts/kit.mjs open --task "<istek>"      # açılış raporu + denetim
-node scripts/kit.mjs verify --strict             # tam denetim (verify.ps1 ile eşdeğer)
+node scripts/kit.mjs verify --strict             # tam denetim (node scripts/kit.mjs verify ile eşdeğer)
 node scripts/kit.mjs init "<Ad>" --path <klasör> --stack auto --git   # yeni proje (lite; full: --profile full)
 node scripts/kit.mjs upgrade <proje> --dry-run   # dış projeyi kitle hizala
 node --test "tests/*.test.mjs"                  # kit testleri (+ tests/lint-ps-strings.mjs, tests/mcp-smoke.mjs)
 node scripts/kit.mjs help                        # tüm komutlar; aynı adlı .ps1 ince sarmalayıcıdır
 ```
 
-PowerShell yoksa `.ps1` betikleri çalışmaz; Node komutları aynı işi görür. Ölçemediğini "doğrulandı" diye yazma; riski raporla.
+Komutlar tek dilde, Node'dadır; PowerShell gerekmez. Ölçemediğini "doğrulandı" diye yazma; riski raporla.
 
 ## 4. Klasör haritası
 
 ```
 AGENTS.md              bu sözleşme
 CONTEXT.md             canlı durum (açılışta oku, kapanışta yaz)
-CHANGELOG.md           sürüm kaydı (`fill.ps1 -Schema changelog`)
-mkdocs.yml             kit dokümantasyon sitesi (`scripts/docs-site.ps1`)
+CHANGELOG.md           sürüm kaydı (`node scripts/kit.mjs fill changelog`)
+mkdocs.yml             kit dokümantasyon sitesi (`node scripts/kit.mjs docs-site`)
 plugin.json            Agent Plugins 1.0.0 manifest (name, version, author, keywords)
 mcp.json               MCP server tanımı — stdio, node mcp/kit-server.mjs
 .devin/developer.local.json  yerel geliştirici profili (Git dışında)
@@ -84,10 +86,10 @@ agent.config.json      kimlik kartı: kind, kitVersion, şablonlar, init geçmi�
 .agents/
   VERSION              kit sürümü (kart ile karşılaştırılır)
   kit-alignment.json    hizalama sonrası kaydedilen commit kapsamı
-  claims.md            oturum kapsamı sorgulama talimatı (`scripts/session.ps1` yönetir)
+  claims.md            oturum kapsamı sorgulama talimatı (`node scripts/kit.mjs session` yönetir)
   user-profile.md      kullanıcı tarzı, kırmızı çizgiler, P0/P1 isterler (`.template.md` şablonundan)
   adapters/            platform runtime eşlemeleri (`README.md` kayıt tablosu, `_template.md`; Claude Code · Codex · Kiro · Devin · Antigravity)
-  rules/audit.rules    verify.ps1'in uyguladığı makine kuralları (TSV)
+  rules/audit.rules    node scripts/kit.mjs verify'in uyguladığı makine kuralları (TSV)
   rules/skills.rules   skill türleri: component | capability (TSV)
   rules/terminology.md terim sözlüğü ve yasaklılar
   personas/            analyst · architect · builder · reviewer
@@ -97,7 +99,7 @@ designer/              initiator katmanı: DESIGNER.md + briefs/ (şablon tasar�
 templates/             *.md — üretilmiş anchor'lı şablonlar (15 adet)
 skills/                tek başına yetenekler (SKILL.md) — paketler ve proje türevleri
 payload/               projeye giden yük: payload.json + lite/*.tpl; lite projede kit .agents/bin'de, AGENTS.md'de kit:begin/end bloğu
-scripts/               kit.mjs + lib/ (Node çekirdeği; `node scripts/kit.mjs help`) · link-skills.mjs · new-project · init-project · align-project · new-template · new-kit · new-skill · new-skills · extend-skill · new-team · sync-kit · sync-context · session · session-retro · doc-check · docs-site · project-workflow · checkpoint · ask · fill · verify · index · team · flow-test · flow-converge · alignment-test · rebuild-project · _lib
+scripts/               kit.mjs + lib/ (Node çekirdeği, tek komut girişi: `node scripts/kit.mjs help`) · link-skills.mjs · aynı adlı *.ps1 yalnız Windows sarmalayıcısı
 teams/                 ekipler (TEAM.md + members/<slug>/SKILL.md)
 tests/                 yalnız kit kökü için kalıcı testler: `evals.ps1`, `verify-parity.ps1`, `fixtures/`; PowerShell'siz çalışanlar `lint-ps-strings.mjs`, `mcp-smoke.mjs`, `*.test.mjs` (projelere taşınmaz)
 docs/adr/              bu kitin kendi kararları
@@ -109,7 +111,7 @@ research/              dış tarama raporları (tarih damgalı, kit-malı değil
 ## 5. Doküman üretim zinciri
 
 ```
-.agents/schemas/X.json  ──ask.ps1──▶  .answers/X.json  ──fill.ps1──▶  docs/X.md
+.agents/schemas/X.json  ──node scripts/kit.mjs ask──▶  .answers/X.json  ──node scripts/kit.mjs fill──▶  docs/X.md
         (sorular)                       (cevaplar)         (anchor'lı çıktı)
                      templates/X.md ─────────┘
 ```
@@ -117,16 +119,16 @@ research/              dış tarama raporları (tarih damgalı, kit-malı değil
 Üç kural:
 1. Şemadaki her `id`, şablonda ya `{{ANS:id}}` ya da `@id:id` bloğu olarak **karşılık bulmalı**.
 2. `@required:true` bloğu boş kalamaz.
-3. Çıktı dokümanı üretildikten sonra `verify.ps1` temiz geçmeli.
+3. Çıktı dokümanı üretildikten sonra `node scripts/kit.mjs verify` temiz geçmeli.
 4. Şema `outputs` dizisi tanımlarsa tek cevap setinden birden çok dosya üretilir (ör. `project` → 4 dosya).
 
 ## 6. Bitirme kriteri (Definition of Done)
 
 - [ ] Değişen davranış `CONTEXT.md` → "Son kararlar" veya bir ADR ile kayıtlı
-- [ ] `scripts/verify.ps1` → 0 FAIL
-- [ ] `scripts/alignment-test.ps1` → `HİZALAMA: TAMAM` (taze ajan ne, nerede, sıradaki komut ve kapıları dosyalardan okuyabiliyor)
+- [ ] `node scripts/kit.mjs verify` → 0 FAIL
+- [ ] `node scripts/kit.mjs alignment-test` → `HİZALAMA: TAMAM` (taze ajan ne, nerede, sıradaki komut ve kapıları dosyalardan okuyabiliyor)
 - [ ] Tarifli proje varsa tariften yeniden üretilebiliyor: `rebuild-project -Force` sonrası çıktı aynı, kapılar yeşil
-- [ ] `production-converge.ps1` → `ÜRETİM: OLGUN` (n tur yeşil + aynı sha) veya tarifli proje yoksa `atlandı`
+- [ ] `node scripts/kit.mjs production-converge` → `ÜRETİM: OLGUN` (n tur yeşil + aynı sha) veya tarifli proje yoksa `atlandı`
 - [ ] Dış projeler: `kit.mjs upgrade <proje> --dry-run` planında beklenmeyen `manual` yok
 - [ ] Üretilen dokümanlarda `{{ANS:` veya `(doldurulacak` kalmadı; `@required` bloklar boş değil (R19)
 - [ ] `agent.config.json` güncel (kit sürümü + şablon listesi)

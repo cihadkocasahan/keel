@@ -88,6 +88,8 @@ async function upgradeTarget(kitRoot, t, before, version, { dryRun, noVerify }, 
   if (!hasLock) log('  kilit: geriye dönük kuruluyor (adopt)');
   for (const a of changes) log(`  ${a.action}: ${a.path}`);
   for (const m of manual) log(`  [manual] ${m.path} — ${m.reason}`);
+  for (const r of plan.check?.repaired ?? []) log(`  [onarım] ${r.path} — ${r.reason}`);
+  for (const f of (plan.check?.findings ?? []).filter((x) => x.id === 'doc-check' || x.id === 'ps1')) log(`  [denetim] ${f.severity} ${f.message}${f.file ? ' → ' + f.file : ''}`);
   let verifyResult = '—';
   let fail = false;
   if (!dryRun && !noVerify) {

@@ -1,4 +1,4 @@
-<!-- template: spec | schema: spec | üretim: scripts/fill.ps1 -Schema spec -->
+<!-- template: spec | schema: spec | üretim: node scripts/kit.mjs fill spec -->
 # Spec — {{ANS:FEATURE}}
 
 - **Proje:** {{ANS:PROJECT_NAME}}

@@ -33,10 +33,14 @@ Skill dizini (orkestratör `kit-akis`; her skill `skills/<ad>/SKILL.md`):
 | Sprint planı, açma, kapama | `sprint-plan` | `kit.mjs fill sprint` · `kit.mjs sprint close <NNN> --dry-run` |
 | Dal açma, birleştirme, sürüm | `dal-stratejisi` | `kit.mjs open` (Dal stratejisi satırı) |
 | Tekrar eden iş, yeni skill/ekip | `skill-uretici` | `kit.mjs new-skill` · `kit.mjs new-team` · `kit.mjs team` |
+| İlk oturum, `open` "Proje tarifi: eksik" | `proje-tarifi` | `kit.mjs open` |
+| Yükseltme sonrası `Denetim` FAIL/WARN, `[manual]`, kırılan | `upgrade-onarim` | `kit.mjs conform --fix` · `kit.mjs verify` |
+| Kit standardına / tek dile uyum | `uyum-denetimi` | `kit.mjs conform` |
+| `verify` kırmızı, kalite denetimi | `audit-triage` · `quality-review` | `kit.mjs verify --strict` |
 
 `open` raporundaki `Skill:` satırı işe uyan stack ve proje skill'lerini ayrıca verir. Tüm komutlar: `node .agents/bin/kit.mjs help`. Windows'ta aynı komutlar `.agents\bin\*.ps1` sarmalayıcılarıyla da çalışır.
 
-```powershell
+```bash
 node .agents/bin/kit.mjs open --task "<istek>"
 node .agents/bin/kit.mjs verify
 

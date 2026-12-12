@@ -52,14 +52,14 @@
                           "prompt":  "Değişmez kurallar (R1..Rn)",
                           "type":  "multiline",
                           "required":  true,
-                          "default":  "- **R1 — Doküman elle yazılmaz.** Şablon + şema + `fill.ps1` hattı kullanılır.\n- **R2 — Anchor silinmez.** `@id` işaretleri makine sözleşmesidir.\n- **R3 — Cevapsız soru işaretlenir.** Bilinmeyen `[?]` ile yazılır, uydurulmaz.\n- **R4 — Dil ayrımı.** Kullanıcı metni Türkçe; kod/dosya/commit İngilizce.\n- **R5 — Terminoloji.** `.agents/rules/terminology.md` bağlayıcıdır.\n- **R6 — Doğrulamasız bitirme yok.** `verify.ps1` FAIL üretmemeli.\n- **R7 — Sır yazma.** Token/parola dosyaya yazılmaz."
+                          "default":  "- **R1 — Doküman elle yazılmaz.** Şablon + şema + `node scripts/kit.mjs fill` hattı kullanılır.\n- **R2 — Anchor silinmez.** `@id` işaretleri makine sözleşmesidir.\n- **R3 — Cevapsız soru işaretlenir.** Bilinmeyen `[?]` ile yazılır, uydurulmaz.\n- **R4 — Dil ayrımı.** Kullanıcı metni Türkçe; kod/dosya/commit İngilizce.\n- **R5 — Terminoloji.** `.agents/rules/terminology.md` bağlayıcıdır.\n- **R6 — Doğrulamasız bitirme yok.** `node scripts/kit.mjs verify` FAIL üretmemeli.\n- **R7 — Sır yazma.** Token/parola dosyaya yazılmaz."
                       },
                       {
                           "id":  "COMMANDS",
                           "prompt":  "Komut listesi (powershell bloğu içeriği)",
                           "type":  "multiline",
                           "required":  true,
-                          "default":  "```powershell\n.\\scripts\\new-template.ps1 -Brief designer\\briefs\\\u003cid\u003e.json   # şablon üret\n.\\scripts\\new-skill.ps1 -Name \"...\" [-Team \u003cslug\u003e]            # yetenek üret\n.\\scripts\\new-team.ps1 -Name \"...\"                             # ekip üret\n.\\scripts\\new-kit.ps1 -Name \"...\"                              # yeni fabrika kopyası\n.\\scripts\\init-project.ps1 -Name \"...\"                         # projeye özel kalıcı init\n.\\scripts\\ask.ps1 -Schema \u003cid\u003e                                 # soruları sor\n.\\scripts\\fill.ps1 -Schema \u003cid\u003e                                # anchor\u0027lara bas\n.\\scripts\\verify.ps1                                           # denetle\n```"
+                          "default":  "```bash\nnode scripts/kit.mjs new-template designer/briefs/\u003cid\u003e.json   # şablon üret\nnode scripts/kit.mjs new-skill \"...\" [--team \u003cslug\u003e]            # yetenek üret\nnode scripts/kit.mjs new-team \"...\"                             # ekip üret\nnode scripts/kit.mjs new-kit \"...\"                              # yeni fabrika kopyası\nnode scripts/kit.mjs init \"...\"                         # projeye özel kalıcı init\nnode scripts/kit.mjs ask --schema \u003cid\u003e                                 # soruları sor\nnode scripts/kit.mjs fill --schema \u003cid\u003e                                # anchor\u0027lara bas\nnode scripts/kit.mjs verify                                           # denetle\n```"
                       },
                       {
                           "id":  "MAP",
@@ -73,14 +73,14 @@
                           "prompt":  "Üretim zinciri açıklaması",
                           "type":  "multiline",
                           "required":  true,
-                          "default":  "```\ndesigner/briefs/X.json ──new-template──▶ templates/X.md + .agents/schemas/X.json\ntemplates/X.md ──ask.ps1──▶ .answers/X.json ──fill.ps1──▶ docs/X.md\n                                                        └─ verify.ps1 ─┘\n```\n\nKural: şemadaki her `id` şablonda karşılık bulmalı (R14 parite)."
+                          "default":  "```\ndesigner/briefs/X.json ──new-template──▶ templates/X.md + .agents/schemas/X.json\ntemplates/X.md ──node scripts/kit.mjs ask──▶ .answers/X.json ──node scripts/kit.mjs fill──▶ docs/X.md\n                                                        └─ node scripts/kit.mjs verify ─┘\n```\n\nKural: şemadaki her `id` şablonda karşılık bulmalı (R14 parite)."
                       },
                       {
                           "id":  "DOD",
                           "prompt":  "Bitirme kriteri (DoD) maddeleri",
                           "type":  "multiline",
                           "required":  true,
-                          "default":  "- [ ] Değişen davranış `CONTEXT.md` veya ADR ile kayıtlı\n- [ ] `scripts/verify.ps1` → 0 FAIL\n- [ ] `agent.config.json` güncel (kit sürümü + şablon listesi)\n- [ ] Commit mesajı İngilizce, gövdede \"why\""
+                          "default":  "- [ ] Değişen davranış `CONTEXT.md` veya ADR ile kayıtlı\n- [ ] `node scripts/kit.mjs verify` → 0 FAIL\n- [ ] `agent.config.json` güncel (kit sürümü + şablon listesi)\n- [ ] Commit mesajı İngilizce, gövdede \"why\""
                       },
                       {
                           "id":  "ESCALATION",

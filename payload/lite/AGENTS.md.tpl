@@ -15,6 +15,6 @@ Bu dosya bu projeye giren **her AI ajanın** ilk okuduğu sözleşmedir. `kit:be
 
 Stack doğrulaması ({{STACK}}):
 
-```powershell
+```bash
 {{VERIFY_CMDS}}
 ```

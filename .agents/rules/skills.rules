@@ -27,3 +27,6 @@ checkpoint-commit	component	adım commit'i: kapılar + seçili dosyalar + milest
 kit-upgrade	component	projeyi kitle kayıpsız hizalama (upgrade)
 docs-sync	component	kod-doküman senkronu, ADR, doc-check
 dal-stratejisi	component	dal stratejisi: dal açma, birleştirme, sürüm
+upgrade-onarim	component	yükseltme sonrası denetim ve onarım (.kit-new, eski komut, kırık referans)
+uyum-denetimi	component	kit standardına ve tek komut diline uyum (kit.mjs conform)
+proje-tarifi	component	ilk görüşme: algılanamayanı sorar, tarifi kaydeder, skill seçtirir

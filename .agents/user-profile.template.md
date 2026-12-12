@@ -1,7 +1,7 @@
 # Kullanıcı Profili, Tarz ve Aktif İsterler
 
 > Bu dosya proje-özeldir (`sync-kit` tarafından ezilmez).
-> Ajanlar oturum açılışında (`sync-context.ps1 -Mode Open`) bunu okur; yeni bir tercih, kırmızı çizgi veya öncelik söylendiğinde buraya ekler.
+> Ajanlar oturum açılışında (`node scripts/kit.mjs context open`) bunu okur; yeni bir tercih, kırmızı çizgi veya öncelik söylendiğinde buraya ekler.
 
 ## 1. Tarz ve İletişim Tercihleri
 - **Dil ve ton:** Türkçe, kısa ve doğrudan; gereksiz açıklama, tekrar veya context şişirme yok.

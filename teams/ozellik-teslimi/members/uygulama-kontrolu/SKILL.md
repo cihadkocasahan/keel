@@ -7,13 +7,13 @@ updated: 2026-11-15
 
 # Uygulama Kontrolü
 
-> Şablon: `templates/skill.md` · Üretim: `scripts/new-skill.ps1` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
 - Bir dilim "bitti" olarak bildirildiğinde
 - Kod incelemesi istendiğinde
-- `verify.ps1` FAIL verdiğinde kök nedeni bulmak için
+- `node scripts/kit.mjs verify` FAIL verdiğinde kök nedeni bulmak için
 <!-- @end -->
 
 ## 2. Girdiler
@@ -25,7 +25,7 @@ updated: 2026-11-15
 
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
-1. `scripts/verify.ps1` çalıştır; sonucu kendi bulgularından ayrı raporla.
+1. `node scripts/kit.mjs verify` çalıştır; sonucu kendi bulgularından ayrı raporla.
 2. Her AC'yi tek tek kanıtla eşleştir; kanıt yoksa `[FAIL]`.
 3. Sözleşme ihlali tara: anchor silinmiş mi, placeholder kalmış mı, dil kuralı bozulmuş mu.
 4. Yetki sınırı ihlali ara (reviewer kod yazmamalı, builder spec değiştirmemeli).

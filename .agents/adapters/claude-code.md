@@ -12,7 +12,7 @@
 ## 2. Bu Runtime'a Özel İhtiyaçlar ve Kısıtlar
 
 - `.agents/` altındaki dosyalar talimat olarak **otomatik yüklenmez**; `AGENTS.md` okuma sırası onlara yol verir, ajan açıkça okur.
-- Bulut/Linux/macOS oturumunda `pwsh`/`powershell` olmayabilir: `.ps1` betikleri çalışmaz. Asgari ölçüm: `node scripts/handoff-check.mjs`. Tam `verify` çalışmadıysa "doğrulandı" yazma.
+- Bulut/Linux/macOS oturumunda PowerShell gerekmez: komutlar Node'dadır (`node scripts/kit.mjs verify --strict`). `verify` çalışmadıysa "doğrulandı" yazma.
 - Sürüm farkı: v2.1.277 öncesinde veya `AGENTS.md` eklentisi kapalıysa yalnız `CLAUDE.md` okunur; `@AGENTS.md` importu bu durumda da çalışır.
 
 ## 3. Subagent / Swarm / Loop Eşlemesi (`.agents/workflows/orchestration.md`)
@@ -24,7 +24,7 @@
 
 ## 4. Bilinen Ortam Tuzakları
 
-- Repoya tek bir `CLAUDE.md` eklemek `AGENTS.md` okumayı kapatır; `align-project.ps1` eski `CLAUDE.md` bulursa içeriği `AGENTS.md`'ye taşıyıp kökte yalnız `@AGENTS.md` bırak.
+- Repoya tek bir `CLAUDE.md` eklemek `AGENTS.md` okumayı kapatır; `node scripts/kit.mjs align` eski `CLAUDE.md` bulursa içeriği `AGENTS.md`'ye taşıyıp kökte yalnız `@AGENTS.md` bırak.
 - `AGENTS.local.md`, `AGENTS.override.md` ve `.agents/` altı Claude Code tarafından talimat olarak okunmaz.
 
 ## 5. Diğer Agent'lara Notlar

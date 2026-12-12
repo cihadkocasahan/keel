@@ -8,7 +8,7 @@ based_on: kit-yonetimi, local-skill-scout
 
 # Repo Araştırması — önce yerel, sonra web
 
-> Şablon: `templates/skill.md` · Üretim: `scripts/new-skill.ps1` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -35,8 +35,8 @@ based_on: kit-yonetimi, local-skill-scout
 4. Yerel tarama 3: kurulu mağazalar (`local-skill-scout`); sayı + aday listesi.
 5. Yerelde yoksa web: önce resmî doküman, sonra topluluk; her iddiaya URL.
 6. Çelişkileri yaz: iki taraf + kaynak; veri yoksa "veri yok".
-7. Raporu hattan üret: `ask.ps1 -Schema research` → `fill.ps1 -Schema research -Out research/<tarih>-<konu>.md`; `LOCAL` bölümünü doldur.
-8. `verify.ps1` 0 FAIL + `index.ps1` çalıştır; karar önerisini `CONTEXT.md` → Açık sorular'a bağla.
+7. Raporu hattan üret: `node scripts/kit.mjs ask research` → `node scripts/kit.mjs fill research --out research/<tarih>-<konu>.md`; `LOCAL` bölümünü doldur.
+8. `node scripts/kit.mjs verify` 0 FAIL + `node scripts/kit.mjs index` çalıştır; karar önerisini `CONTEXT.md` → Açık sorular'a bağla.
 <!-- @end -->
 
 ## 4. Çıktılar
@@ -52,7 +52,7 @@ based_on: kit-yonetimi, local-skill-scout
 - [ ] Her iddia kaynaklı (URL veya dosya yolu)
 - [ ] Çelişkiler bölümü dolu (yoksa "çelişki yok")
 - [ ] Karar önerisi tek paragraf
-- [ ] `verify.ps1` → 0 FAIL, `index.ps1 -Check` → 0
+- [ ] `node scripts/kit.mjs verify` → 0 FAIL, `node scripts/kit.mjs index --check` → 0
 <!-- @end -->
 
 ## 6. Yapma

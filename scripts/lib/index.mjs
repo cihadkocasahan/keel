@@ -56,6 +56,23 @@ function walk(dir, re, out = []) {
   return out;
 }
 
+// kit.mjs yardım metninden komut listesi: "  ad   iş (seçenekler)" satırı; seçenek parantezi ve [kit] etiketi atılır.
+function kitCommands(cli) {
+  if (!existsSync(cli)) return [];
+  const text = readText(cli);
+  const start = text.indexOf('komutlar:');
+  if (start < 0) return [];
+  const out = [];
+  for (const line of text.slice(start).split(/\r?\n/)) {
+    if (/^\S/.test(line) && out.length) break;
+    const m = /^  ([a-z][a-z-]*)\s+(.+)$/.exec(line);
+    if (!m || m[1] === 'help') continue;
+    const purpose = m[2].split(/\s{2,}\(/)[0].replace(/\s*\([^()]*(?:\([^()]*\)[^()]*)*\)\s*$/, '').trim();
+    out.push({ name: m[1], purpose });
+  }
+  return out.sort((a, b) => byName(a.name, b.name));
+}
+
 export function buildIndex(root) {
   const rel = (full) => path.relative(root, full).split(path.sep).join('/');
   const versionFile = path.join(root, '.agents/VERSION');
@@ -118,8 +135,9 @@ export function buildIndex(root) {
 
   // Komut klasörü: üretilen projede .agents/bin (ADR 0016), kit deposunda scripts.
   const bin = existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts';
-  const binWin = bin.replace(/\//g, '\\');
-  const scripts = files(path.join(root, bin), /\.ps1$/i).map((f) => ({ name: f.replace(/\.ps1$/i, ''), purpose: purpose(path.join(root, bin, f)) }));
+  // Komutlar tek girişten (kit.mjs) okunur: yardım metnindeki "  <komut>  <iş>" satırları. Aynı adlı .ps1
+  // dosyaları yalnız Windows sarmalayıcısıdır, dizine ayrı satır olarak girmez (ADR 0020).
+  const scripts = kitCommands(path.join(root, bin, 'kit.mjs'));
 
   const docs = [];
   for (const group of ['docs', 'research']) {
@@ -147,8 +165,8 @@ export function buildIndex(root) {
   const L = [];
   const add = (s = '') => L.push(s);
   add('# INDEX — ' + indexName); add();
-  add('> Otomatik üretildi: `' + bin + '/index.ps1` · Sürüm `' + version + '` · **elle düzenlenmez**.');
-  add('> Güncellik kapısı: `.\\' + binWin + '\\index.ps1 -Check` (0 = güncel, 1 = bayat).'); add();
+  add('> Otomatik üretildi: `node ' + bin + '/kit.mjs index` · Sürüm `' + version + '` · **elle düzenlenmez**.');
+  add('> Güncellik kapısı: `node ' + bin + '/kit.mjs index --check` (0 = güncel, 1 = bayat).'); add();
   add('## 1. Nerede ne var'); add();
   add('| Aranan | Yer |'); add('|---|---|');
   for (const [a, b] of [['Ajan sözleşmesi', 'AGENTS.md'], ['Canlı durum / açık iş', 'CONTEXT.md'], ['Devir notu', 'docs/handoff.md'], ['Kararlar', 'docs/adr/'],
@@ -182,7 +200,7 @@ export function buildIndex(root) {
   add();
   add('## 5. Komutlar'); add();
   add('| Komut | İş |'); add('|---|---|');
-  for (const s of scripts) add(`| \`${s.name}\` | ${s.purpose} |`);
+  for (const s of scripts) add(`| \`node ${bin}/kit.mjs ${s.name}\` | ${s.purpose} |`);
   add();
   add('## 6. Dokümanlar'); add();
   add('| Yol | Başlık |'); add('|---|---|');

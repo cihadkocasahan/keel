@@ -7,28 +7,28 @@ Buradaki düzen, klasöre giren herhangi bir ajanın (Claude Code, Copilot, Code
 
 **1. Kütüphane döngüsü** — "bana şu iş için skill / ekip lazım":
 
-```powershell
-.\scripts\new-team.ps1 -Name "Özellik Teslimi"                          # teams/<slug>/TEAM.md + members/
-.\scripts\new-skill.ps1 -Name "Spec Yazımı" -Team ozellik-teslimi       # ekip üyesi skill
-.\scripts\new-skill.ps1 -Name "Sözleşme İncelemesi"                     # tek başına skill
-.\scripts\new-skills.ps1 -Pack designer\briefs\rust-pack.json          # brif → N skill (mix)
-.\scripts\extend-skill.ps1 -From rust-db -Name "rust-db-backend" -Project projects\veri-api
+```bash
+node scripts/kit.mjs new-team "Özellik Teslimi"                          # teams/<slug>/TEAM.md + members/
+node scripts/kit.mjs new-skill "Spec Yazımı" --team ozellik-teslimi       # ekip üyesi skill
+node scripts/kit.mjs new-skill "Sözleşme İncelemesi"                     # tek başına skill
+node scripts/kit.mjs new-skills designer/briefs/rust-pack.json          # brif → N skill (mix)
+node scripts/kit.mjs extend-skill rust-db "rust-db-backend" --project projects/veri-api
 ```
 
 Sorular sorulur, cevaplar `.answers/` altında saklanır, çıktı `SKILL.md` / `TEAM.md` olur. Aynı cevapları düzelterek tekrar çalıştırmak yeterlidir. Betikler Node'a devreder; aynı komutlar `node scripts/kit.mjs new-team "<Ad>"`, `new-skill`, `new-skills`, `extend-skill`, `new-template`, `new-kit`, `team` olarak da çalışır.
 
 **2. Tasarım döngüsü** — "yeni bir doküman tipi lazım":
 
-```powershell
-.\scripts\new-template.ps1 -Brief designer\briefs\research.json
+```bash
+node scripts/kit.mjs new-template designer/briefs/research.json
 ```
 
-Brif (bölümler + sorular) → `templates/research.md` + `.agents/schemas/research.json`. Şablon ile şema ayrışamaz: `verify.ps1` → R14 parite kuralı her anchor için soru arar. Tasarım kuralları: [designer/DESIGNER.md](designer/DESIGNER.md).
+Brif (bölümler + sorular) → `templates/research.md` + `.agents/schemas/research.json`. Şablon ile şema ayrışamaz: `node scripts/kit.mjs verify` → R14 parite kuralı her anchor için soru arar. Tasarım kuralları: [designer/DESIGNER.md](designer/DESIGNER.md).
 
 **3. Fabrika döngüsü** — "bu makineyi çoğalt" (makineyi üreten makine):
 
-```powershell
-.\scripts\new-kit.ps1 -Name "Mobil Uygulama Kiti"
+```bash
+node scripts/kit.mjs new-kit "Mobil Uygulama Kiti"
 ```
 
 `kits/<slug>/` altında (git'e girmeyen yerel alan; `-Destination` ile başka yer) tam kopya doğar ve kendi `AGENTS.md`'si sorularla doldurulur. Kopya, kendi şablonlarını (`new-template`) ve kendi projelerini (`init-project`) üretebilir. Her kitin ve projenin kökünde künye vardır: `agent.config.json` (kind, kitVersion, şablonlar, init geçmişi).
@@ -39,38 +39,38 @@ Ajan giriş kapısı: `BOOTSTRAP.md`. Gerçek projeler kit reposunun içine değ
 
 ```powershell
 # Hafif operasyonel harness (önerilen varsayılan: lite)
-.\scripts\init-project.ps1 -Name "Sipariş Servisi" -Path D:\projects\siparis-servisi -Profile lite -Stack rust -InitGit
+node scripts/kit.mjs init "Sipariş Servisi" --path D:/projects/siparis-servisi --profile lite --stack rust --git
 
 # Oturum açılış özeti (-Compact ile kısa mod)
-.\scripts\sync-context.ps1 -Mode Open -Compact
+node scripts/kit.mjs context open --compact
 
 # Mevcut / eski projeyi kayıpsız hizala (Brownfield Retrofit)
-.\scripts\align-project.ps1 -Path D:\eski-proje -DryRun
-.\scripts\align-project.ps1 -Path D:\eski-proje -Apply
+node scripts/kit.mjs align D:/eski-proje --dry-run
+node scripts/kit.mjs align D:/eski-proje --apply
 
 # Global bootstrap skill dağıtımı (tüm ajanlara) ve tek satır irm kurulumu
 .\scripts\install-global-bootstrap.ps1
 # irm https://raw.githubusercontent.com/<kullanici>/agent-env-setup/master/install.ps1 | iex
 
 # Tam şablonlu (PRD/spec/story/team) kurulum (full); ikisi de Node'da çalışır
-.\scripts\init-project.ps1 -Name "Sipariş Servisi" -Path D:\projects\siparis-servisi -Profile full
+node scripts/kit.mjs init "Sipariş Servisi" --path D:/projects/siparis-servisi --profile full
 node scripts/kit.mjs init "Sipariş Servisi" --profile full --path D:\projects\siparis-servisi
 ```
 
 Sonra `full` profilde dokümanlar aynı hatla üretilir:
 
-```powershell
-.\scripts\ask.ps1 -Schema prd      # soruları sorar     → .answers/prd.json
-.\scripts\fill.ps1 -Schema prd     # anchor'lara basar  → docs/prd.md
-.\scripts\verify.ps1               # denetler           → 0 FAIL
+```bash
+node scripts/kit.mjs ask prd      # soruları sorar     → .answers/prd.json
+node scripts/kit.mjs fill prd     # anchor'lara basar  → docs/prd.md
+node scripts/kit.mjs verify               # denetler           → 0 FAIL
 ```
 
 **5. Kit tazeleme** — kit kökünde düzelt, tek komutla her yere taşı:
 
-```powershell
+```bash
 node scripts/kit.mjs upgrade D:\projects\siparis --dry-run   # kilitli lite proje: plan, sonra uygula
 node scripts/kit.mjs adopt D:\projects\eski --dry-run      # kilitsiz eski lite proje
-.\scripts\sync-kit.ps1 -External D:\projects\siparis      # sarmalayıcı: künyeli proje → upgrade/adopt
+node scripts/kit.mjs sync --external D:/projects/siparis      # sarmalayıcı: künyeli proje → upgrade/adopt
 ```
 
 Kopyanın `docs/`, `AGENTS.md`, `CONTEXT.md`, `agent.config.json` dosyalarına dokunulmaz; proje türevi skill ve kopyaya özel şablon silinmez.
@@ -85,11 +85,11 @@ Tek bir resmî evrensel şablon yok; ama oturmuş katmanlar var ve bu kit onlar�
 | Yaşayan durum | yaygın de-facto pratik | `CONTEXT.md`, `docs/handoff.md`, `CHANGELOG.md` |
 | Süreç iskeleti | [GitHub Spec Kit](https://github.github.com/spec-kit) | `.agents/workflows/lifecycle.md` |
 | Standart/persona enjeksiyonu | [Agent OS](https://buildermethods.com/agent-os), BMAD | `.agents/personas/`, `.agents/rules/` |
-| Şablon + soru-cevap (elicitation) | BMAD template/elicit | `.agents/schemas/` + `scripts/ask.ps1` |
+| Şablon + soru-cevap (elicitation) | BMAD template/elicit | `.agents/schemas/` + `node scripts/kit.mjs ask` |
 | Yetenek paketleme | [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) | `skills/`, `teams/*/members/` |
 | Karar kaydı | ADR | `docs/adr/` |
 
-Hazır framework'lerde olmayan parça: **anchor'lı şablon doldurma + makine denetimi**. Şablonlardaki `@id` işaretleri `verify.ps1` tarafından denetlenir, böylece "doldurulmuş görünen ama boş" doküman üretilemez.
+Hazır framework'lerde olmayan parça: **anchor'lı şablon doldurma + makine denetimi**. Şablonlardaki `@id` işaretleri `node scripts/kit.mjs verify` tarafından denetlenir, böylece "doldurulmuş görünen ama boş" doküman üretilemez.
 
 ## Klasörler
 

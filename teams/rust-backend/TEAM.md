@@ -7,7 +7,7 @@ updated: 2026-11-15
 
 # Rust Backend Ekibi
 
-> Şablon: `templates/team.md` · Üretim: `scripts/new-team.ps1` · Üyeler: `scripts/new-skill.ps1 -Team <bu-team>`
+> Şablon: `templates/team.md` · Üretim: `node scripts/kit.mjs new-team` · Üyeler: `node scripts/kit.mjs new-skill --team <bu-team>`
 
 ## 1. Misyon
 <!-- @id:MISSION @required:true -->
@@ -46,7 +46,7 @@ Her adımın çıktısı bir sonrakinin girdisidir; bu yüzden tek skill yerine 
 - Kapı 1 (çekirdek): `cargo clippy -- -D warnings` → temiz
 - Kapı 2 (DB): `sqlx migrate run` → migration uygulandı; `EXPLAIN ANALYZE` → plan çıktısı kayıtlı
 - Kapı 3 (test): `cargo test` → yeşil, her AC'nin testi var
-- Kapı 4 (kit): `.\scripts\verify.ps1` → 0 FAIL
+- Kapı 4 (kit): `node scripts/kit.mjs verify` → 0 FAIL
 <!-- @end -->
 
 ## 6. Eskalasyon

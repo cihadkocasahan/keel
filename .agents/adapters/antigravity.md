@@ -12,7 +12,7 @@
 ## 2. Bu Runtime'a Özel İhtiyaçlar ve Kısıtlar
 
 - Antigravity kuralları `.agents/rules/*.md` olarak okur (araştırmada yalnız bu desen kayıtlı). Kitin `.agents/rules/terminology.md` dosyası bu desene uyar; `audit.rules` ve `skills.rules` uzantıları desene uymaz ama bu repoda ölçülmedi. Bu dizine yeni `.md` eklerken frontmatter `trigger` etkisini hesaba kat.
-- Kit `BOOTSTRAP.md` Antigravity'yi destekli runtime olarak sayar; `pwsh`/`powershell` yoksa `.ps1` çalışmaz, asgari ölçüm `node scripts/handoff-check.mjs`.
+- Kit `BOOTSTRAP.md` Antigravity'yi destekli runtime olarak sayar; komutlar Node'dadır (`node scripts/kit.mjs …`), PowerShell gerekmez.
 
 ## 3. Subagent / Swarm / Loop Eşlemesi (`.agents/workflows/orchestration.md`)
 

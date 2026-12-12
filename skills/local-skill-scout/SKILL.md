@@ -8,7 +8,7 @@ based_on: skill-creator (Anthropic, yerel mağaza), kit-yonetimi
 
 # Yerel Skill Keşfedicisi — mağaza taraması ve iyileştirme
 
-> Şablon: `templates/skill.md` · Üretim: `scripts/new-skill.ps1` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -39,7 +39,7 @@ based_on: skill-creator (Anthropic, yerel mağaza), kit-yonetimi
 7. Bizim skiller için boşluk analizi: her `skills/*/SKILL.md` için eksik bölüm, ölçüsüz adım, zayıf description, tekrar eden içerik.
 8. İyileştirmeyi hattan uygula: brief güncelle → `new-skills -Force`; yeni skill → `new-skills`. Elle düzenleme yok (R1).
 9. Rapor yaz: `research/YYYY-MM-DD-local-skill-envanteri.md` — sayılar, adaylar, öneriler; `CONTEXT.md`'ye tek satır.
-10. Doğrula: `scripts/verify.ps1` 0 FAIL; skill sayısı ve kimlik kartı güncel.
+10. Doğrula: `node scripts/kit.mjs verify` 0 FAIL; skill sayısı ve kimlik kartı güncel.
 <!-- @end -->
 
 ## 4. Çıktılar
@@ -48,7 +48,7 @@ based_on: skill-creator (Anthropic, yerel mağaza), kit-yonetimi
 - Katkı adayları: yol — ne alınır (tek cümle)
 - Bizim skiller için boşluk tablosu (ölçülebilir)
 - `research/YYYY-MM-DD-local-skill-envanteri.md`
-- Gerekiyorsa güncellenmiş brief + `-Force` ile yeniden üretilmiş skill
+- Gerekiyorsa güncellenmiş brief + `--force` ile yeniden üretilmiş skill
 <!-- @end -->
 
 ## 5. Kontrol listesi
@@ -59,7 +59,7 @@ based_on: skill-creator (Anthropic, yerel mağaza), kit-yonetimi
 - [ ] En az 5 katkı adayı, her biri gerekçeli
 - [ ] Bizim skiller için ölçülebilir boşluk listesi
 - [ ] Uygulama hattan yapıldı (R1), elle düzenleme yok
-- [ ] Rapor yazıldı; `scripts/verify.ps1` → 0 FAIL
+- [ ] Rapor yazıldı; `node scripts/kit.mjs verify` → 0 FAIL
 <!-- @end -->
 
 ## 6. Yapma
@@ -68,7 +68,7 @@ based_on: skill-creator (Anthropic, yerel mağaza), kit-yonetimi
 - Mağaza içeriğini kopyalamak (lisans riski) — yalnız desen/ilke alınır
 - Sayı raporlayıp karar vermemek
 - Bizim şablona uymayan skill'i olduğu gibi içeri almak
-- Kullanıcı onayı olmadan mevcut kit skillerini `-Force` ile ezmek
+- Kullanıcı onayı olmadan mevcut kit skillerini `--force` ile ezmek
 - `references/` eklerken R12'yi unutmak (giriş dosyası dışındaki md frontmatter istemez)
 <!-- @end -->
 

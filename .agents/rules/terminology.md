@@ -39,7 +39,7 @@
 - **Resmî:** türev skill
 - **Tanım:** Temel bir skill'in gövdesini devralıp projeye özel bloklar ekleyen skill; canlı bağ değil, statik kopyadır.
 - **Kullanılmaz:** alt skill, child skill, miras
-- **Nerede:** `<proje>/skills/`, `scripts/extend-skill.ps1`
+- **Nerede:** `<proje>/skills/`, `node scripts/kit.mjs extend-skill`
 <!-- @end-profile -->
 
 ### Ekip üyesi
@@ -85,7 +85,7 @@
 - **Resmî:** kütük
 - **Tanım:** Ekip kapılarının durum kaydı; hangi adımın geçtiğini tutar ve sıra atlamayı engeller.
 - **Kullanılmaz:** log, defter, ledger (metinde)
-- **Nerede:** `docs/team/<ekip>.json` (yerel, commit edilmez), `scripts/team.ps1`
+- **Nerede:** `docs/team/<ekip>.json` (yerel, commit edilmez), `node scripts/kit.mjs team`
 <!-- @end-profile -->
 
 <!-- @profile:full -->
@@ -135,7 +135,7 @@
 - **Resmî:** anchor (`@id`)
 - **Tanım:** Şablondaki bölümü makine tarafından bulunur kılan işaret.
 - **Kullanılmaz:** etiket, marker, placeholder (placeholder ayrı şey)
-- **Nerede:** `templates/`, `scripts/fill.ps1`
+- **Nerede:** `templates/`, `node scripts/kit.mjs fill`
 <!-- @end-profile -->
 
 <!-- @profile:full -->

@@ -8,7 +8,7 @@ based_on: spec-yazimi (ekip üyesi), coding-work-plan
 
 # Plandan Spec — dilim sözleşmesi
 
-> Şablon: `templates/skill.md` · Üretim: `scripts/new-skill.ps1` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -38,8 +38,8 @@ based_on: spec-yazimi (ekip üyesi), coding-work-plan
 6. Her kabul kriterini `AC-NN: ölçülebilir koşul (girdi → beklenen)` biçiminde yaz; en az bir hata durumu kriteri ekle.
 7. Her AC'yi tek doğrulama yoluna bağla (test adı + komut); dilimin plan doğrulama komutuyla aynı hatta olduğunu kontrol et.
 8. Belirsizliği `[?]` ile işaretle; varsayım yazdıysan "varsayım:" etiketi kullan ve `CONTEXT.md` → Açık sorular'a ekle.
-9. Spec'i hattan üret: `scripts/ask.ps1 -Schema spec` → `scripts/fill.ps1 -Schema spec -Answers .answers/spec-<slug>.json -Out specs/NNN-<slug>/spec.md`.
-10. Kapı: `scripts/verify.ps1` 0 FAIL ve `@required` bloklar dolu; spec durumunu "kabul edildi" yap, revizyon numarasını yaz.
+9. Spec'i hattan üret: `node scripts/kit.mjs ask spec` → `node scripts/kit.mjs fill spec --answers .answers/spec-<slug>.json --out specs/NNN-<slug>/spec.md`.
+10. Kapı: `node scripts/kit.mjs verify` 0 FAIL ve `@required` bloklar dolu; spec durumunu "kabul edildi" yap, revizyon numarasını yaz.
 11. Devret: `CONTEXT.md` → "Sıradaki adım" = "spec hazır: specs/NNN-<slug>/spec.md"; story'ye spec bağlantısı ekle.
 <!-- @end -->
 
@@ -60,7 +60,7 @@ based_on: spec-yazimi (ekip üyesi), coding-work-plan
 - [ ] Veri değişikliği + geri alma yazılı (ya da "yok")
 - [ ] Her AC tek doğrulama yoluna bağlı
 - [ ] `[?]` işaretleri `CONTEXT.md` → Açık sorular'a taşındı
-- [ ] `scripts/verify.ps1` → 0 FAIL
+- [ ] `node scripts/kit.mjs verify` → 0 FAIL
 - [ ] Spec durumu "kabul edildi" ve revizyon notu var
 <!-- @end -->
 

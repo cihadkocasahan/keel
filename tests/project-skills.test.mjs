@@ -54,7 +54,8 @@ test('projede new-skill, extend-skill, new-team, team çalışır; verify temiz 
   assert.equal(r.status, 0, r.stdout + r.stderr);
   const derived = readFileSync(path.join(root, 'skills/proje-inceleme/SKILL.md'), 'utf8');
   assert.match(derived, /based_on: quality-review/);
-  assert.match(derived, /Temel: `<kit>\/skills\/quality-review\/SKILL\.md`/);
+  // quality-review lite projede de var (ADR 0020): temel projedeki kopyadır, kite dönmez.
+  assert.match(derived, /Temel: `skills\/quality-review\/SKILL\.md`/);
   assert.doesNotMatch(derived, /`scripts\//, 'kit yolları projede sarkmaz');
 
   const local = readFileSync(path.join(root, '.agents/rules/skills.local.rules'), 'utf8');

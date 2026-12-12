@@ -144,6 +144,8 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     if (avail && versionNewer(avail, have)) kitUpdate = { from: have, to: avail, kit };
   }
 
+  // Proje tarifi (ADR 0020): lite init soru sormaz; hedef/alan/bitiş ölçütü kaydı yoksa ilk açılışta proje-tarifi.
+  const thinBrief = !isKitRoot(root) && card.kind !== 'kit' && !card.brief && !card.answers && !/^## Proje tarifi/m.test(ctx);
   if (!stack) missing.push('stack [?]');
   if (q === null && ctx) missing.push('CONTEXT "## Açık sorular" bölümü');
 
@@ -158,6 +160,7 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     kitUpdate,
     memory: findMem0({ root, env, home: home ?? env.USERPROFILE ?? env.HOME }),
     branch: { strategy: readStrategy(root).name ?? 'geçersiz', notes: checkBranches(root).filter((f) => f.severity === 'INFO').map((f) => f.message) },
+    briefMissing: thinBrief,
     missing,
   };
 }
@@ -202,6 +205,7 @@ export function formatOpen(r) {
   lines.push(`Denetim: verify ${r.verify.fail ? 'BAŞARISIZ' : 'TAMAM'} (${r.verify.fail} FAIL, ${r.verify.warn} WARN)`);
   for (const f of r.verify.findings.slice(0, 5)) lines.push(`  [${f.severity}] ${f.id} ${f.message}${f.file ? ' → ' + f.file : ''}`);
   lines.push(`Sıradaki adım: ${r.next || '[?] CONTEXT.md içinde yok'}`);
+  if (r.briefMissing && existsSync(path.join(r.root, 'skills/proje-tarifi/SKILL.md'))) lines.push('Proje tarifi: eksik — skills/proje-tarifi/SKILL.md (algılanamayanı kullanıcıya sor: amaç, alan, bitiş ölçütü…; CONTEXT.md ve agent.config.json brief alanına yaz)');
   // ADR 0019: AGENTS.md kısa kural + dizin; akış orkestratör skill'inde. Hook'la açılan araç da bunu görür.
   if (existsSync(path.join(r.root, 'skills/kit-akis/SKILL.md'))) lines.push('Akış: skills/kit-akis/SKILL.md — duruma uyan skill\'i seç (AGENTS.md §3 dizini); araç skill yüklemiyorsa SKILL.md dosyasını oku');
   return lines.join('\n');

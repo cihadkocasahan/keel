@@ -1,7 +1,7 @@
 ---
 name: kit-akis
 description: "Kitin iş akışı orkestratörü: oturum başından kapanışa hangi durumda hangi skill'in okunacağını söyler (açılış, adım commit'i, kapanış/devir, kit yükseltmesi, doküman, sprint, dal, skill üretimi). Her oturumun başında ve 'şimdi ne yapmalıyım', 'hangi skill' sorusunda kullanılır."
-version: 0.1.0
+version: 0.2.0
 updated: 2026-12-12
 based_on: AGENTS.md §3 skill dizini, ADR 0019
 ---
@@ -39,12 +39,15 @@ based_on: AGENTS.md §3 skill dizini, ADR 0019
 | Sprint planı, sprint açma/kapama | `sprint-plan` |
 | Dal açma, birleştirme, sürüm etiketi | `dal-stratejisi` |
 | Aynı iş ikinci kez elle anlatılıyor; yeni skill/ekip | `skill-uretici` |
+| İlk oturum, `open` "Proje tarifi: eksik" diyor; proje yönü değişti | `proje-tarifi` |
+| Yükseltme `Denetim` satırında FAIL/WARN, `[manual]`, `.kit-new`; yükseltmeden sonra kırılan | `upgrade-onarim` |
+| "Standarda / tek dile uyuyor muyuz", sprint kapanışı bakımı | `uyum-denetimi` |
+| `verify` kırmızısının kök nedeni | `audit-triage` |
+| Üretilen artefaktın kalite denetimi | `quality-review` |
 <!-- @profile:full -->
 | Platform tespiti, yapı hizası (açılışın ilk adımı) | `session-bootstrap` |
 | Kit kökünde katman/komut kararı | `kit-yonetimi` |
 | Kodlama hedefini dilimlere bölmek | `coding-work-plan` → `plan-to-spec` → `spec-to-slices` |
-| `verify` kırmızısının kök nedeni | `audit-triage` |
-| Üretilen artefaktın kalite denetimi | `quality-review` |
 | Araştırma (önce yerel) | `repo-research` |
 | Platforma hook/steering/talimat yüzeyi | `platform-adapter` |
 <!-- @end-profile -->

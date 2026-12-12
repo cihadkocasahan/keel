@@ -8,7 +8,7 @@ based_on: session-openup, kit-yonetimi
 
 # Session Bootstrap — platform tespiti ve yapı hizası
 
-> Şablon: `templates/skill.md` · Üretim: `scripts/new-skill.ps1` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -24,7 +24,7 @@ based_on: session-openup, kit-yonetimi
 - Çalışma dizini ve `agent.config.json` (kind: kit/project)
 - Ortam değişkenleri: `ZWORK_SKILL_*` (AutoClaw), `CLAUDECODE`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `COPILOT_HOME`, `GEMINI_*`, `AMP_*`
 - Kullanıcı profili ve proje kökündeki platform izleri (`.codex/config.toml`, `.gemini/settings.json`, `.kiro/steering`, `.cursor/rules`, `.windsurf/rules`, `.trae/rules`, `.qoder/rules`, `.codebuddy/rules`, `.devin/rules`, `.antigravity`, `.agents/skills`)
-- Yapı ölçütü: `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `.agents/VERSION`, `.agents/rules/audit.rules`, `templates/`, `scripts/verify.ps1`, `skills/`, `teams/`
+- Yapı ölçütü: `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `.agents/VERSION`, `.agents/rules/audit.rules`, `templates/`, `node scripts/kit.mjs verify`, `skills/`, `teams/`
 <!-- @end -->
 
 ## 3. Adımlar
@@ -32,8 +32,8 @@ based_on: session-openup, kit-yonetimi
 1. İmza topla: (a) env değişkenleri, (b) `$env:USERPROFILE` altındaki platform klasörleri, (c) çalışma dizinindeki talimat dosyaları. En az iki bağımsız imza eşleşmeden platform adı yazma.
 2. Platformu yaz: tek platform ya da "çoklu" (ör. AutoClaw + Codex). Her satırda kanıt: env adı veya klasör yolu.
 3. Talimat dosyası desteğini kontrol et: platform `AGENTS.md` okuyor mu? Claude Code yalnız `CLAUDE.md` yoksa; Gemini varsayılan olarak `GEMINI.md` (ayarla `AGENTS.md`); Trae yalnız elle import. Okumuyorsa **kopya dosya üretme**, ayar önerisi yaz (ADR 0001: shim yok); adaptör tasarımı için `skills/platform-adapter/SKILL.md`.
-4. Yapıyı denetle: `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `.agents/VERSION`, `.agents/rules/audit.rules`, `templates/`, `scripts/verify.ps1`, `skills/`, `teams/`, `agent.config.json`. Eksikleri listele; var olanı okumadan ezme.
-5. Eksikse kur: klasör boşsa `scripts/init-project.ps1`; kitle kurulmuş projeyse `node .agents/bin/kit.mjs upgrade --dry-run` (ayrıntı: `skills/project-bootstrap/SKILL.md` Mod D); yalnız tek dosya eksikse şablonundan üret (`fill.ps1`).
+4. Yapıyı denetle: `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `.agents/VERSION`, `.agents/rules/audit.rules`, `templates/`, `node scripts/kit.mjs verify`, `skills/`, `teams/`, `agent.config.json`. Eksikleri listele; var olanı okumadan ezme.
+5. Eksikse kur: klasör boşsa `node scripts/kit.mjs init`; kitle kurulmuş projeyse `node .agents/bin/kit.mjs upgrade --dry-run` (ayrıntı: `skills/project-bootstrap/SKILL.md` Mod D); yalnız tek dosya eksikse şablonundan üret (`node scripts/kit.mjs fill`).
 6. Hizala: `kit.mjs open` "Kit hizası" satırı bekleyen değişiklik ya da "Kit güncellemesi" gösteriyorsa ya da künyedeki `kitVersion` kitin `.agents/VERSION` değerinden geriyse `kit.mjs upgrade` ile yükselt (önce `--dry-run`, kilitsizse adopt yapar; `[manual]` satırlarını çöz). "Kit hizası: kit klasörü bilinmiyor" ise kullanıcıya kit klasörünü sor ve `AGENT_KIT_DIR=<kit>` ile tekrarla. `node scripts/kit.mjs verify` 0 FAIL olmalı.
 7. Skill keşfi: platformların ortak skill kökü `.agents/skills`; kit `skills/` kullanıyor. `Test-Path .agents/skills` sonucunu raporla; istenirse tek kaynak korunarak junction öner (`New-Item -ItemType Junction -Path .agents\skills -Target ..\skills`), kopyalama yapma.
 8. Raporu yaz (dört satır): `Platform:` kanıt · `Yapı:` tam/eksik · `Kurulan:` dosya yok · `Sonraki:` `session-openup`.
@@ -56,7 +56,7 @@ based_on: session-openup, kit-yonetimi
 - [ ] Yapı ölçütlerinin tamamı denetlendi
 - [ ] Eksik varsa hattan kuruldu; var olan dosya ezilmedi
 - [ ] Künye sürümü = `.agents/VERSION`
-- [ ] `scripts/verify.ps1` → 0 FAIL
+- [ ] `node scripts/kit.mjs verify` → 0 FAIL
 - [ ] Dört satırlık rapor yazıldı ve `session-openup`a devredildi
 - [ ] `.agents/skills` durumu raporlandı (kopya değil, junction önerisi)
 <!-- @end -->

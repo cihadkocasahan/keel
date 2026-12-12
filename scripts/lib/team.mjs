@@ -30,10 +30,14 @@ export function parseGates(teamText) {
   return gates;
 }
 
-// Kapı komutları PowerShell sözdizimiyle yazılır (`scripts/verify.ps1 -Strict`, `.\scripts\...`).
-// PowerShell varsa onunla, yoksa sistem kabuğuyla koşulur.
+// Kapı komutu `node …` ise (ADR 0020: tek dil) doğrudan sistem kabuğuyla koşulur. Eski TEAM.md'lerdeki
+// PowerShell komutları (`scripts/verify.ps1 -Strict`, `.\scripts\...`) PowerShell varsa onunla koşulur.
 export function runGate(root, command) {
   let cmd = command.trim();
+  if (/^node\s/.test(cmd)) {
+    const r = spawnSync(cmd, { cwd: root, encoding: 'utf8', shell: true });
+    return { code: r.status ?? 1, out: (r.stdout ?? '') + (r.stderr ?? ''), cmd };
+  }
   if (/^scripts\//.test(cmd)) cmd = './' + cmd;
   if (process.platform === 'win32') cmd = cmd.replace(/\//g, '\\');
   for (const shell of process.platform === 'win32' ? ['powershell', 'pwsh'] : ['pwsh']) {

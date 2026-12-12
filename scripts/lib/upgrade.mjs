@@ -14,7 +14,9 @@
 // (kilitteki sürümden sonra, bu kitin sürümüne kadar, sırayla; her adım tekrar çalıştırılabilir).
 // Sonunda kilit yeni yükle yazılır ve agent.config.json geçmişine satır eklenir.
 //
-// Çıkış: 0 tamam (manual satırı olabilir), 1 kilit bozuk, 2 ret veya hata. CLI'da kilitsiz projede adopt çalışır.
+// Uygulamadan sonra denetim ve onarım koşar (checkAfterUpgrade): onarılan [onarım], kalan [denetim] satırıdır.
+//
+// Çıkış: 0 tamam (manual satırı olabilir), 1 kilit bozuk, 2 ret veya hata, 3 uygulandı ama denetimde FAIL kaldı. CLI'da kilitsiz projede adopt çalışır.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -25,6 +27,9 @@ import { findBlock, kitBlock, normalizeBlock, replaceBlock } from './block.mjs';
 import { isoLocal, readText } from './util.mjs';
 import { reconcile } from './reconcile.mjs';
 import { buildIndex } from './index.mjs';
+import { findPsCommands, rewriteProjectCommands } from './commands.mjs';
+import { verify } from './verify.mjs';
+import { docCheck } from './doc-check.mjs';
 
 export const KIT_NEW = '.kit-new';
 
@@ -277,10 +282,60 @@ function gitDirty(target) {
   return r.status === 0 && r.stdout.trim().length > 0;
 }
 
-export async function upgradeProject(kitRoot, target, { dryRun = false, git = true } = {}) {
+// Yükseltme sonrası denetim ve onarım (ADR 0020): kırılanı yakalar, güvenle onarılabileni onarır, kalanı raporlar.
+// Onarımlar: (1) proje malı metinde kalan .ps1 komutu (kitten kalkmış betiğe giden yol) → node kit.mjs komutu,
+// (2) bayat INDEX.md → yeniden üretilir. Sonra verify ve doc-check yeniden koşar; kalan FAIL/WARN ve kırık
+// doküman başvuruları check.findings'e yazılır (manual sayılır, ajan audit-triage / upgrade-onarim ile çözer).
+export function checkAfterUpgrade(kitRoot, target, { profile = 'lite', skip = () => false } = {}) {
+  const repaired = [];
+  const bin = profile === 'full' ? 'scripts' : '.agents/bin';
+  for (const rel of rewriteProjectCommands(target, { bin, skip })) repaired.push({ path: rel, reason: '.ps1 komutu node kit.mjs komutuna çevrildi' });
+  const indexPath = path.join(target, 'INDEX.md');
+  if (existsSync(indexPath)) {
+    const disk = readFileSync(indexPath, 'utf8');
+    const crlf = disk.includes('\r\n');
+    const lf = buildIndex(target).markdown.replace(/\r\n/g, '\n');
+    const want = crlf ? lf.replace(/\n/g, '\r\n') : lf;
+    if (disk !== want) { writeFileSync(indexPath, want); repaired.push({ path: 'INDEX.md', reason: 'dizin bayattı, yeniden üretildi' }); }
+  }
+  let res;
+  try { res = verify(target); } catch (e) { res = { fail: 1, warn: 0, findings: [{ severity: 'FAIL', id: 'R00', message: `verify koşulamadı: ${e.message}`, file: '' }] }; }
+  const findings = res.findings.map((f) => ({ severity: f.severity, id: f.id, message: f.message, file: f.file }));
+  const lines = [];
+  docCheck(target, { strict: false }, (l) => lines.push(String(l)));
+  for (const l of lines) {
+    const m = /^\s*\[(HAYALI\/KIRIK REF|MKDOCS KIRIK NAV)\]\s*(.+)$/.exec(l);
+    if (m) findings.push({ severity: 'WARN', id: 'doc-check', message: `${m[1]}: ${m[2]}`, file: '' });
+  }
+  const leftover = [];
+  for (const rel of ['AGENTS.md', 'CONTEXT.md', 'README.md', 'PROJE.md', 'docs/handoff.md']) {
+    const abs = path.join(target, rel);
+    if (existsSync(abs) && findPsCommands(readFileSync(abs, 'utf8')).length) leftover.push(rel);
+  }
+  for (const rel of leftover) findings.push({ severity: 'WARN', id: 'ps1', message: '.ps1 komutu kaldı (çevrilemedi); node kit.mjs karşılığını yaz', file: rel });
+  return {
+    repaired,
+    fail: findings.filter((f) => f.severity === 'FAIL').length,
+    warn: findings.filter((f) => f.severity !== 'FAIL').length,
+    findings,
+  };
+}
+
+export async function upgradeProject(kitRoot, target, { dryRun = false, git = true, check = true } = {}) {
   const plan = await planUpgrade(kitRoot, target, { git });
-  if (!dryRun) await applyUpgrade(kitRoot, plan);
+  if (!dryRun) {
+    await applyUpgrade(kitRoot, plan);
+    if (check) plan.check = checkAfterUpgrade(kitRoot, target, { profile: plan.profile, skip: (rel) => plan._internal.manifest.files[rel]?.owner === 'kit' });
+  }
   return plan;
+}
+
+export function printCheck(check, log = console.log) {
+  if (!check) return;
+  for (const r of check.repaired) log(`  [onarım] ${r.path} — ${r.reason}`);
+  for (const f of check.findings) log(`  [denetim] ${f.severity} ${f.id} ${f.message}${f.file ? ' → ' + f.file : ''}`);
+  if (!check.fail && !check.warn) log('Denetim: TAMAM (verify 0 FAIL, 0 WARN; doküman başvuruları sağlam)');
+  else log(`Denetim: ${check.fail} FAIL, ${check.warn} WARN kaldı — skills/upgrade-onarim/SKILL.md ile çöz`);
 }
 
 export async function runUpgradeCli({ kitRoot, target, dryRun, asJson }) {
@@ -299,6 +354,6 @@ export async function runUpgradeCli({ kitRoot, target, dryRun, asJson }) {
   try { plan = await upgradeProject(kitRoot, target, { dryRun }); }
   catch (e) { console.error(`upgrade: ${e.message}`); return e.exitCode ?? 2; }
   if (asJson) process.stdout.write(JSON.stringify({ ...publicPlan(plan), dryRun: !!dryRun }, null, 2) + '\n');
-  else printPlan(plan, { dryRun });
-  return 0;
+  else { printPlan(plan, { dryRun }); printCheck(plan.check); }
+  return plan.check?.fail ? 3 : 0;
 }

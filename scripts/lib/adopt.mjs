@@ -14,13 +14,13 @@
 //
 // Çıkış: 0 tamam, 2 ret (kilit zaten var, künye yok, hedef kit) veya hata.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { buildManifest, liteTransform, loadPayload, pathRewrites, rewritePaths, sha256 } from './manifest.mjs';
 import { readLock, validateLock, writeLock } from './lock.mjs';
 import { findBlock, kitBlock } from './block.mjs';
 import { readText } from './util.mjs';
-import { applyUpgrade, planUpgrade, printPlan, publicPlan } from './upgrade.mjs';
+import { applyUpgrade, checkAfterUpgrade, planUpgrade, printCheck, printPlan, publicPlan } from './upgrade.mjs';
 
 export const KIT_OLD = '.kit-old';
 
@@ -49,6 +49,28 @@ function historyHashes(kitRoot, src, { lite, rewrites, cache }) {
   }
   cache.set(key, hashes);
   return hashes;
+}
+
+// Projede, verilen kit klasörlerinin altındaki dosyalar (proje kopyası projects/ ve kits/ hariç).
+function obsoleteCandidates(kitRoot, target, dirs) {
+  const out = [];
+  const walk = (rel) => {
+    let entries = [];
+    try { entries = readdirSync(path.join(target, rel), { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      const r = `${rel}/${e.name}`;
+      if (e.isSymbolicLink()) continue;
+      if (e.isDirectory()) { if (!/^(node_modules|projects|kits|\.git)$/.test(e.name)) walk(r); }
+      else if (e.isFile()) out.push(r);
+    }
+  };
+  for (const d of dirs) walk(d);
+  return out.sort();
+}
+
+function kitHistoryHas(kitRoot, rel) {
+  const r = spawnSync('git', ['-C', kitRoot, 'log', '-1', '--format=%H', '--', rel], { encoding: 'utf8' });
+  return r.status === 0 && r.stdout.trim().length > 0;
 }
 
 // Yönetilen blok şablonunun Git geçmişindeki tüm sürümleri.
@@ -167,6 +189,16 @@ export async function planAdopt(kitRoot, target, { git = true } = {}) {
   };
   for (const [rel, entry] of Object.entries(manifest.files)) consider(rel, entry.source ?? rel, entry.owner);
   for (const old of Object.keys(retired)) consider(old, old, 'kit');
+  // Kitin artık taşımadığı eski kit dosyaları (ör. scripts/_lib.ps1, kaldırılmış sarmalayıcılar): yolu kitin
+  // Git geçmişinde varsa ve baytı oradaki bir sürümle aynıysa kilide kit malı girer, yükseltme siler (ADR 0020).
+  // Geçmişte olup elle değiştirilmişse korunur ve manual yazılır; geçmişte olmayan dosya projenindir.
+  for (const loc of obsoleteCandidates(kitRoot, target, profile === 'full' ? payload.full.dirs : ['scripts'])) {
+    if (files[loc] || manifest.files[loc] || loc in retired) continue;
+    if (!kitHistoryHas(kitRoot, loc)) continue;
+    const before = unknown.length;
+    consider(loc, loc, 'kit');
+    if (unknown.length > before) manual.push({ path: loc, reason: 'kitin eski sürümündeki dosya, kit artık taşımıyor ama elle değiştirilmiş; korundu — gerekmiyorsa sil' });
+  }
 
   const version = /^\d+\.\d+\.\d+/.test(String(card.kitVersion ?? '')) ? String(card.kitVersion).trim() : '0.0.0';
   const answers = {};
@@ -201,7 +233,7 @@ export async function planAdopt(kitRoot, target, { git = true } = {}) {
   return { target, profile, lock, unknown, manual, agents };
 }
 
-export async function adoptProject(kitRoot, target, { dryRun = false, git = true } = {}) {
+export async function adoptProject(kitRoot, target, { dryRun = false, git = true, check = true } = {}) {
   const adopt = await planAdopt(kitRoot, target, { git });
   if (!dryRun) {
     if (adopt.agents) {
@@ -211,7 +243,10 @@ export async function adoptProject(kitRoot, target, { dryRun = false, git = true
     writeLock(target, adopt.lock);
   }
   const plan = await planUpgrade(kitRoot, target, { git, lock: adopt.lock, agentsText: dryRun && adopt.agents ? adopt.agents.text : null });
-  if (!dryRun) await applyUpgrade(kitRoot, plan);
+  if (!dryRun) {
+    await applyUpgrade(kitRoot, plan);
+    if (check) plan.check = checkAfterUpgrade(kitRoot, target, { profile: plan.profile, skip: (rel) => plan._internal.manifest.files[rel]?.owner === 'kit' });
+  }
   return { adopt, plan };
 }
 
@@ -232,5 +267,6 @@ export async function runAdoptCli({ kitRoot, target, dryRun, asJson }) {
   if (adopt.agents) console.log('  [blok] AGENTS.md kit bölümleri yönetilen bloğa çevrildi');
   for (const m of adopt.manual) console.log(`  [manual] ${m.path} — ${m.reason}`);
   printPlan(plan, { dryRun });
-  return 0;
+  printCheck(plan.check);
+  return plan.check?.fail ? 3 : 0;
 }

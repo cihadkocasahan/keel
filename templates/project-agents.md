@@ -1,4 +1,4 @@
-<!-- template: project-agents | schema: project | üretim: scripts/init-project.ps1 -->
+<!-- template: project-agents | schema: project | üretim: node scripts/kit.mjs init -->
 # AGENTS.md — {{ANS:PROJECT_NAME}}
 
 > Bu proje `agent-env-setup` kittinden türetildi. Bu dosya projeye özel sözleşmedir; kitin genel sözleşmesinin yerini alır.
@@ -15,7 +15,7 @@
 (doldurulacak: süre, bütçe, uyum, teknik zorunluluk)
 <!-- @end -->
 
-> Kısıtlar **ürünün** davranışını bağlar; ajanın `verify.ps1`, `cargo`, `git` gibi doğrulama komutlarını çalıştırmasını engellemez. Ürün“terminal otomasyonu yasak” diyorsa bu, ürünün terminal penceresine tıklamayacağı anlamına gelir — ajanın kendi ölçümünü değil.
+> Kısıtlar **ürünün** davranışını bağlar; ajanın `node scripts/kit.mjs verify`, `cargo`, `git` gibi doğrulama komutlarını çalıştırmasını engellemez. Ürün“terminal otomasyonu yasak” diyorsa bu, ürünün terminal penceresine tıklamayacağı anlamına gelir — ajanın kendi ölçümünü değil.
 
 ## 1. Okuma sırası (zorunlu)
 
@@ -64,6 +64,9 @@ Skill dizini (orkestratör `kit-akis`; her skill `skills/<ad>/SKILL.md`):
 | Dal, birleştirme, sürüm | `dal-stratejisi` | `node scripts/kit.mjs open` |
 | Yeni skill/ekip, ekip kapıları | `skill-uretici` | `node scripts/kit.mjs new-skill` · `node scripts/kit.mjs team` |
 | `verify` kırmızı, kalite denetimi | `audit-triage` · `quality-review` | `node scripts/kit.mjs verify` |
+| İlk oturum, `open` "Proje tarifi: eksik" | `proje-tarifi` | `node scripts/kit.mjs open` |
+| Yükseltme sonrası `Denetim` FAIL/WARN, `[manual]`, kırılan | `upgrade-onarim` | `node scripts/kit.mjs conform --fix` |
+| Kit standardına / tek dile uyum | `uyum-denetimi` | `node scripts/kit.mjs conform` |
 
 Ekip ve orkestrasyon: `teams/<ekip>/TEAM.md` (üyeler + kapılar), `kit.mjs team` kütüğü, `.agents/workflows/orchestration.md` (alt ajan derinlik max 2, `implementer != reviewer`, 2 tekrar kilitli döngü), `.agents/user-profile.md`. Varsa `.agents/project-workflow.json` atanmış ekibi ve kanıtı verir. Tüm komutlar: `node scripts/kit.mjs help`; Windows'ta `scripts\*.ps1` sarmalayıcıları da çalışır.
 

@@ -1,7 +1,7 @@
 ---
 name: kit-upgrade
 description: "Projeyi kaynak kitin güncel sürümüne kayıpsız hizalar: önce plan (upgrade --dry-run), sonra uygulama, elle değişmiş dosyalarda .kit-new birleştirme, araç tanımları ve doğrulama. Açılış raporu 'Kit hizası' geride ya da 'kit klasörü bilinmiyor' dediğinde veya kullanıcı kit yükseltmesi istediğinde kullanılır."
-version: 0.1.0
+version: 0.2.0
 updated: 2026-12-12
 based_on: kit-akis, ADR 0016, ADR 0018
 ---
@@ -29,7 +29,7 @@ based_on: kit-akis, ADR 0016, ADR 0018
 2. Plan: `node scripts/kit.mjs upgrade --dry-run`. Satırlar: `[ekle]`, `[güncelle]`, `[kaldır]`, `[blok]` (AGENTS.md kit bölümü), `[hizala]` (araç köprüleri, hook'lar, `.gitignore`), `[manual]` (elle çözülecek).
 3. Uygula: `node scripts/kit.mjs upgrade`. Kilitsiz eski projede bu komut önce adopt yapar (geriye dönük kilit ve AGENTS.md bloğu).
 4. Her `[manual]` satırını çöz: `<dosya>.kit-new` kitin yeni sürümüdür; farkı projedeki dosyayla birleştir, sonra `.kit-new` dosyasını sil. Proje bölümündeki kuralları silme.
-5. `node scripts/kit.mjs verify` → 0 FAIL; `node scripts/kit.mjs status` → sapma yok.
+5. Son satır `Denetim:` yükseltmenin kendi denetimidir: eski `.ps1` komutlarını `node scripts/kit.mjs <komut>` biçimine çevirir (`[onarım]`), `verify` ve `doc-check` koşar (`[denetim]`). `Denetim: TAMAM` değilse (çıkış 3) ya da `[manual]` kaldıysa `upgrade-onarim`'ı uygula. Sonunda `node scripts/kit.mjs verify` 0 FAIL, `node scripts/kit.mjs status` sapma yok.
 6. Ayrı commit: `checkpoint-commit` ile `chore: align project with agent kit` (kendi işinle karıştırma).
 7. Sonucu tek satırla raporla: hangi sürümden hangisine, kaç dosya, kalan `[manual]` var mı.
 <!-- @profile:full -->
@@ -54,6 +54,7 @@ based_on: kit-akis, ADR 0016, ADR 0018
 ## 6. Yapma
 <!-- @id:ANTI @required:false -->
 - Kitin dosyasını projede elle düzeltip kiti atlamak (düzeltme kitte yapılır)
+- Kitin artık taşımadığı eski kit kopyasını (`[kaldır]`) projede elle geri getirmek; kitin hâlâ taşıdığı Windows sarmalayıcıları (`kit.mjs` yanındaki aynı adlı `.ps1`) yükseltmede kalır
 - `.kit-new` dosyasını okumadan silmek ya da projedeki dosyanın üstüne kopyalamak
 - Yükseltmeyi kendi işinin commit'ine karıştırmak
 <!-- @end -->

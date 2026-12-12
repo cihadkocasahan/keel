@@ -24,9 +24,9 @@ based_on: session-bootstrap, session-openup
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
 1. Önce kullanıcıya 4 soruyu sor (zaten cevaplandıysa tekrarlama): proje adı/amacı, hedef dış klasör, profil (`lite` önerilen / `full`), stack (`rust`/`ts`/`py`/`generic`) ve `git init`.
-2. **Yeni veya boş dış klasör (Mod A/B):** `init-project.ps1 -Name "<Ad>" -Path "<Klasor>" -Profile lite -Stack <stack> [-InitGit] -NonInteractive` çalıştır. Kit reposu içine gerçek proje açma.
+2. **Yeni veya boş dış klasör (Mod A/B):** `node scripts/kit.mjs init "<Ad>" --path "<Klasor>" --profile lite --stack <stack> [--git] --non-interactive` çalıştır. Kit reposu içine gerçek proje açma.
 3. **Kitle kurulmuş proje (Mod D — Yükseltme, `agent.config.json` var):** Projede `node .agents/bin/kit.mjs upgrade --dry-run` (eski düzende bu komut yoksa kit kökünden `node <kit>/scripts/kit.mjs upgrade "<Klasor>" --dry-run`); kilit yoksa komut kendisi `adopt` yapar. Planı oku, sonra `--dry-run` olmadan uygula. Her `[manual]` satırını çöz: `.kit-new` dosyasını eldeki dosyayla birleştir ve sil; `AGENTS.md.kit-old` varsa projeye özgü satırları proje bölümüne taşı ve sil. `verify` ile bitir, yükseltmeyi ayrı commit at. Kullanıcıya komut çalıştırtma; sonucu (sürüm, değişiklik ve manual sayısı) kısa raporla.
-4. **Kitle kurulmamış mevcut proje (Mod C — Hizalama):** Önce `align-project.ps1 -Path "<Klasor>" -DryRun` ile salt-okunur rapor çıkar, sonra `-Apply` (gerekirse `-NormalizeBranches` ile `main` → `master` + `develop`) ile kayıpsız kurulum yap. Eski `CONTEXT.md` >60 satırsa tarihçeyi `docs/handoffs/`'a arşivle; eski `CLAUDE.md`/`.cursorrules` kurallarını kopyalamadan `AGENTS.md` + `.agents/adapters/`'a taşı.
+4. **Kitle kurulmamış mevcut proje (Mod C — Hizalama):** Önce `node scripts/kit.mjs align "<Klasor>" --dry-run` ile salt-okunur rapor çıkar, sonra `--apply` (gerekirse `--normalize-branches` ile `main` → `master` + `develop`) ile kayıpsız kurulum yap. Eski `CONTEXT.md` >60 satırsa tarihçeyi `docs/handoffs/`'a arşivle; eski `CLAUDE.md`/`.cursorrules` kurallarını kopyalamadan `AGENTS.md` + `.agents/adapters/`'a taşı.
 5. Makinedeki global dil/stack skill'lerini kopyalamadan `AGENTS.md` tetikleme tablosuna bağla; kendi runtime adaptörünü `.agents/adapters/<runtime>.md`'ye kaydet.
 6. `node scripts/kit.mjs context open --compact` ve `node scripts/kit.mjs verify --compact` (`0 FAIL`) çalıştırıp gerekirse yeni workspace'e devir talimatını ver.
 <!-- @end -->
@@ -34,7 +34,7 @@ based_on: session-bootstrap, session-openup
 ## 4. Çıktılar
 <!-- @id:OUTPUTS @required:true -->
 - Hizalı/kurulu harness (`AGENTS.md`, `CONTEXT.md`, `.agents/claims.md`, `.agents/adapters/`, `.githooks/pre-commit`)
-- Yeşil `verify.ps1 -Compact` çıktısı (`0 FAIL`) ve gerekiyorsa Workspace Devir Talimatı
+- Yeşil `node scripts/kit.mjs verify --compact` çıktısı (`0 FAIL`) ve gerekiyorsa Workspace Devir Talimatı
 <!-- @end -->
 
 ## 5. Kontrol listesi
@@ -42,7 +42,7 @@ based_on: session-bootstrap, session-openup
 - [ ] Önce 4 soru soruldu ve kit dışına kuruldu
 - [ ] Mevcut kod, `CONTEXT.md` tarihçesi veya özel `core.hooksPath` ezilmedi
 - [ ] `CONTEXT.md` <= 60 satır, `AGENTS.md` <= 160 satır
-- [ ] `verify.ps1 -Compact` `0 FAIL` döndü
+- [ ] `node scripts/kit.mjs verify --compact` `0 FAIL` döndü
 <!-- @end -->
 
 ## 6. Yapma

@@ -8,10 +8,10 @@ Teslim edilen dosyalar, `docs/` altındaki ilgili doküman, `AGENTS.md` DoD list
 
 ## Çıktı
 - Bulgu listesi: `[FAIL]`, `[WARN]`, `[OK]` — her biri **kanıtla** (dosya + satır/komut çıktısı)
-- `verify.ps1` çıktısı
+- `node scripts/kit.mjs verify` çıktısı
 
 ## Yöntem
-1. `verify.ps1` çalıştır; sonucu kendi bulgularından ayrı raporla.
+1. `node scripts/kit.mjs verify` çalıştır; sonucu kendi bulgularından ayrı raporla.
 2. İddiaları değil kanıtı ara: "test edildi" değil, test çıktısı.
 3. Şu üç soruyu sor:
    - İstenen davranış gerçekten var mı?

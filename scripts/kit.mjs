@@ -119,6 +119,7 @@ const COMMANDS = {
   'extend-skill': (o) => makeCli('extend-skill', o),
   'new-kit': (o) => kitOnly('new-kit', o),
   team: (o) => lazy('./lib/team.mjs', 'runTeamCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, team: o._[0] ?? (o.team === true ? '' : o.team), pass: o.pass, fail: o.fail, run: !!o.run, note: o.note === true ? '' : o.note }),
+  conform: (o) => lazy('./lib/conform.mjs', 'runConformCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, fix: !!o.fix, asJson: !!o.json }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
   help: () => {
     console.log(`kullanım: node ${self} <komut> [seçenekler]
@@ -163,6 +164,7 @@ komutlar:
   new-template briften şablon + şema  (<brif> --force)
   new-kit     bu kitten fabrika kopyası (kits/<slug>/)  ("<Ad>" --destination --answers --non-interactive --force)
   team        ekip kapıları sırayla; kütük docs/team/<ekip>.json  (<ekip> --pass N --run --fail N --note)
+  conform  kit standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack skill'i; 0 uyumlu, 2 bulgu  (--root <proje> --fix --json)
   status   projenin kit kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
   manifest [kit] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)
   lock     [kit] projeye .agents/kit.lock.json yazar; kit dosyaları birebir aynı değilse yazmaz  (--project <klasör>)

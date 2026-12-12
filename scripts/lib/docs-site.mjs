@@ -23,16 +23,16 @@ Kod veya kontrat değişikliği yapan her ajan ilgili \`docs/*.md\` sayfasını 
 
 1. Değişen modül/kontratın \`docs/\` altındaki ilgili sayfasını güncelle (yoksa \`mkdocs.yml\` \`nav:\` altına ekle).
 2. Gerçeklik ve drift kontrolünü çalıştır:
-   \`\`\`powershell
-   .\\scripts\\doc-check.ps1 -Strict
+   \`\`\`bash
+   node scripts/kit.mjs doc-check --strict
    \`\`\`
 3. MkDocs derlemesini doğrula:
-   \`\`\`powershell
-   .\\scripts\\docs-site.ps1 -Action Build
+   \`\`\`bash
+   node scripts/kit.mjs docs-site build
    \`\`\`
 4. Canlı önizleme için:
-   \`\`\`powershell
-   .\\scripts\\docs-site.ps1 -Action Serve -Port 8899
+   \`\`\`bash
+   node scripts/kit.mjs docs-site serve --port 8899
    \`\`\``;
 
 // mkdocs komutu: PATH'te mkdocs, yoksa python -m mkdocs.
@@ -65,7 +65,7 @@ export function docsInit(root, log = console.log) {
 
 export function docsBuild(root, { strict = false } = {}, log = console.log) {
   const yml = path.join(root, 'mkdocs.yml');
-  if (!existsSync(yml)) throw fail(`mkdocs.yml bulunamadi (${root}). Once .\\scripts\\docs-site.ps1 -Action Init calistirin.`);
+  if (!existsSync(yml)) throw fail(`mkdocs.yml bulunamadi (${root}). Once node scripts/kit.mjs docs-site init calistirin.`);
   if (hasTool(root, 'doc-check.ps1', 'kit.mjs')) {
     const code = docCheck(root, { strict }, log);
     if (code !== 0) return code;
@@ -81,7 +81,7 @@ export function docsBuild(root, { strict = false } = {}, log = console.log) {
 
 export function docsServe(root, { port = 8899 } = {}) {
   const yml = path.join(root, 'mkdocs.yml');
-  if (!existsSync(yml)) throw fail(`mkdocs.yml bulunamadi (${root}). Once .\\scripts\\docs-site.ps1 -Action Init calistirin.`);
+  if (!existsSync(yml)) throw fail(`mkdocs.yml bulunamadi (${root}). Once node scripts/kit.mjs docs-site init calistirin.`);
   const mk = findMkDocs();
   if (!mk) throw fail('mkdocs kurulu degil. Kurulum: pip install mkdocs mkdocs-material');
   const r = spawnSync(mk.bin, [...mk.prefix, 'serve', '-f', yml, '-a', `127.0.0.1:${port}`], { stdio: 'inherit' });

@@ -1,4 +1,4 @@
-<!-- template: research | schema: research | üretim: scripts/new-template.ps1 -->
+<!-- template: research | schema: research | üretim: node scripts/kit.mjs new-template -->
 # Araştırma — {{ANS:TOPIC}}
 
 - **Araştırma konusu:** {{ANS:TOPIC}}

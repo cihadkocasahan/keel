@@ -1,4 +1,4 @@
-<!-- template: kit-agents | schema: kit-agents | üretim: scripts/new-template.ps1 -->
+<!-- template: kit-agents | schema: kit-agents | üretim: node scripts/kit.mjs new-template -->
 # AGENTS.md — {{ANS:KIT_NAME}}
 
 - **Kit adı:** {{ANS:KIT_NAME}}
