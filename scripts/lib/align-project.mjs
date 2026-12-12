@@ -105,7 +105,7 @@ export async function alignProject(kitRoot, { path: p, name = '', stack = 'auto'
   if (missingHeadings.length && profile === 'lite') {
     const notes = {
       '## 2. Değişmez kurallar': 'Araç keşfi, betik kullanımı ve oturum kapsamı için [.agents/workflows/orchestration.md](.agents/workflows/orchestration.md) dosyasını izle.',
-      '## 3. Komutlar': `Oturum açılışı için ${binRel}/sync-context.ps1 -Mode Open, denetim için ${binRel}/verify.ps1 -Compact çalıştır.`,
+      '## 3. Komutlar': `Oturum açılışı için node ${binRel}/kit.mjs open, denetim için node ${binRel}/kit.mjs verify --compact çalıştır.`,
       '## 6. Bitirme kriteri': 'Denetimde 0 FAIL al. Açık oturumu kendi kimliğiyle kapat ve işi devrediyorsan sıradaki komutu kaydet.',
     };
     appendFileSync(agentsPath, '\r\n\r\n' + missingHeadings.map((h) => `${h}\r\n\r\n${notes[h]}`).join('\r\n\r\n') + '\r\n');

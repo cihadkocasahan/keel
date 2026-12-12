@@ -67,8 +67,8 @@ Bu proje \`agent-env-setup\` kittinden türetildi. Ajanlar için giriş sözleş
 ## İlk üç adım
 
 1. \`CONTEXT.md\` → "Şu an neredeyiz" bölümünü bu projeye göre düzelt.
-2. \`.\\scripts\\ask.ps1 -Schema prd\` → soruları yanıtla, sonra \`.\\scripts\\fill.ps1 -Schema prd\`.
-3. \`.\\scripts\\verify.ps1\` → 0 FAIL gör.
+2. \`node scripts/kit.mjs ask prd\` → soruları yanıtla, sonra \`node scripts/kit.mjs fill prd\`.
+3. \`node scripts/kit.mjs verify\` → 0 FAIL gör.
 
 ## Bu projede kit ile aynı olan
 

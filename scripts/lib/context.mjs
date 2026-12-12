@@ -32,8 +32,8 @@ export function contextOpen(root, { compact = false, handoffId = '' } = {}, log 
   log('=== Session Openup ===');
   log('Çalışma kuralları: .agents/workflows/orchestration.md (araç seçimi, betik kullanımı, oturum ve devir)');
   if (has(root, '.agents/kit-alignment.json')) log('Kit hizalama kaydı: .agents/kit-alignment.json. Listelenen yolları Git durumuyla karşılaştır.');
-  log('Devir kimliği varsa önce -Mode Open -HandoffId <kimlik>, ardından session.ps1 -Action Start -Agent <ad> -FromHandoff <kimlik> kullan.');
-  log(`Devir kimliği oluşmadan başlanmış iş için mevcut dosya kapsamıyla Start kullan. Komut örnekleri: Get-Help ./${binRel(root)}/session.ps1 -Examples.`);
+  log(`Devir kimliği varsa önce node ${binRel(root)}/kit.mjs context open --handoff-id <kimlik>, ardından session start --agent <ad> --from-handoff <kimlik> kullan.`);
+  log(`Devir kimliği oluşmadan başlanmış iş için mevcut dosya kapsamıyla session start --agent <ad> --scope <kapsam> kullan; komutlar: node ${binRel(root)}/kit.mjs help.`);
   if (has(root, '.devin/developer.local.json')) log('Yerel geliştirici profili: .devin/developer.local.json');
   if (has(root, 'tools/README.md')) log('Proje araç dizini: tools/README.md');
 
@@ -68,7 +68,7 @@ export function contextOpen(root, { compact = false, handoffId = '' } = {}, log 
   if (sessions) {
     const closed = sessions.filter((s) => s.status === 'closed').sort((a, b) => String(b.endedAt).localeCompare(String(a.endedAt))).slice(0, 3);
     for (const e of closed) log(`devir: ${e.id} | ${e.agent} → ${e.toAgent ?? ''}`);
-    if (closed.length) log(`İşe özel devir: ${binRel(root)}/sync-context.ps1 -Mode Open -HandoffId <kimlik>`);
+    if (closed.length) log(`İşe özel devir: node ${binRel(root)}/kit.mjs context open --handoff-id <kimlik>`);
   }
 
   if (has(root, '.agents/adapters/README.md')) {

@@ -28,7 +28,7 @@ based_on: session-bootstrap, session-openup
 3. **Kitle kurulmuş proje (Mod D — Yükseltme, `agent.config.json` var):** Projede `node .agents/bin/kit.mjs upgrade --dry-run` (eski düzende bu komut yoksa kit kökünden `node <kit>/scripts/kit.mjs upgrade "<Klasor>" --dry-run`); kilit yoksa komut kendisi `adopt` yapar. Planı oku, sonra `--dry-run` olmadan uygula. Her `[manual]` satırını çöz: `.kit-new` dosyasını eldeki dosyayla birleştir ve sil; `AGENTS.md.kit-old` varsa projeye özgü satırları proje bölümüne taşı ve sil. `verify` ile bitir, yükseltmeyi ayrı commit at. Kullanıcıya komut çalıştırtma; sonucu (sürüm, değişiklik ve manual sayısı) kısa raporla.
 4. **Kitle kurulmamış mevcut proje (Mod C — Hizalama):** Önce `align-project.ps1 -Path "<Klasor>" -DryRun` ile salt-okunur rapor çıkar, sonra `-Apply` (gerekirse `-NormalizeBranches` ile `main` → `master` + `develop`) ile kayıpsız kurulum yap. Eski `CONTEXT.md` >60 satırsa tarihçeyi `docs/handoffs/`'a arşivle; eski `CLAUDE.md`/`.cursorrules` kurallarını kopyalamadan `AGENTS.md` + `.agents/adapters/`'a taşı.
 5. Makinedeki global dil/stack skill'lerini kopyalamadan `AGENTS.md` tetikleme tablosuna bağla; kendi runtime adaptörünü `.agents/adapters/<runtime>.md`'ye kaydet.
-6. `sync-context.ps1 -Mode Open -Compact` ve `verify.ps1 -Compact` (`0 FAIL`) çalıştırıp gerekirse yeni workspace'e devir talimatını ver.
+6. `node scripts/kit.mjs context open --compact` ve `node scripts/kit.mjs verify --compact` (`0 FAIL`) çalıştırıp gerekirse yeni workspace'e devir talimatını ver.
 <!-- @end -->
 
 ## 4. Çıktılar

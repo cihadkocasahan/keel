@@ -50,7 +50,7 @@ try {
         }
         Remove-Item -LiteralPath (Join-Path $proj 'skills/eval-empty')
         $ag = [IO.File]::ReadAllText((Join-Path $proj 'AGENTS.md'), [Text.Encoding]::UTF8)
-        foreach ($rule in @('Odak Kilidi', 'session.ps1', 'doc-check.ps1', 'docs-site.ps1')) {
+        foreach ($rule in @('Odak Kilidi', 'kit.mjs session start', 'kit.mjs doc-check', 'kit.mjs docs-site')) {
             if (-not $ag.Contains($rule)) { throw "AGENTS.md icinde eksik kural: $rule" }
         }
         if (-not (Test-Path (Join-Path $proj 'mkdocs.yml'))) { throw 'mkdocs.yml olusmadi' }

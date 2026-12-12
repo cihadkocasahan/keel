@@ -31,10 +31,10 @@ based_on: kit-yonetimi
 
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
-1. `AGENTS.md` §1 okuma sırasını uygula: bu skill → `kit-yonetimi` → `CONTEXT.md` → `.agents/workflows/lifecycle.md`. Hızlı özet için varsa `.\scripts\sync-context.ps1 -Mode Open` çalıştır; `.agents/claims.md` ve `.agents/adapters/README.md` dosyalarını kontrol et. Kendi runtime'ın için özel ihtiyaç varsa adaptör tablosuna işle.
+1. `AGENTS.md` §1 okuma sırasını uygula: bu skill → `kit-yonetimi` → `CONTEXT.md` → `.agents/workflows/lifecycle.md`. Hızlı özet için `node scripts/kit.mjs open` çalıştır; `.agents/claims.md` ve `.agents/adapters/README.md` dosyalarını kontrol et. Kendi runtime'ın için özel ihtiyaç varsa adaptör tablosuna işle.
 2. `.agents/kit-alignment.json` varsa Git durumuyla karşılaştır. Açık kit farklarını koru ve orkestrasyon dosyasındaki commit kuralını uygula. Başlangıç ölçümü al: `.\scripts\verify.ps1`. FAIL varsa yeni işe başlama; "başlangıç kırmızı" olarak raporla ve önce onu düzelt.
 3. `CONTEXT.md` → "Şu an neredeyiz" + "Sıradaki adım" + "Açık sorular" bölümlerini oku; tek cümleye indir. Bayatsa (aşama uyuşmuyor) önce `CONTEXT.md`'yi düzelt.
-4. İşe özel devir kimliği verildiyse `scripts/sync-context.ps1 -Mode Open -HandoffId <kimlik>` ile kaydı oku ve orkestrasyon kurallarındaki devralmayı uygula. Proje geneli açılışında `docs/handoff.md` dosyasını oku. Araç seçimi için `.agents/workflows/orchestration.md` ve varsa `tools/README.md` dosyasını kontrol et.
+4. İşe özel devir kimliği verildiyse `node scripts/kit.mjs context open --handoff-id <kimlik>` ile kaydı oku ve orkestrasyon kurallarındaki devralmayı uygula. Proje geneli açılışında `docs/handoff.md` dosyasını oku. Araç seçimi için `.agents/workflows/orchestration.md` ve varsa `tools/README.md` dosyasını kontrol et.
 5. Katmanı ve sürümü doğrula: `agent.config.json` → `kind` (kit/project) ve `kitVersion` = `.agents/VERSION`.
 6. Açılış raporunu yaz (dört satır):
    `Bugün:` tek cümle · `Katman:` designer|kit|proje · `Etkilenecek dosyalar:` 1-3 yol · `İlk komut:` kopyala-çalıştır

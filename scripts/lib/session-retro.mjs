@@ -86,7 +86,7 @@ export function sessionRetro(root, { last = 50, staleHours = 4, runChecks = fals
   // 4) Deterministik öneriler
   const recommendations = [];
   if (staleActive.length > 0 || released > 0) {
-    recommendations.push(`Bayat/serbest bırakılan oturum var (aktif bayat=${staleActive.length}, released=${released}): kapanışta session.ps1 -Action End alışkanlığını güçlendir.`);
+    recommendations.push(`Bayat/serbest bırakılan oturum var (aktif bayat=${staleActive.length}, released=${released}): kapanışta 'kit.mjs session end --id <kimlik>' alışkanlığını güçlendir.`);
   }
   if (unverified > 0) recommendations.push(`${unverified} oturum doğrulama kanıtı olmadan kapatılmış: End çağrısında -Verification parametresini zorunlu tut.`);
   if (redacted > 0) recommendations.push(`${redacted} oturum kaydında hassas ifade maskelendi ([gizlendi]): özetlere sır/parola yazma.`);

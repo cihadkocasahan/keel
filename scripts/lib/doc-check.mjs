@@ -55,6 +55,8 @@ export function docCheck(root, { strict = false } = {}, log = console.log) {
     for (const line of lines(readText(file))) {
       if (/^\s*(```|~~~)/.test(line)) { inFence = !inFence; continue; }
       if (inFence) continue;
+      // "varsa"/"yoksa" diyen satır isteğe bağlı yolu anar (verify R33 ile aynı kural).
+      if (/\b(varsa|yoksa)\b/i.test(line)) continue;
       for (const m of line.matchAll(REF)) {
         const rel = m[1];
         if (PLACEHOLDER.test(rel)) continue;

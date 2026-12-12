@@ -30,20 +30,20 @@
 | 7 | `.agents/workflows/lifecycle.md` | hangi adımdasın |
 
 **İlk komut (taze ajan buradan başlar):** `{{ANS:START}}` — ölç; FAIL varsa yeni işe başlama.
-- bash/zsh kabuğunda aynı ölçüm: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/verify.ps1`
-- `powershell`/`pwsh` hiç yoksa: `node scripts/handoff-check.mjs` (asgari ölçüm: placeholder, boş zorunlu blok, devir tutarlılığı). Node da yoksa ölçüm yapılamadığını **risk** olarak yaz ve salt-okunur devam et; "doğrulandı" deme.
+- Her kabukta aynı ölçüm: `node scripts/kit.mjs open --task "<istek>"` (açılış raporu + denetim) ve `node scripts/kit.mjs verify`; PowerShell gerekmez.
+- Node yoksa ölçüm yapılamadığını **risk** olarak yaz ve salt-okunur devam et; "doğrulandı" deme.
 
 > Oturum açılışı `skills/session-bootstrap/SKILL.md` → `skills/session-openup/SKILL.md`, kapanışı `skills/session-close/SKILL.md` ile yapılır (R17/R18/R21).
 > Bu proje **`AGENTS.md` okuyan her platformda** aynı şekilde açılır (Codex, Copilot, Cursor, Kiro, Antigravity, AutoClaw…). Platforma özel kopya talimat dosyası (`CLAUDE.md`, `GEMINI.md`, `.cursor/rules`) üretilmez (ADR 0001); platform `AGENTS.md` okumuyorsa ayar önerilir. Kiro `.kiro/steering` kullanıyorsa steering dosyası içeriği kopyalamaz, yalnız `AGENTS.md`'yi işaret eder.
 
 ## 2. Değişmez kurallar
 
-- **R1 — Doküman elle yazılmaz.** PRD/spec/arch/ADR `templates/` + `.agents/schemas/` + `scripts/fill.ps1` hattından geçer.
+- **R1 — Doküman elle yazılmaz.** PRD/spec/arch/ADR `templates/` + `.agents/schemas/` + `node scripts/kit.mjs fill` hattından geçer.
 - **R2 — Anchor silinmez.** `<!-- @id:KEY @required:true -->` … `<!-- @end -->` makine sözleşmesidir.
 - **R3 — Cevapsız soru işaretlenir.** Bilmediğini uydurma; `[?]` yaz ve `CONTEXT.md` → Açık sorular'a ekle.
 - **R4 — Dil ayrımı.** Kullanıcıya görünen metin Türkçe; kod, dosya adı, commit mesajı İngilizce.
 - **R5 — Terminoloji.** `.agents/rules/terminology.md` bağlayıcıdır.
-- **R6 — Doğrulamasız bitirme yok.** `scripts/verify.ps1` FAIL üretmemeli.
+- **R6 — Doğrulamasız bitirme yok.** `node scripts/kit.mjs verify` FAIL üretmemeli.
 - **R7 — Sır yazma.** Token/parola hiçbir dosyaya yazılmaz; env değişkeni adıyla anılır.
 - **R8 — Araştırma önce yerelden.** Soru geldiğinde önce repo (`research/`, `docs/adr`, `git log`), SkillHub ve kurulu mağazalar taranır; yetmezse web'e çıkılır. Rapor `research/<tarih>-<konu>.md` olur ve `LOCAL` bölümü dolu gelir.
 - **Dal stratejisi.** `agent.config.json` → `branchStrategy` (ADR 0017). `develop-master` (varsayılan): `develop` = günlük iş, `master` = sprint/milestone kapanınca merge + tag. `trunk`: tek dal `master`, kısa ömürlü dallar aynı gün birleşir, sürüm `master` üzerinde tag. `gitflow`: `develop` + `feature/*`, kapanışta `release/<sürüm>` → `master` merge + tag → `develop` geri merge, `hotfix/*` `master`'dan. Hiçbirinde `main` kullanılmaz. Dal açıp birleştirmeden önce stratejiyi oku; `open` eksik dalı gösterir.
@@ -52,18 +52,26 @@
 
 ## 3. Komutlar
 
-```powershell
-# Doküman üretimi
-.\scripts\ask.ps1 -Schema <prd|spec|arch|adr|project>
-.\scripts\fill.ps1 -Schema <prd|spec|arch|adr>
+```bash
+# Açılış, adım commit'i (kapılar + handoff), kapanış
+node scripts/kit.mjs open --task "<istek>"
+node scripts/kit.mjs checkpoint --message "<özet>" --files <a,b>
+node scripts/kit.mjs context close
+
+# Doküman üretimi ve denetimi
+node scripts/kit.mjs ask <prd|spec|arch|adr|project>
+node scripts/kit.mjs fill <prd|spec|arch|adr>
+node scripts/kit.mjs doc-check
 
 # Denetim
-.\scripts\verify.ps1
+node scripts/kit.mjs verify
 
 # Yeni yetenek / türev / ekip (skills/skill-uretici/SKILL.md; proje kendi ekibini kurabilir)
 node scripts/kit.mjs new-skill "<Ad>" [--team <team-slug>]
 node scripts/kit.mjs extend-skill <temel> "<Ad>"
 node scripts/kit.mjs new-team "<Ad>" --members a,b
+
+# Windows'ta aynı komutlar scripts\*.ps1 sarmalayıcılarıyla da çalışır.
 
 # Sprint planlama (skills/sprint-plan/SKILL.md; sprint başına docs/sprint-NNN.md)
 node scripts/kit.mjs ask sprint --answers .answers/sprint-001.json
@@ -72,9 +80,9 @@ node scripts/kit.mjs sprint open 001
 node scripts/kit.mjs sprint close 001 --dry-run   # sonra --dry-run olmadan: kapılar, milestone commit, merge + tag
 ```
 
-Ekip ve orkestrasyon katmanı hazır: `teams/<ekip>/TEAM.md` (üyeler + kapılar), `team.ps1` kütüğü, `.agents/workflows/orchestration.md` (subagent/swarm + sınırlı doğrulama döngüsü) ve `.agents/user-profile.md` (kullanıcı tarzı ve öncelik/ister listesi). Varsa `.agents/project-workflow.json` dosyasından projeye atanmış ekibi, rolleri ve gerekli kanıtı oku. 2+ bağımsız modülde paralel oku/seri yaz (derinlik max 2), `Review`/`Release` kapısında bağımsız inceleyici (`implementer != reviewer`) ve hata durumunda 2 tekrar kilidili doğrulama döngüsü zorunludur; yeni kullanıcı tercihi/isteri `.agents/user-profile.md`'ye işlenir.
+Ekip ve orkestrasyon katmanı hazır: `teams/<ekip>/TEAM.md` (üyeler + kapılar), `kit.mjs team` kütüğü, `.agents/workflows/orchestration.md` (subagent/swarm + sınırlı doğrulama döngüsü) ve `.agents/user-profile.md` (kullanıcı tarzı ve öncelik/ister listesi). Varsa `.agents/project-workflow.json` dosyasından projeye atanmış ekibi, rolleri ve gerekli kanıtı oku. 2+ bağımsız modülde paralel oku/seri yaz (derinlik max 2), `Review`/`Release` kapısında bağımsız inceleyici (`implementer != reviewer`) ve hata durumunda 2 tekrar kilidili doğrulama döngüsü zorunludur; yeni kullanıcı tercihi/isteri `.agents/user-profile.md`'ye işlenir.
 
-İşe başlamadan orkestrasyon kurallarındaki araç keşfi ve betik yeniden kullanımını uygula. İşe özel commit için `checkpoint.ps1 -SessionId <kimlik> -Files <dosyalar> -Message <özet>`, devir için `session.ps1 -Action End -Id <kimlik>` kullan. Ortak proje devri aktif oturumlar kapandıktan sonra güncellenir.
+İşe başlamadan orkestrasyon kurallarındaki araç keşfi ve betik yeniden kullanımını uygula. İşe özel commit için `node scripts/kit.mjs checkpoint --session-id <kimlik> --files <dosyalar> --message <özet>`, devir için `node scripts/kit.mjs session end --id <kimlik>` kullan. Ortak proje devri aktif oturumlar kapandıktan sonra güncellenir.
 
 Projeye özel çalıştırma komutları (build/test/lint) — bu bölümü doldur:
 
@@ -105,8 +113,8 @@ templates/X.md ────────────────────┘
 - [ ] Değişen davranış `CONTEXT.md` veya ADR ile kayıtlı
 - [ ] `CHANGELOG.md` → Unreleased güncel
 - [ ] `docs/handoff.md` son durumu anlatıyor
-- [ ] `scripts/verify.ps1` → 0 FAIL
-- [ ] `scripts/doc-check.ps1` → kod-doküman drift ve hayali dosya referansı yok (doküman düzeni seçildi: varsayılan `mkdocs` → `scripts/docs-site.ps1 -Action Init` + `-Action Build`)
+- [ ] `node scripts/kit.mjs verify` → 0 FAIL
+- [ ] `node scripts/kit.mjs doc-check` → kod-doküman drift ve hayali dosya referansı yok (doküman düzeni seçildi: varsayılan `mkdocs` → `node scripts/kit.mjs docs-site init` + `build`)
 - [ ] {{ANS:DONE_CRITERIA}}
 
 ## 7. Dur ve sor

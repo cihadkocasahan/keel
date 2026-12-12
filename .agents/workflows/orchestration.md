@@ -3,7 +3,7 @@
 > Bu dosya `agent-env-setup` tarafından her projeye (`lite` ve `full`) otomatik yerleştirilir.
 > Amaç: ajanın işi tek başına geçiştirmesini değil, işin boyutuna göre **ekip (`TEAM.md`), alt ajan (subagent/swarm) ve sınırlı doğrulama döngüsünü** tutarlı kullanmasını sağlamaktır.
 
-Birden çok oturumda ilerleyecek bir iş için proje kökünde `scripts/workflow.ps1 -Action Help` ile kalıcı iş akışı komutlarını aç. `-Action Start -Recipe lite` sıralı hazırlık ve doğrulama, `-Action Start -Recipe full` paralel kontroller ve bağımsız inceleme üretir. Ana ajan adımı ve araç yetkilerini devreder. Çalışan ajan `-Action Claim` ile adımı alır, dosya kapsamını `session.ps1` üzerinden açar ve `-Action Complete` ile kanıt referansını teslim eder. `Inspect` ve `Follow` ortak durumu gösterir. Kabul kapıları için mevcut `project-workflow.ps1` ve `checkpoint.ps1` komutlarını kullan.
+Birden çok oturumda ilerleyecek bir iş için proje kökünde `node scripts/workflow.mjs help` ile kalıcı iş akışı komutlarını aç. `start --recipe lite` sıralı hazırlık ve doğrulama, `start --recipe full` paralel kontroller ve bağımsız inceleme üretir. Ana ajan adımı ve araç yetkilerini devreder. Çalışan ajan `claim` ile adımı alır, dosya kapsamını `node scripts/kit.mjs session start` ile açar ve `complete` ile kanıt referansını teslim eder. `inspect` ve `follow` ortak durumu gösterir. Kabul kapıları için `node scripts/kit.mjs project-workflow` ve `checkpoint` komutlarını kullan.
 
 ## 0. Başlamadan karar ver: stack → yetenek → ekip → alt ajan → eksik
 
@@ -27,12 +27,12 @@ Kodlamaya veya doküman yazmaya geçmeden `node scripts/kit.mjs open` çalışt�
 
 ## 2. Subagent, Swarm ve Oturum Takibi Kuralları
 
-1. **Oturum:** `scripts/session.ps1 -Action List` ve `git status --short` ile başla. `scripts/session.ps1 -Action Start -Agent "<ajan>" -Scope "<dosya/dizin, ...>"` ile kapsamı al. Aktif kapsam çakışırsa başka kapsam seç. Dört saati geçen etkinlik kaydı inceleme için işaretlenir. İşin durduğunu doğruladıktan sonra `-Action Release -Id <kimlik>` kullan.
+1. **Oturum:** `node scripts/kit.mjs session list` ve `git status --short` ile başla. `node scripts/kit.mjs session start --agent "<ajan>" --scope "<dosya/dizin,...>"` ile kapsamı al. Aktif kapsam çakışırsa başka kapsam seç. Dört saati geçen etkinlik kaydı inceleme için işaretlenir. İşin durduğunu doğruladıktan sonra `session release --id <kimlik>` kullan.
 2. **Derinlik sınırı (ADR 0012):** Alt ajan kendi alt ajanını açmaz. Daha büyük iş alt dilimlere bölünür.
-3. **Seçici commit:** Oturum açıkken `scripts/checkpoint.ps1 -SessionId <kimlik> -Files "src/a.rs","tests/a.rs" -Message "<İngilizce özet>"` kullan. Kapsamları ayır, mümkünse her işe ayrı Git worktree aç. Ortak proje dosyalarını aktif oturumlar kapandıktan sonra bir sorumlu günceller.
-4. **Bağımsız inceleme ve proje kapanışı:** `Review` aşamasındaki inceleyen ve uygulayan ayrı ajanlardır. Aktif oturumlar kapandıktan sonra proje devrini güncelle. Milestone kapanışı `scripts/checkpoint.ps1 -All -Milestone "<ad>" -Message "<İngilizce özet>"` ile tekil arşiv üretir.
+3. **Seçici commit:** Oturum açıkken `node scripts/kit.mjs checkpoint --session-id <kimlik> --files src/a.rs,tests/a.rs --message "<İngilizce özet>"` kullan. Kapsamları ayır, mümkünse her işe ayrı Git worktree aç. Ortak proje dosyalarını aktif oturumlar kapandıktan sonra bir sorumlu günceller.
+4. **Bağımsız inceleme ve proje kapanışı:** `Review` aşamasındaki inceleyen ve uygulayan ayrı ajanlardır. Aktif oturumlar kapandıktan sonra proje devrini güncelle. Milestone kapanışı `node scripts/kit.mjs checkpoint --all --milestone "<ad>" --message "<İngilizce özet>"` ile tekil arşiv üretir.
 5. **Kullanıcı tarzı ve öncelik hafızası (`.agents/user-profile.md`):** Sohbet bölündüğünde veya öncelik sıralanırken `.agents/user-profile.md` okunur; yeni bir kullanıcı tercihi, kırmızı çizgi veya ister geldiğinde güncellenir (ajanların ister atlamasını önler).
-6. **Doküman gerçekliği ve senkronu (`scripts/doc-check.ps1` + `scripts/docs-site.ps1`):** Hedefte dokümantasyon düzeni mutlaka seçilir (varsayılan standart: `mkdocs` → `scripts/docs-site.ps1 -Action Init`; özel düzen varsa `AGENTS.md`'ye işlenir). Kod veya script değiştiğinde ilgili doküman (`README.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/`) **aynı dilimde** güncellenir. Dokümanlara yalnızca diskte gerçekten var olan yollar ve bu oturumda ölçülmüş sonuçlar yazılır; `mkdocs.yml` varsa `scripts/docs-site.ps1 -Action Build` ve kapanışta `doc-check.ps1` çalıştırılır.
+6. **Doküman gerçekliği ve senkronu (`kit.mjs doc-check` + `kit.mjs docs-site`):** Hedefte dokümantasyon düzeni mutlaka seçilir (varsayılan standart: `mkdocs` → `node scripts/kit.mjs docs-site init`; özel düzen varsa `AGENTS.md`'ye işlenir). Kod veya script değiştiğinde ilgili doküman (`README.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/`) **aynı dilimde** güncellenir. Dokümanlara yalnızca diskte gerçekten var olan yollar ve bu oturumda ölçülmüş sonuçlar yazılır; `mkdocs.yml` varsa `node scripts/kit.mjs docs-site build` ve kapanışta `node scripts/kit.mjs doc-check` çalıştırılır.
 7. **Kesintisiz bitir ve kısa raporla (Onay isteme / context şişirme yok):** Teknik uygulama, test, düzeltme ve doğrulama adımlarında "devam edeyim mi / onaylıyor musun?" diye duraklama; işi uçtan uca bitir, kapıları geçir ve sonucu kısa raporla (ne değişti + hangi komut geçti). Yalnız geri alınamaz yıkıcı işlem, kapsam değişikliği veya kullanıcının bilebileceği iş kararı varsa dur ve tek soru sor.
 8. **Odak kilidi ve bekleyen kuyruk (daldan dala atlama yok):** Aktif iş bitip doğrulanmadan farklı konuda yeni bir prompt gelirse mevcut işi yarım bırakıp yeni konuya atlama. Yeni isteği tek satırla `.agents/user-profile.md` → `## 4. Bekleyen Kuyruk` altına öncelik sırasıyla (`P0`/`P1`/`P2`) not et ve gerekiyorsa sırayı yeniden düzenle (reorder); elindeki işi tamamlayıp doğruladıktan sonra sıradaki işe geç. Yalnız kullanıcı açıkça "elindekini durdur / iptal et" derse mevcut durumu güvenli kaydedip geçiş yap.
 9. **Görev devri:** Alt ajana hedefi, okuyacağı girdileri, yazabileceği yolları, bağımlılıkları ve doğrulama komutunu ver. Ortak dosyalara tek yazan ata. Bağımsız inceleyiciye revizyonu ve kabul ölçütlerini ilet. Bulguları dosya ve kanıtla bildirmesini iste.
@@ -40,7 +40,7 @@ Kodlamaya veya doküman yazmaya geçmeden `node scripts/kit.mjs open` çalışt�
 
 ## 3. Sınırlı Doğrulama Döngüsü (Bounded Loop)
 
-1. Her kod veya doküman değişikliğinden sonra ilgili test/build ve `scripts/verify.ps1` çalıştırılır.
+1. Her kod veya doküman değişikliğinden sonra ilgili test/build ve `node scripts/kit.mjs verify` çalıştırılır.
 2. Hata çıkarsa kök neden düzeltilip tekrar ölçülür.
 3. **Tekrar kilidi:** Aynı hata veya aynı komut **2 kez birebir** tekrarlanıyorsa döngü durdurulur; ajan kanıtı özetleyip kullanıcıya **tek soru** sorar (sonsuz döngü yasaktır).
 
@@ -54,15 +54,15 @@ Kodlamaya veya doküman yazmaya geçmeden `node scripts/kit.mjs open` çalışt�
 2. Yeni komut gerekiyorsa tek seferlik basit işte mevcut kabuğu kullan. Projenin mevcut otomasyon dili ve çalışma ortamı önceliklidir. PowerShell tabanlı işte `.ps1`, Python zaten sağlanıyorsa taşınabilir veri işlemede `.py` kullan. Hedef sistemde yorumlayıcıyı doğrula.
 3. Aynı yardımcıya tekrar ihtiyaç duyulduğunda veya devirde yeniden çalıştırılacaksa betiği doğrula ve proje araç dizinine kaydet. Var olan düzeni izle. Düzen yoksa `tools/<amaç>/` altında anlamlı bir ad seç. Geçici çıktı ve sırları repoya ekleme.
 4. Kalıcı betiğin amacı, yolu, gereksinimleri ve örnek komutunu `tools/README.md` içinde kaydet. Açılışta ve betik yazmadan önce bu dizini kontrol et. Mevcut işin sıradaki komutuysa ilgili oturum devrine de yaz.
-5. Proje yeteneklerini `scripts/sync-context.ps1 -Mode Open` ile keşfet. Liste `skills/` ve `.agents/skills/` altındaki `SKILL.md` dosyalarını kapsar. Aynı klasör adı iki yerde varsa `skills/` altındaki yolu kullan. İşe uyan yeteneğin önce açıklamasını, ardından gereken talimat ve ek kaynakları oku.
+5. Proje yeteneklerini `node scripts/kit.mjs open` ile keşfet. Liste `skills/` ve `.agents/skills/` altındaki `SKILL.md` dosyalarını kapsar. Aynı klasör adı iki yerde varsa `skills/` altındaki yolu kullan. İşe uyan yeteneğin önce açıklamasını, ardından gereken talimat ve ek kaynakları oku.
 
 ## 6. İşe özel devir
 
-- Devir kimliği varsa oturumu `-FromHandoff` ile devral. İş bir oturum kaydı oluşmadan başladıysa mevcut dosya kapsamıyla `Start` kullan ve sonraki devirde oluşan kimliği ilet. Komut yardımı `Get-Help ./scripts/session.ps1 -Examples` ile alınır.
-- Özet, sıradaki komut ve doğrulama çıktısında parola, token, anahtar veya kimlik bilgisi içeren URL paylaşma. Yalnız ayar veya ortam değişkeni adını belirt. `session.ps1 -Action Redact` mevcut yerel kayıtlardaki tanınan değerleri gizler.
+- Devir kimliği varsa oturumu `session start --from-handoff <kimlik>` ile devral. İş bir oturum kaydı oluşmadan başladıysa mevcut dosya kapsamıyla `session start` kullan ve sonraki devirde oluşan kimliği ilet. Komut yardımı: `node scripts/kit.mjs help`.
+- Özet, sıradaki komut ve doğrulama çıktısında parola, token, anahtar veya kimlik bilgisi içeren URL paylaşma. Yalnız ayar veya ortam değişkeni adını belirt. `node scripts/kit.mjs session redact` mevcut yerel kayıtlardaki tanınan değerleri gizler.
 
-1. Kendi değişikliklerini kaydettikten sonra `scripts/session.ps1 -Action End -Id <kimlik> -ToAgent "<devralan>" -Summary "<biten ve kalan>" -Next "<komut>" -Verification "<komut ve sonuç>"` çalıştır. Devralana oturum kimliğini ve kaynak worktree yolunu ilet.
-2. Devralan, kaynak çalışma ağacında `scripts/sync-context.ps1 -Mode Open -HandoffId <kimlik>` ile o işin özetini, kapsamını, dalını, revizyonunu ve sıradaki komutunu okur. Ardından aynı kayıttan `scripts/session.ps1 -Action Start -Agent "<devralan>" -FromHandoff <kimlik>` ile yeni oturum açar. Kapsam varsayılan olarak önceki kayıttan alınır. Farklı çalışma ağacında devam edecekse kaynak kaydını `session.ps1 -Path <kaynak> -Action Show -Id <kimlik>` ile okur ve hedef çalışma ağacında kendi kapsamını kaydeder.
+1. Kendi değişikliklerini kaydettikten sonra `node scripts/kit.mjs session end --id <kimlik> --to-agent "<devralan>" --summary "<biten ve kalan>" --next "<komut>" --verification "<komut ve sonuç>"` çalıştır. Devralana oturum kimliğini ve kaynak worktree yolunu ilet.
+2. Devralan, kaynak çalışma ağacında `node scripts/kit.mjs context open --handoff-id <kimlik>` ile o işin özetini, kapsamını, dalını, revizyonunu ve sıradaki komutunu okur. Ardından aynı kayıttan `node scripts/kit.mjs session start --agent "<devralan>" --from-handoff <kimlik>` ile yeni oturum açar. Kapsam varsayılan olarak önceki kayıttan alınır. Farklı çalışma ağacında devam edecekse kaynak kaydını `node scripts/kit.mjs session show --path <kaynak> --id <kimlik>` ile okur ve hedef çalışma ağacında kendi kapsamını kaydeder.
 3. Paralel devirler oturum kimliğiyle saklanır. `CONTEXT.md`, `CHANGELOG.md` ve `docs/handoff.md` proje genelindeki kapanışa ayrılır.
 
 ## 7. Kit hizalaması ve commit
@@ -76,11 +76,11 @@ Kodlamaya veya doküman yazmaya geçmeden `node scripts/kit.mjs open` çalışt�
 
 Hizalama kaydından doğruladığın ve hâlâ Git farkı olan kit yollarını seç. `.agents/kit-alignment.json` yolunu da ekle. Her yolu ayrı satıra yazdığın UTF-8 dosyasını çalışma ağacı dışında sakla. Örnekte `<liste>` aynı dosyayı gösterir.
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/session.ps1 -Action Start -Agent kit-bakim -ScopeFrom <liste>
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/checkpoint.ps1 -SessionId <kimlik> -FilesFrom <liste> -Message "chore: align project with agent kit" -DryRun
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/checkpoint.ps1 -SessionId <kimlik> -FilesFrom <liste> -Message "chore: align project with agent kit"
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/session.ps1 -Action End -Id <kimlik>
+```bash
+node scripts/kit.mjs session start --agent kit-bakim --scope-from <liste>
+node scripts/kit.mjs checkpoint --session-id <kimlik> --files-from <liste> --message "chore: align project with agent kit" --dry-run
+node scripts/kit.mjs checkpoint --session-id <kimlik> --files-from <liste> --message "chore: align project with agent kit"
+node scripts/kit.mjs session end --id <kimlik>
 ```
 
 Kapsam çakışırsa ilgili oturumun bitmesini bekle. Ortak durum ve devir belgelerini proje kapanışında veya izinli, seçici değişikliklerle ele al.
@@ -89,6 +89,6 @@ Kapsam çakışırsa ilgili oturumun bitmesini bekle. Ortak durum ve devir belge
 
 Projenin yerel geliştirici bilgilerini, görev yazar veya bakım sorumlusu bilgisi gerektiriyorsa `.devin/developer.local.json` dosyasından oku. Dosyada yalnız profil yolu varsa o yerel profili kullan. İletişim bilgileri yerel kullanım içindir. Profil dosyasını ve içindeki telefon veya e-postayı Git dosyalarına, devir kayıtlarına, belleğe veya yayımlanan çıktılara ekleme.
 
-## 9. Yerel trace ve retrospektif (`scripts/session-retro.ps1`)
+## 9. Yerel trace ve retrospektif (`kit.mjs session-retro`)
 
-Milestone kapanışında veya tekrarlayan hata/kilit görüldüğünde `.\scripts\session-retro.ps1 -RunChecks` çalıştırılır. `.agents/logs/sessions.jsonl`, `.agents/sessions.json` ve canlı doğrulama çıktılarından bayat oturum, doğrulamasız kapanış, maskelenen sır (`[gizlendi]`) ve sıcak kapsam noktaları çıkarılıp kalıcı kural, skill veya test iyileştirmesine çevrilir.
+Milestone kapanışında veya tekrarlayan hata/kilit görüldüğünde `node scripts/kit.mjs session-retro --run-checks` çalıştırılır. `.agents/logs/sessions.jsonl`, `.agents/sessions.json` ve canlı doğrulama çıktılarından bayat oturum, doğrulamasız kapanış, maskelenen sır (`[gizlendi]`) ve sıcak kapsam noktaları çıkarılıp kalıcı kural, skill veya test iyileştirmesine çevrilir.
