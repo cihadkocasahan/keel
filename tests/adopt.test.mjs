@@ -52,7 +52,9 @@ test('fikstür: 0.34.0 lite proje adopt ile yeni düzene geçer, denetim temiz',
   assert.equal((agents.match(/^## 2\. Değişmez kurallar/gm) ?? []).length, 1, 'eski bölüm tekrar etmez');
 
   // Fikstürün künyesi artık var olmayan eski kit klasörünü gösterir; yükseltme onu bu kite çevirir (yoksa R25 uyarır).
-  assert.equal(JSON.parse(readFileSync(path.join(project, 'agent.config.json'), 'utf8')).sourceKit, kit);
+  // Eski makinenin yolu korunur (başka makinede geçerli olabilir); bu kit sourceKits listesinden bulunur.
+  const adoptedCard = JSON.parse(readFileSync(path.join(project, 'agent.config.json'), 'utf8'));
+  assert.ok(adoptedCard.sourceKit === kit || (adoptedCard.sourceKits ?? []).includes(kit), 'kit künyeden bulunabilmeli');
   const verify = spawnSync(process.execPath, [path.join(project, '.agents/bin/kit.mjs'), 'verify', '--strict'], { encoding: 'utf8' });
   assert.equal(verify.status, 0, verify.stdout);
   assert.equal(spawnSync(process.execPath, [path.join(project, '.agents/bin/kit.mjs'), 'status'], { encoding: 'utf8' }).status, 0);

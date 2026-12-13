@@ -78,13 +78,14 @@ export function readConfig(opts = {}) {
   try { return JSON.parse(readFileSync(configPath(opts), 'utf8').replace(/^\uFEFF/, '')); } catch { return null; }
 }
 
-// Kit klasörü sırası: künyedeki sourceKit, AGENT_KIT_DIR, makine kurulumunun yapılandırması, ~/.agent-env-setup.
+// Kit klasörü sırası: künyedeki sourceKit, sourceKits (diğer makinelerin yolları), AGENT_KIT_DIR, makine kurulumunun yapılandırması, ~/.agent-env-setup.
 export function findKit(root, env = process.env) {
   let card = {};
   try { card = JSON.parse(readText(path.join(root, 'agent.config.json'))) ?? {}; } catch { /* künyesiz */ }
   const home = env.USERPROFILE || env.HOME;
   const cfg = readConfig({ env, ...(home ? { home } : {}) });
-  for (const c of [card.sourceKit, env.AGENT_KIT_DIR, cfg?.kitDir, home ? path.join(home, '.agent-env-setup') : '']) {
+  const known = Array.isArray(card.sourceKits) ? card.sourceKits : [];
+  for (const c of [card.sourceKit, ...known, env.AGENT_KIT_DIR, cfg?.kitDir, home ? path.join(home, '.agent-env-setup') : '']) {
     const d = String(c ?? '').trim();
     if (d && !d.startsWith('$') && isKitRoot(path.resolve(d))) return path.resolve(d);
   }

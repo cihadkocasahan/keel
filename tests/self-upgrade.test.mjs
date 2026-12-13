@@ -53,6 +53,7 @@ test('open, kit daha yeniyse "Kit güncellemesi" satırı verir; kit bulunamazsa
   const cardFile = path.join(project, 'agent.config.json');
   const card = JSON.parse(readFileSync(cardFile, 'utf8'));
   card.sourceKit = path.join(tmp, 'yok');
+  delete card.sourceKits; // diğer makinelerin yolları da yok: kit gerçekten bilinmiyor
   writeFileSync(cardFile, JSON.stringify(card, null, 2));
   const lost = run(path.join(project, '.agents/bin/kit.mjs'), ['upgrade', '--dry-run'], { HOME: tmp, USERPROFILE: tmp });
   assert.equal(lost.status, 2);
@@ -60,3 +61,21 @@ test('open, kit daha yeniyse "Kit güncellemesi" satırı verir; kit bulunamazsa
   const found = run(path.join(project, '.agents/bin/kit.mjs'), ['upgrade', '--dry-run'], { HOME: tmp, USERPROFILE: tmp, AGENT_KIT_DIR: kit });
   assert.equal(found.status, 0, found.stderr);
 }));
+
+test('upgrade başka makinenin sourceKit yolunu ezmez, bu makinenin yolunu sourceKits listesine ekler', () => {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-srckit-'));
+  try {
+    const project = path.join(tmp, 'p');
+    assert.equal(run(path.join(kit, 'scripts/kit.mjs'), ['init', 'P', '--path', project, '--profile', 'lite'], { HOME: tmp }).status, 0);
+    const cardFile = path.join(project, 'agent.config.json');
+    const card = JSON.parse(readFileSync(cardFile, 'utf8'));
+    card.sourceKit = 'D:\\projects\\agent-env-setup';
+    writeFileSync(cardFile, JSON.stringify(card, null, 2));
+    const up = run(path.join(kit, 'scripts/kit.mjs'), ['upgrade', project], { HOME: tmp });
+    assert.equal(up.status, 0, up.stderr);
+    const after = JSON.parse(readFileSync(cardFile, 'utf8'));
+    assert.equal(after.sourceKit, 'D:\\projects\\agent-env-setup');
+    assert.equal(path.resolve(after.sourceKits[0]), path.resolve(kit));
+    assert.ok(readFileSync(cardFile, 'utf8').endsWith('\n'));
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+});

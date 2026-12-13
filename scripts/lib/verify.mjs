@@ -265,7 +265,7 @@ export function verify(rootArg, { env = process.env } = {}) {
           const sk = String(card.sourceKit ?? '').trim();
           if (sk) {
             const kitAt = (dir) => ['scripts/kit.mjs', 'scripts/init-project.ps1'].some((s) => existsSync(path.join(dir, s)));
-            let ok = sk.startsWith('$') || existsSync(sk);
+            let ok = sk.startsWith('$') || existsSync(sk) || (Array.isArray(card.sourceKits) && card.sourceKits.some((d) => d && existsSync(String(d))));
             if (!ok && env.AGENT_KIT_DIR) ok = kitAt(env.AGENT_KIT_DIR);
             const home = env.USERPROFILE || env.HOME;
             if (!ok) { const cfg = readConfig({ env, ...(home ? { home } : {}) }); if (cfg?.kitDir) ok = kitAt(cfg.kitDir); }

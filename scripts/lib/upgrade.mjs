@@ -283,11 +283,19 @@ export async function applyUpgrade(kitRoot, plan) {
     card.kitVersion = manifest.kit.version;
     card.updatedAt = now;
     // Projeyi artık bu kit yükseltiyor; künye eski kit klasörünü gösterirse verify R25 uyarır (init de böyle yazar).
-    card.sourceKit = kitRoot;
+    // Künye commit edilir ve birden çok makinede (Windows, Linux, bulut ajanı) paylaşılır: kayıtlı yol bu
+    // makinede yoksa başka makineye aittir, ezilmez (o makinede bozulurdu). Bu makinenin yolu `sourceKits`
+    // listesine eklenir; findKit ve verify R25 listedeki, bu makinede var olan yolu kullanır.
+    const prev = String(card.sourceKit ?? '').trim();
+    if (!prev || prev.startsWith('$') || existsSync(prev)) card.sourceKit = kitRoot;
+    else {
+      const list = (Array.isArray(card.sourceKits) ? card.sourceKits : []).map(String).filter((d) => d && d !== prev && d !== kitRoot);
+      card.sourceKits = [kitRoot, ...list].slice(0, 5);
+    }
     if (plan.packs?.record) card.skillPacks = plan.packs.list;
     card.history = [...(Array.isArray(card.history) ? card.history.filter(Boolean) : []),
       { at: now, action: 'upgrade', kitVersion: manifest.kit.version, from: plan.from.version }].slice(-20);
-    writeFileSync(path.join(target, 'agent.config.json'), JSON.stringify(card, null, 2));
+    writeFileSync(path.join(target, 'agent.config.json'), JSON.stringify(card, null, 2) + '\n');
   }
 
   if (plan.index) {
