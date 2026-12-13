@@ -135,3 +135,18 @@ test('yol çevirisi: proje komutları .agents/bin olur, kit deposunu gösteren y
   ];
   for (const [input, want] of cases) assert.equal(rewritePaths(input, rw), want, input);
 });
+
+test('satır sonu farkı içerik farkı sayılmaz: hashFields + sameContent', async () => {
+  const { hashFields, sameContent } = await import('../scripts/lib/manifest.mjs');
+  const crlf = Buffer.from('a\r\nb\r\n'), lf = Buffer.from('a\nb\n'), mixed = Buffer.from('a\r\nb\n');
+  const e = hashFields(crlf);
+  assert.ok(e.lf && e.lf !== e.sha256, 'CRLF kaynakta lf alanı yazılır');
+  assert.equal(hashFields(lf).lf, undefined, 'LF kaynakta lf alanı gereksiz');
+  assert.ok(sameContent(lf, e), 'LF kopya CRLF kilidiyle aynı içerik');
+  assert.ok(sameContent(crlf, hashFields(lf)), 'CRLF kopya LF kilidiyle aynı içerik');
+  assert.ok(sameContent(lf, hashFields(mixed)), 'karışık kaynak LF kopyayla eşleşir');
+  assert.ok(!sameContent(Buffer.from('a\nc\n'), e), 'gerçek içerik farkı yakalanır');
+  assert.ok(sameContent(lf, { sha256: e.sha256 }), 'lf alanı olmayan eski CRLF kilidi de eşleşir');
+  const bin = Buffer.from([0, 13, 10, 1]);
+  assert.equal(hashFields(bin).lf, undefined, 'ikili dosyaya dokunulmaz');
+});

@@ -10,13 +10,13 @@
 //   "kit":     { "name": "...", "version": "0.34.1", "commit": "<sha|null>", "dirty"?: true },
 //   "profile": "lite" | "full",
 //   "answers": { ... },                    // init cevapları (ad, stack ...); yeniden üretim girdisi
-//   "files":   { "<yol>": { "sha256": "<hex>", "owner": "kit" | "seed" | "managed", "source"?: "<kit yolu>" } }
+//   "files":   { "<yol>": { "sha256": "<hex>", "lf"?: "<hex, LF'e indirgenmiş; ham hash'ten farklıysa>", "owner": "kit" | "seed" | "managed", "source"?: "<kit yolu>" } }
 // }
 // owner: kit = her yükseltmede kitle aynı tutulur; seed = yalnız yoksa yazılır, sonra projenin;
 //        managed = dosyanın yalnız yönetilen bloğu kitindir (dilim 3).
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { buildManifest, sha256 } from './manifest.mjs';
+import { buildManifest, sameContent } from './manifest.mjs';
 import { readCardPacks } from './packs.mjs';
 
 export const LOCK_PATH = '.agents/kit.lock.json';
@@ -48,6 +48,7 @@ export function validateLock(lock) {
     for (const [rel, f] of Object.entries(lock.files)) {
       if (path.isAbsolute(rel) || rel.split('/').includes('..') || rel.includes('\\')) errors.push(`proje dışı veya ters bölülü yol: ${rel}`);
       if (!HEX.test(f?.sha256 ?? '')) errors.push(`sha256 geçersiz: ${rel}`);
+      if (f?.lf !== undefined && !HEX.test(f.lf)) errors.push(`lf geçersiz: ${rel}`);
       if (!OWNERS.has(f?.owner)) errors.push(`owner kit/seed/managed değil: ${rel}`);
     }
   }
@@ -81,7 +82,7 @@ export function lockStatus(projectRoot, lock) {
     let state;
     if (!existsSync(abs)) state = 'missing';
     else if (f.owner === 'seed') state = 'clean';
-    else state = sha256(readFileSync(abs)) === f.sha256 ? 'clean' : 'modified';
+    else state = sameContent(readFileSync(abs), f) ? 'clean' : 'modified';
     entries.push({ path: rel, owner: f.owner, state });
   }
   return entries;
@@ -123,7 +124,7 @@ export function lockProject(kitRoot, projectRoot, { profile } = {}) {
     if (f.owner !== 'kit') continue;
     const abs = path.join(projectRoot, rel);
     if (!existsSync(abs)) mismatches.push({ path: rel, state: 'missing' });
-    else if (sha256(readFileSync(abs)) !== f.sha256) mismatches.push({ path: rel, state: 'modified' });
+    else if (!sameContent(readFileSync(abs), f)) mismatches.push({ path: rel, state: 'modified' });
   }
   if (mismatches.length) return { ok: false, profile: prof, mismatches };
   const answers = {};

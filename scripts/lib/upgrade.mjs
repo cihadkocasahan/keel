@@ -21,7 +21,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { buildManifest, liteBytes, loadPayload, pathRewrites, sha256 } from './manifest.mjs';
+import { buildManifest, liteBytes, loadPayload, pathRewrites, sameContent, sha256 } from './manifest.mjs';
 import { detectPacks, readCardPacks } from './packs.mjs';
 import { createLock, readLock, validateLock, writeLock, LOCK_PATH } from './lock.mjs';
 import { findBlock, kitBlock, normalizeBlock, replaceBlock } from './block.mjs';
@@ -60,7 +60,8 @@ export function listMigrations(kitRoot) {
     .sort((a, b) => semverCmp(a.version, b.version));
 }
 
-const fileSha = (abs) => sha256(readFileSync(abs));
+// Diskteki dosya girdiyle aynı içerik mi (satır sonu farkı yok sayılır; manifest.mjs sameContent).
+const sameOnDisk = (abs, entry) => sameContent(readFileSync(abs), entry);
 
 function kitBytes(kitRoot, profile, rewrites, rel, entry) {
   if (profile === 'full') return readFileSync(path.join(kitRoot, rel));
@@ -109,7 +110,7 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
       const m = rel.match(/^skills\/([^/]+)\//);
       if (!m || entry.owner !== 'kit' || lock.files[rel] || rel === 'skills/README.md') continue;
       const abs = path.join(target, rel);
-      if (existsSync(abs) && fileSha(abs) !== entry.sha256) own.add(m[1]);
+      if (existsSync(abs) && !sameOnDisk(abs, entry)) own.add(m[1]);
     }
     for (const name of own) {
       for (const rel of Object.keys(manifest.files)) if (rel.startsWith(`skills/${name}/`) && !lock.files[rel]) delete manifest.files[rel];
@@ -124,10 +125,9 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
       continue;
     }
     if (!existsSync(abs)) { actions.push({ path: rel, action: 'add', owner: 'kit' }); continue; }
-    const disk = fileSha(abs);
-    if (disk === entry.sha256) continue;
-    const locked = lock.files[rel]?.sha256;
-    if (locked && disk === locked) { actions.push({ path: rel, action: 'update', owner: 'kit' }); continue; }
+    if (sameOnDisk(abs, entry)) continue;
+    const locked = lock.files[rel];
+    if (locked && sameOnDisk(abs, locked)) { actions.push({ path: rel, action: 'update', owner: 'kit' }); continue; }
     actions.push({ path: rel, action: 'kit-new', owner: 'kit' });
     manual.push({ path: rel, reason: `elle değiştirilmiş; kitin yeni sürümü ${rel}${KIT_NEW} — farkı birleştir, sonra ${rel}${KIT_NEW} dosyasını sil` });
   }
@@ -136,7 +136,7 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
     if (entry.owner !== 'kit' || manifest.files[rel]) continue;
     const abs = path.join(target, rel);
     if (!existsSync(abs)) continue;
-    if (fileSha(abs) === entry.sha256) actions.push({ path: rel, action: 'remove', owner: 'kit' });
+    if (sameOnDisk(abs, entry)) actions.push({ path: rel, action: 'remove', owner: 'kit' });
     else {
       actions.push({ path: rel, action: 'keep', owner: 'kit' });
       manual.push({ path: rel, reason: 'kitten kaldırıldı ama elle değiştirilmiş; korundu — gerekmiyorsa sil' });

@@ -12,6 +12,31 @@ import path from 'node:path';
 const PROFILE_BLOCK = /^[ \t]*<!-- @profile:full -->[ \t]*\r?\n[\s\S]*?^[ \t]*<!-- @end-profile -->[ \t]*(?:\r?\n|(?![\s\S]))/gm;
 
 export const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+
+// Satır sonu (CRLF/LF) projenin git ayarına göre değişir (core.autocrlf, .gitattributes): aynı kit baytı
+// Windows'ta CRLF, Linux klonunda LF olur. Kilit ham hash'in yanında LF'e indirgenmiş hash'i de taşır (`lf`,
+// yalnız farklıysa); karşılaştırma ikisinden birini kabul eder. Böylece yalnız satır sonu farkı "elle
+// değiştirildi" sayılmaz (sahte SAPMA, upgrade'de gereksiz .kit-new/manual).
+export const eolNorm = (buf) => {
+  if (buf.includes(0)) return buf; // ikili dosya
+  const text = buf.toString('utf8');
+  return text.includes('\r\n') ? Buffer.from(text.replace(/\r\n/g, '\n'), 'utf8') : buf;
+};
+export const lfHash = (buf) => sha256(eolNorm(buf));
+// Kilit/manifest girdisi için hash alanları: { sha256, lf? }.
+export const hashFields = (buf) => { const raw = sha256(buf), lf = lfHash(buf); return raw === lf ? { sha256: raw } : { sha256: raw, lf }; };
+// Diskteki bayt kilit/manifest girdisiyle aynı içerik mi (satır sonu farkı yok sayılır)?
+export function sameContent(buf, entry) {
+  if (!entry) return false;
+  const raw = sha256(buf);
+  if (raw === entry.sha256) return true;
+  const norm = eolNorm(buf);
+  const lf = sha256(norm);
+  if (lf === entry.lf || lf === entry.sha256) return true;
+  // `lf` alanı olmayan eski kilit: kaynak CRLF ise ham hash CRLF baytındandır
+  if (entry.lf === undefined && !norm.includes(0)) return sha256(Buffer.from(norm.toString('utf8').replace(/\n/g, '\r\n'), 'utf8')) === entry.sha256;
+  return false;
+}
 const toPosix = (p) => p.split(path.sep).join('/');
 
 export function loadPayload(kitRoot) {
@@ -128,14 +153,14 @@ export function buildManifest(kitRoot, { profile = 'lite', git = true, packs = [
   const local = new RegExp(payload.local);
   const files = {};
   const add = (rel, buf, owner, source) => {
-    files[rel] = owner === 'seed' ? { sha256: sha256(buf), owner, source } : { sha256: sha256(buf), owner };
+    files[rel] = owner === 'seed' ? { ...hashFields(buf), owner, source } : { ...hashFields(buf), owner };
   };
 
   if (profile === 'lite') {
     const rewrites = pathRewrites(payload);
     for (const [rel, src] of liteEntries(payload, { kitRoot, packs })) {
       const abs = path.join(kitRoot, src);
-      if (existsSync(abs)) files[rel] = { sha256: sha256(liteBytes(abs, rewrites)), owner: 'kit', ...(rel === src ? {} : { source: src }) };
+      if (existsSync(abs)) files[rel] = { ...hashFields(liteBytes(abs, rewrites)), owner: 'kit', ...(rel === src ? {} : { source: src }) };
     }
     for (const [target, source] of Object.entries(payload.lite.seed ?? {})) {
       const abs = path.join(kitRoot, source);
