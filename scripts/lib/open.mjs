@@ -23,7 +23,12 @@ const STACK_WORDS = {
   go: ['golang', ' go '],
   dotnet: ['.net', 'dotnet', 'c#', 'csharp'],
   delphi: ['delphi', 'pascal'],
+  web: ['html', 'css', 'frontend'],
 };
+// Seçili skill paketi → STACK_WORDS anahtarı. Projenin ikincil stack'leri (ör. rust projesinde
+// ts/react ön yüzü) "başka stack" diye elenmez; görev o stack'i anıyorsa onun skill'leri öne çıkar.
+const PACK_STACK = { ts: 'ts', react: 'ts', node: 'ts', js: 'ts', javascript: 'ts', typescript: 'ts', web: 'web', webtest: 'web', html: 'web', css: 'web', py: 'py', python: 'py', rust: 'rust', go: 'go', dotnet: 'dotnet', delphi: 'delphi' };
+
 const STOP = new Set('ve ile için bir bu da de the and for with to of in on a an ekle yap oluştur fonksiyonu fonksiyon dosya'.split(' '));
 
 function frontmatter(text) {
@@ -76,19 +81,24 @@ function words(s) {
   return (s.toLowerCase().match(/[\p{L}\p{N}_#.+-]{3,}/gu) || []).filter((w) => !STOP.has(w));
 }
 
-// Puan: görev sözcüğü ad/açıklamada geçerse +1, stack sözcüğü geçerse +2. Eşik altı "uyan yok".
-export function matchSkills(skills, { stack = '', task = '' } = {}) {
-  const sw = STACK_WORDS[stack] || [];
+// Puan: görev sözcüğü ad/açıklamada geçerse +1, etkin stack sözcüğü geçerse +2. Eşik altı "uyan yok".
+// Etkin stack: görevde adı geçen proje stack'leri (ana + paketlerden gelen); hiçbiri geçmiyorsa ana stack.
+export function matchSkills(skills, { stack = '', task = '', packs = [] } = {}) {
+  const own = new Set([stack, ...packs.map((p) => PACK_STACK[String(p).toLowerCase()]).filter(Boolean)].filter(Boolean));
+  const tokens = new Set(task.toLowerCase().split(/[^\p{L}\p{N}#+]+/u).filter(Boolean));
+  const named = [...own].filter((k) => (STACK_WORDS[k] || []).some((w) => tokens.has(w.trim())));
+  const active = named.length ? named : stack ? [stack] : [];
+  const sws = active.map((k) => STACK_WORDS[k] || []);
   const tw = [...new Set(words(task))];
-  // Adı başka bir stack'i gösteren skill (ör. python projesinde rust-patterns) aday olmaz.
-  const otherStack = Object.entries(STACK_WORDS).filter(([k]) => k !== stack).flatMap(([, ws]) => ws.map((w) => w.trim()));
+  // Adı projenin stack'lerinden olmayan bir stack'i gösteren skill (ör. python projesinde rust-patterns) aday olmaz.
+  const otherStack = Object.entries(STACK_WORDS).filter(([k]) => !own.has(k)).flatMap(([, ws]) => ws.map((w) => w.trim()));
   const scored = skills.map((s) => {
     const name = s.name.toLowerCase();
     if (stack && otherStack.some((w) => name.split(/[-_ ]/).includes(w))) return { ...s, score: 0, why: [] };
     const hay = ` ${name} ${s.description.toLowerCase()} `;
     let score = 0;
     const why = [];
-    for (const w of sw) if (hay.includes(w)) { score += 2; why.push(w.trim()); break; }
+    for (const sw of sws) for (const w of sw) if (hay.includes(w)) { score += 2; why.push(w.trim()); break; }
     for (const w of tw) if (hay.includes(w) && !why.includes(w)) { score += 1; why.push(w); }
     return { ...s, score, why };
   });
@@ -124,7 +134,8 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
   const ctx = existsSync(path.join(root, 'CONTEXT.md')) ? read(path.join(root, 'CONTEXT.md')) : '';
 
   const skills = discoverSkills(root, home);
-  const matches = matchSkills(skills, { stack, task });
+  const packs = Array.isArray(card.skillPacks) ? card.skillPacks : [];
+  const matches = matchSkills(skills, { stack, task, packs });
 
   const team = wf.team ? String(wf.team) : '';
   const teamName = team ? path.basename(path.dirname(team)) : '';

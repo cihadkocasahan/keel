@@ -52,3 +52,18 @@ test('aynı ad iki dizinde varsa proje skill kazanır', () => {
     assert.equal(all[0].scope, 'proje');
   } finally { rmSync(dir, { recursive: true, force: true }); rmSync(home, { recursive: true, force: true }); }
 });
+
+test('ikincil stack paketi seçiliyse görevde anılan stack skill önerilir (rust + react)', () => {
+  const all = [sk('rust-core', 'Idiyomatik Rust yazar'), sk('react-ui', 'React arayüz bileşeni yazar'), sk('typescript-core', 'TypeScript kodu yazar'), sk('python-testing', 'pytest')];
+  const m = matchSkills(all, { stack: 'rust', task: 'portal Ajanlar ekranı React bileşeni', packs: ['base', 'rust', 'ts', 'react'] });
+  assert.equal(m[0].name, 'react-ui');
+  assert.ok(!m.some((s) => s.name === 'rust-core'), 'görev React diyorsa Rust skill bonusu almaz');
+  assert.ok(!m.some((s) => s.name === 'python-testing'));
+  const r = matchSkills(all, { stack: 'rust', task: 'ajan spool düzelt', packs: ['ts', 'react'] });
+  assert.deepEqual(r.map((s) => s.name), ['rust-core']);
+});
+
+test('paket seçili değilse başka stack yine elenir', () => {
+  const m = matchSkills([sk('react-ui', 'React arayüz bileşeni')], { stack: 'rust', task: 'React bileşeni' });
+  assert.equal(m.length, 0);
+});
