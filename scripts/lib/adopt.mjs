@@ -66,12 +66,15 @@ function usagesOf(target, loc) {
   const base = path.basename(loc);
   const hits = [];
   const skipDir = /^(\.git|node_modules|target|dist|\.next|projects|kits)$/;
+  const LIMIT = 200; // tarama sınırı; rapora en çok 5 yazılır
   const walk = (rel) => {
-    if (hits.length >= 5) return;
+    if (hits.length >= LIMIT) return;
     let entries = [];
     try { entries = readdirSync(path.join(target, rel), { withFileTypes: true }); } catch { return; }
+    // Dizin sırası dosya sistemine göre değişir (NTFS ≠ ext4): sonuç her makinede aynı olsun diye sırala.
+    entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
     for (const e of entries) {
-      if (hits.length >= 5) return;
+      if (hits.length >= LIMIT) return;
       const r = rel ? `${rel}/${e.name}` : e.name;
       if (r === loc || r === loc + '.kit-old') continue;
       if (e.isSymbolicLink()) continue;
@@ -86,7 +89,10 @@ function usagesOf(target, loc) {
     }
   };
   walk('');
-  return hits;
+  // Önce projenin kendi dosyaları: kitin yönettiği yerleri (.agents/, AGENTS.md, INDEX.md) upgrade zaten günceller.
+  const kitManaged = (r) => r.startsWith('.agents/') || r === 'AGENTS.md' || r === 'INDEX.md';
+  hits.sort((a, b) => Number(kitManaged(a)) - Number(kitManaged(b)) || (a < b ? -1 : a > b ? 1 : 0));
+  return hits.length > 5 ? [...hits.slice(0, 5), `(+${hits.length - 5} dosya)`] : hits;
 }
 
 // Tanınmayan kit dosyası için manual satırı: neyin korunacağı + projede kimlerin çağırdığı + karşılığı.
