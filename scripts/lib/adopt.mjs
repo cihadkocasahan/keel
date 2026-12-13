@@ -9,12 +9,15 @@
 // 2. AGENTS.md (lite): yönetilen blok yoksa, bloğun başlıklarıyla aynı eski bölümler (§1, §2, §3, §6)
 //    bloğa çevrilir; §3'teki stack doğrulama komutları bloğun altına taşınır. Eski bölümlerde kit
 //    metninde olmayan satır varsa eski metin AGENTS.md.kit-old'a yazılır ve manual satırı açılır.
-//    Başlıklar bulunamazsa dosyaya dokunulmaz (manual).
+//    Başlıklar bulunamazsa agent-conventions biçimi ("Evrensel Çekirdek", "## 1. Oturum Açılışı
+//    (sıralı oku)") denenir: numaralı çekirdek bölümler dosya sonuna (proje sahipli bölge) taşınır,
+//    kit-lite bölümleri varsa onlar bloğa çevrilir, blok başa yerleşir. O da olmazsa dosyaya
+//    dokunulmaz (manual).
 // 3. Kilit yazılır ve normal yükseltme (upgrade.mjs) çalışır. --dry-run hiçbir dosyaya yazmaz.
 //
 // Çıkış: 0 tamam, 2 ret (kilit zaten var, künye yok, hedef kit) veya hata.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { buildManifest, liteTransform, loadPayload, pathRewrites, rewritePaths, sha256 } from './manifest.mjs';
 import { readLock, validateLock, writeLock } from './lock.mjs';
@@ -24,8 +27,13 @@ import { applyUpgrade, checkAfterUpgrade, planUpgrade, printCheck, printPlan, pu
 
 export const KIT_OLD = '.kit-old';
 
+// Satır sonu normalize edilmiş içerik (CRLF → LF): projede yalnız EOL farkı olan eski kopya
+// "dokunulmamış" sayılabilsin diye hash kümesine ek varyant olarak girer.
+const eolNorm = (buf) => Buffer.from(buf.toString('utf8').replace(/\r\n/g, '\n'), 'utf8');
+
 // Kitin bir kaynak dosyasının Git geçmişindeki ve çalışma ağacındaki tüm sürümlerinden, projeye
-// yazılmış olabilecek baytların hash kümesi (ham; lite .md için profil bölümü çıkarılmış, yol çevrilmiş).
+// yazılmış olabilecek baytların hash kümesi (ham; lite .md için profil bölümü çıkarılmış, yol çevrilmiş;
+// her varyant için EOL-normalize hali de eklenir).
 function historyHashes(kitRoot, src, { lite, rewrites, cache }) {
   const key = `${lite ? 'l' : 'f'}:${src}`;
   if (cache.has(key)) return cache.get(key);
@@ -40,15 +48,53 @@ function historyHashes(kitRoot, src, { lite, rewrites, cache }) {
     }
   }
   const hashes = new Set();
+  const add = (buf) => { hashes.add(sha256(buf)); hashes.add(sha256(eolNorm(buf))); };
   for (const buf of versions) {
-    hashes.add(sha256(buf));
+    add(buf);
     if (lite) {
-      hashes.add(sha256(liteTransform(buf, src)));
-      hashes.add(sha256(liteTransform(buf, src, rewrites)));
+      add(liteTransform(buf, src));
+      add(liteTransform(buf, src, rewrites));
     }
   }
   cache.set(key, hashes);
   return hashes;
+}
+
+// Projede bir dosyanın içeriğini çağıran yerler (küçük tarama; manual satırına kanıt olarak yazılır).
+const TEXT_EXT = /\.(md|ps1|psm1|mjs|cjs|js|jsx|ts|tsx|json|ya?ml|toml|txt|iss|sh|cfg|ini|bat|cmd)$/i;
+function usagesOf(target, loc) {
+  const base = path.basename(loc);
+  const hits = [];
+  const skipDir = /^(\.git|node_modules|target|dist|\.next|projects|kits)$/;
+  const walk = (rel) => {
+    if (hits.length >= 5) return;
+    let entries = [];
+    try { entries = readdirSync(path.join(target, rel), { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      if (hits.length >= 5) return;
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (r === loc || r === loc + '.kit-old') continue;
+      if (e.isSymbolicLink()) continue;
+      if (e.isDirectory()) { if (!skipDir.test(e.name)) walk(r); continue; }
+      if (!e.isFile() || !TEXT_EXT.test(e.name)) continue;
+      try {
+        const abs = path.join(target, r);
+        if (statSync(abs).size > 512 * 1024) continue;
+        const t = readFileSync(abs, 'utf8');
+        if (t.includes(base) || t.includes(loc)) hits.push(r);
+      } catch { /* okunamadı */ }
+    }
+  };
+  walk('');
+  return hits;
+}
+
+// Tanınmayan kit dosyası için manual satırı: neyin korunacağı + projede kimlerin çağırdığı + karşılığı.
+function manualFor(target, loc, retired, core) {
+  const uses = usagesOf(target, loc);
+  const useText = uses.length ? `; projede kullanan: ${uses.join(', ')}` : '';
+  const repl = loc in retired ? ` — kitin güncel kopyası: ${retired[loc] ?? 'yok (kaldırıldı)'}` : '';
+  return { path: loc, reason: `${core}; korundu${repl}${useText}` };
 }
 
 // Projede, verilen kit klasörlerinin altındaki dosyalar (proje kopyası projects/ ve kits/ hariç).
@@ -102,17 +148,9 @@ function sections(text) {
   return out;
 }
 
-// Eski AGENTS.md'yi yönetilen bloklu biçime çevirir. Döner: { text, extra } ya da null (başlıklar yok).
-// extra: eski kit bölümlerinde olup yeni blokta karşılığı olmayan satırlar (projeye özgü olabilir).
-export function convertAgents(text, block, rewrites = [], history = []) {
-  const eol = text.includes('\r\n') ? '\r\n' : '\n';
-  const src = text.replace(/\r\n/g, '\n');
-  const blockHeadings = block.split('\n').filter((l) => HEADING.test(l));
-  const parts = sections(src);
-  const idx = blockHeadings.map((h) => parts.findIndex((p) => p.heading === h));
-  if (!blockHeadings.length || idx.some((i) => i < 0)) return null;
-
-  // §3'teki "# Stack doğrulaması" yorumundan kod bloğunun sonuna kadar olan satırlar projenindir.
+// Kit bölümlerinin satırlarını ikiye ayırır: "# Stack doğrulaması" bloğu içindeki komutlar stack'e,
+// geri kalanı removed'a (extra denetimi için).
+function kitSectionScan(parts, idx) {
   const stack = [];
   const removed = [];
   for (const i of idx) {
@@ -129,19 +167,83 @@ export function convertAgents(text, block, rewrites = [], history = []) {
       else removed.push(line);
     }
   }
-  const norm = (l) => l.replace(/\s+/g, ' ').trim();
-  // Kitin yazdığı satır: bugünkü blok ya da bloğun geçmişteki herhangi bir sürümü (metin değişince eski proje elle değişmiş sayılmaz).
-  const known = new Set([block, ...history].flatMap((b) => String(b).split(/\r?\n/)).map(norm));
-  const extra = removed.map((l) => rewritePaths(l, rewrites))
-    .map(norm).filter((l) => l && !known.has(l));
+  return { stack, removed };
+}
 
+const stackBlock = (stack) => {
   const stackLines = stack.filter((l) => l.trim() && !/^#\s*Projenin build \/ test komutlar/i.test(l.trim()));
-  const stackPart = stackLines.length ? ['', 'Stack doğrulaması:', '', '```powershell', ...stackLines, '```'] : [];
+  return stackLines.length ? ['', 'Stack doğrulaması:', '', '```powershell', ...stackLines, '```'] : [];
+};
+
+// Kitin yazdığı satır: bugünkü blok ya da bloğun geçmişteki herhangi bir sürümü (metin değişince eski proje elle değişmiş sayılmaz).
+function knownLines(block, history) {
+  const norm = (l) => l.replace(/\s+/g, ' ').trim();
+  return new Set([block, ...history].flatMap((b) => String(b).split(/\r?\n/)).map(norm));
+}
+
+function extraOf(removed, rewrites, known) {
+  const norm = (l) => l.replace(/\s+/g, ' ').trim();
+  return removed.map((l) => rewritePaths(l, rewrites))
+    .map(norm).filter((l) => l && !known.has(l));
+}
+
+// agent-conventions biçimi ("Evrensel Çekirdek"): numaralı çekirdek bölümler (## 1. … ## 11.)
+// proje bölümünden önce gelir ve kit kurallarının eski sürümüdür. Dönüşüm: blok başa yerleşir,
+// çekirdek bölümler olduğu gibi dosya sonuna taşınır (proje sahipli içerik), "## Proje Bölümü"
+// ve sonrası olduğu yerde kalır; kit-lite bölümleri (## 2./3./6.) varsa blok metnine çevrilir.
+function isLegacyAgents(text) {
+  return /Evrensel Çekirdek/.test(text) || /^## 1\. Oturum Açılışı \(sıralı oku\)/m.test(text);
+}
+
+function convertLegacyAgents(text, block, rewrites, history, parts) {
+  const blockHeadings = block.split('\n').filter((l) => HEADING.test(l));
+  const kitIdx = parts.map((p, i) => (p.heading && blockHeadings.includes(p.heading) ? i : -1)).filter((i) => i >= 0);
+  const numbered = (p) => p.heading && /^## \d+\.\s/.test(p.heading);
+  const markerIdx = parts.findIndex((p) => p.heading && /proje\s*bölüm/i.test(p.heading));
+  const boundary = markerIdx >= 0 ? markerIdx : (kitIdx.length ? Math.min(...kitIdx) : parts.length);
+  const kitSet = new Set(kitIdx);
+  const coreIdx = parts.map((p, i) => (numbered(p) && !kitSet.has(i) && i < boundary ? i : -1)).filter((i) => i >= 0);
+  const coreSet = new Set(coreIdx);
+
+  const { stack, removed } = kitSectionScan(parts, kitIdx);
+  const extra = extraOf(removed, rewrites, knownLines(block, history));
+
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const out = [];
+  out.push(...parts[0].lines);
+  out.push(...block.split('\n'), ...stackBlock(stack), '');
+  parts.forEach((p, i) => {
+    if (i === 0 || kitSet.has(i) || coreSet.has(i)) return;
+    out.push(...p.lines);
+  });
+  for (const i of coreIdx) out.push(...parts[i].lines);
+  let result = out.join('\n').replace(/\n{3,}/g, '\n\n');
+  if (!result.endsWith('\n')) result += '\n';
+  return { text: result.replace(/\n/g, eol), extra };
+}
+
+// Eski AGENTS.md'yi yönetilen bloklu biçime çevirir. Döner: { text, extra } ya da null (başlıklar yok).
+// extra: eski kit bölümlerinde olup yeni blokta karşılığı olmayan satırlar (projeye özgü olabilir).
+export function convertAgents(text, block, rewrites = [], history = []) {
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const src = text.replace(/\r\n/g, '\n');
+  const blockHeadings = block.split('\n').filter((l) => HEADING.test(l));
+  const parts = sections(src);
+  const idx = blockHeadings.map((h) => parts.findIndex((p) => p.heading === h));
+  if (!blockHeadings.length || idx.some((i) => i < 0)) {
+    if (isLegacyAgents(src)) return convertLegacyAgents(src, block, rewrites, history, parts);
+    return null;
+  }
+
+  const { stack, removed } = kitSectionScan(parts, idx);
+  const known = knownLines(block, history);
+  const extra = extraOf(removed, rewrites, known);
+
   const first = Math.min(...idx);
   const out = [];
   parts.forEach((p, i) => {
     if (i === first) {
-      out.push(...block.split('\n'), ...stackPart, '');
+      out.push(...block.split('\n'), ...stackBlock(stack), '');
       return;
     }
     if (idx.includes(i)) return;
@@ -179,12 +281,15 @@ export async function planAdopt(kitRoot, target, { git = true } = {}) {
   const consider = (loc, src, owner) => {
     const abs = path.join(target, loc);
     if (!existsSync(abs)) return;
-    const hash = sha256(readFileSync(abs));
+    const buf = readFileSync(abs);
+    const hash = sha256(buf);
     if (owner === 'seed') { files[loc] = { sha256: hash, owner: 'seed' }; return; }
-    if (historyHashes(kitRoot, src, { lite, rewrites, cache }).has(hash)) files[loc] = { sha256: hash, owner: 'kit' };
+    const known = historyHashes(kitRoot, src, { lite, rewrites, cache });
+    // Yalnız satır sonu farkı olan eski kopya da "dokunulmamış" sayılır (EOL-normalize hash eşleşmesi).
+    if (known.has(hash) || known.has(sha256(eolNorm(buf)))) files[loc] = { sha256: hash, owner: 'kit' };
     else {
       unknown.push(loc);
-      if (loc in retired) manual.push({ path: loc, reason: `eski düzendeki kit kopyası kitin hiçbir sürümüyle aynı değil; korundu — kitin güncel kopyası: ${retired[loc] ?? 'yok (kaldırıldı)'}` });
+      if (loc in retired) manual.push(manualFor(target, loc, retired, 'eski düzendeki kit kopyası kitin hiçbir sürümüyle aynı değil'));
     }
   };
   for (const [rel, entry] of Object.entries(manifest.files)) consider(rel, entry.source ?? rel, entry.owner);
@@ -197,7 +302,7 @@ export async function planAdopt(kitRoot, target, { git = true } = {}) {
     if (!kitHistoryHas(kitRoot, loc)) continue;
     const before = unknown.length;
     consider(loc, loc, 'kit');
-    if (unknown.length > before) manual.push({ path: loc, reason: 'kitin eski sürümündeki dosya, kit artık taşımıyor ama elle değiştirilmiş; korundu — gerekmiyorsa sil' });
+    if (unknown.length > before) manual.push(manualFor(target, loc, retired, 'kitin eski sürümündeki dosya, kit artık taşımıyor ama elle değiştirilmiş — gerekmiyorsa sil'));
   }
 
   const version = /^\d+\.\d+\.\d+/.test(String(card.kitVersion ?? '')) ? String(card.kitVersion).trim() : '0.0.0';

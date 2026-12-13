@@ -22,7 +22,7 @@ async function withLite(fn) {
     const r = spawnSync(process.execPath, [path.join(kit, 'scripts/kit.mjs'), 'init', 'Hook Proje', '--path', root, '--git', '--non-interactive'], { cwd: kit, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stdout + r.stderr);
     return await fn(root);
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
 test('kitin kendi deposunda pre-commit çalıştırılabilir kaydedilmiş', () => {

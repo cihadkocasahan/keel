@@ -66,7 +66,6 @@ based_on: rust-core
 2. Rust API Guidelines — https://rust-lang.github.io/api-guidelines/ — public API ve dokümantasyon kuralları
 3. Newmcpe/rust-coding-skill — https://github.com/Newmcpe/rust-coding-skill — tipli hata ve clippy disiplini
 <!-- @end -->
-
 <!-- @profile:full -->
 ## 8. Referanslar
 <!-- @id:REFS @required:false -->

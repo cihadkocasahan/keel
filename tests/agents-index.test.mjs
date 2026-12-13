@@ -17,7 +17,7 @@ const skillNames = (text) => [...text.matchAll(/^\|[^|\n]*\|\s*([^|\n]+)\|/gm)]
 
 function withTmp(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-idx-'));
-  return Promise.resolve(fn(tmp)).finally(() => rmSync(tmp, { recursive: true, force: true }));
+  return Promise.resolve(fn(tmp)).finally(() => rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 }
 function init(root, extra = []) {
   const r = spawnSync(process.execPath, [path.join(kit, 'scripts/kit.mjs'), 'init', 'Dizin', '--path', root, '--non-interactive', ...extra], { cwd: kit, encoding: 'utf8' });

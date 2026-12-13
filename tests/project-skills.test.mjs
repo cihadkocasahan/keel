@@ -20,7 +20,7 @@ async function withLite(fn) {
     const r = node(kitCli, ['init', 'Lite Proje', '--path', root, '--non-interactive'], kit);
     assert.equal(r.status, 0, r.stdout + r.stderr);
     return await fn(root, (args) => node(path.join(root, '.agents/bin/kit.mjs'), args, root));
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
 const answers = (root, slug, title) => {

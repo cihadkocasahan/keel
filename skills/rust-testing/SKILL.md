@@ -65,7 +65,6 @@ based_on: rust-core
 2. leonardomso/rust-skills — https://github.com/leonardomso/rust-skills — test kategorisi kuralları
 3. sqlx docs — https://docs.rs/sqlx — `#[sqlx::test]` fixture'ları
 <!-- @end -->
-
 <!-- @profile:full -->
 ## 8. Referanslar
 <!-- @id:REFS @required:false -->

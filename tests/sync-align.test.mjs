@@ -17,7 +17,7 @@ const git = (cwd, ...args) => spawnSync('git', ['-C', cwd, '-c', 'user.email=t@t
 
 function withTmp(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-sync-'));
-  try { return fn(tmp); } finally { rmSync(tmp, { recursive: true, force: true }); }
+  try { return fn(tmp); } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
 test('sync: künyeli proje upgrade ile, kit kopyası klasör kopyasıyla; dry-run fark varsa 2', () => withTmp((tmp) => {

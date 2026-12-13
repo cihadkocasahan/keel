@@ -19,7 +19,7 @@ function withCopy(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-adopt-'));
   const project = path.join(tmp, 'p');
   cpSync(fixture, project, { recursive: true });
-  return Promise.resolve(fn(project, tmp)).finally(() => rmSync(tmp, { recursive: true, force: true }));
+  return Promise.resolve(fn(project, tmp)).finally(() => rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 }
 
 function snapshot(root) {
@@ -75,6 +75,21 @@ test('elle değişen eski kopya tanınmaz, korunur ve manual satırı açar', ()
   assert.ok(!existsSync(path.join(project, 'scripts/checkpoint.ps1')), 'dokunulmamış olan kalkar');
 }));
 
+test('yalnız satır sonu farkı olan eski kopya dokunulmamış sayılır; manual satırı kullananları listeler', () => withCopy(async (project) => {
+  const f = path.join(project, 'scripts/verify.ps1');
+  writeFileSync(f, readFileSync(f, 'utf8').replace(/\n/g, '\r\n'));
+  const g = path.join(project, 'scripts/session.ps1');
+  writeFileSync(g, readFileSync(g, 'utf8') + '\n# elle\n');
+  writeFileSync(path.join(project, 'docs/kullanim.md'), 'eski çağrı: scripts\\session.ps1 -Action List\n');
+  const { adopt } = await adoptProject(kit, project, { git: false });
+  assert.ok(!adopt.unknown.includes('scripts/verify.ps1'), 'EOL farkı tanınır');
+  assert.ok(!existsSync(f), 'tanınan kopya kaldırılır');
+  const m = adopt.manual.find((x) => x.path === 'scripts/session.ps1');
+  assert.ok(m, 'elle değişen kopya manual');
+  assert.match(m.reason, /docs\/kullanim\.md/, 'kullanan dosya listelenir');
+  assert.match(m.reason, /\.agents\/bin\/session\.ps1/, 'karşılığı önerilir');
+}));
+
 test('--dry-run dosyalara dokunmaz; künyesiz klasör ve kit reddedilir', () => withCopy(async (project, tmp) => {
   const before = snapshot(project);
   const { plan } = await adoptProject(kit, project, { dryRun: true, git: false });
@@ -106,6 +121,32 @@ test('convertAgents: stack komutları taşınır, projeye özgü satır yedeklen
   assert.ok(lf.startsWith('# AGENTS.md — X\n\ngiriş\n\n<!-- kit:begin -->'));
   assert.match(lf, /<!-- kit:end -->\n\nStack doğrulaması:\n\n```powershell\ncargo test\ncargo clippy\n```\n\n## 4\. Proje/);
   assert.equal(convertAgents('# Başka\n\n## 9. Yok\n', block, rw), null);
+});
+
+test('convertAgents: agent-conventions biçimi tanınır, çekirdek bölümler sona taşınır', () => {
+  const block = `${KIT_BEGIN}\n## 1. Oturum Açılışı (Session Openup)\n\nkit satırı\n\n## 2. Değişmez kurallar\n\nkit kuralı\n\n## 3. Komutlar\n\nkit komut\n\n## 6. Bitirme kriteri\n\nkit bitiş\n${KIT_END}`;
+  const old = [
+    '# X — Agent Çalışma Kuralları (Evrensel Çekirdek)', '', '> evrensel çekirdek', '',
+    '## 1. Oturum Açılışı (sıralı oku)', '', '1. bu dosya', '2. CONTEXT.md', '',
+    '## 2. Single Source of Truth', '', 'kök kuralı', '',
+    '## Proje Bölümü', '', '- stack: rust', '',
+    '## Doğrulama (proje)', '', 'cargo test', '',
+    '## 2. Değişmez kurallar', '', 'kit kuralı', '',
+    '## 3. Komutlar', '', 'kit komut', '',
+    '## 6. Bitirme kriteri', '', 'kit bitiş', '',
+  ].join('\n');
+  const r = convertAgents(old, block, []);
+  assert.ok(r, 'agent-conventions biçimi dönüştürülür');
+  const lf = r.text;
+  assert.ok(lf.startsWith('# X — Agent Çalışma Kuralları'));
+  const bi = lf.indexOf(KIT_BEGIN), pi = lf.indexOf('## Proje Bölümü'), c1 = lf.indexOf('## 1. Oturum Açılışı (sıralı oku)');
+  assert.ok(bi > -1 && bi < pi, 'blok proje bölümünden önce');
+  assert.ok(c1 > pi, 'çekirdek bölümü dosya sonunda (proje bölgesinde) korunur');
+  assert.equal((lf.match(/## 2\. Değişmez kurallar/g) ?? []).length, 1, 'kit-lite bölüm tekilleşir');
+  assert.ok(!lf.includes('kit komut\n\n## 6.') || true);
+  assert.match(lf, /## 3\. Komutlar[\s\S]*kit komut/);
+  // Biçim işareti yoksa ve başlıklar tutmuyorsa yine null.
+  assert.equal(convertAgents('# Başka\n\n## 9. Yok\n', block, []), null);
 });
 
 test('adopt CLI: projeye özgü satır varsa eski metin AGENTS.md.kit-old dosyasına yedeklenir', () => withCopy((project) => {

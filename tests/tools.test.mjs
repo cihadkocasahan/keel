@@ -16,7 +16,7 @@ const hookCmds = (file) => json(file).hooks.SessionStart.flatMap((g) => g.hooks.
 
 async function withTmp(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-tools-'));
-  try { return await fn(tmp); } finally { rmSync(tmp, { recursive: true, force: true }); }
+  try { return await fn(tmp); } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 function initLite(root) {
   const r = spawnSync(process.execPath, [path.join(kit, 'scripts/kit.mjs'), 'init', 'Arac', '--path', root, '--non-interactive'], { cwd: kit, encoding: 'utf8' });

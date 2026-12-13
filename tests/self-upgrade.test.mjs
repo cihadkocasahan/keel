@@ -21,7 +21,7 @@ function withCopy(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-self-'));
   const project = path.join(tmp, 'p');
   cpSync(fixture, project, { recursive: true });
-  return Promise.resolve(fn(project, tmp)).finally(() => rmSync(tmp, { recursive: true, force: true }));
+  return Promise.resolve(fn(project, tmp)).finally(() => rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 }
 
 test('kitteki upgrade kilitsiz projede adopt yapar; projedeki upgrade kiti künyeden bulur', () => withCopy((project, tmp) => {

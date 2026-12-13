@@ -18,7 +18,7 @@ function withCopy(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-cmd-'));
   const project = path.join(tmp, 'p');
   cpSync(fixture, project, { recursive: true });
-  return Promise.resolve(fn(project, tmp)).finally(() => rmSync(tmp, { recursive: true, force: true }));
+  return Promise.resolve(fn(project, tmp)).finally(() => rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 }
 
 test('PowerShell çağrıları node kit.mjs komutuna çevrilir', () => {

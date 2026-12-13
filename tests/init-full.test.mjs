@@ -15,7 +15,7 @@ const run = (args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'u
 
 function withTmp(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-full-'));
-  try { return fn(tmp); } finally { rmSync(tmp, { recursive: true, force: true }); }
+  try { return fn(tmp); } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
 test('yeni full proje: kit dosyaları birebir, kilit full, künye full, denetim 0 FAIL', () => withTmp((tmp) => {
