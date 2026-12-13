@@ -45,6 +45,9 @@ function writeState(root, state) {
   writeFileSync(file, JSON.stringify(state, null, 2) + '\n');
 }
 
+// Tırnaksız kapı satırında komut sayılan başlangıçlar.
+const BARE_COMMAND = /^(?:node|npm|npx|pnpm|corepack|yarn|cargo|go|dotnet|python3?|pytest|uv|make|bash|sh|pwsh|powershell|gradle|mvn|docker|git)\s/;
+
 // Sprint dosyasının GATES bloğu: "- `komut` → beklenen". Komutsuz satır elle doğrulanacak not sayılır.
 export function sprintGates(text) {
   const m = /<!--\s*@id:GATES[^>]*-->([\s\S]*?)<!--\s*@end\s*-->/.exec(text);
@@ -55,8 +58,11 @@ export function sprintGates(text) {
   for (const line of body.split(/\r?\n/)) {
     const t = line.trim();
     if (!t) continue;
-    const command = t.match(/`([^`]+)`/)?.[1] ?? '';
     const i = t.indexOf('→');
+    // Komut ters tırnak içinde yazılır; şablon/fill "komut → beklenen" biçimini de üretebildiği için
+    // tırnaksız satırın sol yanı bilinen bir komutla başlıyorsa o da komut sayılır (elle not kapı değildir).
+    const bare = i >= 0 ? t.slice(0, i).replace(/^[-*]\s*/, '').trim() : '';
+    const command = t.match(/`([^`]+)`/)?.[1] ?? (BARE_COMMAND.test(bare) ? bare : '');
     gates.push({ label: t.replace(/^[-*]\s*/, ''), command, expect: i >= 0 ? t.slice(i + 1).trim() : '' });
   }
   return { gates, problem: gates.some((g) => g.command) ? '' : 'kapılarda komut yok (komut yoksa kapı değildir)' };

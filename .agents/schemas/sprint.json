@@ -49,7 +49,7 @@
                       },
                       {
                           "id":  "GATES",
-                          "prompt":  "Sprint sonunda geçilmesi gereken kapılar (komut + beklenen)",
+                          "prompt":  "Sprint sonunda geçilmesi gereken kapılar; her satır: - `komut` → beklenen (komutsuz satır kapı değildir)",
                           "type":  "multiline",
                           "required":  true,
                           "default":  ""

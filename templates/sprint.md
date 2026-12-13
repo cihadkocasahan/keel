@@ -18,7 +18,7 @@
 
 ## 3. Kapılar
 <!-- @id:GATES @required:true -->
-(doldurulacak: her satır: komut → beklenen)
+(doldurulacak: her satır: - `komut` → beklenen; komutsuz satır elle not sayılır, kapı değildir)
 <!-- @end -->
 
 ## 4. Demo

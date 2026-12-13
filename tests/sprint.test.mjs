@@ -119,3 +119,9 @@ test('kırmızı kapı, yanlış dal ve kirli ağaç kapanışı durdurur', () =
   assert.match(out(r), /commit edilmemiş değişiklik/);
   assert.ok(!existsSync(path.join(root, 'docs/handoffs')) || !readdirSync(path.join(root, 'docs/handoffs')).some((f) => f.includes('sprint-001')));
 }));
+
+test('tırnaksız "komut → beklenen" satırı bilinen komutla başlıyorsa kapı sayılır', () => {
+  const g = sprintGates('<!-- @id:GATES @required:true -->\ncargo test → yeşil\n- pnpm -r lint → yeşil\nPlaywright yerleşim denetimi → 0 sorun\n<!-- @end -->');
+  assert.equal(g.problem, '');
+  assert.deepEqual(g.gates.map((x) => x.command), ['cargo test', 'pnpm -r lint', '']);
+});
