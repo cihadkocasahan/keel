@@ -73,3 +73,8 @@ test('defter yoksa denetim sessizdir', () => {
   const d = tmp();
   try { assert.deepEqual(ledgerProblems(d), []); } finally { rm(d); }
 });
+
+test('handoff kopyası göreli bağlantıları docs/ altına göre yeniden yazar', async () => {
+  const { rebaseLinks } = await import('../scripts/lib/checkpoint.mjs');
+  assert.equal(rebaseLinks('[s](docs/sprint-006.md) [r](README.md#x) [u](https://a.b) [h](#yer)'), '[s](sprint-006.md) [r](../README.md#x) [u](https://a.b) [h](#yer)');
+});

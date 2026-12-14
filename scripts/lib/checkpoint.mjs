@@ -36,6 +36,17 @@ function block(text, id) {
   return end > 0 ? { start, end, body: text.slice(start, end) } : null;
 }
 
+// CONTEXT.md kökte, handoff docs/ altında: kopyalanan metindeki göreli markdown bağlantıları docs/'a göre yeniden yazılır
+// (yoksa `[x](docs/a.md)` handoff'ta `docs/docs/a.md`'ye gider ve verify R09 kırık link verir).
+export function rebaseLinks(text, to = 'docs') {
+  return String(text).replace(/\]\(([^)\s]+)\)/g, (m, target) => {
+    if (/^(?:[a-z][a-z0-9+.-]*:|#|\/)/i.test(target)) return m;
+    const [file, hash = ''] = target.split(/(?=#)/);
+    const rel = path.posix.relative(to, path.posix.normalize(file)) || '.';
+    return `](${rel}${hash})`;
+  });
+}
+
 // CONTEXT NEXT → handoff NEXT; son iş ve DONE satırı. Sözleşme iki NEXT'in eşit olmasını ister.
 export function updateHandoff(base, message) {
   const ctx = path.join(base, 'CONTEXT.md'), hf = path.join(base, 'docs/handoff.md');
@@ -46,14 +57,14 @@ export function updateHandoff(base, message) {
   let nextBody = '';
   const cn = block(ctxText, 'NEXT');
   if (cn) {
-    nextBody = cn.body;
+    nextBody = rebaseLinks(cn.body);
     const hn = block(hfText, 'NEXT');
     if (hn) hfText = hfText.slice(0, hn.start) + nextBody + hfText.slice(hn.end);
   }
   const day = today();
   // Lite profil: anchor yok; CONTEXT "Sıradaki adım" satırı handoff "Sonraki adım" satırına taşınır.
   if (!cn) {
-    const step = /^\s*-\s*\*\*Sıradaki adım:\*\*\s*(.+)$/m.exec(ctxText)?.[1]?.trim() ?? '';
+    const step = rebaseLinks(/^\s*-\s*\*\*Sıradaki adım:\*\*\s*(.+)$/m.exec(ctxText)?.[1]?.trim() ?? '');
     if (step && /^- \*\*Sonraki adım:\*\*.*$/m.test(hfText)) {
       hfText = hfText.replace(/^- \*\*Sonraki adım:\*\*.*$/m, () => `- **Sonraki adım:** ${step}`);
       nextBody = step;
