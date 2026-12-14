@@ -149,6 +149,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs sprint` | sprint aç/kapat: kapanışta kapılar, milestone checkpoint, dal stratejisine göre merge + tag |
 | `node scripts/kit.mjs status` | projenin kit kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok |
 | `node scripts/kit.mjs sync` | [kit] kiti kopyalara taşır: künyeli proje upgrade/adopt, kit kopyası klasör kopyası |
+| `node scripts/kit.mjs talimat` | talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/talimatlar.md |
 | `node scripts/kit.mjs team` | ekip kapıları sırayla; kütük docs/team/<ekip>.json |
 | `node scripts/kit.mjs toolbox` | araç disiplini: araç sırası, projenin kayıtlı araçları (.agents/toolbox.json), tekrar eden betiği kalıcı araca çevirme |
 | `node scripts/kit.mjs uninstall` | makine kurulumunu geri alır (skill'ler, AGENT_KIT_DIR, kit komutu, yapılandırma); kit klasörüne dokunmaz |
@@ -186,6 +187,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0024-dokuman-kapisi.md` | ADR 0024 — Doküman kapısı, ADR komutu ve eksik proje dokümanları |
 | `docs/adr/0025-paralel-oturum-worktree.md` | ADR 0025 — Paralel oturumlar için worktree ve kısa ömürlü dal |
 | `docs/adr/0026-uzak-oturum-dali.md` | ADR 0026 — Ayrı klonlar için uzak dal ve uzak oturum kaydı |
+| `docs/adr/0027-talimat-defteri.md` | ADR 0027 — Talimat defteri |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/handoff.md` | Handoff — agent-env-setup |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
@@ -233,4 +235,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 49 · Ekip: 3 · Script: 42 · Doküman: 39
+- Şablon: 15 · Şema: 14 · Skill: 49 · Ekip: 3 · Script: 43 · Doküman: 40

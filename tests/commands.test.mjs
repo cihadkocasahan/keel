@@ -75,6 +75,16 @@ test('yükseltme eski kit .ps1 kopyalarını kaldırır, proje metnini çevirir,
   assert.deepEqual(conform(project).findings, [], 'yükseltilmiş proje uyumlu');
 }));
 
+test('conform uzun AGENTS.md proje bölümünü bildirir, kit bloğunu saymaz', () => withCopy(async (project) => {
+  await adoptProject(kit, project, { git: false });
+  const f = path.join(project, 'AGENTS.md');
+  const base = readFileSync(f, 'utf8');
+  assert.ok(!conform(project).findings.some((x) => x.kind === 'uzunluk'));
+  writeFileSync(f, base + '\n' + '- uzun proje kuralı satırı\n'.repeat(400));
+  const hit = conform(project).findings.find((x) => x.kind === 'uzunluk');
+  assert.ok(hit && /docs\//.test(hit.message), JSON.stringify(hit));
+}));
+
 test('conform bulguları sınıflar, --fix güvenle onarılabileni onarır', () => withCopy(async (project) => {
   await adoptProject(kit, project, { git: false });
   writeFileSync(path.join(project, 'README.md'), '# P\n\nDoğrula: `.\\scripts\\verify.ps1 -Strict`\n');

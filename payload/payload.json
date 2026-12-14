@@ -30,6 +30,7 @@
       ".agents/bin/lib/packs.mjs": "scripts/lib/packs.mjs",
       ".agents/bin/lib/commands.mjs": "scripts/lib/commands.mjs",
       ".agents/bin/lib/queue.mjs": "scripts/lib/queue.mjs",
+      ".agents/bin/lib/talimat.mjs": "scripts/lib/talimat.mjs",
       ".agents/bin/lib/toolbox.mjs": "scripts/lib/toolbox.mjs",
       ".agents/bin/verify.ps1": "scripts/verify.ps1",
       ".agents/bin/doc-check.ps1": "scripts/doc-check.ps1",

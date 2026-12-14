@@ -15,6 +15,7 @@
 // Uzak dal modunda (ADR 0026, session-remote.mjs) kayıt uzaktaki refs/kit/sessions başvurusunda paylaşılır,
 // her oturum izole açılır, `end --merge` dalı uzağa teslim eder, `session merge` iş dalının olduğu klonda birleştirir.
 // scripts/session.ps1 aynı komutları bu modüle devreden ince sarmalayıcıdır.
+import { loadLedger, openEntries } from './talimat.mjs';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
@@ -658,6 +659,8 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
         if (o.toAgent && (!summary.trim() || !next.trim())) throw fail('Hedef ajana devir için --summary ve --next zorunludur.');
         const s = active(o.id);
         if (!s) throw fail(`Aktif oturum bulunamadi: ${o.id}`);
+        const openT = openEntries(loadLedger(coord), o.id);
+        if (openT.length && !o.allowOpen) throw fail(`Bu oturumun açık talimatı var: ${openT.map((e) => e.id).join(', ')} — talimat done <kimlik> --result --evidence, talimat drop <kimlik> --note ya da --allow-open "<neden>"`, 2);
         Object.assign(s, { status: 'closed', endedAt: now, heartbeatAt: now, summary, next, toAgent: o.toAgent ?? '', verification });
         s.stage = o.stage || (s.stage ? String(s.stage) : (verification ? 'verify' : 'build'));
         const started = Date.parse(s.startedAt);
@@ -771,7 +774,7 @@ export function runSessionCli(o) {
       toAgent: str(o['to-agent']), stage: str(o.stage)?.toLowerCase(), summary: str(o.summary), next: str(o.next), verification: str(o.verification),
       reason: str(o.reason), staleHours: str(o['stale-hours']), force: !!o.force,
       isolate: o['no-isolate'] ? false : (o.isolate ? true : undefined), merge: !!o.merge, skipGates: !!o['skip-gates'],
-      all: !!o.all, remote: str(o.remote), mode: str(o._[1]),
+      all: !!o.all, remote: str(o.remote), mode: str(o._[1]), allowOpen: str(o['allow-open']),
     });
   } catch (e) {
     console.error(`session: ${e.message}`);

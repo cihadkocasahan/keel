@@ -1,0 +1,204 @@
+// talimat.mjs — talimat defteri (niyet kaydı). Ajan, kullanıcının verdiği talimatı işe başlamadan
+// `.agents/talimatlar.md` dosyasına yazar: ne söylendi, ne anlaşıldı, plan, bitti ölçütü. Kayıt kimlik
+// alır (T-YYYYMMDD-NN). İş bitince kayda sonuç ve kanıt (commit, CI) yazılır. Commit ve CHANGELOG
+// satırı bu kimliğe bağlanır. Böylece bir oturum sonradan "ne istendi, ne anlaşıldı, ne yapıldı" diye
+// denetlenebilir.
+//
+//   node <bin>/kit.mjs talimat [list] [--open] [--json]
+//   node <bin>/kit.mjs talimat add --said "<söylenen>" --understood "<anlaşılan>" --plan "<plan>" --done-when "<ölçüt>" [--session <id>]
+//   node <bin>/kit.mjs talimat done <T-…> --result "<ne yapıldı>" --evidence "<commit/CI/test>"
+//   node <bin>/kit.mjs talimat drop <T-…> --note "<neden>"
+//   node <bin>/kit.mjs talimat check      (0 temiz, 2 bulgu)
+//
+// Dosya biçimi (elle de düzenlenebilir):
+//   ## T-20261214-01 · açık
+//   - **Tarih:** 2026-12-14
+//   - **Söylenen:** …
+//   - **Anlaşılan:** …
+//   - **Plan:** …
+//   - **Bitti ölçütü:** …
+//   - **Oturum:** <id>            (isteğe bağlı)
+//   - **Sonuç:** …                (bitti/bırakıldı)
+//   - **Kanıt:** …                (bitti)
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+
+export const LEDGER_PATH = '.agents/talimatlar.md';
+export const ID_RE = /\bT-\d{8}-\d{2,3}\b/g;
+const STATES = ['açık', 'bitti', 'bırakıldı'];
+const FIELDS = [['date', 'Tarih'], ['said', 'Söylenen'], ['understood', 'Anlaşılan'], ['plan', 'Plan'], ['doneWhen', 'Bitti ölçütü'], ['session', 'Oturum'], ['result', 'Sonuç'], ['evidence', 'Kanıt']];
+const LABEL = Object.fromEntries(FIELDS.map(([k, l]) => [l.toLocaleLowerCase('tr-TR'), k]));
+
+const today = () => new Date().toISOString().slice(0, 10);
+const read = (p) => readFileSync(p, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n');
+const one = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
+
+function header() {
+  return [
+    '# Talimat defteri',
+    '',
+    '> Kullanıcı talimatlarının niyet kaydı. Ajan işe başlamadan önce her talimatı buraya yazar: söylenen, anlaşılan, plan ve bitti ölçütü (`kit.mjs talimat add`).',
+    '> İş bitince kayda sonuç ve kanıt eklenir (`talimat done`). Commit ve CHANGELOG satırı kimliği (`T-YYYYMMDD-NN`) taşır.',
+    '> Söylenen alanı kullanıcının sözüdür; sır, token ve parola yazılmaz.',
+    '',
+  ].join('\n');
+}
+
+export function parseLedger(text) {
+  const entries = [];
+  let cur = null;
+  for (const line of text.split('\n')) {
+    const h = /^##\s+(T-\d{8}-\d{2,3})\s*(?:·\s*(\S+))?\s*$/.exec(line);
+    if (h) {
+      cur = { id: h[1], state: STATES.includes(h[2]) ? h[2] : 'açık' };
+      entries.push(cur);
+      continue;
+    }
+    if (!cur) continue;
+    const f = /^\s*-\s+\*\*([^*:]+):\*\*\s*(.*)$/.exec(line);
+    if (f) {
+      const k = LABEL[f[1].trim().toLocaleLowerCase('tr-TR')];
+      if (k) cur[k] = f[2].trim();
+    }
+  }
+  return entries;
+}
+
+function render(entries) {
+  const out = [header()];
+  for (const e of entries) {
+    out.push(`## ${e.id} · ${e.state}`, '');
+    for (const [k, l] of FIELDS) if (e[k]) out.push(`- **${l}:** ${e[k]}`);
+    out.push('');
+  }
+  return out.join('\n');
+}
+
+export function loadLedger(root) {
+  const f = path.join(root, LEDGER_PATH);
+  return existsSync(f) ? parseLedger(read(f)) : [];
+}
+
+function saveLedger(root, entries) {
+  const f = path.join(root, LEDGER_PATH);
+  mkdirSync(path.dirname(f), { recursive: true });
+  writeFileSync(f, render(entries));
+}
+
+export function nextId(entries, date = today()) {
+  const d = date.replace(/-/g, '');
+  const n = entries.filter((e) => e.id.startsWith(`T-${d}-`)).map((e) => Number(e.id.split('-')[2])).reduce((a, b) => Math.max(a, b), 0);
+  return `T-${d}-${String(n + 1).padStart(2, '0')}`;
+}
+
+export function addEntry(entries, { said, understood, plan, doneWhen, session = '', date = today() }) {
+  const missing = [['--said', said], ['--understood', understood], ['--plan', plan], ['--done-when', doneWhen]].filter(([, v]) => !one(v)).map(([k]) => k);
+  if (missing.length) return { error: `eksik alan: ${missing.join(', ')}` };
+  const e = { id: nextId(entries, date), state: 'açık', date, said: one(said), understood: one(understood), plan: one(plan), doneWhen: one(doneWhen) };
+  if (one(session)) e.session = one(session);
+  entries.push(e);
+  return { entry: e };
+}
+
+export const openEntries = (entries, session) => entries.filter((e) => e.state === 'açık' && (!session || e.session === session));
+
+// Kimliği metinlerde arar: CHANGELOG ve son commit mesajları.
+function references(root) {
+  const refs = new Set();
+  const cl = path.join(root, 'CHANGELOG.md');
+  if (existsSync(cl)) for (const m of read(cl).matchAll(ID_RE)) refs.add(m[0]);
+  const g = spawnSync('git', ['-C', root, 'log', '-n', '1000', '--format=%B'], { encoding: 'utf8' });
+  if (g.status === 0) for (const m of g.stdout.matchAll(ID_RE)) refs.add(m[0]);
+  return refs;
+}
+
+// Bulgular: kapanmış kayıtta sonuç/kanıt yok · CHANGELOG'da defterde olmayan kimlik · bitmiş ama
+// hiçbir commit ya da CHANGELOG satırının anmadığı talimat (karşılıksız).
+export function ledgerProblems(root, entries = loadLedger(root)) {
+  const problems = [];
+  const ids = new Set(entries.map((e) => e.id));
+  const seen = new Set();
+  for (const e of entries) {
+    if (seen.has(e.id)) problems.push(`${e.id}: kimlik iki kez kullanılmış`);
+    seen.add(e.id);
+    if (e.state === 'bitti' && (!e.result || !e.evidence)) problems.push(`${e.id}: bitti ama ${!e.result ? 'Sonuç' : 'Kanıt'} yok`);
+    if (e.state === 'bırakıldı' && !e.result) problems.push(`${e.id}: bırakıldı ama neden (Sonuç) yok`);
+  }
+  if (!entries.length) return problems;
+  const refs = references(root);
+  const cl = path.join(root, 'CHANGELOG.md');
+  if (existsSync(cl)) for (const id of new Set([...read(cl).matchAll(ID_RE)].map((m) => m[0]))) if (!ids.has(id)) problems.push(`CHANGELOG.md ${id} anıyor ama defterde yok`);
+  for (const e of entries) if (e.state === 'bitti' && !refs.has(e.id)) problems.push(`${e.id}: bitti ama hiçbir commit ya da CHANGELOG satırı anmıyor (karşılıksız)`);
+  return problems;
+}
+
+export function talimatSummary(root) {
+  if (!existsSync(path.join(root, LEDGER_PATH))) return null;
+  const entries = loadLedger(root);
+  const open = openEntries(entries);
+  return { total: entries.length, open: open.length, first: open[0] ? `${open[0].id} ${open[0].understood || open[0].said}` : '' };
+}
+
+export function formatTalimatSummary(s, bin = '.agents/bin') {
+  if (!s) return `Talimat defteri: yok — işe başlamadan talimatı yaz: node ${bin}/kit.mjs talimat add --said … --understood … --plan … --done-when …`;
+  return `Talimat defteri: ${s.open} açık / ${s.total}${s.first ? ` (ilk: ${s.first.slice(0, 90)})` : ''}`;
+}
+
+function show(entries, log) {
+  if (!entries.length) { log('  (kayıt yok)'); return; }
+  for (const e of entries) {
+    log(`  ${e.id} · ${e.state} · ${e.understood || e.said}`);
+    if (e.state === 'açık') log(`      bitti ölçütü: ${e.doneWhen || '-'}`);
+    else if (e.result) log(`      sonuç: ${e.result}${e.evidence ? ` · kanıt: ${e.evidence}` : ''}`);
+  }
+}
+
+export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, session, result, evidence, note, open = false, json = false, log = console.log, err = console.error } = {}) {
+  const [cmd = 'list', id] = _.map(String);
+  const entries = loadLedger(root);
+  const str = (v) => (v === undefined || v === true ? '' : String(v));
+  const find = () => entries.find((e) => e.id === id);
+  switch (cmd) {
+    case 'list': case 'show': {
+      const list = open ? openEntries(entries) : entries;
+      if (json) { log(JSON.stringify({ path: LEDGER_PATH, entries: list }, null, 2)); return 0; }
+      log(`Talimat defteri (${LEDGER_PATH}${existsSync(path.join(root, LEDGER_PATH)) ? '' : ', henüz yok'})`);
+      show(list, log);
+      return 0;
+    }
+    case 'add': {
+      const r = addEntry(entries, { said: str(said), understood: str(understood), plan: str(plan), doneWhen: str(doneWhen), session: str(session) });
+      if (r.error) { err(`talimat add: ${r.error}`); return 2; }
+      saveLedger(root, entries);
+      log(`eklendi: ${r.entry.id} — commit ve CHANGELOG satırında bu kimliği an (checkpoint --talimat ${r.entry.id})`);
+      return 0;
+    }
+    case 'done': case 'drop': {
+      const e = find();
+      if (!e) { err(`talimat ${cmd}: kayıt yok: ${id ?? '(kimlik ver)'}`); return 2; }
+      if (cmd === 'done') {
+        if (!str(result) || !str(evidence)) { err('talimat done: --result ve --evidence zorunlu (ne yapıldı, kanıt: commit/CI/test)'); return 2; }
+        Object.assign(e, { state: 'bitti', result: one(result), evidence: one(evidence) });
+      } else {
+        if (!str(note)) { err('talimat drop: --note "<neden>" zorunlu'); return 2; }
+        Object.assign(e, { state: 'bırakıldı', result: one(note) });
+      }
+      saveLedger(root, entries);
+      log(`${e.id}: ${e.state}`);
+      return 0;
+    }
+    case 'check': {
+      const p = ledgerProblems(root, entries);
+      const o = openEntries(entries);
+      if (json) { log(JSON.stringify({ problems: p, open: o.map((e) => e.id) }, null, 2)); return p.length ? 2 : 0; }
+      for (const x of p) log(`  [TALİMAT] ${x}`);
+      if (o.length) log(`  açık: ${o.map((e) => e.id).join(', ')}`);
+      log(p.length ? `talimat check: ${p.length} bulgu` : 'talimat check: TAMAM');
+      return p.length ? 2 : 0;
+    }
+    default:
+      err(`talimat: bilinmeyen alt komut: ${cmd} (list | add | done | drop | check)`);
+      return 2;
+  }
+}
