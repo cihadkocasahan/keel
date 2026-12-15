@@ -4,6 +4,7 @@
 //        [--project <klasör>] [--session-id <kimlik>] [--dry-run] [--skip-gates] [--no-handoff]
 //        [--milestone "<ad>"] [--evidence <review.json> | --acknowledge-critical] [--include-project-code]
 //        [--no-docs "<neden>"]   doküman kapısını gerekçeyle geçer (gerekçe commit gövdesine yazılır)
+//        [--talimat T-…[,T-…]]  commit'i talimat defteri kaydına bağlar (gövdeye `Talimat:` satırı; kimlik defterde olmalı)
 //
 // Çıkış: 0 commit atıldı (veya değişiklik yok) · 1 kapı kırmızı / git hatası · 2 kullanım hatası veya
 // kritik yüzey duraklaması · 3 kit kökünde projelerin commit edilmemiş kodu var.
@@ -18,6 +19,7 @@ import { pushBranch, remoteOf } from './session-remote.mjs';
 import { samePath } from './worktree.mjs';
 import { verifyEvidence } from './project-workflow.mjs';
 import { docGate } from './doc-check.mjs';
+import { loadLedger, openEntries } from './talimat.mjs';
 import { hasTool, readText, slugify, today, toolRel, withProjectLock } from './util.mjs';
 
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
@@ -34,6 +36,17 @@ function block(text, id) {
   return end > 0 ? { start, end, body: text.slice(start, end) } : null;
 }
 
+// CONTEXT.md kökte, handoff docs/ altında: kopyalanan metindeki göreli markdown bağlantıları docs/'a göre yeniden yazılır
+// (yoksa `[x](docs/a.md)` handoff'ta `docs/docs/a.md`'ye gider ve verify R09 kırık link verir).
+export function rebaseLinks(text, to = 'docs') {
+  return String(text).replace(/\]\(([^)\s]+)\)/g, (m, target) => {
+    if (/^(?:[a-z][a-z0-9+.-]*:|#|\/)/i.test(target)) return m;
+    const [file, hash = ''] = target.split(/(?=#)/);
+    const rel = path.posix.relative(to, path.posix.normalize(file)) || '.';
+    return `](${rel}${hash})`;
+  });
+}
+
 // CONTEXT NEXT → handoff NEXT; son iş ve DONE satırı. Sözleşme iki NEXT'in eşit olmasını ister.
 export function updateHandoff(base, message) {
   const ctx = path.join(base, 'CONTEXT.md'), hf = path.join(base, 'docs/handoff.md');
@@ -44,14 +57,14 @@ export function updateHandoff(base, message) {
   let nextBody = '';
   const cn = block(ctxText, 'NEXT');
   if (cn) {
-    nextBody = cn.body;
+    nextBody = rebaseLinks(cn.body);
     const hn = block(hfText, 'NEXT');
     if (hn) hfText = hfText.slice(0, hn.start) + nextBody + hfText.slice(hn.end);
   }
   const day = today();
   // Lite profil: anchor yok; CONTEXT "Sıradaki adım" satırı handoff "Sonraki adım" satırına taşınır.
   if (!cn) {
-    const step = /^\s*-\s*\*\*Sıradaki adım:\*\*\s*(.+)$/m.exec(ctxText)?.[1]?.trim() ?? '';
+    const step = rebaseLinks(/^\s*-\s*\*\*Sıradaki adım:\*\*\s*(.+)$/m.exec(ctxText)?.[1]?.trim() ?? '');
     if (step && /^- \*\*Sonraki adım:\*\*.*$/m.test(hfText)) {
       hfText = hfText.replace(/^- \*\*Sonraki adım:\*\*.*$/m, () => `- **Sonraki adım:** ${step}`);
       nextBody = step;
@@ -209,6 +222,11 @@ export async function checkpoint(kitRoot, o, log = console.log) {
   const top = git(target, ['rev-parse', '--show-toplevel']);
   if (top.status !== 0 || !top.stdout.trim()) { log('  git deposu yok — önce `git init` (ya da depo içinde çalış).'); return 2; }
   log(`  depo   : ${top.stdout.trim()}`);
+  const ledger = loadLedger(target);
+  const talimat = String(o.talimat ?? '').split(',').map((t) => t.trim()).filter(Boolean);
+  const unknown = talimat.filter((t) => !ledger.some((e) => e.id === t));
+  if (unknown.length) { log(`  talimat defterde yok: ${unknown.join(', ')} — node <bin>/kit.mjs talimat list`); return 2; }
+  if (!talimat.length && openEntries(ledger).length) log(`  not: açık talimat var (${openEntries(ledger).map((e) => e.id).join(', ')}); commit'i bağlamak için --talimat <kimlik>`);
 
   let files = o.files ?? null;
   if (o.filesFrom) {
@@ -308,7 +326,8 @@ export async function checkpoint(kitRoot, o, log = console.log) {
       if (check.status !== 0) throw fail('Seçilen dosyalarda boşluk hatası var.');
 
       const msgFile = path.join(os.tmpdir(), `checkpoint-msg-${randomUUID().replace(/-/g, '')}.txt`);
-      writeFileSync(msgFile, o.noDocs ? `${message.trimEnd()}\n\nDocs: not updated (${o.noDocs})\n` : message);
+      const trailers = [talimat.length ? `Talimat: ${talimat.join(', ')}` : '', o.noDocs ? `Docs: not updated (${o.noDocs})` : ''].filter(Boolean);
+      writeFileSync(msgFile, trailers.length ? `${message.trimEnd()}\n\n${trailers.join('\n')}\n` : message);
       let commit;
       try { commit = git(target, ['--literal-pathspecs', 'commit', '-q', '-F', msgFile, '--only', '--', ...staged], { stdio: 'inherit' }); }
       finally { rmSync(msgFile, { force: true }); }
@@ -351,7 +370,7 @@ export async function runCheckpointCli(o) {
       message: str(o.message), project: str(o.project), files, filesFrom: str(o['files-from']), all: !!o.all,
       sessionId: str(o['session-id']), dryRun: !!o['dry-run'], skipGates: !!o['skip-gates'], noHandoff: !!o['no-handoff'],
       includeProjectCode: !!o['include-project-code'], milestone: str(o.milestone), evidence: str(o.evidence),
-      acknowledgeCritical: !!o['acknowledge-critical'], noDocs: str(o['no-docs']) ?? '',
+      acknowledgeCritical: !!o['acknowledge-critical'], noDocs: str(o['no-docs']) ?? '', talimat: str(o.talimat) ?? '',
     });
   } catch (e) {
     console.error(`checkpoint: ${e.message}`);

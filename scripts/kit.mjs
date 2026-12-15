@@ -30,6 +30,7 @@
 //   node scripts/kit.mjs team <ekip> [--pass N [--run]] [--fail N --note ".."]
 //   node scripts/kit.mjs memory-sink --message "<özet>" [--project <ad>] [--sha <kısa>] [--next "<sıradaki>"]
 //   node scripts/kit.mjs queue [list|add|start|done|prio|move|drop|import] ... (queue.mjs, ADR 0023)
+//   node scripts/kit.mjs talimat [list|add|done|drop|check] ... (talimat.mjs; talimat defteri)
 //   node scripts/kit.mjs toolbox [list|new|add|remove|run|scan] ... (toolbox.mjs, ADR 0023)
 //   node scripts/kit.mjs help
 //
@@ -133,6 +134,7 @@ const COMMANDS = {
     : (console.error('install kitin kendi klasöründen çalışır: node <kit>/scripts/kit.mjs install (ya da npx agent-env-setup install)'), 2)),
   uninstall: (o) => lazy('./lib/install.mjs', 'runUninstallCli')({ dryRun: !!o['dry-run'], asJson: !!o.json }),
   packs: (o) => lazy('./lib/packs.mjs', 'runPacksCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, add: o.add && o.add !== true ? String(o.add) : '', remove: o.remove && o.remove !== true ? String(o.remove) : '', set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json }),
+  talimat: (o) => lazy('./lib/talimat.mjs', 'runTalimatCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, said: o.said, understood: o.understood, plan: o.plan, doneWhen: o['done-when'], session: o.session, result: o.result, evidence: o.evidence, note: o.note, open: !!o.open, json: !!o.json }),
   queue: (o) => lazy('./lib/queue.mjs', 'runQueueCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, p: o.p ?? o.prio, later: !!o.later, note: o.note, force: !!o.force, json: !!o.json, dryRun: !!o['dry-run'] }),
   toolbox: (o) => lazy('./lib/toolbox.mjs', 'runToolboxCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, desc: o.desc, run: o.run, file: o.file, force: !!o.force, json: !!o.json }),
   conform: (o) => lazy('./lib/conform.mjs', 'runConformCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, fix: !!o.fix, asJson: !!o.json }),
@@ -149,7 +151,7 @@ komutlar:
            full: project şemasını sorar (--non-interactive varsayılanlar, --answers <json>)
   workflow-init [kit] projeye ekip ve kapı profilini yazar, varsa korur  (--root <proje> --stack generic)
   session  oturum kaydı, kapsam kilidi, devir; paralelde worktree + dal  (start|heartbeat|end|release|list|show|redact --path <proje>
-           --agent --scope a,b --scope-from <dosya> --from-handoff --to-agent --stage --summary --next --force --isolate --no-isolate --merge --skip-gates)
+           --agent --scope a,b --scope-from <dosya> --from-handoff --to-agent --stage --summary --next --force --isolate --no-isolate --merge --skip-gates --allow-open "<neden>")
            ayrı klonlar: remote on [--remote origin]|off|status (uzak dal modu); merge --id <kimlik>|--all (teslim edilen dalları birleştirir)
   checkpoint kapıları koşar ve seçilen dosyaları commit eder  (--message --files a,b|--files-from|--all
            --project --session-id --dry-run --milestone --evidence|--acknowledge-critical
@@ -189,6 +191,8 @@ komutlar:
            paketler: base rust ts js react web webtest py go delphi pascal sql shell powershell docker
   queue    iş sırası (odak kilidi): tek aktif iş, öncelikli sıra, değerlendirilecekler; .agents/queue.md  (list | add "<iş>" --p P0|P1|P2 --later --note
            | start [<n>] --force | done [<n>] --note | prio <n> <P0|P1|P2|?> | move <n> <m> | drop <n> --note | import)
+  talimat  talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/talimatlar.md
+           (list --open | add --said --understood --plan --done-when [--session] | done <T-…> --result --evidence | drop <T-…> --note | check: 0 temiz, 2 bulgu)
   toolbox  araç disiplini: araç sırası, projenin kayıtlı araçları (.agents/toolbox.json), tekrar eden betiği kalıcı araca çevirme
            (list | new <ad> --desc | add <ad> --run|--file --desc | remove <ad> | run <ad> [arg] | scan: 0 temiz, 2 bulgu)
   conform  kit standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack paketi; 0 uyumlu, 2 bulgu  (--root <proje> --fix --json)

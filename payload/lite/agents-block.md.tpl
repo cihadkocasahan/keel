@@ -15,10 +15,11 @@
 - **Paralel Koordinasyon:** Başka ajanla çalışırken kapsamı `node .agents/bin/kit.mjs session start` ile al, `session end` ile bırak (`session-openup`, `session-close`).
 - **Orkestrasyon (Ekip / Subagent / Loop):** [.agents/workflows/orchestration.md](.agents/workflows/orchestration.md) ve `teams/project-delivery/TEAM.md`: 2+ bağımsız modülde alt ajan (derinlik max 2), `Review`/`Release` için bağımsız inceleyici (`implementer != reviewer`), hatada 2 tekrar kilitli doğrulama döngüsü.
 - **Kullanıcı Profili ve İsterler:** `.agents/user-profile.md` içindeki tarz ve öncelikleri (`P0`/`P1`) işe başlarken oku; yeni tercih veya ister gelince güncelle.
-- **Kesintisiz Bitir, Kısa Yaz:** Teknik adımlarda onay isteme; uçtan uca bitir, doğrula, kısa raporla. Yalnız geri alınamaz yıkıcı işlem, kapsam değişikliği veya iş kararı varsa tek soru sor.
-- **Odak Kilidi ve İş Sırası:** Tek aktif iş; doğrulanıp bitmeden başka konuya geçme (kullanıcı "elindekini durdur" demedikçe). Araya giren ayrı istek `kit.mjs queue add "<iş>" --p P0|P1|P2`, önemi belirsiz söz `--later` ile sıraya girer; iş bitince sırayı yeniden düzenle, sonra sıradakine geç (`odak-sira`).
-- **Araç Disiplini:** Betik yazmadan önce sırayla: MCP aracı → kit komutu → projenin kayıtlı aracı (`kit.mjs toolbox`) → stack aracı → yeni araç Node'da. Aynı ihtiyaç ikinci kez geliyorsa `kit.mjs toolbox new` ile kalıcı araca çevir (`arac-disiplini`).
-- **Kendi Kendini Genişletme:** Tekrar eden iş, projeye özel kural ya da birlikte çalışan roller için elle SKILL.md yazma, `skill-uretici` ile üret; runtime'a özel ihtiyaç için `.agents/adapters/<runtime>.md` ekle ve `.agents/adapters/README.md` tablosuna işle.
+- **Kesintisiz Bitir, Kısa Yaz:** Teknik adımda onay isteme; uçtan uca bitir, doğrula, kısa raporla. Yalnız geri alınamaz işlem, kapsam değişikliği ya da iş kararında tek soru sor.
+- **Talimat Defteri:** Talimatı işe başlamadan `kit.mjs talimat add` ile yaz; commit/CHANGELOG `T-…` kimliğini anar.
+- **Odak Kilidi ve İş Sırası:** Tek aktif iş; bitmeden başka konuya geçme ("elindekini durdur" denmedikçe). Araya giren istek `kit.mjs queue add "<iş>" --p P0|P1|P2`, belirsiz söz `--later` ile sıraya girer; iş bitince sırayı yeniden düzenle, sıradakine geç (`odak-sira`).
+- **Araç Disiplini:** Betik yazmadan önce: MCP aracı → kit komutu → projenin kayıtlı aracı (`kit.mjs toolbox`) → stack aracı → yeni araç Node'da. İhtiyaç ikinci kez gelirse `kit.mjs toolbox new` ile kalıcı araca çevir (`arac-disiplini`).
+- **Kendi Kendini Genişletme:** Tekrar eden iş, projeye özel kural ya da roller için SKILL.md'yi elle yazma, `skill-uretici` ile üret; runtime'a özel ihtiyaçta `.agents/adapters/<runtime>.md` ekle ve `.agents/adapters/README.md` tablosuna işle.
 
 ## 3. Komutlar
 
