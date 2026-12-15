@@ -9,6 +9,7 @@
 // (4) CHANGELOG.md "## [Unreleased]" bölümü · (5) docs/adr/README.md ADR listesi güncel mi (kit.mjs adr index).
 //
 // Çıkış: 0 TAMAM; --strict ile uyarı varsa 1. scripts/doc-check.ps1 bu modüle devreden ince sarmalayıcıdır.
+import { ledgerProblems } from './talimat.mjs';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -168,7 +169,10 @@ export function docCheck(root, { strict = false } = {}, log = console.log) {
   const cl = changelogProblem(root);
   if (cl) { log(`  [CHANGELOG] ${cl}`); warns++; }
 
-  // 5) ADR listesi (docs/adr/README.md) diskteki ADR'lerle aynı mı?
+  // 5) Talimat defteri: kapanmış kayıtta sonuç/kanıt, CHANGELOG'da bilinmeyen kimlik, karşılıksız talimat.
+  for (const p of ledgerProblems(root)) { log(`  [TALIMAT] ${p}`); warns++; }
+
+  // 6) ADR listesi (docs/adr/README.md) diskteki ADR'lerle aynı mı?
   const adr = adrIndexState(root);
   if (adr.stale) { log(`  [ADR LISTESI] docs/adr/README.md bayat (${adr.reason}); node <bin>/kit.mjs adr index`); warns++; }
 

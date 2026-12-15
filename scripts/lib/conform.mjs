@@ -41,6 +41,8 @@ function textFiles(root, { kit }) {
   return [...new Set(out)];
 }
 
+export const AGENTS_PROJECT_MAX = 6000;
+
 export function conform(rootArg, { fix = false } = {}) {
   const root = path.resolve(rootArg);
   let card = {};
@@ -81,6 +83,15 @@ export function conform(rootArg, { fix = false } = {}) {
   const agents = path.join(root, 'AGENTS.md');
   if (existsSync(agents) && existsSync(path.join(root, 'skills/kit-akis/SKILL.md')) && !readFileSync(agents, 'utf8').includes('kit-akis')) {
     findings.push({ kind: 'dizin', path: 'AGENTS.md', message: 'skill dizini yok (ADR 0019): §1 okuma sırasına skills/kit-akis/SKILL.md, §3\'e skill dizini ekle' });
+  }
+
+  // AGENTS.md her oturumda kendiliğinden yüklenen tek dosyadır; ajanlar bağlantıyı ancak gerekince açar.
+  // Proje bölümü (kit bloğu dışı) uzarsa kurallar gözden kaçar: ayrıntı docs/ ya da skill'e, kökte tek satır tetikleyici.
+  if (!kit && existsSync(agents)) {
+    const text = readFileSync(agents, 'utf8');
+    const a = text.indexOf('<!-- kit:begin -->'), b = text.indexOf('<!-- kit:end -->');
+    const own = text.length - (a >= 0 && b > a ? b - a : 0);
+    if (own > AGENTS_PROJECT_MAX) findings.push({ kind: 'uzunluk', path: 'AGENTS.md', message: `proje bölümü ${own} karakter (sınır ${AGENTS_PROJECT_MAX}): ayrıntıyı docs/ ya da skill'e taşı, kökte "<konu> işinde önce <dosya> oku" tetikleyicisi ve zorlayan komutu bırak` });
   }
 
   const indexPath = path.join(root, 'INDEX.md');
