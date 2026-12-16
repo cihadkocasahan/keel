@@ -1,9 +1,9 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — agent-env-setup
 
-- **Tarih:** 2026-12-13
-- **Son iş:** fix: stop leaking team gate ledger into new projects; harden mem0 stdio spawn and tmp cleanup on Windows
-- **Durum:** Bulut oturumunda tamamlandı; Windows CI sonucu GitHub'da okunmalı.
+- **Tarih:** 2026-12-17
+- **Son iş:** chore: normalize line endings to LF and seed .editorconfig into projects
+- **Durum:** develop ve master Gitea'da (`origin`) güncel; 0.43.0 henüz etiketlenmedi (CHANGELOG `[Unreleased]`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
 - `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `kit.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.
@@ -23,11 +23,14 @@
 - Handoff pilotunda kit ve relay adımları tamamlandı. Node testleri 4/4, Init Lite/Full, hizalama, yeniden üretim ve MCP sorgusu geçti.
 - 2026-12-12 — feat: separate clones share sessions through a remote ref and session branches (ADR 0026)
 - 2026-12-13 — fix: stop leaking team gate ledger into new projects; harden mem0 stdio spawn and tmp cleanup on Windows
+- 2026-12-17 — chore: LF satır sonu, `.editorconfig` projelere seed; develop → master merge
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
 - Windows PowerShell 5.1 ve `D:\projects` klasörleriyle ölçüm bulutta yapılamadı; Windows CI ve yerel bir tur gerekir. Dış projeler yeni düzene `kit.mjs init --align` (veya `sync-kit.ps1`) ile geçer; elle değiştirilmiş eski kopyalar `[manual]` satırıyla kalır.
 - Dış proje hizalamaları çalışma ağaçlarında.
+- 0.43.0 sürümü kesilmedi: CHANGELOG `[Unreleased]` → `[0.43.0]` ve `v0.43.0` etiketi bekliyor.
+- `tests/self-upgrade.test.mjs:65` kit `D:\projects\agent-env-setup` yolundayken düşer; testteki "başka makine" yolu farklı bir yol olmalı.
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
@@ -37,7 +40,8 @@ Full profil Node'a (karar 2026-12-12): `fill`/`ask`, `kit.mjs init --profile ful
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->
-- Windows’ta dış yol `-Only` ile süzülüyorsa `Resolve-Path` ile normalleştir. Çalıştırma kayıtları yerel `.zwork/workflow-runs/` dizininde.
+- Windows’ta dış yol `-Only` ile süzülüyorsa `Resolve-Path` ile normalleştir. Çalıştırma kayıtları yerel `.agentwork/workflow-runs/` dizininde.
+- Satır sonu: depo `* -text`; editör `.editorconfig` ile LF yazar. Windows'ta `core.autocrlf=true` genel ayarı uyarı basabilir, kit deposunda yerel `false`.
 <!-- @end -->
 
 ## 5. Dosya işaretleri
