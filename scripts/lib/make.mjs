@@ -299,7 +299,7 @@ export async function extendSkill(root, from, name, { project = '', context = ''
   const relBase = fromKit ? `<kit>/${posixRel(kit, basePath)}` : posixRel(root, basePath);
   const desc = baseDesc.replace(/"/g, "'").replace(/[., ]+$/, '');
   const nl = os.EOL;
-  const out = ['---', `name: ${slug}`, `description: "${desc} — ${projectLabel} projesine özel"`, 'version: 0.1.0', `updated: ${d}`, `based_on: ${fromSlug}`, '---', '',
+  const out = ['---', `name: ${slug}`, `description: "${desc} — ${projectLabel} projesine özel"`, 'metadata:', '  version: 0.1.0', `  updated: ${d}`, `  based_on: ${fromSlug}`, '---', '',
     `# ${name}`, '', `> Türetilmiş skill. Temel: \`${relBase}\` · Proje: \`${projectRel}\` · Üretim: \`${binRel(projPath || root)}/kit.mjs extend-skill\``, '',
     '## 0. Türetim', '<!-- @id:DERIVATION @required:true -->', `- **Temel skill:** \`${relBase}\` (${baseTitle})`, `- **Proje:** \`${projectRel}\``,
     `- **Tarih:** ${d}`, `- **Neden türetildi:** ${context}`, '<!-- @end -->', ''].join(nl) + nl +

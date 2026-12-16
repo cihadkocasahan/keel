@@ -1,9 +1,10 @@
 ---
 name: typescript-core
 description: "TypeScript kodu yazar ve inceler: strict tip ayarı, any yerine daraltma, modül sınırları, tsc/eslint ve test kapısı. TypeScript modülü, Node servisi veya kütüphanesi yazılırken, incelenirken ya da JS'ten TS'e geçerken kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: "javascript-core"
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: "javascript-core"
 ---
 
 # TypeScript Core — strict ve sade tipler

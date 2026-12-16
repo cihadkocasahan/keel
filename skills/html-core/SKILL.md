@@ -1,9 +1,10 @@
 ---
 name: html-core
 description: "HTML sayfası ve şablonu yazar ve inceler: anlamsal etiketler, erişilebilir formlar, başlık sırası, meta ve performans temelleri. Statik sayfa, e-posta dışı web şablonu veya sunucu tarafı HTML yazılırken ya da incelenirken kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: "(kök skill)"
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: "(kök skill)"
 ---
 
 # HTML Core — anlamsal ve erişilebilir işaretleme

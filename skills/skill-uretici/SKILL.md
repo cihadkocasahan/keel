@@ -1,9 +1,10 @@
 ---
 name: skill-uretici
 description: "Projede tekrar eden bir iş, projeye özel bir kural ya da birlikte çalışan roller için kit standardında yeni skill, türev skill veya ekip üretir ve kaydeder; 'skill oluştur', 'bunu skill yap', 'ekip kur', 'şu skilli projeye uyarla' dendiğinde kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: skill-creator (Anthropic), kit-yonetimi, templates/skill.md, templates/team.md
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: skill-creator (Anthropic), kit-yonetimi, templates/skill.md, templates/team.md
 ---
 
 # Skill ve Ekip Üretici — projeye kendi yeteneğini kit standardıyla eklemek

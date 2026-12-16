@@ -1,9 +1,10 @@
 ---
 name: docs-sync
 description: "Kod ile dokümanı aynı adımda senkron tutar: hangi dokümanın güncelleneceğini seçer, doküman düzenini (varsayılan mkdocs) kurar, ADR ve CHANGELOG yazar, doc-check ile hayali yol ve sapmayı denetler. Kod/kontrat değiştiğinde, karar alındığında veya kapanıştan önce kullanılır."
-version: 0.3.0
-updated: 2026-12-12
-based_on: kit-akis, .agents/workflows/orchestration.md §2.6
+metadata:
+  version: 0.3.0
+  updated: 2026-12-12
+  based_on: kit-akis, .agents/workflows/orchestration.md §2.6
 ---
 
 # Docs Sync — kod ve doküman senkronu

@@ -8,6 +8,7 @@
 // Varsayılan yalnız YENİ proje kurar. --align mevcut projeyi kayıpsız hizalar: kit dosyaları
 // yenilenir, proje malı dosyalar (AGENTS.md, CONTEXT.md, ekip, profil) korunur, agent.config.json
 // geçmişi sürer ve etkilenen yollar .agents/kit-alignment.json'a yazılır.
+import { enableSdlc } from './sdlc.mjs';
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
@@ -175,7 +176,7 @@ function writeCard(target, { name, stack, kitRoot, packs }) {
   writeFileSync(file, JSON.stringify(card, null, 2));
 }
 
-export function initProject(kitRoot, { name, target, stack = 'auto', packs: packsIn = '', initGit = false, force = false, docs = false, align = false, branchStrategy = '', log = console.log }) {
+export function initProject(kitRoot, { name, target, stack = 'auto', packs: packsIn = '', initGit = false, force = false, docs = false, align = false, branchStrategy = '', sdlc = true, log = console.log }) {
   if (!name || !slugify(name)) throw new Error(`Proje adı boş olamaz: '${name ?? ''}'`);
   if (!STACKS.includes(stack)) throw new Error(`stack şunlardan biri olmalı: ${STACKS.join(', ')}`);
   const strategyIn = chooseStrategy({ explicit: branchStrategy, previous: target ? readStrategy(path.resolve(target)).card?.branchStrategy : '' });
@@ -264,6 +265,7 @@ export function initProject(kitRoot, { name, target, stack = 'auto', packs: pack
 
   writeCard(target, { name, stack, kitRoot, packs });
   const strategy = writeStrategy(target, strategyIn);
+  enableSdlc(target, { value: sdlc !== false });
   log(`[dal]    strateji: ${strategy} (ADR 0017)`);
   log(`[bellek] ${memoryLine(findMem0({ root: target }))}`);
   if (!readStrategy(target).card?.brief) log('[tarif]  hedef, alan ve bitiş ölçütü kayıtlı değil — ajan ilk oturumda skills/proje-tarifi/SKILL.md ile sorar (ADR 0020)');
@@ -288,11 +290,11 @@ export function initProject(kitRoot, { name, target, stack = 'auto', packs: pack
   return { target, stack, fail: v.fail, warn: v.warn };
 }
 
-export async function runInitCli({ kitRoot, name, target, profile = 'lite', stack = 'auto', packs = '', initGit, force, docs, align, answers, branchStrategy = '', nonInteractive = true }) {
+export async function runInitCli({ kitRoot, name, target, profile = 'lite', stack = 'auto', packs = '', initGit, force, docs, align, answers, branchStrategy = '', sdlc = true, nonInteractive = true }) {
   if (!['lite', 'full'].includes(profile)) { console.error(`init: profil lite veya full olmalı: ${profile}`); return 2; }
-  if (profile === 'full') return runFullInit({ kitRoot, name, target, stack, initGit, force, docs, align, answers, branchStrategy, nonInteractive });
+  if (profile === 'full') return runFullInit({ kitRoot, name, target, stack, initGit, force, docs, align, answers, branchStrategy, sdlc, nonInteractive });
   let r;
-  try { r = initProject(kitRoot, { name, target, stack, packs, initGit, force, docs, align, branchStrategy }); }
+  try { r = initProject(kitRoot, { name, target, stack, packs, initGit, force, docs, align, branchStrategy, sdlc }); }
   catch (e) { console.error(`init: ${e.message}`); return e.exitCode ?? 1; }
   console.log('');
   if (r.fail) { console.log('Denetim FAIL verdi; yukarıdaki bulguları düzelt.'); return 1; }
@@ -305,7 +307,7 @@ export async function runInitCli({ kitRoot, name, target, profile = 'lite', stac
 
 // Full profil: kit klasörlerinin kopyası + project şemasından dört doküman (init-full.mjs).
 // Etkileşimli kurulumda project şemasının soruları sorulur; --non-interactive varsayılanları yazar.
-async function runFullInit({ kitRoot, name, target, stack, initGit, force, docs, align, answers, branchStrategy, nonInteractive }) {
+async function runFullInit({ kitRoot, name, target, stack, initGit, force, docs, align, answers, branchStrategy, sdlc, nonInteractive }) {
   if (!STACKS.includes(stack)) { console.error(`init: stack şunlardan biri olmalı: ${STACKS.join(', ')}`); return 2; }
   const kitCard = path.join(kitRoot, 'agent.config.json');
   if (existsSync(kitCard) && JSON.parse(readText(kitCard)).kind === 'project') {
@@ -316,7 +318,7 @@ async function runFullInit({ kitRoot, name, target, stack, initGit, force, docs,
   const { createInterface } = await import('node:readline/promises');
   const rl = nonInteractive ? null : createInterface({ input: process.stdin, output: process.stdout });
   let r;
-  try { r = await initFullProject(kitRoot, { name, target, stack, initGit, force, docs, align, answers, branchStrategy, nonInteractive, prompt: (t) => rl.question(t) }); }
+  try { r = await initFullProject(kitRoot, { name, target, stack, initGit, force, docs, align, answers, branchStrategy, sdlc, nonInteractive, prompt: (t) => rl.question(t) }); }
   catch (e) { console.error(`init: ${e.message}`); return e.exitCode ?? 1; }
   finally { rl?.close(); }
   console.log('');
@@ -365,7 +367,7 @@ export async function runInitCommand(kitRoot, o) {
   const align = !!o.align || (!!o['align-if-project'] && existsSync(path.join(target || fallback, 'agent.config.json')));
   return runInitCli({
     kitRoot, name, target, profile, stack: o.stack ? String(o.stack) : 'auto', packs: str(o.packs), initGit: !!o.git, force: !!o.force, docs: !!o.docs, align,
-    answers: str(o.answers), branchStrategy: str(o['branch-strategy']), nonInteractive: profile !== 'full' || !process.stdin.isTTY || explicitNonInteractive,
+    answers: str(o.answers), branchStrategy: str(o['branch-strategy']), sdlc: !o['no-sdlc'], nonInteractive: profile !== 'full' || !process.stdin.isTTY || explicitNonInteractive,
   });
 }
 

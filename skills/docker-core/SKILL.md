@@ -1,9 +1,10 @@
 ---
 name: docker-core
 description: "Dockerfile ve Docker Compose yazar ve inceler: çok aşamalı derleme, sabit sürümlü taban imaj, katman önbelleği, root olmayan kullanıcı, .dockerignore, sağlık kontrolü ve sırların imaja girmemesi. Konteyner imajı veya Compose servisi değişirken kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: "json-yaml"
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: "json-yaml"
 ---
 
 # Docker Core — küçük ve güvenli imaj

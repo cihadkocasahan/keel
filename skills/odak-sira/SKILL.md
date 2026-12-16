@@ -1,9 +1,10 @@
 ---
 name: odak-sira
 description: "Sohbette odağı ve iş sırasını korur: tek aktif iş, öncelikli sıra (P0/P1/P2) ve arada söylenip sonra bakılacak işler kalıcı .agents/queue.md dosyasında durur (kit.mjs queue). Yeni istek ya da araya giren söz geldiğinde, bir iş bittiğinde, 'sıradakine geç', 'öncelik ne', 'nerede kaldık' sorusunda ve oturum açılış/kapanışında kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: kit-akis, R9, ADR 0023
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: kit-akis, R9, ADR 0023
 ---
 
 # Odak ve İş Sırası — konudan sapma, önceliği şaşırma

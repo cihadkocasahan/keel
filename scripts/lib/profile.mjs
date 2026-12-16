@@ -3,9 +3,9 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-const SKIP = new Set(['.git', 'node_modules', 'target', 'dist', 'site', '.venv', 'venv', '__pycache__', 'bin', 'obj', '.zwork', '.qoder',
+const SKIP = new Set(['.git', 'node_modules', 'target', 'dist', 'site', '.venv', 'venv', '__pycache__', 'bin', 'obj', '.agentwork', '.zwork', '.qoder',
   'worktrees', 'samples', '.agents', 'scripts', 'teams', 'docs', 'templates', 'skills', 'designer', '.githooks', '.answers']);
-const STACK_ORDER = ['rust', 'delphi', 'ts', 'py', 'go', 'dotnet'];
+const STACK_ORDER = ['rust', 'delphi', 'ts', 'py', 'go', 'flutter', 'dotnet'];
 const read = (p) => { try { return readFileSync(p, 'utf8').replace(/^﻿/, ''); } catch { return ''; } };
 const isDir = (p) => { try { return statSync(p).isDirectory(); } catch { return false; } };
 // PowerShell -notin / -in dizi karşılaştırması büyük/küçük harf duyarsızdır.
@@ -36,8 +36,8 @@ export function projectProfile(targetRoot) {
   }
 
   const found = new Set(), atRoot = new Set(), manifests = [];
-  const paths = { rust: [], ts: [], py: [], delphi: [], go: [], dotnet: [] };
-  let hasTauri = false, hasWeb = false, hasInfra = false;
+  const paths = { rust: [], ts: [], py: [], delphi: [], go: [], dotnet: [], flutter: [] };
+  let hasTauri = false, hasWeb = false, hasInfra = false, hasAndroid = false, hasIos = false;
   let hasMcp = /mcp/i.test(path.basename(root)) || existsSync(path.join(root, 'mcp'));
   const hasMkDocs = (() => { try { return statSync(path.join(root, 'mkdocs.yml')).isFile(); } catch { return false; } })();
   const hit = (stack, d, relF) => { found.add(stack); if (d.depth === 0) atRoot.add(stack); paths[stack].push(relF); manifests.push(relF); };
@@ -45,6 +45,7 @@ export function projectProfile(targetRoot) {
   for (const d of scan) {
     const leaf = path.basename(d.full).toLowerCase();
     if (leaf === 'src-tauri') hasTauri = true;
+    if (leaf.endsWith('.xcodeproj')) hasIos = true;
     if (leaf === 'webui' || leaf === 'frontend') hasWeb = true;
     if (['backups', 'nas-recovery', 'ansible', 'terraform'].includes(leaf)) hasInfra = true;
     for (const fn of filesIn(d.full)) {
@@ -55,6 +56,8 @@ export function projectProfile(targetRoot) {
       else if (lower === 'package.json') hit('ts', d, relF);
       else if (['pyproject.toml', 'requirements.txt', 'setup.py'].includes(lower)) hit('py', d, relF);
       else if (lower === 'go.mod') hit('go', d, relF);
+      else if (lower === 'pubspec.yaml') hit('flutter', d, relF);
+      else if (lower === 'androidmanifest.xml' || (/^build\.gradle(\.kts)?$/.test(lower) && d.depth <= 2)) hasAndroid = true;
       else if (/\.(sln|csproj)$/.test(fn)) hit('dotnet', d, relF);
       else if (lower === 'tauri.conf.json') hasTauri = true;
       else if (/^(next\.config\.|vite\.config\.)/.test(fn) || (d.depth === 0 && lower === 'index.html')) hasWeb = true;
@@ -81,6 +84,7 @@ export function projectProfile(targetRoot) {
 
   let projectKind = 'generic';
   if (hasTauri) projectKind = 'desktop-tauri';
+  else if (found.has('flutter') || (hasAndroid && hasIos)) projectKind = 'mobile-app';
   else if (stacks.includes('delphi')) projectKind = 'desktop-delphi';
   else if (hasMcp) projectKind = 'mcp-server';
   else if (isMonorepo) projectKind = 'monorepo';

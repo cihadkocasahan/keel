@@ -10,6 +10,7 @@
 // Yeni klasör: kit dosyaları kopyalanır, dokümanlar cevaplardan üretilir.
 // Var olan klasör: kit klasörleri tazelenir (yerel dosyalar korunur), proje malı yalnız yoksa eklenir,
 // dokümanlar yalnız eksikse veya kitin baytıyla aynıysa yazılır (ezmek için --force).
+import { enableSdlc } from './sdlc.mjs';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -30,7 +31,7 @@ import { findMem0, memoryLine } from './memory-sink.mjs';
 import { reconcile } from './reconcile.mjs';
 import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './branch.mjs';
 
-const PROJECT_OWNED = ['AGENTS.md', 'CONTEXT.md', 'README.md', '.gitignore', 'docs'];
+const PROJECT_OWNED = ['AGENTS.md', 'CONTEXT.md', 'README.md', '.gitignore', '.editorconfig', 'docs'];
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 const git = (cwd, args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
 
@@ -50,15 +51,29 @@ function copyTree(src, dest, filter = () => true, rel = '') {
 export function copyKitItem(kitRoot, target, item, local = new RegExp(loadPayload(kitRoot).local)) {
   const src = path.join(kitRoot, item);
   if (!existsSync(src)) return false;
+  const seeds = loadPayload(kitRoot).full.seed ?? {};
   const dest = path.join(target, item);
   if (!statSync(src).isDirectory()) { mkdirSync(path.dirname(dest), { recursive: true }); copyFileSync(src, dest); return true; }
   const filter = item === '.agents'
-    ? (rel) => { const p = `.agents/${rel}`; return !local.test(p) || (p === '.agents/claims.md' && !existsSync(path.join(target, p))); }
+    ? (rel) => {
+      const p = `.agents/${rel}`;
+      if (seeds[p]) return false; // tohum: kurulumda şablondan bir kez yazılır, tazeleme ezmez (seedFiles)
+      return !local.test(p) || (p === '.agents/claims.md' && !existsSync(path.join(target, p)));
+    }
     : item === 'docs'
       ? (rel) => !/^team\/.+\.json$/i.test(rel) // docs/team/*.json = ekip kapı kütüğü (runtime state); yeni projeye taşınmaz
       : () => true;
   copyTree(src, dest, filter);
+  if (item === '.agents') writeSeeds(kitRoot, target, seeds);
   return true;
+}
+
+// .agents altındaki tohum dosyaları (payload.full.seed) projenin malıdır: yoksa kaynağından yazılır, varsa dokunulmaz.
+function writeSeeds(kitRoot, target, seeds) {
+  for (const [rel, source] of Object.entries(seeds)) {
+    const dest = path.join(target, rel), src = path.join(kitRoot, source);
+    if (rel.startsWith('.agents/') && !existsSync(dest) && existsSync(src)) { mkdirSync(path.dirname(dest), { recursive: true }); copyFileSync(src, dest); }
+  }
 }
 
 // PROJE.md: ajanın proje kökünde önce okuyacağı işaret (eski Write-ProjectNote metni).
@@ -92,7 +107,7 @@ export function writeFullCard(target, { name, stack, kitRoot, templates, outputs
 }
 
 export async function initFullProject(kitRoot, { name, target, stack = 'auto', initGit = false, force = false, docs = false, align = false,
-  answers = '', branchStrategy = '', nonInteractive = true, prompt, log = console.log } = {}) {
+  answers = '', branchStrategy = '', sdlc = true, nonInteractive = true, prompt, log = console.log } = {}) {
   const slug = slugify(name ?? '');
   if (!slug) throw new Error(`Proje adı boş olamaz: '${name ?? ''}'`);
   target = path.resolve(target || path.join(path.dirname(kitRoot), slug));
@@ -124,9 +139,8 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
       if (!existsSync(path.join(target, item)) && copyKitItem(kitRoot, target, item, local)) log(`[eklendi] ${item}`);
     }
     for (const dir of ['docs', 'docs/adr', 'docs/stories', 'specs', 'research']) mkdirSync(path.join(target, dir), { recursive: true });
-    const up = path.join(target, '.agents/user-profile.md'), upTpl = path.join(kitRoot, '.agents/user-profile.template.md');
-    if (!existsSync(up) && existsSync(upTpl)) copyFileSync(upTpl, up);
   }
+  writeSeeds(kitRoot, target, payload.full.seed ?? {});
   if (!existsSync(path.join(target, 'PROJE.md'))) {
     writeFileSync(path.join(target, 'PROJE.md'), projectNote(name, isNew ? slug : path.basename(target)));
     log('[eklendi] PROJE.md');
@@ -183,6 +197,7 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
     log('[kart] agent.config.json yazıldı');
   }
   const strategy = writeStrategy(target, strategyIn) ?? strategyIn;
+  enableSdlc(target, { value: sdlc !== false });
   log(`[dal]    strateji: ${strategy} (ADR 0017)`);
   log(`[bellek] ${memoryLine(findMem0({ root: target }))}`);
   const locked = lockProject(kitRoot, target, { profile: 'full' });

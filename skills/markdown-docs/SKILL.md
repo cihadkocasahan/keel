@@ -1,9 +1,10 @@
 ---
 name: markdown-docs
 description: "Markdown dokümanı yazar ve düzenler: tek h1, sıralı başlıklar, çalışan bağlantılar, dil etiketli kod blokları, kısa paragraflar ve tablo yerine liste tercihi. README, rehber, ADR veya proje dokümanı yazılırken ya da incelenirken kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: "docs-sync"
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: "docs-sync"
 ---
 
 # Markdown Docs — okunur proje dokümanı

@@ -1,9 +1,10 @@
 ---
 name: pascal-fpc
 description: "Free Pascal ve Lazarus kodu yazar ve inceler: derleyici kipi ({$mode objfpc}{$H+}), LCL formları, lazbuild/fpc derlemesi, fpcunit testi ve Delphi ile çift derleyici uyumu. Pascal birimi, Lazarus projesi veya FPC konsol programı üzerinde çalışılırken kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: "Awesome-Delphi-AI (cihadkocasahan) — lazarus-spec-kit, pascal-skills-faa, LSP bölümü"
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: "Awesome-Delphi-AI (cihadkocasahan) — lazarus-spec-kit, pascal-skills-faa, LSP bölümü"
 ---
 
 # Pascal (FPC/Lazarus) — taşınabilir Object Pascal

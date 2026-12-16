@@ -22,7 +22,7 @@ const roundEven = (x) => { const f = Math.floor(x), d = x - f; return d > 0.5 ? 
 
 export function sessionRetro(root, { last = 50, staleHours = 4, runChecks = false, writeReport = false } = {}) {
   const logFile = sessionFiles(root).log;
-  const notesFile = path.join(root, '.zwork/memory/notes.jsonl');
+  const notesFile = path.join(root, '.agentwork/memory/notes.jsonl');
 
   // 1) Oturum kayıtları: sessions.json + sessions.jsonl son N satır, kimliğe göre en güncel kayıt.
   const byId = new Map();

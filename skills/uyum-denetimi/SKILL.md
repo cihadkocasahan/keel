@@ -1,9 +1,10 @@
 ---
 name: uyum-denetimi
 description: "Projenin (ya da kitin) kit standartlarına ve tek komut diline uyumunu denetler: talimatlarda kalan .ps1 komutları, eski kit kopyaları, kilit sapması, AGENTS.md skill dizini, bayat INDEX, stack skill'i eksikliği. Dönemsel bakımda, sprint kapanışında, 'standarda uyuyor muyuz' sorusunda kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: kit-akis, ADR 0015, ADR 0019, ADR 0020
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: kit-akis, ADR 0015, ADR 0019, ADR 0020
 ---
 
 # Uyum Denetimi — standart ve tek dil

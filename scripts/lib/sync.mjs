@@ -104,6 +104,7 @@ async function upgradeTarget(kitRoot, t, before, version, { dryRun, noVerify }, 
 function copyTarget(kitRoot, t, before, version, { dryRun, noVerify }, log) {
   const payload = loadPayload(kitRoot);
   const local = new RegExp(payload.local);
+  const seeds = payload.full.seed ?? {};
   const baseline = dryRun ? null : alignmentBaseline(kitRoot, t.dir, 'full');
   let added = 0; let updated = 0; let same = 0;
   const newFiles = []; const updatedFiles = []; const extraNotes = [];
@@ -111,7 +112,7 @@ function copyTarget(kitRoot, t, before, version, { dryRun, noVerify }, log) {
     const src = fileMap(kitRoot, dir);
     const dst = fileMap(t.dir, dir);
     for (const [k, abs] of src) {
-      if (local.test(`${dir}/${k}`)) continue;
+      if (local.test(`${dir}/${k}`) || seeds[`${dir}/${k}`]) continue; // tohum dosyası kopyanın malı
       if (!dst.has(k)) { added++; newFiles.push(`${dir}/${k}`); }
       else if (hashOf(abs) === hashOf(dst.get(k))) same++;
       else { updated++; updatedFiles.push(`${dir}/${k}`); }

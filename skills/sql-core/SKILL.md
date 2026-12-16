@@ -1,9 +1,10 @@
 ---
 name: sql-core
 description: "SQL sorgusu, şema ve göç (migration) yazar ve inceler: parametreli sorgu, ileri-geri göç, dizin ve sorgu planı, işlem (transaction) sınırları. Veritabanı şeması değişirken, sorgu yazılırken veya yavaş sorgu incelenirken kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: "(kök skill)"
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: "(kök skill)"
 ---
 
 # SQL Core — güvenli sorgu ve göç

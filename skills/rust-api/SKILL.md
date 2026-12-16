@@ -1,9 +1,10 @@
 ---
 name: rust-api
 description: "axum + tower ile HTTP katmanı kurar: DTO ayrımı, hata→durum kodu eşlemesi, tracing ve sayfalama. Yeni endpoint eklenirken veya API sözleşmesi değişirken kullanılır."
-version: 0.1.0
-updated: 2026-11-15
-based_on: rust-core
+metadata:
+  version: 0.1.0
+  updated: 2026-11-15
+  based_on: rust-core
 ---
 
 # Rust API — axum/tower servis katmanı

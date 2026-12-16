@@ -1,9 +1,10 @@
 ---
 name: local-skill-scout
 description: "Bu makinedeki AI editör/ajan mağazalarını (codex, codebuddy, kiro, trae, gemini, qoder, workbuddy, mimocode, antigravity, zcode…) tespit eder, SKILL.md envanterini ölçer ve bu repodaki skilleri ölçülebilir boşluklarla iyileştirmeyi önerir; 'bu PC'de ne var', 'skilleri tara', 'skillerimizi iyileştir' dendiğinde kullanılır."
-version: 0.1.0
-updated: 2026-11-16
-based_on: skill-creator (Anthropic, yerel mağaza), kit-yonetimi
+metadata:
+  version: 0.1.0
+  updated: 2026-11-16
+  based_on: skill-creator (Anthropic, yerel mağaza), kit-yonetimi
 ---
 
 # Yerel Skill Keşfedicisi — mağaza taraması ve iyileştirme

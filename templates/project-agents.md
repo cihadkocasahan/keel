@@ -68,6 +68,7 @@ Skill dizini (orkestratör `kit-akis`; her skill `skills/<ad>/SKILL.md`):
 | Yeni skill/ekip, ekip kapıları | `skill-uretici` | `node scripts/kit.mjs new-skill` · `node scripts/kit.mjs team` |
 | `verify` kırmızı, kalite denetimi | `audit-triage` · `quality-review` | `node scripts/kit.mjs verify` |
 | İlk oturum, `open` "Proje tarifi: eksik" | `proje-tarifi` | `node scripts/kit.mjs open` |
+| Ürün/özellik başlıyor; karar noktaları ve alternatifler, proje modu | `kesif-gorusmesi` | `node scripts/kit.mjs discover` |
 | Yükseltme sonrası `Denetim` FAIL/WARN, `[manual]`, kırılan | `upgrade-onarim` | `node scripts/kit.mjs conform --fix` |
 | Kit standardına / tek dile uyum | `uyum-denetimi` | `node scripts/kit.mjs conform` |
 | Dile/teknolojiye özgü kod yazma ve inceleme | stack paketi skill'i (open raporunun Skill: satırı) | `node scripts/kit.mjs packs` |

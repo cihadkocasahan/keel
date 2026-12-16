@@ -20,7 +20,7 @@ test('yerel not her zaman yazılır; MCP başarılıysa REST denenmez', () => wi
   const calls = [];
   await memorySink(root, { message: 'özet ğüş', project: 'p', sha: 'abc', next: 'test' }, (s) => lines.push(s),
     { mcp: (text, meta) => { calls.push([text, meta]); return true; } });
-  const raw = readFileSync(path.join(root, '.zwork/memory/notes.jsonl'), 'utf8');
+  const raw = readFileSync(path.join(root, '.agentwork/memory/notes.jsonl'), 'utf8');
   assert.ok(raw.endsWith('\r\n'));
   const note = JSON.parse(raw.trim());
   assert.equal(note.message, 'özet ğüş');
@@ -58,7 +58,7 @@ test('kit.mjs memory-sink: CLI yerel notu yazar', () => withTemp((root) => {
   const r = spawnSync(process.execPath, [path.join(kit, 'scripts/kit.mjs'), 'memory-sink', '--root', root, '--message', 'cli notu'],
     { encoding: 'utf8', env: { ...process.env, APPDATA: '', MEM0_BASE_URL: '', MEM0_API_KEY: '' } });
   assert.equal(r.status, 0, r.stderr);
-  assert.match(readFileSync(path.join(root, '.zwork/memory/notes.jsonl'), 'utf8'), /"message":"cli notu"/);
+  assert.match(readFileSync(path.join(root, '.agentwork/memory/notes.jsonl'), 'utf8'), /"message":"cli notu"/);
 }));
 
 test('findMem0: ajan aracının MCP ayarındaki mem0 sunucusunu bulur, yoksa yerel bellek önerir', () => withTemp((dir) => {

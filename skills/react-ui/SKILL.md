@@ -1,9 +1,10 @@
 ---
 name: react-ui
 description: "React arayüz bileşeni yazar ve inceler: tek sorumluluklu bileşen, durumun doğru yerde tutulması, hook kuralları, erişilebilirlik ve test. React/Next/Vite projesinde bileşen, form veya sayfa yazılırken ya da incelenirken kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: "typescript-core, html-core"
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: "typescript-core, html-core"
 ---
 
 # React UI — bileşen ve durum düzeni

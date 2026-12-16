@@ -1,9 +1,10 @@
 ---
 name: repo-research
 description: "Bir soruyu önce yerel kaynaklarda (repo `research/`, `docs/adr`, git log, SkillHub API, kurulu mağazalar) tarar, yetmezse web'e çıkar ve `research/<tarih>-<konu>.md` raporunu `LOCAL` bölümüyle üretir; karar öncesi araştırma gerektiğinde kullanılır."
-version: 0.1.0
-updated: 2026-11-16
-based_on: kit-yonetimi, local-skill-scout
+metadata:
+  version: 0.1.0
+  updated: 2026-11-16
+  based_on: kit-yonetimi, local-skill-scout
 ---
 
 # Repo Araştırması — önce yerel, sonra web

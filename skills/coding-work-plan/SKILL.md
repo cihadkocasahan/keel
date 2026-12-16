@@ -1,9 +1,10 @@
 ---
 name: coding-work-plan
 description: "Bir kodlama hedefini doğrulanabilir dilimlere böler: kapsam sınırı, bağımlılık sırası, risk, dosya dokunuşu ve dilim başına doğrulama komutu üretir; yeni özellik veya refactor başlamadan önce, sıra/tahmin belirsizken kullanılır."
-version: 0.1.0
-updated: 2026-11-16
-based_on: "(kök skill)"
+metadata:
+  version: 0.1.0
+  updated: 2026-11-16
+  based_on: "(kök skill)"
 ---
 
 # Kodlama İş Planı — dilim, bağımlılık, doğrulama

@@ -173,9 +173,16 @@ export function buildManifest(kitRoot, { profile = 'lite', git = true, packs = [
       if (existsSync(abs) && !lstatSync(abs).isSymbolicLink()) walkFiles(abs, dir, rels);
     }
     for (const rel of payload.full.files ?? []) if (existsSync(path.join(kitRoot, rel))) rels.push(rel);
+    // Tohum dosyaları (payload.full.seed) projenin malıdır: ilk kurulumda yazılır, yükseltme ezmez, sapma sayılmaz.
+    // .gitignore'un kitin istediği satırları reconcile.mjs ile eksikse eklenir; user-profile proje tercihlerini taşır.
+    const seeds = payload.full.seed ?? {};
     for (const rel of rels) {
-      if (local.test(rel)) continue;
+      if (local.test(rel) || seeds[toPosix(rel)]) continue;
       add(toPosix(rel), readFileSync(path.join(kitRoot, rel)), 'kit');
+    }
+    for (const [target, source] of Object.entries(seeds)) {
+      const abs = path.join(kitRoot, source);
+      if (existsSync(abs)) add(target, readFileSync(abs), 'seed', source);
     }
   }
 

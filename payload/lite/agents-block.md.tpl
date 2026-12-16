@@ -28,19 +28,19 @@ Skill dizini (orkestratör `kit-akis`; her skill `skills/<ad>/SKILL.md`):
 | Ne zaman | Skill | Ana komut (`node .agents/bin/` önekiyle) |
 |---|---|---|
 | Oturum başı, devir alındı, "nerede kaldık" | `session-openup` | `kit.mjs open --task "<istek>"` · `kit.mjs session start` |
-| Yeni istek, araya giren söz, iş bitti, "sıradaki ne" | `odak-sira` | `kit.mjs queue` · `queue add` · `queue done` |
-| Betik yazmadan önce, aynı işi ikinci kez yaparken | `arac-disiplini` | `kit.mjs toolbox` · `toolbox new` · `toolbox scan` |
+| Yeni istek, araya giren söz, "sıradaki ne" | `odak-sira` | `kit.mjs queue` · `queue add` · `queue done` |
+| Betik yazmadan önce, tekrar eden iş | `arac-disiplini` | `kit.mjs toolbox` · `toolbox new` · `toolbox scan` |
 | Bir adım bitti, commit, milestone | `checkpoint-commit` | `kit.mjs checkpoint --message "<özet>" --files <a,b>` |
 | İş/oturum bitiyor, devir | `session-close` | `kit.mjs session end` · `kit.mjs context close` |
-| `open` "Kit hizası" geride, kit klasörü bilinmiyor, yükseltme isteği | `kit-upgrade` | `kit.mjs upgrade --dry-run` |
+| `open` "Kit hizası" geride, yükseltme isteği | `kit-upgrade` | `kit.mjs upgrade --dry-run` |
 | Kod/kontrat değişti, doküman, ADR | `docs-sync` | `kit.mjs doc-check` · `kit.mjs adr new --title` · `kit.mjs docs-site build` |
 | Sprint planı, açma, kapama | `sprint-plan` | `kit.mjs fill sprint` · `kit.mjs sprint close <NNN> --dry-run` |
 | Dal açma, birleştirme, sürüm | `dal-stratejisi` | `kit.mjs open` (Dal stratejisi satırı) |
 | Tekrar eden iş, yeni skill/ekip | `skill-uretici` | `kit.mjs new-skill` · `kit.mjs new-team` · `kit.mjs team` |
-| İlk oturum, `open` "Proje tarifi: eksik" | `proje-tarifi` | `kit.mjs open` |
+| Tarif eksik; ürün kararları, alternatifler, mod | `proje-tarifi` → `kesif-gorusmesi` | `kit.mjs open` · `kit.mjs discover` |
 | Yükseltme sonrası `Denetim` FAIL/WARN, `[manual]`, kırılan | `upgrade-onarim` | `kit.mjs conform --fix` · `kit.mjs verify` |
 | Kit standardına / tek dile uyum | `uyum-denetimi` | `kit.mjs conform` |
-| Dile/teknolojiye özgü kod yazma ve inceleme | stack paketi skill'i (open raporunun Skill: satırı) | `kit.mjs packs` |
+| Dile/teknolojiye özgü kod | stack paketi skill'i (open → Skill: satırı) | `kit.mjs packs` |
 | `verify` kırmızı, kalite denetimi | `audit-triage` · `quality-review` | `kit.mjs verify --strict` |
 
 `open` raporundaki `Skill:` satırı işe uyan stack ve proje skill'lerini ayrıca verir. Tüm komutlar: `node .agents/bin/kit.mjs help`. Windows'ta aynı komutlar `.agents\bin\*.ps1` sarmalayıcılarıyla da çalışır.

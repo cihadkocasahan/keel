@@ -1,9 +1,10 @@
 ---
 name: kit-yonetimi
 description: "agent-env-setup kökünde çalışan ajanın işletim kuralı: hangi katmanda değişiklik yapılacağını, hangi komutun hangi işi ürettiğini ve işin ne zaman 'bitti' sayılacağını bilir. Bu klasöre girildiğinde, şablon/script değiştirilecekken, araştırma yapılacakken veya yeni skill-ekip-kit-proje üretilecekken kullanılır."
-version: 0.2.0
-updated: 2026-11-16
-based_on: "(kök işletim skill'i)"
+metadata:
+  version: 0.2.0
+  updated: 2026-11-16
+  based_on: "(kök işletim skill'i)"
 ---
 
 # Kit Yönetimi — agent-env-setup kökünü işletme
@@ -159,7 +160,7 @@ node scripts/kit.mjs adopt <proje> --dry-run           # kilitsiz eski proje: ge
 node scripts/kit.mjs sync --external <proje> [--dry-run]     # sarmalayıcı: lite → upgrade/adopt, full → klasör kopyası
 ```
 
-Lite projede plan kilide göre karar verir: elle değişmiş kit dosyası ezilmez (`.kit-new` + `manual`), `AGENTS.md` yalnız `kit:begin/end` bloğunda değişir, `INDEX.md` yeniden üretilir. Kit deposu proje kopyası taşımaz (ADR 0016); `projects/` ve `kits/` git'e girmeyen yerel çalışma alanıdır. Künyeli full proje de kilitle yükselir; aşağıdaki klasör kopyası yalnız kit kopyaları (`kind=kit`) ve künyesiz klasörler içindir. Uygulama `node scripts/kit.mjs sync` (`scripts/lib/sync.mjs`); `node scripts/kit.mjs sync` ona devreder.
+Lite projede plan kilide göre karar verir: elle değişmiş ya da kitten kalkan kit dosyası silinmez, eski hali `.agentwork/archive/<zaman>-<eski>-to-<yeni>/` altına alınır (`ARCHIVE.md` + `manual`, ADR 0028), `AGENTS.md` yalnız `kit:begin/end` bloğunda değişir, `INDEX.md` yeniden üretilir. Kit deposu proje kopyası taşımaz (ADR 0016); `projects/` ve `kits/` git'e girmeyen yerel çalışma alanıdır. Künyeli full proje de kilitle yükselir; aşağıdaki klasör kopyası yalnız kit kopyaları (`kind=kit`) ve künyesiz klasörler içindir. Uygulama `node scripts/kit.mjs sync` (`scripts/lib/sync.mjs`); `node scripts/kit.mjs sync` ona devreder.
 
 Kit-malı klasörler (`.agents`, `templates`, `scripts`, `designer`, `skills`, `teams`, `mcp`) ve `.gitignore` taşınır; `docs/`, `AGENTS.md`, `CONTEXT.md`, `agent.config.json` **taşınmaz** — kopyaya özel içerik taşırlar. Kopyanın kimlik kartında `kitVersion` güncellenir, `history`'ye `sync` satırı düşer. Kök `verify` kırmızıysa sync hiç başlamaz. Kopyada olup kökte olmayan dosya (proje türevi skill, kopyaya özel şablon) **silinmez**, "korunan" olarak raporlanır.
 

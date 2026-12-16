@@ -1,9 +1,10 @@
 ---
 name: powershell-core
 description: "PowerShell betiği yazar ve inceler: StrictMode ve ErrorActionPreference, parametre doğrulama, Windows PowerShell 5.1 ile pwsh 7 uyumu, dosya kodlaması ve PSScriptAnalyzer kapısı. Windows otomasyonu veya sarmalayıcı betik yazılırken kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: "(kök skill)"
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: "(kök skill)"
 ---
 
 # PowerShell Core — öngörülebilir betik

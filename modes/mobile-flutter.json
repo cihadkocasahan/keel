@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "mobile-flutter",
+  "label": "Mobil (Flutter + Android + iOS)",
+  "match": { "projectKind": ["mobile-app"] },
+  "packs": ["flutter", "kotlin", "swift"],
+  "roles": [
+    { "id": "flutter", "label": "Flutter ve ortak arayüz", "owns": ["lib/", "test/", "pubspec.yaml"] },
+    { "id": "android", "label": "Android yerel katman (Kotlin)", "owns": ["android/"] },
+    { "id": "ios", "label": "iOS yerel katman (Swift)", "owns": ["ios/"] },
+    { "id": "platform-review", "label": "Platform yetki ve izin inceleyicisi", "review": true }
+  ],
+  "gates": [
+    { "id": "flutter-analyze", "stage": "Review", "command": "flutter analyze" },
+    { "id": "flutter-test", "stage": "Review", "command": "flutter test" },
+    { "id": "android-unit", "stage": "Review", "command": "cd android && ./gradlew :app:testDebugUnitTest" },
+    { "id": "ios-test", "stage": "Release", "command": "xcodebuild test (macOS gerekir; yoksa risk olarak yazılır)" },
+    { "id": "platform-acceptance", "stage": "Release", "command": "Android ve iOS kabul senaryoları ayrı ayrı" }
+  ],
+  "docs": ["izin ve yetki akışı", "mağaza künyesi", "platform farkları"],
+  "release": { "artifact": "universal APK ve IPA", "command": "flutter build apk --release; flutter build ipa" },
+  "discovery": [
+    {
+      "id": "platform-order",
+      "question": "Hangi platform önce çıksın?",
+      "options": [
+        { "value": "android", "label": "Önce Android", "tradeoff": "Yerel yetkiler geniş; iOS sonra" },
+        { "value": "ios", "label": "Önce iOS", "tradeoff": "Uzantı sınırları dar; Android sonra" },
+        { "value": "both", "label": "İkisi birlikte", "tradeoff": "Tek sürüm; iş yükü ikiye katlanır" }
+      ],
+      "recommended": "android"
+    },
+    {
+      "id": "permission-model",
+      "question": "Uygulama hangi yetki modelinde çalışsın?",
+      "options": [
+        { "value": "default-app", "label": "Varsayılan uygulama rolü (ör. SMS)", "tradeoff": "Tam işlev; mağaza politikası ve izin akışı ağır" },
+        { "value": "extension", "label": "Uzantı ya da filtre", "tradeoff": "Hafif; işlev platformun izin verdiğiyle sınırlı" }
+      ],
+      "recommended": "default-app"
+    },
+    {
+      "id": "store-policy",
+      "question": "Mağaza dağıtımı ilk sürümde var mı?",
+      "options": [
+        { "value": "store", "label": "Evet, mağazaya", "tradeoff": "Politika incelemesi ve künye işi" },
+        { "value": "sideload", "label": "Hayır, doğrudan APK", "tradeoff": "Hızlı deneme; kullanıcı kurulumu zor" }
+      ],
+      "recommended": "sideload"
+    }
+  ]
+}

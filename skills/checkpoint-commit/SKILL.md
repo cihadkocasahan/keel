@@ -1,9 +1,10 @@
 ---
 name: checkpoint-commit
 description: "Her biten adımı kapılardan geçirip commitler: verify, index, handoff denetimi, seçili dosyalar, İngilizce mesaj ve bellek notu tek komutta (checkpoint). Paralel oturumda kapsamlı commit, milestone kapanışında tek arşiv. 'Commit at', 'adımı kaydet', 'milestone kapat' dendiğinde ve her dilim bitişinde kullanılır."
-version: 0.4.0
-updated: 2026-12-12
-based_on: kit-akis, .agents/workflows/orchestration.md §2 ve §7
+metadata:
+  version: 0.4.0
+  updated: 2026-12-12
+  based_on: kit-akis, .agents/workflows/orchestration.md §2 ve §7
 ---
 
 # Checkpoint Commit — adım commit'i
@@ -40,7 +41,7 @@ based_on: kit-akis, .agents/workflows/orchestration.md §2 ve §7
 ## 4. Çıktılar
 <!-- @id:OUTPUTS @required:true -->
 - Kapılardan geçmiş tek commit (mesaj İngilizce: tek satır özet, gövdede "why")
-- Güncel `INDEX.md` ve bellek notu (`.zwork/memory`, varsa mem0)
+- Güncel `INDEX.md` ve bellek notu (`.agentwork/memory`, varsa mem0)
 <!-- @end -->
 
 ## 5. Kontrol listesi

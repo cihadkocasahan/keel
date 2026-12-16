@@ -6,6 +6,15 @@
       ".githooks/pre-commit": ".githooks/pre-commit",
       ".agents/bin/kit.mjs": "scripts/kit.mjs",
       ".agents/bin/lib/verify.mjs": "scripts/lib/verify.mjs",
+      ".agents/bin/lib/skill-frontmatter.mjs": "scripts/lib/skill-frontmatter.mjs",
+      ".agents/bin/lib/workspace.mjs": "scripts/lib/workspace.mjs",
+      ".agents/bin/lib/mode.mjs": "scripts/lib/mode.mjs",
+      ".agents/bin/lib/sdlc.mjs": "scripts/lib/sdlc.mjs",
+      ".agents/bin/lib/discover.mjs": "scripts/lib/discover.mjs",
+      ".agents/modes/desktop-delphi.json": "modes/desktop-delphi.json",
+      ".agents/modes/generic.json": "modes/generic.json",
+      ".agents/modes/mobile-flutter.json": "modes/mobile-flutter.json",
+      ".agents/modes/web-fullstack.json": "modes/web-fullstack.json",
       ".agents/bin/lib/branch.mjs": "scripts/lib/branch.mjs",
       ".agents/bin/lib/sprint.mjs": "scripts/lib/sprint.mjs",
       ".agents/bin/lib/adr.mjs": "scripts/lib/adr.mjs",
@@ -68,6 +77,7 @@
       "skills/upgrade-onarim/SKILL.md": "skills/upgrade-onarim/SKILL.md",
       "skills/uyum-denetimi/SKILL.md": "skills/uyum-denetimi/SKILL.md",
       "skills/proje-tarifi/SKILL.md": "skills/proje-tarifi/SKILL.md",
+      "skills/kesif-gorusmesi/SKILL.md": "skills/kesif-gorusmesi/SKILL.md",
       "skills/audit-triage/SKILL.md": "skills/audit-triage/SKILL.md",
       "skills/quality-review/SKILL.md": "skills/quality-review/SKILL.md",
       "skills/odak-sira/SKILL.md": "skills/odak-sira/SKILL.md",
@@ -123,6 +133,15 @@
       "go": [
         "go-core"
       ],
+      "flutter": [
+        "flutter-core"
+      ],
+      "kotlin": [
+        "kotlin-android"
+      ],
+      "swift": [
+        "swift-ios"
+      ],
       "delphi": [
         "delphi-core"
       ],
@@ -143,6 +162,7 @@
       ]
     },
     "seed": {
+      ".editorconfig": ".editorconfig",
       ".agents/adapters/README.md": ".agents/adapters/README.md",
       ".agents/claims.md": ".agents/claims.md",
       ".agents/user-profile.md": ".agents/user-profile.template.md"
@@ -188,13 +208,18 @@
       "scripts",
       "payload",
       "designer",
+      "modes",
       "skills",
       "teams",
       "mcp"
     ],
     "files": [
       ".gitignore"
-    ]
+    ],
+    "seed": {
+      ".agents/user-profile.md": ".agents/user-profile.template.md",
+      ".gitignore": ".gitignore"
+    }
   },
   "local": "^\\.agents/(sessions\\.json(\\..*\\.tmp)?|claims\\.md(\\..*\\.tmp)?|logs/sessions\\.jsonl|kit-alignment\\.json(\\..*\\.tmp)?|kit\\.lock\\.json|tasks/.+|queue\\.md|toolbox\\.json)$"
 }

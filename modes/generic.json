@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "generic",
+  "label": "Genel proje",
+  "match": { "projectKind": ["generic", "service-cli", "monorepo", "ops-infra", "mcp-server", "desktop-tauri"] },
+  "packs": [],
+  "roles": [
+    { "id": "implementation", "label": "Uygulayıcı", "owns": ["*"] },
+    { "id": "review", "label": "Bağımsız inceleyici", "review": true }
+  ],
+  "gates": [
+    { "id": "kit-verify", "stage": "Review", "command": "node scripts/kit.mjs verify --strict --compact" }
+  ],
+  "docs": [],
+  "release": { "artifact": "etiketli sürüm (git tag)", "command": "" },
+  "discovery": [
+    {
+      "id": "first-release",
+      "question": "İlk sürümün sınırı ne olsun?",
+      "options": [
+        { "value": "core", "label": "Yalnız çekirdek akış", "tradeoff": "Hızlı teslim; kenar durumları sonraki sürümde" },
+        { "value": "complete", "label": "Tam kapsam", "tradeoff": "Geç teslim; geri bildirim gecikir" }
+      ],
+      "recommended": "core"
+    }
+  ]
+}

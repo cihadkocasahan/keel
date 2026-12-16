@@ -98,7 +98,7 @@ test('semver karşılaştırması', () => {
   assert.equal(semverCmp('0.9.0', '0.10.0'), -1);
 });
 
-test('karar tablosu: ekle, güncelle, kit-new, sil, koru; seed ve blok; göç bir kez', () => withFixture(async ({ kit, project }) => {
+test('karar tablosu: ekle, güncelle, ez+arşiv, arşive; seed ve blok; göç bir kez; hiçbir şey silinmez', () => withFixture(async ({ kit, project }) => {
   put(project, '.agents/bin/b.ps1', 'b elle\n');
   put(project, '.agents/bin/elle-silinen.ps1', 'x elle\n');
   put(project, '.agents/claims.md', '# claims proje notu\n');
@@ -111,11 +111,12 @@ test('karar tablosu: ekle, güncelle, kit-new, sil, koru; seed ve blok; göç bi
   const plan = await upgradeProject(kit, project, { dryRun: false, git: false });
   const by = Object.fromEntries(plan.actions.map((a) => [a.path, a.action]));
   assert.equal(by['.agents/bin/a.ps1'], 'update');
-  assert.equal(by['.agents/bin/b.ps1'], 'kit-new');
+  assert.equal(by['.agents/bin/b.ps1'], 'replace');
   assert.equal(by['.agents/bin/yeni.ps1'], 'add');
-  assert.equal(by['.agents/bin/eski.ps1'], 'remove');
-  assert.equal(by['.agents/bin/lib/tek.mjs'], 'remove');
-  assert.equal(by['.agents/bin/elle-silinen.ps1'], 'keep');
+  assert.equal(by['.agents/bin/eski.ps1'], 'retire');
+  assert.equal(by['.agents/bin/lib/tek.mjs'], 'retire');
+  assert.equal(by['.agents/bin/elle-silinen.ps1'], 'retire');
+  assert.match(plan.archive, /^\.agentwork\/archive\/\d{8}-\d{6}-1\.0\.0-to-1\.1\.0$/);
   assert.equal(by['.agents/yeni-seed.md'], 'add');
   assert.equal(by['.agents/claims.md'], undefined, 'var olan seed projenindir');
   assert.equal(by['AGENTS.md'], 'block');
@@ -123,29 +124,37 @@ test('karar tablosu: ekle, güncelle, kit-new, sil, koru; seed ve blok; göç bi
   assert.deepEqual(plan.manual.map((m) => m.path).sort(), ['.agents/bin/b.ps1', '.agents/bin/elle-silinen.ps1']);
 
   assert.equal(read(project, '.agents/bin/a.ps1'), 'a v2\n');
-  assert.equal(read(project, '.agents/bin/b.ps1'), 'b elle\n', 'elle değişen ezilmez');
-  assert.equal(read(project, '.agents/bin/b.ps1.kit-new'), 'b v2\n');
+  assert.equal(read(project, '.agents/bin/b.ps1'), 'b v2\n', 'elle değişen ezilir');
+  assert.equal(read(project, `${plan.archive}/.agents/bin/b.ps1`), 'b elle\n', 'proje sürümü arşivde');
+  assert.ok(!existsSync(path.join(project, '.agents/bin/b.ps1.kit-new')), '.kit-new yazılmaz');
   assert.equal(read(project, '.agents/bin/yeni.ps1'), 'yeni v2\n');
   assert.ok(!existsSync(path.join(project, '.agents/bin/eski.ps1')));
   assert.ok(!existsSync(path.join(project, '.agents/bin/lib')), 'boş klasör kalkar');
-  assert.equal(read(project, '.agents/bin/elle-silinen.ps1'), 'x elle\n');
+  assert.equal(read(project, `${plan.archive}/.agents/bin/eski.ps1`), 'eski v1\n', 'kalkan dosya arşivde');
+  assert.equal(read(project, `${plan.archive}/.agents/bin/lib/tek.mjs`), 'tek v1\n');
+  assert.ok(!existsSync(path.join(project, '.agents/bin/elle-silinen.ps1')));
+  assert.equal(read(project, `${plan.archive}/.agents/bin/elle-silinen.ps1`), 'x elle\n');
+  const list = read(project, `${plan.archive}/ARCHIVE.md`);
+  for (const f of ['b.ps1', 'eski.ps1', 'tek.mjs', 'elle-silinen.ps1']) assert.ok(list.includes(f), `ARCHIVE.md ${f} satırı`);
+  assert.ok(existsSync(path.join(project, '.agentwork/README.md')), 'çalışma alanı açıklaması yazılır');
   assert.equal(read(project, '.agents/claims.md'), '# claims proje notu\n');
   assert.equal(read(project, 'AGENTS.md'), `# P\n\nProje satırı.\n\n${KIT_BEGIN}\nKit kuralı v2\n${KIT_END}\n\nSon satır.\n`);
   assert.equal(read(project, 'goc.txt'), 'çalıştı\n');
 
   const lock = readLock(project);
   assert.equal(lock.kit.version, '1.1.0');
-  assert.ok(lock.files['.agents/bin/elle-silinen.ps1'], 'korunan dosya kilitte kalır');
+  assert.ok(!lock.files['.agents/bin/elle-silinen.ps1'], 'arşive giden dosya kilitten düşer');
   assert.ok(!lock.files['.agents/bin/eski.ps1']);
   const card = JSON.parse(read(project, 'agent.config.json'));
   assert.equal(card.kitVersion, '1.1.0');
   assert.deepEqual(card.history.at(-1).action, 'upgrade');
   assert.equal(card.history.at(-1).from, '1.0.0');
 
-  // İkinci çalıştırma: göç yok, yalnız manual satırları açık kalır.
+  // İkinci çalıştırma: göç yok, yapılacak iş yok.
   const again = await upgradeProject(kit, project, { dryRun: false, git: false });
   assert.deepEqual(again.migrations, []);
-  assert.deepEqual(again.actions.map((a) => a.action).sort(), ['keep', 'kit-new']);
+  assert.deepEqual(again.actions, []);
+  assert.deepEqual(again.manual, []);
   assert.equal(read(project, 'goc.txt'), 'çalıştı\n', 'göç tekrar çalışmaz');
 }));
 
@@ -209,4 +218,32 @@ test('kit.mjs upgrade CLI: gerçek kitle kurulan proje güncel; --json plan veri
     assert.match(adrReadme, /\[ADR 0001 — İlk karar\]\(0001-ilk-karar\.md\)/);
     assert.equal(JSON.parse(cli('upgrade', project, '--dry-run', '--json').stdout).adrList, false);
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+});
+
+test('eski yükseltmeden kalan .kit-new dosyası arşive toplanır', () => withFixture(async ({ kit, project }) => {
+  put(project, '.agents/bin/a.ps1.kit-new', 'a eski kit-new\n');
+  writeKit(kit, '1.1.0', v2Files, { block: 'Kit kuralı v2' });
+  const plan = await upgradeProject(kit, project, { dryRun: false, git: false });
+  assert.ok(plan.actions.some((a) => a.path === '.agents/bin/a.ps1.kit-new' && a.action === 'retire'));
+  assert.ok(!existsSync(path.join(project, '.agents/bin/a.ps1.kit-new')));
+  assert.equal(read(project, `${plan.archive}/.agents/bin/a.ps1.kit-new`), 'a eski kit-new\n');
+}));
+
+test('0.43.0 göçü: .zwork/ içeriği .agentwork/ altına taşınır, çakışan ezilmez', async () => {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-zw-'));
+  try {
+    put(tmp, '.zwork/memory/notes.jsonl', 'eski not\n');
+    put(tmp, '.zwork/ref/dump.txt', 'referans\n');
+    put(tmp, '.agentwork/memory/notes.jsonl', 'yeni not\n');
+    const mig = await import(new URL('../migrations/0.43.0.mjs', import.meta.url).href);
+    assert.deepEqual(mig.before({ target: tmp, dryRun: true }), ['.zwork/ → .agentwork/']);
+    assert.ok(existsSync(path.join(tmp, '.zwork')), 'dry-run dokunmaz');
+    mig.before({ target: tmp, dryRun: false });
+    assert.ok(!existsSync(path.join(tmp, '.zwork')), 'eski klasör kalkar');
+    assert.equal(read(tmp, '.agentwork/ref/dump.txt'), 'referans\n');
+    assert.equal(read(tmp, '.agentwork/memory/notes.jsonl'), 'yeni not\n', 'hedefteki ezilmez');
+    assert.equal(read(tmp, '.agentwork/archive/legacy-zwork/memory/notes.jsonl'), 'eski not\n', 'çakışan eski arşivde');
+    assert.ok(existsSync(path.join(tmp, '.agentwork/README.md')));
+    assert.deepEqual(mig.before({ target: tmp, dryRun: false }), [], 'tekrar çalıştırılabilir');
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
 });

@@ -41,6 +41,7 @@ Okumadan dosya yazma. `CONTEXT.md` yoksa veya bayatsa ilk iş onu güncellemek. 
 - **R8 — Branch standardı.** `develop` = günlük iş; `master` = milestone kapanınca merge + tag (`main` dalı kullanılmaz). Projelerde dal seçimi `branchStrategy` (ADR 0017).
 - **R9 — Odak kilidi ve iş sırası.** Tek aktif iş; doğrulanıp bitmeden başka konuya geçme (kullanıcı açıkça "elindekini durdur" demedikçe). Araya giren ayrı istek `node scripts/kit.mjs queue add "<iş>" --p P0|P1|P2`, önemi belirsiz söz `--later` ile sıraya girer; iş bitince sırayı mevcut duruma göre yeniden düzenle, sonra sıradakine geç (`odak-sira`, ADR 0023).
 - **R10 — Araç disiplini.** Betik yazmadan önce sırayla: oturumdaki MCP aracı → kit komutu (`kit.mjs help`) → projenin kayıtlı aracı (`kit.mjs toolbox`) → stack'in kendi aracı → yeni araç Node'da. Aynı ihtiyaç ikinci kez geliyorsa geçici betik yazma, `kit.mjs toolbox new` ile kalıcı araca çevir (`arac-disiplini`).
+- **R11 — Push öncesi remote kontrolü.** `git push` (ve `fetch`/`pull` dışı remote yazma) öncesi `git fetch --all` koş, her remote için `git rev-list --count <dal>..<remote>/<dal>` ile ayrışmayı ölç. Remote'ta olup bizde olmayan commit varsa önce birleştir (`merge`/`rebase`), sonra push'la; sessizce üzerine yazma, `--force` kullanma. Birden çok remote tanımlıysa (ör. `origin` + `github`) hepsini ayrı ayrı denetle.
 
 ## 3. Komutlar
 
@@ -57,6 +58,7 @@ Skill dizini (orkestratör `kit-akis`; ayrıntı skill'de, burada yalnız ne zam
 | Projeyi kitle hizalama, kit güncellemesini projelere taşıma | `kit-upgrade` → `upgrade-onarim` |
 | Standarda / tek dile uyum (`kit.mjs conform`) | `uyum-denetimi` |
 | Yeni projenin ilk görüşmesi, tarif eksik | `proje-tarifi` |
+| Karar noktaları ve alternatifler (mod, kapsam, platform), plan öncesi | `kesif-gorusmesi` |
 | Dile/teknolojiye özgü kod (Rust, Python, TS/JS, React, HTML/CSS, Delphi, Pascal, Go, SQL, shell, PowerShell, Docker, JSON/YAML, Markdown) | stack paketi skill'i (`skills/README.md` → Stack paketleri; seçim `kit.mjs packs`) |
 | Kod/kontrat değişti, doküman, ADR | `docs-sync` |
 | Hedefi dilimlere bölme, spec, alt dilim, sprint | `coding-work-plan` → `plan-to-spec` → `spec-to-slices` → `sprint-plan` |

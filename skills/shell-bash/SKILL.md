@@ -1,9 +1,10 @@
 ---
 name: shell-bash
 description: "Bash/POSIX kabuk betiği yazar ve inceler: set -euo pipefail, tırnaklanmış değişkenler, güvenli geçici dosya, taşınabilirlik ve shellcheck kapısı. Kurulum, derleme, CI veya bakım betiği yazılırken ya da incelenirken kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: "(kök skill)"
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: "(kök skill)"
 ---
 
 # Shell (Bash) — güvenli betik

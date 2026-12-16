@@ -6,6 +6,7 @@
 *.log
 
 # araç çalışma klasörü (ajan koşuları)
+.agentwork/
 .zwork/
 
 # ekip kütüğü (yerel yürütme kaydı)

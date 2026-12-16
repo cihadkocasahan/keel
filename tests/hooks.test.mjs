@@ -47,10 +47,10 @@ test('yükseltme izni kaybolmuş hook\'u yeniden çalıştırılabilir yapar', (
 
 test('yükseltme eksik .gitignore satırlarını (yerel bellek) ekler, planda gösterir; ikinci kez bir şey yapmaz', () => withLite(async (root) => {
   const gi = path.join(root, '.gitignore');
-  writeFileSync(gi, readFileSync(gi, 'utf8').split(/\r?\n/).filter((l) => !l.includes('.zwork')).join('\n'));
+  writeFileSync(gi, readFileSync(gi, 'utf8').split(/\r?\n/).filter((l) => !l.includes('.agentwork') && !l.includes('.zwork')).join('\n'));
   const plan = await planUpgrade(kit, root, { git: false });
-  assert.ok(plan.reconcile.some((c) => c.path === '.gitignore' && c.reason.includes('/.zwork/memory/')));
+  assert.ok(plan.reconcile.some((c) => c.path === '.gitignore' && c.reason.includes('/.agentwork/')));
   await upgradeProject(kit, root, { git: false });
-  assert.ok(readFileSync(gi, 'utf8').includes('/.zwork/memory/'));
+  assert.ok(readFileSync(gi, 'utf8').includes('/.agentwork/'));
   assert.deepEqual((await planUpgrade(kit, root, { git: false })).reconcile, []);
 }));

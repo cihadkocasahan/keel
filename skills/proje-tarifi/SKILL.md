@@ -1,9 +1,10 @@
 ---
 name: proje-tarifi
 description: "Projenin tarifini çıkarır: önce algılanabileni (stack, dal, bellek, araç) ölçer, kullanıcıya yalnız algılanamayanı tek mesajda sorar (amaç, alan, bitiş ölçütü, kısıtlar, gereken ekip/skill), cevabı CONTEXT.md, agent.config.json ve AGENTS.md proje bölümüne yazar, sonra stack ve proje skill'lerini seçtirir. Yeni projenin ilk oturumunda ya da open 'Proje tarifi: eksik' dediğinde kullanılır."
-version: 0.1.1
-updated: 2026-12-12
-based_on: kit-akis, skill-uretici, ADR 0020
+metadata:
+  version: 0.1.1
+  updated: 2026-12-12
+  based_on: kit-akis, skill-uretici, ADR 0020
 ---
 
 # Proje Tarifi — ilk görüşme

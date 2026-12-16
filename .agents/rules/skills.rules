@@ -31,6 +31,7 @@ dal-stratejisi	component	dal stratejisi: dal açma, birleştirme, sürüm
 upgrade-onarim	component	yükseltme sonrası denetim ve onarım (.kit-new, eski komut, kırık referans)
 uyum-denetimi	component	kit standardına ve tek komut diline uyum (kit.mjs conform)
 proje-tarifi	component	ilk görüşme: algılanamayanı sorar, tarifi kaydeder, skill seçtirir
+kesif-gorusmesi	component	karar noktalarını seçenek ve öneriyle sorar, karar günlüğüne yazar
 python-core	capability	stack paketi py: tipli Python, pytest, ruff
 typescript-core	capability	stack paketi ts: strict TypeScript, tsc kapısı
 javascript-core	capability	stack paketi js/ts: modern JS ve Node
@@ -44,6 +45,9 @@ json-yaml	capability	stack paketi base: JSON/YAML yapılandırma
 delphi-core	capability	stack paketi delphi: kodlama/CRLF korumalı Delphi
 pascal-fpc	capability	stack paketi pascal: Free Pascal ve Lazarus
 go-core	capability	stack paketi go: hata sarmalama, context, -race
+flutter-core	capability	stack paketi flutter: widget, durum, platform kanalı, analyze/test
+kotlin-android	capability	stack paketi kotlin: izin, bileşen ömrü, coroutine, testDebugUnitTest
+swift-ios	capability	stack paketi swift: uzantı, App Group, XCTest
 sql-core	capability	stack paketi sql: parametreli sorgu ve göç
 shell-bash	capability	stack paketi shell: güvenli Bash betiği
 powershell-core	capability	stack paketi powershell: StrictMode, 5.1/7 uyumu

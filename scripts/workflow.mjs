@@ -264,7 +264,7 @@ async function main() {
   }
   const root = resolve(args.root ?? '.');
   requireThat(existsSync(root), 'Proje dizini bulunamadı.');
-  const runs = join(root, '.zwork', 'workflow-runs');
+  const runs = join(root, '.agentwork', 'workflow-runs');
   if (action === 'start') {
     requireThat(!(args.file && args.recipe), 'Bir tarif kaynağı seçin.');
     const recipe = args.file ?? args.recipe ?? 'lite';

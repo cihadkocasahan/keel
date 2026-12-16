@@ -1,9 +1,10 @@
 ---
 name: rust-testing
 description: "Rust test katmanını kurar: birim, entegrasyon, özellik tabanlı testler ve DB fixture'ları. Yeni davranış test edilirken veya kapsam düşükken kullanılır."
-version: 0.1.0
-updated: 2026-11-15
-based_on: rust-core
+metadata:
+  version: 0.1.0
+  updated: 2026-11-15
+  based_on: rust-core
 ---
 
 # Rust Testing — test piramidi ve fixture'lar
