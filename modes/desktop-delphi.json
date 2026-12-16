@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "desktop-delphi",
+  "label": "Delphi masaüstü",
+  "match": { "projectKind": ["desktop-delphi"] },
+  "packs": ["delphi", "pascal", "sql", "powershell"],
+  "roles": [
+    { "id": "delphi", "label": "Delphi geliştirici (VCL/FMX)", "owns": ["*.pas", "*.dfm", "*.fmx", "*.dpr", "*.dproj"] },
+    { "id": "data", "label": "Veritabanı erişimi", "owns": ["*.sql"] },
+    { "id": "form-review", "label": "DFM/PAS eşleşme ve kodlama inceleyicisi", "review": true }
+  ],
+  "gates": [
+    { "id": "msbuild", "stage": "Review", "command": "msbuild <proje>.dproj /t:Build /p:Config=Release" },
+    { "id": "dunitx", "stage": "Review", "command": "<test>.exe --exitbehavior:Continue" },
+    { "id": "dfm-pas-pair", "stage": "Review", "command": "her .dfm için aynı adlı .pas var; kodlama korunmuş (CRLF, ANSI/UTF-8)" }
+  ],
+  "docs": ["form envanteri", "veritabanı bağlantı haritası", "kurulum ve imza adımları"],
+  "release": { "artifact": "imzalı exe ve kurulum paketi", "command": "msbuild /p:Config=Release; imzala; kurulum betiği" },
+  "discovery": [
+    {
+      "id": "ui-framework",
+      "question": "Arayüz çatısı hangisi?",
+      "options": [
+        { "value": "vcl", "label": "VCL", "tradeoff": "Yalnız Windows; olgun bileşenler" },
+        { "value": "fmx", "label": "FMX", "tradeoff": "Çok platform; bileşen ve görünüm farkları" }
+      ],
+      "recommended": "vcl"
+    },
+    {
+      "id": "db-access",
+      "question": "Veritabanına nasıl erişilecek?",
+      "options": [
+        { "value": "firedac", "label": "FireDAC", "tradeoff": "Gömülü, çok sürücü" },
+        { "value": "legacy", "label": "Mevcut bileşen (ADO/BDE/3. parti)", "tradeoff": "Eski kodla uyum; göç borcu" }
+      ],
+      "recommended": "firedac"
+    },
+    {
+      "id": "legacy-units",
+      "question": "Eski birimlerle uyum zorunlu mu?",
+      "options": [
+        { "value": "keep", "label": "Evet, arayüz değişmesin", "tradeoff": "Güvenli; yeniden düzenleme sınırlı" },
+        { "value": "refactor", "label": "Hayır, yeniden düzenlenebilir", "tradeoff": "Temiz yapı; regresyon riski" }
+      ],
+      "recommended": "keep"
+    }
+  ]
+}

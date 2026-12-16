@@ -151,7 +151,7 @@ test('mevcut proje: önizleme yazmaz, hizalama hook/profil/ekip/tarif/koşuyu ko
   assert.equal(started.status, 0, started.stderr);
   const runInfo = JSON.parse(started.stdout);
   assert.equal(runInfo.steps[0].id, 'check');
-  assert.equal(git(p, 'check-ignore', '-q', '--', `.zwork/workflow-runs/${runInfo.id}/0000000001.json`).status, 0, 'yerel koşular Git dışında');
+  assert.equal(git(p, 'check-ignore', '-q', '--', `.agentwork/workflow-runs/${runInfo.id}/0000000001.json`).status, 0, 'yerel koşular Git dışında');
 
   assert.equal(run(['align', p, '--apply']).status, 0);
   assert.ok(readFileSync(profileFile).equals(before.profile), 'profil korunur');

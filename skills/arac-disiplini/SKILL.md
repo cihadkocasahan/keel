@@ -1,9 +1,10 @@
 ---
 name: arac-disiplini
 description: "Bir iş için betik ya da komut yazmadan önce hangi aracın kullanılacağını belirler: önce oturumdaki MCP araçları, sonra kit komutları, projenin kayıtlı araçları (kit.mjs toolbox), stack'in kendi aracı; yeni araç gerekirse Node. Aynı ihtiyaç için tekrar tekrar ps1/py/js yazılmasını fark edip kalıcı araca çevirir. Betik yazmadan önce, aynı işi ikinci kez yaparken ve oturum kapanışında kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: kit-akis, ADR 0015, ADR 0023
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: kit-akis, ADR 0015, ADR 0023
 ---
 
 # Araç Disiplini — rastgele betik yok, tekrar eden iş araca

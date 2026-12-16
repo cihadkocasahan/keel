@@ -1,9 +1,10 @@
 ---
 name: delphi-core
 description: "Delphi (Object Pascal, VCL/FMX) kodu yazar ve inceler: dosya kodlaması ve CRLF koruma, DFM/PAS eşleşmesi, try/finally ile kaynak yönetimi, msbuild/dcc derlemesi ve DUnitX testi. Delphi biriminde, formunda veya projesinde değişiklik yapılırken kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: "Awesome-Delphi-AI (cihadkocasahan) — Legacy Workflows, AST/DFM, Testing bölümleri"
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: "Awesome-Delphi-AI (cihadkocasahan) — Legacy Workflows, AST/DFM, Testing bölümleri"
 ---
 
 # Delphi Core — eski kodu bozmadan değiştirmek

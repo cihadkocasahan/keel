@@ -1,9 +1,10 @@
 ---
 name: json-yaml
 description: "JSON ve YAML yapılandırma dosyası yazar ve inceler: şema doğrulama, tutarlı girinti, YAML tuzakları (norway, tırnaksız sürüm), sırların dışarıda tutulması ve makineyle düzenleme. CI, Docker Compose, uygulama ayarı veya veri dosyası değişirken kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: "(kök skill)"
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: "(kök skill)"
 ---
 
 # JSON / YAML — doğru yapılandırma

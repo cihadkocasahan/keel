@@ -22,7 +22,7 @@ function withProject(strategy, fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-wt-'));
   const root = path.join(tmp, 'p');
   try {
-    const r = node(kitCli, ['init', 'Paralel Proje', '--path', root, '--git', '--branch-strategy', strategy, '--non-interactive'], kit);
+    const r = node(kitCli, ['init', 'Paralel Proje', '--path', root, '--git', '--branch-strategy', strategy, '--no-sdlc', '--non-interactive'], kit);
     assert.equal(r.status, 0, out(r));
     git(root, ['config', 'user.name', 'test']);
     git(root, ['config', 'user.email', 'test@example.invalid']);

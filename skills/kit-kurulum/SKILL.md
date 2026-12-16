@@ -1,9 +1,10 @@
 ---
 name: kit-kurulum
 description: "Kiti bir bilgisayara kurar ya da kaldırır: kit klasörünü kullanıcı düzeyinde kaydeder (AGENT_KIT_DIR ve yapılandırma dosyası), seçilen ajan araçlarına (Claude Code, Codex, Kiro, Antigravity) global skill'leri ve kit komutunu kurar. Boş bilgisayarda ilk kurulumda, 'kit klasörü bilinmiyor' uyarısında ya da yeni araç eklenince kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: project-bootstrap, kit-akis, ADR 0021
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: project-bootstrap, kit-akis, ADR 0021
 ---
 
 # Kit Kurulum — makine düzeyi

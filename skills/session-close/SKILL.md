@@ -1,9 +1,10 @@
 ---
 name: session-close
 description: "Oturum kapanışında çalışır: doğrulamayı yeşile alır, canlı durumu, changelog'u ve devir notunu yazar, oturum kaydını kapatır; bir sonraki oturumun sıfırdan başlamasını engeller. İş bittiğinde, oturum kapanırken veya başka ajana devretmeden önce kullanılır."
-version: 0.6.0
-updated: 2026-12-12
-based_on: kit-akis
+metadata:
+  version: 0.6.0
+  updated: 2026-12-12
+  based_on: kit-akis
 ---
 
 # Session Close — kapanış ve devir

@@ -1,13 +1,14 @@
 // verify.mjs — .agents/rules/audit.rules kurallarını uygular (scripts/verify.ps1 ile eşdeğer).
 // Yalnız Node standart kütüphanesi; PowerShell gerekmez.
+import { checkSkillFrontmatter } from './skill-frontmatter.mjs';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { checkBranches } from './branch.mjs';
 import { readConfig } from './util.mjs';
 
-// .zwork: araç çalışma klasörü; worktrees/.qoder/samples: dış ajan iş ağacı ve örnek dokümanlar — denetim dışı.
-const SKIP_DIRS = new Set(['.git', 'node_modules', '.answers', 'templates', '.zwork', 'worktrees', '.qoder', 'samples']);
+// .agentwork: araç çalışma klasörü; worktrees/.qoder/samples: dış ajan iş ağacı ve örnek dokümanlar — denetim dışı.
+const SKIP_DIRS = new Set(['.git', 'node_modules', '.answers', 'templates', '.agentwork', '.zwork', 'worktrees', '.qoder', 'samples']);
 const CODE_SPAN = /`[^`]*`/g;
 const ANCHOR = /<!--\s*@id:([A-Z0-9_]+)([^>]*)-->/g;
 
@@ -251,6 +252,11 @@ export function verify(rootArg, { env = process.env } = {}) {
           }
         }
         if (!ok) add(r.severity, r.id, `${r.message} (beklenen alanlar: ${r.arg2})`, rel(f));
+        // SKILL.md açık standarda uymalı (skill-frontmatter.mjs): name = klasör, uzunluklar, izinli üst düzey alanlar.
+        if (ok && path.basename(f) === 'SKILL.md') {
+          const issues = checkSkillFrontmatter(content, path.basename(path.dirname(f)));
+          if (issues.length) add(r.severity, r.id, `SKILL.md açık standart dışı: ${issues.join('; ')}`, rel(f));
+        }
       }
     },
     'ref-integrity'(r) {

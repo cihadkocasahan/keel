@@ -1,8 +1,9 @@
 ---
 name: uygulama-kontrolu
 description: "Spec'e göre yazılan değişikliği bağımsız denetler: AC kapsaması, test kanıtı, sözleşme ihlali. Kod incelemesi veya 'bu iş bitti mi' sorusunda kullanılır."
-version: 0.1.0
-updated: 2026-11-15
+metadata:
+  version: 0.1.0
+  updated: 2026-11-15
 ---
 
 # Uygulama Kontrolü

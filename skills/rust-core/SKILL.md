@@ -1,9 +1,10 @@
 ---
 name: rust-core
 description: "Idiyomatik Rust yazar ve inceler: tip-önce tasarım, ownership/borrow disiplini, tipli hata yönetimi ve clippy kapısı. Rust kodu yazılırken, incelenirken veya refactor edilirken kullanılır."
-version: 0.1.0
-updated: 2026-11-15
-based_on: "(kök skill)"
+metadata:
+  version: 0.1.0
+  updated: 2026-11-15
+  based_on: "(kök skill)"
 ---
 
 # Rust Core — idiyomatik yazım ve inceleme

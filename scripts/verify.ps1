@@ -36,8 +36,8 @@ if (-not $Legacy) { Write-Host '[UYARI] node bulunamadı: PowerShell yedek denet
 
 $script:failCount = 0
 $script:warnCount = 0
-# .zwork: araç çalışma klasörü; worktrees/.qoder/samples: dış ajan iş ağacı ve örnek dokümanlar — denetim dışı.
-$skipDirs = @('.git', 'node_modules', '.answers', 'templates', '.zwork', 'worktrees', '.qoder', 'samples')
+# .agentwork (eski adı .zwork): araç çalışma klasörü; worktrees/.qoder/samples: dış ajan iş ağacı ve örnek dokümanlar — denetim dışı.
+$skipDirs = @('.git', 'node_modules', '.answers', 'templates', '.agentwork', '.zwork', 'worktrees', '.qoder', 'samples')
 
 function Add-Finding {
     param([string]$Severity, [string]$Id, [string]$Message, [string]$File)

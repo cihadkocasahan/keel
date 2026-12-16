@@ -1,9 +1,10 @@
 ---
 name: rust-db
 description: "sqlx ile PostgreSQL erişimini kurar: migration, transaction sınırı, bağlantı havuzu, N+1 önleme. Veritabanı işi yazılırken veya yavaş sorgu incelenirken kullanılır."
-version: 0.1.0
-updated: 2026-11-15
-based_on: rust-core
+metadata:
+  version: 0.1.0
+  updated: 2026-11-15
+  based_on: rust-core
 ---
 
 # Rust DB — sqlx/PostgreSQL erişim katmanı

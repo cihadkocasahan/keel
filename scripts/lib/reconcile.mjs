@@ -1,6 +1,6 @@
 // reconcile.mjs — yükseltmenin sürümden bağımsız hizalama adımları. Kit dosya tablosu ve göçler sürüme bağlıdır;
 // buradakiler her `upgrade`/`adopt`ta denetlenir ve yalnız eksik olanı yazar (tekrar çalıştırılabilir):
-//   - .gitignore: oturum kayıtları ve yerel bellek (.zwork/memory) git dışında
+//   - .gitignore: oturum kayıtları ve yerel bellek (.agentwork/memory) git dışında
 //   - .githooks: hook'lar çalıştırılabilir (dosya izni + git dizini kipi)
 //   - ajan araçlarının tanımları: skill köprüleri ve oturum açılış hook'u (tools.mjs, ADR 0018); köprüler git dışı
 // Dönen dizi değişen (dryRun: değişecek) yolları ve kısa nedeni taşır.
@@ -13,12 +13,14 @@ import { BRIDGES, toolSurfaces } from './tools.mjs';
 // init.mjs → initCoordination ile aynı liste (yeni projede orası yazar).
 export const COORDINATION_IGNORES = ['.agents/sessions.json', '.agents/sessions.json.*.tmp', '.agents/logs/sessions.jsonl', '.agents/kit-alignment.json.*.tmp',
   '/.devin/developer.local.json', '/.devin/developer.local.json.*.tmp'];
-export const ZWORK_IGNORES = ['/.zwork/workflow-runs/', '/.zwork/memory/', '/.zwork/worktrees/'];
+// Çalışma alanının tamamı yereldir (workspace.mjs); eski ad .zwork da göç bitene dek git dışında kalır.
+export const WORKSPACE_IGNORES = ['/.agentwork/', '/.zwork/'];
+export const ZWORK_IGNORES = WORKSPACE_IGNORES;
 
 // bridges: köprü olan (ya da kurulacak) skill dizinleri; gerçek dizin git dışına alınmaz.
 export function missingIgnores(lines, bridges = []) {
   const wanted = [...COORDINATION_IGNORES];
-  if (!lines.includes('.zwork/') && !lines.includes('/.zwork/')) wanted.push(...ZWORK_IGNORES);
+  for (const w of WORKSPACE_IGNORES) if (!lines.includes(w) && !lines.includes(w.slice(1))) wanted.push(w);
   for (const b of bridges) if (!lines.includes(b) && !lines.includes('/' + b) && !lines.includes('**/' + b)) wanted.push('/' + b);
   return wanted.filter((l) => !lines.includes(l));
 }

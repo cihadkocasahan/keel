@@ -1,9 +1,10 @@
 ---
 name: rust-pro-coder
 description: "Rust'un tüm yüzeyini (ownership/lifetime, trait sistemi, async, unsafe/FFI, makrolar, performans, API/semver, araç zinciri) kapsayan kıdemli seviye yazma ve inceleme yeteneği; sıfırdan crate yazarken, karmaşık derleyici hatası çözerken veya Rust PR'ı incelerken kullanılır."
-version: 0.1.0
-updated: 2026-11-16
-based_on: rust-core, rust-api, rust-db, rust-testing (üst küme)
+metadata:
+  version: 0.1.0
+  updated: 2026-11-16
+  based_on: rust-core, rust-api, rust-db, rust-testing (üst küme)
 ---
 
 # Rust Pro Coder — kıdemli Rust mühendisi

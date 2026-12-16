@@ -1,9 +1,10 @@
 ---
 name: plan-to-spec
 description: "İş planındaki bir dilimi koddan önce uygulanabilir spec'e çevirir: kapsam sınırı, davranış, arayüz sözleşmesi, AC→test eşlemesi ve geri alma ile `specs/NNN-<slug>/spec.md` üretir; dilim uygulanmaya başlamadan önce kullanılır."
-version: 0.1.0
-updated: 2026-11-16
-based_on: spec-yazimi (ekip üyesi), coding-work-plan
+metadata:
+  version: 0.1.0
+  updated: 2026-11-16
+  based_on: spec-yazimi (ekip üyesi), coding-work-plan
 ---
 
 # Plandan Spec — dilim sözleşmesi

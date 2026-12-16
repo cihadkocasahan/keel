@@ -1,9 +1,10 @@
 ---
 name: dal-stratejisi
 description: "Projenin dal stratejisini (develop-master, trunk, gitflow) okur ve uygular: günlük işin hangi dalda yapılacağı, ne zaman birleştirileceği, sürüm etiketinin nereye konacağı ve eksik dalın nasıl kurulacağı. Dal açılırken, birleştirilirken, sürüm ya da sprint kapanırken veya open eksik dal gösterdiğinde kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: kit-akis, ADR 0017
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: kit-akis, ADR 0017
 ---
 
 # Dal Stratejisi — dal açma, birleştirme, sürüm

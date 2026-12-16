@@ -1,9 +1,10 @@
 ---
 name: kit-akis
 description: "Kitin iş akışı orkestratörü: oturum başından kapanışa hangi durumda hangi skill'in okunacağını söyler (açılış, adım commit'i, kapanış/devir, kit yükseltmesi, doküman, sprint, dal, skill üretimi). Her oturumun başında ve 'şimdi ne yapmalıyım', 'hangi skill' sorusunda kullanılır."
-version: 0.3.0
-updated: 2026-12-12
-based_on: AGENTS.md §3 skill dizini, ADR 0019, ADR 0023
+metadata:
+  version: 0.3.0
+  updated: 2026-12-12
+  based_on: AGENTS.md §3 skill dizini, ADR 0019, ADR 0023
 ---
 
 # Kit Akışı — orkestratör
@@ -42,7 +43,8 @@ based_on: AGENTS.md §3 skill dizini, ADR 0019, ADR 0023
 | Dal açma, birleştirme, sürüm etiketi | `dal-stratejisi` |
 | Aynı iş ikinci kez elle anlatılıyor; yeni skill/ekip | `skill-uretici` |
 | İlk oturum, `open` "Proje tarifi: eksik" diyor; proje yönü değişti | `proje-tarifi` |
-| Yükseltme `Denetim` satırında FAIL/WARN, `[manual]`, `.kit-new`; yükseltmeden sonra kırılan | `upgrade-onarim` |
+| Ürün ya da büyük özellik başlıyor; karar noktaları, alternatifler, proje modu | `kesif-gorusmesi` |
+| Yükseltme `Denetim` satırında FAIL/WARN, `[manual]` (arşivdeki eski hali incele); yükseltmeden sonra kırılan | `upgrade-onarim` |
 | "Standarda / tek dile uyuyor muyuz", sprint kapanışı bakımı | `uyum-denetimi` |
 | Dile/teknolojiye özgü kod yazma ya da inceleme (Rust, Python, TS/JS, React, HTML/CSS, Delphi, Pascal, Go, SQL, shell, PowerShell, Docker) | stack paketi skill'i: open raporundaki Skill: satırı; paket eksikse `kit.mjs packs --add <paket>` ve `kit.mjs upgrade` |
 | `verify` kırmızısının kök nedeni | `audit-triage` |

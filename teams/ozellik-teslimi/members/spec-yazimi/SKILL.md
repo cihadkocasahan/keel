@@ -1,8 +1,9 @@
 ---
 name: spec-yazimi
 description: "PRD'deki bir maddeyi uygulanabilir teknik spec'e çevirir; kabul kriterleri ve test planı üretir. Bir FR uygulanmaya hazırlanırken veya 'spec yaz' denildiğinde kullanılır."
-version: 0.1.0
-updated: 2026-11-15
+metadata:
+  version: 0.1.0
+  updated: 2026-11-15
 ---
 
 # Spec Yazımı

@@ -1,9 +1,10 @@
 ---
 name: session-openup
 description: "Her oturumun başında çalışır: açılış raporunu (open) alır, kit hizasını ve denetimi okur, canlı durumu ve son devri okur, gerekirse oturum kaydı açar; işi tek cümlelik plana indirir. 'Nerede kaldık', 'bugün ne yapıyoruz' sorusunda veya devir teslimden sonra kullanılır."
-version: 0.6.0
-updated: 2026-12-12
-based_on: kit-akis
+metadata:
+  version: 0.6.0
+  updated: 2026-12-12
+  based_on: kit-akis
 ---
 
 # Session Openup — oturum açılışı
@@ -38,7 +39,7 @@ based_on: kit-akis
 5. `CONTEXT.md` → Şu an neredeyiz, Sıradaki adım, Açık sorular; `docs/handoff.md` → yarım kalan iş. Tek cümleye indir. Ayrıntılı kontrol: `node scripts/kit.mjs context open --compact`; işe özel devir kimliği verildiyse `--handoff-id <kimlik>`.
 6. **Talimat defteri:** kullanıcının bu oturumdaki her talimatını işe başlamadan yaz: `node scripts/kit.mjs talimat add --said "<söylediği, kısaca kendi sözüyle>" --understood "<senin anladığın>" --plan "<ne yapacaksın>" --done-when "<doğrulanabilir bitti ölçütü>" --session <oturum kimliği varsa>`. Dönen kimliği (`T-YYYYMMDD-NN`) not et; anladığın talimattan farklıysa kullanıcı defterden görür. Sır, token ve parola yazma. Açık talimatlar: `talimat list --open`.
 7. `.agents/user-profile.md` içindeki tarzı ve öncelikleri oku. `İş sırası` satırına göre: aktif iş varsa ona devam et; yoksa sırayı mevcut duruma göre gözden geçirip `node scripts/kit.mjs queue start` ile ilkine başla. Kullanıcının bu oturumdaki isteği aktif işten farklıysa **Odak Kilidi**: `skills/odak-sira/SKILL.md` (sıraya al, elindekini bitir).
-8. Başka ajan da çalışıyorsa ya da devir varsa: `node scripts/kit.mjs session list` ve `git status --short` ile kapsamı gör; kendi kapsamını `node scripts/kit.mjs session start --agent "<ad>" --scope "<kapsam>"` ile al (çakışan kapsam reddedilir). Başka aktif oturum varsa komut sana ayrı bir çalışma ağacı (`.zwork/worktrees/<ad>`) ve dal (`feature/<ad>`, dal stratejisinin iş dalından) açar ve yolunu yazar: **bütün düzenleme, checkpoint ve kapıları o ağaçta yap**, ana ağaca dokunma (ADR 0025). Uzak dal modunda (`sessionRemote`) kayıt klonlar arasında paylaşılır, oturum her zaman kendi dalında açılır ve checkpoint dalı uzağa gönderir (ADR 0026). Kimliği not et; kapanışta `session-close` kullanır.
+8. Başka ajan da çalışıyorsa ya da devir varsa: `node scripts/kit.mjs session list` ve `git status --short` ile kapsamı gör; kendi kapsamını `node scripts/kit.mjs session start --agent "<ad>" --scope "<kapsam>"` ile al (çakışan kapsam reddedilir). Başka aktif oturum varsa komut sana ayrı bir çalışma ağacı (`.agentwork/worktrees/<ad>`) ve dal (`feature/<ad>`, dal stratejisinin iş dalından) açar ve yolunu yazar: **bütün düzenleme, checkpoint ve kapıları o ağaçta yap**, ana ağaca dokunma (ADR 0025). Uzak dal modunda (`sessionRemote`) kayıt klonlar arasında paylaşılır, oturum her zaman kendi dalında açılır ve checkpoint dalı uzağa gönderir (ADR 0026). Kimliği not et; kapanışta `session-close` kullanır.
 9. `Dal stratejisi` satırında eksik dal varsa `skills/dal-stratejisi/SKILL.md`.
 10. Açılış raporunu yaz: `Bugün:` tek cümle · `Etkilenecek dosyalar:` 1–3 yol · `İlk komut:` kopyala-çalıştır · riskler (yoksa "risk yok"). Onay beklemeden işe geç.
 <!-- @end -->

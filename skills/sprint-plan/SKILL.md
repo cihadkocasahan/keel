@@ -1,9 +1,10 @@
 ---
 name: sprint-plan
 description: "Alt dilimleri sprintlere böler: her sprintin hedefi, kapsamı, kapasitesi (S/M/L), kapıları ve demo anı ayrı bir `docs/sprint-NNN.md` olarak yazılır; iş dilimlere ayrıldıktan sonra, uygulamaya geçmeden önce kullanılır."
-version: 0.2.1
-updated: 2026-12-12
-based_on: coding-work-plan, spec-to-slices
+metadata:
+  version: 0.2.1
+  updated: 2026-12-12
+  based_on: coding-work-plan, spec-to-slices
 ---
 
 # Sprint Planlama — dilimleri sprintlere bölme

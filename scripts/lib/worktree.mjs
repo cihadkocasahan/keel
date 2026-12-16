@@ -1,7 +1,7 @@
 // worktree.mjs — paralel oturumlar için git worktree ve kısa ömürlü dal (ADR 0025).
 //
 // Bir proje aynı anda birden çok ajanla çalışırken her paralel oturum kendi çalışma ağacında
-// (`.zwork/worktrees/<ajan>-<kısa kimlik>`) ve kendi dalında (`feature/<ajan>-<kısa kimlik>`) çalışır.
+// (`.agentwork/worktrees/<ajan>-<kısa kimlik>`) ve kendi dalında (`feature/<ajan>-<kısa kimlik>`) çalışır.
 // Dal, projenin dal stratejisinin iş dalından açılır (branch.mjs: develop-master/gitflow → develop, trunk → master)
 // ve `session end --merge` ile yine oraya --no-ff birleşir. Oturum kaydı ana çalışma ağacında tek yerde durur:
 // bağlı (linked) worktree'den çalışan komutlar kaydı ana ağaçtaki projeden okur (coordRoot).
@@ -9,8 +9,8 @@ import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 
-export const WORKTREE_DIR = '.zwork/worktrees';
-const EXCLUDE_LINE = '/.zwork/worktrees/';
+export const WORKTREE_DIR = '.agentwork/worktrees';
+const EXCLUDE_LINE = '/.agentwork/worktrees/';
 
 export const gitIn = (cwd, args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
 const out = (r) => (r.status === 0 ? r.stdout.trim() : '');
@@ -63,7 +63,7 @@ export function worktreeOf(anyRoot, branch) {
   return null;
 }
 
-// .zwork/ projenin .gitignore'unda olmayabilir: ağaçlar ana ağacın `git status`'unda görünmesin.
+// .agentwork/ projenin .gitignore'unda olmayabilir: ağaçlar ana ağacın `git status`'unda görünmesin.
 function excludeWorktrees(info) {
   if (!info.common) return;
   const file = path.join(info.common, 'info', 'exclude');

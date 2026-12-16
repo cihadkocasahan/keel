@@ -1,9 +1,10 @@
 ---
 name: project-bootstrap
 description: "Yeni bir projeyi kurmak veya mevcut/eski bir projeyi agentic harness standardina hizalamak icin kullanilir; agent-env-setup BOOTSTRAP.md rehberini calistirir, yalniz kurulum sorularini sorar, dis klasore lite kurulum veya kayipsiz hizalama yapar; projenin amacini kurulumdan sonra proje-tarifi sorar."
-version: 0.2.0
-updated: 2026-12-12
-based_on: session-bootstrap, session-openup
+metadata:
+  version: 0.2.0
+  updated: 2026-12-12
+  based_on: session-bootstrap, session-openup
 ---
 
 # Project Bootstrap — Kurulum ve Hizalama
@@ -25,7 +26,7 @@ based_on: session-bootstrap, session-openup
 <!-- @id:STEPS @required:true -->
 1. Yalnız kurulumun gerektirdiğini sor (cevaplandıysa tekrarlama): proje adı, hedef dış klasör, profil (`lite` önerilen / `full`), `git init`. Stack manifestlerden algılanır; boş klasörde algılanamazsa sor. Amaç, alan, bitiş ölçütü ve kısıtlar kurulumdan sonra projede `proje-tarifi` ile sorulur.
 2. **Yeni veya boş dış klasör (Mod A/B):** `node scripts/kit.mjs init "<Ad>" --path "<Klasor>" --profile lite --stack <stack> [--git] --non-interactive` çalıştır. Kit reposu içine gerçek proje açma.
-3. **Kitle kurulmuş proje (Mod D — Yükseltme, `agent.config.json` var):** Projede `node .agents/bin/kit.mjs upgrade --dry-run` (eski düzende bu komut yoksa kit kökünden `node <kit>/scripts/kit.mjs upgrade "<Klasor>" --dry-run`); kilit yoksa komut kendisi `adopt` yapar. Planı oku, sonra `--dry-run` olmadan uygula. Her `[manual]` satırını çöz: `.kit-new` dosyasını eldeki dosyayla birleştir ve sil; `AGENTS.md.kit-old` varsa projeye özgü satırları proje bölümüne taşı ve sil. `verify` ile bitir, yükseltmeyi ayrı commit at. Kullanıcıya komut çalıştırtma; sonucu (sürüm, değişiklik ve manual sayısı) kısa raporla.
+3. **Kitle kurulmuş proje (Mod D — Yükseltme, `agent.config.json` var):** Projede `node .agents/bin/kit.mjs upgrade --dry-run` (eski düzende bu komut yoksa kit kökünden `node <kit>/scripts/kit.mjs upgrade "<Klasor>" --dry-run`); kilit yoksa komut kendisi `adopt` yapar. Planı oku, sonra `--dry-run` olmadan uygula. Her `[manual]` satırını çöz: dosyanın eski hali `.agentwork/archive/` altındadır (`ARCHIVE.md`), projeye özel kısmı projeye ait yere taşı; `AGENTS.md.kit-old` varsa projeye özgü satırları proje bölümüne taşı ve sil. `verify` ile bitir, yükseltmeyi ayrı commit at. Kullanıcıya komut çalıştırtma; sonucu (sürüm, değişiklik ve manual sayısı) kısa raporla.
 4. **Kitle kurulmamış mevcut proje (Mod C — Hizalama):** Önce `node scripts/kit.mjs align "<Klasor>" --dry-run` ile salt-okunur rapor çıkar, sonra `--apply` (gerekirse `--normalize-branches` ile `main` → `master` + `develop`) ile kayıpsız kurulum yap. Eski `CONTEXT.md` >60 satırsa tarihçeyi `docs/handoffs/`'a arşivle; eski `CLAUDE.md`/`.cursorrules` kurallarını kopyalamadan `AGENTS.md` + `.agents/adapters/`'a taşı.
 5. Makinedeki global dil/stack skill'lerini kopyalamadan `AGENTS.md` tetikleme tablosuna bağla; kendi runtime adaptörünü `.agents/adapters/<runtime>.md`'ye kaydet.
 6. Projede `node .agents/bin/kit.mjs context open --compact` ve `node .agents/bin/kit.mjs verify --compact` (`0 FAIL`; full profilde `scripts/kit.mjs`) çalıştır, sonra `proje-tarifi` ile tarifi al; gerekirse yeni workspace'e devir talimatını ver.

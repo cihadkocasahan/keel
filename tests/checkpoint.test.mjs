@@ -17,7 +17,7 @@ function withProject(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-checkpoint-'));
   const root = path.join(tmp, 'p');
   try {
-    initProject(kit, { name: 'Checkpoint Deneme', target: root, stack: 'generic', log: () => {} });
+    initProject(kit, { name: 'Checkpoint Deneme', target: root, stack: 'generic', sdlc: false, log: () => {} }); // SDLC kapıları: tests/sdlc.test.mjs
     git(root, 'init', '-q');
     git(root, 'config', 'user.name', 't');
     git(root, 'config', 'user.email', 't@local');

@@ -5,10 +5,12 @@
 //        [--milestone "<ad>"] [--evidence <review.json> | --acknowledge-critical] [--include-project-code]
 //        [--no-docs "<neden>"]   doküman kapısını gerekçeyle geçer (gerekçe commit gövdesine yazılır)
 //        [--talimat T-…[,T-…]]  commit'i talimat defteri kaydına bağlar (gövdeye `Talimat:` satırı; kimlik defterde olmalı)
+//        [--trivial "<neden>"]  sdlc.enforce açıkken talimatsız küçük feat/fix (gövdeye `Trivial:` satırı; sdlc.mjs)
 //
 // Çıkış: 0 commit atıldı (veya değişiklik yok) · 1 kapı kırmızı / git hatası · 2 kullanım hatası veya
 // kritik yüzey duraklaması · 3 kit kökünde projelerin commit edilmemiş kodu var.
 // scripts/checkpoint.ps1 bu modüle devreden ince sarmalayıcıdır.
+import { sdlcFindings } from './sdlc.mjs';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -226,6 +228,12 @@ export async function checkpoint(kitRoot, o, log = console.log) {
   const talimat = String(o.talimat ?? '').split(',').map((t) => t.trim()).filter(Boolean);
   const unknown = talimat.filter((t) => !ledger.some((e) => e.id === t));
   if (unknown.length) { log(`  talimat defterde yok: ${unknown.join(', ')} — node <bin>/kit.mjs talimat list`); return 2; }
+  const sdlc = sdlcFindings(target, { message, talimat, trivial: o.trivial, milestone: o.milestone });
+  if (sdlc.length) {
+    log('  SDLC kapısı kırmızı (agent.config.json → sdlc.enforce):');
+    for (const f of sdlc) log(`    - ${f}`);
+    return 1;
+  }
   if (!talimat.length && openEntries(ledger).length) log(`  not: açık talimat var (${openEntries(ledger).map((e) => e.id).join(', ')}); commit'i bağlamak için --talimat <kimlik>`);
 
   let files = o.files ?? null;
@@ -326,7 +334,7 @@ export async function checkpoint(kitRoot, o, log = console.log) {
       if (check.status !== 0) throw fail('Seçilen dosyalarda boşluk hatası var.');
 
       const msgFile = path.join(os.tmpdir(), `checkpoint-msg-${randomUUID().replace(/-/g, '')}.txt`);
-      const trailers = [talimat.length ? `Talimat: ${talimat.join(', ')}` : '', o.noDocs ? `Docs: not updated (${o.noDocs})` : ''].filter(Boolean);
+      const trailers = [talimat.length ? `Talimat: ${talimat.join(', ')}` : '', o.trivial ? `Trivial: ${o.trivial}` : '', o.noDocs ? `Docs: not updated (${o.noDocs})` : ''].filter(Boolean);
       writeFileSync(msgFile, trailers.length ? `${message.trimEnd()}\n\n${trailers.join('\n')}\n` : message);
       let commit;
       try { commit = git(target, ['--literal-pathspecs', 'commit', '-q', '-F', msgFile, '--only', '--', ...staged], { stdio: 'inherit' }); }
@@ -353,7 +361,7 @@ export async function checkpoint(kitRoot, o, log = console.log) {
     }
   }
 
-  // Bellek notu: her kökte yerel (.zwork/memory, git dışı), mem0 bulunursa oraya da (memory-sink.mjs).
+  // Bellek notu: her kökte yerel (.agentwork/memory, git dışı), mem0 bulunursa oraya da (memory-sink.mjs).
   const { memorySink } = await import('./memory-sink.mjs');
   await memorySink(kitRoot, { message, project: path.basename(target), sha, next: nextText });
   return 0;
@@ -370,7 +378,7 @@ export async function runCheckpointCli(o) {
       message: str(o.message), project: str(o.project), files, filesFrom: str(o['files-from']), all: !!o.all,
       sessionId: str(o['session-id']), dryRun: !!o['dry-run'], skipGates: !!o['skip-gates'], noHandoff: !!o['no-handoff'],
       includeProjectCode: !!o['include-project-code'], milestone: str(o.milestone), evidence: str(o.evidence),
-      acknowledgeCritical: !!o['acknowledge-critical'], noDocs: str(o['no-docs']) ?? '', talimat: str(o.talimat) ?? '',
+      acknowledgeCritical: !!o['acknowledge-critical'], noDocs: str(o['no-docs']) ?? '', talimat: str(o.talimat) ?? '', trivial: str(o.trivial) ?? '',
     });
   } catch (e) {
     console.error(`checkpoint: ${e.message}`);

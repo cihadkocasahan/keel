@@ -1,4 +1,4 @@
-// memory-sink.mjs — tur notunu belleğe yazar: her zaman yerel JSONL (.zwork/memory), mem0 bulunursa oraya da.
+// memory-sink.mjs — tur notunu belleğe yazar: her zaman yerel JSONL (.agentwork/memory), mem0 bulunursa oraya da.
 //
 //   node scripts/kit.mjs memory-sink --message "<özet>" [--project <ad>] [--sha <kısa>] [--next "<sıradaki>"] [--state TAMAM]
 //
@@ -50,8 +50,8 @@ export function findMem0({ root = process.cwd(), env = process.env, home = env.U
 // Bellek durumu tek satır: kurulum ve oturum açılışı gösterir. mem0 yoksa önerir, kurmaz.
 export function memoryLine(m) {
   return m.found
-    ? `Bellek: mem0 (${m.sources.join(', ')}) + yerel .zwork/memory`
-    : 'Bellek: yerel (.zwork/memory). mem0 bulunamadı — öneri: mem0 MCP sunucusunu ajan aracının MCP ayarına ekle ya da MEM0_API_KEY tanımla (https://docs.mem0.ai); kit kurmaz';
+    ? `Bellek: mem0 (${m.sources.join(', ')}) + yerel .agentwork/memory`
+    : 'Bellek: yerel (.agentwork/memory). mem0 bulunamadı — öneri: mem0 MCP sunucusunu ajan aracının MCP ayarına ekle ya da MEM0_API_KEY tanımla (https://docs.mem0.ai); kit kurmaz';
 }
 
 // stdio mem0 sunucusuna initialize + add_memory gönderir; başarıda true. settings: eski Zed biçimi
@@ -106,7 +106,7 @@ async function addViaRest(text, metadata, log) {
 export async function memorySink(root, { message, project = '', sha = '', next = '', state = 'TAMAM' }, log = console.log, { mcp = addViaMcp } = {}) {
   if (!message) throw new Error('--message gerekli');
   const note = { at: isoLocal(), project, state, sha, message, next };
-  const dir = path.join(root, '.zwork', 'memory');
+  const dir = path.join(root, '.agentwork', 'memory');
   mkdirSync(dir, { recursive: true });
   const file = path.join(dir, 'notes.jsonl');
   appendFileSync(file, JSON.stringify(note) + '\r\n');

@@ -31,7 +31,7 @@ function withClones(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-remote-'));
   const a = path.join(tmp, 'a'), b = path.join(tmp, 'b'), bare = path.join(tmp, 'origin.git');
   try {
-    const r = node(kitCli, ['init', 'Uzak Proje', '--path', a, '--git', '--branch-strategy', 'develop-master', '--non-interactive'], kit);
+    const r = node(kitCli, ['init', 'Uzak Proje', '--path', a, '--git', '--branch-strategy', 'develop-master', '--no-sdlc', '--non-interactive'], kit);
     assert.equal(r.status, 0, out(r));
     ident(a);
     assert.equal(git(tmp, ['init', '-q', '--bare', bare]).status, 0);
@@ -72,7 +72,7 @@ test('ayrı klonlar aynı kaydı görür; kapsam klonlar arası korunur; teslim 
   assert.match(recB.branch, /^feature\/bulut-[0-9a-f]{8}$/);
   const raw = git(bare, ['show', `${REGISTRY_REF}:sessions.json`]).stdout;
   assert.ok(raw.includes(idB) && !raw.includes('"worktree"') && !raw.includes(b), 'yerel yol uzağa yazılmaz');
-  const wtB = path.join(b, '.zwork/worktrees', recB.branch.replace('feature/', ''));
+  const wtB = path.join(b, '.agentwork/worktrees', recB.branch.replace('feature/', ''));
   assert.ok(existsSync(wtB));
 
   // A, B'nin oturumunu görür ve aynı kapsamla açamaz.
@@ -129,7 +129,7 @@ test('devir klon değiştirir: B bırakır, A aynı daldan sürdürür; kayıt y
   assert.equal(sb.status, 0, out(sb));
   const idB = last(sb);
   const recB = registry(b).find((s) => s.id === idB);
-  const wtB = path.join(b, '.zwork/worktrees', recB.branch.replace('feature/', ''));
+  const wtB = path.join(b, '.agentwork/worktrees', recB.branch.replace('feature/', ''));
   mkdirSync(path.join(wtB, 'lib'), { recursive: true });
   writeFileSync(path.join(wtB, 'lib/x.js'), 'export const x = 1;\n');
   assert.equal(kitIn(wtB)(['checkpoint', '--session-id', idB, '--files', 'lib/x.js', '--no-docs', 'test', '--message', 'feat: x']).status, 0);
@@ -143,7 +143,7 @@ test('devir klon değiştirir: B bırakır, A aynı daldan sürdürür; kayıt y
   const idA = last(sa);
   const recA = registry(a).find((s) => s.id === idA);
   assert.equal(recA.branch, recB.branch);
-  const wtA = path.join(a, '.zwork/worktrees', recA.branch.replace('feature/', ''));
+  const wtA = path.join(a, '.agentwork/worktrees', recA.branch.replace('feature/', ''));
   assert.ok(existsSync(path.join(wtA, 'lib/x.js')), 'B\'nin işi A\'nın ağacında');
 
   // Karşılaştır-değiştir: bayat uçtan yazım reddedilir, güncel uçtan kabul edilir.

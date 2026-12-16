@@ -1,9 +1,10 @@
 ---
 name: spec-to-slices
 description: "Kabul edilmiş bir spec'i, her biri tek doğrulama komutuyla test edilebilen alt dilimlere böler; AC→alt dilim eşlemesini ve sırayı `specs/NNN-<slug>/tasks.md` olarak üretir, kod yazılmadan önce kullanılır."
-version: 0.1.0
-updated: 2026-11-16
-based_on: plan-to-spec, coding-work-plan
+metadata:
+  version: 0.1.0
+  updated: 2026-11-16
+  based_on: plan-to-spec, coding-work-plan
 ---
 
 # Spec'ten Alt Dilim — uygulama kırılımı

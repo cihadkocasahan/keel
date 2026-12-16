@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "web-fullstack",
+  "label": "Fullstack web",
+  "match": { "projectKind": ["web-app"] },
+  "packs": ["ts", "react", "web", "webtest", "sql", "docker"],
+  "roles": [
+    { "id": "frontend", "label": "Ön yüz", "owns": ["src/app/", "src/components/", "web/", "frontend/"] },
+    { "id": "backend", "label": "Arka uç ve API", "owns": ["server/", "api/", "src/server/"] },
+    { "id": "data", "label": "Veri modeli ve göç", "owns": ["migrations/", "prisma/", "db/"] },
+    { "id": "api-review", "label": "API sözleşmesi inceleyicisi", "review": true }
+  ],
+  "gates": [
+    { "id": "typecheck", "stage": "Review", "command": "npx tsc --noEmit" },
+    { "id": "lint", "stage": "Review", "command": "npm run lint" },
+    { "id": "unit", "stage": "Review", "command": "npm test" },
+    { "id": "e2e", "stage": "Release", "command": "npx playwright test" },
+    { "id": "migration-roundtrip", "stage": "Release", "command": "göç ileri ve geri çalışır" }
+  ],
+  "docs": ["API sözleşmesi", "veri modeli", "dağıtım topolojisi"],
+  "release": { "artifact": "konteyner imajı ve göç sırası", "command": "docker build; göçleri uygula" },
+  "discovery": [
+    {
+      "id": "rendering",
+      "question": "Sayfalar nasıl üretilsin?",
+      "options": [
+        { "value": "ssr", "label": "Sunucuda (SSR)", "tradeoff": "SEO ve ilk açılış iyi; sunucu maliyeti" },
+        { "value": "spa", "label": "Tarayıcıda (SPA)", "tradeoff": "Basit barındırma; ilk açılış yavaş" }
+      ],
+      "recommended": "ssr"
+    },
+    {
+      "id": "auth",
+      "question": "Kimlik doğrulama nasıl olsun?",
+      "options": [
+        { "value": "provider", "label": "Hazır sağlayıcı (OAuth/OIDC)", "tradeoff": "Hızlı ve güvenli; dış bağımlılık" },
+        { "value": "own", "label": "Kendi kullanıcı tablomuz", "tradeoff": "Tam kontrol; güvenlik yükü bizde" }
+      ],
+      "recommended": "provider"
+    },
+    {
+      "id": "hosting",
+      "question": "Nerede çalışacak?",
+      "options": [
+        { "value": "container", "label": "Konteyner (kendi sunucu/bulut)", "tradeoff": "Taşınabilir; işletme yükü" },
+        { "value": "platform", "label": "Yönetilen platform", "tradeoff": "Kolay; sağlayıcıya bağlılık" }
+      ],
+      "recommended": "container"
+    }
+  ]
+}

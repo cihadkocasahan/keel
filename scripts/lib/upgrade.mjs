@@ -6,9 +6,12 @@
 //   projede yok                              → add      (yazılır)
 //   projede, yeni kit baytıyla aynı          → —        (dokunulmaz)
 //   projede, kilitteki hash ile aynı          → update   (üzerine yazılır)
-//   projede, ikisinden de farklı (elle)       → kit-new  (<yol>.kit-new yazılır, manual satırı)
-//   kitten kalkmış, kilitteki hash ile aynı   → remove   (silinir, boş klasör kalkar)
-//   kitten kalkmış, elle değiştirilmiş        → keep     (korunur, manual satırı)
+//   projede, ikisinden de farklı (elle)       → replace  (proje sürümü arşive, kit sürümü yerine; manual satırı)
+//   kitten kalkmış, kilitteki hash ile aynı   → retire   (arşive taşınır, boş klasör kalkar)
+//   kitten kalkmış, elle değiştirilmiş        → retire   (arşive taşınır; manual satırı)
+//   eski yükseltmeden kalan <yol>.kit-new     → retire   (arşive taşınır)
+// Arşiv: .agentwork/archive/<zaman>-<eski>-to-<yeni>/ altında aynı göreli yollar + ARCHIVE.md listesi (workspace.mjs).
+// Hiçbir dosya silinmez; kullanıcı birkaç sürüm boyunca arşivi inceleyip hizalamayı oturtur.
 // seed dosyası projenindir: yalnız yoksa yazılır, hiç silinmez. AGENTS.md'de (lite) yalnız
 // kit:begin/kit:end arası değişir; blok yoksa manual satırı. Yapısal adımlar migrations/<sürüm>.mjs
 // (kilitteki sürümden sonra, bu kitin sürümüne kadar, sırayla; her adım tekrar çalıştırılabilir).
@@ -27,6 +30,7 @@ import { createLock, readLock, validateLock, writeLock, LOCK_PATH } from './lock
 import { findBlock, kitBlock, normalizeBlock, replaceBlock } from './block.mjs';
 import { isoLocal, readText } from './util.mjs';
 import { reconcile } from './reconcile.mjs';
+import { ensureWorkspace, workPath, workRel } from './workspace.mjs';
 import { buildIndex } from './index.mjs';
 import { findPsCommands, rewriteProjectCommands } from './commands.mjs';
 import { verify } from './verify.mjs';
@@ -35,6 +39,16 @@ import { missingProjectDocs } from './init.mjs';
 import { adrIndex, adrIndexState } from './adr.mjs';
 
 export const KIT_NEW = '.kit-new';
+
+// Bu yükseltmenin arşiv klasörü (kök-göreli POSIX). Aynı adda klasör varsa sonuna sayı eklenir.
+export function archiveDirFor(target, from, to, now = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  const stamp = `${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}${p(now.getSeconds())}`;
+  const base = `${stamp}-${from}-to-${to}`;
+  let name = base;
+  for (let i = 2; existsSync(workPath(target, 'archive', name)); i++) name = `${base}-${i}`;
+  return workRel('archive', name);
+}
 
 // SemVer karşılaştırması (ön sürüm etiketi sürümden küçük sayılır).
 export function semverCmp(a, b) {
@@ -101,6 +115,7 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
   const rewrites = profile === 'lite' ? pathRewrites(loadPayload(kitRoot)) : [];
   const actions = [];
   const manual = [];
+  const archive = archiveDirFor(target, from, to);
 
   // Paket skill'i projede kilitsiz ve farklı olarak zaten varsa (proje aynı adla kendi skill'ini yazmış):
   // dokunulmaz, kit malı sayılmaz; klasörün tamamı paketten düşer ve not düşülür.
@@ -128,19 +143,21 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
     if (sameOnDisk(abs, entry)) continue;
     const locked = lock.files[rel];
     if (locked && sameOnDisk(abs, locked)) { actions.push({ path: rel, action: 'update', owner: 'kit' }); continue; }
-    actions.push({ path: rel, action: 'kit-new', owner: 'kit' });
-    manual.push({ path: rel, reason: `elle değiştirilmiş; kitin yeni sürümü ${rel}${KIT_NEW} — farkı birleştir, sonra ${rel}${KIT_NEW} dosyasını sil` });
+    actions.push({ path: rel, action: 'replace', owner: 'kit' });
+    manual.push({ path: rel, reason: `elle değiştirilmişti; kit sürümü yazıldı, proje sürümü arşivde (${archive}/${rel}) — farkı incele, projeye özel kısmı proje dosyasına taşı` });
   }
 
   for (const [rel, entry] of Object.entries(lock.files)) {
     if (entry.owner !== 'kit' || manifest.files[rel]) continue;
     const abs = path.join(target, rel);
     if (!existsSync(abs)) continue;
-    if (sameOnDisk(abs, entry)) actions.push({ path: rel, action: 'remove', owner: 'kit' });
-    else {
-      actions.push({ path: rel, action: 'keep', owner: 'kit' });
-      manual.push({ path: rel, reason: 'kitten kaldırıldı ama elle değiştirilmiş; korundu — gerekmiyorsa sil' });
-    }
+    const edited = !sameOnDisk(abs, entry);
+    actions.push({ path: rel, action: 'retire', owner: 'kit', edited });
+    if (edited) manual.push({ path: rel, reason: `kitten kaldırıldı, elle değiştirilmişti; arşive taşındı (${archive}/${rel}) — gerekiyorsa projeye özel yere geri al` });
+  }
+  // Eski sürümlerin bıraktığı <yol>.kit-new dosyaları da arşive toplanır.
+  for (const rel of new Set([...Object.keys(lock.files), ...Object.keys(manifest.files)])) {
+    if (existsSync(path.join(target, rel + KIT_NEW))) actions.push({ path: rel + KIT_NEW, action: 'retire', owner: 'leftover' });
   }
 
   if (profile === 'lite') {
@@ -172,8 +189,8 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
     if (semverCmp(m.version, from) <= 0 || semverCmp(m.version, to) > 0) continue;
     const mod = await import(pathToFileURL(m.file).href);
     const changes = [];
-    if (typeof mod.before === 'function') changes.push(...(await mod.before({ kitRoot, target, dryRun: true, has, lock, manifest }) ?? []));
-    if (typeof mod.after === 'function') changes.push(...(await mod.after({ kitRoot, target, dryRun: true, has, lock, manifest }) ?? []));
+    if (typeof mod.before === 'function') changes.push(...(await mod.before({ kitRoot, target, dryRun: true, has, lock, manifest, archive }) ?? []));
+    if (typeof mod.after === 'function') changes.push(...(await mod.after({ kitRoot, target, dryRun: true, has, lock, manifest, archive }) ?? []));
     migrations.push({ version: m.version, description: String(mod.description ?? ''), changes });
   }
 
@@ -191,7 +208,7 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
 
   // INDEX.md üretilmiş dosyadır (elle düzenlenmez): yükseltme bir şey değiştirirse komut yolları ve sürüm
   // satırı bayatlar; uygulama onu yeniden üretir ki projedeki `index --check` kapısı kırmızıya düşmesin.
-  const changed = actions.some((a) => a.action !== 'keep') || migrations.some((m) => m.changes.length) || projectDocs.length > 0 || adrList || from !== to;
+  const changed = actions.length > 0 || migrations.some((m) => m.changes.length) || projectDocs.length > 0 || adrList || from !== to;
   const index = changed && existsSync(path.join(target, 'INDEX.md'));
 
   return {
@@ -201,6 +218,7 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
     from: { version: from, commit: lock.kit.commit ?? null },
     to: { version: to, commit: manifest.kit.commit ?? null },
     actions,
+    archive,
     migrations,
     reconcile: reconcile(kitRoot, target, { dryRun: true }),
     manual,
@@ -231,19 +249,30 @@ export async function applyUpgrade(kitRoot, plan) {
     if (!plan.migrations.some((x) => x.version === m.version)) continue;
     mods.push(await import(pathToFileURL(m.file).href));
   }
-  const ctx = { kitRoot, target, dryRun: false, has, lock, manifest };
+  const ctx = { kitRoot, target, dryRun: false, has, lock, manifest, archive: plan.archive };
+  const archived = [];
+  ctx.recordArchive = (rel, why) => archived.push({ path: rel, why }); // göçün arşive taşıdığı dosya da listeye girer
   for (const mod of mods) if (typeof mod.before === 'function') await mod.before(ctx);
 
+  ensureWorkspace(target);
+  const toArchive = (rel, why) => {
+    const src = path.join(target, rel);
+    const dst = path.join(target, plan.archive, rel);
+    mkdirSync(path.dirname(dst), { recursive: true });
+    writeFileSync(dst, readFileSync(src));
+    archived.push({ path: rel, why });
+  };
   for (const a of plan.actions) {
     const abs = path.join(target, a.path);
-    if (a.action === 'add' || a.action === 'update' || a.action === 'kit-new') {
+    if (a.action === 'add' || a.action === 'update' || a.action === 'replace') {
       const entry = manifest.files[a.path];
       const bytes = kitBytes(kitRoot, plan.profile, rewrites, a.path, entry);
       if (sha256(bytes) !== entry.sha256) throw new Error(`kit baytı yükle uyuşmuyor: ${a.path}`);
-      const out = a.action === 'kit-new' ? abs + KIT_NEW : abs;
-      mkdirSync(path.dirname(out), { recursive: true });
-      writeFileSync(out, bytes);
-    } else if (a.action === 'remove') {
+      if (a.action === 'replace') toArchive(a.path, 'elle değiştirilmişti; yerine kit sürümü yazıldı');
+      mkdirSync(path.dirname(abs), { recursive: true });
+      writeFileSync(abs, bytes);
+    } else if (a.action === 'retire') {
+      toArchive(a.path, a.owner === 'leftover' ? 'eski yükseltmeden kalan .kit-new' : a.edited ? 'kitten kalktı; elle değiştirilmişti' : 'kitten kalktı');
       rmSync(abs);
       removeEmptyParents(target, a.path);
     } else if (a.action === 'block') {
@@ -262,20 +291,21 @@ export async function applyUpgrade(kitRoot, plan) {
   if (adrIndexState(target).stale) adrIndex(target, { log: () => {} });
 
   for (const mod of mods) if (typeof mod.after === 'function') await mod.after(ctx);
+  if (archived.length) {
+    const lines = [`# Yükseltme arşivi — kit ${plan.from.version} → ${plan.to.version}`, '',
+      `- **Tarih:** ${isoLocal()}`, `- **Proje:** ${target}`, '',
+      'Bu klasördeki dosyalar yükseltmede ezildi ya da kitten kalktı. Silinmedi; incele, gerekeni projeye özel yere taşı.',
+      'Projede kalan sürümle karşılaştırmak için: `git diff --no-index <bu klasör>/<yol> <yol>`', '',
+      '| Dosya | Neden |', '|---|---|', ...archived.map((x) => `| \`${x.path}\` | ${x.why} |`), ''];
+    writeFileSync(path.join(target, plan.archive, 'ARCHIVE.md'), lines.join('\n'));
+    plan.archived = archived;
+  }
   // Hook baytı yazılınca izin kaybolur; eski kurulumlarda hiç verilmemişti (git hook'u atlar).
   reconcile(kitRoot, target);
 
-  // Kilit yeni yükle yazılır: elle değiştirilen dosya (kit-new) projede farklı kalır, status onu "değişti" gösterir.
-  // Kitten kalkıp elle değiştirildiği için korunan dosya eski hash'iyle kilitte kalır: silinene kadar
-  // status "değişti" der ve sonraki yükseltme manual satırını yeniden açar.
+  // Kilit yeni yükle yazılır: elle değişenin proje sürümü arşivdedir, diskteki dosya artık kitinkiyle aynıdır.
   const answers = lock.answers && typeof lock.answers === 'object' ? lock.answers : {};
   const next = createLock(manifest, { answers });
-  const kept = plan.actions.filter((a) => a.action === 'keep');
-  if (kept.length) {
-    const files = { ...next.files };
-    for (const a of kept) files[a.path] = { sha256: lock.files[a.path].sha256, owner: 'kit' };
-    next.files = Object.fromEntries(Object.keys(files).sort().map((k) => [k, files[k]]));
-  }
   writeLock(target, next);
 
   if (card) {
@@ -307,7 +337,7 @@ export async function applyUpgrade(kitRoot, plan) {
   }
 }
 
-const LABELS = { add: 'ekle', update: 'güncelle', 'kit-new': 'kit-new', remove: 'sil', keep: 'koru', block: 'blok' };
+const LABELS = { add: 'ekle', update: 'güncelle', replace: 'ez+arşiv', retire: 'arşive', block: 'blok' };
 
 export function publicPlan(plan) {
   const { _internal, ...rest } = plan;
@@ -320,6 +350,7 @@ export function printPlan(plan, { dryRun, log = console.log }) {
   log(`upgrade: ${plan.target}`);
   log(`  kit ${plan.from.version}${fromC} → ${plan.to.version}${toC} · ${plan.profile}`);
   for (const a of plan.actions) log(`  [${LABELS[a.action]}] ${a.path}`);
+  if (plan.actions.some((a) => a.action === 'replace' || a.action === 'retire')) log(`  [arşiv] ${plan.archive}/ (ezilen ve kalkan dosyalar burada toplanır, ARCHIVE.md listesiyle)`);
   for (const m of plan.migrations) {
     log(`  [göç] ${m.version}: ${m.description}`);
     for (const c of m.changes) log(`         ${c}`);
@@ -330,7 +361,7 @@ export function printPlan(plan, { dryRun, log = console.log }) {
   if (plan.adrList) log('  [hizala] docs/adr/README.md (ADR listesi kendiliğinden üretilir)');
   if (plan.index) log('  [dizin] INDEX.md yeniden üretilir');
   for (const m of plan.manual) log(`  [manual] ${m.path} — ${m.reason}`);
-  const changes = plan.actions.filter((a) => a.action !== 'keep').length + plan.migrations.reduce((n, m) => n + m.changes.length, 0) + (plan.reconcile ?? []).length + (plan.projectDocs ?? []).length + (plan.adrList ? 1 : 0);
+  const changes = plan.actions.length + plan.migrations.reduce((n, m) => n + m.changes.length, 0) + (plan.reconcile ?? []).length + (plan.projectDocs ?? []).length + (plan.adrList ? 1 : 0);
   if (!changes && !plan.manual.length && plan.from.version === plan.to.version) log('Güncel: değişiklik yok.');
   else log(`Plan: ${changes} değişiklik, ${plan.manual.length} manual${dryRun ? ' (dry-run: dosya yazılmadı)' : ''}`);
 }

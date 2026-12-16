@@ -1,9 +1,10 @@
 ---
 name: css-core
 description: "CSS yazar ve inceler: tasarım değişkenleri, mobil önce düzen (flex/grid), özgüllüğü düşük seçiciler, erişilebilir renk ve odak, açık/koyu tema. Stil dosyası, tema veya duyarlı düzen yazılırken ya da incelenirken kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: "(kök skill)"
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: "(kök skill)"
 ---
 
 # CSS Core — sürdürülebilir stil

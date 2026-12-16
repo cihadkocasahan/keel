@@ -1,9 +1,10 @@
 ---
 name: go-core
 description: "Go kodu yazar ve inceler: küçük paketler, açık hata dönüşü ve sarmalama, context ile iptal, goroutine sızıntısı önleme, go vet/test -race kapısı. Go paketi, servisi veya CLI'ı yazılırken, incelenirken ya da refactor edilirken kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: "(kök skill)"
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: "(kök skill)"
 ---
 
 # Go Core — sade ve eşzamanlı güvenli Go

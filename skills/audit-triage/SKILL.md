@@ -1,9 +1,10 @@
 ---
 name: audit-triage
 description: "`verify` FAIL/WARN çıktısını kök nedene indirir: kural → dosya → düzeltme sırası çıkarır, düzeltmeyi doğru katmanda (kit kökü ya da proje) yapar ve `verify --strict` 0 olana kadar doğrular; denetim kırmızıyken, CI kırıldığında veya yükseltme sonrası kırmızıda kullanılır."
-version: 0.2.0
-updated: 2026-12-12
-based_on: kit-akis, kit-yonetimi
+metadata:
+  version: 0.2.0
+  updated: 2026-12-12
+  based_on: kit-akis, kit-yonetimi
 ---
 
 # Denetim Triyajı — kırmızıyı kök nedene indirme

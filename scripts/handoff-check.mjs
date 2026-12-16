@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 // Kök: kit deposunda <kök>/scripts, üretilen projede <kök>/.agents/bin (ADR 0016).
 const root = basename(here) === 'bin' && basename(dirname(here)) === '.agents' ? resolve(here, '..', '..') : resolve(here, '..');
-const skipDirs = new Set(['.git', 'node_modules', '.answers', 'templates', '.zwork']);
+const skipDirs = new Set(['.git', 'node_modules', '.answers', 'templates', '.agentwork', '.zwork']);
 
 const fails = [];
 const pass = (name) => console.log(`[PASS] ${name}`);

@@ -1,9 +1,10 @@
 ---
 name: session-bootstrap
 description: "Her oturum başında hangi AI platformunda (Claude Code, Codex, Copilot, Gemini, Kiro, Cursor, Windsurf, Zed, Trae, Qoder, Antigravity, CodeBuddy, Devin, AutoClaw) çalıştığını klasör/env imzalarıyla tespit eder, evrensel kit yapısının yerinde olup olmadığını denetler, eksikse kurar ve oturumu hizalı başlatır; “nerede çalışıyorum”, “yapı hazır mı”, oturum açılışı dendiğinde kullanılır."
-version: 0.1.0
-updated: 2026-11-16
-based_on: session-openup, kit-yonetimi
+metadata:
+  version: 0.1.0
+  updated: 2026-11-16
+  based_on: session-openup, kit-yonetimi
 ---
 
 # Session Bootstrap — platform tespiti ve yapı hizası

@@ -34,5 +34,5 @@ R25	FAIL	ref-integrity	.		Referans bütünlüğü bozuk: manifest çıktısı ve
 R26	WARN	max-lines	CONTEXT.md	120	tarihçeyi docs/handoff.md veya arşive taşı.
 R27	WARN	max-lines	AGENTS.md	320	detayları skill veya ADR'ye ayır.
 R32	FAIL	generated-integrity	AGENTS.md,CONTEXT.md,CHANGELOG.md		Üretilen dosyada kaçış bozulması (kontrol karakteri / açılmamış değişken).
-R33	FAIL	path-refs	AGENTS.md,BOOTSTRAP.md,.agents/workflows,.agents/adapters	.agents/sessions.json,.agents/logs/,.agents/kit-alignment.json,.agents/kit.lock.json,.agents/skills,.claude/skills,.kiro/skills,docs/handoffs/,tools/,.agents/project-workflow.json,specs/,research/,.agents/queue.md,.agents/toolbox.json	Ajanın okuduğu metin var olmayan yola yönlendiriyor; yolu düzelt veya metni kaldır.
+R33	FAIL	path-refs	AGENTS.md,BOOTSTRAP.md,.agents/workflows,.agents/adapters	.agents/sessions.json,.agents/logs/,.agents/kit-alignment.json,.agents/kit.lock.json,.agents/skills,.claude/skills,.kiro/skills,docs/handoffs/,tools/,.agents/project-workflow.json,specs/,research/,.agents/queue.md,.agents/toolbox.json,docs/decisions.md,.agentwork/	Ajanın okuduğu metin var olmayan yola yönlendiriyor; yolu düzelt veya metni kaldır.
 R34	WARN	branch-strategy			Dal stratejisi (agent.config.json → branchStrategy) depo dallarıyla uyuşmuyor; align --normalize-branches veya ADR 0017.

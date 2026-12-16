@@ -1,9 +1,10 @@
 ---
 name: template-designer
 description: "Yeni doküman tipini designer brifiyle tasarlar: `designer/briefs/<id>.json` yazar, `node scripts/kit.mjs new-template` ile `templates/<id>.md` + `.agents/schemas/<id>.json` üretir ve R14 paritesini doğrular; yeni doküman tipi veya şema değişikliği gerektiğinde kullanılır."
-version: 0.1.0
-updated: 2026-11-16
-based_on: kit-yonetimi, designer/DESIGNER.md
+metadata:
+  version: 0.1.0
+  updated: 2026-11-16
+  based_on: kit-yonetimi, designer/DESIGNER.md
 ---
 
 # Şablon Tasarımcısı — brif → şablon + şema

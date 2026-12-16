@@ -24,8 +24,8 @@ function fixture(root) {
   cli('session', 'end', `--id=${b}`, '--summary=ok', '--verification=verify 0', `--path=${root}`);
   cli('session', 'release', `--id=${c}`, `--path=${root}`);
   id(['start', '--agent=d', '--scope=src']);
-  mkdirSync(path.join(root, '.zwork/memory'), { recursive: true });
-  writeFileSync(path.join(root, '.zwork/memory/notes.jsonl'), '{}\n\n{}\n');
+  mkdirSync(path.join(root, '.agentwork/memory'), { recursive: true });
+  writeFileSync(path.join(root, '.agentwork/memory/notes.jsonl'), '{}\n\n{}\n');
   return { a, b, c };
 }
 

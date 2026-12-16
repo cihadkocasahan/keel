@@ -41,7 +41,7 @@ export function readRecipe(srcAbs) {
   const manifest = JSON.parse(readText(manifestPath));
   // carry: cevaplarla üretilemeyen ama projenin parçası olan yollar (kod, test, araç); kaynaktan birebir taşınır.
   const carry = (manifest.carry ?? []).filter(Boolean).map(String);
-  // Proje tarifleri paylaşılır; çalıştırma kayıtları yerel .zwork altında kalır.
+  // Proje tarifleri paylaşılır; çalıştırma kayıtları yerel .agentwork altında kalır.
   const covered = carry.some((c) => ['.devin', WORKFLOW_RECIPES].includes(posix(c.trim()).replace(/\/+$/, '')));
   if (!covered && existsSync(path.join(srcAbs, WORKFLOW_RECIPES)) && statSync(path.join(srcAbs, WORKFLOW_RECIPES)).isDirectory()) carry.push(WORKFLOW_RECIPES);
   return { manifest, carry, documents: manifest.documents ?? [], skills: manifest.skills ?? [] };
@@ -157,8 +157,8 @@ export async function rebuildProject(kitRoot, { project, target = '', force = fa
   }
   // Aynı projenin yerel yürütme kayıtlarını koru; test kopyasına taşıma.
   if (buildAbs === srcAbs) {
-    const runs = path.join(baseline, '.zwork/workflow-runs');
-    if (existsSync(runs)) copyCarry(runs, path.join(buildAbs, '.zwork/workflow-runs'));
+    const runs = path.join(baseline, '.agentwork/workflow-runs');
+    if (existsSync(runs)) copyCarry(runs, path.join(buildAbs, '.agentwork/workflow-runs'));
   }
 
   runProjectKit(buildAbs, ['index'], () => {});

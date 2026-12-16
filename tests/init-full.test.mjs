@@ -28,6 +28,7 @@ test('yeni full proje: kit dosyaları birebir, kilit full, künye full, denetim 
   assert.equal(lock.profile, 'full');
   const manifest = buildManifest(kit, { profile: 'full', git: false });
   for (const [rel, f] of Object.entries(manifest.files)) {
+    if (f.owner === 'seed') { assert.ok(existsSync(path.join(target, rel)), rel); continue; } // tohum: şablondan yazılır, sonra projenin
     assert.equal(sha256(readFileSync(path.join(target, rel))), f.sha256, rel);
   }
   const card = JSON.parse(readFileSync(path.join(target, 'agent.config.json'), 'utf8'));

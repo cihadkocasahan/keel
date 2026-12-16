@@ -1,9 +1,10 @@
 ---
 name: platform-adapter
 description: "Her platformun okuduğu talimat/hook/steering yüzeyini tespit eder ve yalnız işaretçi adaptör tasarlar (kopya değil): Claude Code SessionStart hook, Kiro steering, Cursor rules, Gemini context.fileName, Copilot instructions. Proje mi kullanıcı mı sorusunu ayırır; “hook kur”, “steering ekle”, “bu editör beni görsün” dendiğinde kullanılır."
-version: 0.1.0
-updated: 2026-11-16
-based_on: session-bootstrap, kit-yonetimi
+metadata:
+  version: 0.1.0
+  updated: 2026-11-16
+  based_on: session-bootstrap, kit-yonetimi
 ---
 
 # Platform Adaptörü — hook, steering ve talimat tasarımı

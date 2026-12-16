@@ -1,9 +1,10 @@
 ---
 name: {{ANS:SKILL_NAME}}
 description: "{{ANS:DESCRIPTION}}"
-version: {{ANS:VERSION}}
-updated: {{ANS:DATE}}
-based_on: {{ANS:BASED_ON}}
+metadata:
+  version: {{ANS:VERSION}}
+  updated: {{ANS:DATE}}
+  based_on: {{ANS:BASED_ON}}
 ---
 
 # {{ANS:TITLE}}

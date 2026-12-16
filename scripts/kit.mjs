@@ -134,6 +134,8 @@ const COMMANDS = {
     : (console.error('install kitin kendi klasöründen çalışır: node <kit>/scripts/kit.mjs install (ya da npx agent-env-setup install)'), 2)),
   uninstall: (o) => lazy('./lib/install.mjs', 'runUninstallCli')({ dryRun: !!o['dry-run'], asJson: !!o.json }),
   packs: (o) => lazy('./lib/packs.mjs', 'runPacksCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, add: o.add && o.add !== true ? String(o.add) : '', remove: o.remove && o.remove !== true ? String(o.remove) : '', set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json }),
+  mode: (o) => lazy('./lib/mode.mjs', 'runModeCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json, kitRoot: findKit(defaultRoot) ?? defaultRoot }),
+  discover: (o) => lazy('./lib/discover.mjs', 'runDiscoverCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, answers: o.answers && o.answers !== true ? String(o.answers) : '', asJson: !!o.json, kitRoot: findKit(defaultRoot) ?? defaultRoot }),
   talimat: (o) => lazy('./lib/talimat.mjs', 'runTalimatCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, said: o.said, understood: o.understood, plan: o.plan, doneWhen: o['done-when'], session: o.session, result: o.result, evidence: o.evidence, note: o.note, open: !!o.open, json: !!o.json }),
   queue: (o) => lazy('./lib/queue.mjs', 'runQueueCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, p: o.p ?? o.prio, later: !!o.later, note: o.note, force: !!o.force, json: !!o.json, dryRun: !!o['dry-run'] }),
   toolbox: (o) => lazy('./lib/toolbox.mjs', 'runToolboxCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, desc: o.desc, run: o.run, file: o.file, force: !!o.force, json: !!o.json }),
@@ -146,7 +148,7 @@ komutlar:
   open     oturum açılış raporu: Stack / Skill / Ekip / Mod / Eksik + denetim + kit hizası  (--root --task "<görev>" --json --hook: araç hook'u, çıkış 0)
   verify   audit.rules kurallarını uygular  (--root <klasör> --strict --compact)
   init     [kit] yeni proje kurar: lite (varsayılan, etkileşimsiz) veya --profile full
-           ("<Ad>" --path <klasör> --stack auto --packs auto|a,b --git --docs --force --branch-strategy develop-master|trunk|gitflow)
+           ("<Ad>" --path <klasör> --stack auto --packs auto|a,b --git --docs --force --branch-strategy develop-master|trunk|gitflow --no-sdlc)
            --align: mevcut projeyi kayıpsız hizalar (proje malı korunur, .agents/kit-alignment.json)
            full: project şemasını sorar (--non-interactive varsayılanlar, --answers <json>)
   workflow-init [kit] projeye ekip ve kapı profilini yazar, varsa korur  (--root <proje> --stack generic)
@@ -166,7 +168,7 @@ komutlar:
   project-workflow ekip profili (inspect) ve teslim kanıtı denetimi (verify --stage --revision --evidence --candidate --area)
   fill     şema cevaplarını şablon anchor'larına basar  (<şema> --answers <dosya> --out <yol> --only a.md,b.md --root)
   ask      şemanın sorularını sorar, .answers/<id>.json yazar  (<şema> --answers --non-interactive --force --root)
-  memory-sink tur notunu yerel belleğe (.zwork/memory), varsa mem0'a yazar  (--message --project --sha --next --state)
+  memory-sink tur notunu yerel belleğe (.agentwork/memory), varsa mem0'a yazar  (--message --project --sha --next --state)
   index    INDEX.md üretir; --check güncel mi (0 güncel, 1 bayat)  (--root <klasör> --check --json)
   upgrade  projeyi kitin sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .kit-new + manual  (<proje> --dry-run --json)
            projede: <proje> verilmez, kit künyeden (sourceKit), AGENT_KIT_DIR'den, makine kurulumundan ya da ~/.agent-env-setup'tan bulunur
@@ -188,6 +190,8 @@ komutlar:
   install  [kit] makine kurulumu: kit klasörünü kaydeder (AGENT_KIT_DIR + yapılandırma), araçlara global skill, kit komutu  (--claude --codex --kiro --antigravity --all --kit-dir --no-env --no-shim --dry-run --json)
   uninstall  makine kurulumunu geri alır (skill'ler, AGENT_KIT_DIR, kit komutu, yapılandırma); kit klasörüne dokunmaz  (--dry-run --json)
   packs    stack skill paketleri: seçili, algılanan, eksik; künyeyi değiştirir, dosyaları upgrade yazar  (--root <proje> --add a,b --remove a --set auto|a,b --json)
+  mode     proje modu (arketip): türüne göre paket, rol, kapı, doküman, sürüm çıktısı ve keşif soruları  (--root <proje> --set <id>|auto --json)
+  discover keşif görüşmesi: modun karar noktaları seçenek ve öneriyle; cevaplar docs/decisions.md karar günlüğüne  (--root <proje> --answers <json> --json)
            paketler: base rust ts js react web webtest py go delphi pascal sql shell powershell docker
   queue    iş sırası (odak kilidi): tek aktif iş, öncelikli sıra, değerlendirilecekler; .agents/queue.md  (list | add "<iş>" --p P0|P1|P2 --later --note
            | start [<n>] --force | done [<n>] --note | prio <n> <P0|P1|P2|?> | move <n> <m> | drop <n> --note | import)

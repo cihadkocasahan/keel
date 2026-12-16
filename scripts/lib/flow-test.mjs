@@ -13,7 +13,7 @@ import { newTemplate, newSkills, newTeam } from './make.mjs';
 import { callMcp, mcpText } from './alignment-test.mjs';
 
 // Kopyaya girmeyenler: Git geçmişi, yerel çalışma alanları, bağımlılıklar.
-const SKIP = new Set(['.git', 'projects', 'kits', 'node_modules', 'target', 'site', '.zwork']);
+const SKIP = new Set(['.git', 'projects', 'kits', 'node_modules', 'target', 'site', '.agentwork', '.zwork']);
 
 export function copyKit(kitRoot, dest) {
   mkdirSync(dest, { recursive: true });

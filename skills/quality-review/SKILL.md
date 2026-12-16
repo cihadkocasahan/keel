@@ -1,9 +1,10 @@
 ---
 name: quality-review
 description: "Üretilen artefaktın türüne (skill, ekip, şablon+şema, spec, alt dilim, PRD, ADR, araştırma, proje/kit) göre kalite profilini seçer; makine kapılarını çalıştırır ve lens'li bulgu raporuyla geçti/koşullu/red kararı verir; devir öncesi kullanılır."
-version: 0.2.0
-updated: 2026-12-12
-based_on: audit-triage, kit-akis
+metadata:
+  version: 0.2.0
+  updated: 2026-12-12
+  based_on: audit-triage, kit-akis
 ---
 
 # Kalite Kontrol — türe göre denetim

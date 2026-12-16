@@ -1,9 +1,10 @@
 ---
 name: javascript-core
 description: "JavaScript ve Node kodu yazar ve inceler: ES modülleri, async/await hata yönetimi, bağımlılık ve kilit dosyası düzeni, node --test veya projenin test aracı. JS modülü, Node betiği ya da CLI yazılırken veya incelenirken kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: "(kök skill)"
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: "(kök skill)"
 ---
 
 # JavaScript Core — modern JS ve Node

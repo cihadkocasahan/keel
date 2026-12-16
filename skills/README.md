@@ -43,6 +43,9 @@ Dil ve teknoloji skill'leri paket olarak gelir. Lite proje yalnız künyedeki (`
 | webtest | webapp-testing | yalnız seçimle (Python Playwright ister) |
 | py | python-core | pyproject.toml, requirements.txt |
 | go | go-core | go.mod |
+| flutter | flutter-core | pubspec.yaml |
+| kotlin | kotlin-android | *.kt, *.kts |
+| swift | swift-ios | *.swift |
 | delphi | delphi-core | .dproj, .dpr, .groupproj |
 | pascal | pascal-fpc | .lpi, .lpr, .pp; Delphi projesi olmadan .pas |
 | sql | sql-core | .sql |

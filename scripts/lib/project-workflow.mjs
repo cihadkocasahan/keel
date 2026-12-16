@@ -6,6 +6,7 @@
 //
 // Ekip ve kapı profilini yazmak init'in işidir (kit.mjs init / workflow-init); profil tablosu burada tek kaynaktır.
 // scripts/project-workflow.ps1 bu modüle devreden ince sarmalayıcıdır.
+import { resolveMode } from './mode.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -43,7 +44,14 @@ export function workflowProfile(target, stack, prof) {
     roles.push(area);
     gates.push({ id: `${area}-acceptance`, stages: ['Release'], area, independent: false });
   }
-  return { schema: 1, stack, projectKind: prof.projectKind, stacks: prof.stacks, team: 'teams/project-delivery/TEAM.md', roles, signals, gates };
+  // Proje modu (mode.mjs): modun rolleri ve kapıları eklenir; kapı komutu Review/Release kanıtında aranır.
+  let mode = null;
+  try { mode = resolveMode(target).mode; } catch { mode = null; }
+  if (mode) {
+    for (const r of mode.roles ?? []) if (!roles.includes(r.id)) roles.push(r.id);
+    for (const g of mode.gates ?? []) gates.push({ id: `mode-${g.id}`, stages: [g.stage], area: `mode:${mode.id}`, independent: false, command: g.command });
+  }
+  return { schema: 1, stack, projectKind: prof.projectKind, stacks: prof.stacks, mode: mode?.id ?? null, team: 'teams/project-delivery/TEAM.md', roles, signals, gates };
 }
 
 // Proje içi göreli yol; dışarı taşan, mutlak veya bağlantı (symlink/junction) üzerinden geçen yol reddedilir.

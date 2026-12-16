@@ -1,9 +1,10 @@
 ---
 name: python-core
 description: "Python kodu yazar ve inceler: tip ipuçları, sanal ortam ve bağımlılık düzeni, pytest ile test, ruff/mypy kapısı. Python modülü, betiği veya paketi yazılırken, incelenirken ya da refactor edilirken kullanılır."
-version: 0.1.0
-updated: 2026-12-12
-based_on: "(kök skill)"
+metadata:
+  version: 0.1.0
+  updated: 2026-12-12
+  based_on: "(kök skill)"
 ---
 
 # Python Core — tipli, test edilmiş Python
