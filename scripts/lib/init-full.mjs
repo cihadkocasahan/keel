@@ -31,7 +31,7 @@ import { findMem0, memoryLine } from './memory-sink.mjs';
 import { reconcile } from './reconcile.mjs';
 import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './branch.mjs';
 
-const PROJECT_OWNED = ['AGENTS.md', 'CONTEXT.md', 'README.md', '.gitignore', 'docs'];
+const PROJECT_OWNED = ['AGENTS.md', 'CONTEXT.md', 'README.md', '.gitignore', '.editorconfig', 'docs'];
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 const git = (cwd, args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
 

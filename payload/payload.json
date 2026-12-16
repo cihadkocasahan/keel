@@ -162,6 +162,7 @@
       ]
     },
     "seed": {
+      ".editorconfig": ".editorconfig",
       ".agents/adapters/README.md": ".agents/adapters/README.md",
       ".agents/claims.md": ".agents/claims.md",
       ".agents/user-profile.md": ".agents/user-profile.template.md"
