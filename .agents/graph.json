@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 11,
+  "queueLastId": 13,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -309,6 +309,20 @@
       "type": "queue",
       "title": "Kendi kendini geliştiren proje yapılandırması: ilk kurulumdan sonraki ilk oturumda ve her upgrade'den sonra kit repoyu tarar (stack, modüller, tekrar eden iş, Q-010 mod kararı) ve eksik skill/ekip/subagent tanımlarını gerekçeli olarak iş sırasına koyar; sırası gelince üretir (skill-uretici, new-team, runtime subagent tanımı: .claude/agents vb.); üretilenler kayda girer (ne için, hangi kanıt, ne zaman) ve sonraki oturum/ajanlar onu kullanır, repo değiştikçe günceller. open 'Ekip: yok' yerine adım önerir",
       "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-012",
+      "type": "queue",
+      "title": "upgrade commit'lenmemiş dosyaya yazmadan önce dursun: yazacağı/göç edeceği dosyalardan git'te kirli olanları listeleyip reddetsin (--allow-dirty ile geçilir) ve geçilirse önceki hallerini arşive alsın; 2026-12-17'de proje-a ve proje-m'da başka işin kirli AGENTS.md/CONTEXT.md/SKILL.md dosyaları yedeksiz değişti",
+      "status": "later",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-013",
+      "type": "queue",
+      "title": "upgrade künyedeki sourceKit bu makinede artık yoksa (ör. silinmiş Codex worktree yolu) onu bulunan kit yoluyla değiştirsin; şimdi yalnız sourceKits'e ekliyor (proje-h)",
+      "status": "later",
       "path": ".agents/queue.md"
     },
     {
