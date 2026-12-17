@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 9,
+  "queueLastId": 10,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -289,6 +289,13 @@
       "title": "Eşzamanlı oturumlar arası haberleşme: ACP (Agent Client Protocol / Agent Communication Protocol, A2A birleşmesi) ya da yerel röle ile oturumlar birbirine kapsam, kilit, devir ve soru iletsin; önce araştır (repo-research; D:/projects/proje-a'a bak), dosya tabanlı oturum kaydına ek mi yerine mi karar ver. Örnek (2026-12-17): Devin kitte Claude'un commit'lenmemiş işini görüp dokunmadı; haberleşme olsa 'commit atıyorum, seninkileri de atayım mı' diye sorabilir, sahibi 'hayır, testim koşuyor' ya da 'şu dosyalar benim' diye cevaplardı. Kayıtsız (oturumsuz) değişikliğin sahibi de bilinmeli",
       "status": "later",
       "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-010",
+      "type": "queue",
+      "title": "open modu iş anında yeniden değerlendirsin: istek/plan 2+ bağımsız parça içeriyorsa 'Mod: subagent' ve parçaları öner; oturum açmadan kit dosyası değişiyorsa uyar (orchestration §1 ve §2.1 okunacak dosyada kalmasın, karar anında görünsün)",
+      "status": "later",
+      "path": ".agents/queue.md"
     }
   ],
   "edges": [
@@ -419,6 +426,11 @@
     },
     {
       "from": "Q-009",
+      "to": "Q-007",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-010",
       "to": "Q-007",
       "kind": "refs"
     }
