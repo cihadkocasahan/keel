@@ -34,4 +34,5 @@ Kilitli kararlar bu klasörde numaralı olarak tutulur. Yeni karar: `node script
 - [ADR 0027 — Talimat defteri](0027-talimat-defteri.md) · Kabul edildi
 - [ADR 0028 — Upgrade archives instead of deleting; .agentwork workspace, project modes, discovery, enforced SDLC](0028-upgrade-archive-workspace-modes-sdlc.md) · Kabul edildi
 - [ADR 0029 — Generated link graph for queue, sprint, ADR and spec (JSON store, TOON view)](0029-link-graph.md) · Kabul edildi
+- [ADR 0030 — Encoding integrity gate with baseline for existing debt](0030-encoding-integrity.md) · Kabul edildi
 <!-- adr:list:end -->

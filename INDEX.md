@@ -1,6 +1,6 @@
 # INDEX — agent-env-setup
 
-> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.44.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.45.0` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/kit.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -128,6 +128,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs discover` | keşif görüşmesi: modun karar noktaları seçenek ve öneriyle; cevaplar docs/decisions.md karar günlüğüne |
 | `node scripts/kit.mjs doc-check` | dokümandaki yolları (docs/** dahil), kod-doküman sapmasını, CHANGELOG ve ADR listesini denetler |
 | `node scripts/kit.mjs docs-site` | MkDocs iskeleti, derleme, önizleme |
+| `node scripts/kit.mjs encoding` | kodlama bütünlüğü (ADR 0030): UTF-8 olmayan, U+FFFD, çift kodlanmış metin, BOM'suz .ps1; eski borç temel çizgide |
 | `node scripts/kit.mjs extend-skill` | var olan skillden projeye özel türev |
 | `node scripts/kit.mjs fill` | şema cevaplarını şablon anchor'larına basar |
 | `node scripts/kit.mjs flow-converge` | [kit] flow-test'i tekrar koşar; ardışık yeşil ister |
@@ -197,6 +198,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0027-talimat-defteri.md` | ADR 0027 — Talimat defteri |
 | `docs/adr/0028-upgrade-archive-workspace-modes-sdlc.md` | ADR 0028 — Upgrade archives instead of deleting; .agentwork workspace, project modes, discovery, enforced SDLC |
 | `docs/adr/0029-link-graph.md` | ADR 0029 — Generated link graph for queue, sprint, ADR and spec (JSON store, TOON view) |
+| `docs/adr/0030-encoding-integrity.md` | ADR 0030 — Encoding integrity gate with baseline for existing debt |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/handoff.md` | Handoff — agent-env-setup |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
@@ -245,4 +247,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 53 · Ekip: 3 · Script: 46 · Doküman: 43
+- Şablon: 15 · Şema: 14 · Skill: 53 · Ekip: 3 · Script: 47 · Doküman: 44

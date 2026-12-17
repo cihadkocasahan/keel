@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { checkBranches } from './branch.mjs';
 import { buildGraph, checkGraph, GRAPH_PATH } from './graph.mjs';
+import { blocking, describe, scanEncoding } from './encoding.mjs';
 import { readConfig } from './util.mjs';
 
 // .agentwork: araç çalışma klasörü; worktrees/.qoder/samples: dış ajan iş ağacı ve örnek dokümanlar — denetim dışı.
@@ -144,6 +145,13 @@ export function verify(rootArg, { env = process.env } = {}) {
       try { st = { graph: buildGraph(root) }; } catch (e) { return add('WARN', r.id, `${r.message} — harita üretilemedi: ${e.message}`, GRAPH_PATH); }
       const { fails } = checkGraph(st.graph); // tavsiyeler (warns) graph check'te: verify'ı ve sprint close'u kilitlemez
       for (const f of fails) add(r.severity, r.id, `${r.message} — ${f}`, GRAPH_PATH);
+    },
+    // Kodlama bütünlüğü (ADR 0030): UTF-8 olmayan, U+FFFD taşıyan, çift kodlanmış metin ve BOM'suz ASCII dışı .ps1.
+    // Temel çizgideki eski borç (.agents/encoding-baseline.json, aynı içerik) sayılmaz; BOM bilgisi yalnız encoding komutunda.
+    encoding(r) {
+      let res;
+      try { res = scanEncoding(root); } catch (e) { return add('WARN', r.id, `${r.message} — tarama yapılamadı: ${e.message}`); }
+      for (const f of blocking(res.findings)) add(r.severity, r.id, `${r.message} — ${describe(f)}`, f.path);
     },
     'skill-kinds'(r) {
       const rulesPath = path.join(root, '.agents/rules/skills.rules');

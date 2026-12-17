@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 3,
+  "queueLastId": 5,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -207,6 +207,13 @@
       "path": "docs/adr/0029-link-graph.md"
     },
     {
+      "id": "ADR-0030",
+      "type": "adr",
+      "title": "Encoding integrity gate with baseline for existing debt",
+      "status": "accepted",
+      "path": "docs/adr/0030-encoding-integrity.md"
+    },
+    {
       "id": "Q-001",
       "type": "queue",
       "title": "adopt/upgrade: agent-conventions biçimli AGENTS.md tanima + eski scripts/*.ps1 normalizasyonu",
@@ -223,7 +230,21 @@
     {
       "id": "Q-003",
       "type": "queue",
-      "title": "Kodlama butunlugu denetimi: gecersiz UTF-8, U+FFFD, cift kodlanmis Turkce (Ã§/Ä±), BOM kurali; verify kurali + pre-commit + lite gocu",
+      "title": "Kodlama butunlugu denetimi: gecersiz UTF-8, U+FFFD, cift kodlanmis Turkce karakter, BOM kurali; verify kurali + pre-commit + lite gocu",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-004",
+      "type": "queue",
+      "title": "Stack release/boyut standardi: Rust [profile.release] (lto, strip, codegen-units, opt-level, panic), cargo bloat, Tauri NSIS lzma; Go, .NET, Node/web, Flutter, Delphi karsiliklari; stack paketi skill + conform bulgusu",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-005",
+      "type": "queue",
+      "title": "mockups deposunu (D:/projects/mockups) kit 0.45.0'a upgrade et",
       "status": "queued",
       "path": ".agents/queue.md"
     }
@@ -308,6 +329,16 @@
       "from": "ADR-0029",
       "to": "ADR-0023",
       "kind": "mentions"
+    },
+    {
+      "from": "ADR-0030",
+      "to": "ADR-0029",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0030",
+      "to": "ADR-0029",
+      "kind": "refs"
     },
     {
       "from": "Q-002",
