@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 10,
+  "queueLastId": 11,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -296,6 +296,13 @@
       "title": "open modu iş anında yeniden değerlendirsin: istek/plan 2+ bağımsız parça içeriyorsa 'Mod: subagent' ve parçaları öner; oturum açmadan kit dosyası değişiyorsa uyar (orchestration §1 ve §2.1 okunacak dosyada kalmasın, karar anında görünsün). Karar ajanın muhakemesine bırakılmaz: kit belirlenebilir kuralla verir (plandaki bağımsız kapsam sayısı, dosya çakışması, aşama), open ve talimat defterine yazar; alt ajan aracı olmayan ajan için 'alt ajan yok, seri' kaydı; hangi ajan gelirse gelsin aynı kararı görür (kullanıcı 2026-12-17)",
       "status": "later",
       "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-011",
+      "type": "queue",
+      "title": "Kendi kendini geliştiren proje yapılandırması: ilk kurulumdan sonraki ilk oturumda ve her upgrade'den sonra kit repoyu tarar (stack, modüller, tekrar eden iş, Q-010 mod kararı) ve eksik skill/ekip/subagent tanımlarını gerekçeli olarak iş sırasına koyar; sırası gelince üretir (skill-uretici, new-team, runtime subagent tanımı: .claude/agents vb.); üretilenler kayda girer (ne için, hangi kanıt, ne zaman) ve sonraki oturum/ajanlar onu kullanır, repo değiştikçe günceller. open 'Ekip: yok' yerine adım önerir",
+      "status": "later",
+      "path": ".agents/queue.md"
     }
   ],
   "edges": [
@@ -432,6 +439,11 @@
     {
       "from": "Q-010",
       "to": "Q-007",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-011",
+      "to": "Q-010",
       "kind": "refs"
     }
   ]
