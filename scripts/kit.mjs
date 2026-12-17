@@ -91,6 +91,17 @@ function parseArgs(argv) {
   return opts;
 }
 
+// Makine durumunu (kullanıcı ortamı, global skill, yapılandırma) yazan komutlar bilinmeyen bayrağı ve konumsal
+// argümanı reddeder: yazım hatası ya da var olmayan bir "--status" sessizce gerçek kurulum yapmasın.
+function onlyFlags(cmd, o, allowed) {
+  const bad = Object.keys(o).filter((k) => k !== '_' && k !== '__raw' && !allowed.includes(k)).map((k) => `--${k}`);
+  if (o._.length) bad.push(...o._.map(String));
+  if (!bad.length) return null;
+  console.error(`${cmd}: bilinmeyen argüman: ${bad.join(' ')} — hiçbir şey yazılmadı. Geçerli: ${allowed.map((k) => `--${k}`).join(' ')}  (önizleme: --dry-run)`);
+  return 2;
+}
+const INSTALL_FLAGS = ['claude', 'codex', 'kiro', 'antigravity', 'agents', 'tools', 'all', 'kit-dir', 'no-env', 'no-shim', 'dry-run', 'json'];
+
 const COMMANDS = {
   verify: (o) => runVerifyCli({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, strict: !!o.strict, compact: !!o.compact }),
   open: (o) => runOpenCli({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, task: o.task ? String(o.task) : '', asJson: !!o.json, hook: !!o.hook }),
@@ -127,14 +138,14 @@ const COMMANDS = {
   'extend-skill': (o) => makeCli('extend-skill', o),
   'new-kit': (o) => kitOnly('new-kit', o),
   team: (o) => lazy('./lib/team.mjs', 'runTeamCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, team: o._[0] ?? (o.team === true ? '' : o.team), pass: o.pass, fail: o.fail, run: !!o.run, note: o.note === true ? '' : o.note }),
-  install: (o) => (isKitRoot(defaultRoot)
+  install: (o) => onlyFlags('install', o, INSTALL_FLAGS) ?? (isKitRoot(defaultRoot)
     ? lazy('./lib/install.mjs', 'runInstallCli')({
       kitRoot: defaultRoot, all: !!o.all, kitDir: o['kit-dir'] ? String(o['kit-dir']) : '',
       tools: [...['claude', 'codex', 'kiro', 'antigravity', 'agents'].filter((t) => o[t]), ...String(o.tools ?? '').split(',').map((t) => t.trim()).filter((t) => t && t !== 'true')],
       noEnv: !!o['no-env'], noShim: !!o['no-shim'], dryRun: !!o['dry-run'], asJson: !!o.json,
     })
     : (console.error('install kitin kendi klasöründen çalışır: node <kit>/scripts/kit.mjs install (ya da npx agent-env-setup install)'), 2)),
-  uninstall: (o) => lazy('./lib/install.mjs', 'runUninstallCli')({ dryRun: !!o['dry-run'], asJson: !!o.json }),
+  uninstall: (o) => onlyFlags('uninstall', o, ['dry-run', 'json']) ?? lazy('./lib/install.mjs', 'runUninstallCli')({ dryRun: !!o['dry-run'], asJson: !!o.json }),
   packs: (o) => lazy('./lib/packs.mjs', 'runPacksCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, add: o.add && o.add !== true ? String(o.add) : '', remove: o.remove && o.remove !== true ? String(o.remove) : '', set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json }),
   mode: (o) => lazy('./lib/mode.mjs', 'runModeCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json, kitRoot: findKit(defaultRoot) ?? defaultRoot }),
   discover: (o) => lazy('./lib/discover.mjs', 'runDiscoverCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, answers: o.answers && o.answers !== true ? String(o.answers) : '', asJson: !!o.json, kitRoot: findKit(defaultRoot) ?? defaultRoot }),

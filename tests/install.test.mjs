@@ -104,3 +104,18 @@ test('npm paketi hazır: sürüm kitle aynı, bin var, kendiliğinden çalışan
   for (const hook of ['preinstall', 'install', 'postinstall', 'prepare']) assert.equal(pkg.scripts?.[hook], undefined, hook);
   assert.ok(pkg.files.includes('!.agents/user-profile.md'), 'kişisel profil pakete girmez');
 });
+
+test('install/uninstall bilinmeyen bayrak ve konumsal argümanda hiçbir şey yazmadan çıkış 2 verir', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const cli = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'kit.mjs');
+  const home = mkdtempSync(path.join(os.tmpdir(), 'kit-inst-flag-'));
+  try {
+    const env = { ...process.env, HOME: home, USERPROFILE: home, APPDATA: path.join(home, 'AppData'), XDG_CONFIG_HOME: path.join(home, '.config') };
+    for (const args of [['install', '--status'], ['install', 'status'], ['uninstall', '--force']]) {
+      const r = spawnSync(process.execPath, [cli, ...args], { env, encoding: 'utf8' });
+      assert.equal(r.status, 2, args.join(' '));
+      assert.match(r.stderr, /bilinmeyen argüman/);
+    }
+    assert.ok(!existsSync(path.join(home, 'AppData')) && !existsSync(path.join(home, '.claude')), 'hiçbir şey yazılmadı');
+  } finally { rmSync(home, { recursive: true, force: true }); }
+});
