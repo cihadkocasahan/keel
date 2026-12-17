@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Öz-yönetim planı (ADR 0033):** Q-007..Q-011 tek ADR ve dört sprintte planlandı: SPR-001 oturum izlenebilirliği, SPR-002 karar kuralları (mod + onay), SPR-003 öz-geliştirme, SPR-004 oturumlar arası haberleşme (araştırma: `research/2026-12-17-oturumlar-arasi-haberlesme.md`).
+- **Full `init` kitin sprintlerini taşımaz:** `docs/sprint-NNN.md` kitin kendi iş sırasına bağlıdır; projeye kopyalanınca R35 kopuk bağ veriyordu. Test: `tests/init-full.test.mjs`.
 - **`queue start/done/prio` kimlik alır:** sıra numarası yerine `Q-NNN` de verilebilir (`link` zaten alıyordu).
 - **Kitin adı Keel (ADR 0032, 0.47.0):** npm paketi `keel-kit`, komut `keel` (eski `kit` ve `agent-env-setup` kalır), MCP sunucusu `keel`, künye `Keel`. Kit bulma sırası `KEEL_KIT_DIR` → eski `AGENT_KIT_DIR` → `keel/config.json` → eski `agent-env-setup/config.json` → `~/.keel` → `~/.agent-env-setup`. `install` yeni ve eski ortam değişkenini ve yapılandırmayı birlikte yazar, eski kabuk bloğunu yenisiyle değiştirir; `uninstall` ikisini de kaldırır. Eski kit kopyalı projeler yükseltilmeden kiti bulmaya devam eder. mem0 `user_id` bilinçli olarak eski adla kalır. Testler: `tests/install.test.mjs` (geçiş testi), `tests/open-align.test.mjs`.
 - **`install`/`uninstall` bilinmeyen argümanı reddeder:** makine durumunu yazan iki komut, tanımadığı bayrak ya da konumsal argümanda hiçbir şey yazmadan çıkış 2 verir ve geçerli bayrakları listeler (önce `install --status` gibi var olmayan bir bayrak sessizce gerçek kurulum yapıyordu). Test: `tests/install.test.mjs`.
