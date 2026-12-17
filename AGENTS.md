@@ -97,6 +97,7 @@ agent.config.json      kimlik kartı: kind, kitVersion, şablonlar, init geçmi�
   user-profile.md      kullanıcı tarzı, kırmızı çizgiler, P0/P1 isterler (`.template.md` şablonundan)
   queue.md             iş sırası: tek aktif iş, öncelikli sıra, değerlendirilecekler (`kit.mjs queue`; yoksa ilk `add` yazar)
   toolbox.json         projenin kayıtlı araçları (`kit.mjs toolbox`; projede, yoksa ilk `new`/`add` yazar)
+  graph.json           bağ haritası: iş sırası, sprint, ADR, spec, plan, hikâye (`kit.mjs graph`; üretilir, elle yazılmaz; ADR 0029)
   adapters/            platform runtime eşlemeleri (`README.md` kayıt tablosu, `_template.md`; Claude Code · Codex · Kiro · Devin · Antigravity)
   rules/audit.rules    node scripts/kit.mjs verify'in uyguladığı makine kuralları (TSV)
   rules/skills.rules   skill türleri: component | capability (TSV)

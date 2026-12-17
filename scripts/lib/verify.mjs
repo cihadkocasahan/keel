@@ -5,6 +5,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { checkBranches } from './branch.mjs';
+import { buildGraph, checkGraph, GRAPH_PATH } from './graph.mjs';
 import { readConfig } from './util.mjs';
 
 // .agentwork: araç çalışma klasörü; worktrees/.qoder/samples: dış ajan iş ağacı ve örnek dokümanlar — denetim dışı.
@@ -134,6 +135,15 @@ export function verify(rootArg, { env = process.env } = {}) {
     'branch-strategy'(r) {
       try { if (JSON.parse(read(path.join(root, 'agent.config.json'))).kind === 'kit') return; } catch { /* künyesiz kök */ }
       for (const f of checkBranches(root)) if (f.severity !== 'INFO') add(f.severity === 'FAIL' ? 'FAIL' : r.severity, r.id, `${r.message} — ${f.message}`, 'agent.config.json');
+    },
+    // Bağ haritası (ADR 0029): iş sırası, sprint, ADR, spec, plan, hikâye arasında olmayan kimliğe bağ FAIL;
+    // Bayat .agents/graph.json verify'ı uyarıya düşürmez (ADR düzenlemesi sprint close / --strict'i kilitlemesin):
+    // denetim haritayı her seferinde kaynaktan üretir; dosyayı checkpoint, queue, adr new ve sprint tazeler.
+    'link-graph'(r) {
+      let st;
+      try { st = { graph: buildGraph(root) }; } catch (e) { return add('WARN', r.id, `${r.message} — harita üretilemedi: ${e.message}`, GRAPH_PATH); }
+      const { fails } = checkGraph(st.graph); // tavsiyeler (warns) graph check'te: verify'ı ve sprint close'u kilitlemez
+      for (const f of fails) add(r.severity, r.id, `${r.message} — ${f}`, GRAPH_PATH);
     },
     'skill-kinds'(r) {
       const rulesPath = path.join(root, '.agents/rules/skills.rules');

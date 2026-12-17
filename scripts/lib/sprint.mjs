@@ -19,6 +19,7 @@ import { readStrategy, STRATEGIES } from './branch.mjs';
 import { verify } from './verify.mjs';
 import { isoLocal } from './util.mjs';
 import { localSession, readSessions } from './session.mjs';
+import { refreshGraph } from './graph.mjs';
 
 export const STATE = '.agents/sprints.json';
 const fail = (message, exitCode = 2) => Object.assign(new Error(message), { exitCode });
@@ -43,6 +44,7 @@ function writeState(root, state) {
   const file = path.join(root, STATE);
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify(state, null, 2) + '\n');
+  refreshGraph(root);
 }
 
 // Tırnaksız kapı satırında komut sayılan başlangıçlar.
@@ -82,6 +84,7 @@ export async function runGates(root, no, { log = console.log, runner } = {}) {
     if (!passed && r.out) for (const l of String(r.out).trim().split(/\r?\n/).slice(-5)) log('           ' + l);
     results.push({ gate: g.command, ok: passed });
   }
+  refreshGraph(root); // elle düzenlenen REFS bayat harita uyarısıyla kapanışı kilitlemesin
   const v = verify(root);
   const vOk = v.fail === 0 && v.warn === 0;
   log(`  [${vOk ? 'ok' : 'FAIL'}]   verify --strict (${v.fail} FAIL, ${v.warn} WARN)`);

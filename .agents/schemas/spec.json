@@ -13,6 +13,7 @@
     { "id": "AC_LIST", "prompt": "Kabul kriterleri — her satır 'AC-NN: doğrulanabilir koşul'", "type": "multiline", "required": true, "default": "" },
     { "id": "FILES", "prompt": "Etkilenen dosyalar (yol — ne değişiyor)", "type": "multiline", "required": false, "default": "- (henüz belirlenmedi)" },
     { "id": "TEST_PLAN", "prompt": "Test planı: her AC için doğrulama yolu + komut", "type": "multiline", "required": true, "default": "" },
-    { "id": "ROLLBACK", "prompt": "Geri alma adımı", "type": "multiline", "required": false, "default": "- Değişiklikleri geri al: `git revert <sha>`" }
+    { "id": "ROLLBACK", "prompt": "Geri alma adımı", "type": "multiline", "required": false, "default": "- Değişiklikleri geri al: `git revert <sha>`" },
+    { "id": "REFS", "prompt": "Bağlar: ilgili kimlikler, virgülle (iş Q-NNN, sprint SPR-NNN, karar ADR-NNNN, spec SPEC-<ad>, plan PLAN-<ad>, hikâye STORY-NNN)", "type": "multiline", "required": false, "default": "- (bağ yok)" }
   ]
 }

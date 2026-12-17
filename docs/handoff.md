@@ -2,7 +2,7 @@
 # Handoff — agent-env-setup
 
 - **Tarih:** 2026-12-17
-- **Son iş:** chore: normalize line endings to LF and seed .editorconfig into projects
+- **Son iş:** feat: generated link graph for queue, sprint, ADR and spec (ADR 0029)
 - **Durum:** develop ve master Gitea'da (`origin`) güncel; 0.43.0 henüz etiketlenmedi (CHANGELOG `[Unreleased]`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -24,6 +24,7 @@
 - 2026-12-12 — feat: separate clones share sessions through a remote ref and session branches (ADR 0026)
 - 2026-12-13 — fix: stop leaking team gate ledger into new projects; harden mem0 stdio spawn and tmp cleanup on Windows
 - 2026-12-17 — chore: LF satır sonu, `.editorconfig` projelere seed; develop → master merge
+- 2026-12-17 — feat: generated link graph for queue, sprint, ADR and spec (ADR 0029)
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->

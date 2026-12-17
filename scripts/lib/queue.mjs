@@ -1,13 +1,15 @@
 // queue.mjs — iş sırası (ADR 0023). Odak kilidinin (R9) kalıcı kaydı: tek aktif iş, öncelikli sıra,
 // arada söylenip "zamanı gelince bakılacak" işler ve son bitenler `.agents/queue.md` dosyasında durur.
 // Dosya insan okur ve elle düzenleyebilir; komut yalnız satır biçimini korur:
-//   - [P1] iş metni · eklendi 2026-12-12 · not: ...
+//   - [P1] Q-007 iş metni · eklendi 2026-12-12 · refs ADR-0029, SPR-003 · not: ...
+//   (Q-NNN kimliği ve refs bağları ADR 0029: kit.mjs graph bunlardan bağ haritasını üretir)
 //   - [?] arada söylenen · eklendi 2026-12-12
 //   - [x] biten iş · bitti 2026-12-12
 //   - [-] bırakılan iş · bırakıldı 2026-12-12 · neden: ...
 //
 //   node <bin>/kit.mjs queue [list] [--json]
-//   node <bin>/kit.mjs queue add "<iş>" [--p P0|P1|P2] [--later] [--note "<not>"]
+//   node <bin>/kit.mjs queue add "<iş>" [--p P0|P1|P2] [--later] [--note "<not>"] [--refs "ADR-0029,SPR-003"]
+//   node <bin>/kit.mjs queue link <n|aktif> <kimlik...> [--clear]   işe bağ ekler (--clear: önce siler)
 //   node <bin>/kit.mjs queue start [<n>] [--force]
 //   node <bin>/kit.mjs queue done [<n>] [--note "<not>"]
 //   node <bin>/kit.mjs queue prio <n> <P0|P1|P2|?>
@@ -16,11 +18,14 @@
 //   node <bin>/kit.mjs queue import        (.agents/user-profile.md → Bekleyen Kuyruk satırlarını taşır)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseRefs, refreshGraph } from './graph.mjs';
 
 export const QUEUE_PATH = '.agents/queue.md';
 const PROFILE_PATH = '.agents/user-profile.md';
 const SECTIONS = ['Aktif', 'Sırada', 'Değerlendirilecek', 'Bitti'];
-const KEYS = ['eklendi', 'başladı', 'bitti', 'bırakıldı', 'not', 'neden', 'duraklatıldı'];
+const KEYS = ['eklendi', 'başladı', 'bitti', 'bırakıldı', 'refs', 'not', 'neden', 'duraklatıldı'];
+const LAST_ID = /^<!--\s*queue:last-id\s+(\d+)\s*-->$/;
+const qid = (n) => `Q-${String(n).padStart(3, '0')}`;
 const PRIOS = ['P0', 'P1', 'P2'];
 const DONE_KEEP = 20;
 
@@ -36,7 +41,7 @@ function header(bin) {
     '# İş sırası',
     '',
     `> Odak ve öncelik kaydı (ADR 0023, \`skills/odak-sira/SKILL.md\`). Komut: \`node ${bin}/kit.mjs queue\`.`,
-    '> Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).',
+    '> Elle de düzenlenebilir; satır biçimi: `- [P1] Q-001 iş · eklendi 2026-12-12 · refs ADR-0029` (kimlik ve bağ ADR 0029). Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).',
     '',
   ];
 }
@@ -52,12 +57,15 @@ export function parseItem(line) {
   const m = /^\s*[-*]\s+\[(P[0-2]|\?|x|X|-)\]\s+(.*\S)\s*$/.exec(line);
   if (!m) return null;
   const tag = m[1].toUpperCase();
-  const item = { prio: '', state: 'open', text: '', meta: {} };
+  const item = { id: '', prio: '', state: 'open', text: '', meta: {} };
   if (tag === 'X') item.state = 'done';
   else if (tag === '-') item.state = 'dropped';
   else item.prio = tag;
   const text = [];
-  for (const seg of m[2].split(' · ')) {
+  let body = m[2];
+  const idm = /^(Q-\d+)\s+(.*)$/.exec(body);
+  if (idm) { item.id = idm[1]; body = idm[2]; }
+  for (const seg of body.split(' · ')) {
     const kv = new RegExp(`^(${KEYS.join('|')})[: ]\\s*(.+)$`).exec(seg.trim());
     if (kv && text.length) item.meta[kv[1]] = kv[2].trim();
     else text.push(seg);
@@ -69,13 +77,15 @@ export function parseItem(line) {
 export function formatItem(it) {
   const tag = it.state === 'done' ? 'x' : it.state === 'dropped' ? '-' : it.prio || 'P1';
   const meta = KEYS.filter((k) => it.meta[k]).map((k) => `${k} ${it.meta[k]}`.replace(/^(not|neden) /, '$1: '));
-  return `- [${tag}] ${[it.text, ...meta].join(' · ')}`;
+  return `- [${tag}] ${it.id ? `${it.id} ` : ''}${[it.text, ...meta].join(' · ')}`;
 }
 
 export function parseQueue(text) {
-  const q = { head: [], sections: Object.fromEntries(SECTIONS.map((s) => [s, { items: [], extra: [] }])) };
+  const q = { head: [], lastId: 0, sections: Object.fromEntries(SECTIONS.map((s) => [s, { items: [], extra: [] }])) };
   let cur = null;
   for (const line of text.split(/\r?\n/)) {
+    const li = LAST_ID.exec(line.trim());
+    if (li) { q.lastId = Math.max(q.lastId, Number(li[1])); continue; }
     const h = /^##\s+(.+?)\s*$/.exec(line);
     if (h) { cur = SECTIONS.find((s) => norm(s) === norm(h[1])) ?? null; if (!cur) q.head.push(line); continue; }
     if (!cur) { q.head.push(line); continue; }
@@ -92,6 +102,7 @@ export function parseQueue(text) {
 
 export function formatQueue(q, bin) {
   const out = q.head.length ? [...q.head, ''] : header(bin);
+  if (q.lastId) out.push(`<!-- queue:last-id ${q.lastId} -->`, '');
   for (const s of SECTIONS) {
     out.push(`## ${s}`, '', COMMENTS[s]);
     const items = s === 'Bitti' ? q.sections[s].items.slice(0, DONE_KEEP) : q.sections[s].items;
@@ -107,11 +118,24 @@ export function loadQueue(root) {
   return existsSync(p) ? parseQueue(read(p)) : parseQueue('');
 }
 
+// Kimliksiz işlere (eski düzen ya da elle yazılmış satır) sırayla kimlik verir; numara geri kullanılmaz:
+// en büyük kimlik "queue:last-id" işaretinde saklanır, bitti listesinden düşen işin numarası boşa çıkmaz.
+export function ensureIds(q) {
+  const all = Object.values(q.sections).flatMap((s) => s.items);
+  for (const it of all) if (it.id) q.lastId = Math.max(q.lastId ?? 0, Number(it.id.slice(2)));
+  for (const it of [...q.sections['Bitti'].items].reverse().concat(q.sections['Aktif'].items, q.sections['Sırada'].items, q.sections['Değerlendirilecek'].items)) {
+    if (!it.id) { q.lastId = (q.lastId ?? 0) + 1; it.id = qid(q.lastId); }
+  }
+  return q;
+}
+
 function saveQueue(root, q) {
+  ensureIds(q);
   const p = path.join(root, QUEUE_PATH);
   mkdirSync(path.dirname(p), { recursive: true });
   const eol = existsSync(p) && read(p).includes('\r\n') ? '\r\n' : '\n';
   writeFileSync(p, formatQueue(q, binOf(root)).replace(/\n/g, eol));
+  refreshGraph(root);
 }
 
 export function binOf(root) {
@@ -144,13 +168,17 @@ function place(q, it) {
   else insertByPrio(q.sections['Sırada'].items, it);
 }
 
-export function addItem(q, text, { prio = 'P1', note = '', date = today() } = {}) {
+export function addItem(q, text, { prio = 'P1', note = '', refs = '', date = today() } = {}) {
   const t = String(text ?? '').trim();
   if (!t) return { error: 'iş metni boş' };
   const all = [...q.sections['Aktif'].items, ...numbered(q).map((x) => x.it)];
   const dup = all.find((it) => norm(it.text) === norm(t));
   if (dup) return { duplicate: dup };
-  const it = { prio, state: 'open', text: t, meta: { eklendi: date, ...(note ? { not: clean(note) } : {}) } };
+  const r = parseRefs(refs);
+  const it = { id: '', prio, state: 'open', text: t, meta: { eklendi: date, ...(r.length ? { refs: r.join(', ') } : {}), ...(note ? { not: clean(note) } : {}) } };
+  ensureIds(q);
+  q.lastId += 1;
+  it.id = qid(q.lastId);
   place(q, it);
   return { item: it };
 }
@@ -229,12 +257,12 @@ export function importLegacy(root, { dryRun = false, date = today() } = {}) {
 
 function show(q, log) {
   const a = q.sections['Aktif'].items;
-  log(`Aktif: ${a.length ? a.map((it) => `[${it.prio}] ${it.text}${it.meta.başladı ? ` (başladı ${it.meta.başladı})` : ''}`).join(' | ') : 'yok'}`);
+  log(`Aktif: ${a.length ? a.map((it) => `[${it.prio}] ${it.id ? `${it.id} ` : ''}${it.text}${it.meta.refs ? ` (refs ${it.meta.refs})` : ''}${it.meta.başladı ? ` (başladı ${it.meta.başladı})` : ''}`).join(' | ') : 'yok'}`);
   const list = numbered(q);
   const queued = list.filter((x) => x.sec === 'Sırada');
   const later = list.filter((x) => x.sec === 'Değerlendirilecek');
   log(`Sırada:${queued.length ? '' : ' boş'}`);
-  list.forEach((x, i) => { if (x.sec === 'Sırada') log(`  ${i + 1}. [${x.it.prio}] ${x.it.text}${x.it.meta.not ? ` — ${x.it.meta.not}` : ''}`); });
+  list.forEach((x, i) => { if (x.sec === 'Sırada') log(`  ${i + 1}. [${x.it.prio}] ${x.it.id ? `${x.it.id} ` : ''}${x.it.text}${x.it.meta.refs ? ` (refs ${x.it.meta.refs})` : ''}${x.it.meta.not ? ` — ${x.it.meta.not}` : ''}`); });
   if (later.length) {
     log('Değerlendirilecek (zamanı gelince sıraya al: prio <n> P1, ya da bırak: drop <n>):');
     list.forEach((x, i) => { if (x.sec === 'Değerlendirilecek') log(`  ${i + 1}. [?] ${x.it.text}`); });
@@ -250,7 +278,7 @@ function nextHint(q, bin, log) {
   log(`Önce sırayı mevcut duruma göre gözden geçir (bağımlılık, engel, yeni bilgi)${later ? `; değerlendirilecek ${later} iş var` : ''}, sonra: node ${bin}/kit.mjs queue start`);
 }
 
-export function runQueueCli({ root, _ = [], p, later = false, note, force = false, json = false, dryRun = false, log = console.log, err = console.error } = {}) {
+export function runQueueCli({ root, _ = [], p, later = false, note, refs, clear = false, force = false, json = false, dryRun = false, log = console.log, err = console.error } = {}) {
   const [cmd = 'list', ...args] = _.map(String);
   const bin = binOf(root);
   const q = loadQueue(root);
@@ -267,11 +295,11 @@ export function runQueueCli({ root, _ = [], p, later = false, note, force = fals
     case 'add': {
       const prio = later ? '?' : p && p !== true ? String(p).toUpperCase() : 'P1';
       if (![...PRIOS, '?'].includes(prio)) { err(`queue add: öncelik P0, P1, P2 ya da ? olmalı (${prio})`); return 2; }
-      const r = addItem(q, args.join(' '), { prio, note: noteStr });
+      const r = addItem(q, args.join(' '), { prio, note: noteStr, refs: refs && refs !== true ? String(refs) : '' });
       if (r.error) { err(`queue add: ${r.error} — node ${bin}/kit.mjs queue add "<iş>" [--p P0|P1|P2] [--later]`); return 2; }
       if (r.duplicate) { log(`zaten kayıtlı: [${r.duplicate.prio}] ${r.duplicate.text}`); return 0; }
       if (!dryRun) saveQueue(root, q);
-      log(`eklendi: [${prio}] ${r.item.text} → ${prio === '?' ? 'Değerlendirilecek' : 'Sırada'}`);
+      log(`eklendi: [${prio}] ${r.item.id} ${r.item.text}${r.item.meta.refs ? ` · refs ${r.item.meta.refs}` : ''} → ${prio === '?' ? 'Değerlendirilecek' : 'Sırada'}`);
       if (q.sections['Aktif'].items.length) log(`Aktif iş sürüyor: [${q.sections['Aktif'].items[0].prio}] ${q.sections['Aktif'].items[0].text} — bitmeden yeni işe geçme`);
       return 0;
     }
@@ -328,13 +356,29 @@ export function runQueueCli({ root, _ = [], p, later = false, note, force = fals
       show(q, log);
       return 0;
     }
+    case 'link': {
+      const target = String(args[0] ?? '');
+      let it;
+      if (/^(aktif|active|0)$/i.test(target)) it = q.sections['Aktif'].items[0];
+      else if (/^Q-\d+$/i.test(target)) it = Object.values(q.sections).flatMap((x) => x.items).find((x) => x.id === target.toUpperCase());
+      else { const n = Number(target) - 1; it = Number.isInteger(n) && n >= 0 ? numbered(q)[n]?.it : undefined; }
+      if (!it) { err('queue link <n|aktif|Q-NNN> <kimlik...> [--clear]: iş bulunamadı (queue list)'); return 2; }
+      const add = parseRefs(args.slice(1).join(', '));
+      if (!add.length && !clear) { err('queue link: en az bir kimlik ver (ör. ADR-0029, SPR-003, SPEC-main)'); return 2; }
+      const cur = clear ? [] : parseRefs(it.meta.refs ?? '');
+      const next = [...new Set([...cur, ...add])];
+      if (next.length) it.meta.refs = next.join(', '); else delete it.meta.refs;
+      if (!dryRun) saveQueue(root, q);
+      log(`${it.id || '(kimliksiz)'} ${it.text} · refs ${it.meta.refs ?? '(yok)'}`);
+      return 0;
+    }
     case 'import': {
       const r = importLegacy(root, { dryRun });
       log(r.files.length ? `taşındı: ${r.moved} iş → ${QUEUE_PATH}; ${PROFILE_PATH} → Bekleyen Kuyruk işaret satırına çevrildi` : 'taşınacak eski kuyruk yok');
       return 0;
     }
     default:
-      err(`queue: bilinmeyen alt komut ${cmd} (list|add|start|done|prio|move|drop|import)`);
+      err(`queue: bilinmeyen alt komut ${cmd} (list|add|start|done|prio|move|drop|link|import)`);
       return 2;
   }
 }

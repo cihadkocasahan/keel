@@ -50,6 +50,15 @@
       "type": "multiline",
       "prompt": "Sprinti riske atan şeyler ve geri alma yolu",
       "hint": "risk — etki — geri alma"
+    },
+    {
+      "id": "REFS",
+      "heading": "Bağlar",
+      "required": false,
+      "type": "multiline",
+      "prompt": "Bağlar: ilgili kimlikler, virgülle (iş Q-NNN, sprint SPR-NNN, karar ADR-NNNN, spec SPEC-<ad>, plan PLAN-<ad>, hikâye STORY-NNN)",
+      "default": "- (bağ yok)",
+      "body": "(bağ yok — kimlikleri virgülle yaz: iş Q-…, sprint SPR-…, karar ADR-…, spec SPEC-…, plan PLAN-…, hikâye STORY-…)"
     }
   ]
 }

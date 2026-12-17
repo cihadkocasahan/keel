@@ -1,0 +1,318 @@
+{
+  "schema": 1,
+  "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
+  "queueLastId": 3,
+  "nodes": [
+    {
+      "id": "ADR-0001",
+      "type": "adr",
+      "title": "Kit kökü ve projeler aynı klasörde, tek araç bağımsız sözleşme",
+      "status": "accepted",
+      "path": "docs/adr/0001-kit-ve-projects-birlikte.md"
+    },
+    {
+      "id": "ADR-0002",
+      "type": "adr",
+      "title": "Klasör bir fabrika: şablon + sorular ile skill, ekip ve proje üretimi",
+      "status": "accepted",
+      "path": "docs/adr/0002-fabrika-skill-team-proje.md"
+    },
+    {
+      "id": "ADR-0003",
+      "type": "adr",
+      "title": "Şablonları üreten initiator/designer katmanı",
+      "status": "accepted",
+      "path": "docs/adr/0003-designer-katmani.md"
+    },
+    {
+      "id": "ADR-0004",
+      "type": "adr",
+      "title": "Kalıcı init kaydı ve kit üreten kit",
+      "status": "accepted",
+      "path": "docs/adr/0004-kalici-init-ve-kit-uretimi.md"
+    },
+    {
+      "id": "ADR-0005",
+      "type": "adr",
+      "title": "Skill kompozisyonu: paket → türetme → ekip",
+      "status": "accepted",
+      "path": "docs/adr/0005-skill-kompozisyonu.md"
+    },
+    {
+      "id": "ADR-0006",
+      "type": "adr",
+      "title": "Kit tazelemesinin tek komuta indirilmesi",
+      "status": "accepted",
+      "path": "docs/adr/0006-sync-kit.md"
+    },
+    {
+      "id": "ADR-0007",
+      "type": "adr",
+      "title": "Zorunlu blok ve kopya farkı denetiminin sıkılaştırılması",
+      "status": "accepted",
+      "path": "docs/adr/0007-denetim-sikilastirma.md"
+    },
+    {
+      "id": "ADR-0008",
+      "type": "adr",
+      "title": "Çoklu spec çıktısı: dilim başına klasör, PRD yolu şemadan",
+      "status": "accepted",
+      "path": "docs/adr/0008-coklu-spec.md"
+    },
+    {
+      "id": "ADR-0009",
+      "type": "adr",
+      "title": "Skill hiyerarşisi: kapsam, kompozisyon, türetme, delegasyon",
+      "status": "accepted",
+      "path": "docs/adr/0009-skill-hiyerarsisi.md"
+    },
+    {
+      "id": "ADR-0010",
+      "type": "adr",
+      "title": "Kit geliştirme ekibi: dallanma, devir sözleşmesi ve ölçülebilir kapılar",
+      "status": "accepted",
+      "path": "docs/adr/0010-ekip-tasarimi.md"
+    },
+    {
+      "id": "ADR-0011",
+      "type": "adr",
+      "title": "Skill türü: kit bileşeni ve üretilen kapasite",
+      "status": "accepted",
+      "path": "docs/adr/0011-skill-turu.md"
+    },
+    {
+      "id": "ADR-0012",
+      "type": "adr",
+      "title": "Delegasyon ağacı: sınırı ekip sözleşmesi çizer, ağacı çalışma zamanı kurar",
+      "status": "accepted",
+      "path": "docs/adr/0012-delegasyon-agaci.md"
+    },
+    {
+      "id": "ADR-0013",
+      "type": "adr",
+      "title": "Kit yönetimi MCP adaptörü: scriptler tek kaynak, MCP gözlem yüzeyi",
+      "status": "accepted",
+      "path": "docs/adr/0013-mcp-adaptoru.md"
+    },
+    {
+      "id": "ADR-0014",
+      "type": "adr",
+      "title": "MCP yazma araçları: onay, doğrulama ve kütük kapısı",
+      "status": "accepted",
+      "path": "docs/adr/0014-mcp-yazma.md"
+    },
+    {
+      "id": "ADR-0015",
+      "type": "adr",
+      "title": "Tek bağımlılık: Node çekirdeği",
+      "status": "accepted",
+      "path": "docs/adr/0015-tek-bagimlilik-node.md"
+    },
+    {
+      "id": "ADR-0016",
+      "type": "adr",
+      "title": "Kit yükü, proje içi ad alanı ve kilit dosyalı yükseltme",
+      "status": "accepted",
+      "path": "docs/adr/0016-kit-yuku-ve-yukseltme.md"
+    },
+    {
+      "id": "ADR-0017",
+      "type": "adr",
+      "title": "Proje dal stratejisi seçimi",
+      "status": "accepted",
+      "path": "docs/adr/0017-dal-stratejisi.md"
+    },
+    {
+      "id": "ADR-0018",
+      "type": "adr",
+      "title": "Ajan araçlarının tanımları kit tarafından kurulur",
+      "status": "accepted",
+      "path": "docs/adr/0018-ajan-arac-tanimlari.md"
+    },
+    {
+      "id": "ADR-0019",
+      "type": "adr",
+      "title": "AGENTS.md kısa kural ve skill dizini, ayrıntı skill'lerde",
+      "status": "accepted",
+      "path": "docs/adr/0019-agents-skill-dizini.md"
+    },
+    {
+      "id": "ADR-0020",
+      "type": "adr",
+      "title": "Talimatlarda tek komut dili, yükseltme sonrası denetim ve onarım",
+      "status": "accepted",
+      "path": "docs/adr/0020-tek-komut-dili-upgrade-onarim.md"
+    },
+    {
+      "id": "ADR-0021",
+      "type": "adr",
+      "title": "Makine kurulumu: kit klasörü kaydı, araçlara global skill, npm paketi",
+      "status": "accepted",
+      "path": "docs/adr/0021-makine-kurulumu.md"
+    },
+    {
+      "id": "ADR-0022",
+      "type": "adr",
+      "title": "Stack skill paketleri: dil ve teknoloji skill'leri projeye seçimle gider",
+      "status": "accepted",
+      "path": "docs/adr/0022-stack-skill-paketleri.md"
+    },
+    {
+      "id": "ADR-0023",
+      "type": "adr",
+      "title": "İş sırası ve araç disiplini: odak kalıcı sırada, tekrar eden betik kalıcı araçta",
+      "status": "accepted",
+      "path": "docs/adr/0023-is-sirasi-arac-disiplini.md"
+    },
+    {
+      "id": "ADR-0024",
+      "type": "adr",
+      "title": "Doküman kapısı, ADR komutu ve eksik proje dokümanları",
+      "status": "accepted",
+      "path": "docs/adr/0024-dokuman-kapisi.md"
+    },
+    {
+      "id": "ADR-0025",
+      "type": "adr",
+      "title": "Paralel oturumlar için worktree ve kısa ömürlü dal",
+      "status": "accepted",
+      "path": "docs/adr/0025-paralel-oturum-worktree.md"
+    },
+    {
+      "id": "ADR-0026",
+      "type": "adr",
+      "title": "Ayrı klonlar için uzak dal ve uzak oturum kaydı",
+      "status": "accepted",
+      "path": "docs/adr/0026-uzak-oturum-dali.md"
+    },
+    {
+      "id": "ADR-0027",
+      "type": "adr",
+      "title": "Talimat defteri",
+      "status": "accepted",
+      "path": "docs/adr/0027-talimat-defteri.md"
+    },
+    {
+      "id": "ADR-0028",
+      "type": "adr",
+      "title": "Upgrade archives instead of deleting; .agentwork workspace, project modes, discovery, enforced SDLC",
+      "status": "accepted",
+      "path": "docs/adr/0028-upgrade-archive-workspace-modes-sdlc.md"
+    },
+    {
+      "id": "ADR-0029",
+      "type": "adr",
+      "title": "Generated link graph for queue, sprint, ADR and spec (JSON store, TOON view)",
+      "status": "accepted",
+      "path": "docs/adr/0029-link-graph.md"
+    },
+    {
+      "id": "Q-001",
+      "type": "queue",
+      "title": "adopt/upgrade: agent-conventions biçimli AGENTS.md tanima + eski scripts/*.ps1 normalizasyonu",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-002",
+      "type": "queue",
+      "title": "Bag haritasi: kimlik+refs, kit.mjs graph (json/toon), verify kopuk bag kontrolu (ADR 0029)",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-003",
+      "type": "queue",
+      "title": "Kodlama butunlugu denetimi: gecersiz UTF-8, U+FFFD, cift kodlanmis Turkce (Ã§/Ä±), BOM kurali; verify kurali + pre-commit + lite gocu",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    }
+  ],
+  "edges": [
+    {
+      "from": "ADR-0004",
+      "to": "ADR-0001",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0012",
+      "to": "ADR-0001",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0012",
+      "to": "ADR-0009",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0014",
+      "to": "ADR-0013",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0016",
+      "to": "ADR-0001",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0016",
+      "to": "ADR-0006",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0016",
+      "to": "ADR-0015",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0018",
+      "to": "ADR-0001",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0019",
+      "to": "ADR-0001",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0019",
+      "to": "ADR-0018",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0020",
+      "to": "ADR-0015",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0023",
+      "to": "ADR-0015",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0025",
+      "to": "ADR-0015",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0025",
+      "to": "ADR-0017",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0026",
+      "to": "ADR-0025",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0029",
+      "to": "ADR-0023",
+      "kind": "mentions"
+    },
+    {
+      "from": "Q-002",
+      "to": "ADR-0029",
+      "kind": "refs"
+    }
+  ]
+}

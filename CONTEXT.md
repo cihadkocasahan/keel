@@ -5,6 +5,7 @@
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **Bağ haritası (2026-12-17, ADR 0029, 0.44.0):** kuyruk `Q-NNN` + `refs`, dokümanlarda `@id:REFS`; `kit.mjs graph` → `.agents/graph.json` (JSON kayıt, `--format toon` ajan görünümü). verify R35 yalnız açık kopuk bağda FAIL; hiza tavsiyeleri `graph check`/`open`'da. Lite projelere `upgrade` + `0.44.0` göçü ile gider. Sırada: kodlama bütünlüğü denetimi (Q-003).
 - **Satır sonu LF ve `.editorconfig` (2026-12-17):** kitteki CRLF/karışık 56 dosya LF'ye çevrildi (`tests/fixtures` hariç); kilit hash'i LF'ye indirgendiği için projeler etkilenmez. `.editorconfig` (LF, son satır sonu; `charset` yok, `.ps1` BOM'u korunur) lite `seed` ve full `PROJECT_OWNED` ile projelere gider, varsa ezilmez. Kit deposunda `core.autocrlf=false` (yerel). `self-upgrade.test.mjs:65` kit `D:\projects\agent-env-setup` yolunda koşunca düşer (test o yolu "başka makine" sayıyor) — ortam kaynaklı, eski.
 - **Adopt algılama genişletildi (2026-12-13):** `convertAgents` agent-conventions biçimli `AGENTS.md`'i tanır (numaralı `## 1.`–`## 11.` çekirdek bölümler dosya sonuna proje-sahipli alana taşınır, kit-lite bölümleri `kit:begin/end` bloğuna çevrilir, tanınmayan satırlar `AGENTS.md.kit-old`'a yedeklenir). Eski `scripts/*.ps1` kit kopyaları satır-sonu/küçük-fark normalize edilerek tanınır; gerçekten farklı olanlar korunur ve projede kullananlar listelenir. 167/167 test yeşil.
 - **Test/altyapı düzeltmeleri (2026-12-13):** `init --profile full` artık `docs/team/*.json` ekip kütüklerini projeye kopyalamaz (kütük runtime state'i; eskiden kitin "passed" adımları yeni projeye sızıp `team --pass` sırasını atlatıyordu). `memory-sink addViaMcp` Windows'ta boşluklu `.exe` yolu + `shell:true` çakışmasını giderdi: `.exe`/mutlak yol shell'siz, `.cmd`/çıplak isim shell'li+tırnaklı. Tüm test tmp `rmSync`'lerine `maxRetries` (EPERM flake). 165/165 test yeşil.
@@ -61,6 +62,7 @@
 ## Son kararlar (ADR)
 <!-- @id:DECISIONS @required:false -->
 
+- ADR 0029: bağ haritası üretilir, elle yazılmaz; kaynak Markdown, kayıt JSON, TOON yalnız çıktı; verify yalnız açık bağı kırar.
 - ADR 0023: odak kilidi `.agents/queue.md` sırasında (yoksa ilk `queue add` yazar), komut `kit.mjs queue`; araç sırası MCP → kit → kayıtlı araç → stack → Node, tekrar eden betik `kit.mjs toolbox new` ile `tools/` altında kalıcı araç.
 
 - Açılış özeti iki proje yetenek dizinini tarar ve aynı klasör adında sürüm kontrolündeki kaynak dizini önce okur. Ortak orkestrasyon sözleşmesi alt ajan kapsamını, bekleyen işin sorumlusunu ve bağımsız inceleme kanıtını belirtir.

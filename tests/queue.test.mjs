@@ -62,7 +62,7 @@ test('cli: tek aktif iş, --force yarım işi başa döndürür, done/drop/prio/
   assert.equal(cli(root, ['drop', '2'], { note: 'gerek kalmadı' }).code, 0);
   q = loadQueue(root);
   assert.deepEqual(q.sections['Bitti'].items.map((i) => [i.state, i.text]), [['dropped', 'acil'], ['done', 'birinci']]);
-  assert.match(read(path.join(root, '.agents/queue.md')), /- \[-\] acil · eklendi .* · bırakıldı .* · neden: gerek kalmadı/);
+  assert.match(read(path.join(root, '.agents/queue.md')), /- \[-\] Q-\d+ acil · eklendi .* · bırakıldı .* · neden: gerek kalmadı/);
 }));
 
 test('eski kuyruk: user-profile satırları kayıpsız taşınır, şablon yer tutucusu taşınmaz, tekrar çalıştırmak bir şey yazmaz', () => withTmp((root) => {

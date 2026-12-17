@@ -21,6 +21,7 @@ import { pushBranch, remoteOf } from './session-remote.mjs';
 import { samePath } from './worktree.mjs';
 import { verifyEvidence } from './project-workflow.mjs';
 import { docGate } from './doc-check.mjs';
+import { GRAPH_PATH, refreshGraph } from './graph.mjs';
 import { loadLedger, openEntries } from './talimat.mjs';
 import { hasTool, readText, slugify, today, toolRel, withProjectLock } from './util.mjs';
 
@@ -298,6 +299,12 @@ export async function checkpoint(kitRoot, o, log = console.log) {
         }
       }
 
+      // Bağ haritası (ADR 0029) varsa commit'ten önce tazelenir ve değiştiyse commit'e girer (oturum commit'i hariç:
+      // ortak üretilen dosya, kapsam dışı olabilir). Elle düzenlenen ADR/REFS haritayı bayat bırakmasın.
+      if (!o.sessionId && !o.dryRun && existsSync(path.join(target, GRAPH_PATH))) {
+        refreshGraph(target);
+        if (git(target, ['status', '--porcelain', '--', GRAPH_PATH]).stdout.trim() && !selected.includes(GRAPH_PATH)) selected.push(GRAPH_PATH);
+      }
       if (!o.skipGates) gates(kitRoot, target, selected, { ...o, message }, log);
 
       // Kit kökünde çalışırken projelerde yarıda kalan kod yanlışlıkla alınmasın (ölçüt künyedir: kind=kit).

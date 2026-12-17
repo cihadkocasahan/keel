@@ -1,6 +1,6 @@
 # INDEX — agent-env-setup
 
-> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.43.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.44.0` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/kit.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -22,7 +22,7 @@
 
 | Şablon | Başlık | Şema | Çıktı | Blok |
 |---|---|---|---|---:|
-| `adr` | ADR {{ANS:NUMBER}} — {{ANS:TITLE}} | `adr` | `docs/adr/0002-yeni-karar.md` | 4 |
+| `adr` | ADR {{ANS:NUMBER}} — {{ANS:TITLE}} | `adr` | `docs/adr/0002-yeni-karar.md` | 5 |
 | `arch` | Mimari — {{ANS:PROJECT_NAME}} | `arch` | `docs/arch.md` | 6 |
 | `changelog` | Changelog | `changelog` | `CHANGELOG.md` | 4 |
 | `context` | CONTEXT — {{ANS:PROJECT_NAME}} | `project` | `(çoklu)` | 4 |
@@ -32,10 +32,10 @@
 | `project-agents` | AGENTS.md — {{ANS:PROJECT_NAME}} | `project` | `(çoklu)` | 3 |
 | `research` | Araştırma — {{ANS:TOPIC}} | `research` | `docs/research.md` | 7 |
 | `skill` | {{ANS:TITLE}} | `skill` | `` | 8 |
-| `spec` | Spec — {{ANS:FEATURE}} | `spec` | `docs/spec.md` | 6 |
-| `sprint` | Sprint — {{ANS:SPRINT_NO}} · {{ANS:GOAL}} | `sprint` | `docs/sprint.md` | 5 |
-| `story` | Story — {{ANS:STORY_TITLE}} | `story` | `docs/stories/STORY-001.md` | 5 |
-| `tasks` | Uygulama Planı — {{ANS:FEATURE}} | `tasks` | `docs/tasks.md` | 5 |
+| `spec` | Spec — {{ANS:FEATURE}} | `spec` | `docs/spec.md` | 7 |
+| `sprint` | Sprint — {{ANS:SPRINT_NO}} · {{ANS:GOAL}} | `sprint` | `docs/sprint.md` | 6 |
+| `story` | Story — {{ANS:STORY_TITLE}} | `story` | `docs/stories/STORY-001.md` | 6 |
+| `tasks` | Uygulama Planı — {{ANS:FEATURE}} | `tasks` | `docs/tasks.md` | 6 |
 | `team` | {{ANS:TITLE}} | `team` | `` | 6 |
 
 ## 3. Skill'ler
@@ -132,6 +132,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs fill` | şema cevaplarını şablon anchor'larına basar |
 | `node scripts/kit.mjs flow-converge` | [kit] flow-test'i tekrar koşar; ardışık yeşil ister |
 | `node scripts/kit.mjs flow-test` | [kit] geçici kit kopyasında doğuş + şablon/skill/ekip üretimi ve kapılar |
+| `node scripts/kit.mjs graph` | bağ haritası (ADR 0029): iş sırası, sprint, ADR, spec, plan, hikâye bağları → .agents/graph.json + kopuk bağ denetimi |
 | `node scripts/kit.mjs index` | INDEX.md üretir; --check güncel mi |
 | `node scripts/kit.mjs init` | [kit] yeni proje kurar: lite (varsayılan, etkileşimsiz) veya --profile full |
 | `node scripts/kit.mjs install` | [kit] makine kurulumu: kit klasörünü kaydeder (AGENT_KIT_DIR + yapılandırma), araçlara global skill, kit komutu |
@@ -195,6 +196,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0026-uzak-oturum-dali.md` | ADR 0026 — Ayrı klonlar için uzak dal ve uzak oturum kaydı |
 | `docs/adr/0027-talimat-defteri.md` | ADR 0027 — Talimat defteri |
 | `docs/adr/0028-upgrade-archive-workspace-modes-sdlc.md` | ADR 0028 — Upgrade archives instead of deleting; .agentwork workspace, project modes, discovery, enforced SDLC |
+| `docs/adr/0029-link-graph.md` | ADR 0029 — Generated link graph for queue, sprint, ADR and spec (JSON store, TOON view) |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/handoff.md` | Handoff — agent-env-setup |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
@@ -243,4 +245,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 53 · Ekip: 3 · Script: 45 · Doküman: 42
+- Şablon: 15 · Şema: 14 · Skill: 53 · Ekip: 3 · Script: 46 · Doküman: 43

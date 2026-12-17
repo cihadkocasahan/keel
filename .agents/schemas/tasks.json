@@ -67,6 +67,13 @@
                           "type":  "multiline",
                           "required":  false,
                           "default":  ""
+                      },
+                      {
+                          "id":  "REFS",
+                          "prompt":  "Bağlar: ilgili kimlikler, virgülle (iş Q-NNN, sprint SPR-NNN, karar ADR-NNNN, spec SPEC-<ad>, plan PLAN-<ad>, hikâye STORY-NNN)",
+                          "type":  "multiline",
+                          "required":  false,
+                          "default":  "- (bağ yok)"
                       }
                   ]
 }

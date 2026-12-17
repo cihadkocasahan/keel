@@ -2,9 +2,9 @@
 name: odak-sira
 description: "Sohbette odağı ve iş sırasını korur: tek aktif iş, öncelikli sıra (P0/P1/P2) ve arada söylenip sonra bakılacak işler kalıcı .agents/queue.md dosyasında durur (kit.mjs queue). Yeni istek ya da araya giren söz geldiğinde, bir iş bittiğinde, 'sıradakine geç', 'öncelik ne', 'nerede kaldık' sorusunda ve oturum açılış/kapanışında kullanılır."
 metadata:
-  version: 0.1.0
-  updated: 2026-12-12
-  based_on: kit-akis, R9, ADR 0023
+  version: 0.2.0
+  updated: 2026-12-17
+  based_on: kit-akis, R9, ADR 0023, ADR 0029
 ---
 
 # Odak ve İş Sırası — konudan sapma, önceliği şaşırma
@@ -42,7 +42,8 @@ metadata:
    - Değerlendirilecek işler: zamanı geldiyse `queue prio <n> P1` ile sıraya al; anlamını yitirdiyse `queue drop <n> --note "<neden>"`. Emin değilsen bırakma, kullanıcıya tek soru sor.
    - Sonra `queue start` ve işe başla. Kullanıcı "onay almadan sırayla devam" dediyse sormadan devam et.
 6. **Kapanışta** aktif iş bitmediyse aktif kalır; devirde (`session-close`) aktif işi ve sıradaki ilk işi yaz.
-7. Eski düzende kuyruk `.agents/user-profile.md` → Bekleyen Kuyruk altındaysa: `node scripts/kit.mjs queue import` (kayıpsız taşır; `upgrade` de yapar).
+7. **Bağları yaz (ADR 0029).** Her iş `Q-NNN` kimliği taşır. İşin dayandığı karar, sprint, spec ya da plan varsa ekle: `queue add "<iş>" --refs "ADR-0029, SPR-003"` ya da sonradan `queue link <n|aktif|Q-NNN> <kimlik...>` (`--clear` siler). Bağlar `node scripts/kit.mjs graph` ile haritaya girer; ajan bağlamı için `graph --format toon --focus <kimlik>`, tavsiyeler için `graph check`. Olmayan kimliğe bağ `verify` R35'te FAIL verir.
+8. Eski düzende kuyruk `.agents/user-profile.md` → Bekleyen Kuyruk altındaysa: `node scripts/kit.mjs queue import` (kayıpsız taşır; `upgrade` de yapar).
 <!-- @end -->
 
 ## 4. Çıktılar
