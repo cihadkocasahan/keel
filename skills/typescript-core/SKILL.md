@@ -2,8 +2,8 @@
 name: typescript-core
 description: "TypeScript kodu yazar ve inceler: strict tip ayarı, any yerine daraltma, modül sınırları, tsc/eslint ve test kapısı. TypeScript modülü, Node servisi veya kütüphanesi yazılırken, incelenirken ya da JS'ten TS'e geçerken kullanılır."
 metadata:
-  version: 0.1.0
-  updated: 2026-12-12
+  version: 0.1.1
+  updated: 2026-12-17
   based_on: "javascript-core"
 ---
 
@@ -31,6 +31,7 @@ metadata:
 4. Durum makinesini ayırt edici birleşimle (`{ kind: 'ok' } | { kind: 'err' }`) modelle; `switch` sonunda `never` ile eksiksizliği zorla.
 5. Async akışta her `Promise`'i bekle veya bilinçli olarak `void` ile işaretle; hatayı `try/catch` ile bağlamıyla yeniden fırlat.
 6. Kapılar: `npx tsc --noEmit` (ya da projenin `typecheck` betiği), lint ve test betiği yeşil olsun.
+7. Üretim paketi ve boyut (küçültme, kaynak haritası, kod bölme, paket analizi): `release-boyut` skill'i.
 <!-- @end -->
 
 ## 4. Çıktılar

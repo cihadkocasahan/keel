@@ -5,10 +5,9 @@
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
-- **Kodlama bütünlüğü (2026-12-17, ADR 0030, 0.45.0):** `kit.mjs encoding` + verify R36 (UTF-8 olmayan, U+FFFD, çift kodlama, BOM'suz `.ps1`); eski borç `.agents/encoding-baseline.json`'da, `0.45.0` göçü yazar. Sırada: mockups yükseltmesi (Q-005), stack release/boyut standardı (Q-004).
+- **Kodlama bütünlüğü ve release standardı (2026-12-17, ADR 0030–0031, 0.45–0.46):** `kit.mjs encoding` + verify R36, eski borç `.agents/encoding-baseline.json`'da; `release-boyut` skill'i temel pakette, `conform` Rust `[profile.release]` eksikse `release` bulgusu (verify dışı). mockups 0.45.0'a yükseltildi. Sıra boş.
 - **Bağ haritası (2026-12-17, ADR 0029, 0.44.0):** kuyruk `Q-NNN` + `refs`, dokümanlarda `@id:REFS`; `kit.mjs graph` → `.agents/graph.json` (JSON kayıt, `--format toon` ajan görünümü). verify R35 yalnız açık kopuk bağda FAIL; hiza tavsiyeleri `graph check`/`open`'da. Lite projelere `upgrade` + `0.44.0` göçü ile gider.
 - **Satır sonu LF ve `.editorconfig` (2026-12-17):** kitteki CRLF/karışık 56 dosya LF'ye çevrildi (`tests/fixtures` hariç); kilit hash'i LF'ye indirgendiği için projeler etkilenmez. `.editorconfig` (LF, son satır sonu; `charset` yok, `.ps1` BOM'u korunur) lite `seed` ve full `PROJECT_OWNED` ile projelere gider, varsa ezilmez. Kit deposunda `core.autocrlf=false` (yerel). `self-upgrade.test.mjs:65` kit `D:\projects\agent-env-setup` yolunda koşunca düşer (test o yolu "başka makine" sayıyor) — ortam kaynaklı, eski.
-- **Ayrı klonlar için uzak dal modu (2026-12-12, ADR 0026, 0.42.0):** `session remote on` ile oturum kaydı uzaktaki `refs/kit/sessions` başvurusunda karşılaştır-değiştir push ile paylaşılır; oturum dalı checkpoint'te uzağa gider, `end --merge` teslim eder, `session merge` iş dalının olduğu klonda birleştirir. Kit iş dalına ve master'a push etmez.
 - **Paralel oturumlar worktree + kısa dal (2026-12-12, ADR 0025, 0.41.0):** ikinci aktif oturum `session start` ile kendi `.zwork/worktrees/` ağacında ve iş dalından açılan `feature/<ajan>-<id>` dalında çalışır; kayıt ana ağaçta tek, `session end --merge` iş dalına `--no-ff` birleştirir ve temizler, çakışmada durur. `sprint close` ve dal normalizasyonu aktif oturumda dal değiştirmez.
 - **İş sırası ve araç disiplini (2026-12-12, ADR 0023, 0.39.0):** `kit.mjs queue` + `.agents/queue.md` (yoksa ilk komut yazar; tek aktif iş, öncelikli sıra, değerlendirilecekler; `open` `İş sırası:` satırı) ve `kit.mjs toolbox` + `.agents/toolbox.json` + `tools/` (araç sırası, tekrar eden betiği kalıcı araca çevirme, `scan`). Skill'ler `odak-sira`, `arac-disiplini`; lite yük ve `0.39.0` göçü eski kuyruğu taşır.
 - **Şema motoru Node'da (2026-12-12):** `ask` ve `fill` `kit.mjs` komutları (`scripts/lib/{ask,fill}.mjs`); `.ps1` betikleri ince sarmalayıcı. 14 şemanın hepsinde PowerShell sürümüyle bayt bayt aynı cevap ve çıktı ölçüldü. Test: `tests/fill.test.mjs`.
@@ -61,6 +60,7 @@
 ## Son kararlar (ADR)
 <!-- @id:DECISIONS @required:false -->
 
+- ADR 0031: release/boyut standardı tek skill'de; bedelli ayarlar bedeliyle sunulur, varsayılan değil; conform tavsiyesi, verify değil.
 - ADR 0030: kodlama bütünlüğü talimatla değil kapıyla korunur (R36); var olan bozulma temel çizgide, yalnız yenisi durur.
 - ADR 0029: bağ haritası üretilir, elle yazılmaz; kaynak Markdown, kayıt JSON, TOON yalnız çıktı; verify yalnız açık bağı kırar.
 - ADR 0023: odak kilidi `.agents/queue.md` sırasında (yoksa ilk `queue add` yazar), komut `kit.mjs queue`; araç sırası MCP → kit → kayıtlı araç → stack → Node, tekrar eden betik `kit.mjs toolbox new` ile `tools/` altında kalıcı araç.

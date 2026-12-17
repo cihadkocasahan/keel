@@ -214,6 +214,13 @@
       "path": "docs/adr/0030-encoding-integrity.md"
     },
     {
+      "id": "ADR-0031",
+      "type": "adr",
+      "title": "Release build size standard per stack",
+      "status": "accepted",
+      "path": "docs/adr/0031-release-size-standard.md"
+    },
+    {
       "id": "Q-001",
       "type": "queue",
       "title": "adopt/upgrade: agent-conventions biçimli AGENTS.md tanima + eski scripts/*.ps1 normalizasyonu",
@@ -238,7 +245,7 @@
       "id": "Q-004",
       "type": "queue",
       "title": "Stack release/boyut standardi: Rust [profile.release] (lto, strip, codegen-units, opt-level, panic), cargo bloat, Tauri NSIS lzma; Go, .NET, Node/web, Flutter, Delphi karsiliklari; stack paketi skill + conform bulgusu",
-      "status": "queued",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
@@ -338,6 +345,16 @@
     {
       "from": "ADR-0030",
       "to": "ADR-0029",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0031",
+      "to": "ADR-0022",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0031",
+      "to": "ADR-0022",
       "kind": "refs"
     },
     {

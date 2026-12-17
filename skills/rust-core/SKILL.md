@@ -2,8 +2,8 @@
 name: rust-core
 description: "Idiyomatik Rust yazar ve inceler: tip-önce tasarım, ownership/borrow disiplini, tipli hata yönetimi ve clippy kapısı. Rust kodu yazılırken, incelenirken veya refactor edilirken kullanılır."
 metadata:
-  version: 0.1.0
-  updated: 2026-11-15
+  version: 0.1.1
+  updated: 2026-12-17
   based_on: "(kök skill)"
 ---
 
@@ -35,6 +35,7 @@ metadata:
 4. `cargo clippy -- -D warnings` ve `cargo fmt --check` temiz olana kadar düzelt.
 5. Davranış değiştiyse test ekle; `cargo test` yeşil olsun.
 6. Public API değiştiyse rustdoc yorumunu güncelle (`///` + `# Errors`).
+7. Dağıtım derlemesinde `[profile.release]` ayarı ve boyut: `release-boyut` skill'i (güvenli varsayılan `lto`, `codegen-units = 1`, `strip`; `panic = "abort"` ve `opt-level` bedelli).
 <!-- @end -->
 
 ## 4. Çıktılar
