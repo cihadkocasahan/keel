@@ -293,7 +293,7 @@
     {
       "id": "Q-010",
       "type": "queue",
-      "title": "open modu iş anında yeniden değerlendirsin: istek/plan 2+ bağımsız parça içeriyorsa 'Mod: subagent' ve parçaları öner; oturum açmadan kit dosyası değişiyorsa uyar (orchestration §1 ve §2.1 okunacak dosyada kalmasın, karar anında görünsün)",
+      "title": "open modu iş anında yeniden değerlendirsin: istek/plan 2+ bağımsız parça içeriyorsa 'Mod: subagent' ve parçaları öner; oturum açmadan kit dosyası değişiyorsa uyar (orchestration §1 ve §2.1 okunacak dosyada kalmasın, karar anında görünsün). Karar ajanın muhakemesine bırakılmaz: kit belirlenebilir kuralla verir (plandaki bağımsız kapsam sayısı, dosya çakışması, aşama), open ve talimat defterine yazar; alt ajan aracı olmayan ajan için 'alt ajan yok, seri' kaydı; hangi ajan gelirse gelsin aynı kararı görür (kullanıcı 2026-12-17)",
       "status": "later",
       "path": ".agents/queue.md"
     }
