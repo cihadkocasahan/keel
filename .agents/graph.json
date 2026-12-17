@@ -273,7 +273,7 @@
       "id": "Q-006",
       "type": "queue",
       "title": "Kiti Keel olarak yeniden adlandır: paket/plugin adı, CLI (keel), npx, KEEL_KIT_DIR + AGENT_KIT_DIR geriye uyum, yapılandırma klasörü, sourceKit, dokümanlar; eski adlar bir sürüm geçerli kalır (göç)",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {

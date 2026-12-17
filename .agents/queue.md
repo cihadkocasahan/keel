@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P2] Q-006 Kiti Keel olarak yeniden adlandır: paket/plugin adı, CLI (keel), npx, KEEL_KIT_DIR + AGENT_KIT_DIR geriye uyum, yapılandırma klasörü, sourceKit, dokümanlar; eski adlar bir sürüm geçerli kalır (göç) · eklendi 2026-12-17 · başladı 2026-12-17
 
 ## Sırada
 
@@ -22,12 +21,13 @@
 ## Değerlendirilecek
 
 <!-- arada söylenenler: zamanı gelince sıraya al ya da gerekçeyle bırak -->
-- [?] Q-012 upgrade commit'lenmemiş dosyaya yazmadan önce dursun: yazacağı/göç edeceği dosyalardan git'te kirli olanları listeleyip reddetsin (--allow-dirty ile geçilir) ve geçilirse önceki hallerini arşive alsın; 2026-12-17'de proje-a ve proje-m'da başka işin kirli AGENTS.md/CONTEXT.md/SKILL.md dosyaları yedeksiz değişti · eklendi 2026-12-17
+- [?] Q-012 upgrade commit'lenmemiş dosyaya yazmadan önce dursun: yazacağı/göç edeceği dosyalardan git'te kirli olanları listeleyip reddetsin (--allow-dirty ile geçilir) ve geçilirse önceki hallerini arşive alsın; 2026-12-17'de proje-a ve proje-m'da başka işin kirli AGENTS.md/CONTEXT.md/SKILL.md dosyaları yedeksiz değişti · eklendi 2026-12-17 Ayrıca checkpoint kapısı (verify --strict, devir kontrolü) seçilmeyen kirli dosyaya bakıp seçici commit'i durduruyor (proje-a, proje-j: --skip-gates gerekti); kapı yalnız seçilen dosyaları ölçsün.
 - [?] Q-013 upgrade künyedeki sourceKit bu makinede artık yoksa (ör. silinmiş Codex worktree yolu) onu bulunan kit yoluyla değiştirsin; şimdi yalnız sourceKits'e ekliyor (proje-h) · eklendi 2026-12-17
 
 ## Bitti
 
 <!-- son 20 -->
+- [x] Q-006 Kiti Keel olarak yeniden adlandır: paket/plugin adı, CLI (keel), npx, KEEL_KIT_DIR + AGENT_KIT_DIR geriye uyum, yapılandırma klasörü, sourceKit, dokümanlar; eski adlar bir sürüm geçerli kalır (göç) · eklendi 2026-12-17 · bitti 2026-12-17
 - [x] Q-004 Stack release/boyut standardi: Rust [profile.release] (lto, strip, codegen-units, opt-level, panic), cargo bloat, Tauri NSIS lzma; Go, .NET, Node/web, Flutter, Delphi karsiliklari; stack paketi skill + conform bulgusu · eklendi 2026-12-17 · bitti 2026-12-17 · not: kit 0.46.0: release-boyut skill (base pack), stack skill yonlendirmeleri, conform release bulgusu + conformSkip; 0.45.0 Rust projesi upgrade 0 manual; testler 215/216 (self-upgrade:65 eski ortam hatasi)
 - [x] Q-005 mockups deposunu (D:/projects/mockups) kit 0.45.0'a upgrade et · eklendi 2026-12-17 · bitti 2026-12-17 · not: mockups db2adbb: kit 0.45.0 @ 8ea5208, R35/R36 yerinde, kodlama borcu yok, verify yesil
 - [x] Q-003 Kodlama butunlugu denetimi: gecersiz UTF-8, U+FFFD, cift kodlanmis Turkce karakter, BOM kurali; verify kurali + pre-commit + lite gocu · eklendi 2026-12-17 · bitti 2026-12-17 · not: kit 0.45.0: encoding.mjs + verify R36 + baseline + 0.45.0 gocu + AGENTS R12/lite Kodlama satiri; 0.44.0 projesi upgrade 0 manual, yeni bozuk dosya pre-commit'te engellendi; testler 210/211 (self-upgrade:65 eski ortam hatasi)
