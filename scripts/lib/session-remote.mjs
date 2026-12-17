@@ -92,7 +92,7 @@ function trimClosed(sessions) {
 }
 
 function gitInput(cwd, args, input, env) {
-  return spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', input, env: { ...process.env, ...env } });
+  return spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, input, env: { ...process.env, ...env } });
 }
 
 function identityEnv(top) {

@@ -33,7 +33,7 @@ import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './br
 
 const PROJECT_OWNED = ['AGENTS.md', 'CONTEXT.md', 'README.md', '.gitignore', '.editorconfig', 'docs'];
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
-const git = (cwd, args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
+const git = (cwd, args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 
 // Bir ağacı kopyalar (bağlantılar atlanır; kit manifesti de onları saymaz).
 function copyTree(src, dest, filter = () => true, rel = '') {

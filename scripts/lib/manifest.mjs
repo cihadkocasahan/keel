@@ -125,7 +125,7 @@ function walkFiles(abs, rel, out) {
 }
 
 function gitInfo(kitRoot, paths) {
-  const run = (args) => spawnSync('git', ['-C', kitRoot, ...args], { encoding: 'utf8' });
+  const run = (args) => spawnSync('git', ['-C', kitRoot, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const head = run(['rev-parse', 'HEAD']);
   if (head.status !== 0) return { commit: null, dirty: null };
   const status = run(['status', '--porcelain', '--', ...paths]);

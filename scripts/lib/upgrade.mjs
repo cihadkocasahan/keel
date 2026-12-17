@@ -367,7 +367,7 @@ export function printPlan(plan, { dryRun, log = console.log }) {
 }
 
 function gitDirty(target) {
-  const r = spawnSync('git', ['-C', target, 'status', '--porcelain'], { encoding: 'utf8' });
+  const r = spawnSync('git', ['-C', target, 'status', '--porcelain'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   return r.status === 0 && r.stdout.trim().length > 0;
 }
 

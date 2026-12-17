@@ -108,7 +108,7 @@ function references(root) {
   const refs = new Set();
   const cl = path.join(root, 'CHANGELOG.md');
   if (existsSync(cl)) for (const m of read(cl).matchAll(ID_RE)) refs.add(m[0]);
-  const g = spawnSync('git', ['-C', root, 'log', '-n', '1000', '--format=%B'], { encoding: 'utf8' });
+  const g = spawnSync('git', ['-C', root, 'log', '-n', '1000', '--format=%B'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (g.status === 0) for (const m of g.stdout.matchAll(ID_RE)) refs.add(m[0]);
   return refs;
 }

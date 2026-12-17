@@ -2,7 +2,7 @@
 # Handoff — agent-env-setup
 
 - **Tarih:** 2026-12-17
-- **Son iş:** fix: full init skips the kit's own sprint docs; plan Q-007..Q-011 (ADR 0033)
+- **Son iş:** fix: give git calls a 64 MB buffer so large work trees do not break checkpoint
 - **Durum:** develop ve master Gitea'da (`origin`) güncel; 0.43.0 henüz etiketlenmedi (CHANGELOG `[Unreleased]`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -29,6 +29,7 @@
 - 2026-12-17 — feat: release build size standard per stack (ADR 0031)
 - 2026-12-17 — feat: rename the kit to Keel with legacy name compatibility (ADR 0032)
 - 2026-12-17 — fix: full init skips the kit's own sprint docs; plan Q-007..Q-011 (ADR 0033)
+- 2026-12-17 — fix: give git calls a 64 MB buffer so large work trees do not break checkpoint
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->

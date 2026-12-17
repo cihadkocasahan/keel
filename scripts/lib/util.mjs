@@ -142,7 +142,7 @@ export function makeHooksExecutable(root, { dryRun = false } = {}) {
       need = true;
       if (!dryRun) try { chmodSync(p, 0o755); } catch { /* izin verilemedi */ }
     }
-    const ls = spawnSync('git', ['-C', root, 'ls-files', '-s', '--', rel], { encoding: 'utf8' });
+    const ls = spawnSync('git', ['-C', root, 'ls-files', '-s', '--', rel], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     if (ls.status === 0 && ls.stdout.startsWith('100644 ')) {
       need = true;
       if (!dryRun) spawnSync('git', ['-C', root, 'update-index', '--chmod=+x', '--', rel]);

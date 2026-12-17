@@ -28,7 +28,7 @@ import { hasTool, readText, slugify, today, toolRel, withProjectLock } from './u
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 class Exit { constructor(code) { this.code = code; } }
 
-const git = (cwd, args, opts = {}) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', ...opts });
+const git = (cwd, args, opts = {}) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...opts });
 const lines = (s) => String(s ?? '').split(/\r?\n/).filter((l) => l.length);
 
 function block(text, id) {

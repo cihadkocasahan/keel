@@ -104,7 +104,7 @@ function writeIfMissing(file, text, force, log) {
 }
 
 function git(cwd, args) {
-  return spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
+  return spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 }
 
 export function initCoordination(kitRoot, target) {

@@ -203,7 +203,7 @@ export function findClosed(root, sessions, id) {
   return null;
 }
 
-const git = (root, args) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' });
+const git = (root, args) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 const hoursSince = (iso) => { const t = Date.parse(iso); return Number.isNaN(t) ? NaN : (Date.now() - t) / 3600000; };
 const worktreeName = (branch) => String(branch).replace(/^feature\//, '');
 
