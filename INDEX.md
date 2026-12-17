@@ -204,7 +204,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0032-rename-to-keel.md` | ADR 0032 — Rename the kit to Keel |
 | `docs/adr/0033-self-governance.md` | ADR 0033 — Keel self-governance: session traceability, decision rules, self-evolving configuration |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
-| `docs/handoff.md` | Handoff — agent-env-setup |
+| `docs/handoff.md` | Handoff — Keel |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
 | `docs/index.md` | Keel — Dokümantasyon |
 | `docs/nasil-guncellenir.md` | Dokümantasyon Güncelleme Rehberi |
