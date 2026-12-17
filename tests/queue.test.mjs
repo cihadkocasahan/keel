@@ -111,3 +111,14 @@ test('lite proje: queue komutu ve odak-sira skill gelir, open İş sırası sat�
   const v = run(['verify', '--strict']);
   assert.equal(v.status, 0, v.stdout + v.stderr);
 }));
+
+test('start/done/prio sıra numarası yerine Q-NNN kimliği de alır', () => withTmp((root) => {
+  cli(root, ['add', 'birinci'], { p: 'P1' });
+  cli(root, ['add', 'ikinci'], { p: 'P2' });
+  const id = loadQueue(root).sections['Sırada'].items.find((i) => i.text === 'ikinci').id;
+  assert.match(id, /^Q-\d+$/);
+  const r = cli(root, ['start', id]);
+  assert.equal(r.code, 0, r.out);
+  assert.equal(loadQueue(root).sections['Aktif'].items[0].text, 'ikinci');
+  assert.equal(cli(root, ['start', 'Q-999'], { force: true }).code, 2);
+}));

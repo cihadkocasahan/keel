@@ -22,7 +22,7 @@ async function withLite(fn) {
 }
 
 test('kit bulunursa hizalı / bekleyen değişiklik; open çıktısında Kit hizası satırı', () => withLite(async (root) => {
-  const env = { ...process.env, AGENT_KIT_DIR: '' };
+  const env = { ...process.env, AGENT_KIT_DIR: '', KEEL_KIT_DIR: '' };
   assert.equal((await kitAlignment(root, { env })).state, 'aligned');
   appendFileSync(path.join(root, '.agents/bin/lib/team.mjs'), '// elle\n');
   const a = await kitAlignment(root, { env });
@@ -36,10 +36,10 @@ test('kit bulunursa hizalı / bekleyen değişiklik; open çıktısında Kit hiz
 test('kit klasörü bilinmiyorsa ajan kullanıcıya sorar', () => withLite(async (root, tmp) => {
   const card = path.join(root, 'agent.config.json');
   writeFileSync(card, JSON.stringify({ ...JSON.parse(readFileSync(card, 'utf8')), sourceKit: '' }, null, 2));
-  const env = { ...process.env, AGENT_KIT_DIR: '', HOME: tmp, USERPROFILE: tmp };
+  const env = { ...process.env, AGENT_KIT_DIR: '', KEEL_KIT_DIR: '', HOME: tmp, USERPROFILE: tmp, APPDATA: path.join(tmp, 'AppData'), XDG_CONFIG_HOME: path.join(tmp, '.config'), KEEL_KIT_CONFIG: '', AGENT_KIT_CONFIG: '' };
   const a = await kitAlignment(root, { env });
   assert.equal(a.state, 'unknown');
-  assert.match(formatAlignment(a, '.agents/bin'), /kullanıcıya kit klasörünü sor; AGENT_KIT_DIR=<kit>/);
+  assert.match(formatAlignment(a, '.agents/bin'), /kullanıcıya kit klasörünü sor; KEEL_KIT_DIR=<kit>/);
   assert.equal((await kitAlignment(root, { env: { ...env, AGENT_KIT_DIR: kit } })).state, 'aligned');
 }));
 

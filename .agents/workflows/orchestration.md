@@ -1,6 +1,6 @@
 # Orkestrasyon — Subagent, Swarm, Ekip ve Döngü Sözleşmesi
 
-> Bu dosya `agent-env-setup` tarafından her projeye (`lite` ve `full`) otomatik yerleştirilir.
+> Bu dosya Keel tarafından her projeye (`lite` ve `full`) otomatik yerleştirilir.
 > Amaç: ajanın işi tek başına geçiştirmesini değil, işin boyutuna göre **ekip (`TEAM.md`), alt ajan (subagent/swarm) ve sınırlı doğrulama döngüsünü** tutarlı kullanmasını sağlamaktır.
 
 Birden çok oturumda ilerleyecek bir iş için proje kökünde `node scripts/workflow.mjs help` ile kalıcı iş akışı komutlarını aç. `start --recipe lite` sıralı hazırlık ve doğrulama, `start --recipe full` paralel kontroller ve bağımsız inceleme üretir. Ana ajan adımı ve araç yetkilerini devreder. Çalışan ajan `claim` ile adımı alır, dosya kapsamını `node scripts/kit.mjs session start` ile açar ve `complete` ile kanıt referansını teslim eder. `inspect` ve `follow` ortak durumu gösterir. Kabul kapıları için `node scripts/kit.mjs project-workflow` ve `checkpoint` komutlarını kullan.

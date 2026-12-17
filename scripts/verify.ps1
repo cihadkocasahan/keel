@@ -460,6 +460,9 @@ function Test-Rule {
                     if ($card.PSObject.Properties['sourceKit'] -and -not [string]::IsNullOrWhiteSpace([string]$card.sourceKit)) {
                         $sk = [string]$card.sourceKit
                         $skOk = $sk.StartsWith('$') -or (Test-Path -LiteralPath $sk)
+                        if (-not $skOk -and -not [string]::IsNullOrWhiteSpace($env:KEEL_KIT_DIR)) {
+                            $skOk = Test-Path -LiteralPath (Join-Path $env:KEEL_KIT_DIR 'scripts/kit.mjs')
+                        }
                         if (-not $skOk -and -not [string]::IsNullOrWhiteSpace($env:AGENT_KIT_DIR)) {
                             $skOk = Test-Path -LiteralPath (Join-Path $env:AGENT_KIT_DIR 'scripts/init-project.ps1')
                         }

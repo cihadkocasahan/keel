@@ -290,10 +290,10 @@ export function verify(rootArg, { env = process.env } = {}) {
           if (sk) {
             const kitAt = (dir) => ['scripts/kit.mjs', 'scripts/init-project.ps1'].some((s) => existsSync(path.join(dir, s)));
             let ok = sk.startsWith('$') || existsSync(sk) || (Array.isArray(card.sourceKits) && card.sourceKits.some((d) => d && existsSync(String(d))));
-            if (!ok && env.AGENT_KIT_DIR) ok = kitAt(env.AGENT_KIT_DIR);
+            for (const k of ['KEEL_KIT_DIR', 'AGENT_KIT_DIR']) if (!ok && env[k]) ok = kitAt(env[k]);
             const home = env.USERPROFILE || env.HOME;
             if (!ok) { const cfg = readConfig({ env, ...(home ? { home } : {}) }); if (cfg?.kitDir) ok = kitAt(cfg.kitDir); }
-            if (!ok && home) ok = kitAt(path.join(home, '.agent-env-setup'));
+            if (!ok && home) ok = kitAt(path.join(home, '.keel')) || kitAt(path.join(home, '.agent-env-setup'));
             if (!ok) add('WARN', r.id, 'sourceKit yolu erişilemiyor: ' + sk, 'agent.config.json');
           }
         } catch (e) {

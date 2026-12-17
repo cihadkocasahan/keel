@@ -3,19 +3,23 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/kit.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 5 -->
+<!-- queue:last-id 9 -->
 
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
+- [P2] Q-006 Kiti Keel olarak yeniden adlandır: paket/plugin adı, CLI (keel), npx, KEEL_KIT_DIR + AGENT_KIT_DIR geriye uyum, yapılandırma klasörü, sourceKit, dokümanlar; eski adlar bir sürüm geçerli kalır (göç) · eklendi 2026-12-17 · başladı 2026-12-17
 
 ## Sırada
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
+- [P2] Q-007 Commit ve dal kararlarını oturumla ilişkilendir: checkpoint 'Session: <kimlik>' (+ ajan, iş Q-NNN) trailer'ı yazsın; session dal açarken/merge ederken kaydı tutsun; oturumsuz commit 'Session: none' ile açık olsun; git log'dan oturuma geri izlenebilsin. Amaç yarım kalan oturum: PC kapanır/ajan çöker, oturum kapanmaz (ör. proje-e Devin 2026-12-16). open bayat oturumu göstersin (kapsam, son sinyal, oturuma bağlı commit'ler, kapsamdaki commit'lenmemiş değişiklik, worktree) ve karar istesin: sürdür / devral / kapat; sessizce atlanmasın. session show oturum kimliğini de bulsun (şimdi yalnız devir arıyor) · eklendi 2026-12-17 · refs ADR-0025
 
 ## Değerlendirilecek
 
 <!-- arada söylenenler: zamanı gelince sıraya al ya da gerekçeyle bırak -->
+- [?] Q-008 Onay politikası: ajan kapsam ve etkiye göre kararı kendisi verir (geri alınabilir/yerel/kapsam içi: karar ajan, kayda yazılır) ya da kullanıcıya sorar (geri alınamaz, dış yazma, kapsam değişikliği - AGENTS §7); kullanıcı onayı kayda girer (onay: kullanıcı, tarih) ve kit kapıları onaylı kararı tekrar sormadan geçirir; open ajan kararlarını listeler, kullanıcı geri çevirebilir · eklendi 2026-12-17 · refs Q-007
+- [?] Q-009 Eşzamanlı oturumlar arası haberleşme: ACP (Agent Client Protocol / Agent Communication Protocol, A2A birleşmesi) ya da yerel röle ile oturumlar birbirine kapsam, kilit, devir ve soru iletsin; önce araştır (repo-research; D:/projects/proje-a'a bak), dosya tabanlı oturum kaydına ek mi yerine mi karar ver. Örnek (2026-12-17): Devin kitte Claude'un commit'lenmemiş işini görüp dokunmadı; haberleşme olsa 'commit atıyorum, seninkileri de atayım mı' diye sorabilir, sahibi 'hayır, testim koşuyor' ya da 'şu dosyalar benim' diye cevaplardı. Kayıtsız (oturumsuz) değişikliğin sahibi de bilinmeli · eklendi 2026-12-17 · refs Q-007
 
 ## Bitti
 

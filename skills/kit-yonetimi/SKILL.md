@@ -1,19 +1,19 @@
 ---
 name: kit-yonetimi
-description: "agent-env-setup kökünde çalışan ajanın işletim kuralı: hangi katmanda değişiklik yapılacağını, hangi komutun hangi işi ürettiğini ve işin ne zaman 'bitti' sayılacağını bilir. Bu klasöre girildiğinde, şablon/script değiştirilecekken, araştırma yapılacakken veya yeni skill-ekip-kit-proje üretilecekken kullanılır."
+description: "Keel kökünde çalışan ajanın işletim kuralı: hangi katmanda değişiklik yapılacağını, hangi komutun hangi işi ürettiğini ve işin ne zaman 'bitti' sayılacağını bilir. Bu klasöre girildiğinde, şablon/script değiştirilecekken, araştırma yapılacakken veya yeni skill-ekip-kit-proje üretilecekken kullanılır."
 metadata:
   version: 0.2.0
   updated: 2026-11-16
   based_on: "(kök işletim skill'i)"
 ---
 
-# Kit Yönetimi — agent-env-setup kökünü işletme
+# Kit Yönetimi — Keel kökünü işletme
 
 > Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
-- Bu klasöre (agent-env-setup) her girişte, ilk üç dosyadan biri olarak
+- Bu klasöre (Keel) her girişte, ilk üç dosyadan biri olarak
 - `templates/`, `.agents/schemas/` veya `scripts/` değiştirilecekken
 - Yeni skill / ekip / şablon / kit / proje üretilecekken
 - Araştırma yapılacaksa (önce yerel, sonra web)

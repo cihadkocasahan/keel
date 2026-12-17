@@ -36,4 +36,5 @@ Kilitli kararlar bu klasörde numaralı olarak tutulur. Yeni karar: `node script
 - [ADR 0029 — Generated link graph for queue, sprint, ADR and spec (JSON store, TOON view)](0029-link-graph.md) · Kabul edildi
 - [ADR 0030 — Encoding integrity gate with baseline for existing debt](0030-encoding-integrity.md) · Kabul edildi
 - [ADR 0031 — Release build size standard per stack](0031-release-size-standard.md) · Kabul edildi
+- [ADR 0032 — Rename the kit to Keel](0032-rename-to-keel.md) · Kabul edildi
 <!-- adr:list:end -->

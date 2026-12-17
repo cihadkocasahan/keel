@@ -54,12 +54,12 @@ const lazy = (mod, fn) => async (o) => (await import(mod))[fn](o);
 // Kök: kit deposunda <kök>/scripts, üretilen projede <kök>/.agents/bin (ADR 0016).
 const here = path.dirname(fileURLToPath(import.meta.url));
 const defaultRoot = rootFromBin(here);
-// Projede `upgrade`/`adopt` kitte çalışır: proje kiti künyeden (sourceKit), AGENT_KIT_DIR'den ya da
-// ~/.agent-env-setup'tan bulur ve aynı komutu orada bu proje için çağırır. Ajan tek komutla yükseltir.
+// Projede `upgrade`/`adopt` kitte çalışır: proje kiti künyeden (sourceKit), KEEL_KIT_DIR/AGENT_KIT_DIR'den ya da
+// ~/.keel'den bulur ve aynı komutu orada bu proje için çağırır. Ajan tek komutla yükseltir.
 function viaKit(cmd, o) {
   const kit = findKit(defaultRoot);
   if (!kit) {
-    console.error(`${cmd}: kit bulunamadı — agent.config.json → sourceKit, AGENT_KIT_DIR, makine kurulumu (node <kit>/scripts/kit.mjs install) ya da ~/.agent-env-setup bir agent-env-setup klasörünü göstermeli.`);
+    console.error(`${cmd}: kit bulunamadı — agent.config.json → sourceKit, KEEL_KIT_DIR (eski: AGENT_KIT_DIR), makine kurulumu (node <kit>/scripts/kit.mjs install) ya da ~/.keel bir Keel kit klasörünü göstermeli.`);
     return 2;
   }
   const target = o._[0] ? path.resolve(String(o._[0])) : defaultRoot;
@@ -144,7 +144,7 @@ const COMMANDS = {
       tools: [...['claude', 'codex', 'kiro', 'antigravity', 'agents'].filter((t) => o[t]), ...String(o.tools ?? '').split(',').map((t) => t.trim()).filter((t) => t && t !== 'true')],
       noEnv: !!o['no-env'], noShim: !!o['no-shim'], dryRun: !!o['dry-run'], asJson: !!o.json,
     })
-    : (console.error('install kitin kendi klasöründen çalışır: node <kit>/scripts/kit.mjs install (ya da npx agent-env-setup install)'), 2)),
+    : (console.error('install kitin kendi klasöründen çalışır: node <kit>/scripts/kit.mjs install (ya da npx keel-kit install)'), 2)),
   uninstall: (o) => onlyFlags('uninstall', o, ['dry-run', 'json']) ?? lazy('./lib/install.mjs', 'runUninstallCli')({ dryRun: !!o['dry-run'], asJson: !!o.json }),
   packs: (o) => lazy('./lib/packs.mjs', 'runPacksCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, add: o.add && o.add !== true ? String(o.add) : '', remove: o.remove && o.remove !== true ? String(o.remove) : '', set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json }),
   mode: (o) => lazy('./lib/mode.mjs', 'runModeCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json, kitRoot: findKit(defaultRoot) ?? defaultRoot }),
@@ -186,7 +186,7 @@ komutlar:
   memory-sink tur notunu yerel belleğe (.agentwork/memory), varsa mem0'a yazar  (--message --project --sha --next --state)
   index    INDEX.md üretir; --check güncel mi (0 güncel, 1 bayat)  (--root <klasör> --check --json)
   upgrade  projeyi kitin sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .kit-new + manual  (<proje> --dry-run --json)
-           projede: <proje> verilmez, kit künyeden (sourceKit), AGENT_KIT_DIR'den, makine kurulumundan ya da ~/.agent-env-setup'tan bulunur
+           projede: <proje> verilmez, kit künyeden (sourceKit), KEEL_KIT_DIR'den, makine kurulumundan ya da ~/.keel'den bulunur
   align    [kit] eski projeye boşluk raporu; --apply ile kayıpsız hizalar (init --align)  (<proje> --apply --name --stack --git --normalize-branches)
   sync     [kit] kiti kopyalara taşır: künyeli proje upgrade/adopt, kit kopyası klasör kopyası  (--external <proje> --only <ad> --dry-run --no-verify)
   alignment-test  [kit] MCP ile yeni proje doğurur, 28 maddelik hizalama denetimi  (--project <rel> --audit-only --keep)
@@ -202,14 +202,14 @@ komutlar:
   new-template briften şablon + şema  (<brif> --force)
   new-kit     bu kitten fabrika kopyası (kits/<slug>/)  ("<Ad>" --destination --answers --non-interactive --force)
   team        ekip kapıları sırayla; kütük docs/team/<ekip>.json  (<ekip> --pass N --run --fail N --note)
-  install  [kit] makine kurulumu: kit klasörünü kaydeder (AGENT_KIT_DIR + yapılandırma), araçlara global skill, kit komutu  (--claude --codex --kiro --antigravity --all --kit-dir --no-env --no-shim --dry-run --json)
-  uninstall  makine kurulumunu geri alır (skill'ler, AGENT_KIT_DIR, kit komutu, yapılandırma); kit klasörüne dokunmaz  (--dry-run --json)
+  install  [kit] makine kurulumu: kit klasörünü kaydeder (KEEL_KIT_DIR + yapılandırma), araçlara global skill, kit komutu  (--claude --codex --kiro --antigravity --all --kit-dir --no-env --no-shim --dry-run --json)
+  uninstall  makine kurulumunu geri alır (skill'ler, KEEL_KIT_DIR, kit komutu, yapılandırma); kit klasörüne dokunmaz  (--dry-run --json)
   packs    stack skill paketleri: seçili, algılanan, eksik; künyeyi değiştirir, dosyaları upgrade yazar  (--root <proje> --add a,b --remove a --set auto|a,b --json)
   mode     proje modu (arketip): türüne göre paket, rol, kapı, doküman, sürüm çıktısı ve keşif soruları  (--root <proje> --set <id>|auto --json)
   discover keşif görüşmesi: modun karar noktaları seçenek ve öneriyle; cevaplar docs/decisions.md karar günlüğüne  (--root <proje> --answers <json> --json)
            paketler: base rust ts js react web webtest py go delphi pascal sql shell powershell docker
   queue    iş sırası (odak kilidi): tek aktif iş, öncelikli sıra, değerlendirilecekler; .agents/queue.md  (list | add "<iş>" --p P0|P1|P2 --later --note
-           | start [<n>] --force | done [<n>] --note | prio <n> <P0|P1|P2|?> | move <n> <m> | drop <n> --note | link <n|aktif> <kimlik...> --clear | import; add --refs)
+           | start [<n>|Q-NNN] --force | done [<n>|Q-NNN] --note | prio <n|Q-NNN> <P0|P1|P2|?> | move <n> <m> | drop <n> --note | link <n|aktif> <kimlik...> --clear | import; add --refs)
   encoding kodlama bütünlüğü (ADR 0030): UTF-8 olmayan, U+FFFD, çift kodlanmış metin, BOM'suz .ps1; eski borç temel çizgide
            (--baseline | --fix-bom | --files a,b --json)
   graph    bağ haritası (ADR 0029): iş sırası, sprint, ADR, spec, plan, hikâye bağları → .agents/graph.json + kopuk bağ denetimi

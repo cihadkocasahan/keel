@@ -1,4 +1,4 @@
-# AGENTS.md — agent-env-setup
+# AGENTS.md — Keel
 
 Bu dosya bu klasöre giren **her ajanın** ilk okuduğu sözleşmedir. İnsan için `README.md`, ajan için burası.
 Alt klasörlerde daha yakın bir `AGENTS.md` varsa **o kazanır**. Kullanıcının sohbet mesajı her zaman ikisinin de üstündedir.

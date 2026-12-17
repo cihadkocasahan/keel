@@ -78,10 +78,10 @@ function writeSeeds(kitRoot, target, seeds) {
 
 // PROJE.md: ajanın proje kökünde önce okuyacağı işaret (eski Write-ProjectNote metni).
 export function projectNote(name, slug, date = today()) {
-  return `<!-- proje: ${slug} | türetim: ${date} | kaynak kit: agent-env-setup -->
+  return `<!-- proje: ${slug} | türetim: ${date} | kaynak kit: Keel -->
 # ${name}
 
-Bu proje \`agent-env-setup\` kittinden türetildi. Ajanlar için giriş sözleşmesi: [AGENTS.md](AGENTS.md).
+Bu proje \`Keel\` kitinden türetildi. Ajanlar için giriş sözleşmesi: [AGENTS.md](AGENTS.md).
 
 ## İlk üç adım
 
@@ -215,7 +215,7 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
   if (initGit && v.fail === 0 && existsSync(path.join(target, '.git')) && git(target, ['rev-parse', '--verify', '--quiet', 'HEAD']).status !== 0) {
     git(target, ['add', '-A']);
     makeHooksExecutable(target);
-    git(target, ['-c', 'user.name=agent-kit', '-c', 'user.email=agent@local', 'commit', '-q', '-m', 'chore: scaffold from agent-env-setup']);
+    git(target, ['-c', 'user.name=agent-kit', '-c', 'user.email=agent@local', 'commit', '-q', '-m', 'chore: scaffold from Keel kit']);
     setupBranches(target, strategy, log);
   }
   return { target, stack, fail: v.fail, warn: v.warn };

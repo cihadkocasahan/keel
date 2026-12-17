@@ -233,7 +233,7 @@ export function formatOpen(r) {
 }
 
 // Proje kitle hizalı mı (sürüm aynı olsa da): kit bulunursa onun yükseltme planı kuru çalıştırılır (dosya yazmaz).
-// Kit yolu künyedeki sourceKit, AGENT_KIT_DIR, makine kurulumu (kit.mjs install) ya da ~/.agent-env-setup; hiçbiri yoksa ajan kullanıcıya sorar.
+// Kit yolu künyedeki sourceKit, KEEL_KIT_DIR (eski AGENT_KIT_DIR), makine kurulumu (kit.mjs install) ya da ~/.keel; hiçbiri yoksa ajan kullanıcıya sorar.
 export async function kitAlignment(root, { env = process.env } = {}) {
   const card = json(path.join(root, 'agent.config.json')) || {};
   if (isKitRoot(root) || (card.kind && card.kind !== 'project')) return null;
@@ -254,7 +254,7 @@ export async function kitAlignment(root, { env = process.env } = {}) {
 export function formatAlignment(a, bin) {
   if (!a) return '';
   const up = `node ${bin}/kit.mjs upgrade --dry-run, sonra --dry-run olmadan; manual / .kit-new satırlarını çöz, verify ile bitir`;
-  if (a.state === 'unknown') return `Kit hizası: kit klasörü bilinmiyor — kullanıcıya kit klasörünü sor; AGENT_KIT_DIR=<kit> ile open'ı tekrarla (upgrade künyedeki sourceKit'i yazar; kalıcı kayıt: node <kit>/scripts/kit.mjs install)`;
+  if (a.state === 'unknown') return `Kit hizası: kit klasörü bilinmiyor — kullanıcıya kit klasörünü sor; KEEL_KIT_DIR=<kit> ile open'ı tekrarla (upgrade künyedeki sourceKit'i yazar; kalıcı kayıt: node <kit>/scripts/kit.mjs install)`;
   if (a.state === 'nolock') return `Kit hizası: kilit yok → ${up} (kilitsizse adopt yapar) · kit ${a.kit}`;
   if (a.state === 'error') return `Kit hizası: ölçülemedi (${a.error}) · kit ${a.kit}`;
   if (a.state === 'aligned') return `Kit hizası: hizalı · kit ${a.kit}`;

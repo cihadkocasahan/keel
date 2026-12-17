@@ -110,7 +110,7 @@ test('kit kökü uyumlu; open tarifi eksik projeye proje-tarifi önerir', () => 
   assert.match(index, /`node scripts\/kit\.mjs conform`/, 'Komutlar bölümü kit.mjs yardımından gelir');
   assert.doesNotMatch(index, /\.ps1`/, 'INDEX .ps1 komutu listelemez');
   await adoptProject(kit, project, { git: false });
-  const run = () => spawnSync(process.execPath, [path.join(project, '.agents/bin/kit.mjs'), 'open'], { encoding: 'utf8', cwd: project, env: { ...process.env, AGENT_KIT_DIR: '' } });
+  const run = () => spawnSync(process.execPath, [path.join(project, '.agents/bin/kit.mjs'), 'open'], { encoding: 'utf8', cwd: project, env: { ...process.env, AGENT_KIT_DIR: '', KEEL_KIT_DIR: '' } });
   assert.match(run().stdout, /Proje tarifi: eksik — skills\/proje-tarifi\/SKILL\.md/);
   const card = path.join(project, 'agent.config.json');
   writeFileSync(card, JSON.stringify({ ...JSON.parse(readFileSync(card, 'utf8')), brief: { goal: 'deneme', recordedAt: '2026-12-12' } }, null, 2));

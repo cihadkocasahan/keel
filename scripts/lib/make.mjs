@@ -342,7 +342,7 @@ export async function newKit(root, name, { destination = '', answers = '', nonIn
 
   // Eski betiğin here-string'i LF yazıyordu; aynı kalır.
   const context = [`# CONTEXT — ${name}`, '', '> Canlı durum dosyası. Her oturum açılışında okunur, kapanışta güncellenir.', `> Son güncelleme: ${d} · Sürüm: ${version}`, '',
-    '## Şu an neredeyiz', '', '- **Aşama:** fabrika kopyası kuruldu (kaynak: agent-env-setup).', '- **Aktif iş:** bu kite özel şablon ve yetenekleri tanımlamak.',
+    '## Şu an neredeyiz', '', '- **Aşama:** fabrika kopyası kuruldu (kaynak: Keel).', '- **Aktif iş:** bu kite özel şablon ve yetenekleri tanımlamak.',
     '- **Hazır olan:** `scripts/`, `templates/`, `.agents/`, `designer/` — hepsi bu kopyada çalışır.', '- **Hazır olmayan:** domaine özel skill/ekip, ilk proje.', '',
     '## Son kararlar (ADR)', '', '| No | Karar | Tarih |', '|---|---|---|', `| — | Kaynak kitin kararları \`docs/adr/\` altında taşındı | ${d} |`, '',
     '## Açık sorular', '', '- [?] Bu kite hangi doküman şablonları eklenecek?', '', '## Sıradaki adım', '',

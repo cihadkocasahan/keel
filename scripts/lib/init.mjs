@@ -284,7 +284,7 @@ export function initProject(kitRoot, { name, target, stack = 'auto', packs: pack
   if (initGit && v.fail === 0 && existsSync(path.join(target, '.git')) && git(target, ['rev-parse', '--verify', '--quiet', 'HEAD']).status !== 0) {
     git(target, ['add', '-A']);
     makeHooksExecutable(target);
-    git(target, ['-c', 'user.name=agent-kit', '-c', 'user.email=agent@local', 'commit', '-q', '-m', 'chore: bootstrap lite harness from agent-env-setup']);
+    git(target, ['-c', 'user.name=agent-kit', '-c', 'user.email=agent@local', 'commit', '-q', '-m', 'chore: bootstrap lite harness from Keel kit-setup']);
     setupBranches(target, strategy, log);
   }
   return { target, stack, fail: v.fail, warn: v.warn };

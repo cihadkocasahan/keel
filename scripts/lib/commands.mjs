@@ -111,7 +111,7 @@ function convert(name, argText, { bin, kitPrefix = '', pat }) {
 export function rewriteCommands(text, { bin = 'scripts', json = false } = {}) {
   const pat = json ? PATTERNS.json : PATTERNS.text;
   return retagFences(text.replace(pat.RE, (whole, before, dir, name, argText) => {
-    // Önde başka klasör (<kit>/, $env:AGENT_KIT_DIR\) varsa komut kit deposunu gösterir: kit yolu kalır.
+    // Önde başka klasör (<kit>/, $env:KEEL_KIT_DIR\) varsa komut kit deposunu gösterir: kit yolu kalır.
     const foreign = before && !/^(?:\.(?:\\\\|[\\/]))?$/.test(before);
     const kitPrefix = foreign ? before.replace(/\\\\|\\/g, '/') : '';
     const useBin = foreign ? 'scripts' : dir ? (dir.startsWith('.agents') ? '.agents/bin' : bin) : bin;

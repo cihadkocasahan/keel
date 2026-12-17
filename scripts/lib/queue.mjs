@@ -147,9 +147,11 @@ function numbered(q) {
   return [...q.sections['Sırada'].items.map((it) => ({ it, sec: 'Sırada' })), ...q.sections['Değerlendirilecek'].items.map((it) => ({ it, sec: 'Değerlendirilecek' }))];
 }
 
+// n: sıra numarası (queue list) ya da kimlik (Q-NNN).
 function take(q, n) {
   const list = numbered(q);
-  const i = Number(n) - 1;
+  const byId = /^Q-\d+$/i.test(String(n)) ? list.findIndex((x) => x.it.id === String(n).toUpperCase()) : -1;
+  const i = byId >= 0 ? byId : Number(n) - 1;
   if (!Number.isInteger(i) || i < 0 || i >= list.length) return null;
   const { it, sec } = list[i];
   q.sections[sec].items.splice(q.sections[sec].items.indexOf(it), 1);
@@ -310,7 +312,7 @@ export function runQueueCli({ root, _ = [], p, later = false, note, refs, clear 
         return 2;
       }
       const got = take(q, args[0] ?? 1);
-      if (!got) { err(args[0] ? `queue start: ${args[0]} numaralı iş yok` : 'queue start: sıra boş'); return 2; }
+      if (!got) { err(args[0] ? `queue start: ${args[0]} numaralı ya da kimlikli iş yok` : 'queue start: sıra boş'); return 2; }
       for (const it of active.splice(0)) { it.meta.duraklatıldı = today(); delete it.meta.başladı; q.sections['Sırada'].items.unshift(it); }
       if (got.it.prio === '?') got.it.prio = 'P1';
       got.it.meta.başladı = today();

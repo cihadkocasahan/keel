@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { configPath, detectTools, install, uninstall } from '../scripts/lib/install.mjs';
+import { legacyConfigPath, readConfig } from '../scripts/lib/util.mjs';
 import { findKit } from '../scripts/lib/util.mjs';
 
 const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,16 +28,16 @@ test('install kit klasörünü kaydeder, seçilen araçlara skill kurar; ikinci 
     assert.ok(existsSync(path.join(home, dir, 'kit-kurulum/SKILL.md')));
   }
   assert.ok(!existsSync(path.join(home, '.kiro')), 'seçilmeyen araca dokunulmaz');
-  for (const f of ['.profile', '.bashrc']) assert.match(readFileSync(path.join(home, f), 'utf8'), new RegExp(`export AGENT_KIT_DIR="${kit.replace(/[\\]/g, '\\\\')}"`));
+  for (const f of ['.profile', '.bashrc']) for (const v of ['KEEL_KIT_DIR', 'AGENT_KIT_DIR']) assert.match(readFileSync(path.join(home, f), 'utf8'), new RegExp(`export ${v}="${kit.replace(/[\\]/g, '\\\\')}"`));
   assert.match(readFileSync(path.join(home, '.bashrc'), 'utf8'), /^export X=1\n/, 'mevcut satırlar korunur');
-  assert.match(readFileSync(path.join(home, '.local/bin/kit'), 'utf8'), /exec node ".*scripts\/kit\.mjs" "\$@"/);
+  for (const b of ['keel', 'kit']) assert.match(readFileSync(path.join(home, '.local/bin', b), 'utf8'), /exec node ".*scripts\/kit\.mjs" "\$@"/);
   const cfg = JSON.parse(readFileSync(configPath(unix(home)), 'utf8'));
   assert.equal(cfg.kitDir, kit);
   assert.equal(cfg.files.length, 6);
 
   const again = install(kit, { ...unix(home), tools: ['claude', 'codex'] });
   assert.ok(again.actions.filter((a) => a.kind !== 'yapılandırma').every((a) => a.note === 'güncel'), JSON.stringify(again.actions));
-  assert.equal((readFileSync(path.join(home, '.bashrc'), 'utf8').match(/AGENT_KIT_DIR=/g) ?? []).length, 1, 'blok çiftlenmez');
+  assert.equal((readFileSync(path.join(home, '.bashrc'), 'utf8').match(/KEEL_KIT_DIR=/g) ?? []).length, 1, 'blok çiftlenmez');
 }));
 
 test('bayrak yoksa makinede bulunan araçlar seçilir; uninstall hepsini geri alır', () => withHome((home) => {
@@ -47,21 +48,22 @@ test('bayrak yoksa makinede bulunan araçlar seçilir; uninstall hepsini geri al
   const r = uninstall(unix(home));
   assert.ok(r.actions.length >= 5);
   assert.ok(!existsSync(path.join(home, '.kiro/skills/kit-kurulum')));
-  assert.ok(!existsSync(path.join(home, '.local/bin/kit')));
+  assert.ok(!existsSync(path.join(home, '.local/bin/kit')) && !existsSync(path.join(home, '.local/bin/keel')));
   assert.ok(!existsSync(path.join(home, '.profile')), 'kurulumun açtığı boş profil kalmaz');
-  assert.ok(!existsSync(configPath(unix(home))));
+  assert.ok(!existsSync(configPath(unix(home))) && !existsSync(legacyConfigPath(unix(home))), 'yeni ve eski yapılandırma silinir');
   assert.ok(existsSync(path.join(kit, 'scripts/kit.mjs')), 'kit klasörüne dokunulmaz');
 }));
 
-test('Windows: AGENT_KIT_DIR kullanıcı ortamına, yapılandırma APPDATA altına yazılır', () => withHome((home) => {
+test('Windows: KEEL_KIT_DIR ve eski AGENT_KIT_DIR kullanıcı ortamına, yapılandırma APPDATA altına yazılır', () => withHome((home) => {
   const calls = [];
   const opts = { home, env: { APPDATA: path.join(home, 'Roaming'), PATH: '' }, platform: 'win32', setWinEnv: (n, v) => { calls.push([n, v]); return true; } };
   install(kit, { ...opts, tools: ['claude'] });
-  assert.deepEqual(calls, [['AGENT_KIT_DIR', kit]]);
-  assert.ok(existsSync(path.join(home, 'Roaming/agent-env-setup/config.json')));
+  assert.deepEqual(calls, [['KEEL_KIT_DIR', kit], ['AGENT_KIT_DIR', kit]]);
+  for (const n of ['keel', 'agent-env-setup']) assert.ok(existsSync(path.join(home, 'Roaming', n, 'config.json')), n);
   assert.ok(!existsSync(path.join(home, '.local/bin/kit')), 'Windows komut kısayolu yazmaz (npm i -g ile gelir)');
   uninstall(opts);
-  assert.deepEqual(calls.at(-1), ['AGENT_KIT_DIR', null]);
+  assert.deepEqual(calls.slice(-2), [['KEEL_KIT_DIR', null], ['AGENT_KIT_DIR', null]]);
+  for (const n of ['keel', 'agent-env-setup']) assert.ok(!existsSync(path.join(home, 'Roaming', n, 'config.json')), n);
 }));
 
 test('proje kiti makine kurulumunun yapılandırmasından bulur', () => withHome((home) => {
@@ -85,7 +87,7 @@ test('npx önbelleğindeki kit kalıcı klasöre kopyalanır, yeni sürüm eskis
   const npx1 = path.join(home, 'cache/_npx/a/node_modules/agent-env-setup');
   fake(npx1, '1.0.0');
   const r = install(npx1, { ...unix(home), tools: ['claude'], noEnv: true });
-  const stable = path.join(home, '.agent-env-setup');
+  const stable = path.join(home, '.keel');
   assert.equal(r.kitDir, stable);
   assert.equal(readFileSync(path.join(stable, '.agents/VERSION'), 'utf8').trim(), '1.0.0');
   assert.match(readFileSync(path.join(home, '.claude/skills/kit-kurulum/SKILL.md'), 'utf8'), new RegExp(`node "${stable.split(path.sep).join('/')}/scripts/kit\\.mjs" open`));
@@ -98,7 +100,8 @@ test('npx önbelleğindeki kit kalıcı klasöre kopyalanır, yeni sürüm eskis
 test('npm paketi hazır: sürüm kitle aynı, bin var, kendiliğinden çalışan kurulum betiği yok', () => {
   const pkg = JSON.parse(readFileSync(path.join(kit, 'package.json'), 'utf8'));
   assert.equal(pkg.version, readFileSync(path.join(kit, '.agents/VERSION'), 'utf8').trim());
-  assert.equal(pkg.name, 'agent-env-setup');
+  assert.equal(pkg.name, 'keel-kit');
+  assert.ok(pkg.bin.keel && pkg.bin.kit, 'keel komutu ve eski kit komutu');
   for (const bin of Object.values(pkg.bin)) assert.ok(existsSync(path.join(kit, bin)));
   assert.match(readFileSync(path.join(kit, pkg.bin.kit), 'utf8'), /^#!\/usr\/bin\/env node/);
   for (const hook of ['preinstall', 'install', 'postinstall', 'prepare']) assert.equal(pkg.scripts?.[hook], undefined, hook);
@@ -119,3 +122,19 @@ test('install/uninstall bilinmeyen bayrak ve konumsal argümanda hiçbir şey ya
     assert.ok(!existsSync(path.join(home, 'AppData')) && !existsSync(path.join(home, '.claude')), 'hiçbir şey yazılmadı');
   } finally { rmSync(home, { recursive: true, force: true }); }
 });
+
+test('Keel geçişi: eski adlı kabuk bloğu yenisiyle değişir, eski yapılandırma ve AGENT_KIT_DIR hâlâ okunur', () => withHome((home) => {
+  writeFileSync(path.join(home, '.bashrc'), 'export X=1\n# >>> agent-env-setup >>>\nexport AGENT_KIT_DIR="/eski"\n# <<< agent-env-setup <<<\n');
+  install(kit, { ...unix(home), tools: ['claude'], noShim: true });
+  const rc = readFileSync(path.join(home, '.bashrc'), 'utf8');
+  assert.ok(!rc.includes('# >>> agent-env-setup') && !rc.includes('"/eski"'), rc);
+  assert.equal((rc.match(/# >>> keel >>>/g) ?? []).length, 1);
+  // Yalnız eski yapılandırma varsa o okunur (eski kurulum, yeni kit).
+  rmSync(configPath(unix(home)), { force: true });
+  assert.equal(readConfig({ ...unix(home) }).kitDir, kit);
+  const project = path.join(home, 'p');
+  mkdirSync(project);
+  writeFileSync(path.join(project, 'agent.config.json'), JSON.stringify({ kind: 'project', sourceKit: path.join(home, 'yok') }));
+  assert.equal(findKit(project, { AGENT_KIT_DIR: kit }), kit, 'eski ortam değişkeni');
+  assert.equal(findKit(project, { KEEL_KIT_DIR: kit, AGENT_KIT_DIR: path.join(home, 'yok') }), kit, 'yeni ortam değişkeni önce');
+}));

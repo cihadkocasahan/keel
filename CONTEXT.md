@@ -5,7 +5,7 @@
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
-- **Kodlama bütünlüğü ve release standardı (2026-12-17, ADR 0030–0031, 0.45–0.46):** `kit.mjs encoding` + verify R36, eski borç `.agents/encoding-baseline.json`'da; `release-boyut` skill'i temel pakette, `conform` Rust `[profile.release]` eksikse `release` bulgusu (verify dışı). mockups 0.45.0'a yükseltildi. Sıra boş.
+- **Keel adı (2026-12-17, ADR 0029–0032, 0.44–0.47):** bağ haritası, kodlama kapısı, `release-boyut` skill'i; kitin adı Keel (`KEEL_KIT_DIR`, `keel/config.json`, `keel` komutu; eski adlar geçişte okunur ve yazılır). Bekleyen: kullanıcı klasörü `D:\projects\keel`'e taşır ve Gitea deposunu `keel` yapar; sonra yeni yoldan `install` ve origin URL'si.
 - **Bağ haritası (2026-12-17, ADR 0029, 0.44.0):** kuyruk `Q-NNN` + `refs`, dokümanlarda `@id:REFS`; `kit.mjs graph` → `.agents/graph.json` (JSON kayıt, `--format toon` ajan görünümü). verify R35 yalnız açık kopuk bağda FAIL; hiza tavsiyeleri `graph check`/`open`'da. Lite projelere `upgrade` + `0.44.0` göçü ile gider.
 - **Satır sonu LF ve `.editorconfig` (2026-12-17):** kitteki CRLF/karışık 56 dosya LF'ye çevrildi (`tests/fixtures` hariç); kilit hash'i LF'ye indirgendiği için projeler etkilenmez. `.editorconfig` (LF, son satır sonu; `charset` yok, `.ps1` BOM'u korunur) lite `seed` ve full `PROJECT_OWNED` ile projelere gider, varsa ezilmez. Kit deposunda `core.autocrlf=false` (yerel). `self-upgrade.test.mjs:65` kit `D:\projects\agent-env-setup` yolunda koşunca düşer (test o yolu "başka makine" sayıyor) — ortam kaynaklı, eski.
 - **Paralel oturumlar worktree + kısa dal (2026-12-12, ADR 0025, 0.41.0):** ikinci aktif oturum `session start` ile kendi `.zwork/worktrees/` ağacında ve iş dalından açılan `feature/<ajan>-<id>` dalında çalışır; kayıt ana ağaçta tek, `session end --merge` iş dalına `--no-ff` birleştirir ve temizler, çakışmada durur. `sprint close` ve dal normalizasyonu aktif oturumda dal değiştirmez.
@@ -28,7 +28,6 @@
 - **Agent Plugins 1.0.0 (0.34.1) — TAMAMLANDI:** `plugin.json` (name `agent-env-setup`, v0.34.1, author object, keywords) ve `mcp.json` (stdio, `node mcp/kit-server.mjs`) köke eklendi. 20 skills SKILL.md frontmatter (`name`+`description`) zaten uygundu, değişiklik gerekmedi. `AGENTS.md` §4 klasör haritası güncellendi.
 - **Aşama:** Fabrika + denetim + kalite katmanı tamam. MCP yüzeyi (9 araç) çalışıyor; uçtan uca akış `flow-test.ps1` ile CI'da doğrulanıyor. Türe göre kalite denetimi `quality-review` skill'i olarak eklendi. **Hizalanma katmanı** eklendi: `alignment-test.ps1` taze ajanın projeyi yalnızca dosyalardan okuyabildiğini 28 kontrolle kanıtlıyor; proje sözleşmesi “İlk komut” satırı ve platform vaadi taşıyor. **Yeniden üretim** eklendi: `rebuild-project.ps1` projeyi kendi `recipe/` tarifinden sıfırdan üretiyor; aynı tariften iki üretim birebir aynı çıktı verdi. **Kabuk yedeği** eklendi: “İlk komut” bash için `powershell.exe -File ./scripts/verify.ps1` eşdeğerini ve “powershell yoksa risk yaz” kuralını taşıyor.
 - **Ürün kabulü:** Yaşam döngüsü, bootstrap ve `quality-review` güncellendi. Lite/full init, önizleme, hizalama ve Review/Release kanıtı geçici örneklerde doğrulandı.
-- **Asgari kapı (0.27.0):** PowerShell'siz ortamlar için `node scripts/handoff-check.mjs` — placeholder, boş `@required`, `CONTEXT NEXT = handoff NEXT`. Kök `CONTEXT.md` ilk kez anchor'landı (NOW/DECISIONS/OPEN_QUESTIONS/NEXT).
 - **Ekip keşfi (0.28.0):** proje sözleşmesi `teams/<ekip>/TEAM.md` + `team.ps1` kütüğünü anıyor; `alignment-test` 29. kontrolle bunu zorunlu tutuyor. Amaç: prompt'ta “ekip kullan” demeden ajanın keşfetmesi.
 - **Git yönetimi (0.29.0):** `checkpoint.ps1` — kapılar yeşilse commit, kırmızıysa hayır. Gerçek ajan turu dilimi bitirdi (Cargo iskeleti, 3 test, verify 0) ama commit atmadı; diskte 7 değişiklik sahipsiz kaldı. Ayrıca ajanın `CONTEXT NEXT` ≠ `handoff NEXT` drift'ini `handoff-check` yakaladı.
 - **Üretim doğrulama (0.30.0):** `production-converge.ps1` — tariften geçici kopya doğurur, her turda silip yeniden üretir, kapıları koşar ve sha karşılaştırır. `projects/` altında tarifli proje yoksa `atlandı` der. Gerçek proje yıkılmaz.
@@ -60,6 +59,7 @@
 ## Son kararlar (ADR)
 <!-- @id:DECISIONS @required:false -->
 
+- ADR 0032: kitin adı Keel; eski adlar (AGENT_KIT_DIR, agent-env-setup/config.json, ~/.agent-env-setup) geçişte okunur ve yazılır, mem0 user_id eski adla kalır.
 - ADR 0031: release/boyut standardı tek skill'de; bedelli ayarlar bedeliyle sunulur, varsayılan değil; conform tavsiyesi, verify değil.
 - ADR 0030: kodlama bütünlüğü talimatla değil kapıyla korunur (R36); var olan bozulma temel çizgide, yalnız yenisi durur.
 - ADR 0029: bağ haritası üretilir, elle yazılmaz; kaynak Markdown, kayıt JSON, TOON yalnız çıktı; verify yalnız açık bağı kırar.

@@ -1,4 +1,4 @@
-# agent-env-setup
+# Keel
 
 Agentic AI ile geliştirme yapılan projeler için **ortak çalışma düzeni (kit)** ve **üretim fabrikası**.
 Buradaki düzen, klasöre giren herhangi bir ajanın (Claude Code, Copilot, Codex, Gemini CLI, Cursor…) ek açıklama olmadan nereden başlayacağını, hangi şablonu nasıl dolduracağını ve işi ne zaman "bitti" sayacağını bilmesini sağlar.
@@ -17,13 +17,13 @@ AGENT_KIT_REPO=<git-url> curl -fsSL <raw-url>/install.sh | sh -s -- --claude --c
 $env:AGENT_KIT_REPO="<git-url>"; irm <raw-url>/install.ps1 | iex
 
 # npm paketi (yayımlandıktan sonra)
-npx agent-env-setup install --claude --codex
-npm i -g agent-env-setup && kit install --all
+npx keel-kit install --claude --codex
+npm i -g keel-kit && kit install --all
 
 node scripts/kit.mjs uninstall                  # geri al (kit klasörü kalır)
 ```
 
-Kaydedilen: yapılandırma dosyası (Windows `%APPDATA%\agent-env-setup\config.json`, diğerleri `~/.config/agent-env-setup/config.json`) ve `AGENT_KIT_DIR` (Windows kullanıcı ortamı, Linux/macOS `~/.profile` içinde işaretli blok). Araçların kullanıcı skill klasörüne `project-bootstrap` ve `kit-kurulum` kurulur; Linux/macOS'ta `~/.local/bin/kit` komutu eklenir. Ajan yolu: `skills/kit-kurulum/SKILL.md`.
+Kaydedilen: yapılandırma dosyası (Windows `%APPDATA%\keel\config.json`, diğerleri `~/.config/keel/config.json`) ve `KEEL_KIT_DIR` (Windows kullanıcı ortamı, Linux/macOS `~/.profile` içinde işaretli blok). Araçların kullanıcı skill klasörüne `project-bootstrap` ve `kit-kurulum` kurulur; Linux/macOS'ta `~/.local/bin/kit` komutu eklenir. Ajan yolu: `skills/kit-kurulum/SKILL.md`.
 
 ## Dört döngü
 

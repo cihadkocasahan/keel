@@ -105,7 +105,7 @@ export function writeAlignmentNote(kitRoot, target, baseline, log = () => {}) {
   const versionFile = path.join(target, '.agents/VERSION');
   const record = {
     schema: 1,
-    source: 'agent-env-setup',
+    source: 'keel',
     kitVersion: existsSync(versionFile) ? readText(versionFile).trim() : '0.0.0',
     files: [...files.keys()].sort().map((k) => files.get(k)),
   };

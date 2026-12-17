@@ -1,6 +1,6 @@
 ---
 name: project-bootstrap
-description: "Yeni bir projeyi kurmak veya mevcut/eski bir projeyi agentic harness standardina hizalamak icin kullanilir; agent-env-setup BOOTSTRAP.md rehberini calistirir, yalniz kurulum sorularini sorar, dis klasore lite kurulum veya kayipsiz hizalama yapar; projenin amacini kurulumdan sonra proje-tarifi sorar."
+description: "Yeni bir projeyi kurmak veya mevcut/eski bir projeyi agentic harness standardina hizalamak icin kullanilir; Keel BOOTSTRAP.md rehberini calistirir, yalniz kurulum sorularini sorar, dis klasore lite kurulum veya kayipsiz hizalama yapar; projenin amacini kurulumdan sonra proje-tarifi sorar."
 metadata:
   version: 0.2.0
   updated: 2026-12-12
@@ -13,12 +13,12 @@ metadata:
 <!-- @id:WHEN @required:true -->
 - Yeni bir proje veya çalışma klasörü açılırken ("bu projeyi bootstrap et / kur")
 - Mevcut veya eski bir proje standarda geçirilirken ("bu projeyi hizala / revize et")
-- Kullanıcı `BOOTSTRAP.md` veya `agent-env-setup` referansı verdiğinde
+- Kullanıcı `BOOTSTRAP.md` veya Keel referansı verdiğinde
 <!-- @end -->
 
 ## 2. Girdiler
 <!-- @id:INPUTS @required:true -->
-- Kit kökü: `BOOTSTRAP.md` (kit klasörü `AGENT_KIT_DIR` ya da `kit.mjs install` yapılandırmasında kayıtlı; yoksa `kit-kurulum`)
+- Kit kökü: `BOOTSTRAP.md` (kit klasörü `KEEL_KIT_DIR` ya da `kit.mjs install` yapılandırmasında kayıtlı; yoksa `kit-kurulum`)
 - Hedef klasör yolu ve (varsa) mevcut `Cargo.toml` / `package.json` / `AGENTS.md` / `CONTEXT.md`
 <!-- @end -->
 
@@ -48,7 +48,7 @@ metadata:
 
 ## 6. Yapma
 <!-- @id:ANTI @required:false -->
-- `agent-env-setup\projects\` içine gerçek proje açmak
+- `<kit>\projects\` içine gerçek proje açmak
 - Eski `CONTEXT.md`/`AGENTS.md`/özel hook'ları silip ezmek
 - Global dil/stack skill'lerini proje içine kopyalamak
 <!-- @end -->

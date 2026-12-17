@@ -2,4 +2,4 @@
 
 ## [Unreleased]
 
-- İlk `lite` agentic harness kurulumu (`agent-env-setup`).
+- İlk `lite` agentic harness kurulumu (Keel kit).
