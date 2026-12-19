@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-19
-- **Son iş:** Add shotocr tool: URL/image to OCR text via headless browser + Windows.Media.Ocr
+- **Son iş:** shotocr: add --dom and --layout modes, isolate browser profile for reliable headless runs
 - **Durum:** develop Gitea'da (`origin` = `localhost:3000/ckocasahan/keel`) güncel; 0.47.0 henüz etiketlenmedi (CHANGELOG `[Unreleased]`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -33,6 +33,7 @@
 - 2026-12-17 — 13 proje 0.47.0'a yükseltildi (eski 0.34.0 projelerde commit'siz kit kalıntısı önce ayrı commit'lendi), hepsi Gitea'da; Q-006 kapandı
 - 2026-12-17 — chore: session close - all projects on Keel 0.47.0, next Q-007
 - 2026-12-19 — Add shotocr tool: URL/image to OCR text via headless browser + Windows.Media.Ocr
+- 2026-12-19 — shotocr: add --dom and --layout modes, isolate browser profile for reliable headless runs
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
