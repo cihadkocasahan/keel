@@ -36,6 +36,9 @@
 //   node scripts/kit.mjs toolbox [list|new|add|remove|run|scan] ... (toolbox.mjs, ADR 0023)
 //   node scripts/kit.mjs help
 //
+// Bağımsız araçlar (kit.mjs komutu değil, doğrudan çalışır; projelere scripts/ ile taşınır):
+//   node scripts/shotocr.mjs <url|görsel> [--out png] [--width N] [--height N]  — ekran görüntüsü/görseli OCR ile metne çevirir (Windows.Media.Ocr; görsel okuyamayan modeller için)
+//
 // Üretilen projede aynı dosya .agents/bin/kit.mjs olarak durur (ADR 0016); komutlar aynıdır.
 //
 // PowerShell betikleri (scripts/*.ps1) geçiş süresince çalışmaya devam eder; taşınan

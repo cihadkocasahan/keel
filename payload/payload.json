@@ -56,6 +56,8 @@
       ".agents/bin/workflow.mjs": "scripts/workflow.mjs",
       ".agents/bin/handoff-check.mjs": "scripts/handoff-check.mjs",
       ".agents/bin/link-skills.mjs": "scripts/link-skills.mjs",
+      ".agents/bin/shotocr.mjs": "scripts/shotocr.mjs",
+      ".agents/bin/shotocr.ps1": "scripts/shotocr.ps1",
       ".agents/bin/lib/make.mjs": "scripts/lib/make.mjs",
       ".agents/bin/lib/team.mjs": "scripts/lib/team.mjs",
       ".agents/bin/lib/card.mjs": "scripts/lib/card.mjs",

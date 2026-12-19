@@ -1,8 +1,8 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — Keel
 
-- **Tarih:** 2026-12-17
-- **Son iş:** chore: session close - all projects on Keel 0.47.0, next Q-007
+- **Tarih:** 2026-12-19
+- **Son iş:** Add shotocr tool: URL/image to OCR text via headless browser + Windows.Media.Ocr
 - **Durum:** develop Gitea'da (`origin` = `localhost:3000/ckocasahan/keel`) güncel; 0.47.0 henüz etiketlenmedi (CHANGELOG `[Unreleased]`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -32,6 +32,7 @@
 - 2026-12-17 — fix: give git calls a 64 MB buffer so large work trees do not break checkpoint
 - 2026-12-17 — 13 proje 0.47.0'a yükseltildi (eski 0.34.0 projelerde commit'siz kit kalıntısı önce ayrı commit'lendi), hepsi Gitea'da; Q-006 kapandı
 - 2026-12-17 — chore: session close - all projects on Keel 0.47.0, next Q-007
+- 2026-12-19 — Add shotocr tool: URL/image to OCR text via headless browser + Windows.Media.Ocr
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
