@@ -71,7 +71,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `upgrade-onarim` | Kit yükseltmesinden (upgrade/adopt) sonra kalanları çözer: [manual] satırları ve arşivdeki eski sürümle birleş… | 7 |
 | `uyum-denetimi` | Projenin (ya da kitin) kit standartlarına ve tek komut diline uyumunu denetler: talimatlarda kalan .ps1 komutl… | 7 |
 
-### 3.2 Üretilen yetenekler (30)
+### 3.2 Üretilen yetenekler (31)
 
 | Skill | Ne zaman / ne yapar (ilk 110) | Blok |
 |---|---|---:|
@@ -85,6 +85,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `html-core` | HTML sayfası ve şablonu yazar ve inceler: anlamsal etiketler, erişilebilir formlar, başlık sırası, meta ve per… | 6 |
 | `javascript-core` | JavaScript ve Node kodu yazar ve inceler: ES modülleri, async/await hata yönetimi, bağımlılık ve kilit dosyası… | 6 |
 | `json-yaml` | JSON ve YAML yapılandırma dosyası yazar ve inceler: şema doğrulama, tutarlı girinti, YAML tuzakları (norway, t… | 6 |
+| `komut-ciktisi-ayristirma` | Yapıştırılan ya da dosya olarak verilen terminal/cmd/PowerShell çıktısını (pnputil, ipconfig, systeminfo, task… | 8 |
 | `kotlin-android` | Android için Kotlin kodu yazar ve inceler: manifest izinleri ve bileşenleri, BroadcastReceiver/Service ömrü, c… | 6 |
 | `markdown-docs` | Markdown dokümanı yazar ve düzenler: tek h1, sıralı başlıklar, çalışan bağlantılar, dil etiketli kod blokları,… | 6 |
 | `pascal-fpc` | Free Pascal ve Lazarus kodu yazar ve inceler: derleyici kipi ({$mode objfpc}{$H+}), LCL formları, lazbuild/fpc… | 7 |
@@ -256,4 +257,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 54 · Ekip: 3 · Script: 47 · Doküman: 52
+- Şablon: 15 · Şema: 14 · Skill: 55 · Ekip: 3 · Script: 47 · Doküman: 52

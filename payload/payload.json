@@ -105,7 +105,8 @@
       "base": [
         "markdown-docs",
         "json-yaml",
-        "release-boyut"
+        "release-boyut",
+        "komut-ciktisi-ayristirma"
       ],
       "rust": [
         "rust-core",
