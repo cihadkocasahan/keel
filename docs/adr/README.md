@@ -33,4 +33,9 @@ Kilitli kararlar bu klasörde numaralı olarak tutulur. Yeni karar: `node script
 - [ADR 0026 — Ayrı klonlar için uzak dal ve uzak oturum kaydı](0026-uzak-oturum-dali.md) · Kabul edildi
 - [ADR 0027 — Talimat defteri](0027-talimat-defteri.md) · Kabul edildi
 - [ADR 0028 — Upgrade archives instead of deleting; .agentwork workspace, project modes, discovery, enforced SDLC](0028-upgrade-archive-workspace-modes-sdlc.md) · Kabul edildi
+- [ADR 0029 — Generated link graph for queue, sprint, ADR and spec (JSON store, TOON view)](0029-link-graph.md) · Kabul edildi
+- [ADR 0030 — Encoding integrity gate with baseline for existing debt](0030-encoding-integrity.md) · Kabul edildi
+- [ADR 0031 — Release build size standard per stack](0031-release-size-standard.md) · Kabul edildi
+- [ADR 0032 — Rename the kit to Keel](0032-rename-to-keel.md) · Kabul edildi
+- [ADR 0033 — Keel self-governance: session traceability, decision rules, self-evolving configuration](0033-self-governance.md) · Kabul edildi
 <!-- adr:list:end -->

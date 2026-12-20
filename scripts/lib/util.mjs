@@ -68,24 +68,44 @@ export const binRel = (root) => (existsSync(path.join(root, '.agents/bin/kit.mjs
 // Projeyi yükseltecek kiti bulur (ADR 0016, 0021): aşağıdaki findKit.
 // Kit = scripts/kit.mjs ve payload/payload.json taşıyan klasör; bulunamazsa null.
 export const isKitRoot = (dir) => Boolean(dir) && existsSync(path.join(dir, 'scripts/kit.mjs')) && existsSync(path.join(dir, 'payload/payload.json'));
+// Kitin adı Keel (ADR 0032); eski ad agent-env-setup kayıtlarda geriye uyum için okunur ve yazılır.
+export const KIT_NAME = 'keel';
+export const LEGACY_KIT_NAME = 'agent-env-setup';
+// Kit klasörünü gösteren ortam değişkenleri: önce yeni, sonra eski (eski kit kopyalı projeler eskisini okur).
+export const KIT_ENV_VARS = ['KEEL_KIT_DIR', 'AGENT_KIT_DIR'];
+export const envKitDir = (env = process.env) => KIT_ENV_VARS.map((k) => String(env[k] ?? '').trim()).find(Boolean) ?? '';
+
 // Makine kurulumunun yapılandırması (ADR 0021, kit.mjs install): kitDir burada kayıtlıdır.
+function configIn(name, { env, home, platform }) {
+  if (platform === 'win32') return path.join(env.APPDATA || path.join(home, 'AppData/Roaming'), name, 'config.json');
+  return path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), name, 'config.json');
+}
 export function configPath({ env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = {}) {
-  if (env.AGENT_KIT_CONFIG) return path.resolve(env.AGENT_KIT_CONFIG);
-  if (platform === 'win32') return path.join(env.APPDATA || path.join(home, 'AppData/Roaming'), 'agent-env-setup', 'config.json');
-  return path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), 'agent-env-setup', 'config.json');
+  const override = env.KEEL_KIT_CONFIG || env.AGENT_KIT_CONFIG;
+  if (override) return path.resolve(override);
+  return configIn(KIT_NAME, { env, home, platform });
+}
+// Eski ad altındaki yapılandırma; açık bir yol verildiyse (KEEL_KIT_CONFIG/AGENT_KIT_CONFIG) yoktur.
+export function legacyConfigPath({ env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = {}) {
+  if (env.KEEL_KIT_CONFIG || env.AGENT_KIT_CONFIG) return '';
+  return configIn(LEGACY_KIT_NAME, { env, home, platform });
 }
 export function readConfig(opts = {}) {
-  try { return JSON.parse(readFileSync(configPath(opts), 'utf8').replace(/^\uFEFF/, '')); } catch { return null; }
+  for (const f of [configPath(opts), legacyConfigPath(opts)]) {
+    if (!f) continue;
+    try { return JSON.parse(readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { /* sıradaki */ }
+  }
+  return null;
 }
 
-// Kit klasörü sırası: künyedeki sourceKit, sourceKits (diğer makinelerin yolları), AGENT_KIT_DIR, makine kurulumunun yapılandırması, ~/.agent-env-setup.
+// Kit klasörü sırası: künyedeki sourceKit, sourceKits (diğer makinelerin yolları), KEEL_KIT_DIR/AGENT_KIT_DIR, makine kurulumunun yapılandırması, ~/.keel, ~/.agent-env-setup.
 export function findKit(root, env = process.env) {
   let card = {};
   try { card = JSON.parse(readText(path.join(root, 'agent.config.json'))) ?? {}; } catch { /* künyesiz */ }
   const home = env.USERPROFILE || env.HOME;
   const cfg = readConfig({ env, ...(home ? { home } : {}) });
   const known = Array.isArray(card.sourceKits) ? card.sourceKits : [];
-  for (const c of [card.sourceKit, ...known, env.AGENT_KIT_DIR, cfg?.kitDir, home ? path.join(home, '.agent-env-setup') : '']) {
+  for (const c of [card.sourceKit, ...known, ...KIT_ENV_VARS.map((k) => env[k]), cfg?.kitDir, ...(home ? [path.join(home, `.${KIT_NAME}`), path.join(home, `.${LEGACY_KIT_NAME}`)] : [])]) {
     const d = String(c ?? '').trim();
     if (d && !d.startsWith('$') && isKitRoot(path.resolve(d))) return path.resolve(d);
   }
@@ -122,7 +142,7 @@ export function makeHooksExecutable(root, { dryRun = false } = {}) {
       need = true;
       if (!dryRun) try { chmodSync(p, 0o755); } catch { /* izin verilemedi */ }
     }
-    const ls = spawnSync('git', ['-C', root, 'ls-files', '-s', '--', rel], { encoding: 'utf8' });
+    const ls = spawnSync('git', ['-C', root, 'ls-files', '-s', '--', rel], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     if (ls.status === 0 && ls.stdout.startsWith('100644 ')) {
       need = true;
       if (!dryRun) spawnSync('git', ['-C', root, 'update-index', '--chmod=+x', '--', rel]);

@@ -12,7 +12,7 @@ import path from 'node:path';
 export const WORKTREE_DIR = '.agentwork/worktrees';
 const EXCLUDE_LINE = '/.agentwork/worktrees/';
 
-export const gitIn = (cwd, args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
+export const gitIn = (cwd, args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 const out = (r) => (r.status === 0 ? r.stdout.trim() : '');
 
 export function real(p) {

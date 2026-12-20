@@ -2,8 +2,8 @@
 name: flutter-core
 description: "Flutter ve Dart kodu yazar ve inceler: widget ağacını küçük ve saf tutma, durumu tek yerde yönetme, platform kanalı sözleşmesi, l10n, dart analyze ve flutter test kapısı, sürüm APK/IPA derlemesi. Flutter ekranı, Dart paketi ya da platform kanalı yazılırken, incelenirken veya refactor edilirken kullanılır."
 metadata:
-  version: 0.1.0
-  updated: 2026-12-16
+  version: 0.1.1
+  updated: 2026-12-17
   based_on: "(kök skill)"
 ---
 
@@ -31,6 +31,7 @@ metadata:
 4. Platform kanalında sözleşmeyi tek yerde yaz (kanal adı, metot, argüman ve dönüş tipi); Dart ve yerel tarafı aynı commit'te değiştir, hata kodlarını eşle.
 5. Kullanıcı metni `l10n` ARB dosyasından; sabit metin widget içine gömülmez.
 6. Kapılar: `dart format --set-exit-if-changed .`, `flutter analyze` 0 sorun, `flutter test` yeşil; sürümde `flutter build apk --release` (gerekirse `--split-per-abi`) ve iOS'ta `flutter build ipa`.
+7. Sürüm boyutu ve gizleme (`--obfuscate --split-debug-info`, sembolleri sakla): `release-boyut` skill'i.
 <!-- @end -->
 
 ## 4. Çıktılar

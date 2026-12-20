@@ -1,19 +1,19 @@
 ---
 name: kit-yonetimi
-description: "agent-env-setup kökünde çalışan ajanın işletim kuralı: hangi katmanda değişiklik yapılacağını, hangi komutun hangi işi ürettiğini ve işin ne zaman 'bitti' sayılacağını bilir. Bu klasöre girildiğinde, şablon/script değiştirilecekken, araştırma yapılacakken veya yeni skill-ekip-kit-proje üretilecekken kullanılır."
+description: "Keel kökünde çalışan ajanın işletim kuralı: hangi katmanda değişiklik yapılacağını, hangi komutun hangi işi ürettiğini ve işin ne zaman 'bitti' sayılacağını bilir. Bu klasöre girildiğinde, şablon/script değiştirilecekken, araştırma yapılacakken veya yeni skill-ekip-kit-proje üretilecekken kullanılır."
 metadata:
   version: 0.2.0
   updated: 2026-11-16
   based_on: "(kök işletim skill'i)"
 ---
 
-# Kit Yönetimi — agent-env-setup kökünü işletme
+# Kit Yönetimi — Keel kökünü işletme
 
 > Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
-- Bu klasöre (agent-env-setup) her girişte, ilk üç dosyadan biri olarak
+- Bu klasöre (Keel) her girişte, ilk üç dosyadan biri olarak
 - `templates/`, `.agents/schemas/` veya `scripts/` değiştirilecekken
 - Yeni skill / ekip / şablon / kit / proje üretilecekken
 - Araştırma yapılacaksa (önce yerel, sonra web)
@@ -176,7 +176,7 @@ Tek projede hem kit tazelemesi hem sorularla init gerekiyorsa `node scripts/kit.
 
 - **Türkçe yerel ayar + regex.** `tr-TR` altında `'TOPIC' -match '^[A-Z]+$'` **False** döner (`I`.ToLower() = `ı`). Harf sınıfı kullanan her yerde `-cmatch` / `-cnotmatch` kullan.
 - **PowerShell değişken adları harf duyarsız.** `$Answers` (yol) ile `$answers` (JSON) aynı değişkendir; ikinci atama birinciyi ezer.
-- **UTF-8 BOM.** PS 5.1, BOM'suz `.ps1` dosyasını ANSI okur ve Türkçe karakterleri bozar. Script yazdıktan **ve her düzenlemeden** sonra BOM'u geri ekle (`apply_patch`/`edit` BOM'u düşürür).
+- **UTF-8 BOM.** PS 5.1, BOM'suz `.ps1` dosyasını ANSI okur ve Türkçe karakterleri bozar. Script yazdıktan **ve her düzenlemeden** sonra BOM'u geri ekle (`apply_patch`/`edit` BOM'u düşürür); `node scripts/kit.mjs encoding --fix-bom` ekler, verify R36 BOM'suz ASCII dışı `.ps1`'i ve çift kodlanmış metni durdurur (ADR 0030).
 - **Eski kopya.** Kopyadaki `scripts/` kitin eski sürümünü çalıştırırsa `fill` sessizce hiçbir şey doldurmaz; `node scripts/kit.mjs sync` ile tazele. `verify` bunu R15 ile "kopya geride" diye uyarır.
 - **Kendi örneğini denetleme.** Kural metninde yazılı `<!-- @id:... -->` örneği anchor sanılabilir; `verify` kod span'lerini taramaz, sen de yazarken backtick içine al.
 - **`.gitignore` kökten gelir.** `sync-kit` kopyanın `.gitignore`'unu kökten yazar; projede elle eklenen satır (ör. `target/`) sonraki sync'te silinir. Ortak build çıktıları (`target/`, `node_modules/`, `dist/`) kök `.gitignore`'da tutulur.

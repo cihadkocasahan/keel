@@ -156,3 +156,13 @@ test('lite: CONTEXT seçilince handoff "Sonraki adım" ve "Son iş" eşitlenir',
   assert.match(handoff, /- \*\*Son iş:\*\* docs: plan login/);
   assert.match(git(root, 'show', '--name-only', '--format=', 'HEAD').stdout, /docs\/handoff\.md/);
 }));
+
+test('çok sayıda izlenmeyen dosya (git çıktısı > 1 MB) checkpoint seçimini bozmaz', () => withProject(({ root, run }) => {
+  const dir = path.join(root, 'build', 'x'.repeat(100));
+  mkdirSync(dir, { recursive: true });
+  for (let i = 0; i < 10000; i++) writeFileSync(path.join(dir, `f${i}`), '');
+  writeFileSync(path.join(root, 'a.txt'), 'a\n');
+  const r = run('--message=x', '--files=a.txt', '--skip-gates');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(count(root), 2);
+}));

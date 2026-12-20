@@ -2,8 +2,8 @@
 name: go-core
 description: "Go kodu yazar ve inceler: küçük paketler, açık hata dönüşü ve sarmalama, context ile iptal, goroutine sızıntısı önleme, go vet/test -race kapısı. Go paketi, servisi veya CLI'ı yazılırken, incelenirken ya da refactor edilirken kullanılır."
 metadata:
-  version: 0.1.0
-  updated: 2026-12-12
+  version: 0.1.1
+  updated: 2026-12-17
   based_on: "(kök skill)"
 ---
 
@@ -31,6 +31,7 @@ metadata:
 4. Her goroutine'in nasıl biteceği belli olsun (`context`, kapanan kanal, `sync.WaitGroup`, `errgroup`); paylaşılan durumu kilitle ya da kanalla taşı.
 5. Kaynağı açtığın yerde `defer` ile kapat.
 6. Kapılar: `gofmt -l .` boş, `go vet ./...`, varsa `golangci-lint run`, `go test -race ./...` yeşil.
+7. Dağıtım derlemesi ve boyut: `release-boyut` skill'i (`-trimpath -ldflags="-s -w"`).
 <!-- @end -->
 
 ## 4. Çıktılar

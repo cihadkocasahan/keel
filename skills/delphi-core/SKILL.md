@@ -2,8 +2,8 @@
 name: delphi-core
 description: "Delphi (Object Pascal, VCL/FMX) kodu yazar ve inceler: dosya kodlaması ve CRLF koruma, DFM/PAS eşleşmesi, try/finally ile kaynak yönetimi, msbuild/dcc derlemesi ve DUnitX testi. Delphi biriminde, formunda veya projesinde değişiklik yapılırken kullanılır."
 metadata:
-  version: 0.1.0
-  updated: 2026-12-12
+  version: 0.1.1
+  updated: 2026-12-17
   based_on: "Awesome-Delphi-AI (cihadkocasahan) — Legacy Workflows, AST/DFM, Testing bölümleri"
 ---
 
@@ -31,6 +31,7 @@ metadata:
 4. Hata: `except on E: Exception do` ile yalnız bildiğin hatayı yakala; boş `except` yazma, gerekiyorsa `raise` ile yeniden fırlat.
 5. Unicode sürümlerde `string`/`Char` UTF-16'dır; dosya ve ağ G/Ç için `TEncoding` açık ver (`TEncoding.UTF8`, `TEncoding.GetEncoding(1254)`).
 6. Derle ve test et: projenin msbuild/dcc komutu uyarısız, DUnitX test projesi yeşil. Arayüz değiştiyse elle ya da GUI otomasyonuyla ekranı doğrula.
+7. Dağıtım derlemesi: Release yapılandırması ve boyut kararları (`release-boyut` skill'i).
 <!-- @end -->
 
 ## 4. Çıktılar

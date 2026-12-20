@@ -41,7 +41,9 @@ css-core	capability	stack paketi web: değişkenli, duyarlı CSS
 frontend-design	capability	stack paketi web: görsel tasarım yönü (Anthropic, Apache 2.0)
 webapp-testing	capability	stack paketi webtest: Playwright ile yerel web testi (Anthropic, Apache 2.0)
 markdown-docs	capability	stack paketi base: Markdown doküman yazımı
+release-boyut	capability	stack paketi base: dağıtım derlemesi boyutu, stack başına güvenli ve bedelli ayarlar (ADR 0031)
 json-yaml	capability	stack paketi base: JSON/YAML yapılandırma
+komut-ciktisi-ayristirma	capability	stack paketi base: terminal/cmd çıktısını JSON/CSV/MD'ye çevirme
 delphi-core	capability	stack paketi delphi: kodlama/CRLF korumalı Delphi
 pascal-fpc	capability	stack paketi pascal: Free Pascal ve Lazarus
 go-core	capability	stack paketi go: hata sarmalama, context, -race

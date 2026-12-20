@@ -15,7 +15,7 @@
 ## Çekirdek terimler
 
 ### Kit
-- **Resmî:** kit (agent-env-setup)
+- **Resmî:** kit (Keel)
 - **Tanım:** Ajanların çalışma düzenini tanımlayan dosya bütünü; projelere kopyalanır.
 - **Kullanılmaz:** framework, şablon seti, iskelet (tek başına)
 - **Nerede:** `AGENTS.md`, `README.md`

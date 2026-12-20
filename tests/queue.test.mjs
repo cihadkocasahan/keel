@@ -62,7 +62,7 @@ test('cli: tek aktif iş, --force yarım işi başa döndürür, done/drop/prio/
   assert.equal(cli(root, ['drop', '2'], { note: 'gerek kalmadı' }).code, 0);
   q = loadQueue(root);
   assert.deepEqual(q.sections['Bitti'].items.map((i) => [i.state, i.text]), [['dropped', 'acil'], ['done', 'birinci']]);
-  assert.match(read(path.join(root, '.agents/queue.md')), /- \[-\] acil · eklendi .* · bırakıldı .* · neden: gerek kalmadı/);
+  assert.match(read(path.join(root, '.agents/queue.md')), /- \[-\] Q-\d+ acil · eklendi .* · bırakıldı .* · neden: gerek kalmadı/);
 }));
 
 test('eski kuyruk: user-profile satırları kayıpsız taşınır, şablon yer tutucusu taşınmaz, tekrar çalıştırmak bir şey yazmaz', () => withTmp((root) => {
@@ -110,4 +110,15 @@ test('lite proje: queue komutu ve odak-sira skill gelir, open İş sırası sat�
   assert.match(run(['open']).stdout, /İş sırası: aktif \[P0\] Giriş sayfası · değerlendirilecek 1/);
   const v = run(['verify', '--strict']);
   assert.equal(v.status, 0, v.stdout + v.stderr);
+}));
+
+test('start/done/prio sıra numarası yerine Q-NNN kimliği de alır', () => withTmp((root) => {
+  cli(root, ['add', 'birinci'], { p: 'P1' });
+  cli(root, ['add', 'ikinci'], { p: 'P2' });
+  const id = loadQueue(root).sections['Sırada'].items.find((i) => i.text === 'ikinci').id;
+  assert.match(id, /^Q-\d+$/);
+  const r = cli(root, ['start', id]);
+  assert.equal(r.code, 0, r.out);
+  assert.equal(loadQueue(root).sections['Aktif'].items[0].text, 'ikinci');
+  assert.equal(cli(root, ['start', 'Q-999'], { force: true }).code, 2);
 }));

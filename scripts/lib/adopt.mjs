@@ -40,7 +40,7 @@ function historyHashes(kitRoot, src, { lite, rewrites, cache }) {
   const versions = [];
   const cur = path.join(kitRoot, src);
   if (existsSync(cur)) versions.push(readFileSync(cur));
-  const log = spawnSync('git', ['-C', kitRoot, 'log', '--format=%H', '--', src], { encoding: 'utf8' });
+  const log = spawnSync('git', ['-C', kitRoot, 'log', '--format=%H', '--', src], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (log.status === 0) {
     for (const sha of log.stdout.split('\n').filter(Boolean)) {
       const show = spawnSync('git', ['-C', kitRoot, 'show', `${sha}:${src}`], { encoding: 'buffer', maxBuffer: 64 * 1024 * 1024 });
@@ -121,7 +121,7 @@ function obsoleteCandidates(kitRoot, target, dirs) {
 }
 
 function kitHistoryHas(kitRoot, rel) {
-  const r = spawnSync('git', ['-C', kitRoot, 'log', '-1', '--format=%H', '--', rel], { encoding: 'utf8' });
+  const r = spawnSync('git', ['-C', kitRoot, 'log', '-1', '--format=%H', '--', rel], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   return r.status === 0 && r.stdout.trim().length > 0;
 }
 
@@ -129,7 +129,7 @@ function kitHistoryHas(kitRoot, rel) {
 function blockHistory(kitRoot) {
   const src = 'payload/lite/agents-block.md.tpl';
   const out = [];
-  const log = spawnSync('git', ['-C', kitRoot, 'log', '--format=%H', '--', src], { encoding: 'utf8' });
+  const log = spawnSync('git', ['-C', kitRoot, 'log', '--format=%H', '--', src], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (log.status !== 0) return out;
   for (const sha of log.stdout.split('\n').filter(Boolean)) {
     const show = spawnSync('git', ['-C', kitRoot, 'show', `${sha}:${src}`], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });

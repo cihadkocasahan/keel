@@ -39,6 +39,8 @@
       ".agents/bin/lib/packs.mjs": "scripts/lib/packs.mjs",
       ".agents/bin/lib/commands.mjs": "scripts/lib/commands.mjs",
       ".agents/bin/lib/queue.mjs": "scripts/lib/queue.mjs",
+      ".agents/bin/lib/graph.mjs": "scripts/lib/graph.mjs",
+      ".agents/bin/lib/encoding.mjs": "scripts/lib/encoding.mjs",
       ".agents/bin/lib/talimat.mjs": "scripts/lib/talimat.mjs",
       ".agents/bin/lib/toolbox.mjs": "scripts/lib/toolbox.mjs",
       ".agents/bin/verify.ps1": "scripts/verify.ps1",
@@ -54,6 +56,8 @@
       ".agents/bin/workflow.mjs": "scripts/workflow.mjs",
       ".agents/bin/handoff-check.mjs": "scripts/handoff-check.mjs",
       ".agents/bin/link-skills.mjs": "scripts/link-skills.mjs",
+      ".agents/bin/shotocr.mjs": "scripts/shotocr.mjs",
+      ".agents/bin/shotocr.ps1": "scripts/shotocr.ps1",
       ".agents/bin/lib/make.mjs": "scripts/lib/make.mjs",
       ".agents/bin/lib/team.mjs": "scripts/lib/team.mjs",
       ".agents/bin/lib/card.mjs": "scripts/lib/card.mjs",
@@ -100,7 +104,9 @@
     "packs": {
       "base": [
         "markdown-docs",
-        "json-yaml"
+        "json-yaml",
+        "release-boyut",
+        "komut-ciktisi-ayristirma"
       ],
       "rust": [
         "rust-core",

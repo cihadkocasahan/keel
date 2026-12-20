@@ -33,7 +33,7 @@ import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './br
 
 const PROJECT_OWNED = ['AGENTS.md', 'CONTEXT.md', 'README.md', '.gitignore', '.editorconfig', 'docs'];
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
-const git = (cwd, args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
+const git = (cwd, args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 
 // Bir ağacı kopyalar (bağlantılar atlanır; kit manifesti de onları saymaz).
 function copyTree(src, dest, filter = () => true, rel = '') {
@@ -61,7 +61,7 @@ export function copyKitItem(kitRoot, target, item, local = new RegExp(loadPayloa
       return !local.test(p) || (p === '.agents/claims.md' && !existsSync(path.join(target, p)));
     }
     : item === 'docs'
-      ? (rel) => !/^team\/.+\.json$/i.test(rel) // docs/team/*.json = ekip kapı kütüğü (runtime state); yeni projeye taşınmaz
+      ? (rel) => !/^team\/.+\.json$/i.test(rel) && !/^sprint-\d+\.md$/i.test(rel) // docs/team/*.json = ekip kapı kütüğü (runtime state); docs/sprint-NNN.md = kitin kendi sprintleri (iş sırasına bağlı); yeni projeye taşınmaz
       : () => true;
   copyTree(src, dest, filter);
   if (item === '.agents') writeSeeds(kitRoot, target, seeds);
@@ -78,10 +78,10 @@ function writeSeeds(kitRoot, target, seeds) {
 
 // PROJE.md: ajanın proje kökünde önce okuyacağı işaret (eski Write-ProjectNote metni).
 export function projectNote(name, slug, date = today()) {
-  return `<!-- proje: ${slug} | türetim: ${date} | kaynak kit: agent-env-setup -->
+  return `<!-- proje: ${slug} | türetim: ${date} | kaynak kit: Keel -->
 # ${name}
 
-Bu proje \`agent-env-setup\` kittinden türetildi. Ajanlar için giriş sözleşmesi: [AGENTS.md](AGENTS.md).
+Bu proje \`Keel\` kitinden türetildi. Ajanlar için giriş sözleşmesi: [AGENTS.md](AGENTS.md).
 
 ## İlk üç adım
 
@@ -215,7 +215,7 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
   if (initGit && v.fail === 0 && existsSync(path.join(target, '.git')) && git(target, ['rev-parse', '--verify', '--quiet', 'HEAD']).status !== 0) {
     git(target, ['add', '-A']);
     makeHooksExecutable(target);
-    git(target, ['-c', 'user.name=agent-kit', '-c', 'user.email=agent@local', 'commit', '-q', '-m', 'chore: scaffold from agent-env-setup']);
+    git(target, ['-c', 'user.name=agent-kit', '-c', 'user.email=agent@local', 'commit', '-q', '-m', 'chore: scaffold from Keel kit']);
     setupBranches(target, strategy, log);
   }
   return { target, stack, fail: v.fail, warn: v.warn };

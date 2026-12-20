@@ -10,6 +10,7 @@ import { LOCK_PATH, lockStatus, readLock, validateLock } from './lock.mjs';
 import { findKit, isKitRoot, kitVersionAt, versionNewer } from './util.mjs';
 import { findMem0, memoryLine } from './memory-sink.mjs';
 import { formatSummary, queueSummary } from './queue.mjs';
+import { activeLinks } from './graph.mjs';
 import { formatTalimatSummary, talimatSummary } from './talimat.mjs';
 
 const read = (p) => readFileSync(p, 'utf8').replace(/^\uFEFF/, '');
@@ -175,6 +176,7 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     branch: { strategy: readStrategy(root).name ?? 'geçersiz', notes: checkBranches(root).filter((f) => f.severity === 'INFO').map((f) => f.message) },
     briefMissing: thinBrief,
     queue: queueSummary(root),
+    links: (() => { try { return activeLinks(root); } catch { return null; } })(),
     talimat: talimatSummary(root),
     missing,
   };
@@ -222,6 +224,7 @@ export function formatOpen(r) {
   lines.push(`Sıradaki adım: ${r.next || '[?] CONTEXT.md içinde yok'}`);
   // ADR 0023: odak kilidi kalıcı sırada; ajan yeni isteği sıraya alır, aktif iş bitmeden konuyu değiştirmez.
   if (r.queue) lines.push(formatSummary(r.queue, { bin: existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts', skill: existsSync(path.join(r.root, 'skills/odak-sira/SKILL.md')) }));
+  if (r.links) lines.push(`Bağlar: ${r.links.id} → ${r.links.out.length ? r.links.out.join(', ') : 'bağ yok (queue link aktif <kimlik>)'}${r.links.in.length ? ` · ona bağlı: ${r.links.in.join(', ')}` : ''} ${r.links.warns ? ` · ${r.links.warns} bağ uyarısı (kit.mjs graph check)` : ''} — ayrıntı: kit.mjs graph --format toon --focus ${r.links.id}`);
   if (r.talimat !== undefined) lines.push(formatTalimatSummary(r.talimat, existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts'));
   if (r.briefMissing && existsSync(path.join(r.root, 'skills/proje-tarifi/SKILL.md'))) lines.push('Proje tarifi: eksik — skills/proje-tarifi/SKILL.md (algılanamayanı kullanıcıya sor: amaç, alan, bitiş ölçütü…; CONTEXT.md ve agent.config.json brief alanına yaz)');
   // ADR 0019: AGENTS.md kısa kural + dizin; akış orkestratör skill'inde. Hook'la açılan araç da bunu görür.
@@ -230,7 +233,7 @@ export function formatOpen(r) {
 }
 
 // Proje kitle hizalı mı (sürüm aynı olsa da): kit bulunursa onun yükseltme planı kuru çalıştırılır (dosya yazmaz).
-// Kit yolu künyedeki sourceKit, AGENT_KIT_DIR, makine kurulumu (kit.mjs install) ya da ~/.agent-env-setup; hiçbiri yoksa ajan kullanıcıya sorar.
+// Kit yolu künyedeki sourceKit, KEEL_KIT_DIR (eski AGENT_KIT_DIR), makine kurulumu (kit.mjs install) ya da ~/.keel; hiçbiri yoksa ajan kullanıcıya sorar.
 export async function kitAlignment(root, { env = process.env } = {}) {
   const card = json(path.join(root, 'agent.config.json')) || {};
   if (isKitRoot(root) || (card.kind && card.kind !== 'project')) return null;
@@ -251,7 +254,7 @@ export async function kitAlignment(root, { env = process.env } = {}) {
 export function formatAlignment(a, bin) {
   if (!a) return '';
   const up = `node ${bin}/kit.mjs upgrade --dry-run, sonra --dry-run olmadan; manual / .kit-new satırlarını çöz, verify ile bitir`;
-  if (a.state === 'unknown') return `Kit hizası: kit klasörü bilinmiyor — kullanıcıya kit klasörünü sor; AGENT_KIT_DIR=<kit> ile open'ı tekrarla (upgrade künyedeki sourceKit'i yazar; kalıcı kayıt: node <kit>/scripts/kit.mjs install)`;
+  if (a.state === 'unknown') return `Kit hizası: kit klasörü bilinmiyor — kullanıcıya kit klasörünü sor; KEEL_KIT_DIR=<kit> ile open'ı tekrarla (upgrade künyedeki sourceKit'i yazar; kalıcı kayıt: node <kit>/scripts/kit.mjs install)`;
   if (a.state === 'nolock') return `Kit hizası: kilit yok → ${up} (kilitsizse adopt yapar) · kit ${a.kit}`;
   if (a.state === 'error') return `Kit hizası: ölçülemedi (${a.error}) · kit ${a.kit}`;
   if (a.state === 'aligned') return `Kit hizası: hizalı · kit ${a.kit}`;

@@ -32,10 +32,10 @@ function walk(abs, rel, out) {
 
 // Git'te commit bekleyen yollar (projeye göre göreli). Git yoksa veya proje depo değilse null.
 export function pendingPaths(target) {
-  const prefix = spawnSync('git', ['-C', target, 'rev-parse', '--show-prefix'], { encoding: 'utf8' });
+  const prefix = spawnSync('git', ['-C', target, 'rev-parse', '--show-prefix'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (prefix.error || prefix.status !== 0) return null;
   const pre = prefix.stdout.trim();
-  const st = spawnSync('git', ['-C', target, 'status', '--porcelain=v1', '-z', '--no-renames', '--untracked-files=all', '--', '.'], { encoding: 'utf8' });
+  const st = spawnSync('git', ['-C', target, 'status', '--porcelain=v1', '-z', '--no-renames', '--untracked-files=all', '--', '.'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (st.status !== 0) throw new Error(`Git durumu okunamadı: ${target}`);
   const paths = new Set();
   for (const entry of st.stdout.split('\0')) {
@@ -105,7 +105,7 @@ export function writeAlignmentNote(kitRoot, target, baseline, log = () => {}) {
   const versionFile = path.join(target, '.agents/VERSION');
   const record = {
     schema: 1,
-    source: 'agent-env-setup',
+    source: 'keel',
     kitVersion: existsSync(versionFile) ? readText(versionFile).trim() : '0.0.0',
     files: [...files.keys()].sort().map((k) => files.get(k)),
   };

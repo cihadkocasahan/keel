@@ -15,7 +15,7 @@ import { runVerifyCli } from './verify.mjs';
 
 const lines = (s) => String(s ?? '').split(/\r?\n/);
 const gitLines = (root, args) => {
-  const r = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' });
+  const r = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (r.error || r.status !== 0) return null;
   return lines(r.stdout).filter((l) => l.length);
 };

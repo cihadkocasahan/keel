@@ -17,9 +17,10 @@
 - **Kullanıcı Profili ve İsterler:** `.agents/user-profile.md` içindeki tarz ve öncelikleri (`P0`/`P1`) işe başlarken oku; yeni tercih veya ister gelince güncelle.
 - **Kesintisiz Bitir, Kısa Yaz:** Teknik adımda onay isteme; uçtan uca bitir, doğrula, kısa raporla. Yalnız geri alınamaz işlem, kapsam değişikliği ya da iş kararında tek soru sor.
 - **Talimat Defteri:** Talimatı işe başlamadan `kit.mjs talimat add` ile yaz; commit/CHANGELOG `T-…` kimliğini anar.
-- **Odak Kilidi ve İş Sırası:** Tek aktif iş; bitmeden başka konuya geçme ("elindekini durdur" denmedikçe). Araya giren istek `kit.mjs queue add "<iş>" --p P0|P1|P2`, belirsiz söz `--later` ile sıraya girer; iş bitince sırayı yeniden düzenle, sıradakine geç (`odak-sira`).
+- **Odak Kilidi ve İş Sırası:** Tek aktif iş; bitmeden başka konuya geçme ("elindekini durdur" denmedikçe). Araya giren istek `kit.mjs queue add "<iş>" --p P0|P1|P2` (belirsizse `--later`); iş bitince sırayı yeniden düzenle (`odak-sira`).
+- **Kodlama:** UTF-8; ASCII dışı `.ps1` BOM'lu. Bozulmayı R36 durdurur (`kit.mjs encoding`).
 - **Araç Disiplini:** Betik yazmadan önce: MCP aracı → kit komutu → projenin kayıtlı aracı (`kit.mjs toolbox`) → stack aracı → yeni araç Node'da. İhtiyaç ikinci kez gelirse `kit.mjs toolbox new` ile kalıcı araca çevir (`arac-disiplini`).
-- **Kendi Kendini Genişletme:** Tekrar eden iş, projeye özel kural ya da roller için SKILL.md'yi elle yazma, `skill-uretici` ile üret; runtime'a özel ihtiyaçta `.agents/adapters/<runtime>.md` ekle ve `.agents/adapters/README.md` tablosuna işle.
+- **Kendi Kendini Genişletme:** Tekrar eden iş, kural ya da rol için SKILL.md'yi `skill-uretici` ile üret; runtime ihtiyacında `.agents/adapters/<runtime>.md` ekle, `.agents/adapters/README.md` tablosuna işle.
 
 ## 3. Komutlar
 

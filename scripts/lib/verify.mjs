@@ -5,6 +5,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { checkBranches } from './branch.mjs';
+import { buildGraph, checkGraph, GRAPH_PATH } from './graph.mjs';
+import { blocking, describe, scanEncoding } from './encoding.mjs';
 import { readConfig } from './util.mjs';
 
 // .agentwork: araç çalışma klasörü; worktrees/.qoder/samples: dış ajan iş ağacı ve örnek dokümanlar — denetim dışı.
@@ -134,6 +136,22 @@ export function verify(rootArg, { env = process.env } = {}) {
     'branch-strategy'(r) {
       try { if (JSON.parse(read(path.join(root, 'agent.config.json'))).kind === 'kit') return; } catch { /* künyesiz kök */ }
       for (const f of checkBranches(root)) if (f.severity !== 'INFO') add(f.severity === 'FAIL' ? 'FAIL' : r.severity, r.id, `${r.message} — ${f.message}`, 'agent.config.json');
+    },
+    // Bağ haritası (ADR 0029): iş sırası, sprint, ADR, spec, plan, hikâye arasında olmayan kimliğe bağ FAIL;
+    // Bayat .agents/graph.json verify'ı uyarıya düşürmez (ADR düzenlemesi sprint close / --strict'i kilitlemesin):
+    // denetim haritayı her seferinde kaynaktan üretir; dosyayı checkpoint, queue, adr new ve sprint tazeler.
+    'link-graph'(r) {
+      let st;
+      try { st = { graph: buildGraph(root) }; } catch (e) { return add('WARN', r.id, `${r.message} — harita üretilemedi: ${e.message}`, GRAPH_PATH); }
+      const { fails } = checkGraph(st.graph); // tavsiyeler (warns) graph check'te: verify'ı ve sprint close'u kilitlemez
+      for (const f of fails) add(r.severity, r.id, `${r.message} — ${f}`, GRAPH_PATH);
+    },
+    // Kodlama bütünlüğü (ADR 0030): UTF-8 olmayan, U+FFFD taşıyan, çift kodlanmış metin ve BOM'suz ASCII dışı .ps1.
+    // Temel çizgideki eski borç (.agents/encoding-baseline.json, aynı içerik) sayılmaz; BOM bilgisi yalnız encoding komutunda.
+    encoding(r) {
+      let res;
+      try { res = scanEncoding(root); } catch (e) { return add('WARN', r.id, `${r.message} — tarama yapılamadı: ${e.message}`); }
+      for (const f of blocking(res.findings)) add(r.severity, r.id, `${r.message} — ${describe(f)}`, f.path);
     },
     'skill-kinds'(r) {
       const rulesPath = path.join(root, '.agents/rules/skills.rules');
@@ -272,10 +290,10 @@ export function verify(rootArg, { env = process.env } = {}) {
           if (sk) {
             const kitAt = (dir) => ['scripts/kit.mjs', 'scripts/init-project.ps1'].some((s) => existsSync(path.join(dir, s)));
             let ok = sk.startsWith('$') || existsSync(sk) || (Array.isArray(card.sourceKits) && card.sourceKits.some((d) => d && existsSync(String(d))));
-            if (!ok && env.AGENT_KIT_DIR) ok = kitAt(env.AGENT_KIT_DIR);
+            for (const k of ['KEEL_KIT_DIR', 'AGENT_KIT_DIR']) if (!ok && env[k]) ok = kitAt(env[k]);
             const home = env.USERPROFILE || env.HOME;
             if (!ok) { const cfg = readConfig({ env, ...(home ? { home } : {}) }); if (cfg?.kitDir) ok = kitAt(cfg.kitDir); }
-            if (!ok && home) ok = kitAt(path.join(home, '.agent-env-setup'));
+            if (!ok && home) ok = kitAt(path.join(home, '.keel')) || kitAt(path.join(home, '.agent-env-setup'));
             if (!ok) add('WARN', r.id, 'sourceKit yolu erişilemiyor: ' + sk, 'agent.config.json');
           }
         } catch (e) {

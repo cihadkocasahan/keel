@@ -30,3 +30,8 @@
 <!-- @id:RISKS @required:false -->
 (doldurulacak: risk — etki — geri alma)
 <!-- @end -->
+
+## 6. Bağlar
+<!-- @id:REFS @required:false -->
+(bağ yok — kimlikleri virgülle yaz: iş Q-…, sprint SPR-…, karar ADR-…, spec SPEC-…, plan PLAN-…, hikâye STORY-…)
+<!-- @end -->

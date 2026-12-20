@@ -6,7 +6,7 @@
 #   ./install.sh --all                 (kit klonunun icinden; klonu guncellemez)
 #   ./install.sh --dry-run             (yalniz plani gosterir)
 #
-# Kit klasoru: AGENT_KIT_DIR, yoksa ~/.agent-env-setup. Kaldirmak: node <kit>/scripts/kit.mjs uninstall
+# Kit klasoru: KEEL_KIT_DIR (eski: AGENT_KIT_DIR), yoksa ~/.keel. Kaldirmak: node <kit>/scripts/kit.mjs uninstall
 set -eu
 
 if ! command -v node >/dev/null 2>&1 || ! node -e 'process.exit(+process.versions.node.split(".")[0] < 18)'; then
@@ -18,7 +18,7 @@ here=$(cd "$(dirname "$0")" 2>/dev/null && pwd || true)
 if [ -n "$here" ] && [ -f "$here/scripts/kit.mjs" ] && [ -f "$here/payload/payload.json" ]; then
   DIR=$here
 else
-  DIR=${AGENT_KIT_DIR:-$HOME/.agent-env-setup}
+  DIR=${KEEL_KIT_DIR:-${AGENT_KIT_DIR:-$HOME/.keel}}
   if [ -d "$DIR/.git" ]; then
     echo "[kit] Guncelleniyor: $DIR"
     git -C "$DIR" pull --ff-only

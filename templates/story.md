@@ -31,3 +31,8 @@
 - [ ] `node scripts/kit.mjs verify` → 0 FAIL
 - [ ] `CONTEXT.md` güncel
 <!-- @end -->
+
+## 6. Bağlar
+<!-- @id:REFS @required:false -->
+(bağ yok — kimlikleri virgülle yaz: iş Q-…, sprint SPR-…, karar ADR-…, spec SPEC-…, plan PLAN-…, hikâye STORY-…)
+<!-- @end -->

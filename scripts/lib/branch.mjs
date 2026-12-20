@@ -53,7 +53,7 @@ export function strategyFromAnswers(file) {
   } catch { return null; }
 }
 
-export const git = (cwd, args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
+export const git = (cwd, args) => spawnSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 export const isRepo = (root) => git(root, ['rev-parse', '--is-inside-work-tree']).stdout.trim() === 'true';
 // Yerel ya da origin üzerinde dal var mı (CI tam klonda yerel dal yalnız HEAD olabilir).
 export function hasBranch(root, name) {

@@ -1,6 +1,6 @@
 ---
 name: kit-kurulum
-description: "Kiti bir bilgisayara kurar ya da kaldırır: kit klasörünü kullanıcı düzeyinde kaydeder (AGENT_KIT_DIR ve yapılandırma dosyası), seçilen ajan araçlarına (Claude Code, Codex, Kiro, Antigravity) global skill'leri ve kit komutunu kurar. Boş bilgisayarda ilk kurulumda, 'kit klasörü bilinmiyor' uyarısında ya da yeni araç eklenince kullanılır."
+description: "Kiti bir bilgisayara kurar ya da kaldırır: kit klasörünü kullanıcı düzeyinde kaydeder (KEEL_KIT_DIR ve yapılandırma dosyası), seçilen ajan araçlarına (Claude Code, Codex, Kiro, Antigravity) global skill'leri ve kit komutunu kurar. Boş bilgisayarda ilk kurulumda, 'kit klasörü bilinmiyor' uyarısında ya da yeni araç eklenince kullanılır."
 metadata:
   version: 0.1.0
   updated: 2026-12-12
@@ -30,7 +30,7 @@ metadata:
 1. Önce planı göster: `node scripts/kit.mjs install --dry-run` (araç seçimi: `--claude --codex --kiro --antigravity`, hepsi için `--all`; bayrak yoksa makinede bulunan araçlar).
 2. Kullanıcı ortam değişkenine ya da kabuk profiline yazılmasını istemiyorsa `--no-env`, kit komutu istemiyorsa `--no-shim` ekle.
 3. Uygula: `node scripts/kit.mjs install` aynı bayraklarla. Tekrar çalıştırmak güvenlidir: aynı olanı `güncel` diye geçer.
-4. Doğrula: yeni bir terminalde `AGENT_KIT_DIR` kit klasörünü gösterir; bir projede `open` artık `Kit hizası: kit klasörü bilinmiyor` demez.
+4. Doğrula: yeni bir terminalde `KEEL_KIT_DIR` kit klasörünü gösterir; bir projede `open` artık `Kit hizası: kit klasörü bilinmiyor` demez.
 5. Kit klasörü taşındıysa yeni yerinden `install` çalıştır; yapılandırma yeni yolu yazar.
 6. Kaldırmak: `node scripts/kit.mjs uninstall --dry-run`, sonra `uninstall`. Kit klasörü silinmez.
 7. Kullanıcıya iki satırda raporla: kit nerede kayıtlı, hangi araçlara ne kuruldu.
@@ -38,8 +38,8 @@ metadata:
 
 ## 4. Çıktılar
 <!-- @id:OUTPUTS @required:true -->
-- Yapılandırma dosyası (Windows `%APPDATA%\agent-env-setup\config.json`, diğerleri `~/.config/agent-env-setup/config.json`)
-- `AGENT_KIT_DIR` (Windows kullanıcı ortamı; Linux/macOS `~/.profile` içinde işaretli blok)
+- Yapılandırma dosyası (Windows `%APPDATA%\keel\config.json`, diğerleri `~/.config/keel/config.json`)
+- `KEEL_KIT_DIR` ve geriye uyum için eski `AGENT_KIT_DIR` (Windows kullanıcı ortamı; Linux/macOS `~/.profile` içinde işaretli blok)
 - Araçların global skill klasöründe `project-bootstrap` ve `kit-kurulum`; Linux/macOS'ta `~/.local/bin/kit`
 <!-- @end -->
 
@@ -47,7 +47,7 @@ metadata:
 <!-- @id:CHECKLIST @required:true -->
 - [ ] Önce `--dry-run` gösterildi
 - [ ] Araç seçimi kullanıcının istediğiyle aynı
-- [ ] Yeni terminalde `AGENT_KIT_DIR` doğru
+- [ ] Yeni terminalde `KEEL_KIT_DIR` doğru
 <!-- @end -->
 
 ## 6. Yapma

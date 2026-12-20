@@ -1,5 +1,5 @@
 #!/bin/sh
-# agent-env-setup pre-commit hook: secret taramasi, verify kapisi ve uyarilar.
+# Keel pre-commit hook: secret taramasi, verify kapisi ve uyarilar.
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$ROOT" || exit 1

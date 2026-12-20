@@ -1,6 +1,6 @@
-# INDEX — agent-env-setup
+# INDEX — Keel
 
-> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.43.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.47.0` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/kit.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -22,7 +22,7 @@
 
 | Şablon | Başlık | Şema | Çıktı | Blok |
 |---|---|---|---|---:|
-| `adr` | ADR {{ANS:NUMBER}} — {{ANS:TITLE}} | `adr` | `docs/adr/0002-yeni-karar.md` | 4 |
+| `adr` | ADR {{ANS:NUMBER}} — {{ANS:TITLE}} | `adr` | `docs/adr/0002-yeni-karar.md` | 5 |
 | `arch` | Mimari — {{ANS:PROJECT_NAME}} | `arch` | `docs/arch.md` | 6 |
 | `changelog` | Changelog | `changelog` | `CHANGELOG.md` | 4 |
 | `context` | CONTEXT — {{ANS:PROJECT_NAME}} | `project` | `(çoklu)` | 4 |
@@ -32,10 +32,10 @@
 | `project-agents` | AGENTS.md — {{ANS:PROJECT_NAME}} | `project` | `(çoklu)` | 3 |
 | `research` | Araştırma — {{ANS:TOPIC}} | `research` | `docs/research.md` | 7 |
 | `skill` | {{ANS:TITLE}} | `skill` | `` | 8 |
-| `spec` | Spec — {{ANS:FEATURE}} | `spec` | `docs/spec.md` | 6 |
-| `sprint` | Sprint — {{ANS:SPRINT_NO}} · {{ANS:GOAL}} | `sprint` | `docs/sprint.md` | 5 |
-| `story` | Story — {{ANS:STORY_TITLE}} | `story` | `docs/stories/STORY-001.md` | 5 |
-| `tasks` | Uygulama Planı — {{ANS:FEATURE}} | `tasks` | `docs/tasks.md` | 5 |
+| `spec` | Spec — {{ANS:FEATURE}} | `spec` | `docs/spec.md` | 7 |
+| `sprint` | Sprint — {{ANS:SPRINT_NO}} · {{ANS:GOAL}} | `sprint` | `docs/sprint.md` | 6 |
+| `story` | Story — {{ANS:STORY_TITLE}} | `story` | `docs/stories/STORY-001.md` | 6 |
+| `tasks` | Uygulama Planı — {{ANS:FEATURE}} | `tasks` | `docs/tasks.md` | 6 |
 | `team` | {{ANS:TITLE}} | `team` | `` | 6 |
 
 ## 3. Skill'ler
@@ -53,13 +53,13 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs-sync` | Kod ile dokümanı aynı adımda senkron tutar: hangi dokümanın güncelleneceğini seçer, doküman düzenini (varsayıl… | 7 |
 | `kesif-gorusmesi` | Yeni ürün ya da büyük özellik başlarken karar noktalarını (kapsam, ilk sürüm, platform, yetki, veri, dağıtım) … | 6 |
 | `kit-akis` | Kitin iş akışı orkestratörü: oturum başından kapanışa hangi durumda hangi skill'in okunacağını söyler (açılış,… | 7 |
-| `kit-kurulum` | Kiti bir bilgisayara kurar ya da kaldırır: kit klasörünü kullanıcı düzeyinde kaydeder (AGENT_KIT_DIR ve yapıla… | 7 |
+| `kit-kurulum` | Kiti bir bilgisayara kurar ya da kaldırır: kit klasörünü kullanıcı düzeyinde kaydeder (KEEL_KIT_DIR ve yapılan… | 7 |
 | `kit-upgrade` | Projeyi kaynak kitin güncel sürümüne kayıpsız hizalar: önce plan (upgrade --dry-run), sonra uygulama, elle değ… | 7 |
-| `kit-yonetimi` | agent-env-setup kökünde çalışan ajanın işletim kuralı: hangi katmanda değişiklik yapılacağını, hangi komutun h… | 9 |
+| `kit-yonetimi` | Keel kökünde çalışan ajanın işletim kuralı: hangi katmanda değişiklik yapılacağını, hangi komutun hangi işi ür… | 9 |
 | `local-skill-scout` | Bu makinedeki AI editör/ajan mağazalarını (codex, codebuddy, kiro, trae, gemini, qoder, workbuddy, mimocode, a… | 8 |
 | `odak-sira` | Sohbette odağı ve iş sırasını korur: tek aktif iş, öncelikli sıra (P0/P1/P2) ve arada söylenip sonra bakılacak… | 7 |
 | `platform-adapter` | Her platformun okuduğu talimat/hook/steering yüzeyini tespit eder ve yalnız işaretçi adaptör tasarlar (kopya d… | 8 |
-| `project-bootstrap` | Yeni bir projeyi kurmak veya mevcut/eski bir projeyi agentic harness standardina hizalamak icin kullanilir; ag… | 6 |
+| `project-bootstrap` | Yeni bir projeyi kurmak veya mevcut/eski bir projeyi agentic harness standardina hizalamak icin kullanilir; Ke… | 6 |
 | `proje-tarifi` | Projenin tarifini çıkarır: önce algılanabileni (stack, dal, bellek, araç) ölçer, kullanıcıya yalnız algılanama… | 7 |
 | `quality-review` | Üretilen artefaktın türüne (skill, ekip, şablon+şema, spec, alt dilim, PRD, ADR, araştırma, proje/kit) göre ka… | 7 |
 | `repo-research` | Bir soruyu önce yerel kaynaklarda (repo `research/`, `docs/adr`, git log, SkillHub API, kurulu mağazalar) tara… | 8 |
@@ -71,7 +71,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `upgrade-onarim` | Kit yükseltmesinden (upgrade/adopt) sonra kalanları çözer: [manual] satırları ve arşivdeki eski sürümle birleş… | 7 |
 | `uyum-denetimi` | Projenin (ya da kitin) kit standartlarına ve tek komut diline uyumunu denetler: talimatlarda kalan .ps1 komutl… | 7 |
 
-### 3.2 Üretilen yetenekler (29)
+### 3.2 Üretilen yetenekler (31)
 
 | Skill | Ne zaman / ne yapar (ilk 110) | Blok |
 |---|---|---:|
@@ -85,6 +85,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `html-core` | HTML sayfası ve şablonu yazar ve inceler: anlamsal etiketler, erişilebilir formlar, başlık sırası, meta ve per… | 6 |
 | `javascript-core` | JavaScript ve Node kodu yazar ve inceler: ES modülleri, async/await hata yönetimi, bağımlılık ve kilit dosyası… | 6 |
 | `json-yaml` | JSON ve YAML yapılandırma dosyası yazar ve inceler: şema doğrulama, tutarlı girinti, YAML tuzakları (norway, t… | 6 |
+| `komut-ciktisi-ayristirma` | Yapıştırılan ya da dosya olarak verilen terminal/cmd/PowerShell çıktısını (pnputil, ipconfig, systeminfo, task… | 8 |
 | `kotlin-android` | Android için Kotlin kodu yazar ve inceler: manifest izinleri ve bileşenleri, BroadcastReceiver/Service ömrü, c… | 6 |
 | `markdown-docs` | Markdown dokümanı yazar ve düzenler: tek h1, sıralı başlıklar, çalışan bağlantılar, dil etiketli kod blokları,… | 6 |
 | `pascal-fpc` | Free Pascal ve Lazarus kodu yazar ve inceler: derleyici kipi ({$mode objfpc}{$H+}), LCL formları, lazbuild/fpc… | 7 |
@@ -92,6 +93,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `powershell-core` | PowerShell betiği yazar ve inceler: StrictMode ve ErrorActionPreference, parametre doğrulama, Windows PowerShe… | 6 |
 | `python-core` | Python kodu yazar ve inceler: tip ipuçları, sanal ortam ve bağımlılık düzeni, pytest ile test, ruff/mypy kapıs… | 6 |
 | `react-ui` | React arayüz bileşeni yazar ve inceler: tek sorumluluklu bileşen, durumun doğru yerde tutulması, hook kurallar… | 6 |
+| `release-boyut` | Dağıtılacak derlemenin (exe, kurulum paketi, web paketi, APK) boyutunu stack'e uygun güvenli ayarlarla küçültü… | 8 |
 | `rust-api` | axum + tower ile HTTP katmanı kurar: DTO ayrımı, hata→durum kodu eşlemesi, tracing ve sayfalama. Yeni endpoint… | 8 |
 | `rust-core` | Idiyomatik Rust yazar ve inceler: tip-önce tasarım, ownership/borrow disiplini, tipli hata yönetimi ve clippy … | 8 |
 | `rust-db` | sqlx ile PostgreSQL erişimini kurar: migration, transaction sınırı, bağlantı havuzu, N+1 önleme. Veritabanı iş… | 8 |
@@ -128,13 +130,15 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs discover` | keşif görüşmesi: modun karar noktaları seçenek ve öneriyle; cevaplar docs/decisions.md karar günlüğüne |
 | `node scripts/kit.mjs doc-check` | dokümandaki yolları (docs/** dahil), kod-doküman sapmasını, CHANGELOG ve ADR listesini denetler |
 | `node scripts/kit.mjs docs-site` | MkDocs iskeleti, derleme, önizleme |
+| `node scripts/kit.mjs encoding` | kodlama bütünlüğü (ADR 0030): UTF-8 olmayan, U+FFFD, çift kodlanmış metin, BOM'suz .ps1; eski borç temel çizgide |
 | `node scripts/kit.mjs extend-skill` | var olan skillden projeye özel türev |
 | `node scripts/kit.mjs fill` | şema cevaplarını şablon anchor'larına basar |
 | `node scripts/kit.mjs flow-converge` | [kit] flow-test'i tekrar koşar; ardışık yeşil ister |
 | `node scripts/kit.mjs flow-test` | [kit] geçici kit kopyasında doğuş + şablon/skill/ekip üretimi ve kapılar |
+| `node scripts/kit.mjs graph` | bağ haritası (ADR 0029): iş sırası, sprint, ADR, spec, plan, hikâye bağları → .agents/graph.json + kopuk bağ denetimi |
 | `node scripts/kit.mjs index` | INDEX.md üretir; --check güncel mi |
 | `node scripts/kit.mjs init` | [kit] yeni proje kurar: lite (varsayılan, etkileşimsiz) veya --profile full |
-| `node scripts/kit.mjs install` | [kit] makine kurulumu: kit klasörünü kaydeder (AGENT_KIT_DIR + yapılandırma), araçlara global skill, kit komutu |
+| `node scripts/kit.mjs install` | [kit] makine kurulumu: kit klasörünü kaydeder (KEEL_KIT_DIR + yapılandırma), araçlara global skill, kit komutu |
 | `node scripts/kit.mjs lock` | [kit] projeye .agents/kit.lock.json yazar; kit dosyaları birebir aynı değilse yazmaz |
 | `node scripts/kit.mjs manifest` | [kit] projeye yazılan dosyaların haritası + SHA-256 |
 | `node scripts/kit.mjs memory-sink` | tur notunu yerel belleğe (.agentwork/memory), varsa mem0'a yazar |
@@ -158,7 +162,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs talimat` | talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/talimatlar.md |
 | `node scripts/kit.mjs team` | ekip kapıları sırayla; kütük docs/team/<ekip>.json |
 | `node scripts/kit.mjs toolbox` | araç disiplini: araç sırası, projenin kayıtlı araçları (.agents/toolbox.json), tekrar eden betiği kalıcı araca çevirme |
-| `node scripts/kit.mjs uninstall` | makine kurulumunu geri alır (skill'ler, AGENT_KIT_DIR, kit komutu, yapılandırma); kit klasörüne dokunmaz |
+| `node scripts/kit.mjs uninstall` | makine kurulumunu geri alır (skill'ler, KEEL_KIT_DIR, kit komutu, yapılandırma); kit klasörüne dokunmaz |
 | `node scripts/kit.mjs upgrade` | projeyi kitin sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .kit-new + manual |
 | `node scripts/kit.mjs verify` | audit.rules kurallarını uygular |
 | `node scripts/kit.mjs workflow-init` | [kit] projeye ekip ve kapı profilini yazar, varsa korur |
@@ -195,12 +199,21 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0026-uzak-oturum-dali.md` | ADR 0026 — Ayrı klonlar için uzak dal ve uzak oturum kaydı |
 | `docs/adr/0027-talimat-defteri.md` | ADR 0027 — Talimat defteri |
 | `docs/adr/0028-upgrade-archive-workspace-modes-sdlc.md` | ADR 0028 — Upgrade archives instead of deleting; .agentwork workspace, project modes, discovery, enforced SDLC |
+| `docs/adr/0029-link-graph.md` | ADR 0029 — Generated link graph for queue, sprint, ADR and spec (JSON store, TOON view) |
+| `docs/adr/0030-encoding-integrity.md` | ADR 0030 — Encoding integrity gate with baseline for existing debt |
+| `docs/adr/0031-release-size-standard.md` | ADR 0031 — Release build size standard per stack |
+| `docs/adr/0032-rename-to-keel.md` | ADR 0032 — Rename the kit to Keel |
+| `docs/adr/0033-self-governance.md` | ADR 0033 — Keel self-governance: session traceability, decision rules, self-evolving configuration |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
-| `docs/handoff.md` | Handoff — agent-env-setup |
+| `docs/handoff.md` | Handoff — Keel |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
-| `docs/index.md` | agent-env-setup — Dokümantasyon |
+| `docs/index.md` | Keel — Dokümantasyon |
 | `docs/nasil-guncellenir.md` | Dokümantasyon Güncelleme Rehberi |
 | `docs/project-workflow.md` | Proje ekibi ve kabul kanıtı |
+| `docs/sprint-001.md` | Sprint — SPR-001 · Her commit hangi oturumun ve işin olduğunu taşır; yarım kalan ve sahipsiz iş `open` açılışında görünür ve karar ister. |
+| `docs/sprint-002.md` | Sprint — SPR-002 · Çalışma modu ve onay gerekip gerekmediği kitte kuralla belirlenir; verilen onay kayda girer ve tekrar sorulmaz. |
+| `docs/sprint-003.md` | Sprint — SPR-003 · Kurulumdan ve yükseltmeden sonra eksik skill, ekip ve subagent'lar gerekçeli olarak sıraya girer; üretilenler kayıtlıdır ve sonraki oturumlarca kullanılır. |
+| `docs/sprint-004.md` | Sprint — SPR-004 · Eşzamanlı iki oturum birbirine kayıtlı mesaj ve soru gönderebilir; çevrimdışı oturum mesajı sonra okur. |
 | `research/2026-11-16-ekip-tasarimi.md` | Ekip Tasarımı — Çok Ajanlı Organizasyon Desenleri |
 | `research/2026-11-16-forge-alternatifleri.md` | Forge Alternatifleri — Şablon ve Ajan Kiti Taraması |
 | `research/2026-11-16-github.md` | GitHub Taraması — `agent-env-setup` kitine benzer hazır repo/şablon var mı? |
@@ -209,6 +222,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `research/2026-11-16-platform-editorler.md` | Araştırma — Editör/IDE ajanlarında oturum başlatma, talimat ve skill yüzeyi |
 | `research/2026-11-16-uretim-motorlari.md` | Üretim motorları taraması — 2026-11-16 |
 | `research/2026-12-16-zorunlu-sdlc-ekip.md` | Zorunlu SDLC ve ekip davranışı — proje-k sahasından boşluk analizi |
+| `research/2026-12-17-oturumlar-arasi-haberlesme.md` | Oturumlar arası haberleşme — araştırma (Q-009) |
 
 ## 7. Tekrar raporu
 
@@ -243,4 +257,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 53 · Ekip: 3 · Script: 45 · Doküman: 42
+- Şablon: 15 · Şema: 14 · Skill: 55 · Ekip: 3 · Script: 47 · Doküman: 52

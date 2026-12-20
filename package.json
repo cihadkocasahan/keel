@@ -1,18 +1,19 @@
 {
-  "name": "agent-env-setup",
-  "version": "0.43.0",
-  "description": "Agent kit: project scaffold, skills, teams and lifecycle commands for AI coding agents (Claude Code, Codex, Kiro, Antigravity). One command language: node scripts/kit.mjs.",
+  "name": "keel-kit",
+  "version": "0.47.0",
+  "description": "Keel — agent kit: project scaffold, skills, teams and lifecycle commands for AI coding agents (Claude Code, Codex, Kiro, Antigravity). One command language: node scripts/kit.mjs.",
   "license": "UNLICENSED",
-  "author": "agent-env-setup contributors",
+  "author": "Keel contributors",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ckocasahan-maker/agent-env-setup.git"
   },
-  "keywords": ["agent-kit", "ai-agents", "skills", "claude-code", "codex", "kiro", "scaffold", "mcp"],
+  "keywords": ["keel", "agent-kit", "ai-agents", "skills", "claude-code", "codex", "kiro", "scaffold", "mcp"],
   "engines": {
     "node": ">=18"
   },
   "bin": {
+    "keel": "scripts/kit.mjs",
     "kit": "scripts/kit.mjs",
     "agent-env-setup": "scripts/kit.mjs"
   },

@@ -1,17 +1,17 @@
 ﻿# install.ps1 — Windows kurulumu: kiti klonlar ya da gunceller, makine kurulumunu Node'a devreder
-# (node scripts/kit.mjs install: AGENT_KIT_DIR + yapilandirma + araclara global skill). Sir istemez.
+# (node scripts/kit.mjs install: KEEL_KIT_DIR + yapilandirma + araclara global skill). Sir istemez.
 # Kullanim (yerel, kit klonunun icinden):
 #   .\install.ps1 -SkipGit
 #   .\install.ps1 -Tools claude,codex -SkipGit
 #   .\install.ps1 -ProjectPath D:\projects\yeni -Stack rust -SkipGit
 # Kullanim (uzaktan irm ile):
-#   $env:AGENT_KIT_REPO="https://github.com/<user>/agent-env-setup.git"; irm <raw-url>/install.ps1 | iex
+#   $env:AGENT_KIT_REPO="https://github.com/<user>/keel.git"; irm <raw-url>/install.ps1 | iex
 # Kaldirmak: node <kit>\scripts\kit.mjs uninstall
 [CmdletBinding()]
 param(
     [string]$RepoUrl = $env:AGENT_KIT_REPO,
 
-    [string]$InstallDir = $(if (-not [string]::IsNullOrWhiteSpace($env:AGENT_KIT_DIR)) { $env:AGENT_KIT_DIR } elseif ($PSScriptRoot -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'scripts\kit.mjs'))) { $PSScriptRoot } else { Join-Path $env:USERPROFILE '.agent-env-setup' }),
+    [string]$InstallDir = $(if (-not [string]::IsNullOrWhiteSpace($env:KEEL_KIT_DIR)) { $env:KEEL_KIT_DIR } elseif (-not [string]::IsNullOrWhiteSpace($env:AGENT_KIT_DIR)) { $env:AGENT_KIT_DIR } elseif ($PSScriptRoot -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'scripts\kit.mjs'))) { $PSScriptRoot } else { Join-Path $env:USERPROFILE '.keel' }),
 
     [string]$ProjectPath = $env:AGENT_KIT_TARGET,
 
@@ -73,4 +73,4 @@ if (-not [string]::IsNullOrWhiteSpace($ProjectPath)) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-Write-Host '[tamam] agent-env-setup kurulumu hazir.' -ForegroundColor Green
+Write-Host '[tamam] Keel kurulumu hazir.' -ForegroundColor Green

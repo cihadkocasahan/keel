@@ -29,10 +29,15 @@
 //   node scripts/kit.mjs new-skill|new-skills|new-team|extend-skill|new-template|new-kit ... (make.mjs)
 //   node scripts/kit.mjs team <ekip> [--pass N [--run]] [--fail N --note ".."]
 //   node scripts/kit.mjs memory-sink --message "<özet>" [--project <ad>] [--sha <kısa>] [--next "<sıradaki>"]
-//   node scripts/kit.mjs queue [list|add|start|done|prio|move|drop|import] ... (queue.mjs, ADR 0023)
+//   node scripts/kit.mjs queue [list|add|start|done|prio|move|drop|link|import] ... (queue.mjs, ADR 0023)
+//   node scripts/kit.mjs encoding [--baseline] [--fix-bom] [--files a,b] [--json]   (encoding.mjs, ADR 0030)
+//   node scripts/kit.mjs graph [check] [--format json|toon] [--focus <kimlik>] [--depth <n>]   (graph.mjs, ADR 0029)
 //   node scripts/kit.mjs talimat [list|add|done|drop|check] ... (talimat.mjs; talimat defteri)
 //   node scripts/kit.mjs toolbox [list|new|add|remove|run|scan] ... (toolbox.mjs, ADR 0023)
 //   node scripts/kit.mjs help
+//
+// Bağımsız araçlar (kit.mjs komutu değil, doğrudan çalışır; projelere scripts/ ile taşınır):
+//   node scripts/shotocr.mjs <url|görsel> [--out png] [--width N] [--height N]  — ekran görüntüsü/görseli OCR ile metne çevirir (Windows.Media.Ocr; görsel okuyamayan modeller için)
 //
 // Üretilen projede aynı dosya .agents/bin/kit.mjs olarak durur (ADR 0016); komutlar aynıdır.
 //
@@ -52,12 +57,12 @@ const lazy = (mod, fn) => async (o) => (await import(mod))[fn](o);
 // Kök: kit deposunda <kök>/scripts, üretilen projede <kök>/.agents/bin (ADR 0016).
 const here = path.dirname(fileURLToPath(import.meta.url));
 const defaultRoot = rootFromBin(here);
-// Projede `upgrade`/`adopt` kitte çalışır: proje kiti künyeden (sourceKit), AGENT_KIT_DIR'den ya da
-// ~/.agent-env-setup'tan bulur ve aynı komutu orada bu proje için çağırır. Ajan tek komutla yükseltir.
+// Projede `upgrade`/`adopt` kitte çalışır: proje kiti künyeden (sourceKit), KEEL_KIT_DIR/AGENT_KIT_DIR'den ya da
+// ~/.keel'den bulur ve aynı komutu orada bu proje için çağırır. Ajan tek komutla yükseltir.
 function viaKit(cmd, o) {
   const kit = findKit(defaultRoot);
   if (!kit) {
-    console.error(`${cmd}: kit bulunamadı — agent.config.json → sourceKit, AGENT_KIT_DIR, makine kurulumu (node <kit>/scripts/kit.mjs install) ya da ~/.agent-env-setup bir agent-env-setup klasörünü göstermeli.`);
+    console.error(`${cmd}: kit bulunamadı — agent.config.json → sourceKit, KEEL_KIT_DIR (eski: AGENT_KIT_DIR), makine kurulumu (node <kit>/scripts/kit.mjs install) ya da ~/.keel bir Keel kit klasörünü göstermeli.`);
     return 2;
   }
   const target = o._[0] ? path.resolve(String(o._[0])) : defaultRoot;
@@ -88,6 +93,17 @@ function parseArgs(argv) {
   }
   return opts;
 }
+
+// Makine durumunu (kullanıcı ortamı, global skill, yapılandırma) yazan komutlar bilinmeyen bayrağı ve konumsal
+// argümanı reddeder: yazım hatası ya da var olmayan bir "--status" sessizce gerçek kurulum yapmasın.
+function onlyFlags(cmd, o, allowed) {
+  const bad = Object.keys(o).filter((k) => k !== '_' && k !== '__raw' && !allowed.includes(k)).map((k) => `--${k}`);
+  if (o._.length) bad.push(...o._.map(String));
+  if (!bad.length) return null;
+  console.error(`${cmd}: bilinmeyen argüman: ${bad.join(' ')} — hiçbir şey yazılmadı. Geçerli: ${allowed.map((k) => `--${k}`).join(' ')}  (önizleme: --dry-run)`);
+  return 2;
+}
+const INSTALL_FLAGS = ['claude', 'codex', 'kiro', 'antigravity', 'agents', 'tools', 'all', 'kit-dir', 'no-env', 'no-shim', 'dry-run', 'json'];
 
 const COMMANDS = {
   verify: (o) => runVerifyCli({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, strict: !!o.strict, compact: !!o.compact }),
@@ -125,19 +141,21 @@ const COMMANDS = {
   'extend-skill': (o) => makeCli('extend-skill', o),
   'new-kit': (o) => kitOnly('new-kit', o),
   team: (o) => lazy('./lib/team.mjs', 'runTeamCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, team: o._[0] ?? (o.team === true ? '' : o.team), pass: o.pass, fail: o.fail, run: !!o.run, note: o.note === true ? '' : o.note }),
-  install: (o) => (isKitRoot(defaultRoot)
+  install: (o) => onlyFlags('install', o, INSTALL_FLAGS) ?? (isKitRoot(defaultRoot)
     ? lazy('./lib/install.mjs', 'runInstallCli')({
       kitRoot: defaultRoot, all: !!o.all, kitDir: o['kit-dir'] ? String(o['kit-dir']) : '',
       tools: [...['claude', 'codex', 'kiro', 'antigravity', 'agents'].filter((t) => o[t]), ...String(o.tools ?? '').split(',').map((t) => t.trim()).filter((t) => t && t !== 'true')],
       noEnv: !!o['no-env'], noShim: !!o['no-shim'], dryRun: !!o['dry-run'], asJson: !!o.json,
     })
-    : (console.error('install kitin kendi klasöründen çalışır: node <kit>/scripts/kit.mjs install (ya da npx agent-env-setup install)'), 2)),
-  uninstall: (o) => lazy('./lib/install.mjs', 'runUninstallCli')({ dryRun: !!o['dry-run'], asJson: !!o.json }),
+    : (console.error('install kitin kendi klasöründen çalışır: node <kit>/scripts/kit.mjs install (ya da npx keel-kit install)'), 2)),
+  uninstall: (o) => onlyFlags('uninstall', o, ['dry-run', 'json']) ?? lazy('./lib/install.mjs', 'runUninstallCli')({ dryRun: !!o['dry-run'], asJson: !!o.json }),
   packs: (o) => lazy('./lib/packs.mjs', 'runPacksCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, add: o.add && o.add !== true ? String(o.add) : '', remove: o.remove && o.remove !== true ? String(o.remove) : '', set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json }),
   mode: (o) => lazy('./lib/mode.mjs', 'runModeCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json, kitRoot: findKit(defaultRoot) ?? defaultRoot }),
   discover: (o) => lazy('./lib/discover.mjs', 'runDiscoverCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, answers: o.answers && o.answers !== true ? String(o.answers) : '', asJson: !!o.json, kitRoot: findKit(defaultRoot) ?? defaultRoot }),
   talimat: (o) => lazy('./lib/talimat.mjs', 'runTalimatCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, said: o.said, understood: o.understood, plan: o.plan, doneWhen: o['done-when'], session: o.session, result: o.result, evidence: o.evidence, note: o.note, open: !!o.open, json: !!o.json }),
-  queue: (o) => lazy('./lib/queue.mjs', 'runQueueCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, p: o.p ?? o.prio, later: !!o.later, note: o.note, force: !!o.force, json: !!o.json, dryRun: !!o['dry-run'] }),
+  queue: (o) => lazy('./lib/queue.mjs', 'runQueueCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, p: o.p ?? o.prio, later: !!o.later, note: o.note, refs: o.refs, clear: !!o.clear, force: !!o.force, json: !!o.json, dryRun: !!o['dry-run'] }),
+  encoding: (o) => lazy('./lib/encoding.mjs', 'runEncodingCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, baseline: !!o.baseline, fixBom: !!o['fix-bom'], files: o.files, json: !!o.json }),
+  graph: (o) => lazy('./lib/graph.mjs', 'runGraphCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, format: o.format, focus: o.focus, depth: o.depth, json: !!o.json }),
   toolbox: (o) => lazy('./lib/toolbox.mjs', 'runToolboxCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, desc: o.desc, run: o.run, file: o.file, force: !!o.force, json: !!o.json }),
   conform: (o) => lazy('./lib/conform.mjs', 'runConformCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, fix: !!o.fix, asJson: !!o.json }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
@@ -171,7 +189,7 @@ komutlar:
   memory-sink tur notunu yerel belleğe (.agentwork/memory), varsa mem0'a yazar  (--message --project --sha --next --state)
   index    INDEX.md üretir; --check güncel mi (0 güncel, 1 bayat)  (--root <klasör> --check --json)
   upgrade  projeyi kitin sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .kit-new + manual  (<proje> --dry-run --json)
-           projede: <proje> verilmez, kit künyeden (sourceKit), AGENT_KIT_DIR'den, makine kurulumundan ya da ~/.agent-env-setup'tan bulunur
+           projede: <proje> verilmez, kit künyeden (sourceKit), KEEL_KIT_DIR'den, makine kurulumundan ya da ~/.keel'den bulunur
   align    [kit] eski projeye boşluk raporu; --apply ile kayıpsız hizalar (init --align)  (<proje> --apply --name --stack --git --normalize-branches)
   sync     [kit] kiti kopyalara taşır: künyeli proje upgrade/adopt, kit kopyası klasör kopyası  (--external <proje> --only <ad> --dry-run --no-verify)
   alignment-test  [kit] MCP ile yeni proje doğurur, 28 maddelik hizalama denetimi  (--project <rel> --audit-only --keep)
@@ -187,14 +205,18 @@ komutlar:
   new-template briften şablon + şema  (<brif> --force)
   new-kit     bu kitten fabrika kopyası (kits/<slug>/)  ("<Ad>" --destination --answers --non-interactive --force)
   team        ekip kapıları sırayla; kütük docs/team/<ekip>.json  (<ekip> --pass N --run --fail N --note)
-  install  [kit] makine kurulumu: kit klasörünü kaydeder (AGENT_KIT_DIR + yapılandırma), araçlara global skill, kit komutu  (--claude --codex --kiro --antigravity --all --kit-dir --no-env --no-shim --dry-run --json)
-  uninstall  makine kurulumunu geri alır (skill'ler, AGENT_KIT_DIR, kit komutu, yapılandırma); kit klasörüne dokunmaz  (--dry-run --json)
+  install  [kit] makine kurulumu: kit klasörünü kaydeder (KEEL_KIT_DIR + yapılandırma), araçlara global skill, kit komutu  (--claude --codex --kiro --antigravity --all --kit-dir --no-env --no-shim --dry-run --json)
+  uninstall  makine kurulumunu geri alır (skill'ler, KEEL_KIT_DIR, kit komutu, yapılandırma); kit klasörüne dokunmaz  (--dry-run --json)
   packs    stack skill paketleri: seçili, algılanan, eksik; künyeyi değiştirir, dosyaları upgrade yazar  (--root <proje> --add a,b --remove a --set auto|a,b --json)
   mode     proje modu (arketip): türüne göre paket, rol, kapı, doküman, sürüm çıktısı ve keşif soruları  (--root <proje> --set <id>|auto --json)
   discover keşif görüşmesi: modun karar noktaları seçenek ve öneriyle; cevaplar docs/decisions.md karar günlüğüne  (--root <proje> --answers <json> --json)
            paketler: base rust ts js react web webtest py go delphi pascal sql shell powershell docker
   queue    iş sırası (odak kilidi): tek aktif iş, öncelikli sıra, değerlendirilecekler; .agents/queue.md  (list | add "<iş>" --p P0|P1|P2 --later --note
-           | start [<n>] --force | done [<n>] --note | prio <n> <P0|P1|P2|?> | move <n> <m> | drop <n> --note | import)
+           | start [<n>|Q-NNN] --force | done [<n>|Q-NNN] --note | prio <n|Q-NNN> <P0|P1|P2|?> | move <n> <m> | drop <n> --note | link <n|aktif> <kimlik...> --clear | import; add --refs)
+  encoding kodlama bütünlüğü (ADR 0030): UTF-8 olmayan, U+FFFD, çift kodlanmış metin, BOM'suz .ps1; eski borç temel çizgide
+           (--baseline | --fix-bom | --files a,b --json)
+  graph    bağ haritası (ADR 0029): iş sırası, sprint, ADR, spec, plan, hikâye bağları → .agents/graph.json + kopuk bağ denetimi
+           (check | --format json|toon --focus <kimlik> --depth <n>)
   talimat  talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/talimatlar.md
            (list --open | add --said --understood --plan --done-when [--session] | done <T-…> --result --evidence | drop <T-…> --note | check: 0 temiz, 2 bulgu)
   toolbox  araç disiplini: araç sırası, projenin kayıtlı araçları (.agents/toolbox.json), tekrar eden betiği kalıcı araca çevirme

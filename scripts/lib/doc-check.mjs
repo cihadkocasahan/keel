@@ -134,7 +134,7 @@ export function docCheck(root, { strict = false } = {}, log = console.log) {
 
   // 1) Kod değişti ama doküman güncellenmedi mi? (Git çalışma ağacı)
   if (existsSync(path.join(root, '.git'))) {
-    const r = spawnSync('git', ['-C', root, '-c', 'core.quotePath=false', 'status', '--porcelain', '--untracked-files=all'], { encoding: 'utf8' });
+    const r = spawnSync('git', ['-C', root, '-c', 'core.quotePath=false', 'status', '--porcelain', '--untracked-files=all'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     const dirty = r.status === 0 ? lines(r.stdout).filter((l) => l.length > 3).map((l) => l.slice(3).trim().replace(/^"|"$/g, '').replace(/^.* -> /, '')) : [];
     const code = dirty.filter(isCodePath);
     const docs = dirty.filter(isDocPath);

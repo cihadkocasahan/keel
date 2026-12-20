@@ -10,6 +10,8 @@
 //   index      INDEX.md bayat                                                             --fix üretir
 //   paket      lite projede algılanan stack paketi künyede seçili değil (ADR 0022)          kit.mjs packs --add + upgrade
 //   stack      paketi olmayan stack (dotnet) için projede skill yok                       skill-uretici
+//   release    Rust ikili/Tauri projesinde [profile.release] güvenli varsayılanı eksik     release-boyut (ADR 0031)
+// Bir bulgu türü projede bilinçli olarak istenmiyorsa: agent.config.json → "conformSkip": ["release"].
 // Çıkış: 0 uyumlu, 2 bulgu var (--fix sonrası kalanlara göre).
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -42,6 +44,30 @@ function textFiles(root, { kit }) {
 }
 
 export const AGENTS_PROJECT_MAX = 6000;
+
+// Rust dağıtım derlemesi (ADR 0031): profil çalışma alanı kökünde etkilidir (Tauri'de src-tauri/Cargo.toml).
+// Yalnız kütüphane olan crate atlanır. Güvenli varsayılan: lto, codegen-units = 1, strip; bedelli ayarlar (opt-level,
+// panic) istenmez, release-boyut skill'i bedeliyle anlatır.
+export function rustReleaseFindings(root) {
+  const rel = ['Cargo.toml', 'src-tauri/Cargo.toml'].find((c) => existsSync(path.join(root, c)));
+  if (!rel) return [];
+  const text = readFileSync(path.join(root, rel), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+  const dir = path.dirname(path.join(root, rel));
+  const workspace = /^\[workspace\]/m.test(text);
+  const binary = workspace || /^\[\[bin\]\]/m.test(text) || existsSync(path.join(dir, 'src/main.rs')) || existsSync(path.join(dir, 'src/bin')) || rel.startsWith('src-tauri/');
+  if (!binary) return [];
+  const m = /^\[profile\.release\][^\n]*\n([\s\S]*?)(?=^\[|(?![\s\S]))/m.exec(text);
+  const body = (m?.[1] ?? '').replace(/#.*$/gm, '');
+  const val = (k) => new RegExp(`^\\s*${k}\\s*=\\s*(.+?)\\s*$`, 'm').exec(body)?.[1];
+  const missing = [];
+  const lto = val('lto');
+  if (!lto || /^(false|"off")$/.test(lto)) missing.push('lto = true');
+  if (val('codegen-units') !== '1') missing.push('codegen-units = 1');
+  const strip = val('strip');
+  if (!strip || /^(false|"none")$/.test(strip)) missing.push('strip = true');
+  if (!missing.length) return [];
+  return [{ kind: 'release', path: rel, message: `[profile.release] güvenli varsayılan eksik: ${missing.join(', ')} — skills/release-boyut/SKILL.md (boyut genelde belirgin düşer; panic/opt-level bedelli, ayrı karar). İstenmiyorsa agent.config.json → conformSkip: ["release"]` }];
+}
 
 export function conform(rootArg, { fix = false } = {}) {
   const root = path.resolve(rootArg);
@@ -126,7 +152,9 @@ export function conform(rootArg, { fix = false } = {}) {
       }
     }
   }
-  return { root, profile, findings, fixed };
+  const skip = new Set(Array.isArray(card.conformSkip) ? card.conformSkip.map(String) : []);
+  if (!kit && !skip.has('release')) findings.push(...rustReleaseFindings(root));
+  return { root, profile, findings: findings.filter((f) => !skip.has(f.kind)), fixed };
 }
 
 export function runConformCli({ root, fix = false, asJson = false, log = console.log }) {

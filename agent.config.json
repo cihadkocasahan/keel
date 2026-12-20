@@ -1,9 +1,9 @@
 {
     "schema":  1,
     "kind":  "kit",
-    "name":  "agent-env-setup",
-    "slug":  "agent-env-setup",
-    "kitVersion":  "0.43.0",
+    "name":  "Keel",
+    "slug":  "keel",
+    "kitVersion":  "0.47.0",
     "initializedAt":  "2026-11-15T18:27:08",
     "updatedAt":  "2026-12-05T04:35:00",
     "answers":  "",

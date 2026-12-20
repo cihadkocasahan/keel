@@ -1,4 +1,4 @@
-# AGENTS.md — agent-env-setup
+# AGENTS.md — Keel
 
 Bu dosya bu klasöre giren **her ajanın** ilk okuduğu sözleşmedir. İnsan için `README.md`, ajan için burası.
 Alt klasörlerde daha yakın bir `AGENTS.md` varsa **o kazanır**. Kullanıcının sohbet mesajı her zaman ikisinin de üstündedir.
@@ -41,6 +41,7 @@ Okumadan dosya yazma. `CONTEXT.md` yoksa veya bayatsa ilk iş onu güncellemek. 
 - **R8 — Branch standardı.** `develop` = günlük iş; `master` = milestone kapanınca merge + tag (`main` dalı kullanılmaz). Projelerde dal seçimi `branchStrategy` (ADR 0017).
 - **R9 — Odak kilidi ve iş sırası.** Tek aktif iş; doğrulanıp bitmeden başka konuya geçme (kullanıcı açıkça "elindekini durdur" demedikçe). Araya giren ayrı istek `node scripts/kit.mjs queue add "<iş>" --p P0|P1|P2`, önemi belirsiz söz `--later` ile sıraya girer; iş bitince sırayı mevcut duruma göre yeniden düzenle, sonra sıradakine geç (`odak-sira`, ADR 0023).
 - **R10 — Araç disiplini.** Betik yazmadan önce sırayla: oturumdaki MCP aracı → kit komutu (`kit.mjs help`) → projenin kayıtlı aracı (`kit.mjs toolbox`) → stack'in kendi aracı → yeni araç Node'da. Aynı ihtiyaç ikinci kez geliyorsa geçici betik yazma, `kit.mjs toolbox new` ile kalıcı araca çevir (`arac-disiplini`).
+- **R12 — Kodlama bütünlüğü.** Metin dosyaları UTF-8 (BOM'suz), ASCII dışı `.ps1` BOM'lu yazılır; dosyayı yeniden yazmadan önce oku, Türkçe karakteri bozma. Bozulma (UTF-8 olmayan, U+FFFD, çift kodlanmış metin) `verify` R36'da durur; `node scripts/kit.mjs encoding` gösterir, `--fix-bom` BOM'u düzeltir (ADR 0030).
 - **R11 — Push öncesi remote kontrolü.** `git push` (ve `fetch`/`pull` dışı remote yazma) öncesi `git fetch --all` koş, her remote için `git rev-list --count <dal>..<remote>/<dal>` ile ayrışmayı ölç. Remote'ta olup bizde olmayan commit varsa önce birleştir (`merge`/`rebase`), sonra push'la; sessizce üzerine yazma, `--force` kullanma. Birden çok remote tanımlıysa (ör. `origin` + `github`) hepsini ayrı ayrı denetle.
 
 ## 3. Komutlar
@@ -97,6 +98,7 @@ agent.config.json      kimlik kartı: kind, kitVersion, şablonlar, init geçmi�
   user-profile.md      kullanıcı tarzı, kırmızı çizgiler, P0/P1 isterler (`.template.md` şablonundan)
   queue.md             iş sırası: tek aktif iş, öncelikli sıra, değerlendirilecekler (`kit.mjs queue`; yoksa ilk `add` yazar)
   toolbox.json         projenin kayıtlı araçları (`kit.mjs toolbox`; projede, yoksa ilk `new`/`add` yazar)
+  graph.json           bağ haritası: iş sırası, sprint, ADR, spec, plan, hikâye (`kit.mjs graph`; üretilir, elle yazılmaz; ADR 0029)
   adapters/            platform runtime eşlemeleri (`README.md` kayıt tablosu, `_template.md`; Claude Code · Codex · Kiro · Devin · Antigravity)
   rules/audit.rules    node scripts/kit.mjs verify'in uyguladığı makine kuralları (TSV)
   rules/skills.rules   skill türleri: component | capability (TSV)
@@ -108,7 +110,7 @@ designer/              initiator katmanı: DESIGNER.md + briefs/ (şablon tasar�
 templates/             *.md — üretilmiş anchor'lı şablonlar (15 adet)
 skills/                tek başına yetenekler (SKILL.md) — paketler ve proje türevleri
 payload/               projeye giden yük: payload.json + lite/*.tpl; lite projede kit .agents/bin'de, AGENTS.md'de kit:begin/end bloğu
-scripts/               kit.mjs + lib/ (Node çekirdeği, tek komut girişi: `node scripts/kit.mjs help`) · link-skills.mjs · aynı adlı *.ps1 yalnız Windows sarmalayıcısı
+scripts/               kit.mjs + lib/ (Node çekirdeği, tek komut girişi: `node scripts/kit.mjs help`) · link-skills.mjs · shotocr.mjs (URL/görsel → OCR metni; görsel okuyamayan modeller için) · aynı adlı *.ps1 yalnız Windows sarmalayıcısı
 teams/                 ekipler (TEAM.md + members/<slug>/SKILL.md)
 tests/                 yalnız kit kökü için kalıcı testler: `evals.ps1`, `verify-parity.ps1`, `fixtures/`; PowerShell'siz çalışanlar `lint-ps-strings.mjs`, `mcp-smoke.mjs`, `*.test.mjs` (projelere taşınmaz)
 docs/adr/              bu kitin kendi kararları

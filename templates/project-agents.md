@@ -1,7 +1,7 @@
 <!-- template: project-agents | schema: project | üretim: node scripts/kit.mjs init -->
 # AGENTS.md — {{ANS:PROJECT_NAME}}
 
-> Bu proje `agent-env-setup` kittinden türetildi. Bu dosya projeye özel sözleşmedir; kitin genel sözleşmesinin yerini alır.
+> Bu proje Keel kitinden türetildi. Bu dosya projeye özel sözleşmedir; kitin genel sözleşmesinin yerini alır.
 > Sahip: {{ANS:OWNER}} · Güncelleme: {{ANS:DATE}} · Sürüm: {{ANS:VERSION}}
 
 ## 0. Bu proje nedir

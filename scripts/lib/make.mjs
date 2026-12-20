@@ -112,7 +112,8 @@ export function newTemplate(root, brief, { force = false, log = console.log } = 
   }
   sections.forEach((s, i) => {
     tpl += `## ${i + 1}. ${s.heading}${nl}<!-- @id:${s.id} @required:${s.required === false ? 'false' : 'true'} -->${nl}`;
-    tpl += `(doldurulacak: ${s.hint ? s.hint : 'doldurulacak'})${nl}<!-- @end -->${nl}${nl}`;
+    // body: cevapsız kalınca da geçerli sabit gövde (ör. REFS bağ bloğu, ADR 0029); yoksa (doldurulacak: hint).
+    tpl += `${s.body ? String(s.body) : `(doldurulacak: ${s.hint ? s.hint : 'doldurulacak'})`}${nl}<!-- @end -->${nl}${nl}`;
   });
   const q = (x, type) => ({ id: String(x.id), prompt: String(x.prompt ?? ''), type: x.type ? String(x.type) : type,
     required: x.required !== false, default: x.default !== undefined && x.default !== null ? String(x.default) : '' });
@@ -341,7 +342,7 @@ export async function newKit(root, name, { destination = '', answers = '', nonIn
 
   // Eski betiğin here-string'i LF yazıyordu; aynı kalır.
   const context = [`# CONTEXT — ${name}`, '', '> Canlı durum dosyası. Her oturum açılışında okunur, kapanışta güncellenir.', `> Son güncelleme: ${d} · Sürüm: ${version}`, '',
-    '## Şu an neredeyiz', '', '- **Aşama:** fabrika kopyası kuruldu (kaynak: agent-env-setup).', '- **Aktif iş:** bu kite özel şablon ve yetenekleri tanımlamak.',
+    '## Şu an neredeyiz', '', '- **Aşama:** fabrika kopyası kuruldu (kaynak: Keel).', '- **Aktif iş:** bu kite özel şablon ve yetenekleri tanımlamak.',
     '- **Hazır olan:** `scripts/`, `templates/`, `.agents/`, `designer/` — hepsi bu kopyada çalışır.', '- **Hazır olmayan:** domaine özel skill/ekip, ilk proje.', '',
     '## Son kararlar (ADR)', '', '| No | Karar | Tarih |', '|---|---|---|', `| — | Kaynak kitin kararları \`docs/adr/\` altında taşındı | ${d} |`, '',
     '## Açık sorular', '', '- [?] Bu kite hangi doküman şablonları eklenecek?', '', '## Sıradaki adım', '',

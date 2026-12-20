@@ -1,9 +1,9 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
-# Handoff — agent-env-setup
+# Handoff — Keel
 
-- **Tarih:** 2026-12-17
-- **Son iş:** chore: normalize line endings to LF and seed .editorconfig into projects
-- **Durum:** develop ve master Gitea'da (`origin`) güncel; 0.43.0 henüz etiketlenmedi (CHANGELOG `[Unreleased]`).
+- **Tarih:** 2026-12-19
+- **Son iş:** shotocr: add --dom and --layout modes, isolate browser profile for reliable headless runs
+- **Durum:** develop Gitea'da (`origin` = `localhost:3000/ckocasahan/keel`) güncel; 0.47.0 henüz etiketlenmedi (CHANGELOG `[Unreleased]`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
 - `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `kit.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.
@@ -24,23 +24,33 @@
 - 2026-12-12 — feat: separate clones share sessions through a remote ref and session branches (ADR 0026)
 - 2026-12-13 — fix: stop leaking team gate ledger into new projects; harden mem0 stdio spawn and tmp cleanup on Windows
 - 2026-12-17 — chore: LF satır sonu, `.editorconfig` projelere seed; develop → master merge
+- 2026-12-17 — feat: generated link graph for queue, sprint, ADR and spec (ADR 0029)
+- 2026-12-17 — feat: encoding integrity gate with baseline for existing debt (ADR 0030)
+- 2026-12-17 — feat: release build size standard per stack (ADR 0031)
+- 2026-12-17 — feat: rename the kit to Keel with legacy name compatibility (ADR 0032)
+- 2026-12-17 — fix: full init skips the kit's own sprint docs; plan Q-007..Q-011 (ADR 0033)
+- 2026-12-17 — fix: give git calls a 64 MB buffer so large work trees do not break checkpoint
+- 2026-12-17 — 13 proje 0.47.0'a yükseltildi (eski 0.34.0 projelerde commit'siz kit kalıntısı önce ayrı commit'lendi), hepsi Gitea'da; Q-006 kapandı
+- 2026-12-17 — chore: session close - all projects on Keel 0.47.0, next Q-007
+- 2026-12-19 — Add shotocr tool: URL/image to OCR text via headless browser + Windows.Media.Ocr
+- 2026-12-19 — shotocr: add --dom and --layout modes, isolate browser profile for reliable headless runs
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
-- Windows PowerShell 5.1 ve `D:\projects` klasörleriyle ölçüm bulutta yapılamadı; Windows CI ve yerel bir tur gerekir. Dış projeler yeni düzene `kit.mjs init --align` (veya `sync-kit.ps1`) ile geçer; elle değiştirilmiş eski kopyalar `[manual]` satırıyla kalır.
-- Dış proje hizalamaları çalışma ağaçlarında.
-- 0.43.0 sürümü kesilmedi: CHANGELOG `[Unreleased]` → `[0.43.0]` ve `v0.43.0` etiketi bekliyor.
-- `tests/self-upgrade.test.mjs:65` kit `D:\projects\agent-env-setup` yolundayken düşer; testteki "başka makine" yolu farklı bir yol olmalı.
+- 0.47.0 sürümü kesilmedi: CHANGELOG `[Unreleased]` → `[0.47.0]` ve etiket bekliyor.
+- Projelerde kullanıcı kararı bekleyenler: eski `scripts/*.ps1` kit kopyaları (silme adayı), proje-g'de 2026-12-09'dan açık Devin oturumu, proje-c `branchStrategy` (master'da çalışıyor), proje-m AGENTS.md eski `D:\proje-m` yolu, proje-a'da AGENTS/CONTEXT/README/handoff başka işle karışık ve commit'siz.
+- Kit eksikleri sırada: Q-012 (upgrade kirli dosyaya yazmasın; checkpoint kapısı yalnız seçileni ölçsün), Q-013 (bayat sourceKit), `queue done Q-NNN` aktif işte çalışmıyor.
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
 
-Full profil Node'a (karar 2026-12-12): `fill`/`ask`, `kit.mjs init --profile full` ve hizalama bitti, `sync-kit` full projeleri de `upgrade`/`adopt` ile yükseltir; kit tarafı üreticiler (`new-template`, `new-skill(s)`, `new-team`, `extend-skill`, `team`, `new-kit`) de Node'da, `align` ve `sync` de; test betikleri (`flow-test`, `flow-converge`, `alignment-test`, `rebuild`, `production-converge`) ve MCP sunucusu da Node'da, `_lib.ps1` kalktı; `project-workflow-test.ps1` yalnız projelere giden PowerShell giriş noktalarını sınar. Projeler kendi skill/türev/ekibini kit standardında üretir (`skills/skill-uretici`, `upgrade` ile eski projelere de gider). Lite projeler de sprint planlar (`sprint-plan`, `docs/sprint-NNN.md`). Dal stratejisi seçilebilir (`branchStrategy`: develop-master, trunk, gitflow; ADR 0017). Sprintler `kit.mjs sprint open/close` ile açılıp kapanır (kapılar, milestone commit, stratejiye göre merge + tag). Onaylanan SDLC adımları bitti. Mevcut projeler ajanın işi: projede `node .agents/bin/kit.mjs upgrade --dry-run` (eski düzende kit kökünden `upgrade <proje>`).
+Keel 0.47.0 bütün projelerde (13 proje, 2026-12-17); Q-006 kapandı. Sıradaki iş Q-007, SPR-001 (ADR 0033): önce Değerlendirilecek'teki Q-012/Q-013'ü önceliklendir (`node scripts/kit.mjs queue`), sonra `node scripts/kit.mjs queue start` ve `node scripts/kit.mjs sprint open 001`.
 
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->
 - Windows’ta dış yol `-Only` ile süzülüyorsa `Resolve-Path` ile normalleştir. Çalıştırma kayıtları yerel `.agentwork/workflow-runs/` dizininde.
+- Bu uygulamanın (Claude desktop) `%APPDATA%`/HKCU yazımları sanallaşır: `install` kullanıcının kendi terminalinde çalışmalı.
 - Satır sonu: depo `* -text`; editör `.editorconfig` ile LF yazar. Windows'ta `core.autocrlf=true` genel ayarı uyarı basabilir, kit deposunda yerel `false`.
 <!-- @end -->
 

@@ -12,6 +12,7 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { readText, slugify, today } from './util.mjs';
+import { refreshGraph } from './graph.mjs';
 
 export const ADR_DIR = 'docs/adr';
 export const ADR_README = 'docs/adr/README.md';
@@ -104,6 +105,7 @@ export async function adrNew(root, { title = '', slug = '', answers = '', status
   const r = fill(root, 'adr', { answers: ansRel, out, log: () => {} });
   log(`adr new: ${out} (ADR ${no})${r.stale ? ` — ${r.stale} bölüm "(doldurulacak": doldur` : ''}`);
   if (existsSync(path.join(root, ADR_README))) adrIndex(root, { log });
+  refreshGraph(root);
   return { no, file: out, stale: r.stale };
 }
 

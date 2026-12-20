@@ -14,6 +14,9 @@ const fixture = path.join(kit, 'tests/fixtures/lite-0.34.0');
 function run(script, args, env = {}) {
   const clean = { ...process.env };
   delete clean.AGENT_KIT_DIR;
+  delete clean.KEEL_KIT_DIR;
+  // Makinenin kurulum yapılandırması testi etkilemesin: yapılandırma HOME/USERPROFILE altında aranır.
+  for (const k of ['APPDATA', 'XDG_CONFIG_HOME', 'KEEL_KIT_CONFIG', 'AGENT_KIT_CONFIG']) delete clean[k];
   return spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', env: { ...clean, ...env } });
 }
 

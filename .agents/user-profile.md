@@ -1,4 +1,4 @@
-# Kullanıcı Profili, Tarz ve Aktif İsterler — agent-env-setup
+# Kullanıcı Profili, Tarz ve Aktif İsterler — Keel
 
 > Bu dosya proje-özeldir. Ajanlar oturum açılışında (`node scripts/kit.mjs context open`) bunu okur; yeni bir tercih veya öncelik geldiğinde günceller.
 

@@ -4,7 +4,7 @@ Herhangi bir AI agent (Antigravity, Claude Code, Codex, Devin, Kiro, Cursor, Win
 
 ## Kural 0 — Önce 5 Soruyu Sor (Kit İçine Gerçek Proje Açma!)
 
-Gerçek projeler `agent-env-setup\projects\` içine değil, kullanıcının seçtiği **dış klasöre** (`<calisma-koku>\<slug>` vb.) kurulur. İşleme başlamadan önce kullanıcıya şu 5 soruyu sor (kullanıcı zaten cevapladıysa tekrar sorma):
+Gerçek projeler `<kit>\projects\` içine değil, kullanıcının seçtiği **dış klasöre** (`<calisma-koku>\<slug>` vb.) kurulur. İşleme başlamadan önce kullanıcıya şu 5 soruyu sor (kullanıcı zaten cevapladıysa tekrar sorma):
 
 1. **Proje adı ve amacı:** Kısa ad + 1 cümlelik hedef nedir?
 2. **Hedef klasör:** Yeni klasör nerede açılsın (`<calisma-koku>\<slug>`) veya mevcut hangi proje klasörüne kurulsun?
@@ -14,11 +14,11 @@ Gerçek projeler `agent-env-setup\projects\` içine değil, kullanıcının seç
 
 ## İki Çalışma Modu
 
-### Mod A — `agent-env-setup` Workspace'i İçinden Yeni Dış Klasör Üretme
-*(Kit kökü için `$env:AGENT_KIT_DIR` tanımlı değilse `$env:USERPROFILE\.agent-env-setup` kullanın.)*
+### Mod A — Keel Workspace'i İçinden Yeni Dış Klasör Üretme
+*(Kit kökü için `$env:KEEL_KIT_DIR` tanımlı değilse `$env:USERPROFILE\.keel` kullanın.)*
 1. Cevaplara göre kit kökünden çalıştır:
    ```powershell
-   node $env:AGENT_KIT_DIR/scripts/kit.mjs init `
+   node $env:KEEL_KIT_DIR/scripts/kit.mjs init `
      -Name "<Proje Adi>" -Path "<Hedef Dis Klasor>" -Profile lite -Stack <rust|ts|py|generic> -InitGit -NonInteractive
    ```
 2. Kurulum `node scripts/kit.mjs verify` (`0 FAIL`) ile bitince kullanıcıya **Workspace Devir Talimatı** ver:
@@ -27,7 +27,7 @@ Gerçek projeler `agent-env-setup\projects\` içine değil, kullanıcının seç
 ### Mod B — Doğrudan Proje Workspace'i İçinde Kurulum (Yeni veya Mevcut Kodlu Repo)
 1. Mevcut workspace yoluna (`<Proje Klasoru>`) çalıştır (var olan kod ve dokümanlar ezilmez):
    ```powershell
-   node $env:AGENT_KIT_DIR/scripts/kit.mjs init `
+   node $env:KEEL_KIT_DIR/scripts/kit.mjs init `
      -Name "<Proje Adi>" -Path "<Proje Klasoru>" -Profile lite -Stack <rust|ts|py|generic> -NonInteractive
    ```
 2. Mevcut koda/amaca bakarak `AGENTS.md` Proje Bölümü + `.agents/rules/audit.rules` kurallarını projeye özel zenginleştir; tekrarlayan saha/deploy işi varsa `skills/<skill>/SKILL.md` olarak en fazla 2–4 proje skill'i yaz (iskelet: `skills/README.md`; platform dizinlerine köprü: `node scripts/link-skills.mjs`).
@@ -43,11 +43,11 @@ Gerçek projeler `agent-env-setup\projects\` içine değil, kullanıcının seç
 ### Mod C — Mevcut / Eski / Dağınık Projeyi Hizala (Brownfield Retrofit)
 1. Önce **salt-okunur** hizalama raporu çıkar (hiçbir dosyaya dokunmaz):
    ```powershell
-   node $env:AGENT_KIT_DIR/scripts/kit.mjs align "<Proje Klasoru>" --dry-run
+   node $env:KEEL_KIT_DIR/scripts/kit.mjs align "<Proje Klasoru>" --dry-run
    ```
 2. Raporu gösterdikten sonra kayıpsız kurulumu uygula (mevcut kod, `AGENTS.md`, `CONTEXT.md` ve özel `core.hooksPath` ezilmez):
    ```powershell
-   node $env:AGENT_KIT_DIR/scripts/kit.mjs align "<Proje Klasoru>" --apply
+   node $env:KEEL_KIT_DIR/scripts/kit.mjs align "<Proje Klasoru>" --apply
    ```
 3. Kayıpsız birleştirme:
    - Eski `CONTEXT.md` **60 satırdan** uzunsa tarihçeyi `docs/handoffs/001-gecmis.md`'ye arşivle, kökü 1 ekrana indir.
@@ -75,4 +75,4 @@ Lite ve full profillerde [yaşam döngüsündeki ürün kabulü](.agents/workflo
 - `R09` (`links`): Tüm markdown dosyalarındaki göreli linklerin hedefi gerçekten var mı?
 - `R25` (`ref-integrity`): `agent.config.json` içindeki `outputs` dosyaları diskte mevcut mu, `sourceKit` yolu geçerli mi, `.git` içinde `core.hooksPath` tanımlıysa `.githooks/pre-commit` mevcut mu?
 - `R22` (`INDEX.md`) + `node scripts/kit.mjs index --check`: Dizin güncel mi?
-- İleride kit güncellendiğinde dış projeyi tazelemek için: `node $env:AGENT_KIT_DIR/scripts/kit.mjs sync --external "<Proje Klasoru>"`.
+- İleride kit güncellendiğinde dış projeyi tazelemek için: `node $env:KEEL_KIT_DIR/scripts/kit.mjs sync --external "<Proje Klasoru>"`.

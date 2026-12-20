@@ -19,7 +19,7 @@ const lineCount = (file) => {
   const lines = t.split(/\r\n|\n|\r/);
   return lines[lines.length - 1] === '' ? lines.length - 1 : lines.length;
 };
-const git = (cwd, args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
+const git = (cwd, args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 const hasRef = (cwd, ref) => git(cwd, ['show-ref', '--verify', '--quiet', `refs/heads/${ref}`]).status === 0;
 
 function readCard(target) {
