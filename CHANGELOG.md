@@ -5,6 +5,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **`komut-ciktisi-ayristirma` skill'i (base paket):** yapıştırılan/verilen terminal çıktısını (cmd, PowerShell, Linux shell) JSON/CSV/Markdown tabloya çevirir; kv blokları, sabit genişlikli tablolar ve CSV biçimlerini tanır. Anthropic `cmd-output-parser` skill'inin uyarlaması: Python betik Node'a taşındı (`scripts/parse-cmd-output.mjs`), gövde Türkçe. `payload.lite.packs` → `base`, `skills.rules` → capability.
 - **Büyük çalışma ağacında git çıktısı kesilmez:** kitin git çağrıları 64 MB tampon kullanır; gitignore dışı binlerce dosyası olan projede `git ls-files` 1 MB'ı aşınca `checkpoint` "Çalışma ağacı değişiklikleri okunamadı" diye duruyordu. Test: `tests/checkpoint.test.mjs`.
 - **Öz-yönetim planı (ADR 0033):** Q-007..Q-011 tek ADR ve dört sprintte planlandı: SPR-001 oturum izlenebilirliği, SPR-002 karar kuralları (mod + onay), SPR-003 öz-geliştirme, SPR-004 oturumlar arası haberleşme (araştırma: `research/2026-12-17-oturumlar-arasi-haberlesme.md`).
 - **Full `init` kitin sprintlerini taşımaz:** `docs/sprint-NNN.md` kitin kendi iş sırasına bağlıdır; projeye kopyalanınca R35 kopuk bağ veriyordu. Test: `tests/init-full.test.mjs`.
