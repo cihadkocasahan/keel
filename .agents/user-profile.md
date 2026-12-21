@@ -4,7 +4,7 @@
 
 ## 1. Tarz ve İletişim Tercihleri
 - **Dil ve ton:** Türkçe, kısa ve doğrudan; gereksiz açıklama veya tekrar yok.
-- **Karar biçimi:** Kullanıcı "sen bilirsin / uygula" dediğinde oyalanmadan tasarla, uygula, doğrula ve commit et.
+- **Karar biçimi:** Kullanıcı kararı ajana bıraktığında oyalanmadan tasarla, uygula, doğrula ve commit et.
 
 ## 2. Kırmızı Çizgiler (Unutma)
 - Ajanların "üşenip/unutup" atladığı adımları (`TEAM.md`, subagent/swarm, loop, oturum kilidi, milestone handoff) `init-project` / `align-project` / `sync-context` içine otomatik yerleştir.

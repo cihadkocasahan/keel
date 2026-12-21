@@ -1,0 +1,19 @@
+#!/bin/sh
+# Keel commit-msg hook: feat/fix/refactor/perf commit'i talimat defterine baglanmali (ADR 0027).
+# checkpoint --talimat govdeye 'Talimat: T-…', --trivial 'Trivial: <neden>' yazar;
+# dogrudan 'git commit' de ayni sozlesmeye tabidir, boylece kapi checkpoint disinda da calisir.
+
+MSG="$1"
+SUBJECT="$(head -n 1 "$MSG" 2>/dev/null)"
+
+if printf '%s' "$SUBJECT" | grep -qE '^(feat|fix|refactor|perf)(\([^)]*\))?!?:'; then
+    if ! grep -qE '^(Talimat: T-[0-9]{8}-[0-9]{2}|Trivial: .+)' "$MSG"; then
+        echo "[BLOCKED] feat/fix/refactor/perf commit'i talimat defterine baglanmali:"
+        echo "  node <bin>/kit.mjs talimat add --said … --understood … --plan … --done-when …"
+        echo "  commit mesajina 'Talimat: T-YYYYMMDD-NN' satiri ekle (checkpoint --talimat bunu yazar)"
+        echo "  ya da kucuk is icin govdeye 'Trivial: <neden>' yaz"
+        exit 1
+    fi
+fi
+
+exit 0

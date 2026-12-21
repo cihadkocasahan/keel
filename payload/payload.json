@@ -4,6 +4,7 @@
   "lite": {
     "files": {
       ".githooks/pre-commit": ".githooks/pre-commit",
+      ".githooks/commit-msg": ".githooks/commit-msg",
       ".agents/bin/kit.mjs": "scripts/kit.mjs",
       ".agents/bin/lib/verify.mjs": "scripts/lib/verify.mjs",
       ".agents/bin/lib/skill-frontmatter.mjs": "scripts/lib/skill-frontmatter.mjs",
