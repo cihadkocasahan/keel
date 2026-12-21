@@ -1,4 +1,4 @@
-# CONTEXT — agent-env-setup
+# CONTEXT — keel
 
 > Canlı durum dosyası. Her oturum açılışında okunur, her dilim kapanışında güncellenir.
 > Son güncelleme: 2026-12-12 · Sürüm: 0.35.0 (ADR 0016 dilim 5)

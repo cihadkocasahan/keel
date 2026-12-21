@@ -13,8 +13,8 @@ node scripts/kit.mjs install --claude --codex
 node scripts/kit.mjs install --dry-run          # önce planı gör
 
 # Tek satır: Linux/macOS ve Windows
-AGENT_KIT_REPO=<git-url> curl -fsSL <raw-url>/install.sh | sh -s -- --claude --codex
-$env:AGENT_KIT_REPO="<git-url>"; irm <raw-url>/install.ps1 | iex
+KEEL_KIT_REPO=<git-url> curl -fsSL <raw-url>/install.sh | sh -s -- --claude --codex
+$env:KEEL_KIT_REPO="<git-url>"; irm <raw-url>/install.ps1 | iex
 
 # npm paketi (yayımlandıktan sonra)
 npx keel-kit install --claude --codex

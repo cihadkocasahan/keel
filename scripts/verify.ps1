@@ -467,7 +467,8 @@ function Test-Rule {
                             $skOk = Test-Path -LiteralPath (Join-Path $env:AGENT_KIT_DIR 'scripts/init-project.ps1')
                         }
                         if (-not $skOk -and -not [string]::IsNullOrWhiteSpace($env:USERPROFILE)) {
-                            $skOk = Test-Path -LiteralPath (Join-Path $env:USERPROFILE '.agent-env-setup/scripts/init-project.ps1')
+                            $skOk = Test-Path -LiteralPath (Join-Path $env:USERPROFILE '.keel/scripts/kit.mjs')
+                            if (-not $skOk) { $skOk = Test-Path -LiteralPath (Join-Path $env:USERPROFILE '.agent-env-setup/scripts/init-project.ps1') }
                         }
                         if (-not $skOk) {
                             Add-Finding -Severity 'WARN' -Id $Id -Message ("sourceKit yolu erişilemiyor: $sk") -File 'agent.config.json'
