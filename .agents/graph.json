@@ -265,7 +265,7 @@
     {
       "id": "Q-005",
       "type": "queue",
-      "title": "mockups deposunu (D:/projects/mockups) kit 0.45.0'a upgrade et",
+      "title": "bir mockup deposunu kit 0.45.0'a upgrade et",
       "status": "done",
       "path": ".agents/queue.md"
     },
@@ -279,7 +279,7 @@
     {
       "id": "Q-007",
       "type": "queue",
-      "title": "Commit ve dal kararlarını oturumla ilişkilendir: checkpoint 'Session: <kimlik>' (+ ajan, iş Q-NNN) trailer'ı yazsın; session dal açarken/merge ederken kaydı tutsun; oturumsuz commit 'Session: none' ile açık olsun; git log'dan oturuma geri izlenebilsin. Amaç yarım kalan oturum: PC kapanır/ajan çöker, oturum kapanmaz (ör. proje-e Devin 2026-12-16). open bayat oturumu göstersin (kapsam, son sinyal, oturuma bağlı commit'ler, kapsamdaki commit'lenmemiş değişiklik, worktree) ve karar istesin: sürdür / devral / kapat; sessizce atlanmasın. session show oturum kimliğini de bulsun (şimdi yalnız devir arıyor)",
+      "title": "Commit ve dal kararlarını oturumla ilişkilendir: checkpoint 'Session: <kimlik>' (+ ajan, iş Q-NNN) trailer'ı yazsın; session dal açarken/merge ederken kaydı tutsun; oturumsuz commit 'Session: none' ile açık olsun; git log'dan oturuma geri izlenebilsin. Amaç yarım kalan oturum: PC kapanır/ajan çöker, oturum kapanmaz (ör. bir projede Devin, 2026-12-16). open bayat oturumu göstersin (kapsam, son sinyal, oturuma bağlı commit'ler, kapsamdaki commit'lenmemiş değişiklik, worktree) ve karar istesin: sürdür / devral / kapat; sessizce atlanmasın. session show oturum kimliğini de bulsun (şimdi yalnız devir arıyor)",
       "status": "queued",
       "path": ".agents/queue.md"
     },
@@ -293,7 +293,7 @@
     {
       "id": "Q-009",
       "type": "queue",
-      "title": "Eşzamanlı oturumlar arası haberleşme: ACP (Agent Client Protocol / Agent Communication Protocol, A2A birleşmesi) ya da yerel röle ile oturumlar birbirine kapsam, kilit, devir ve soru iletsin; önce araştır (repo-research; D:/projects/proje-a'a bak), dosya tabanlı oturum kaydına ek mi yerine mi karar ver. Örnek (2026-12-17): Devin kitte Claude'un commit'lenmemiş işini görüp dokunmadı; haberleşme olsa 'commit atıyorum, seninkileri de atayım mı' diye sorabilir, sahibi 'hayır, testim koşuyor' ya da 'şu dosyalar benim' diye cevaplardı. Kayıtsız (oturumsuz) değişikliğin sahibi de bilinmeli",
+      "title": "Eşzamanlı oturumlar arası haberleşme: ACP (Agent Client Protocol / Agent Communication Protocol, A2A birleşmesi) ya da yerel röle ile oturumlar birbirine kapsam, kilit, devir ve soru iletsin; önce araştır (repo-research; yerel ajan rölesi projesine bak), dosya tabanlı oturum kaydına ek mi yerine mi karar ver. Örnek (2026-12-17): Devin kitte Claude'un commit'lenmemiş işini görüp dokunmadı; haberleşme olsa 'commit atıyorum, seninkileri de atayım mı' diye sorabilir, sahibi 'hayır, testim koşuyor' ya da 'şu dosyalar benim' diye cevaplardı. Kayıtsız (oturumsuz) değişikliğin sahibi de bilinmeli",
       "status": "queued",
       "path": ".agents/queue.md"
     },
@@ -314,14 +314,14 @@
     {
       "id": "Q-012",
       "type": "queue",
-      "title": "upgrade commit'lenmemiş dosyaya yazmadan önce dursun: yazacağı/göç edeceği dosyalardan git'te kirli olanları listeleyip reddetsin (--allow-dirty ile geçilir) ve geçilirse önceki hallerini arşive alsın; 2026-12-17'de proje-a ve proje-m'da başka işin kirli AGENTS.md/CONTEXT.md/SKILL.md dosyaları yedeksiz değişti",
+      "title": "upgrade commit'lenmemiş dosyaya yazmadan önce dursun: yazacağı/göç edeceği dosyalardan git'te kirli olanları listeleyip reddetsin (--allow-dirty ile geçilir) ve geçilirse önceki hallerini arşive alsın; 2026-12-17'de iki projede başka işin kirli AGENTS.md/CONTEXT.md/SKILL.md dosyaları yedeksiz değişti",
       "status": "later",
       "path": ".agents/queue.md"
     },
     {
       "id": "Q-013",
       "type": "queue",
-      "title": "upgrade künyedeki sourceKit bu makinede artık yoksa (ör. silinmiş Codex worktree yolu) onu bulunan kit yoluyla değiştirsin; şimdi yalnız sourceKits'e ekliyor (proje-h)",
+      "title": "upgrade künyedeki sourceKit bu makinede artık yoksa (ör. silinmiş Codex worktree yolu) onu bulunan kit yoluyla değiştirsin; şimdi yalnız sourceKits'e ekliyor (bir projede)",
       "status": "later",
       "path": ".agents/queue.md"
     },

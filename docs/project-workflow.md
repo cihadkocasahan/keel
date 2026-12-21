@@ -4,7 +4,7 @@ Init her iki profilde `.agents/project-workflow.json` dosyasını ve `teams/proj
 
 ## Review ve Release
 
-İşi yaparken ekip dosyasından sorumluluğu, spec ve görev listesinden kapsamı öğren. proje-e gibi özelleştirilmiş projelerde kabul checklist’ini kullan. Gerekli tasarım veya ürün yönetimi belgelerini ilgili projeler belirler.
+İşi yaparken ekip dosyasından sorumluluğu, spec ve görev listesinden kapsamı öğren. Özelleştirilmiş projelerde kabul checklist’ini kullan. Gerekli tasarım veya ürün yönetimi belgelerini ilgili projeler belirler.
 
 Aynı revizyona ait kanıtı projedeki göreli bir yolda JSON olarak tut. İşlem kimliği ve test kanıtı örnek şeması:
 

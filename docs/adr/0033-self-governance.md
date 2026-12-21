@@ -8,7 +8,7 @@
 <!-- @id:CONTEXT @required:true -->
 Keel'i aynı makinede birden çok ajan (Claude Code, Codex, Devin, Kiro, Antigravity) kullanıyor; bazen aynı anda, aynı depoda. 2026-12-17 oturumunda beş eksik görüldü:
 
-- **Q-007, izlenebilirlik:** Commit'ler hangi oturumun işi olduğunu taşımıyor. Kapanmadan kalan oturum (PC kapandı, ajan çöktü; ör. proje-e'te Devin, 2026-12-16) `open` raporunda görünmüyor; yalnız `checkpoint` reddederken ya da `session list` ile ortaya çıkıyor. `session show` oturum kimliğini bulamıyor, yalnız devir arıyor. Oturumsuz (kayıtsız) değişikliğin sahibi bilinmiyor: Devin kitteki commit'lenmemiş Claude işini tahminle atladı.
+- **Q-007, izlenebilirlik:** Commit'ler hangi oturumun işi olduğunu taşımıyor. Kapanmadan kalan oturum (PC kapandı, ajan çöktü; ör. bir projede Devin, 2026-12-16) `open` raporunda görünmüyor; yalnız `checkpoint` reddederken ya da `session list` ile ortaya çıkıyor. `session show` oturum kimliğini bulamıyor, yalnız devir arıyor. Oturumsuz (kayıtsız) değişikliğin sahibi bilinmiyor: Devin kitteki commit'lenmemiş Claude işini tahminle atladı.
 - **Q-008, onay:** Hangi kararı ajanın vereceği, hangisini kullanıcıya soracağı yazılı değil; verilen onay kayda girmiyor ve aynı şey tekrar soruluyor.
 - **Q-009, haberleşme:** Eşzamanlı oturumlar birbirine soru soramıyor ("commit atıyorum, seninkileri de atayım mı?").
 - **Q-010, mod:** Tek ajan / subagent / ekip seçimi ajanın muhakemesine kalıyor; `open` modu oturum başında bir kez yazıyor. Kullanıcının tespiti: bu muhakeme her ajanda olmayabilir, karar kitte olmalı.

@@ -6,7 +6,7 @@ Tarih: 2026-12-17 · Kapsam: Keel (`agent-env-setup`) eşzamanlı ajan oturumlar
 
 - "ACP" iki ayrı şeydir. **Agent Client Protocol** (Zed) editör ↔ ajan protokolüdür; iki eş oturumun birbirine mesaj atması için tasarlanmamıştır. **Agent Communication Protocol** (IBM/BeeAI) ajan ↔ ajan protokolüydü; Ağustos 2025'te **A2A**'ya katıldı ve geliştirmesi durdu. A2A Ağustos 2026'da Linux Foundation altındaki **Agentic AI Foundation (AAIF)** projesi oldu; kararlı sürüm **v1.0.1**, v1.1 RC aşamasında.
 - Eş oturum mesajlaşması için doğru standart A2A'dır; ama Claude Code, Codex, Devin, Kiro ve Antigravity'nin hiçbiri **yerleşik A2A sunucusu** sunmuyor. Hepsine ancak üçüncü taraf sarmalayıcılarla (PTY/ACP köprüsü + daemon) ulaşılıyor.
-- `D:\projects\proje-a` adına rağmen **ajan oturumu rölesi değil**; Chrome profil/tarayıcı otomasyonu için loopback köprü + NATS taşıması. Keel'e doğrudan alınacak bir mesajlaşma katmanı yok.
+- Yerel ajan rölesi projesi adına rağmen **ajan oturumu rölesi değil**; Chrome profil/tarayıcı otomasyonu için loopback köprü + NATS taşıması. Keel'e doğrudan alınacak bir mesajlaşma katmanı yok.
 - Öneri: **aşamalı**. Önce dosya tabanlı posta kutusu (oturum kaydının yanında, `transact` kilidiyle), CLI + heartbeat/checkpoint entegrasyonu. Sonra aynı depoyu okuyan **MCP araçları** (`session_send`, `session_inbox`, `session_ask`). A2A yalnız dış ajanlar gerekirse, ince bir köprüyle ve bu depoya bağlanarak.
 
 ## 2. Protokollerin güncel durumu
@@ -39,7 +39,7 @@ Tarih: 2026-12-17 · Kapsam: Keel (`agent-env-setup`) eşzamanlı ajan oturumlar
 
 Eş oturumlar için standart **A2A**'dır. Agent Client Protocol bu iş için yanlış katman. Pratikte ise bugün tüm hedef ajanların **ortak paydası MCP**: hepsi MCP istemcisi. Not: Claude Code'un deneysel "agent teams" özelliği de eşler arası mesajlaşmayı **dosya tabanlı posta kutusu + kilit dosyası** ile yapıyor (`~/.claude/teams/<takım>/inboxes/`); yani endüstride tek makine için seçilen çözüm de dosya.
 
-## 3. `proje-a` incelemesi
+## 3. Yerel ajan rölesi projesi incelemesi
 
 - Ne yapar: Chrome profillerini yönetme (kapatma, envanter, profil açma, eklenti/yer imi), workflow çalıştırma. MCP stdio sunucusu (`src/interfaces/mcp/server.cjs`) + `127.0.0.1:8712` loopback komut köprüsü + Chrome eklentisi; isteğe bağlı NATS taşıması; uzak host ajanı (`src/host/*`).
 - Olgunluk: `npm test` 425/425 (HANDOFF, 2026-12-09); NATS canlı kabul ve uzak host kabulü beklemede; çalışma ağacında 15 commit'lenmemiş dosya.
@@ -77,7 +77,7 @@ Kritik gözlem: **Hiçbir seçenek çalışan bir ajanı uyandıramaz.** Ajan ya
    - Kesik oturum: heartbeat yaşı eşiği aşan oturuma `session list` `[BAYAT]` yanında "devralınabilir" der; `session release --id <eski> --to <yeni>` okunmamış mesajları ve kapsamı yeni oturuma devreder, eskisine `handover` kaydı bırakır.
    - Testler: iki sahte oturumla send/inbox/reply, eşzamanlı ekleme (kilit), bayat oturum devri, `--wait` zaman aşımı.
 2. **Aşama 2 (S) — MCP yüzeyi.** `kit-server.mjs`'e `session_inbox` (salt-okunur) ve ayrı bayrakla açılan `session_send`/`session_reply` ekle; hepsi Aşama 1 fonksiyonlarını çağırır, kendi deposu yok. Salt-okunur sözleşmeyi değiştirdiği için kısa bir ADR gerekir.
-3. **Aşama 3 (koşullu, L).** Makine dışı ajanlar ya da bulut oturumları gerekirse: posta kutusunu A2A Task'larına eşleyen ince bir yerel köprü (yalnız `127.0.0.1`, proje-a'deki port sahiplenmeme deseniyle). Çapraz klon için önce daha ucuz yol: `refs/kit/mail` (mevcut `refs/kit/sessions` mekanizmasının kopyası).
+3. **Aşama 3 (koşullu, L).** Makine dışı ajanlar ya da bulut oturumları gerekirse: posta kutusunu A2A Task'larına eşleyen ince bir yerel köprü (yalnız `127.0.0.1`, yerel röledeki port sahiplenmeme deseniyle). Çapraz klon için önce daha ucuz yol: `refs/kit/mail` (mevcut `refs/kit/sessions` mekanizmasının kopyası).
 
 Neden (a) çekirdek: daemon yok, kapalı oturumda mesaj kaybolmaz, oturum kaydıyla aynı kilit ve aynı devir akışı, beş platformun hepsi CLI çalıştırabiliyor; Claude Code'un kendi takım mesajlaşması da aynı deseni kullanıyor.
 
@@ -110,4 +110,4 @@ Neden (a) çekirdek: daemon yok, kapalı oturumda mesaj kaybolmaz, oturum kaydı
 - Claude Code — Agent teams: https://code.claude.com/docs/en/agent-teams
 - Agent teams mimari incelemesi (dosya posta kutusu): https://dev.to/nwyin/reverse-engineering-claude-code-agent-teams-architecture-and-protocol-o49
 - Topluluk köprüleri: https://pypi.org/project/a2acode/ · https://pypi.org/project/synapse-a2a/ · https://pypi.org/project/codex-a2a-server/0.2.0/ · https://pkg.go.dev/github.com/vbcherepanov/a2abridge
-- Yerel: `D:\projects\proje-a` (README.md, HANDOFF.md, package.json, src/), `D:\projects\agent-env-setup\scripts\lib\session.mjs`, `D:\projects\agent-env-setup\mcp\kit-server.mjs`
+- Yerel: ajan rölesi projesi (README.md, HANDOFF.md, package.json, src/), kit deposu `scripts/lib/session.mjs`, `mcp/kit-server.mjs`

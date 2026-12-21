@@ -217,7 +217,6 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `research/2026-11-16-ekip-tasarimi.md` | Ekip Tasarımı — Çok Ajanlı Organizasyon Desenleri |
 | `research/2026-11-16-forge-alternatifleri.md` | Forge Alternatifleri — Şablon ve Ajan Kiti Taraması |
 | `research/2026-11-16-github.md` | GitHub Taraması — `agent-env-setup` kitine benzer hazır repo/şablon var mı? |
-| `research/2026-11-16-local-skill-envanteri.md` | Yerel Skill Envanteri — 2026-11-16 |
 | `research/2026-11-16-platform-dortlu.md` | Platform Dörtlüsü — Oturum Açılışı, Talimat Dosyası, Skill Dizini |
 | `research/2026-11-16-platform-editorler.md` | Araştırma — Editör/IDE ajanlarında oturum başlatma, talimat ve skill yüzeyi |
 | `research/2026-11-16-uretim-motorlari.md` | Üretim motorları taraması — 2026-11-16 |
@@ -257,4 +256,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 55 · Ekip: 3 · Script: 47 · Doküman: 52
+- Şablon: 15 · Şema: 14 · Skill: 55 · Ekip: 3 · Script: 47 · Doküman: 51

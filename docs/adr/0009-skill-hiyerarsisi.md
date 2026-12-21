@@ -5,7 +5,7 @@
 
 ## 1. Bağlam
 <!-- @id:CONTEXT @required:true -->
-Sık sorulan soru: "skill'in alt skill'i olur mu, alt ajanı olur mu, biri diğerini kapsar mı?" Bu karışıklık iki hataya yol açıyor: (1) SKILL.md içine "alt skill'i çağır" talimatı yazmak — platform hangi skill'i yükleyeceğini garanti etmez; (2) ekibi miras sanıp bir üyeyi güncelleyince diğerlerinin de değişmesini beklemek. Platform taraması (`research/2026-11-16-platform-dortlu.md`, `research/2026-11-16-platform-editorler.md`) ve 1.202 skill'lik yerel envanter (`research/2026-11-16-local-skill-envanteri.md`) gösteriyor ki ortada dört ayrı eksen var ve bunlar tek bir "hiyerarşi" gibi konuşulduğunda karışıyor.
+Sık sorulan soru: "skill'in alt skill'i olur mu, alt ajanı olur mu, biri diğerini kapsar mı?" Bu karışıklık iki hataya yol açıyor: (1) SKILL.md içine "alt skill'i çağır" talimatı yazmak — platform hangi skill'i yükleyeceğini garanti etmez; (2) ekibi miras sanıp bir üyeyi güncelleyince diğerlerinin de değişmesini beklemek. Platform taraması (`research/2026-11-16-platform-dortlu.md`, `research/2026-11-16-platform-editorler.md`) ve 1.202 skill'lik yerel envanter (2026-11-16) gösteriyor ki ortada dört ayrı eksen var ve bunlar tek bir "hiyerarşi" gibi konuşulduğunda karışıyor.
 <!-- @end -->
 
 ## 2. Karar

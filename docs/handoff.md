@@ -19,7 +19,7 @@
 - Linux `pwsh` 7.7 ile geçenler: verify -Strict, index -Check, flow, project-workflow, alignment, verify-parity, evals, self-test, Node testleri (2b sonrası: 26/26).
 - Geçmiş `67e4fff` ile kit 0.34.0'da temiz başladı; eski 39 commit ve demo projesi depo dışında bundle olarak arşivli.
 - `scripts/workflow.ps1` PowerShell girişi eklendi. Windows PowerShell 5.1’de Init Lite/Full, hizalama ve tırnaklı Türkçe kanıt aktarımı geçti. `List` komutu dış kopyalarda doğrulandı.
-- 12 dış proje doğrulandı: proje-e, proje-m, proje-t, proje-a, proje-p, proje-c, proje-d, proje-e-delphi, proje-g, proje-h, proje-r ve proje-s. Son `DryRun` fark bulmadı.
+- 12 dış proje doğrulandı (proje adları bilinçli olarak genelleştirildi): lite, full ve eski sürüm örnekleri dahil. Son `DryRun` fark bulmadı.
 - Handoff pilotunda kit ve relay adımları tamamlandı. Node testleri 4/4, Init Lite/Full, hizalama, yeniden üretim ve MCP sorgusu geçti.
 - 2026-12-12 — feat: separate clones share sessions through a remote ref and session branches (ADR 0026)
 - 2026-12-13 — fix: stop leaking team gate ledger into new projects; harden mem0 stdio spawn and tmp cleanup on Windows
@@ -39,7 +39,7 @@
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
 - `v0.47.0` etiketlendi (2026-12-21); CHANGELOG'da `[0.47.0]` sürüm başlığı henüz ayrılmadı — istenirse `kit.mjs fill changelog` ile düzenlenir.
-- Projelerde kullanıcı kararı bekleyenler: eski `scripts/*.ps1` kit kopyaları (silme adayı), proje-g'de 2026-12-09'dan açık Devin oturumu, proje-c `branchStrategy` (master'da çalışıyor), proje-m AGENTS.md eski `D:\proje-m` yolu, proje-a'da AGENTS/CONTEXT/README/handoff başka işle karışık ve commit'siz.
+- Projelerde kullanıcı kararı bekleyenler: eski `scripts/*.ps1` kit kopyaları (silme adayı), bazı projelerde açık Devin oturumu, `branchStrategy` farkı (master'da çalışılıyor), eski mutlak yol referansı ve başka işle karışık commit'siz çalışma ağaçları (adlar genelleştirildi).
 - Kit eksikleri sırada: Q-012 (upgrade kirli dosyaya yazmasın; checkpoint kapısı yalnız seçileni ölçsün), Q-013 (bayat sourceKit), `queue done Q-NNN` aktif işte çalışmıyor.
 <!-- @end -->
 ## 3. Sıradaki komut

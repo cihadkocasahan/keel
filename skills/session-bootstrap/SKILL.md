@@ -83,7 +83,7 @@ metadata:
 7. Windsurf — https://docs.windsurf.com/windsurf/cascade/memories · Zed — https://zed.dev/docs/ai/instructions
 8. Antigravity — https://antigravity.google/docs/rules · https://antigravity.google/docs/skills — `.agents/rules`, `.agents/skills`
 9. Devin — https://docs.devin.ai/onboard-devin/agents-md · CodeBuddy — https://www.workbuddy.ai/docs/ide/User-guide/Rules
-10. Yerel tarama (2026-11-16) — 12 mağaza, 1.202 `SKILL.md`; `research/2026-11-16-local-skill-envanteri.md`
+10. Yerel tarama (2026-11-16) — 12 mağaza, 1.202 `SKILL.md`; ölçümler yerel envanter raporunda (public repodan çıkarıldı)
 <!-- @end -->
 
 ## 8. Referanslar

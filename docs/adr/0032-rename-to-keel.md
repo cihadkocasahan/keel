@@ -13,7 +13,7 @@ Kitin adı depo adıyla aynıydı (`agent-env-setup`): ne yaptığını anlatmı
 <!-- @id:DECISION @required:true -->
 Kitin adı **Keel** olur; eski adlar bir geçiş dönemi boyunca hem yazılır hem okunur.
 
-- **Ad ve paket:** ürün adı Keel; npm paketi `keel-kit`; komutlar `keel` (yeni), `kit` ve `agent-env-setup` (eski, geriye uyum); MCP sunucusu `keel`; künye `name: Keel`, `slug: keel`. Gitea deposu `keel`, kit klasörü `D:\projects\keel` (kullanıcı taşır).
+- **Ad ve paket:** ürün adı Keel; npm paketi `keel-kit`; komutlar `keel` (yeni), `kit` ve `agent-env-setup` (eski, geriye uyum); MCP sunucusu `keel`; künye `name: Keel`, `slug: keel`. Uzak depo `keel` (kullanıcı taşır).
 - **Bulma sırası:** künyedeki `sourceKit`, `sourceKits`, `KEEL_KIT_DIR`, eski `AGENT_KIT_DIR`, yapılandırma (`keel/config.json`, yoksa eski `agent-env-setup/config.json`), `~/.keel`, eski `~/.agent-env-setup`. Yapılandırma yolu `KEEL_KIT_CONFIG` (eski `AGENT_KIT_CONFIG`) ile değişir.
 - **Kurulum:** `install` `KEEL_KIT_DIR` ve `AGENT_KIT_DIR`'i birlikte yazar, yapılandırmayı yeni ve eski adla aynı içerikle yazar, kabuk bloğunu `# >>> keel >>>` işaretiyle yazar (eski işaretli bloğu siler), Linux/macOS'ta `keel` ve `kit` komutlarını kurar. `uninstall` ikisini de kaldırır. Böylece eski kit kopyasını taşıyan projeler yükseltilmeden de kiti bulur.
 - **Bilinçli olarak eski kalanlar:** mem0 `user_id` (`agent-env-setup`; değişirse eski bellek kayıtları kopar) ve tarih kayıtları (CHANGELOG, CONTEXT, ADR, handoff, araştırma raporları, test fikstürleri).

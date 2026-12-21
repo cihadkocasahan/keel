@@ -77,5 +77,4 @@ metadata:
 <!-- @id:REFS @required:false -->
 - `templates/research.md`
 - `skills/local-skill-scout/SKILL.md`
-- `research/2026-11-16-local-skill-envanteri.md`
 <!-- @end -->

@@ -6,7 +6,7 @@
 
 ## 1. Bağlam
 <!-- @id:CONTEXT @required:true -->
-Bir oturumda kullanıcı birçok talimat verir; ajan bunları nasıl anladığını ve neye dayanarak ne yaptığını yalnız sohbette bırakır. Sohbet özetlenince, başka ajana devredilince ya da kapanınca "ne istendi, ne anlaşıldı, ne yapıldı" sonradan denetlenemez. Yanlış anlama ancak sonuç görülünce fark edilir. Kullanıcı (proje-f, 2026-12-14) kitle çalışan her ajanın bu kaydı aynı biçimde tutmasını istedi.
+Bir oturumda kullanıcı birçok talimat verir; ajan bunları nasıl anladığını ve neye dayanarak ne yaptığını yalnız sohbette bırakır. Sohbet özetlenince, başka ajana devredilince ya da kapanınca "ne istendi, ne anlaşıldı, ne yapıldı" sonradan denetlenemez. Yanlış anlama ancak sonuç görülünce fark edilir. Kullanıcı (2026-12-14) kitle çalışan her ajanın bu kaydı aynı biçimde tutmasını istedi.
 <!-- @end -->
 
 ## 2. Karar

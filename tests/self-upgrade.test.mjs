@@ -72,12 +72,12 @@ test('upgrade başka makinenin sourceKit yolunu ezmez, bu makinenin yolunu sourc
     assert.equal(run(path.join(kit, 'scripts/kit.mjs'), ['init', 'P', '--path', project, '--profile', 'lite'], { HOME: tmp }).status, 0);
     const cardFile = path.join(project, 'agent.config.json');
     const card = JSON.parse(readFileSync(cardFile, 'utf8'));
-    card.sourceKit = 'D:\\projects\\agent-env-setup';
+    card.sourceKit = 'D:\\keel';
     writeFileSync(cardFile, JSON.stringify(card, null, 2));
     const up = run(path.join(kit, 'scripts/kit.mjs'), ['upgrade', project], { HOME: tmp });
     assert.equal(up.status, 0, up.stderr);
     const after = JSON.parse(readFileSync(cardFile, 'utf8'));
-    assert.equal(after.sourceKit, 'D:\\projects\\agent-env-setup');
+    assert.equal(after.sourceKit, 'D:\\keel');
     assert.equal(path.resolve(after.sourceKits[0]), path.resolve(kit));
     assert.ok(readFileSync(cardFile, 'utf8').endsWith('\n'));
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
