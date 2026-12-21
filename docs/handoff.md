@@ -2,8 +2,8 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-21
-- **Son iş:** komut-ciktisi-ayristirma skill'i (terminal çıktısı → JSON/CSV/MD) + 12 projenin kit upgrade'i
-- **Durum:** develop/master Gitea'da güncel; `v0.47.0` etiketi master HEAD'de (CHANGELOG `[Unreleased]` altında 0.45–0.47 kayıtları var, sürüm başlığı ayrılması istenirse yapılır).
+- **Son iş:** Public-release temizliği: SkillHub kaldırıldı, delphi/pascal skill'leri çıkıp 5 community skill eklendi, README TR/EN + logo + LICENSE, git geçmişi tek kimlik + Conventional Commits normalize, `commit-msg` talimat kapısı, talimat defteri T-01..06
+- **Durum:** develop/master Gitea'da senkron (master son merge `60482b8`); `v0.47.0` etiketi master'da; CHANGELOG `[Unreleased]` 0.45–0.47 + bu turun kayıtlarını taşıyor.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
 - `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `kit.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.

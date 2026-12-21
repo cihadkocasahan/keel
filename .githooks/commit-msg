@@ -6,7 +6,13 @@
 MSG="$1"
 SUBJECT="$(head -n 1 "$MSG" 2>/dev/null)"
 
-if printf '%s' "$SUBJECT" | grep -qE '^(feat|fix|refactor|perf)(\([^)]*\))?!?:'; then
+# Kapi yalniz sdlc.enforce acik projelerde calisir; checkpoint ile ayni sozlesme (scripts/lib/sdlc.mjs).
+SDLC_ON=0
+if [ -f agent.config.json ] && grep -qE '"enforce"[[:space:]]*:[[:space:]]*true' agent.config.json; then
+    SDLC_ON=1
+fi
+
+if [ "$SDLC_ON" -eq 1 ] && printf '%s' "$SUBJECT" | grep -qE '^(feat|fix|refactor|perf)(\([^)]*\))?!?:'; then
     if ! grep -qE '^(Talimat: T-[0-9]{8}-[0-9]{2}|Trivial: .+)' "$MSG"; then
         echo "[BLOCKED] feat/fix/refactor/perf commit'i talimat defterine baglanmali:"
         echo "  node <bin>/kit.mjs talimat add --said … --understood … --plan … --done-when …"
