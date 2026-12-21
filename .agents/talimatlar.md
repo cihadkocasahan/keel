@@ -54,10 +54,12 @@
 - **Sonuç:** checkpoint-commit + checkpoint.mjs UYARI + dal-stratejisi 2b maddesi; CHANGELOG/CONTEXT/queue güncellendi; push'lu
 - **Kanıt:** verify 0 FAIL; commit'ler develop+master'da
 
-## T-20261221-06 · açık
+## T-20261221-06 · bitti
 
 - **Tarih:** 2026-12-21
 - **Söylenen:** Talimat kapısı güçlendirilsin; eski mesajlarda kişisel bilgi/diyalog olmasın
 - **Anlaşılan:** commit-msg hook ile feat/fix/refactor/perf commit'leri talimat izsiz kalamasın; defterdeki söylenen alanları niyet aktarımına çevrilecek
 - **Plan:** commit-msg hook + payload lite eşlemesi; talimatlar.md ve user-profile.md temizliği; CHANGELOG
 - **Bitti ölçütü:** hook feat commit'siz izi bloklar, talimatlı geçirir; verify 0 FAIL
+- **Sonuç:** commit-msg hook eklendi, payload lite eşlemesi, defter/user-profile temizlendi; hook kendi feat commit'ini bile bloklayıp Talimat trailer'ıyla geçirdi
+- **Kanıt:** hook testi rc1/rc0/rc0, hooks.test 4/4, verify 0 FAIL
