@@ -1,9 +1,9 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — Keel
 
-- **Tarih:** 2026-12-19
-- **Son iş:** shotocr: add --dom and --layout modes, isolate browser profile for reliable headless runs
-- **Durum:** develop Gitea'da (`origin` = `localhost:3000/ckocasahan/keel`) güncel; 0.47.0 henüz etiketlenmedi (CHANGELOG `[Unreleased]`).
+- **Tarih:** 2026-12-21
+- **Son iş:** komut-ciktisi-ayristirma skill'i (terminal çıktısı → JSON/CSV/MD) + 12 projenin kit upgrade'i
+- **Durum:** develop/master Gitea'da güncel; `v0.47.0` etiketi master HEAD'de (CHANGELOG `[Unreleased]` altında 0.45–0.47 kayıtları var, sürüm başlığı ayrılması istenirse yapılır).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
 - `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `kit.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.
@@ -34,10 +34,11 @@
 - 2026-12-17 — chore: session close - all projects on Keel 0.47.0, next Q-007
 - 2026-12-19 — Add shotocr tool: URL/image to OCR text via headless browser + Windows.Media.Ocr
 - 2026-12-19 — shotocr: add --dom and --layout modes, isolate browser profile for reliable headless runs
+- 2026-12-21 — feat: komut-ciktisi-ayristirma skill (base paket; Anthropic cmd-output-parser'ın Node portu); 12 proje (proje-o hariç) upgrade edilip commit'lendi; v0.47.0 tag
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
-- 0.47.0 sürümü kesilmedi: CHANGELOG `[Unreleased]` → `[0.47.0]` ve etiket bekliyor.
+- `v0.47.0` etiketlendi (2026-12-21); CHANGELOG'da `[0.47.0]` sürüm başlığı henüz ayrılmadı — istenirse `kit.mjs fill changelog` ile düzenlenir.
 - Projelerde kullanıcı kararı bekleyenler: eski `scripts/*.ps1` kit kopyaları (silme adayı), proje-g'de 2026-12-09'dan açık Devin oturumu, proje-c `branchStrategy` (master'da çalışıyor), proje-m AGENTS.md eski `D:\proje-m` yolu, proje-a'da AGENTS/CONTEXT/README/handoff başka işle karışık ve commit'siz.
 - Kit eksikleri sırada: Q-012 (upgrade kirli dosyaya yazmasın; checkpoint kapısı yalnız seçileni ölçsün), Q-013 (bayat sourceKit), `queue done Q-NNN` aktif işte çalışmıyor.
 <!-- @end -->
