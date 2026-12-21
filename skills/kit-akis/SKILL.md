@@ -46,7 +46,7 @@ metadata:
 | Ürün ya da büyük özellik başlıyor; karar noktaları, alternatifler, proje modu | `kesif-gorusmesi` |
 | Yükseltme `Denetim` satırında FAIL/WARN, `[manual]` (arşivdeki eski hali incele); yükseltmeden sonra kırılan | `upgrade-onarim` |
 | "Standarda / tek dile uyuyor muyuz", sprint kapanışı bakımı | `uyum-denetimi` |
-| Dile/teknolojiye özgü kod yazma ya da inceleme (Rust, Python, TS/JS, React, HTML/CSS, Delphi, Pascal, Go, SQL, shell, PowerShell, Docker) | stack paketi skill'i: open raporundaki Skill: satırı; paket eksikse `kit.mjs packs --add <paket>` ve `kit.mjs upgrade` |
+| Dile/teknolojiye özgü kod yazma ya da inceleme (Rust, Python, TS/JS, React, HTML/CSS, Go, SQL, shell, PowerShell, Docker) | stack paketi skill'i: open raporundaki Skill: satırı; paket eksikse `kit.mjs packs --add <paket>` ve `kit.mjs upgrade` |
 | Release derlemesi, exe/paket boyutu, sürüm hazırlığı; `conform` `release` bulgusu | `release-boyut` |
 | `verify` kırmızısının kök nedeni | `audit-triage` |
 | Üretilen artefaktın kalite denetimi | `quality-review` |

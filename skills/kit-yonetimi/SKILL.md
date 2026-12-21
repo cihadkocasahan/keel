@@ -25,7 +25,7 @@ metadata:
 - `AGENTS.md` (sözleşme) ve `CONTEXT.md` (canlı durum) — zorunlu
 - `.agents/VERSION` ve `agent.config.json` (künye)
 - Değişecek dosyanın hangi katmana ait olduğu: designer / kit / proje
-- Araştırma için: `research/`, `docs/adr`, git log, SkillHub API, yerel mağazalar
+- Araştırma için: `research/`, `docs/adr`, git log, yerel mağazalar
 <!-- @end -->
 
 ## 3. Adımlar
@@ -34,7 +34,7 @@ metadata:
 2. Başlangıç durumunu ölç: `node scripts/kit.mjs verify`. FAIL varsa yeni işe başlamadan önce onu düzelt.
 3. Katman kuralı: değişiklik **önce kit kökünde**. Projede bulunan hatayı burada düzelt, sonra `node scripts/kit.mjs sync` ile taşı. Projede yapılan düzeltme kiti atlıyorsa iş yarım sayılır.
 4. Doğru üretici komutu seç: yeni doküman tipi → `new-template`; tek yetenek → `new-skill`; çoklu yetenek → `new-skills <paket>`; türev yetenek → `extend-skill`; ekip → `new-team --members`; yeni fabrika → `new-kit`; proje → `init`; kit tazeleme → `sync` (hepsi `node scripts/kit.mjs <komut>`). Elle dosya kopyalayarak çoğaltma veya taşıma yapma.
-5. **Araştırma önce yerelden başlar:** repo (`research/`, `docs/adr`, `git log`), SkillHub (`$env:SKILLHUB_URL/api/items?q=...` — tanımlıysa), kurulu mağazalar (`local-skill-scout`). Yerelde yoksa web'e çık; raporda hangi katmanın tarandığını yaz.
+5. **Araştırma önce yerelden başlar:** repo (`research/`, `docs/adr`, `git log`), kurulu mağazalar (`local-skill-scout`). Yerelde yoksa web'e çık; raporda hangi katmanın tarandığını yaz.
 6. Script yazdıysan iki kural: UTF-8 **BOM** ile kaydet; harf sınıfı içeren regex'te `-cmatch` / `-cnotmatch` kullan (tr-TR'de `-match '[A-Z]'` 'I' harfini eşleştirmez).
 7. Doğrula: `node scripts/kit.mjs verify` → kit kökü 0 FAIL olana kadar. Dış projeler için `node scripts/kit.mjs upgrade <proje> --dry-run` (kilitsizse `adopt`) planını oku; `node scripts/kit.mjs sync --external <proje> --dry-run` fark varsa 2 döner.
 8. Kaydı kapat: `CONTEXT.md` (aşama, kararlar, açık sorular) + karar niteliğindeyse `docs/adr/NNNN-*.md`.
@@ -55,7 +55,7 @@ metadata:
 - [ ] `node scripts/kit.mjs sync --dry-run` → exit 0
 - [ ] Değişiklik kit kökünde yapıldı; projeler `kit.mjs upgrade` (kilitsizse `adopt`) ile taşınır
 - [ ] Yeni/değişen `.ps1` dosyaları UTF-8 BOM'lu
-- [ ] Araştırmada yerel katmanlar (repo, SkillHub, mağazalar) tarandı
+- [ ] Araştırmada yerel katmanlar (repo, mağazalar) tarandı
 - [ ] `CONTEXT.md` güncel; karar için ADR var
 - [ ] `agent.config.json` şablon listesi gerçeği yansıtıyor
 <!-- @end -->
@@ -64,7 +64,7 @@ metadata:
 <!-- @id:ANTI @required:false -->
 - Projede düzeltip kiti atlamak (sonraki tüm projeler eski hatayı devralır)
 - Projedeki kit kopyasını elle `Copy-Item` ile tazelemek (kilit ve künye geride kalır; `upgrade` elle değişmiş sayar)
-- Araştırmada yalnız web'e bakmak: repo + SkillHub + yerel mağaza taranmadan karar vermek
+- Araştırmada yalnız web'e bakmak: repo + yerel mağaza taranmadan karar vermek
 - `-match '[A-Z]'` yazmak (tr-TR'de sessizce yanlış sonuç verir)
 - BOM'suz `.ps1` yazmak (PS 5.1 Türkçe karakteri bozar)
 - Şablonu elle yazıp şemayı atlamak (R14 parite yakalar)

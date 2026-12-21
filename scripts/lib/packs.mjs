@@ -9,11 +9,12 @@ import path from 'node:path';
 import { projectProfile } from './profile.mjs';
 
 // Sıra: rapor ve künye bu sırayı izler. base her projede vardır (doküman ve yapılandırma her projede var).
-export const PACKS = ['base', 'rust', 'ts', 'js', 'react', 'web', 'webtest', 'py', 'go', 'flutter', 'kotlin', 'swift', 'delphi', 'pascal', 'sql', 'shell', 'powershell', 'docker'];
+export const PACKS = ['base', 'rust', 'ts', 'js', 'react', 'web', 'webtest', 'py', 'go', 'flutter', 'kotlin', 'swift', 'sql', 'shell', 'powershell', 'docker'];
 // --stack değerinin doğrudan getirdiği paket (boş klasörde init: dosya yokken de seçilsin).
-const STACK_PACK = { rust: 'rust', ts: 'ts', py: 'py', go: 'go', delphi: 'delphi', flutter: 'flutter' };
+const STACK_PACK = { rust: 'rust', ts: 'ts', py: 'py', go: 'go', flutter: 'flutter' };
 const SKIP = new Set(['.git', 'node_modules', 'target', 'dist', 'build', 'out', 'site', '.venv', 'venv', '__pycache__', 'bin', 'obj',
-  '.agents', '.githooks', '.agentwork', '.zwork', '.answers', 'vendor', 'lib', 'backup', '__history', '__recovery']);
+  '.agents', '.githooks', '.agentwork', '.zwork', '.answers', 'vendor', 'lib', 'backup', '__history', '__recovery',
+  'skills', 'teams']);
 const read = (p) => { try { return readFileSync(p, 'utf8').replace(/^﻿/, ''); } catch { return ''; } };
 const isDir = (p) => { try { return statSync(p).isDirectory(); } catch { return false; } };
 
@@ -55,7 +56,7 @@ export function detectPacks(root, { stack = '', profile } = {}) {
     if (/"(react|react-dom|next|preact)"\s*:/.test(pkgText)) found.add('react');
   } else if (ext(/\.(m|c)?js$/)) found.add('js');
   if (ext(/\.(html?|css|scss|sass|less|vue|svelte)$/) || /"(vite|next|astro|@sveltejs\/kit|vue)"\s*:/.test(pkgText)) found.add('web');
-  if (ext(/\.(lpi|lpr|lpk|pp)$/) || (ext(/\.pas$/) && !found.has('delphi'))) found.add('pascal');
+
   // Mobil: Flutter (pubspec), Android Kotlin (Gradle kts ya da .kt), iOS Swift.
   if (names.includes('pubspec.yaml')) found.add('flutter');
   if (ext(/\.(kt|kts)$/)) found.add('kotlin');

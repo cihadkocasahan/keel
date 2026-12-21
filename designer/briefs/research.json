@@ -2,7 +2,7 @@
   "id": "research",
   "title": "Araştırma Notu",
   "output": "docs/research.md",
-  "purpose": "Bir soruyu kaynaklı biçimde yanıtlayıp karar önerisi çıkarmak. Sıra: önce yerel (repo, SkillHub, kurulu mağazalar), sonra web.",
+  "purpose": "Bir soruyu kaynaklı biçimde yanıtlayıp karar önerisi çıkarmak. Sıra: önce yerel (repo, kurulu mağazalar), sonra web.",
   "docTitle": "# Araştırma — {{ANS:TOPIC}}",
   "meta": [
     { "id": "TOPIC", "prompt": "Araştırma konusu", "type": "text", "required": true },
@@ -39,7 +39,7 @@
       "heading": "Yerel tarama",
       "required": false,
       "type": "multiline",
-      "prompt": "Yerel kaynaklar: repo (research/, docs/adr, git log), SkillHub API, kurulu mağazalar — ne bulundu",
+      "prompt": "Yerel kaynaklar: repo (research/, docs/adr, git log), kurulu mağazalar — ne bulundu",
       "hint": "her satır: kaynak — bulgu; tarandıysa 'yerelde yok' yaz"
     },
     {

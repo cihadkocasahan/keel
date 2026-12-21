@@ -3,7 +3,7 @@
   "id": "desktop-delphi",
   "label": "Delphi masaüstü",
   "match": { "projectKind": ["desktop-delphi"] },
-  "packs": ["delphi", "pascal", "sql", "powershell"],
+  "packs": ["sql", "powershell"],
   "roles": [
     { "id": "delphi", "label": "Delphi geliştirici (VCL/FMX)", "owns": ["*.pas", "*.dfm", "*.fmx", "*.dpr", "*.dproj"] },
     { "id": "data", "label": "Veritabanı erişimi", "owns": ["*.sql"] },

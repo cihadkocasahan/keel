@@ -27,6 +27,7 @@
 ## Bitti
 
 <!-- son 20 -->
+- [x] Ad-hoc: README TR/EN + logo + LICENSE; AGENT_KIT_* env rename kalıntıları; SkillHub kaldırma; delphi/pascal skill'leri çıkıp 5 community skill eklenmesi; git geçmişi tek kimlik + Conventional Commits normalize + bot imzaları sökme; commit konusu standardı kuralı (checkpoint-commit + checkpoint.mjs) · bitti 2026-12-21
 - [x] Q-006 Kiti Keel olarak yeniden adlandır: paket/plugin adı, CLI (keel), npx, KEEL_KIT_DIR + AGENT_KIT_DIR geriye uyum, yapılandırma klasörü, sourceKit, dokümanlar; eski adlar bir sürüm geçerli kalır (göç) · eklendi 2026-12-17 · bitti 2026-12-17
 - [x] Q-004 Stack release/boyut standardi: Rust [profile.release] (lto, strip, codegen-units, opt-level, panic), cargo bloat, Tauri NSIS lzma; Go, .NET, Node/web, Flutter, Delphi karsiliklari; stack paketi skill + conform bulgusu · eklendi 2026-12-17 · bitti 2026-12-17 · not: kit 0.46.0: release-boyut skill (base pack), stack skill yonlendirmeleri, conform release bulgusu + conformSkip; 0.45.0 Rust projesi upgrade 0 manual; testler 215/216 (self-upgrade:65 eski ortam hatasi)
 - [x] Q-005 bir mockup deposunu kit 0.45.0'a upgrade et · eklendi 2026-12-17 · bitti 2026-12-17 · not: proje <sha>: kit 0.45.0 @ 8ea5208, R35/R36 yerinde, kodlama borcu yok, verify yesil

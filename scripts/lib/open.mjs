@@ -24,12 +24,12 @@ const STACK_WORDS = {
   rust: ['rust', 'cargo', 'tokio', 'axum'],
   go: ['golang', ' go '],
   dotnet: ['.net', 'dotnet', 'c#', 'csharp'],
-  delphi: ['delphi', 'pascal'],
+
   web: ['html', 'css', 'frontend'],
 };
 // Seçili skill paketi → STACK_WORDS anahtarı. Projenin ikincil stack'leri (ör. rust projesinde
 // ts/react ön yüzü) "başka stack" diye elenmez; görev o stack'i anıyorsa onun skill'leri öne çıkar.
-const PACK_STACK = { ts: 'ts', react: 'ts', node: 'ts', js: 'ts', javascript: 'ts', typescript: 'ts', web: 'web', webtest: 'web', html: 'web', css: 'web', py: 'py', python: 'py', rust: 'rust', go: 'go', dotnet: 'dotnet', delphi: 'delphi' };
+const PACK_STACK = { ts: 'ts', react: 'ts', node: 'ts', js: 'ts', javascript: 'ts', typescript: 'ts', web: 'web', webtest: 'web', html: 'web', css: 'web', py: 'py', python: 'py', rust: 'rust', go: 'go', dotnet: 'dotnet' };
 
 const STOP = new Set('ve ile için bir bu da de the and for with to of in on a an ekle yap oluştur fonksiyonu fonksiyon dosya'.split(' '));
 

@@ -106,7 +106,12 @@
         "markdown-docs",
         "json-yaml",
         "release-boyut",
-        "komut-ciktisi-ayristirma"
+        "komut-ciktisi-ayristirma",
+        "sistematik-hata-ayiklama",
+        "test-gudumlu-gelistirme",
+        "kod-incelemesi",
+        "guvenlik-sikilastirma",
+        "api-tasarimi"
       ],
       "rust": [
         "rust-core",
@@ -147,12 +152,6 @@
       ],
       "swift": [
         "swift-ios"
-      ],
-      "delphi": [
-        "delphi-core"
-      ],
-      "pascal": [
-        "pascal-fpc"
       ],
       "sql": [
         "sql-core"

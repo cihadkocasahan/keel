@@ -3,7 +3,7 @@
     "title":  "Araştırma Notu",
     "template":  "templates/research.md",
     "output":  "docs/research.md",
-    "purpose":  "Bir soruyu kaynaklı biçimde yanıtlayıp karar önerisi çıkarmak. Sıra: önce yerel (repo, SkillHub, kurulu mağazalar), sonra web.",
+    "purpose":  "Bir soruyu kaynaklı biçimde yanıtlayıp karar önerisi çıkarmak. Sıra: önce yerel (repo, kurulu mağazalar), sonra web.",
     "questions":  [
                       {
                           "id":  "TOPIC",
@@ -49,7 +49,7 @@
                       },
                       {
                           "id":  "LOCAL",
-                          "prompt":  "Yerel kaynaklar: repo (research/, docs/adr, git log), SkillHub API, kurulu mağazalar — ne bulundu",
+                          "prompt":  "Yerel kaynaklar: repo (research/, docs/adr, git log), kurulu mağazalar — ne bulundu",
                           "type":  "multiline",
                           "required":  false,
                           "default":  ""

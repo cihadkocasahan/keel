@@ -85,7 +85,7 @@ metadata:
 3. OpenSpec — https://github.com/Fission-AI/OpenSpec — proposal/tasks ayrımı ve değişiklik yaşam döngüsü
 4. Shape Up (Basecamp) — https://basecamp.com/shapeup — iştah (appetite), kapsam budama, dikey kesit
 5. BMAD-METHOD — https://github.com/bmad-code-org/BMAD-METHOD — planlama/analiz persona akışı
-6. SkillHub kataloğu (yerel) — `agent-team-orchestration`, `majiayu000-rust-dev` — iş bölme ve sıra pratikleri (2026-11-16)
+
 <!-- @end -->
 
 ## 8. Referanslar

@@ -2,7 +2,7 @@
 # install.sh — Linux/macOS kurulumu: kiti klonlar ya da gunceller, makine kurulumunu Node'a devreder
 # (node scripts/kit.mjs install). Sir istemez; arac secimi bayraklarla, yoksa makinede bulunan araclar.
 #
-#   AGENT_KIT_REPO=<git-url> curl -fsSL <raw-url>/install.sh | sh -s -- --claude --codex
+#   KEEL_KIT_REPO=<git-url> curl -fsSL <raw-url>/install.sh | sh -s -- --claude --codex
 #   ./install.sh --all                 (kit klonunun icinden; klonu guncellemez)
 #   ./install.sh --dry-run             (yalniz plani gosterir)
 #
@@ -24,11 +24,12 @@ else
     git -C "$DIR" pull --ff-only
   elif [ -f "$DIR/scripts/kit.mjs" ]; then
     :
-  elif [ -n "${AGENT_KIT_REPO:-}" ]; then
-    echo "[kit] Klonlaniyor: $AGENT_KIT_REPO -> $DIR"
-    git clone "$AGENT_KIT_REPO" "$DIR"
+  elif [ -n "${KEEL_KIT_REPO:-${AGENT_KIT_REPO:-}}" ]; then
+    REPO=${KEEL_KIT_REPO:-$AGENT_KIT_REPO}
+    echo "[kit] Klonlaniyor: $REPO -> $DIR"
+    git clone "$REPO" "$DIR"
   else
-    echo "[kit] Kit bulunamadi ($DIR) ve AGENT_KIT_REPO verilmedi." >&2
+    echo "[kit] Kit bulunamadi ($DIR) ve KEEL_KIT_REPO verilmedi." >&2
     exit 1
   fi
 fi

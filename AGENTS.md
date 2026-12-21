@@ -60,7 +60,7 @@ Skill dizini (orkestratör `kit-akis`; ayrıntı skill'de, burada yalnız ne zam
 | Standarda / tek dile uyum (`kit.mjs conform`) | `uyum-denetimi` |
 | Yeni projenin ilk görüşmesi, tarif eksik | `proje-tarifi` |
 | Karar noktaları ve alternatifler (mod, kapsam, platform), plan öncesi | `kesif-gorusmesi` |
-| Dile/teknolojiye özgü kod (Rust, Python, TS/JS, React, HTML/CSS, Delphi, Pascal, Go, SQL, shell, PowerShell, Docker, JSON/YAML, Markdown) | stack paketi skill'i (`skills/README.md` → Stack paketleri; seçim `kit.mjs packs`) |
+| Dile/teknolojiye özgü kod (Rust, Python, TS/JS, React, HTML/CSS, Go, SQL, shell, PowerShell, Docker, JSON/YAML, Markdown) | stack paketi skill'i (`skills/README.md` → Stack paketleri; seçim `kit.mjs packs`) |
 | Kod/kontrat değişti, doküman, ADR | `docs-sync` |
 | Hedefi dilimlere bölme, spec, alt dilim, sprint | `coding-work-plan` → `plan-to-spec` → `spec-to-slices` → `sprint-plan` |
 | Dal, birleştirme, sürüm | `dal-stratejisi` |
@@ -117,6 +117,9 @@ docs/adr/              bu kitin kendi kararları
 migrations/            <sürüm>.mjs yükseltme göçleri (kit.mjs upgrade)
 mcp/                   kit-server.mjs + README — MCP adaptörü (salt-okunur)
 research/              dış tarama raporları (tarih damgalı, kit-malı değil)
+assets/                logo ve statik varlıklar (README görselleri)
+LICENSE                MIT lisans metni
+README.en.md           İngilizce README (README.md Türkçe asıldır)
 ```
 
 ## 5. Doküman üretim zinciri

@@ -5,18 +5,18 @@
 #   .\install.ps1 -Tools claude,codex -SkipGit
 #   .\install.ps1 -ProjectPath D:\projects\yeni -Stack rust -SkipGit
 # Kullanim (uzaktan irm ile):
-#   $env:AGENT_KIT_REPO="https://github.com/<user>/keel.git"; irm <raw-url>/install.ps1 | iex
+#   $env:KEEL_KIT_REPO="https://github.com/<user>/keel.git"; irm <raw-url>/install.ps1 | iex
 # Kaldirmak: node <kit>\scripts\kit.mjs uninstall
 [CmdletBinding()]
 param(
-    [string]$RepoUrl = $env:AGENT_KIT_REPO,
+    [string]$RepoUrl = $(if (-not [string]::IsNullOrWhiteSpace($env:KEEL_KIT_REPO)) { $env:KEEL_KIT_REPO } else { $env:AGENT_KIT_REPO }),
 
     [string]$InstallDir = $(if (-not [string]::IsNullOrWhiteSpace($env:KEEL_KIT_DIR)) { $env:KEEL_KIT_DIR } elseif (-not [string]::IsNullOrWhiteSpace($env:AGENT_KIT_DIR)) { $env:AGENT_KIT_DIR } elseif ($PSScriptRoot -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'scripts\kit.mjs'))) { $PSScriptRoot } else { Join-Path $env:USERPROFILE '.keel' }),
 
-    [string]$ProjectPath = $env:AGENT_KIT_TARGET,
+    [string]$ProjectPath = $(if (-not [string]::IsNullOrWhiteSpace($env:KEEL_KIT_TARGET)) { $env:KEEL_KIT_TARGET } else { $env:AGENT_KIT_TARGET }),
 
     [ValidateSet('auto', 'generic', 'rust', 'ts', 'py', 'go', 'delphi', 'dotnet')]
-    [string]$Stack = $(if (-not [string]::IsNullOrWhiteSpace($env:AGENT_KIT_STACK)) { $env:AGENT_KIT_STACK } else { 'auto' }),
+    [string]$Stack = $(if (-not [string]::IsNullOrWhiteSpace($env:KEEL_KIT_STACK)) { $env:KEEL_KIT_STACK } elseif (-not [string]::IsNullOrWhiteSpace($env:AGENT_KIT_STACK)) { $env:AGENT_KIT_STACK } else { 'auto' }),
 
     # Araclar: claude, codex, kiro, antigravity (bos: makinede bulunanlar)
     [string[]]$Tools = @(),
@@ -48,7 +48,7 @@ if (-not $SkipGit) {
 }
 $kit = Join-Path $InstallDir 'scripts\kit.mjs'
 if (-not (Test-Path -LiteralPath $kit)) {
-    throw "Kit bulunamadi ($InstallDir) ve -RepoUrl (AGENT_KIT_REPO) verilmedi."
+    throw "Kit bulunamadi ($InstallDir) ve -RepoUrl (KEEL_KIT_REPO) verilmedi."
 }
 
 if (-not $SkipGlobalSkill) {

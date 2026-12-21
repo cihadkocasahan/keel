@@ -1,11 +1,11 @@
-# CONTEXT — agent-env-setup
+# CONTEXT — keel
 
 > Canlı durum dosyası. Her oturum açılışında okunur, her dilim kapanışında güncellenir.
 > Son güncelleme: 2026-12-12 · Sürüm: 0.35.0 (ADR 0016 dilim 5)
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
-- **komut-ciktisi-ayristirma skill'i (2026-12-21):** `D:\Downloads\cmd-output-parser.skill` (Anthropic skill-creator çıktısı) keele uyarlandı: Python betik Node'a taşındı (`skills/komut-ciktisi-ayristirma/scripts/parse-cmd-output.mjs`), gövde Türkçe + anchor'lı, `base` paketine eklendi (payload.lite.packs + skills.rules + README). Doğrulandı: ipconfig kv (bölüm başlıklı, çoklu DNS), tasklist `====` tablosu, `/fo csv` çıktısı. verify 0 FAIL.
+- **Skill ekleme/çıkarma dalgası (2026-12-21):** SkillHub kit'ten tamamen temizlendi (repo-research/kit-yonetimi, şema, brief'ler, SOURCES; CHANGELOG/handoff'ta tarihî anma kaldı). `delphi-core` + `pascal-fpc` skill'leri ve `delphi`/`pascal` paketleri kaldırıldı (kişisel repo linkleri; `desktop-delphi` proje modu korunuyor). `base` paketine 6 skill eklendi: `komut-ciktisi-ayristirma` (dış cmd-output-parser'ın Node portu, `scripts/parse-cmd-output.mjs`) + popüler repolardan Türkçeye uyarlanan `sistematik-hata-ayiklama` (obra/superpowers), `test-gudumlu-gelistirme`, `kod-incelemesi`, `guvenlik-sikilastirma`, `api-tasarimi` (addyosmani/agent-skills; MIT, NOTICE+LICENSE klasörde).
 - **shotocr aracı (2026-12-19):** `scripts/shotocr.mjs` (+ `.ps1` sarmalayıcı) — görsel okuyamayan modellerin içerik okuma yolu. Üç mod: varsayılan URL/görsel → PNG → `Windows.Media.Ocr` metin; `--dom` URL/.html → görünür yapı ağacı (bağımlılıksız mini HTML ayrıştırıcı, headless `--dump-dom` dahil); `--layout` OCR satırlarını x/y koordinatıyla basar (düz resimde layout tahmini). `payload.json` lite.files'a eklendi: lite projelerde betik `bin/` altında doğar, full projede `scripts/` kopyasıyla gelir. Doğrulandı: bir panel mockup'ı üç modda da okundu (TR metin + DOM ağacı + koordinatlar). `--browser`/`SHOTOCR_BROWSER` ile tarayıcı ezilir.
 - **Keel adı ve proje yükseltmesi (2026-12-17, ADR 0029–0033, 0.44–0.47):** bağ haritası, kodlama kapısı, `release-boyut`; kitin adı Keel (`KEEL_KIT_DIR`, `keel/config.json`, `keel` komutu; eski adlar geçişte okunur). Kit `keel` adıyla kuruldu; 13 proje 0.47.0'a yükseltildi, verify 0 FAIL. Q-007..Q-011 ADR 0033 + SPR-001..004 olarak planlı.
 - **Bağ haritası (2026-12-17, ADR 0029, 0.44.0):** kuyruk `Q-NNN` + `refs`, dokümanlarda `@id:REFS`; `kit.mjs graph` → `.agents/graph.json` (JSON kayıt, `--format toon` ajan görünümü). verify R35 yalnız açık kopuk bağda FAIL; hiza tavsiyeleri `graph check`/`open`'da. Lite projelere `upgrade` + `0.44.0` göçü ile gider.
@@ -34,8 +34,8 @@
 - **Üretim doğrulama (0.30.0):** `production-converge.ps1` — tariften geçici kopya doğurur, her turda silip yeniden üretir, kapıları koşar ve sha karşılaştırır. `projects/` altında tarifli proje yoksa `atlandı` der. Gerçek proje yıkılmaz.
 - **Araştırma (2026-11-16):** `research/2026-11-16-github.md`, `-forge-alternatifleri.md`, `-uretim-motorlari.md`, `-platform-dortlu.md`, `-platform-editorler.md`, `-ekip-tasarimi.md`.
 - **Depo:** `git init` + commit'ler atıldı; CI: kök `verify -Strict`, `sync-kit -DryRun`, `index -Check`, `flow-test`, iş akışı testleri, Node testleri (adopt fikstürü dahil) ve PowerShell'siz Node işi.
-- **Hazır olan:** 15 şablon + 14 şema · 19 script (18 komut + `_lib`) · 24 denetim kuralı (R01–R24) · `designer/` (15 brif) · 19 skill (10 kit bileşeni + 9 kapasite) · 3 ekip (`kit-gelistirme`, `ozellik-teslimi`, `rust-backend`) · ADR 0001–0014 · `INDEX.md` · `team.ps1` kütüğü · MCP (9 araç) · `flow-test.ps1` v2 (25 kontrol) · `flow-converge.ps1` (2 ardışık yeşil) · `alignment-test.ps1` (28 kontrol, `-AuditOnly`) · `rebuild-project.ps1` (tariften sıfırdan üretim) · `sprint` şablonu + `sprint-plan`
-- **Hazır olmayan:** türev skill otomatik tazeleme, SkillHub entegrasyonu, platform adaptörleri (hook/steering), `.agents/skills` junction.
+- **Hazır olan:** 15 şablon + 14 şema · 19 script (18 komut + `_lib`) · 24 denetim kuralı (R01–R24) · `designer/` (15 brif) · 58 skill (kit bileşeni + yığın paketi + base kapasite) · 3 ekip (`kit-gelistirme`, `ozellik-teslimi`, `rust-backend`) · ADR 0001–0014 · `INDEX.md` · `team.ps1` kütüğü · MCP (9 araç) · `flow-test.ps1` v2 (25 kontrol) · `flow-converge.ps1` (2 ardışık yeşil) · `alignment-test.ps1` (28 kontrol, `-AuditOnly`) · `rebuild-project.ps1` (tariften sıfırdan üretim) · `sprint` şablonu + `sprint-plan`
+- **Hazır olmayan:** türev skill otomatik tazeleme, platform adaptörleri (hook/steering), `.agents/skills` junction.
 - **Veri kaybı koruması (0.33.0):** `init-project` mevcut proje dokümanlarını ezmez (yalnız eksikleri `fill -Only` ile üretir; `-Force` yıkıcı), `rebuild-project` tarifteki `carry` listesiyle kodu taşır.
 - **Ajan disiplini (0.33.1):** tekrar döngüsü durdurma kuralı (kit `AGENTS.md` §8) ve Kiro `.kiro/steering` işaretçisi (proje şablonu); steering içeriği kopyalamaz. **Şema çözümü (0.33.2):** `fill`/`ask` `-Schema research` gibi bir adı, aynı adlı klasör varsa şema sanıp okumaya çalışıyordu; artık yalnız dosya kabul edilir.
 - **Evrensel Harness + `lite` Profil + `BOOTSTRAP.md` (2026-12-04):** `init-project.ps1 -Profile lite` (`master` + `develop`, `main` yok), `align-project.ps1 -NormalizeBranches`, `verify.ps1` `R25`/`R26`/`R27` + `-Compact`, `sync-context.ps1 -Compact`, `install-global-bootstrap.ps1` ve kök `install.ps1` tamamlandı.
@@ -60,6 +60,7 @@
 <!-- @id:DECISIONS @required:false -->
 
 - ADR 0032: kitin adı Keel; eski adlar (AGENT_KIT_DIR, agent-env-setup/config.json, ~/.agent-env-setup) geçişte okunur ve yazılır, mem0 user_id eski adla kalır.
+- README yeniden yazıldı (TR `README.md` + EN `README.en.md`, `assets/logo.svg`, MIT `LICENSE`); AGENTS.md §4 haritasına assets/ + README.en.md işlendi. Commit konusu standardı Conventional Commits + ADR/sprint/talimat referansları (checkpoint-commit + checkpoint.mjs UYARI); git geçmişi tek kimliğe normalize edildi.
 - ADR 0031: release/boyut standardı tek skill'de; bedelli ayarlar bedeliyle sunulur, varsayılan değil; conform tavsiyesi, verify değil.
 - ADR 0030: kodlama bütünlüğü talimatla değil kapıyla korunur (R36); var olan bozulma temel çizgide, yalnız yenisi durur.
 - ADR 0029: bağ haritası üretilir, elle yazılmaz; kaynak Markdown, kayıt JSON, TOON yalnız çıktı; verify yalnız açık bağı kırar.
@@ -67,9 +68,7 @@
 
 - Açılış özeti iki proje yetenek dizinini tarar ve aynı klasör adında sürüm kontrolündeki kaynak dizini önce okur. Ortak orkestrasyon sözleşmesi alt ajan kapsamını, bekleyen işin sorumlusunu ve bağımsız inceleme kanıtını belirtir.
 
-- Pilot projenin dört bulgusu işlendi: UTF-8 dosya listesi girişi, ayrı kit commit örneği, görünür kimlikle devir akışı ve hassas devir metninin gizlenmesi.
-
-- Kit hizalaması değişen dosyaları kayda alır. Sonraki ajan bu kayıtla Git durumunu karşılaştırır ve doğrulanan kit farkını commit eder.
+- Pilot projenin dört bulgusu işlendi (UTF-8 girişi, ayrı kit commit örneği, görünür kimlikle devir, gizli devir metni); kit hizalaması değişen dosyaları kayda alır, sonraki ajan Git durumuyla karşılaştırıp doğrulanan farkı commit eder.
 
 - İşe özel devir oturum kimliğiyle okunur. Oturum yazımları çalışma ağacı başına kilitlenir ve seçici commit yalnız bildirilen dosyaları alır. Lite ve Full projeler araç keşfi ve betik yeniden kullanımı kurallarını açılışta uygular.
 
@@ -100,7 +99,7 @@
 
 - [?] Türev skill, temel skill güncellenince nasıl tazelenir: `extend-skill -Force` mi, otomatik diff mi?
 - [?] `project` şeması 20 soru soruyor; "hızlı init" (8 soru) profili gerekli mi?
-- [?] SkillHub API (`$env:SKILLHUB_URL`, opsiyonel yerel sunucu) `new-skills -Pack` için arama kaynağı olmalı mı?
+
 - [?] Taşıma yüzeyi: GitLab.com (hosted Windows runner) mı, kendi Gitea/Forgejo mu?
 - [?] Platform skill keşfi için `.agents/skills` junction kurulsun mu?
 - [?] Hook/steering adaptörleri ilk hangi platform için üretilecek?

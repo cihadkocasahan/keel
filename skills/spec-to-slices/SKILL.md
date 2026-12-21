@@ -81,7 +81,7 @@ metadata:
 3. OpenSpec — https://github.com/Fission-AI/OpenSpec — tasks/proposal ayrımı
 4. Shape Up (Basecamp) — https://basecamp.com/shapeup — küçük partiler, kapsam budama
 5. Kitin `plan-to-spec` ve `coding-work-plan` skilleri — dilim → spec → alt dilim zinciri
-6. SkillHub kataloğu (yerel) — `spec-kit`, `agent-team-orchestration` — kırılım pratikleri (2026-11-16)
+
 <!-- @end -->
 
 ## 8. Referanslar

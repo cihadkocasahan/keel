@@ -40,7 +40,8 @@ metadata:
 
 ## 4. Çıktılar
 <!-- @id:OUTPUTS @required:true -->
-- Kapılardan geçmiş tek commit (mesaj İngilizce: tek satır özet, gövdede "why")
+- Kapılardan geçmiş tek commit (mesaj İngilizce, Conventional Commits: `type(scope): summary` — tipler `feat|fix|chore|docs|refactor|test|perf|ci|build|style|revert`; gövdede "why")
+- Konu ile karar/iş bağı: ADR'ye dayanan işte `… (ADR 00NN)`, sprint diliminde `… (SPR-NNN)` ya da `(sprint-NNN)`, talimat defteri kaydında `--talimat T-…` (gövdeye `Talimat:` satırı yazılır). Eşleştirme `kit.mjs graph` ve ADR/sprint listelerinde yapılır; denetim bu referanslara bakar.
 - Güncel `INDEX.md` ve bellek notu (`.agentwork/memory`, varsa mem0)
 <!-- @end -->
 

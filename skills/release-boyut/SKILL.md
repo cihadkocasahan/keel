@@ -86,5 +86,5 @@ metadata:
 ## 8. Referanslar
 <!-- @id:REFS @required:false -->
 - `kit.mjs conform` → `release` bulgusu (Rust `[profile.release]`)
-- Stack skill'leri: `rust-core`, `go-core`, `typescript-core`, `flutter-core`, `delphi-core`
+- Stack skill'leri: `rust-core`, `go-core`, `typescript-core`, `flutter-core`
 <!-- @end -->
