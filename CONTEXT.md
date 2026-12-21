@@ -60,6 +60,7 @@
 <!-- @id:DECISIONS @required:false -->
 
 - ADR 0032: kitin adı Keel; eski adlar (AGENT_KIT_DIR, agent-env-setup/config.json, ~/.agent-env-setup) geçişte okunur ve yazılır, mem0 user_id eski adla kalır.
+- README yeniden yazıldı: TR `README.md` + EN `README.en.md`, `assets/logo.svg`, MIT `LICENSE` eklendi; AGENTS.md §4 haritasına assets/ + README.en.md işlendi.
 - ADR 0031: release/boyut standardı tek skill'de; bedelli ayarlar bedeliyle sunulur, varsayılan değil; conform tavsiyesi, verify değil.
 - ADR 0030: kodlama bütünlüğü talimatla değil kapıyla korunur (R36); var olan bozulma temel çizgide, yalnız yenisi durur.
 - ADR 0029: bağ haritası üretilir, elle yazılmaz; kaynak Markdown, kayıt JSON, TOON yalnız çıktı; verify yalnız açık bağı kırar.
@@ -67,9 +68,7 @@
 
 - Açılış özeti iki proje yetenek dizinini tarar ve aynı klasör adında sürüm kontrolündeki kaynak dizini önce okur. Ortak orkestrasyon sözleşmesi alt ajan kapsamını, bekleyen işin sorumlusunu ve bağımsız inceleme kanıtını belirtir.
 
-- Pilot projenin dört bulgusu işlendi: UTF-8 dosya listesi girişi, ayrı kit commit örneği, görünür kimlikle devir akışı ve hassas devir metninin gizlenmesi.
-
-- Kit hizalaması değişen dosyaları kayda alır. Sonraki ajan bu kayıtla Git durumunu karşılaştırır ve doğrulanan kit farkını commit eder.
+- Pilot projenin dört bulgusu işlendi (UTF-8 girişi, ayrı kit commit örneği, görünür kimlikle devir, gizli devir metni); kit hizalaması değişen dosyaları kayda alır, sonraki ajan Git durumuyla karşılaştırıp doğrulanan farkı commit eder.
 
 - İşe özel devir oturum kimliğiyle okunur. Oturum yazımları çalışma ağacı başına kilitlenir ve seçici commit yalnız bildirilen dosyaları alır. Lite ve Full projeler araç keşfi ve betik yeniden kullanımı kurallarını açılışta uygular.
 

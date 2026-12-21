@@ -117,6 +117,9 @@ docs/adr/              bu kitin kendi kararları
 migrations/            <sürüm>.mjs yükseltme göçleri (kit.mjs upgrade)
 mcp/                   kit-server.mjs + README — MCP adaptörü (salt-okunur)
 research/              dış tarama raporları (tarih damgalı, kit-malı değil)
+assets/                logo ve statik varlıklar (README görselleri)
+LICENSE                MIT lisans metni
+README.en.md           İngilizce README (README.md Türkçe asıldır)
 ```
 
 ## 5. Doküman üretim zinciri

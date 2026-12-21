@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Keel">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="keel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- gemi omurgası: kıçtan pruvara yükselen omurga hattı -->
+  <path d="M96 356 C 160 300, 240 268, 300 240 C 340 222, 380 200, 416 168"
+        fill="none" stroke="url(#keel)" stroke-width="34" stroke-linecap="round"/>
+  <!-- pruvası ve kıçları -->
+  <circle cx="96" cy="356" r="26" fill="#38bdf8"/>
+  <circle cx="416" cy="168" r="20" fill="#818cf8"/>
+  <!-- güverte çizgisi -->
+  <path d="M128 396 C 200 350, 300 320, 392 268" fill="none" stroke="#334155" stroke-width="14" stroke-linecap="round"/>
+  <text x="256" y="470" text-anchor="middle" font-family="Segoe UI, Inter, system-ui, sans-serif"
+        font-size="72" font-weight="700" fill="#e2e8f0" letter-spacing="10">keel</text>
+</svg>
