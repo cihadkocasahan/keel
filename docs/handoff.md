@@ -35,6 +35,8 @@
 - 2026-12-19 — Add shotocr tool: URL/image to OCR text via headless browser + Windows.Media.Ocr
 - 2026-12-19 — shotocr: add --dom and --layout modes, isolate browser profile for reliable headless runs
 - 2026-12-21 — feat: komut-ciktisi-ayristirma skill (base paket; Anthropic cmd-output-parser'ın Node portu); 12 proje (proje-o hariç) upgrade edilip commit'lendi; v0.47.0 tag
+- 2026-12-21 — Public yayın: repo `github.com/cihadkocasahan/keel` (public, MIT); history tek kimlikte (Cihan Örnek), Conventional Commits + `(ADR|SPR|sprint)` referansı standardı; commit-msg hook'u talimat kapısını checkpoint dışına taşıdı (yalnız `sdlc.enforce` açık projelerde)
+- 2026-12-21 — CI düzeltmesi: `.githooks/commit-msg` CRLF → LF (Linux shebang kırılması bootstrap commit'i blokluyordu) + hook'un sdlc koşulsuzluğu giderildi; verify develop+master yeşil
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
