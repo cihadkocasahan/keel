@@ -48,7 +48,14 @@ if [ -n "$BIN" ]; then
     rm -f "$LOG"
 fi
 
-# 3. Uyari-only kontrol (kod degisip CONTEXT/CHANGELOG staged degilse)
+# 4. Committer guard (ADR 0034): ajan kimligi ya da eksik kimlikle commit atilmaz.
+#    --check gerekiyorsa makine kaydiyla duzeltir; cozulemezse commit durur.
+#    Acil gecis: KEEL_ALLOW_AGENT_COMMITTER=1. Node yoksa ya da eski kit kopyasinda komut yoksa atlanir.
+if [ -n "$BIN" ] && command -v node >/dev/null 2>&1 && [ -f "$BIN/kit.mjs" ] && grep -q 'committer' "$BIN/kit.mjs"; then
+    node "$BIN/kit.mjs" committer --check --root "$ROOT" || exit 1
+fi
+
+# 5. Uyari-only kontrol (kod degisip CONTEXT/CHANGELOG staged degilse)
 STAGED_CODE="$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(rs|ts|tsx|js|py|go)$' || true)"
 if [ -n "$STAGED_CODE" ]; then
     if ! git diff --cached --name-only | grep -qE '^(CONTEXT\.md|CHANGELOG\.md)$'; then

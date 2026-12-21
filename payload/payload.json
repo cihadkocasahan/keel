@@ -43,6 +43,7 @@
       ".agents/bin/lib/graph.mjs": "scripts/lib/graph.mjs",
       ".agents/bin/lib/encoding.mjs": "scripts/lib/encoding.mjs",
       ".agents/bin/lib/talimat.mjs": "scripts/lib/talimat.mjs",
+      ".agents/bin/lib/committer.mjs": "scripts/lib/committer.mjs",
       ".agents/bin/lib/toolbox.mjs": "scripts/lib/toolbox.mjs",
       ".agents/bin/verify.ps1": "scripts/verify.ps1",
       ".agents/bin/doc-check.ps1": "scripts/doc-check.ps1",
@@ -203,7 +204,8 @@
       "scripts/lib/docs-site.mjs": ".agents/bin/lib/docs-site.mjs",
       "scripts/lib/session-retro.mjs": ".agents/bin/lib/session-retro.mjs",
       "scripts/lib/project-workflow.mjs": ".agents/bin/lib/project-workflow.mjs",
-      "scripts/lib/profile.mjs": ".agents/bin/lib/profile.mjs"
+      "scripts/lib/profile.mjs": ".agents/bin/lib/profile.mjs",
+      "scripts/lib/committer.mjs": ".agents/bin/lib/committer.mjs"
     }
   },
   "full": {

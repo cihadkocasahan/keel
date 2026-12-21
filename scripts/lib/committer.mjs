@@ -1,0 +1,237 @@
+// committer.mjs — commit kimliği bekçisi (ADR 0034). Ajanlar kendi adlarıyla commit atmaz:
+// kullanıcının git kimliği makine yapılandırmasında (kit.mjs install config.json → committer)
+// bir kez saklanır, her depoda yerel git config'e yazılır. Kapılar:
+//   checkpoint        commit öncesi guardCommitter: ajan/eksik kimliği makine kimliğiyle düzeltir,
+//                     çözülemezse commit durur
+//   .githooks/pre-commit  `kit.mjs committer --check` (düz git commit dahil her yolu kapsar)
+//   open / verify     durumu raporlar (yalnız okur, yazmaz)
+//
+//   node scripts/kit.mjs committer [--root <klasör>] [--name <ad>] [--email <eposta>]
+//                                  [--apply] [--check] [--clear] [--json]
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { configPath, legacyConfigPath, readText, writeAtomic } from './util.mjs';
+
+// Ajan/araç kimlikleri: commit author ya da committer bunlardan biriyse "ajan kimliği" sayılır.
+// Liste kasıtlı olarak dardır; gerçek kişi adlarıyla çakışma riskine karşı eşleşme sözcük başında aranır.
+const AGENT_TOKENS = [
+  'agent-kit', 'agent@local', 'devin', 'devin-ai-integration', 'claude', 'anthropic', 'codex', 'openai',
+  'copilot', 'github-copilot', 'cursor', 'cursoragent', 'kiro', 'gemini', 'antigravity', 'windsurf',
+  'codeium', 'trae', 'qoder', 'codebuddy', 'autoclaw', 'cline', 'roo code', 'aider', 'openhands',
+  'swe-agent', 'swe agent', 'replit', 'jules', 'opencode', 'goose', 'droid', 'tabnine', 'supermaven',
+  'continue', 'augment', 'sourcegraph', 'amp', 'bolt', 'v0', 'factory',
+];
+const AGENT_RE = new RegExp(`^(${AGENT_TOKENS.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '[-_ ]?')).join('|')})`, 'i');
+const BOT_RE = /(\[bot\]|@users\.noreply\.github\.com$|@localhost$|@agent\.)/i;
+
+// name/email ikilisinin ajan kimliği olup olmadığı. Boş değer "ajan" sayılmaz (eksiklik ayrı ölçülür).
+export function isAgentIdentity(name = '', email = '') {
+  const n = String(name ?? '').trim();
+  const e = String(email ?? '').trim();
+  if (!n && !e) return false;
+  if (BOT_RE.test(n) || BOT_RE.test(e)) return true;
+  const local = e.split('@')[0] ?? '';
+  return [n, local].some((v) => AGENT_RE.test(v.trim()));
+}
+
+const git = (cwd, args, opts = {}) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...opts });
+const gitOut = (cwd, args) => { const r = git(cwd, args); return r.status === 0 ? r.stdout.trim() : ''; };
+
+const ENV_KEYS = ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL'];
+
+// Etkin kimlik: env (GIT_AUTHOR_*/GIT_COMMITTER_*) git config'i ezer; git config --get yerel+genel+genel sistem sırasıyla çözer.
+export function committerStatus(root, { env = process.env } = {}) {
+  const localName = gitOut(root, ['config', '--local', '--get', 'user.name']);
+  const localEmail = gitOut(root, ['config', '--local', '--get', 'user.email']);
+  const name = gitOut(root, ['config', '--get', 'user.name']);
+  const email = gitOut(root, ['config', '--get', 'user.email']);
+  const envName = String(env.GIT_COMMITTER_NAME || env.GIT_AUTHOR_NAME || '').trim();
+  const envEmail = String(env.GIT_COMMITTER_EMAIL || env.GIT_AUTHOR_EMAIL || '').trim();
+  const envAgent = [envName, envEmail].some((v) => isAgentIdentity(v, v));
+  const source = envName || envEmail ? 'env' : localName || localEmail ? 'local' : name || email ? 'global' : 'none';
+  const effName = envName || name, effEmail = envEmail || email;
+  return {
+    name: effName, email: effEmail,
+    agent: isAgentIdentity(effName, effEmail),
+    envAgent,
+    missing: !effName || !effEmail,
+    source,
+    ok: Boolean(effName && effEmail) && !isAgentIdentity(effName, effEmail) && !envAgent,
+  };
+}
+
+// Makine düzeyi kayıt: kit kurulum yapılandırması (configPath) → committer {name,email}.
+export function machineCommitter({ env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = {}) {
+  for (const f of [configPath({ env, home, platform }), legacyConfigPath({ env, home, platform })]) {
+    if (!f || !existsSync(f)) continue;
+    try {
+      const c = JSON.parse(readFileSync(f, 'utf8').replace(/^﻿/, ''))?.committer;
+      const name = String(c?.name ?? '').trim(), email = String(c?.email ?? '').trim();
+      if (name && email && !isAgentIdentity(name, email)) return { name, email, file: f };
+    } catch { /* bozuk yapılandırma: sıradaki */ }
+  }
+  return null;
+}
+
+// Commit'in kullanacağı insan kimliği: makine kaydı → genel git config (ajan olmayan). null: bilinmiyor.
+export function resolveCommitter(root, opts = {}) {
+  const m = machineCommitter(opts);
+  if (m) return { name: m.name, email: m.email, source: 'machine' };
+  const gname = gitOut(root, ['config', '--global', '--get', 'user.name']);
+  const gemail = gitOut(root, ['config', '--global', '--get', 'user.email']);
+  if (gname && gemail && !isAgentIdentity(gname, gemail)) return { name: gname, email: gemail, source: 'global' };
+  return null;
+}
+
+// Kimliği deponun yerel config'ine yazar (git config user.name/user.email — --local örtük).
+export function applyCommitter(root, who) {
+  git(root, ['config', 'user.name', who.name]);
+  git(root, ['config', 'user.email', who.email]);
+}
+
+// checkpoint kapısı: etkin kimlik ajan/eksikse makine kimliğiyle düzeltir; çözülemezse problem döner.
+// KEEL_ALLOW_AGENT_COMMITTER=1 acil durum kaçışıdır (hook ve kapı saymaz).
+export function guardCommitter(root, { env = process.env, log = () => {} } = {}) {
+  if (env.KEEL_ALLOW_AGENT_COMMITTER) return { ok: true, waived: true };
+  const st = committerStatus(root, { env });
+  if (st.ok) return { ok: true, status: st };
+  if (st.envAgent) {
+    return { ok: false, problem: `GIT_AUTHOR_*/GIT_COMMITTER_* ortam değişkeni ajan kimliği taşıyor (${st.name || '?'} <${st.email || '?'}>); değişkeni kaldırıp tekrar dene.` };
+  }
+  const who = resolveCommitter(root, { env });
+  if (who) {
+    applyCommitter(root, who);
+    log(`  committer: ${st.agent ? 'ajan kimliği' : 'kimlik yok'} yerine ${who.name} <${who.email}> (${who.source}) yazıldı`);
+    return { ok: true, fixed: who, status: st };
+  }
+  return {
+    ok: false,
+    problem: `commit kimliği ajan adı ya da tanımsız (${st.agent ? `${st.name} <${st.email}>` : 'user.name/user.email yok'}). Kaydet: node <bin>/kit.mjs committer --name "<ad>" --email "<eposta>" (makine geneli, tüm depolarda geçerli) ya da bu depoda git config user.name/user.email. Acil geçiş: KEEL_ALLOW_AGENT_COMMITTER=1.`,
+  };
+}
+
+// init/bootstrap commit'i: etkin kimlik uygunsa dokunma; değilse makine/genel kimliği depoya yaz;
+// hiçbiri yoksa agent-kit son çare — pre-commit guard'a KEEL_ALLOW_AGENT_COMMITTER ile izin verir.
+// Dönüş: { args, env } — git commit'e eklenecek -c argümanları ve ek ortam değişkenleri.
+export function committerForBootstrap(root, { env = process.env, log = () => {} } = {}) {
+  const st = committerStatus(root, { env });
+  if (st.ok) return { args: [], env: {} };
+  if (!st.envAgent) {
+    const who = resolveCommitter(root, { env });
+    if (who) {
+      applyCommitter(root, who);
+      log(`committer: ${st.agent ? 'ajan kimliği' : 'kimlik yok'} yerine ${who.name} <${who.email}> (${who.source})`);
+      return { args: [], env: {} };
+    }
+  }
+  return { args: ['-c', 'user.name=agent-kit', '-c', 'user.email=agent@local'], env: { KEEL_ALLOW_AGENT_COMMITTER: '1' } };
+}
+
+// Makine yapılandırmasına committer yazar (mevcut alanlar korunur); configPath + legacyConfigPath ikisine de.
+export function saveMachineCommitter(who, opts = {}) {
+  const { env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = opts;
+  const files = [...new Set([configPath({ env, home, platform }), legacyConfigPath({ env, home, platform })].filter(Boolean))];
+  for (const f of files) {
+    let cfg = {};
+    try { cfg = JSON.parse(readFileSync(f, 'utf8').replace(/^﻿/, '')) ?? {}; } catch { /* yoksa yeni */ }
+    cfg.committer = { name: who.name, email: who.email, updatedAt: new Date().toISOString() };
+    mkdirSync(path.dirname(f), { recursive: true });
+    writeAtomic(f, JSON.stringify(cfg, null, 2) + '\n');
+  }
+  return files;
+}
+
+export function clearMachineCommitter(opts = {}) {
+  const { env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = opts;
+  for (const f of [configPath({ env, home, platform }), legacyConfigPath({ env, home, platform })].filter(Boolean)) {
+    try {
+      const cfg = JSON.parse(readFileSync(f, 'utf8').replace(/^﻿/, ''));
+      if (cfg && typeof cfg === 'object' && 'committer' in cfg) { delete cfg.committer; writeAtomic(f, JSON.stringify(cfg, null, 2) + '\n'); }
+    } catch { /* yoksa dokunma */ }
+  }
+}
+
+export function formatStatus(st, machine) {
+  if (!st.name && !st.email) return 'tanımsız (user.name/user.email yok)';
+  const tag = st.ok ? '' : st.agent ? ' — AJAN KİMLİĞİ' : ' — EKSİK';
+  const src = st.source === 'env' ? 'ortam değişkeni' : st.source === 'local' ? 'depo' : st.source === 'global' ? 'genel git' : 'yok';
+  return `${st.name || '?'} <${st.email || '?'}> (${src})${tag}${machine ? ` · makine kaydı: ${machine.name} <${machine.email}>` : ' · makine kaydı: yok'}`;
+}
+
+export async function runCommitterCli({ root = process.cwd(), name = '', email = '', apply = false, check = false, clear = false, asJson = false, log = console.log, env = process.env } = {}) {
+  const inRepo = existsSync(path.join(root, '.git')) || gitOut(root, ['rev-parse', '--show-toplevel']) !== '';
+  const opts = { env };
+
+  if (clear) {
+    clearMachineCommitter(opts);
+    log('committer: makine kaydı silindi');
+    return 0;
+  }
+
+  const n = String(name ?? '').trim(), e = String(email ?? '').trim();
+  if (n || e) {
+    if (!n || !e) { console.error('committer: --name ve --email birlikte verilmeli.'); return 2; }
+    if (isAgentIdentity(n, e)) { console.error(`committer: ajan kimliği kaydedilemez: ${n} <${e}>`); return 2; }
+    const files = saveMachineCommitter({ name: n, email: e }, opts);
+    if (inRepo) applyCommitter(root, { name: n, email: e });
+    if (asJson) log(JSON.stringify({ ok: true, name: n, email: e, files, repo: inRepo }, null, 2));
+    else {
+      log(`committer: ${n} <${e}> makine geneline kaydedildi (${files.join(', ')})`);
+      if (inRepo) log(`committer: ${root} deposuna yerel git config yazıldı`);
+      else log('committer: bu klasör git deposu değil; ilk checkpoint/open ilgili depoya uygular.');
+    }
+    return 0;
+  }
+
+  const st = committerStatus(root, { env });
+  const machine = machineCommitter(opts);
+
+  if (check) {
+    if (env.KEEL_ALLOW_AGENT_COMMITTER) return 0;
+    if (st.ok) return 0;
+    const g = guardCommitter(root, { env, log: () => {} });
+    if (g.ok) { log(`committer: ${st.agent || st.missing ? 'düzeltildi' : ''} ${g.fixed ? `${g.fixed.name} <${g.fixed.email}>` : ''}`.trim()); return 0; }
+    console.error(`committer: ${g.problem}`);
+    return 1;
+  }
+
+  if (apply) {
+    const who = resolveCommitter(root, opts);
+    if (!who) { console.error('committer: uygulanacak kimlik yok (makine kaydı ve genel git config boş). Önce --name/--email ile kaydet.'); return 1; }
+    if (!inRepo) { console.error(`committer: git deposu değil: ${root}`); return 1; }
+    applyCommitter(root, who);
+    log(`committer: ${who.name} <${who.email}> (${who.source}) → ${root} yerel git config`);
+    return 0;
+  }
+
+  if (asJson) {
+    log(JSON.stringify({ root, inRepo, status: st, machine, resolved: resolveCommitter(root, opts) }, null, 2));
+    return 0;
+  }
+
+  log(`committer: ${root}`);
+  log(`  etkin : ${formatStatus(st, machine)}`);
+  const who = resolveCommitter(root, opts);
+  log(`  kayıt : ${who ? `${who.name} <${who.email}> (${who.source})` : 'yok — node <bin>/kit.mjs committer --name "<ad>" --email "<eposta>"'}`);
+  if (st.ok) return 0;
+
+  // TTY'de eksik/ajan kimliği varsa bir kez sor (session-openup akışının komut karşılığı).
+  if (process.stdin.isTTY && !env.CI) {
+    const { createInterface } = await import('node:readline/promises');
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    try {
+      const pn = (await rl.question('Commit atılacak ad (boş: sonra) : ')).trim();
+      if (!pn) return 1;
+      const pe = (await rl.question('Commit atılacak e-posta : ')).trim();
+      if (!pe) return 1;
+      if (isAgentIdentity(pn, pe)) { console.error('committer: ajan kimliği kabul edilmez.'); return 2; }
+      saveMachineCommitter({ name: pn, email: pe }, opts);
+      if (inRepo) applyCommitter(root, { name: pn, email: pe });
+      log(`committer: ${pn} <${pe}> kaydedildi${inRepo ? ' ve depoya uygulandı' : ''}`);
+      return 0;
+    } finally { rl.close(); }
+  }
+  return st.agent || st.missing ? 1 : 0;
+}

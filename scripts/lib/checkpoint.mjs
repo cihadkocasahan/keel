@@ -24,6 +24,7 @@ import { docGate } from './doc-check.mjs';
 import { GRAPH_PATH, refreshGraph } from './graph.mjs';
 import { loadLedger, openEntries } from './talimat.mjs';
 import { hasTool, readText, slugify, today, toolRel, withProjectLock } from './util.mjs';
+import { guardCommitter } from './committer.mjs';
 
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 class Exit { constructor(code) { this.code = code; } }
@@ -332,6 +333,10 @@ export async function checkpoint(kitRoot, o, log = console.log) {
         log('  DRY-RUN: sahne ve commit değişmedi.');
         throw new Exit(0);
       }
+
+      // Committer guard (ADR 0034): ajan kimliği/eksik kimlik makine kaydıyla düzeltilir; çözülemezse commit yok.
+      const who = guardCommitter(target, { log });
+      if (!who.ok) { log(`CHECKPOINT: FAIL — ${who.problem}`); throw new Exit(1); }
 
       // Yalnız seçilen yeni dosyalar indekse tanıtılır; --only diğer sahne kayıtlarını korur.
       const others = git(target, ['--literal-pathspecs', '-c', 'core.quotePath=false', 'ls-files', '--others', '--exclude-standard', '--', ...staged]);

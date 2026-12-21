@@ -128,6 +128,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs alignment-test` | [kit] MCP ile yeni proje doğurur, 28 maddelik hizalama denetimi |
 | `node scripts/kit.mjs ask` | şemanın sorularını sorar, .answers/<id>.json yazar |
 | `node scripts/kit.mjs checkpoint` | kapıları koşar ve seçilen dosyaları commit eder |
+| `node scripts/kit.mjs committer` | commit kimliği bekçisi (ADR 0034): ajan adıyla commit atılmaz; kimlik makine geneline bir kez kaydedilir |
 | `node scripts/kit.mjs conform` | kit standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack paketi; 0 uyumlu, 2 bulgu |
 | `node scripts/kit.mjs context` | oturum açılış/kapanış kontrolü; çıkış sorun sayısı |
 | `node scripts/kit.mjs discover` | keşif görüşmesi: modun karar noktaları seçenek ve öneriyle; cevaplar docs/decisions.md karar günlüğüne |
@@ -207,6 +208,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0031-release-size-standard.md` | ADR 0031 — Release build size standard per stack |
 | `docs/adr/0032-rename-to-keel.md` | ADR 0032 — Rename the kit to Keel |
 | `docs/adr/0033-self-governance.md` | ADR 0033 — Keel self-governance: session traceability, decision rules, self-evolving configuration |
+| `docs/adr/0034-committer-guard.md` | ADR 0034 — Committer guard: ajanlar kullanıcı kimliğiyle commit atar |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/handoff.md` | Handoff — Keel |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
@@ -259,4 +261,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 58 · Ekip: 3 · Script: 47 · Doküman: 51
+- Şablon: 15 · Şema: 14 · Skill: 58 · Ekip: 3 · Script: 48 · Doküman: 52

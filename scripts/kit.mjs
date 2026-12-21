@@ -33,6 +33,7 @@
 //   node scripts/kit.mjs encoding [--baseline] [--fix-bom] [--files a,b] [--json]   (encoding.mjs, ADR 0030)
 //   node scripts/kit.mjs graph [check] [--format json|toon] [--focus <kimlik>] [--depth <n>]   (graph.mjs, ADR 0029)
 //   node scripts/kit.mjs talimat [list|add|done|drop|check] ... (talimat.mjs; talimat defteri)
+//   node scripts/kit.mjs committer [--root <klasör>] [--name <ad> --email <eposta>] [--apply] [--check] [--clear] [--json]
 //   node scripts/kit.mjs toolbox [list|new|add|remove|run|scan] ... (toolbox.mjs, ADR 0023)
 //   node scripts/kit.mjs help
 //
@@ -152,6 +153,7 @@ const COMMANDS = {
   packs: (o) => lazy('./lib/packs.mjs', 'runPacksCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, add: o.add && o.add !== true ? String(o.add) : '', remove: o.remove && o.remove !== true ? String(o.remove) : '', set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json }),
   mode: (o) => lazy('./lib/mode.mjs', 'runModeCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json, kitRoot: findKit(defaultRoot) ?? defaultRoot }),
   discover: (o) => lazy('./lib/discover.mjs', 'runDiscoverCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, answers: o.answers && o.answers !== true ? String(o.answers) : '', asJson: !!o.json, kitRoot: findKit(defaultRoot) ?? defaultRoot }),
+  committer: (o) => lazy('./lib/committer.mjs', 'runCommitterCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, name: o.name === true ? '' : String(o.name ?? ''), email: o.email === true ? '' : String(o.email ?? ''), apply: !!o.apply, check: !!o.check, clear: !!o.clear, asJson: !!o.json }),
   talimat: (o) => lazy('./lib/talimat.mjs', 'runTalimatCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, said: o.said, understood: o.understood, plan: o.plan, doneWhen: o['done-when'], session: o.session, result: o.result, evidence: o.evidence, note: o.note, open: !!o.open, json: !!o.json }),
   queue: (o) => lazy('./lib/queue.mjs', 'runQueueCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, p: o.p ?? o.prio, later: !!o.later, note: o.note, refs: o.refs, clear: !!o.clear, force: !!o.force, json: !!o.json, dryRun: !!o['dry-run'] }),
   encoding: (o) => lazy('./lib/encoding.mjs', 'runEncodingCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, baseline: !!o.baseline, fixBom: !!o['fix-bom'], files: o.files, json: !!o.json }),
@@ -217,6 +219,9 @@ komutlar:
            (--baseline | --fix-bom | --files a,b --json)
   graph    bağ haritası (ADR 0029): iş sırası, sprint, ADR, spec, plan, hikâye bağları → .agents/graph.json + kopuk bağ denetimi
            (check | --format json|toon --focus <kimlik> --depth <n>)
+  committer commit kimliği bekçisi (ADR 0034): ajan adıyla commit atılmaz; kimlik makine geneline bir kez kaydedilir
+           (--root <klasör> --name <ad> --email <eposta> | --apply depoya yazar | --check hook/kapı: 0 temiz, 1 ajan/eksik | --clear | --json;
+           acil geçiş: KEEL_ALLOW_AGENT_COMMITTER=1)
   talimat  talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/talimatlar.md
            (list --open | add --said --understood --plan --done-when [--session] | done <T-…> --result --evidence | drop <T-…> --note | check: 0 temiz, 2 bulgu)
   toolbox  araç disiplini: araç sırası, projenin kayıtlı araçları (.agents/toolbox.json), tekrar eden betiği kalıcı araca çevirme

@@ -1,8 +1,8 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — Keel
 
-- **Tarih:** 2026-12-21
-- **Son iş:** Public-release temizliği: SkillHub kaldırıldı, delphi/pascal skill'leri çıkıp 5 community skill eklendi, README TR/EN + logo + LICENSE, git geçmişi tek kimlik + Conventional Commits normalize, `commit-msg` talimat kapısı, talimat defteri T-01..06
+- **Tarih:** 2026-12-22
+- **Son iş:** feat(kit): committer guard — agents commit as user, not as themselves (ADR 0034)
 - **Durum:** develop/master Gitea'da senkron (master son merge `60482b8`); `v0.47.0` etiketi master'da; CHANGELOG `[Unreleased]` 0.45–0.47 + bu turun kayıtlarını taşıyor.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -37,6 +37,7 @@
 - 2026-12-21 — feat: komut-ciktisi-ayristirma skill (base paket; Anthropic cmd-output-parser'ın Node portu); 12 proje (proje-o hariç) upgrade edilip commit'lendi; v0.47.0 tag
 - 2026-12-21 — Public yayın: repo `github.com/cihadkocasahan/keel` (public, MIT); history tek kimlikte (Cihan Örnek), Conventional Commits + `(ADR|SPR|sprint)` referansı standardı; commit-msg hook'u talimat kapısını checkpoint dışına taşıdı (yalnız `sdlc.enforce` açık projelerde)
 - 2026-12-21 — CI düzeltmesi: `.githooks/commit-msg` CRLF → LF (Linux shebang kırılması bootstrap commit'i blokluyordu) + hook'un sdlc koşulsuzluğu giderildi; verify develop+master yeşil
+- 2026-12-22 — feat(kit): committer guard — agents commit as user, not as themselves (ADR 0034)
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->

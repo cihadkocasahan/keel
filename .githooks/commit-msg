@@ -22,4 +22,9 @@ if [ "$SDLC_ON" -eq 1 ] && printf '%s' "$SUBJECT" | grep -qE '^(feat|fix|refacto
     fi
 fi
 
+# Ajan imzasi/trailer'i kullanilmaz (ADR 0034): uyari-only, commit'i durdurmaz.
+if grep -qiE '^(co-authored-by|generated with|signed-off-by).*\b(devin|claude|codex|copilot|agent-kit|cursor|kiro|gemini|antigravity|windsurf|codeium|trae|qoder|codebuddy|autoclaw|cline|aider|openhands)\b' "$MSG"; then
+    echo "[WARN] Commit mesajinda ajan imzasi var; imza/trailer kullanma (ADR 0034)."
+fi
+
 exit 0

@@ -26,6 +26,7 @@ import { isoLocal, makeHooksExecutable, readText, slugify, today } from './util.
 import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './branch.mjs';
 import { findMem0, memoryLine } from './memory-sink.mjs';
 import { detectPacks, parsePacks, readCardPacks } from './packs.mjs';
+import { committerForBootstrap } from './committer.mjs';
 import { missingIgnores, reconcile } from './reconcile.mjs';
 
 const STACKS = ['auto', 'generic', 'rust', 'ts', 'py', 'delphi', 'go', 'dotnet'];
@@ -103,8 +104,8 @@ function writeIfMissing(file, text, force, log) {
   return true;
 }
 
-function git(cwd, args) {
-  return spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+function git(cwd, args, opts = {}) {
+  return spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...opts });
 }
 
 export function initCoordination(kitRoot, target) {
@@ -284,7 +285,8 @@ export function initProject(kitRoot, { name, target, stack = 'auto', packs: pack
   if (initGit && v.fail === 0 && existsSync(path.join(target, '.git')) && git(target, ['rev-parse', '--verify', '--quiet', 'HEAD']).status !== 0) {
     git(target, ['add', '-A']);
     makeHooksExecutable(target);
-    git(target, ['-c', 'user.name=agent-kit', '-c', 'user.email=agent@local', 'commit', '-q', '-m', 'chore: bootstrap lite harness from Keel kit-setup']);
+    const who = committerForBootstrap(target, { log });
+    git(target, [...who.args, 'commit', '-q', '-m', 'chore: bootstrap lite harness from Keel kit-setup'], { env: { ...process.env, ...who.env } });
     setupBranches(target, strategy, log);
   }
   return { target, stack, fail: v.fail, warn: v.warn };

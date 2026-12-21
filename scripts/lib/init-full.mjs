@@ -30,10 +30,11 @@ import { writeManifest } from './card.mjs';
 import { findMem0, memoryLine } from './memory-sink.mjs';
 import { reconcile } from './reconcile.mjs';
 import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './branch.mjs';
+import { committerForBootstrap } from './committer.mjs';
 
 const PROJECT_OWNED = ['AGENTS.md', 'CONTEXT.md', 'README.md', '.gitignore', '.editorconfig', 'docs'];
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
-const git = (cwd, args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+const git = (cwd, args, opts = {}) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...opts });
 
 // Bir ağacı kopyalar (bağlantılar atlanır; kit manifesti de onları saymaz).
 function copyTree(src, dest, filter = () => true, rel = '') {
@@ -215,7 +216,8 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
   if (initGit && v.fail === 0 && existsSync(path.join(target, '.git')) && git(target, ['rev-parse', '--verify', '--quiet', 'HEAD']).status !== 0) {
     git(target, ['add', '-A']);
     makeHooksExecutable(target);
-    git(target, ['-c', 'user.name=agent-kit', '-c', 'user.email=agent@local', 'commit', '-q', '-m', 'chore: scaffold from Keel kit']);
+    const who = committerForBootstrap(target, { log });
+    git(target, [...who.args, 'commit', '-q', '-m', 'chore: scaffold from Keel kit'], { env: { ...process.env, ...who.env } });
     setupBranches(target, strategy, log);
   }
   return { target, stack, fail: v.fail, warn: v.warn };
