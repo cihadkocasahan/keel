@@ -1,9 +1,9 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — Keel
 
-- **Tarih:** 2026-12-21
-- **Son iş:** Public-release temizliği: SkillHub kaldırıldı, delphi/pascal skill'leri çıkıp 5 community skill eklendi, README TR/EN + logo + LICENSE, git geçmişi tek kimlik + Conventional Commits normalize, `commit-msg` talimat kapısı, talimat defteri T-01..06
-- **Durum:** develop/master Gitea'da senkron (master son merge `60482b8`); `v0.47.0` etiketi master'da; CHANGELOG `[Unreleased]` 0.45–0.47 + bu turun kayıtlarını taşıyor.
+- **Tarih:** 2026-12-22
+- **Son iş:** docs(handoff): record commit-msg block change and develop-master merge
+- **Durum:** develop/master GitHub (`cihadkocasahan/keel`) ve Gitea'da senkron; tüm geçmiş Conventional Commits İngilizce'ye çevrildi ve force-push edildi (SHA'lar değişti); `v0.47.0` etiketi master'da; CHANGELOG `[Unreleased]` 0.45–0.47 + bu turun kayıtlarını taşıyor.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
 - `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `kit.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.
@@ -15,7 +15,7 @@
 - Dilim 2b üçüncü kısım: `kit.mjs doc-check|docs-site|session-retro|project-workflow`; dört `.ps1` ince sarmalayıcı, çıktıları eski PowerShell sürümüyle karşılaştırıldı; `context close`, `checkpoint` ve `init --docs` PowerShell başlatmıyor (yalnız `memory-sink` kaldı); 10 yeni Node testi (toplam 52).
 - Dilim 2b ikinci kısım: `kit.mjs session|checkpoint|context`; `session.ps1`, `checkpoint.ps1`, `sync-context.ps1` ince sarmalayıcı (argümanlar tek base64 JSON olarak geçer); proje kilidi Node'da geçici klasörde; `_lib.ps1`'den dört yardımcı kalktı; 16 yeni Node testi (toplam 42).
 - Dilim 2b ilk kısım: `payload/payload.json` + `payload/lite/*.tpl`; `kit.mjs init --align` mevcut projeyi hizalar ve hizalama kaydını yazar; `init-project.ps1` lite her durumda Node'a devreder; `-Legacy` ve `tests/init-parity.ps1` kalktı, `tests/init.test.mjs` eklendi; full init ekibi `kit.mjs workflow-init` ile yazar.
-- Dilim 2a: `f436290` (INDEX Node'da), `ae088e9` (lite init Node'da, ortak lite şablonları, bugün `payload/lite/*.tpl`), ardından CI düzeltmesi (INDEX `docs/team` satırı, Node 22), `init-project.ps1` varsayılanı lite + Node'a devir, `tests/init-parity.ps1` (boş, Rust, Python, `--git`).
+- Dilim 2a: `7b868a5` (INDEX Node'da), `c4fd6c6` (lite init Node'da, ortak lite şablonları, bugün `payload/lite/*.tpl`), ardından CI düzeltmesi (INDEX `docs/team` satırı, Node 22), `init-project.ps1` varsayılanı lite + Node'a devir, `tests/init-parity.ps1` (boş, Rust, Python, `--git`).
 - Linux `pwsh` 7.7 ile geçenler: verify -Strict, index -Check, flow, project-workflow, alignment, verify-parity, evals, self-test, Node testleri (2b sonrası: 26/26).
 - Geçmiş `67e4fff` ile kit 0.34.0'da temiz başladı; eski 39 commit ve demo projesi depo dışında bundle olarak arşivli.
 - `scripts/workflow.ps1` PowerShell girişi eklendi. Windows PowerShell 5.1’de Init Lite/Full, hizalama ve tırnaklı Türkçe kanıt aktarımı geçti. `List` komutu dış kopyalarda doğrulandı.
@@ -37,6 +37,13 @@
 - 2026-12-21 — feat: komut-ciktisi-ayristirma skill (base paket; Anthropic cmd-output-parser'ın Node portu); 12 proje (proje-o hariç) upgrade edilip commit'lendi; v0.47.0 tag
 - 2026-12-21 — Public yayın: repo `github.com/cihadkocasahan/keel` (public, MIT); history tek kimlikte (Cihan Örnek), Conventional Commits + `(ADR|SPR|sprint)` referansı standardı; commit-msg hook'u talimat kapısını checkpoint dışına taşıdı (yalnız `sdlc.enforce` açık projelerde)
 - 2026-12-21 — CI düzeltmesi: `.githooks/commit-msg` CRLF → LF (Linux shebang kırılması bootstrap commit'i blokluyordu) + hook'un sdlc koşulsuzluğu giderildi; verify develop+master yeşil
+- 2026-12-22 — feat(kit): committer guard — agents commit as user, not as themselves (ADR 0034)
+- 2026-12-22 — 15 ürün reposu 0.47.0'a yükseltildi; kit dosyaları `kit.lock.json` kümesiyle seçilip `chore(kit): upgrade to 0.47.0` + `kit.lock.json sync` commit'leriyle Gitea'ya push'landı (proje-n ve proje-b Gitea'da yeni açıldı); `proje-a` AGENTS.md'ye `kit:begin/end` bloğu eklendi, proje-e `build-android.ps1` BOM düzeltildi
+- 2026-12-22 — GitHub temizliği: eski hesap altındaki 10 geçici repo silindi, 15 repodan `github` remote'u kaldırıldı; keel geçmişi (develop+master+3 tag) Conventional Commits İngilizce'ye normalize edilip force-push edildi — tüm SHA'lar değişti, eski clone'lar reset ister
+- 2026-12-22 — `.githooks/commit-msg` ajan imzası/trailer'ı artık uyarı değil commit'i durdurur (ADR 0034 güncellendi); ürünler bir sonraki `upgrade` ile alır; develop → master merge + push
+- 2026-12-22 — docs: session close — committer guard rollout, gitea push, github cleanup, history normalize
+- 2026-12-22 — fix(hooks): commit-msg blocks agent signature trailers instead of warning (ADR 0034)
+- 2026-12-22 — docs(handoff): record commit-msg block change and develop-master merge
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->

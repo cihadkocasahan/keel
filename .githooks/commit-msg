@@ -22,4 +22,11 @@ if [ "$SDLC_ON" -eq 1 ] && printf '%s' "$SUBJECT" | grep -qE '^(feat|fix|refacto
     fi
 fi
 
+# Ajan imzasi/trailer'i kullanilmaz (ADR 0034): commit'i durdurur.
+if grep -qiE '^(co-authored-by|generated with|signed-off-by).*\b(devin|claude|codex|copilot|agent-kit|cursor|kiro|gemini|antigravity|windsurf|codeium|trae|qoder|codebuddy|autoclaw|cline|aider|openhands)\b' "$MSG"; then
+    echo "[BLOCKED] Commit mesajinda ajan imzasi/trailer'i var; kullanma (ADR 0034)."
+    echo "  'Generated with ...', 'Co-Authored-By: <ajan>' ve 'Signed-off-by: <ajan>' satirlarini kaldir."
+    exit 1
+fi
+
 exit 0

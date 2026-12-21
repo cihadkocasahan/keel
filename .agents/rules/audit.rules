@@ -38,3 +38,4 @@ R33	FAIL	path-refs	AGENTS.md,BOOTSTRAP.md,.agents/workflows,.agents/adapters	.ag
 R34	WARN	branch-strategy			Dal stratejisi (agent.config.json → branchStrategy) depo dallarıyla uyuşmuyor; align --normalize-branches veya ADR 0017.
 R35	FAIL	link-graph	.		Bağ haritası: olmayan kimliğe bağ var (ADR 0029); kaynağı (queue refs, @id:REFS, SCOPE) düzelt, sonra kit.mjs graph.
 R36	FAIL	encoding	.		Kodlama bozuk (ADR 0030): dosyayı UTF-8 olarak yeniden yaz, çift kodlanmış metni doğrusuyla değiştir; .ps1 için kit.mjs encoding --fix-bom.
+R37	WARN	committer			Commit kimliği ajan adı taşıyor (ADR 0034); kit.mjs committer --name/--email ile kullanıcı kimliğini kaydet.

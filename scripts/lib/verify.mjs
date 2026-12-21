@@ -8,6 +8,7 @@ import { checkBranches } from './branch.mjs';
 import { buildGraph, checkGraph, GRAPH_PATH } from './graph.mjs';
 import { blocking, describe, scanEncoding } from './encoding.mjs';
 import { readConfig } from './util.mjs';
+import { committerStatus } from './committer.mjs';
 
 // .agentwork: araç çalışma klasörü; worktrees/.qoder/samples: dış ajan iş ağacı ve örnek dokümanlar — denetim dışı.
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.answers', 'templates', '.agentwork', '.zwork', 'worktrees', '.qoder', 'samples']);
@@ -152,6 +153,12 @@ export function verify(rootArg, { env = process.env } = {}) {
       let res;
       try { res = scanEncoding(root); } catch (e) { return add('WARN', r.id, `${r.message} — tarama yapılamadı: ${e.message}`); }
       for (const f of blocking(res.findings)) add(r.severity, r.id, `${r.message} — ${describe(f)}`, f.path);
+    },
+    // Commit kimliği (ADR 0034): etkin git kimliği ajan adı taşıyorsa uyar; eksik kimlik burada sayılmaz
+    // (CI'da user.name olmayabilir; git commit zaten kendisi hata verir). Yalnız pozitif tespit.
+    committer(r) {
+      const st = committerStatus(root, { env });
+      if (st.agent || st.envAgent) add(r.severity, r.id, `${r.message} — ${st.name || '?'} <${st.email || '?'}>`, '.git/config');
     },
     'skill-kinds'(r) {
       const rulesPath = path.join(root, '.agents/rules/skills.rules');

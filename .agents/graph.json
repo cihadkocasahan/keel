@@ -235,6 +235,13 @@
       "path": "docs/adr/0033-self-governance.md"
     },
     {
+      "id": "ADR-0034",
+      "type": "adr",
+      "title": "Committer guard: ajanlar kullanıcı kimliğiyle commit atar",
+      "status": "accepted",
+      "path": "docs/adr/0034-committer-guard.md"
+    },
+    {
       "id": "Q-001",
       "type": "queue",
       "title": "adopt/upgrade: agent-conventions biçimli AGENTS.md tanima + eski scripts/*.ps1 normalizasyonu",
@@ -493,6 +500,46 @@
     {
       "from": "ADR-0033",
       "to": "ADR-0029",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0034",
+      "to": "ADR-0015",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0034",
+      "to": "ADR-0015",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0034",
+      "to": "ADR-0016",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0034",
+      "to": "ADR-0016",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0034",
+      "to": "ADR-0021",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0034",
+      "to": "ADR-0021",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0034",
+      "to": "ADR-0027",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0034",
+      "to": "ADR-0027",
       "kind": "refs"
     },
     {
