@@ -219,6 +219,8 @@ export async function checkpoint(kitRoot, o, log = console.log) {
   const message = String(o.message ?? '');
   const target = resolveTarget(kitRoot, o.project, o.cwd ?? process.cwd());
   if (!message.trim()) { log('KULLANIM: --message zorunlu (tek satır İngilizce özet).'); return 2; }
+  if (!/^(feat|fix|chore|docs|refactor|test|perf|ci|build|style|revert)(\([^)]+\))?!?:\s+\S/.test(message.trim()))
+    log('  UYARI: commit konusu Conventional Commits değil — "type(scope): summary" bekleniyor (skills/checkpoint-commit).');
 
   log('');
   log(`checkpoint: ${target}`);

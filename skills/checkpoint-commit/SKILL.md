@@ -40,7 +40,7 @@ metadata:
 
 ## 4. Çıktılar
 <!-- @id:OUTPUTS @required:true -->
-- Kapılardan geçmiş tek commit (mesaj İngilizce: tek satır özet, gövdede "why")
+- Kapılardan geçmiş tek commit (mesaj İngilizce, Conventional Commits: `type(scope): summary` — tipler `feat|fix|chore|docs|refactor|test|perf|ci|build|style|revert`; gövdede "why")
 - Güncel `INDEX.md` ve bellek notu (`.agentwork/memory`, varsa mem0)
 <!-- @end -->
 
