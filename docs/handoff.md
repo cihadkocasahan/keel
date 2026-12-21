@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-22
-- **Son iş:** docs: session close — committer guard rollout, gitea push, github cleanup, history normalize
+- **Son iş:** fix(hooks): commit-msg blocks agent signature trailers instead of warning (ADR 0034)
 - **Durum:** develop/master GitHub (`cihadkocasahan/keel`) ve Gitea'da senkron; tüm geçmiş Conventional Commits İngilizce'ye çevrildi ve force-push edildi (SHA'lar değişti); `v0.47.0` etiketi master'da; CHANGELOG `[Unreleased]` 0.45–0.47 + bu turun kayıtlarını taşıyor.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -41,6 +41,7 @@
 - 2026-12-22 — 15 ürün reposu 0.47.0'a yükseltildi; kit dosyaları `kit.lock.json` kümesiyle seçilip `chore(kit): upgrade to 0.47.0` + `kit.lock.json sync` commit'leriyle Gitea'ya push'landı (proje-n ve proje-b Gitea'da yeni açıldı); `proje-a` AGENTS.md'ye `kit:begin/end` bloğu eklendi, proje-e `build-android.ps1` BOM düzeltildi
 - 2026-12-22 — GitHub temizliği: eski hesap altındaki 10 geçici repo silindi, 15 repodan `github` remote'u kaldırıldı; keel geçmişi (develop+master+3 tag) Conventional Commits İngilizce'ye normalize edilip force-push edildi — tüm SHA'lar değişti, eski clone'lar reset ister
 - 2026-12-22 — docs: session close — committer guard rollout, gitea push, github cleanup, history normalize
+- 2026-12-22 — fix(hooks): commit-msg blocks agent signature trailers instead of warning (ADR 0034)
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->

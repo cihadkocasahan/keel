@@ -25,7 +25,7 @@ Commit kimliği üç katmanda korunur; kaynak tek yerde, makine yapılandırmas�
    - `.githooks/pre-commit` (projelere payload ile zaten taşınıyor): `kit.mjs committer --check` — düz `git commit` dahil her yolu kapsar; gerekiyorsa düzeltir, olmazsa durdurur. Node yoksa ya da eski kit kopyasında komut yoksa atlanır.
    - `verify` → R37 (WARN): etkin kimlik ajan adı taşıyorsa uyarır; eksik kimlik sayılmaz (CI'da `user.name` olmayabilir, git zaten hata verir).
    - `open` raporu `Committer:` satırı gösterir; `session-openup` ajan/eksik görünce kullanıcıya bir kez sorar.
-   - `.githooks/commit-msg`: `Co-Authored-By:`/`Generated with`/`Signed-off-by:` trailer'ında ajan adı → uyarı (bloklamaz).
+   - `.githooks/commit-msg`: `Co-Authored-By:`/`Generated with`/`Signed-off-by:` trailer'ında ajan adı → commit'i durdurur (kullanıcı kararı 2026-12-22; başlangıçta uyarı-only idi).
 4. **Bootstrap:** `init`/`init-full` ilk commit'i `committerForBootstrap` ile atar: etkin kimlik uygunsa dokunmaz; değilse makine/genel kimliği depo yerel config'ine yazıp normal commit atar; hiçbir kimlik yoksa `agent-kit` son çare kalır ve hook'a `KEEL_ALLOW_AGENT_COMMITTER=1` ile izin verir.
 5. **Kapsam dışı:** `session-remote`'un `refs/kit/sessions` kayıt commit'leri kit içi tesisatdır (dal geçmişine girmez), `agent-kit` yedeği korunur.
 <!-- @end -->
