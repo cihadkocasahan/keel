@@ -76,7 +76,7 @@ metadata:
 <!-- @id:SOURCES @required:false -->
 - Bu kitin kendi birikimi: `AGENTS.md` (R1–R7, §3 komutlar, §8 tuzaklar) + `docs/adr/0001-0009` + `.agents/rules/audit.rules`
 - Anthropic SKILL.md standardı — https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview — frontmatter (name, description) ve "ne zaman kullanılır" önceliği
-- Yerel mağaza taraması (2026-11-16) — `research/2026-11-16-local-skill-envanteri.md`: 1.202 skill / 12 mağaza; yerel arama kaynağı olarak kullanılır
+- Yerel mağaza taraması (2026-11-16) — 1.202 skill / 12 mağaza; yerel arama kaynağı olarak kullanılır (rapor public repodan çıkarıldı)
 <!-- @end -->
 
 ## 8. Referanslar
@@ -86,7 +86,6 @@ metadata:
 - `.agents/workflows/lifecycle.md`
 - `.agents/rules/audit.rules`
 - `designer/DESIGNER.md`
-- `research/2026-11-16-local-skill-envanteri.md`
 <!-- @end -->
 
 ## 9. Komut ayrıntıları (AGENTS.md'den taşındı)

@@ -43,7 +43,7 @@
       "CHECKLIST": "- [ ] Yerel üç katman da tarandı ve raporda yazılı\n- [ ] Her iddia kaynaklı (URL veya dosya yolu)\n- [ ] Çelişkiler bölümü dolu (yoksa \"çelişki yok\")\n- [ ] Karar önerisi tek paragraf\n- [ ] `node scripts/kit.mjs verify` → 0 FAIL, `node scripts/kit.mjs index --check` → 0",
       "ANTI": "- Doğrudan web'e çıkmak (yerel tarama atlanır)\n- Kaynaksız iddia yazmak\n- Mağaza metnini kopyalamak (lisans riski)\n- Karar önerisi olmayan \"bilgi toplama\" raporu\n- Raporda hangi katmanın tarandığını yazmamak",
       "SOURCES": "1. `templates/research.md` — `@id:SOURCES` + `@id:LOCAL` yapısı\n2. `skills/local-skill-scout/SKILL.md` — 1.202 skill / 12 mağaza envanteri\n3. SkillHub API (opsiyonel yerel sunucu) — `$env:SKILLHUB_URL/api/openapi.json` — FTS5 + semantik arama\n4. github/spec-kit — https://github.com/github/spec-kit — araştırma/plan ayrımı",
-      "REFS": "- `templates/research.md`\n- `skills/local-skill-scout/SKILL.md`\n- `research/2026-11-16-local-skill-envanteri.md`"
+      "REFS": "- `templates/research.md`\n- `skills/local-skill-scout/SKILL.md`\n- yerel skill envanteri (2026-11-16; rapor public repodan çıkarıldı)"
     }
   ]
 }

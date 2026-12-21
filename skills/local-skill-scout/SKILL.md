@@ -79,12 +79,11 @@ metadata:
 2. `templates/skill.md` + `.agents/schemas/skill.json` — bizim 8 bölümlü ölçüt
 3. agents.md — https://agents.md/ — araç bağımsız sözleşme
 4. SKILL.md standardı — https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
-5. Yerel mağaza taraması (2026-11-16) — 1.202 `SKILL.md`, 12 mağaza; ölçümler `research/2026-11-16-local-skill-envanteri.md`
+5. Yerel mağaza taraması (2026-11-16) — 1.202 `SKILL.md`, 12 mağaza; ölçümler yerel envanter raporunda (public repodan çıkarıldı)
 <!-- @end -->
 
 ## 8. Referanslar
 <!-- @id:REFS @required:false -->
-- `research/2026-11-16-local-skill-envanteri.md`
 - `templates/skill.md` · `.agents/schemas/skill.json`
 - `skills/kit-yonetimi/SKILL.md`
 <!-- @end -->

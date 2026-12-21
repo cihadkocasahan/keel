@@ -58,7 +58,7 @@ Ham terminal çıktısını yapısal veriye çevirir. Girdi: yapıştırılmış
 
 ## 7. Kaynaklar (mix)
 <!-- @id:SOURCES @required:false -->
-- `D:\Downloads\cmd-output-parser.skill` (Claude skill-creator çıktısı) — mantık Node'a taşındı; Python bağımlılığı ve Claude'a özgü yollar (`/mnt/skills`, `/home/user`) kaldırıldı
+- Anthropic `cmd-output-parser` skill'i (skill-creator çıktısı) — mantık Node'a taşındı; Python bağımlılığı ve Claude'a özgü yollar (`/mnt/skills`, `/home/user`) kaldırıldı
 <!-- @end -->
 
 ## 8. Referanslar

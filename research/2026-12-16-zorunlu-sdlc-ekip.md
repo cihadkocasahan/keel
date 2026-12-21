@@ -1,7 +1,7 @@
 # Zorunlu SDLC ve ekip davranışı — proje-k sahasından boşluk analizi
 
 **Soru:** Kit ve ürettiği projelerde ajanlar belirli, standart bir SDLC'yi ekip gibi (rol ayrımı, kapı, kanıt) izliyor mu? İzlemiyorsa neyi zorunlu kılmak gerekir? Skill üretiminde Claude / Codex / Antigravity skill-creator standartlarına geçmek gerekir mi?
-**Kapsam:** Kit 0.42.1 @ `057a0f1`; saha örneği `D:\projects\proje-k` (kit 0.42.1, profil full, dal stratejisi develop-master).
+**Kapsam:** Kit 0.42.1 @ `057a0f1`; saha örneği bir full profil proje (kit 0.42.1, dal stratejisi develop-master).
 **Yöntem:** proje-k'te kit komutları çalıştırıldı (`verify`, `status`, `conform`, `upgrade --dry-run`), git geçmişi ve `.agents/` dosyaları okundu, 51 proje skill'i açık SKILL.md standardına göre betikle denetlendi. Web'e çıkılmadı.
 **Tarih:** 2026-12-16.
 
@@ -143,8 +143,8 @@ Kitin bugünkü davranışı:
   - `worktrees/`: paralel oturum ağaçları (ADR 0025),
   - `workflow-runs/`: iş akışı kayıtları.
   Git dışında tutuluyor.
-- Derleme çıktısını `.zwork`'e almıyor. Rust hedefleri kitten değil, makinedeki global kuraldan (`.cargo/config.toml` → `D:\projects\rust-targets\<repo>`) yönetiliyor. Diğer yığınların derleme çıktısı için kitte kural yok.
-- Kullanıcı ve ajanlar `.zwork`'ü serbest not ve referans yeri olarak da kullanmış (kitte `proje-e-agents-*.md`, eski projede `.zwork/ref/`). Bu kullanım belgelenmemiş.
+- Derleme çıktısını `.zwork`'e almıyor. Rust hedefleri kitten değil, makinedeki global kuraldan (`.cargo/config.toml` → merkezi `rust-targets/<repo>`) yönetiliyor. Diğer yığınların derleme çıktısı için kitte kural yok.
+- Kullanıcı ve ajanlar `.zwork`'ü serbest not ve referans yeri olarak da kullanmış (kitte eski ajan not dosyaları, eski projede `.zwork/ref/`). Bu kullanım belgelenmemiş.
 - Kit ile ürün arasında klasör ayrımı yok. proje-k kökünde 45 giriş var. İzlenen dosyaların yaklaşık yarısı kite ait:
   - `scripts` 83, `skills` 61, `.agents` 41, `designer` 17, `templates` 15, `payload` 12, `teams` 6, `recipe`, `mcp`, `evidence`.
   - Bunlar ürünün `android`, `ios`, `lib`, `test` klasörleriyle aynı düzeyde duruyor.
