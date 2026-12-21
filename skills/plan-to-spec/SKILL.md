@@ -82,7 +82,7 @@ metadata:
 2. `templates/spec.md` + `.agents/schemas/spec.json` — zorunlu bölümler ve çıktı yolu
 3. github/spec-kit — https://github.com/github/spec-kit — spec şablonu ve `[NEEDS CLARIFICATION]` işareti
 4. OpenSpec — https://github.com/Fission-AI/OpenSpec — proposal/spec ayrımı ve değişiklik yaşam döngüsü
-5. SkillHub kataloğu (yerel) — `spec-kit`, `sdd` — spec yazım pratikleri (2026-11-16)
+
 <!-- @end -->
 
 ## 8. Referanslar

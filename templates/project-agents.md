@@ -42,7 +42,7 @@
 - **R5 — Terminoloji.** `.agents/rules/terminology.md` bağlayıcıdır.
 - **R6 — Doğrulamasız bitirme yok.** `node scripts/kit.mjs verify` FAIL üretmemeli; doküman kodla aynı adımda güncellenir (`docs-sync`).
 - **R7 — Sır yazma.** Token/parola hiçbir dosyaya yazılmaz; env değişkeni adıyla anılır.
-- **R8 — Araştırma önce yerelden.** Önce repo (`research/`, `docs/adr`, `git log`), SkillHub ve kurulu mağazalar; yetmezse web. Rapor `research/<tarih>-<konu>.md`, `LOCAL` bölümü dolu.
+- **R8 — Araştırma önce yerelden.** Önce repo (`research/`, `docs/adr`, `git log`) ve kurulu mağazalar; yetmezse web. Rapor `research/<tarih>-<konu>.md`, `LOCAL` bölümü dolu.
 - **Her adım commit.** Biten adım `node scripts/kit.mjs checkpoint` ile kapılardan geçip commitlenir (`checkpoint-commit`).
 - **Dal stratejisi.** `agent.config.json` → `branchStrategy` (ADR 0017); dal açıp birleştirmeden önce `dal-stratejisi`. `main` kullanılmaz.
 - **Projeye Skill ve Ekip.** Tekrar eden iş ya da birlikte çalışan roller için elle SKILL.md yazma; `skill-uretici` ile üret.

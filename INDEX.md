@@ -62,7 +62,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `project-bootstrap` | Yeni bir projeyi kurmak veya mevcut/eski bir projeyi agentic harness standardina hizalamak icin kullanilir; Ke… | 6 |
 | `proje-tarifi` | Projenin tarifini çıkarır: önce algılanabileni (stack, dal, bellek, araç) ölçer, kullanıcıya yalnız algılanama… | 7 |
 | `quality-review` | Üretilen artefaktın türüne (skill, ekip, şablon+şema, spec, alt dilim, PRD, ADR, araştırma, proje/kit) göre ka… | 7 |
-| `repo-research` | Bir soruyu önce yerel kaynaklarda (repo `research/`, `docs/adr`, git log, SkillHub API, kurulu mağazalar) tara… | 8 |
+| `repo-research` | Bir soruyu önce yerel kaynaklarda (repo `research/`, `docs/adr`, git log, kurulu mağazalar) tarar, yetmezse we… | 8 |
 | `session-bootstrap` | Her oturum başında hangi AI platformunda (Claude Code, Codex, Copilot, Gemini, Kiro, Cursor, Windsurf, Zed, Tr… | 8 |
 | `session-close` | Oturum kapanışında çalışır: doğrulamayı yeşile alır, canlı durumu, changelog'u ve devir notunu yazar, oturum k… | 7 |
 | `session-openup` | Her oturumun başında çalışır: açılış raporunu (open) alır, kit hizasını ve denetimi okur, canlı durumu ve son … | 7 |

@@ -35,7 +35,7 @@
 - **Araştırma (2026-11-16):** `research/2026-11-16-github.md`, `-forge-alternatifleri.md`, `-uretim-motorlari.md`, `-platform-dortlu.md`, `-platform-editorler.md`, `-ekip-tasarimi.md`.
 - **Depo:** `git init` + commit'ler atıldı; CI: kök `verify -Strict`, `sync-kit -DryRun`, `index -Check`, `flow-test`, iş akışı testleri, Node testleri (adopt fikstürü dahil) ve PowerShell'siz Node işi.
 - **Hazır olan:** 15 şablon + 14 şema · 19 script (18 komut + `_lib`) · 24 denetim kuralı (R01–R24) · `designer/` (15 brif) · 19 skill (10 kit bileşeni + 9 kapasite) · 3 ekip (`kit-gelistirme`, `ozellik-teslimi`, `rust-backend`) · ADR 0001–0014 · `INDEX.md` · `team.ps1` kütüğü · MCP (9 araç) · `flow-test.ps1` v2 (25 kontrol) · `flow-converge.ps1` (2 ardışık yeşil) · `alignment-test.ps1` (28 kontrol, `-AuditOnly`) · `rebuild-project.ps1` (tariften sıfırdan üretim) · `sprint` şablonu + `sprint-plan`
-- **Hazır olmayan:** türev skill otomatik tazeleme, SkillHub entegrasyonu, platform adaptörleri (hook/steering), `.agents/skills` junction.
+- **Hazır olmayan:** türev skill otomatik tazeleme, platform adaptörleri (hook/steering), `.agents/skills` junction.
 - **Veri kaybı koruması (0.33.0):** `init-project` mevcut proje dokümanlarını ezmez (yalnız eksikleri `fill -Only` ile üretir; `-Force` yıkıcı), `rebuild-project` tarifteki `carry` listesiyle kodu taşır.
 - **Ajan disiplini (0.33.1):** tekrar döngüsü durdurma kuralı (kit `AGENTS.md` §8) ve Kiro `.kiro/steering` işaretçisi (proje şablonu); steering içeriği kopyalamaz. **Şema çözümü (0.33.2):** `fill`/`ask` `-Schema research` gibi bir adı, aynı adlı klasör varsa şema sanıp okumaya çalışıyordu; artık yalnız dosya kabul edilir.
 - **Evrensel Harness + `lite` Profil + `BOOTSTRAP.md` (2026-12-04):** `init-project.ps1 -Profile lite` (`master` + `develop`, `main` yok), `align-project.ps1 -NormalizeBranches`, `verify.ps1` `R25`/`R26`/`R27` + `-Compact`, `sync-context.ps1 -Compact`, `install-global-bootstrap.ps1` ve kök `install.ps1` tamamlandı.
@@ -100,7 +100,7 @@
 
 - [?] Türev skill, temel skill güncellenince nasıl tazelenir: `extend-skill -Force` mi, otomatik diff mi?
 - [?] `project` şeması 20 soru soruyor; "hızlı init" (8 soru) profili gerekli mi?
-- [?] SkillHub API (`$env:SKILLHUB_URL`, opsiyonel yerel sunucu) `new-skills -Pack` için arama kaynağı olmalı mı?
+
 - [?] Taşıma yüzeyi: GitLab.com (hosted Windows runner) mı, kendi Gitea/Forgejo mu?
 - [?] Platform skill keşfi için `.agents/skills` junction kurulsun mu?
 - [?] Hook/steering adaptörleri ilk hangi platform için üretilecek?
