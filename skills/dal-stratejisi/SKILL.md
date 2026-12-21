@@ -35,6 +35,7 @@ metadata:
 | `gitflow` | `develop` + `feature/*` | `release/<sürüm>` → `master` merge + tag → `develop` geri merge; `hotfix/*` `master`'dan |
 
 2. Eksik dal varsa `open` bunu gösterir; dalı stratejinin dediği yerden aç (`develop`, `master`'dan).
+2b. Agent kendi kararıyla dal açmaz: oturum dalı `kit.mjs session start` üretir (`feature/<ajan>-<kısa-kimlik>`, ADR 0025), birleştirme `session end --merge` ile yapılır; standart dışı dal (deney, hotfix) önce `queue`/`kesif-gorusmesi`'ne girer, `git checkout -b` ile doğrudan açılmaz.
 3. Sprint kapanışında birleştirme ve etiketi elle yapma: `node scripts/kit.mjs sprint close <NNN> --dry-run`, sonra `--dry-run` olmadan (`sprint-plan`).
 4. Stratejiyi değiştirmek bir karardır: kullanıcıya sor, `agent.config.json` → `branchStrategy` alanını değiştir ve ADR yaz (`docs-sync`).
 5. Uzak depoya push, force-push ve korumalı dala yazma kullanıcının iznine bağlıdır.
