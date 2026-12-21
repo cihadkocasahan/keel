@@ -67,7 +67,7 @@ test('kit: release-boyut temel pakette, kayıtlı, stack skill\'leri ona yönlen
   assert.ok(payload.lite.packs.base.includes('release-boyut'));
   assert.match(read('.agents/rules/skills.rules'), /^release-boyut\tcapability\t/m);
   assert.match(read('skills/kit-akis/SKILL.md'), /`release-boyut`/);
-  for (const s of ['rust-core', 'go-core', 'typescript-core', 'flutter-core', 'delphi-core']) assert.match(read(`skills/${s}/SKILL.md`), /release-boyut/, s);
+  for (const s of ['rust-core', 'go-core', 'typescript-core', 'flutter-core']) assert.match(read(`skills/${s}/SKILL.md`), /release-boyut/, s);
   const skill = read('skills/release-boyut/SKILL.md');
   for (const k of ['codegen-units = 1', 'cargo bloat', 'panic = "abort"', 'catch_unwind', 'InvariantGlobalization', 'PublishTrimmed', '-trimpath', '--split-debug-info', 'nsis', 'UPX']) assert.ok(skill.includes(k), k);
 });

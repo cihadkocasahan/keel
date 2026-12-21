@@ -64,12 +64,12 @@ test('algılama: dosyalardan paket, ts varken js yok, --stack boş klasörde de 
   touch(c, 'App.dproj', '<Project/>');
   touch(c, 'Main.pas', 'unit Main;');
   touch(c, 'build.ps1', 'param()');
-  assert.deepEqual(detectPacks(c), ['base', 'delphi', 'powershell']);
+  assert.deepEqual(detectPacks(c), ['base', 'powershell']);
 
   const d = path.join(tmp, 'd');
   touch(d, 'app.lpi', '<CONFIG/>');
   touch(d, 'node_modules/x/index.js', '');
-  assert.deepEqual(detectPacks(d), ['base', 'pascal']);
+  assert.deepEqual(detectPacks(d), ['base']);
 
   assert.deepEqual(detectPacks(path.join(tmp, 'yok'), { stack: 'go' }), ['base', 'go']);
   assert.deepEqual(parsePacks('auto,webtest', ['base', 'py']), ['base', 'webtest', 'py']);

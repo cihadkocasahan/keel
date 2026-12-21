@@ -44,8 +44,12 @@ markdown-docs	capability	stack paketi base: Markdown doküman yazımı
 release-boyut	capability	stack paketi base: dağıtım derlemesi boyutu, stack başına güvenli ve bedelli ayarlar (ADR 0031)
 json-yaml	capability	stack paketi base: JSON/YAML yapılandırma
 komut-ciktisi-ayristirma	capability	stack paketi base: terminal/cmd çıktısını JSON/CSV/MD'ye çevirme
-delphi-core	capability	stack paketi delphi: kodlama/CRLF korumalı Delphi
-pascal-fpc	capability	stack paketi pascal: Free Pascal ve Lazarus
+sistematik-hata-ayiklama	capability	stack paketi base: kök neden analiziyle hata ayıklama (obra/superpowers, MIT)
+test-gudumlu-gelistirme	capability	stack paketi base: kırmızı-yeşil-düzenle TDD döngüsü (addyosmani, MIT)
+kod-incelemesi	capability	stack paketi base: beş eksenli çok boyutlu kod incelemesi (addyosmani, MIT)
+guvenlik-sikilastirma	capability	stack paketi base: tehdit modeli + OWASP sertleştirme (addyosmani, MIT)
+api-tasarimi	capability	stack paketi base: kararlı API/arayüz kontratı tasarımı (addyosmani, MIT)
+
 go-core	capability	stack paketi go: hata sarmalama, context, -race
 flutter-core	capability	stack paketi flutter: widget, durum, platform kanalı, analyze/test
 kotlin-android	capability	stack paketi kotlin: izin, bileşen ömrü, coroutine, testDebugUnitTest

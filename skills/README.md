@@ -34,7 +34,7 @@ Dil ve teknoloji skill'leri paket olarak gelir. Lite proje yalnız künyedeki (`
 
 | Paket | Skill'ler | Algılama |
 |---|---|---|
-| base | markdown-docs, json-yaml, release-boyut, komut-ciktisi-ayristirma | her projede |
+| base | markdown-docs, json-yaml, release-boyut, komut-ciktisi-ayristirma, sistematik-hata-ayiklama, test-gudumlu-gelistirme, kod-incelemesi, guvenlik-sikilastirma, api-tasarimi | her projede |
 | rust | rust-core, rust-testing, rust-api, rust-db, rust-pro-coder | Cargo.toml |
 | ts | typescript-core, javascript-core | package.json + TypeScript |
 | js | javascript-core | package.json ya da .js, TypeScript yok |
@@ -46,11 +46,10 @@ Dil ve teknoloji skill'leri paket olarak gelir. Lite proje yalnız künyedeki (`
 | flutter | flutter-core | pubspec.yaml |
 | kotlin | kotlin-android | *.kt, *.kts |
 | swift | swift-ios | *.swift |
-| delphi | delphi-core | .dproj, .dpr, .groupproj |
-| pascal | pascal-fpc | .lpi, .lpr, .pp; Delphi projesi olmadan .pas |
+
 | sql | sql-core | .sql |
 | shell | shell-bash | .sh |
 | powershell | powershell-core | .ps1, .psm1 |
 | docker | docker-core | Dockerfile, compose dosyası |
 
-frontend-design ve webapp-testing Anthropic'in herkese açık skill deposundan değiştirilmeden alınmıştır (Apache 2.0); kaynak ve lisans her birinin klasöründe NOTICE.md ve LICENSE.txt dosyalarındadır.
+frontend-design ve webapp-testing Anthropic'in herkese açık skill deposundan değiştirilmeden alınmıştır (Apache 2.0); kaynak ve lisans her birinin klasöründe NOTICE.md ve LICENSE.txt dosyalarındadır. sistematik-hata-ayiklama (obra/superpowers) ile test-gudumlu-gelistirme, kod-incelemesi, guvenlik-sikilastirma, api-tasarimi (addyosmani/agent-skills) popüler topluluk repolarından Türkçeye uyarlanmıştır (MIT); kaynak ve lisans yine NOTICE.md + LICENSE.txt içindedir.
