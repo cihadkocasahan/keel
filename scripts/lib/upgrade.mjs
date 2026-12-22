@@ -476,6 +476,13 @@ export async function upgradeProject(kitRoot, target, { dryRun = false, git = tr
   if (!dryRun) {
     await applyUpgrade(kitRoot, plan, { allowDirty });
     if (check) plan.check = checkAfterUpgrade(kitRoot, target, { profile: plan.profile, skip: (rel) => plan._internal.manifest.files[rel]?.owner === 'kit' });
+    // Q-011: her yükseltmeden sonra repo taranır — eksik ekip/alt-ajan/pack önerileri
+    // capabilities.json + iş sırasına 'kaynak: keşif' ile düşer. Tarama hatası yükseltmeyi bozmaz.
+    try {
+      const { kesifIfStale } = await import('./kesif.mjs');
+      const card = JSON.parse(readText(path.join(target, 'agent.config.json')) || '{}');
+      kesifIfStale(target, { kitVersion: String(card.kitVersion || '') });
+    } catch { /* keşif taraması yükseltme sonucunu etkilemez */ }
   }
   return plan;
 }

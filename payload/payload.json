@@ -104,7 +104,10 @@
       ".agents/user-profile.template.md": ".agents/user-profile.template.md",
       ".agents/bin/lib/i18n.mjs": "scripts/lib/i18n.mjs",
       ".agents/bin/lib/modplan.mjs": "scripts/lib/modplan.mjs",
-      ".agents/bin/lib/karar.mjs": "scripts/lib/karar.mjs"
+      ".agents/bin/lib/karar.mjs": "scripts/lib/karar.mjs",
+      ".agents/bin/lib/capabilities.mjs": "scripts/lib/capabilities.mjs",
+      ".agents/bin/lib/kesif.mjs": "scripts/lib/kesif.mjs",
+      ".agents/bin/lib/agent.mjs": "scripts/lib/agent.mjs"
     },
     "packs": {
       "base": [
@@ -209,7 +212,10 @@
       "scripts/lib/project-workflow.mjs": ".agents/bin/lib/project-workflow.mjs",
       "scripts/lib/profile.mjs": ".agents/bin/lib/profile.mjs",
       "scripts/lib/committer.mjs": ".agents/bin/lib/committer.mjs",
-      "scripts/lib/karar.mjs": ".agents/bin/lib/karar.mjs"
+      "scripts/lib/karar.mjs": ".agents/bin/lib/karar.mjs",
+      "scripts/lib/capabilities.mjs": ".agents/bin/lib/capabilities.mjs",
+      "scripts/lib/kesif.mjs": ".agents/bin/lib/kesif.mjs",
+      "scripts/lib/agent.mjs": ".agents/bin/lib/agent.mjs"
     }
   },
   "full": {

@@ -17,6 +17,8 @@ import { formatTalimatSummary, talimatSummary } from './talimat.mjs';
 import { committerStatus, formatStatus, machineCommitter } from './committer.mjs';
 import { decideMode } from './modplan.mjs';
 import { recentEntries } from './karar.mjs';
+import { kesifIfStale } from './kesif.mjs';
+import { pendingSuggestions } from './capabilities.mjs';
 
 const read = (p) => readFileSync(p, 'utf8').replace(/^\uFEFF/, '');
 const json = (p) => { try { return JSON.parse(read(p)); } catch { return null; } };
@@ -177,6 +179,14 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
 
   const sess = sessionReport(root);
 
+  // Q-011: ilk kurulumdan sonraki ilk oturumda ve her kit sürümü değişiminde repo taranır;
+  // eksik ekip/alt-ajan/pack önerileri capabilities.json + iş sırasına 'kaynak: keşif' ile düşer.
+  let kesif = { pending: [] };
+  if (card.kind === 'project') {
+    try { kesif = kesifIfStale(root, { kitVersion: card.kitVersion || '', env }); }
+    catch { kesif = { pending: pendingSuggestions(root) }; }
+  }
+
   return {
     root, kitVersion: card.kitVersion || '', profile: card.profile || card.kind || '', stack,
     platform: plat, adapter,
@@ -197,6 +207,7 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     committer: { status: committerStatus(root, { env }), machine: machineCommitter({ env, home: home ?? env.USERPROFILE ?? env.HOME }) },
     stale: sess.stale,
     sessionActive: sess.active,
+    kesif,
     missing,
   };
 }
@@ -249,7 +260,8 @@ export function formatOpen(r) {
   const skill = r.skills.matches.length
     ? r.skills.matches.map((s) => `${s.name} (${s.scope}; ${s.why.join(', ')})`).join(', ')
     : `yok (${r.skills.total} skill tarandı, uyan yok → skills/README.md)`;
-  const team = r.team ? `${r.team}${r.independentStages.length ? ` (bağımsız inceleme: ${r.independentStages.join('/')})` : ''}` : 'yok';
+  const teamSug = (r.kesif?.pending || []).find((e) => e.kind === 'team');
+  const team = r.team ? `${r.team}${r.independentStages.length ? ` (bağımsız inceleme: ${r.independentStages.join('/')})` : ''}` : (teamSug ? `yok → keşif önerisi: new-team "${teamSug.name}" (Q-…)` : 'yok');
   const eksik = [...r.missing];
   if (r.verify.fail) eksik.push(`verify ${r.verify.fail} FAIL`);
   if (r.openQuestions) eksik.push(`${r.openQuestions} açık soru`);
@@ -281,6 +293,10 @@ export function formatOpen(r) {
   for (const f of r.verify.findings.slice(0, 5)) lines.push(`  [${f.severity}] ${f.id} ${f.message}${f.file ? ' → ' + f.file : ''}`);
   lines.push(`Sıradaki adım: ${r.next || '[?] CONTEXT.md içinde yok'}`);
   // ADR 0023: odak kilidi kalıcı sırada; ajan yeni isteği sıraya alır, aktif iş bitmeden konuyu değiştirmez.
+  if (r.kesif?.pending?.length) {
+    const ks = r.kesif.pending.slice(0, 3).map((e) => `${e.kind}:${e.name}`).join(', ');
+    lines.push(`Keşif: ${r.kesif.pending.length} öneri (${ks}${r.kesif.pending.length > 3 ? ', …' : ''}) — ayrıntı: kit.mjs kesif list`);
+  }
   if (r.queue) lines.push(formatSummary(r.queue, { bin: existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts', skill: existsSync(path.join(r.root, 'skills/odak-sira/SKILL.md')) }));
   if (r.links) lines.push(`Bağlar: ${r.links.id} → ${r.links.out.length ? r.links.out.join(', ') : 'bağ yok (queue link aktif <kimlik>)'}${r.links.in.length ? ` · ona bağlı: ${r.links.in.join(', ')}` : ''} ${r.links.warns ? ` · ${r.links.warns} bağ uyarısı (kit.mjs graph check)` : ''} — ayrıntı: kit.mjs graph --format toon --focus ${r.links.id}`);
   // R14: oturum kapalıysa yazımdan önce oturum açılması önerilir (otOMatik açılmaz — ajan kararı).
