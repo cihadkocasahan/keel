@@ -301,7 +301,7 @@
       "id": "Q-008",
       "type": "queue",
       "title": "Onay politikası: ajan kapsam ve etkiye göre kararı kendisi verir (geri alınabilir/yerel/kapsam içi: karar ajan, kayda yazılır) ya da kullanıcıya sorar (geri alınamaz, dış yazma, kapsam değişikliği - AGENTS §7); kullanıcı onayı kayda girer (onay: kullanıcı, tarih) ve kit kapıları onaylı kararı tekrar sormadan geçirir; open ajan kararlarını listeler, kullanıcı geri çevirebilir",
-      "status": "queued",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
