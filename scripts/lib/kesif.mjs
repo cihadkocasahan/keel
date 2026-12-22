@@ -102,7 +102,8 @@ export function runKesif(root, { write = true, kitVersion = '', env = process.en
   if (write && fresh.length) {
     const q = loadQueue(root);
     for (const s of fresh) {
-      const r = addItem(q, queueText(s), { prio: 'P2', note: 'kaynak: keşif', refs: 'Q-011, ADR-0033' });
+      // refs yok: Q-011/ADR-0033 keel iç kimlikleridir; üründe karşılığı olmayan bağ R35'i kırar.
+      const r = addItem(q, queueText(s), { prio: 'P2', note: 'kaynak: keşif' });
       if (r.item) log(`  kesif → ${r.item.id} ${queueText(s).slice(0, 90)}`);
     }
     saveQueue(root, q);
