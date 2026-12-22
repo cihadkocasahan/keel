@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 15,
+  "queueLastId": 16,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -351,6 +351,13 @@
       "type": "queue",
       "title": "i18n hardcoded-string WARN kurallari: stack basina regex cikar (kit projeleri + PC kodu), audit.rules'a WARN olarak ekle; once stack envanteri cikarildi (rust: proje-l/proje-n/proje-e/proje-f, ts: proje-a/proje-j, py: proje-g, generic: gerisi)",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-016",
+      "type": "queue",
+      "title": "Olu/sahipsiz yer taramasi: kit + urunlerde kirik ref, olu dosya, kullanilmayan script/skill, sahipsiz dokuman (codedna dead-code + knip/vulture)",
+      "status": "later",
       "path": ".agents/queue.md"
     },
     {

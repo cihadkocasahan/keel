@@ -3,7 +3,7 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/kit.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 15 -->
+<!-- queue:last-id 16 -->
 
 ## Aktif
 
@@ -19,6 +19,7 @@
 
 <!-- arada söylenenler: zamanı gelince sıraya al ya da gerekçeyle bırak -->
 - [?] Q-013 upgrade künyedeki sourceKit bu makinede artık yoksa (ör. silinmiş Codex worktree yolu) onu bulunan kit yoluyla değiştirsin; şimdi yalnız sourceKits'e ekliyor (bir projede) · eklendi 2026-12-17
+- [?] Q-016 Olu/sahipsiz yer taramasi: kit + urunlerde kirik ref, olu dosya, kullanilmayan script/skill, sahipsiz dokuman (codedna dead-code + knip/vulture) · eklendi 2026-12-22
 
 ## Bitti
 
