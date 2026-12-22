@@ -175,6 +175,8 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
   const modeDecide = decideMode({ task: planText, env, root });
   modeDecide.source = task ? 'görev' : qs.active ? 'iş sırası' : 'CONTEXT';
 
+  const sess = sessionReport(root);
+
   return {
     root, kitVersion: card.kitVersion || '', profile: card.profile || card.kind || '', stack,
     platform: plat, adapter,
@@ -193,7 +195,8 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     talimat: talimatSummary(root),
     kararlar: recentEntries(root, 5),
     committer: { status: committerStatus(root, { env }), machine: machineCommitter({ env, home: home ?? env.USERPROFILE ?? env.HOME }) },
-    stale: staleSessions(root),
+    stale: sess.stale,
+    sessionActive: sess.active,
     missing,
   };
 }
@@ -215,12 +218,13 @@ const hoursSince = (iso) => { const t = Date.parse(iso); return Number.isNaN(t) 
 
 // Bayat aktif oturumlar (ADR 0033, Q-007): kapsam, son sinyal yaşı, `Session:` trailer'lı commit'ler,
 // kapsamdaki commit'lenmemiş değişiklikler ve worktree. open raporunda karar istenir; sessizce atlanmaz.
-function staleSessions(root) {
+function sessionReport(root) {
   let sessions;
-  try { sessions = loadSessions(root); } catch { return []; }
-  return sessions
-    .filter((s) => s.status === 'active' && hoursSince(s.heartbeatAt) >= STALE_HOURS)
-    .map((s) => {
+  try { sessions = loadSessions(root); } catch { return { stale: [], active: 0 }; }
+  return {
+    stale: sessions
+      .filter((s) => s.status === 'active' && hoursSince(s.heartbeatAt) >= STALE_HOURS)
+      .map((s) => {
       const tree = sessionTree(s, root);
       const info = {
         id: s.id, agent: s.agent || '', stage: s.stage || '', scope: [].concat(s.scope ?? []),
@@ -236,7 +240,9 @@ function staleSessions(root) {
           .filter((p) => info.scope.some((sc) => pathWithin(p.replace(/\\/g, '/'), sc))).slice(0, 10);
       }
       return info;
-    });
+      }),
+    active: sessions.filter((s) => s.status === 'active').length,
+  };
 }
 
 export function formatOpen(r) {
@@ -277,6 +283,9 @@ export function formatOpen(r) {
   // ADR 0023: odak kilidi kalıcı sırada; ajan yeni isteği sıraya alır, aktif iş bitmeden konuyu değiştirmez.
   if (r.queue) lines.push(formatSummary(r.queue, { bin: existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts', skill: existsSync(path.join(r.root, 'skills/odak-sira/SKILL.md')) }));
   if (r.links) lines.push(`Bağlar: ${r.links.id} → ${r.links.out.length ? r.links.out.join(', ') : 'bağ yok (queue link aktif <kimlik>)'}${r.links.in.length ? ` · ona bağlı: ${r.links.in.join(', ')}` : ''} ${r.links.warns ? ` · ${r.links.warns} bağ uyarısı (kit.mjs graph check)` : ''} — ayrıntı: kit.mjs graph --format toon --focus ${r.links.id}`);
+  // R14: oturum kapalıysa yazımdan önce oturum açılması önerilir (otOMatik açılmaz — ajan kararı).
+  if (r.sessionActive === 0) lines.push('Oturum: yok — R14: ilk yazımdan önce open + session start önerilir (session start --agent <ad> --scope <yollar>)');
+  else if (r.sessionActive > 1) lines.push(`Oturum: ${r.sessionActive} aktif`);
   if (r.stale?.length) {
     lines.push(`Bayat oturum: ${r.stale.length} — karar ver: sürdür (session resume --id <kimlik>), bırak (session release --id <kimlik>), sahiplen (kapsamı al: session start --agent <ad> --scope <yollar>)`);
     for (const s of r.stale.slice(0, 3)) {

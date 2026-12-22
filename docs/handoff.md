@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-22
-- **Son iş:** docs(context): record Q-008 distribution to products
+- **Son iş:** feat(session): code-name ids, close-means-push, R14 open-session reminder
 - **Durum:** develop/master GitHub (`cihadkocasahan/keel`) ve Gitea'da senkron; tüm geçmiş Conventional Commits İngilizce'ye çevrildi ve force-push edildi (SHA'lar değişti); `v0.47.0` etiketi master'da; CHANGELOG `[Unreleased]` 0.45–0.47 + bu turun kayıtlarını taşıyor.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -50,6 +50,7 @@
 - 2026-12-22 — feat(kit): dirty-write guard for upgrade and adopt, scoped verify gate for selective commits (Q-012, ADR 0035)
 - 2026-12-22 — feat(kit): runtime decision/approval ledger — karar command, onay-scoped critical gate, open list (Q-008)
 - 2026-12-22 — docs(context): record Q-008 distribution to products
+- 2026-12-22 — feat(session): code-name ids, close-means-push, R14 open-session reminder
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
@@ -60,7 +61,7 @@
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
 
-Keel 0.47.0 bütün projelerde (15 repo, 2026-12-22); committer guard + commit-msg bloklaması yayında, Q-007 kapandı (Session/Agent/Work trailer'ları, session show, open bayat oturum raporu, session resume), Q-015 kapandı (verify R38 i18n sabit-metin WARN'ı, `scripts/lib/i18n.mjs`), Q-010 kapandı (modplan.mjs deterministik mod kararı — open `Mod:` satırı + talimat defteri `Mod:` alanı), Q-012 kapandı (ADR 0035 kirli-dosya bekçisi: upgrade `--allow-dirty`+`oncesi/` arşivi, checkpoint seçici verify), Q-008 kapandı (karar.mjs + `kit.mjs karar`: ajan/kullanici sınıfı, onay-kapsam eşleşmesi checkpoint kritik yüzeyde, geri-al, open Kararlar satırı). Sıradaki iş Q-011 (kendi kendini geliştiren yapılandırma — P1), sonra Q-009; Değerlendirilecek'teki sourceKit yolu bir maddesi kaldı (`node scripts/kit.mjs queue`). Q-010/Q-012/Q-008 ürünlere dağıtıldı (14 repo, Gitea senkron).
+Keel 0.47.0 bütün projelerde (15 repo, 2026-12-22); committer guard + commit-msg bloklaması yayında, Q-007 kapandı (Session/Agent/Work trailer'ları, session show, open bayat oturum raporu, session resume), Q-015 kapandı (verify R38 i18n sabit-metin WARN'ı, `scripts/lib/i18n.mjs`), Q-010 kapandı (modplan.mjs deterministik mod kararı — open `Mod:` satırı + talimat defteri `Mod:` alanı), Q-012 kapandı (ADR 0035 kirli-dosya bekçisi: upgrade `--allow-dirty`+`oncesi/` arşivi, checkpoint seçici verify), Q-008 kapandı (karar.mjs + `kit.mjs karar`: ajan/kullanici sınıfı, onay-kapsam eşleşmesi checkpoint kritik yüzeyde, geri-al, open Kararlar satırı). Sıradaki iş Q-011 (kendi kendini geliştiren yapılandırma — P1), sonra Q-009; Değerlendirilecek'teki sourceKit yolu bir maddesi kaldı (`node scripts/kit.mjs queue`). Q-010/Q-012/Q-008 ürünlere dağıtıldı (14 repo, Gitea senkron). Oturum yaşam döngüsü netleşti (2026-12-22): kimlik kod adı (`sıfat-isim-4hex`), "oturum kapat" = handoff+commit+push (session-close §3), R14 — kapalıyken yazım öncesi open+session start önerilir (open `Oturum: yok` satırı + checkpoint `not:` hatırlatması; otomatik açılmaz).
 
 <!-- @end -->
 ## 4. Tuzaklar

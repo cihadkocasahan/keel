@@ -300,6 +300,8 @@ export async function checkpoint(kitRoot, o, log = console.log) {
       // İzole oturum yalnız kendi çalışma ağacında commit atar; başka ağaçtaki oturumlar bu ağacı paylaşmaz.
       if (own?.worktree && !samePath(own.worktree, target)) throw fail(`Bu oturumun checkpoint'i kendi çalışma ağacında atılır: ${own.worktree}`);
       if (active.some((s) => samePath(sessionTree(s, target), target)) && !own) throw fail('Aktif oturum var. --session-id ve --files zorunludur.');
+      // R14: oturum kapalıyken yazım — hatırlat (bloklamaz; zorunluluk kullanıcı kararı).
+      if (!own && active.length === 0) log('  not: aktif oturum yok — R14: yazımdan önce open + session start önerilir');
       if (o.sessionId && o.milestone) throw fail('Milestone kapanışı için önce aktif oturumları kapatın.');
 
       const cached = git(target, ['-c', 'core.quotePath=false', 'diff', '--cached', '--no-renames', '--name-only', '--relative', '--', '.']);

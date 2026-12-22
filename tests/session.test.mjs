@@ -24,7 +24,7 @@ test('start: kayıt, kimlik son satırda, kapsam normalize edilir', () => withTe
   const r = session(root, 'start', '--agent=ajan', '--scope=./src/, docs/a.md', '--stage=Build');
   assert.equal(r.status, 0, r.stderr);
   const id = idOf(r);
-  assert.match(id, /^\d{8}-\d{6}-[0-9a-f]{32}$/);
+  assert.match(id, /^[a-z]+-[a-z]+-[0-9a-f]{4}$/, 'okunabilir kod adı (Q-008 devamı)');
   const s = state(root);
   assert.equal(s.schema, 1);
   assert.deepEqual(s.sessions[0].scope, ['src', 'docs/a.md']);
