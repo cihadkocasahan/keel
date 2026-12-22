@@ -134,6 +134,27 @@ test('kritik yüzey onaysız 2 ile durur; açık onayla geçer', () => withProje
   assert.deepEqual(criticalHits(root, ['./Dockerfile', 'src/a.js', 'backups/x']), ['Dockerfile', 'backups/x']);
 }));
 
+test('kritik yüzey kayıtlı kullanıcı onayıyla tekrar sorulmaz (Q-008)', () => withProject(({ root, run }) => {
+  writeFileSync(path.join(root, 'Dockerfile'), 'FROM scratch\n');
+  writeFileSync(path.join(root, 'docs/decisions.md'), [
+    '# Karar günlüğü', '',
+    '## 2026-12-22 — boş imaj kararı', '',
+    '<!-- karar:K-001 class:kullanici -->',
+    '- **Tarih:** 2026-12-22', '- **Sınıf:** kullanıcı onayı', '- **Ne:** boş imaj build', '',
+    '## 2026-12-22 — boş imaj onayı', '',
+    '<!-- onay:K-002 by:kullanıcı for:K-001 -->',
+    '- **Tarih:** 2026-12-22', '- **Sınıf:** kullanıcı onayı', '- **Ne:** boş imaj build',
+    '- **Kapsam:** Dockerfile', '- **Onaylayan:** kullanıcı', '',
+  ].join('\n'));
+  // INDEX.md docs/decisions.md'yi izler: dizini tazeleyip karar günlüğünü de commit'le.
+  spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'index'], { cwd: root, encoding: 'utf8' });
+  git(root, 'add', 'INDEX.md', 'docs/decisions.md'); // Dockerfile değişik kalmalı (seçilecek dosya)
+  git(root, 'commit', '-q', '-m', 'docs: add karar günlüğü');
+  const ok = run('--message=Add image', '--files=Dockerfile', '--no-docs=boş imaj');
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.match(ok.stdout, /\[onay\] kritik yüzey/);
+}));
+
 test('--all devri eşitler, DONE satırı ekler; milestone arşiv devri yazar', () => withProject(({ root, run }) => {
   writeFileSync(path.join(root, 'CONTEXT.md'), '# C\r\n\r\n<!-- @id:NOW -->\r\nşimdi\r\n<!-- @end -->\r\n<!-- @id:NEXT -->\r\nyeni adım\r\n<!-- @end -->\r\n');
   writeFileSync(path.join(root, 'docs/handoff.md'), '# H\r\n\r\n- **Tarih:** 2000-01-01\r\n- **Son iş:** eski\r\n\r\n<!-- @id:DONE -->\r\n<!-- @end -->\r\n<!-- @id:NEXT -->\r\neski adım\r\n<!-- @end -->\r\n');

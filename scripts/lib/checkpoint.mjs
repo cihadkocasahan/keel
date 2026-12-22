@@ -27,6 +27,7 @@ import { hasTool, detectAgent, readText, slugify, today, toolRel, withProjectLoc
 import { queueSummary } from './queue.mjs';
 import { guardCommitter } from './committer.mjs';
 import { verify } from './verify.mjs';
+import { onayKapsar } from './karar.mjs';
 
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 class Exit { constructor(code) { this.code = code; } }
@@ -221,6 +222,12 @@ function gates(kitRoot, target, selected, o, log) {
 
   const hits = criticalHits(target, selected);
   if (!hits.length) return;
+  // Q-008: docs/decisions.md'de kapsamı karşılayan, geri alınmamış kullanıcı onayı varsa tekrar sormaz.
+  const needed = hits.filter((h) => !onayKapsar(target, h));
+  if (!needed.length) {
+    log(`  [onay] kritik yüzey karar günlüğündeki kullanıcı onayıyla kapsanıyor: ${hits.join(', ')}`);
+    return;
+  }
   if (o.evidence) {
     const head = git(target, ['rev-parse', '--verify', '--quiet', 'HEAD']).stdout.trim();
     if (head) {
@@ -232,7 +239,8 @@ function gates(kitRoot, target, selected, o, log) {
       }
     }
   } else if (!o.acknowledgeCritical) {
-    log(`[INTERRUPT] Kritik yuzey degisikligi tespit edildi: ${hits.join(', ')}`);
+    log(`[INTERRUPT] Kritik yuzey degisikligi tespit edildi: ${needed.join(', ')}`);
+    log('  Kayıtlı onay: node <bin>/kit.mjs karar add --class kullanici --what "<karar>" --kapsam <yol> --approved-by "<kullanıcı>" (onay verilince kapı tekrar sormaz).');
     log('  Devam etmek icin --evidence <review.json> veya kullanici onayiyla --acknowledge-critical verin.');
     throw new Exit(2);
   }
