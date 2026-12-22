@@ -21,3 +21,4 @@ R33	FAIL	path-refs	AGENTS.md,CONTEXT.md,docs/handoff.md,.agents/workflows,.agent
 R34	WARN	branch-strategy			Dal stratejisi (agent.config.json -> branchStrategy) depo dallariyla uyusmuyor; AGENTS.md Dal stratejisi kuralina bak.
 R35	FAIL	link-graph	.		Bag haritasi: olmayan kimlige bag var (ADR 0029); kaynagi (queue refs, @id:REFS, SCOPE) duzelt, sonra node .agents/bin/kit.mjs graph.
 R36	FAIL	encoding	.		Kodlama bozuk (ADR 0030): dosyayi UTF-8 olarak yeniden yaz, cift kodlanmis metni dogrusuyla degistir; .ps1 icin node .agents/bin/kit.mjs encoding --fix-bom.
+R38	WARN	i18n	.		i18n altyapisi varken UI kaynaklarinda sabit metin var; ceviri anahtarina tasi.

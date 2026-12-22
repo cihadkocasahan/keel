@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-22
-- **Son iş:** feat(sessions): commit traceability trailers, stale-session open report, session resume/show (Q-007, ADR 0033)
+- **Son iş:** feat(verify): i18n hardcoded-string WARN rule (Q-015, R38)
 - **Durum:** develop/master GitHub (`cihadkocasahan/keel`) ve Gitea'da senkron; tüm geçmiş Conventional Commits İngilizce'ye çevrildi ve force-push edildi (SHA'lar değişti); `v0.47.0` etiketi master'da; CHANGELOG `[Unreleased]` 0.45–0.47 + bu turun kayıtlarını taşıyor.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -45,6 +45,7 @@
 - 2026-12-22 — fix(hooks): commit-msg blocks agent signature trailers instead of warning (ADR 0034)
 - 2026-12-22 — docs(handoff): record commit-msg block change and develop-master merge
 - 2026-12-22 — feat(sessions): commit traceability trailers, stale-session open report, session resume/show (Q-007, ADR 0033)
+- 2026-12-22 — feat(verify): i18n hardcoded-string WARN rule (Q-015, R38)
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
@@ -55,7 +56,7 @@
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
 
-Keel 0.47.0 bütün projelerde (15 repo, 2026-12-22); committer guard + commit-msg bloklaması yayında, Q-007 kapandı (Session/Agent/Work trailer'ları, session show, open bayat oturum raporu, session resume). Sıradaki iş Q-010 (open modu iş anında yeniden değerlendirsin), sonra Q-008, Q-011; Değerlendirilecek'teki Q-012/Q-013 önce önceliklendir (`node scripts/kit.mjs queue`).
+Keel 0.47.0 bütün projelerde (15 repo, 2026-12-22); committer guard + commit-msg bloklaması yayında, Q-007 kapandı (Session/Agent/Work trailer'ları, session show, open bayat oturum raporu, session resume), Q-015 kapandı (verify R38 i18n sabit-metin WARN'ı, `scripts/lib/i18n.mjs`; ürünlere dağıtım bekliyor). Sıradaki iş Q-010 (open modu iş anında yeniden değerlendirsin), sonra Q-008, Q-011; Değerlendirilecek'teki Q-012/Q-013 önce önceliklendir (`node scripts/kit.mjs queue`).
 
 <!-- @end -->
 ## 4. Tuzaklar

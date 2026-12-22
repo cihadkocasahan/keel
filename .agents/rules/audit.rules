@@ -1,7 +1,7 @@
 # audit.rules — `node scripts/kit.mjs verify` (scripts/lib/verify.mjs) tarafından uygulanır
 # Format (TAB ile ayrık): id <TAB> severity <TAB> kind <TAB> arg1 <TAB> arg2 <TAB> mesaj
 # severity : FAIL | WARN
-# kind     : file-exists | heading-exists | anchors | placeholders | required-blocks | skill-description | skill-kinds | team-gates | links | parity | manifest | frontmatter | ref-integrity | max-lines | generated-integrity | path-refs | branch-strategy
+# kind     : file-exists | heading-exists | anchors | placeholders | required-blocks | skill-description | skill-kinds | team-gates | links | parity | manifest | frontmatter | ref-integrity | max-lines | generated-integrity | path-refs | branch-strategy | link-graph | encoding | committer | i18n
 # Aynı kimlik her profilde aynı anlamı taşır (lite: R26/R27 eşikleri 60/160; R30 claims, R31 adaptörler).
 # path-refs: arg1 taranacak dosya/klasörler, arg2 çalışma anında oluşan (yoksa normal) yol önekleri.
 # arg1     : dosya/klasör yolu (kind=anchors için klasör); placeholders/links için "." (tüm ağaç)
@@ -39,3 +39,4 @@ R34	WARN	branch-strategy			Dal stratejisi (agent.config.json → branchStrategy)
 R35	FAIL	link-graph	.		Bağ haritası: olmayan kimliğe bağ var (ADR 0029); kaynağı (queue refs, @id:REFS, SCOPE) düzelt, sonra kit.mjs graph.
 R36	FAIL	encoding	.		Kodlama bozuk (ADR 0030): dosyayı UTF-8 olarak yeniden yaz, çift kodlanmış metni doğrusuyla değiştir; .ps1 için kit.mjs encoding --fix-bom.
 R37	WARN	committer			Commit kimliği ajan adı taşıyor (ADR 0034); kit.mjs committer --name/--email ile kullanıcı kimliğini kaydet.
+R38	WARN	i18n	.		i18n altyapısı varken UI kaynaklarında sabit metin var; çeviri anahtarına taşı (Q-015).

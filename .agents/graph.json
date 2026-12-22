@@ -343,7 +343,7 @@
       "id": "Q-015",
       "type": "queue",
       "title": "i18n hardcoded-string WARN kurallari: stack basina regex cikar (kit projeleri + PC kodu), audit.rules'a WARN olarak ekle; once stack envanteri cikarildi (rust: proje-l/proje-n/proje-e/proje-f, ts: proje-a/proje-j, py: proje-g, generic: gerisi)",
-      "status": "queued",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
