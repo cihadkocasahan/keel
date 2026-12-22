@@ -300,7 +300,7 @@ export function formatOpen(r) {
   if (r.queue) lines.push(formatSummary(r.queue, { bin: existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts', skill: existsSync(path.join(r.root, 'skills/odak-sira/SKILL.md')) }));
   if (r.links) lines.push(`Bağlar: ${r.links.id} → ${r.links.out.length ? r.links.out.join(', ') : 'bağ yok (queue link aktif <kimlik>)'}${r.links.in.length ? ` · ona bağlı: ${r.links.in.join(', ')}` : ''} ${r.links.warns ? ` · ${r.links.warns} bağ uyarısı (kit.mjs graph check)` : ''} — ayrıntı: kit.mjs graph --format toon --focus ${r.links.id}`);
   // R14: oturum kapalıysa yazımdan önce oturum açılması önerilir (otOMatik açılmaz — ajan kararı).
-  if (r.sessionActive === 0) lines.push('Oturum: yok — R14: ilk yazımdan önce open + session start önerilir (session start --agent <ad> --scope <yollar>)');
+  if (r.sessionActive === 0) lines.push('Oturum: yok — R14: ilk yazımdan önce session open + session start önerilir (keel session open --task "<istek>"; ardından session start --agent <ad> --scope <yollar>)');
   else if (r.sessionActive > 1) lines.push(`Oturum: ${r.sessionActive} aktif`);
   if (r.stale?.length) {
     lines.push(`Bayat oturum: ${r.stale.length} — karar ver: sürdür (session resume --id <kimlik>), bırak (session release --id <kimlik>), sahiplen (kapsamı al: session start --agent <ad> --scope <yollar>)`);

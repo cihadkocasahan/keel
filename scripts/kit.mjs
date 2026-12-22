@@ -10,7 +10,7 @@
 //   node scripts/kit.mjs init "<Ad>" [--path <klasör> | --destination <üst>] [--stack ...] [--packs auto|a,b] [--git] [--align] [--replace]
 //   node scripts/kit.mjs packs [--root <proje>] [--add a,b] [--remove a] [--set auto|a,b] [--json]
 //   node scripts/kit.mjs workflow-init --root <proje> [--stack generic]
-//   node scripts/kit.mjs session <start|heartbeat|resume|end|release|list|show|redact|merge|remote|send|inbox|reply|ask> [--path <proje>] ...
+//   node scripts/kit.mjs session <start|heartbeat|resume|end|release|list|show|redact|merge|remote|send|inbox|reply|ask|open> [--path <proje>] ...
 //   node scripts/kit.mjs checkpoint --message "<özet>" (--files a,b | --files-from <dosya> | --all) [--project <klasör>]
 //   node scripts/kit.mjs context <open|close> [--root <proje>] [--compact] [--handoff-id <kimlik>] [--skip-verify]
 //   node scripts/kit.mjs doc-check [--root <proje>] [--strict]
@@ -113,7 +113,10 @@ const COMMANDS = {
   lock: (o) => lazy('./lib/lock.mjs', 'runLockCli')({ kitRoot: defaultRoot, project: o.project ? path.resolve(String(o.project)) : '', profile: o.profile }),
   init: async (o) => (await import('./lib/init.mjs')).runInitCommand(defaultRoot, o),
   'workflow-init': (o) => lazy('./lib/init.mjs', 'runWorkflowInitCli')({ kitRoot: defaultRoot, root: o.root ? path.resolve(String(o.root)) : '', stack: o.stack ? String(o.stack) : 'generic' }),
-  session: (o) => lazy('./lib/session.mjs', 'runSessionCli')(o),
+  session: (o) => (String(o._?.[0] ?? '').toLowerCase() === 'open'
+    // `session open` = açılış raporu; diğer session komutları gibi cwd/--path projesine bakar (keel session open ürün içinde de doğru çalışır).
+    ? runOpenCli({ root: path.resolve(String(o.path ?? o.root ?? '.')), task: o.task ? String(o.task) : '', asJson: !!o.json, hook: !!o.hook })
+    : lazy('./lib/session.mjs', 'runSessionCli')(o)),
   checkpoint: (o) => lazy('./lib/checkpoint.mjs', 'runCheckpointCli')({ ...o, kitRoot: defaultRoot }),
   sprint: (o) => lazy('./lib/sprint.mjs', 'runSprintCli')({ ...o, kitRoot: defaultRoot, root: o.root && o.root !== true ? path.resolve(String(o.root)) : defaultRoot }),
   context: (o) => lazy('./lib/context.mjs', 'runContextCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, mode: o._[0] ?? 'close', compact: !!o.compact, skipVerify: !!o['skip-verify'], handoffId: o['handoff-id'] && o['handoff-id'] !== true ? String(o['handoff-id']) : '' }),
@@ -177,6 +180,7 @@ komutlar:
   workflow-init [kit] projeye ekip ve kapı profilini yazar, varsa korur  (--root <proje> --stack generic)
   session  oturum kaydı, kapsam kilidi, devir; paralelde worktree + dal; posta kutusu  (start|heartbeat|resume|end|release|list|show|redact|merge|remote
            | send --to <kimlik|ajan|*> <metin> | inbox --id <kimlik> [--all] [--ack <m-id>] | reply --to-msg <m-id> <cevap> | ask --to <kime> --wait <sn> <soru> --path <proje>
+           | open: açılış raporu (open komutunun aynısı; --path/--root/--task/--json/--hook) — 'keel session open'
            --agent --scope a,b --scope-from <dosya> --from-handoff --to-agent --stage --summary --next --force --isolate --no-isolate --merge --skip-gates --allow-open "<neden>")
            ayrı klonlar: remote on [--remote origin]|off|status (uzak dal modu); merge --id <kimlik>|--all (teslim edilen dalları birleştirir)
   checkpoint kapıları koşar ve seçilen dosyaları commit eder  (--message --files a,b|--files-from|--all

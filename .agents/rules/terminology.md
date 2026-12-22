@@ -114,7 +114,7 @@
 - **Resmî:** sapma (drift)
 - **Tanım:** Kit dosyasının projede kilitteki içerikten farklı olması veya silinmesi; yükseltme bunu ezmez, elle karar ister.
 - **Kullanılmaz:** bozulma, kopya geride (o, kit sürümünün eski olmasıdır)
-- **Nerede:** `node scripts/kit.mjs status`, `kit.mjs open` → Kit kilidi satırı
+- **Nerede:** `node scripts/kit.mjs status`, `keel session open` → Kit kilidi satırı
 
 ### Delegasyon ağacı
 - **Resmî:** delegasyon ağacı

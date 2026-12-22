@@ -302,7 +302,7 @@ export async function checkpoint(kitRoot, o, log = console.log) {
       if (own?.worktree && !samePath(own.worktree, target)) throw fail(`Bu oturumun checkpoint'i kendi çalışma ağacında atılır: ${own.worktree}`);
       if (active.some((s) => samePath(sessionTree(s, target), target)) && !own) throw fail('Aktif oturum var. --session-id ve --files zorunludur.');
       // R14: oturum kapalıyken yazım — hatırlat (bloklamaz; zorunluluk kullanıcı kararı).
-      if (!own && active.length === 0) log('  not: aktif oturum yok — R14: yazımdan önce open + session start önerilir');
+      if (!own && active.length === 0) log('  not: aktif oturum yok — R14: yazımdan önce session open + session start önerilir (keel session open)');
       // Q-009: oturumun okunmamış postası commit çıktısında görünür (bloklamaz).
       if (own) {
         const un = unreadMail(coord, { id: own.id, agent: own.agent });

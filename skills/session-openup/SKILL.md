@@ -32,7 +32,7 @@ metadata:
 <!-- @profile:full -->
 0. Platform ve yapı hizası: `skills/session-bootstrap/SKILL.md`. Kit kökündeysen ayrıca `skills/kit-yonetimi/SKILL.md`.
 <!-- @end-profile -->
-1. **İlk komut:** `node scripts/kit.mjs open --task "<kullanıcının isteği>"`. `Stack / Skill / Ekip / Mod / Eksik` satırını ilk cevabına **aynen** koy; `Skill: yok` diyorsa skill uydurma.
+1. **İlk komut:** `keel session open --task "<kullanıcının isteği>"`. `Stack / Skill / Ekip / Mod / Eksik` satırını ilk cevabına **aynen** koy; `Skill: yok` diyorsa skill uydurma.
 2. `Denetim` BAŞARISIZ ise yeni işe başlama; "başlangıç kırmızı" diye raporla ve önce onu düzelt. `Committer:` satırı `AJAN KİMLİĞİ` ya da `tanımsız` gösteriyorsa kullanıcıya bir kez sor ("commit'ler hangi ad/e-postayla atılsın?"); cevabı `node <bin>/kit.mjs committer --name "<ad>" --email "<eposta>"` ile makine geneline kaydet (ADR 0034, R13). Kullanıcı "öyle kalsın" derse not et; checkpoint kapısı zaten durdurur.
 3. `Kit hizası` satırı bekleyen değişiklik ya da `Kit güncellemesi` gösteriyorsa veya "kit klasörü bilinmiyor" diyorsa `skills/kit-upgrade/SKILL.md`'ye geç (kullanıcı başka iş istediyse önce onu sor).
 4. `Platform` satırının gösterdiği adaptörü oku; platform belirlenmediyse `.agents/adapters/README.md` tablosundan kendininkini seç (yoksa `_template.md` ile ekle; kopya talimat dosyası üretme).

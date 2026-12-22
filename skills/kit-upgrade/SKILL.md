@@ -26,7 +26,7 @@ metadata:
 
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
-1. Kit klasörü bilinmiyorsa kullanıcıya sor; sonra `KEEL_KIT_DIR=<kit>` ile `node scripts/kit.mjs open` komutunu tekrarla. Kalıcı kayıt için kit klasöründe `node <kit>/scripts/kit.mjs install` (araçlarda `kit-kurulum` skill'i).
+1. Kit klasörü bilinmiyorsa kullanıcıya sor; sonra `KEEL_KIT_DIR=<kit>` ile `keel session open` komutunu tekrarla. Kalıcı kayıt için kit klasöründe `node <kit>/scripts/kit.mjs install` (araçlarda `kit-kurulum` skill'i).
 2. Plan: `node scripts/kit.mjs upgrade --dry-run`. Satırlar: `[ekle]`, `[güncelle]`, `[ez+arşiv]` (elle değişmiş kit dosyası; eski hali arşive), `[arşive]` (kitten kalkan dosya), `[blok]` (AGENTS.md kit bölümü), `[hizala]` (araç köprüleri, hook'lar, `.gitignore`), `[kirli]` (yazılacak dosyada commit'lenmemiş değişiklik — ADR 0035), `[manual]` (elle çözülecek).
 3. Uygula: `node scripts/kit.mjs upgrade`. Kilitsiz eski projede bu komut önce adopt yapar (geriye dönük kilit ve AGENTS.md bloğu). `[kirli]` satırı varsa uygulama dosyaya dokunmadan durur: önce o değişiklikleri commit'le; bilinçli geçiş için `--allow-dirty` ver — her kirli dosyanın yükseltme öncesi hali `<arşiv>/oncesi/<yol>` altına kopyalanır.
 4. Yükseltme hiçbir dosyayı silmez: ezilen ve kalkan dosyaların eski hali `[arşiv]` satırındaki `.agentwork/archive/<zaman>-<eski>-to-<yeni>/` klasöründedir, listesi `ARCHIVE.md`'de. Her `[manual]` satırında farkı incele (`git diff --no-index <arşiv>/<dosya> <dosya>`), projeye özel kısmı proje dosyasına (proje bölümü, proje skill'i, `docs/`) taşı; kit dosyasına geri yazma. Arşivi silme; birkaç sürüm karşılaştırma için durur, git dışıdır.

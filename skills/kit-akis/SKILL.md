@@ -20,7 +20,7 @@ metadata:
 
 ## 2. Girdiler
 <!-- @id:INPUTS @required:true -->
-- `node scripts/kit.mjs open --task "<istek>"` çıktısı: `Stack / Skill / Ekip / Mod / Eksik`, `Kit hizası`, `Dal stratejisi`, `Denetim`
+- `keel session open --task "<istek>"` çıktısı: `Stack / Skill / Ekip / Mod / Eksik`, `Kit hizası`, `Dal stratejisi`, `Denetim`
 - `AGENTS.md` §2 değişmez kurallar
 - `CONTEXT.md` → Sıradaki adım
 <!-- @end -->
