@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-22
-- **Son iş:** docs(handoff): record commit-msg block change and develop-master merge
+- **Son iş:** docs(handoff): close session — queue Q-016, lifecycle distribution note
 - **Durum:** develop/master GitHub (`cihadkocasahan/keel`) ve Gitea'da senkron; tüm geçmiş Conventional Commits İngilizce'ye çevrildi ve force-push edildi (SHA'lar değişti); `v0.47.0` etiketi master'da; CHANGELOG `[Unreleased]` 0.45–0.47 + bu turun kayıtlarını taşıyor.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -44,17 +44,26 @@
 - 2026-12-22 — docs: session close — committer guard rollout, gitea push, github cleanup, history normalize
 - 2026-12-22 — fix(hooks): commit-msg blocks agent signature trailers instead of warning (ADR 0034)
 - 2026-12-22 — docs(handoff): record commit-msg block change and develop-master merge
+- 2026-12-22 — feat(sessions): commit traceability trailers, stale-session open report, session resume/show (Q-007, ADR 0033)
+- 2026-12-22 — feat(verify): i18n hardcoded-string WARN rule (Q-015, R38)
+- 2026-12-22 — feat(open): deterministic work-mode decision (Q-010)
+- 2026-12-22 — feat(kit): dirty-write guard for upgrade and adopt, scoped verify gate for selective commits (Q-012, ADR 0035)
+- 2026-12-22 — feat(kit): runtime decision/approval ledger — karar command, onay-scoped critical gate, open list (Q-008)
+- 2026-12-22 — docs(context): record Q-008 distribution to products
+- 2026-12-22 — feat(session): code-name ids, close-means-push, R14 open-session reminder
+- 2026-12-22 — docs(handoff): close session — queue Q-016, lifecycle distribution note
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
 - `v0.47.0` etiketlendi (2026-12-21); CHANGELOG'da `[0.47.0]` sürüm başlığı henüz ayrılmadı — istenirse `kit.mjs fill changelog` ile düzenlenir.
 - Projelerde kullanıcı kararı bekleyenler: eski `scripts/*.ps1` kit kopyaları (silme adayı), bazı projelerde açık Devin oturumu, `branchStrategy` farkı (master'da çalışılıyor), eski mutlak yol referansı ve başka işle karışık commit'siz çalışma ağaçları (adlar genelleştirildi).
-- Kit eksikleri sırada: Q-012 (upgrade kirli dosyaya yazmasın; checkpoint kapısı yalnız seçileni ölçsün), Q-013 (bayat sourceKit), `queue done Q-NNN` aktif işte çalışmıyor.
+- Kit eksikleri sırada: Q-013 (bayat sourceKit yolu — Değerlendirilecek), `queue done Q-NNN` aktif işte çalışmıyor.
+- Q-016 eklendi (Değerlendirilecek): ölü/sahipsiz yer taraması — codedna dead-code + knip/vulture.
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
 
-Keel 0.47.0 bütün projelerde (13 proje, 2026-12-17); Q-006 kapandı. Sıradaki iş Q-007, SPR-001 (ADR 0033): önce Değerlendirilecek'teki Q-012/Q-013'ü önceliklendir (`node scripts/kit.mjs queue`), sonra `node scripts/kit.mjs queue start` ve `node scripts/kit.mjs sprint open 001`.
+Keel 0.47.0 bütün projelerde (15 repo, 2026-12-22); committer guard + commit-msg bloklaması yayında, Q-007 kapandı (Session/Agent/Work trailer'ları, session show, open bayat oturum raporu, session resume), Q-015 kapandı (verify R38 i18n sabit-metin WARN'ı, `scripts/lib/i18n.mjs`), Q-010 kapandı (modplan.mjs deterministik mod kararı — open `Mod:` satırı + talimat defteri `Mod:` alanı), Q-012 kapandı (ADR 0035 kirli-dosya bekçisi: upgrade `--allow-dirty`+`oncesi/` arşivi, checkpoint seçici verify), Q-008 kapandı (karar.mjs + `kit.mjs karar`: ajan/kullanici sınıfı, onay-kapsam eşleşmesi checkpoint kritik yüzeyde, geri-al, open Kararlar satırı). Sıradaki iş Q-011 (kendi kendini geliştiren yapılandırma — P1), sonra Q-009; Değerlendirilecek'teki sourceKit yolu bir maddesi kaldı (`node scripts/kit.mjs queue`). Q-010/Q-012/Q-008 ürünlere dağıtıldı (14 repo, Gitea senkron). Oturum yaşam döngüsü netleşti (2026-12-22): kimlik kod adı (`sıfat-isim-4hex`), "oturum kapat" = handoff+commit+push (session-close §3), R14 — kapalıyken yazım öncesi open+session start önerilir (open `Oturum: yok` satırı + checkpoint `not:` hatırlatması; otomatik açılmaz); 15 ürüne dağıtıldı (proje-i dahil, Gitea senkron).
 
 <!-- @end -->
 ## 4. Tuzaklar

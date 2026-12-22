@@ -143,6 +143,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs index` | INDEX.md üretir; --check güncel mi |
 | `node scripts/kit.mjs init` | [kit] yeni proje kurar: lite (varsayılan, etkileşimsiz) veya --profile full |
 | `node scripts/kit.mjs install` | [kit] makine kurulumu: kit klasörünü kaydeder (KEEL_KIT_DIR + yapılandırma), araçlara global skill, kit komutu |
+| `node scripts/kit.mjs karar` | çalışma zamanı karar/onay günlüğü (Q-008): ajan sınıfı anında yazılır, kullanıcı sınıfı onaysız durur |
 | `node scripts/kit.mjs lock` | [kit] projeye .agents/kit.lock.json yazar; kit dosyaları birebir aynı değilse yazmaz |
 | `node scripts/kit.mjs manifest` | [kit] projeye yazılan dosyaların haritası + SHA-256 |
 | `node scripts/kit.mjs memory-sink` | tur notunu yerel belleğe (.agentwork/memory), varsa mem0'a yazar |
@@ -209,6 +210,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0032-rename-to-keel.md` | ADR 0032 — Rename the kit to Keel |
 | `docs/adr/0033-self-governance.md` | ADR 0033 — Keel self-governance: session traceability, decision rules, self-evolving configuration |
 | `docs/adr/0034-committer-guard.md` | ADR 0034 — Committer guard: ajanlar kullanıcı kimliğiyle commit atar |
+| `docs/adr/0035-dirty-write-guard-upgrade-ve-checkpoint-kirli-dosyaya-dokunmaz.md` | ADR 0035 — Dirty-write guard: upgrade ve checkpoint kirli dosyaya dokunmaz |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/handoff.md` | Handoff — Keel |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
@@ -261,4 +263,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 58 · Ekip: 3 · Script: 48 · Doküman: 52
+- Şablon: 15 · Şema: 14 · Skill: 58 · Ekip: 3 · Script: 49 · Doküman: 53

@@ -344,7 +344,7 @@ export async function planAdopt(kitRoot, target, { git = true } = {}) {
   return { target, profile, lock, unknown, manual, agents };
 }
 
-export async function adoptProject(kitRoot, target, { dryRun = false, git = true, check = true } = {}) {
+export async function adoptProject(kitRoot, target, { dryRun = false, git = true, check = true, allowDirty = false } = {}) {
   const adopt = await planAdopt(kitRoot, target, { git });
   if (!dryRun) {
     if (adopt.agents) {
@@ -355,16 +355,16 @@ export async function adoptProject(kitRoot, target, { dryRun = false, git = true
   }
   const plan = await planUpgrade(kitRoot, target, { git, lock: adopt.lock, agentsText: dryRun && adopt.agents ? adopt.agents.text : null });
   if (!dryRun) {
-    await applyUpgrade(kitRoot, plan);
+    await applyUpgrade(kitRoot, plan, { allowDirty });
     if (check) plan.check = checkAfterUpgrade(kitRoot, target, { profile: plan.profile, skip: (rel) => plan._internal.manifest.files[rel]?.owner === 'kit' });
   }
   return { adopt, plan };
 }
 
-export async function runAdoptCli({ kitRoot, target, dryRun, asJson }) {
+export async function runAdoptCli({ kitRoot, target, dryRun, asJson, allowDirty = false }) {
   if (!target) { console.error('adopt: proje klasörü gerekli — node scripts/kit.mjs adopt <proje> [--dry-run]'); return 2; }
   let r;
-  try { r = await adoptProject(kitRoot, target, { dryRun }); }
+  try { r = await adoptProject(kitRoot, target, { dryRun, allowDirty }); }
   catch (e) { console.error(`adopt: ${e.message}`); return e.exitCode ?? 2; }
   const { adopt, plan } = r;
   if (asJson) {

@@ -9,6 +9,7 @@ import { buildGraph, checkGraph, GRAPH_PATH } from './graph.mjs';
 import { blocking, describe, scanEncoding } from './encoding.mjs';
 import { readConfig } from './util.mjs';
 import { committerStatus } from './committer.mjs';
+import { scanI18n } from './i18n.mjs';
 
 // .agentwork: araç çalışma klasörü; worktrees/.qoder/samples: dış ajan iş ağacı ve örnek dokümanlar — denetim dışı.
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.answers', 'templates', '.agentwork', '.zwork', 'worktrees', '.qoder', 'samples']);
@@ -159,6 +160,16 @@ export function verify(rootArg, { env = process.env } = {}) {
     committer(r) {
       const st = committerStatus(root, { env });
       if (st.agent || st.envAgent) add(r.severity, r.id, `${r.message} — ${st.name || '?'} <${st.email || '?'}>`, '.git/config');
+    },
+    // i18n (Q-015): projede çeviri altyapısı (i18n/l10n/locale klasörü, .arb,
+    // app_localizations, data-i18n vb.) varken UI kaynaklarındaki sabit metinler
+    // WARN. Altyapı yoksa sessiz — her proje i18n kullanmak zorunda değil.
+    // arg1: taranacak alt klasör ('.' = kök).
+    i18n(r, target) {
+      const scanRoot = target && existsSync(target) ? target : root;
+      const res = scanI18n(scanRoot);
+      if (!res.infra) return;
+      for (const f of res.findings) add(r.severity, r.id, `${r.message} — ${f.message}`, f.file);
     },
     'skill-kinds'(r) {
       const rulesPath = path.join(root, '.agents/rules/skills.rules');

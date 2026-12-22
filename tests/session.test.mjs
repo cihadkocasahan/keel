@@ -24,7 +24,7 @@ test('start: kayıt, kimlik son satırda, kapsam normalize edilir', () => withTe
   const r = session(root, 'start', '--agent=ajan', '--scope=./src/, docs/a.md', '--stage=Build');
   assert.equal(r.status, 0, r.stderr);
   const id = idOf(r);
-  assert.match(id, /^\d{8}-\d{6}-[0-9a-f]{32}$/);
+  assert.match(id, /^[a-z]+-[a-z]+-[0-9a-f]{4}$/, 'okunabilir kod adı (Q-008 devamı)');
   const s = state(root);
   assert.equal(s.schema, 1);
   assert.deepEqual(s.sessions[0].scope, ['src', 'docs/a.md']);
@@ -73,6 +73,16 @@ test('heartbeat, end ile devir, show ve tek seferlik devralma', () => withTemp((
   assert.deepEqual(taken.scope, ['src'], 'kapsam devirden gelir');
   assert.equal(taken.stage, 'verify');
   assert.notEqual(session(root, 'start', '--agent=b', `--from-handoff=${id}`).status, 0, 'devir iki kez alınmaz');
+}));
+
+test('show aktif oturum kimliğini de bulur (Q-007)', () => withTemp((root) => {
+  const id = idOf(session(root, 'start', '--agent=a', '--scope=src'));
+  const show = session(root, 'show', `--id=${id}`);
+  assert.equal(show.status, 0, show.stderr);
+  const shown = JSON.parse(show.stdout);
+  assert.equal(shown.id, id);
+  assert.equal(shown.status, 'active');
+  assert.equal(shown.agent, 'a');
 }));
 
 test('release ve list', () => withTemp((root) => {

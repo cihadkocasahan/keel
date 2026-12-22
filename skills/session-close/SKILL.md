@@ -2,8 +2,8 @@
 name: session-close
 description: "Oturum kapanışında çalışır: doğrulamayı yeşile alır, canlı durumu, changelog'u ve devir notunu yazar, oturum kaydını kapatır; bir sonraki oturumun sıfırdan başlamasını engeller. İş bittiğinde, oturum kapanırken veya başka ajana devretmeden önce kullanılır."
 metadata:
-  version: 0.6.0
-  updated: 2026-12-12
+  version: 0.7.0
+  updated: 2026-12-22
   based_on: kit-akis
 ---
 
@@ -36,13 +36,14 @@ metadata:
 6. Oturum kaydı açtıysan kapat: `node scripts/kit.mjs session end --id <kimlik> --summary "<biten ve kalan>" --next "<komut>"`; başka ajana devrediyorsan `--to-agent "<ad>" --verification "<komut ve sonuç>"` ekle ve kimliği ilet. Oturumun kendi çalışma ağacı ve dalı varsa (izole oturum) iş bittiğinde `--merge` ekle: iş dalındaki yenileri dalına alır, `verify --strict` koşar, iş dalına `--no-ff` birleştirir, ağacı ve dalı siler. Çakışırsa durur ve oturum açık kalır: ağaçta `git merge <iş dalı>` ile çöz, commit et, yeniden dene. Devrederken `--merge` verme; devralan `session start --from-handoff <kimlik>` ile aynı ağaçta sürer (ADR 0025). Projede uzak dal modu açıksa (`agent.config.json` → `sessionRemote`, ayrı klonlar ve bulut ajanları) `--merge` dalı uzağa **teslim eder**; iş dalına birleştirme iş dalının bulunduğu klonda `session merge --id <kimlik>` (ya da `--all`) ile yapılır ve iş dalını uzağa göndermek kullanıcının adımıdır (ADR 0026).
 7. Kapanış denetimi: `node scripts/kit.mjs context close --compact` (çıkış kodu sorun sayısıdır; 0 olmalı).
 8. Son durumu `checkpoint-commit` ile commitle (yalnız durum ve devir dosyaları).
-9. İsteğe bağlı: tekrar eden tuzaklar için `node scripts/kit.mjs session-retro --last 5`.
+9. Push: `git fetch --all` + her remote için ayrışma ölçümü (R11), sonra tüm remote'lara push. Kapanış "oturumu kapat" demek handoff + commit + push demektir; push'suz kapanış tamamlanmamıştır.
+10. İsteğe bağlı: tekrar eden tuzaklar için `node scripts/kit.mjs session-retro --last 5`.
 <!-- @end -->
 
 ## 4. Çıktılar
 <!-- @id:OUTPUTS @required:true -->
 - Güncel `CONTEXT.md`, `CHANGELOG.md`, `docs/handoff.md`; kapalı oturum kaydı (izole oturumda iş dalına birleşmiş dal)
-- Kapanış commit'i
+- Kapanış commit'i ve push'lanmış remote'lar
 <!-- @end -->
 
 ## 5. Kontrol listesi
@@ -51,6 +52,7 @@ metadata:
 - [ ] `CONTEXT.md` "Sıradaki adım" tek komut içeriyor
 - [ ] `docs/handoff.md` 30 satırı geçmiyor
 - [ ] Oturum kaydı kapandı, `context close` 0
+- [ ] Kapanış commit'i atıldı ve remote'lara push'landı
 <!-- @end -->
 
 ## 6. Yapma

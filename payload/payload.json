@@ -101,7 +101,10 @@
       ".agents/adapters/devin.md": ".agents/adapters/devin.md",
       ".agents/adapters/antigravity.md": ".agents/adapters/antigravity.md",
       "skills/README.md": "skills/README.md",
-      ".agents/user-profile.template.md": ".agents/user-profile.template.md"
+      ".agents/user-profile.template.md": ".agents/user-profile.template.md",
+      ".agents/bin/lib/i18n.mjs": "scripts/lib/i18n.mjs",
+      ".agents/bin/lib/modplan.mjs": "scripts/lib/modplan.mjs",
+      ".agents/bin/lib/karar.mjs": "scripts/lib/karar.mjs"
     },
     "packs": {
       "base": [
@@ -205,7 +208,8 @@
       "scripts/lib/session-retro.mjs": ".agents/bin/lib/session-retro.mjs",
       "scripts/lib/project-workflow.mjs": ".agents/bin/lib/project-workflow.mjs",
       "scripts/lib/profile.mjs": ".agents/bin/lib/profile.mjs",
-      "scripts/lib/committer.mjs": ".agents/bin/lib/committer.mjs"
+      "scripts/lib/committer.mjs": ".agents/bin/lib/committer.mjs",
+      "scripts/lib/karar.mjs": ".agents/bin/lib/karar.mjs"
     }
   },
   "full": {

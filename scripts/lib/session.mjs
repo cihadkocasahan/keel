@@ -2,7 +2,7 @@
 //
 //   node scripts/kit.mjs session start --agent <ad> (--scope "a/,b.rs" | --scope-from <dosya> | --from-handoff <kimlik>)
 //                                      [--stage plan|build|verify|review|release] [--force] [--isolate | --no-isolate]
-//   node scripts/kit.mjs session heartbeat --id <kimlik> [--stage ...]
+//   node scripts/kit.mjs session heartbeat --id <kimlik> [--stage ...]   (resume: bayat oturumu sürdürme takma adı)
 //   node scripts/kit.mjs session end --id <kimlik> [--merge [--skip-gates]] [--summary ".."] [--next ".."] [--to-agent <ad>] [--verification ".."]
 //   node scripts/kit.mjs session release --id <kimlik> [--reason ".."]
 //   node scripts/kit.mjs session list [--stale-hours 4] | show --id <kimlik> | redact
@@ -12,6 +12,22 @@
 // Kayıt: .agents/sessions.json (aktif ve son oturumlar), .agents/logs/sessions.jsonl (kapanan her oturum).
 // Paralel oturum (başka aktif oturum varken ya da --isolate) kendi git worktree'sinde ve kısa ömürlü dalında
 // çalışır; `end --merge` dalı stratejinin iş dalına birleştirir (worktree.mjs). Kayıt hep ana çalışma ağacındadır.
+// Oturum kimliği okunabilir kod adıdır: `<sıfat>-<isim>-<4hex>`; GUID yerine
+// konuşulabilir/deftere yazılabilir ad. Çakışma durumunda yeniden çekilir, sonra sayaç eklenir.
+const KOD_ADJ = 'amber astral balmy brisk calm cedar crisp delta eager ember factual gentle golden hale ivory jade jovial keen lucid maple mellow noble onyx opal prime quartz quick rapid royal sable solar stern tidal timber urbane vivid warm western yarrow zealous'.split(' ');
+const KOD_NOUN = 'anchor badger beacon birch comet cove cypress delta ember falcon fern fjord garnet harbor heron holly indigo iris juniper kestrel lagoon larch laurel lotus lumen maple meadow mist nova nimbus oak orchid otter pebble pine plume prairie quartz raven reed ridge river robin sable sage sorrel spruce summit terra thistle timber triton tulip urchin velvet vine vista willow wren yarrow'.split(' ');
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+export function codeNameId(sessions = []) {
+  const taken = new Set(sessions.map((s) => s.id));
+  for (let i = 0; i < 30; i++) {
+    const id = `${pick(KOD_ADJ)}-${pick(KOD_NOUN)}-${randomUUID().replace(/-/g, '').slice(0, 4)}`;
+    if (!taken.has(id)) return id;
+  }
+  let n = 2;
+  while (taken.has(`oturum-${n}`)) n++;
+  return `oturum-${n}`;
+}
+
 // Uzak dal modunda (ADR 0026, session-remote.mjs) kayıt uzaktaki refs/kit/sessions başvurusunda paylaşılır,
 // her oturum izole açılır, `end --merge` dalı uzağa teslim eder, `session merge` iş dalının olduğu klonda birleştirir.
 // scripts/session.ps1 aynı komutları bu modüle devreden ince sarmalayıcıdır.
@@ -23,7 +39,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readStrategy, STRATEGIES, DEFAULT_STRATEGY } from './branch.mjs';
-import { hasTool, isoLocal, readText, sleep, stamp, toolRel, withProjectLock, writeAtomic } from './util.mjs';
+import { hasTool, isoLocal, readText, sleep, toolRel, withProjectLock, writeAtomic } from './util.mjs';
 import {
   addWorktree, branchSlug, coordRoot, currentBranch, dirtyFiles, gitIn, hasHead, hasLocalBranch, isAncestor,
   mergeInto, removeWorktree, repoInfo, samePath, worktreeOf, worktreeTop,
@@ -34,7 +50,7 @@ import {
 } from './session-remote.mjs';
 
 export const STAGES = ['plan', 'build', 'verify', 'review', 'release'];
-const ACTIONS = ['start', 'heartbeat', 'end', 'release', 'list', 'show', 'redact', 'merge', 'remote'];
+const ACTIONS = ['start', 'heartbeat', 'resume', 'end', 'release', 'list', 'show', 'redact', 'merge', 'remote'];
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 
 // ── Gizli bilgi temizliği: özet, sıradaki adım ve doğrulama metninde parola / anahtar kalmaz ──
@@ -602,7 +618,7 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
           L(`[UYARI] --force ile gecildi: ${msg}`);
         }
 
-        const id = `${stamp()}-${randomUUID().replace(/-/g, '')}`;
+        const id = codeNameId(sessions);
         const others = sessions.filter((x) => x.status === 'active');
         const isolate = o.isolate ?? (ctx.remote ? true : undefined);
         const iso = planIsolation(coord, { id, agent, sessions, others, source: handoffSource, isolate, remote: ctx.remote });
@@ -642,14 +658,15 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
         return 0;
       }
 
-      case 'heartbeat': {
-        if (!o.id) throw fail('Heartbeat icin --id zorunludur.');
+      case 'heartbeat': case 'resume': {
+        // resume: bayat oturumu sürdürme takma adı (ADR 0033, Q-007) — heartbeat ile aynı kayıt.
+        if (!o.id) throw fail(`${action} için --id zorunludur.`);
         const s = active(o.id);
         if (!s) throw fail(`Aktif oturum bulunamadi: ${o.id}`);
         s.heartbeatAt = now;
         if (o.stage) s.stage = o.stage;
-        ctx.save(`heartbeat ${o.id}`);
-        L(`[session] heartbeat guncellendi: ${o.id}`);
+        ctx.save(`${action} ${o.id}`);
+        L(`[session] ${action === 'resume' ? 'surduruldu' : 'heartbeat guncellendi'}: ${o.id}`);
         return 0;
       }
 
@@ -753,8 +770,9 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
 
       case 'show': {
         if (!o.id) throw fail('Show için --id zorunludur.');
-        const e = findClosed(coord, sessions, o.id);
-        if (!e) throw fail(`Devir bulunamadı: ${o.id}`);
+        // Kimlik önce aktif/kayıtlı oturumlarda, sonra kapanan devirlerde aranır (Q-007: yalnız devir aramak yetmiyordu).
+        const e = sessions.find((x) => x.id === o.id) ?? findClosed(coord, sessions, o.id);
+        if (!e) throw fail(`Oturum bulunamadı: ${o.id}`);
         const c = { ...e };
         protectRecord(c);
         L(JSON.stringify(c, null, 2));

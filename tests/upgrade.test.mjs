@@ -229,6 +229,38 @@ test('eski yükseltmeden kalan .kit-new dosyası arşive toplanır', () => withF
   assert.equal(read(project, `${plan.archive}/.agents/bin/a.ps1.kit-new`), 'a eski kit-new\n');
 }));
 
+test('Q-012: kirli yazma hedefi reddedilir; --allow-dirty önceki hali arşive alır', () => withFixture(async ({ kit, project }) => {
+  const g = (...a) => spawnSync('git', ['-C', project, ...a], { encoding: 'utf8' });
+  g('init', '-q');
+  g('config', 'user.name', 't'); g('config', 'user.email', 't@t'); g('config', 'core.autocrlf', 'false');
+  g('add', '-A'); g('commit', '-q', '-m', 'init');
+  writeKit(kit, '1.1.0', v2Files, { block: 'Kit kuralı v2' });
+  put(project, '.agents/bin/a.ps1', 'a kirli\n'); // replace adayı + kirli
+  writeFileSync(path.join(project, 'AGENTS.md'), read(project, 'AGENTS.md') + 'proje notu\n'); // blok dışı elle değişiklik → block + kirli
+  put(project, 'notlar.txt', 'commit edilmeyecek not\n'); // kirli ama yazma hedefi değil
+
+  const plan = await planUpgrade(kit, project, { git: false });
+  assert.deepEqual(plan.dirtyWrite, ['.agents/bin/a.ps1', 'AGENTS.md']);
+
+  await assert.rejects(upgradeProject(kit, project, { dryRun: false, git: false }),
+    (e) => e.exitCode === 2 && /commit'lenmemiş/.test(e.message));
+  assert.equal(read(project, '.agents/bin/a.ps1'), 'a kirli\n', 'ret sonrası dosya dokunulmadı');
+  assert.match(read(project, 'AGENTS.md'), /proje notu/);
+
+  // dry-run da planı gösterir, yazmaz
+  const dry = await planUpgrade(kit, project, { git: false });
+  assert.deepEqual(dry.dirtyWrite, plan.dirtyWrite);
+
+  await upgradeProject(kit, project, { dryRun: false, git: false, allowDirty: true });
+  assert.equal(read(project, '.agents/bin/a.ps1'), 'a v2\n');
+  const archDir = readdirSync(path.join(project, '.agentwork/archive'))
+    .filter((d) => d.includes('1.1.0')).sort().at(-1);
+  assert.ok(archDir, 'yükseltme arşivi var');
+  const once = read(project, `.agentwork/archive/${archDir}/oncesi/AGENTS.md`);
+  assert.match(once, /proje notu/, 'kirli AGENTS.md önceki hali oncesi/ altında');
+  assert.equal(read(project, `.agentwork/archive/${archDir}/.agents/bin/a.ps1`), 'a kirli\n', 'replace arşivi kirli hali tutar');
+}));
+
 test('0.43.0 göçü: .zwork/ içeriği .agentwork/ altına taşınır, çakışan ezilmez', async () => {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-zw-'));
   try {

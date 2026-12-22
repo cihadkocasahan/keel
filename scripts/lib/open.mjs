@@ -1,9 +1,11 @@
 // open.mjs — oturum açılış raporu. Ajanın ezberden yazdığı "Stack / Skill / Ekip / Mod / Eksik"
 // satırını diskten ölçerek üretir; uyan skill yoksa "yok" der, uydurmaz.
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { loadSessions, pathWithin, sessionTree } from './session.mjs';
 import { verify } from './verify.mjs';
 import { checkBranches, readStrategy } from './branch.mjs';
 import { LOCK_PATH, lockStatus, readLock, validateLock } from './lock.mjs';
@@ -13,6 +15,8 @@ import { formatSummary, queueSummary } from './queue.mjs';
 import { activeLinks } from './graph.mjs';
 import { formatTalimatSummary, talimatSummary } from './talimat.mjs';
 import { committerStatus, formatStatus, machineCommitter } from './committer.mjs';
+import { decideMode } from './modplan.mjs';
+import { recentEntries } from './karar.mjs';
 
 const read = (p) => readFileSync(p, 'utf8').replace(/^\uFEFF/, '');
 const json = (p) => { try { return JSON.parse(read(p)); } catch { return null; } };
@@ -164,6 +168,15 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
   if (!stack) missing.push('stack [?]');
   if (q === null && ctx) missing.push('CONTEXT "## Açık sorular" bölümü');
 
+  const qs = queueSummary(root);
+  // Q-010: mod kararı deterministik (modplan.mjs) — görev metni, yoksa aktif iş,
+  // o da yoksa CONTEXT NEXT. open ve talimat defteri aynı kararı gösterir.
+  const planText = task || (qs.active && qs.active.text) || nextStep(ctx);
+  const modeDecide = decideMode({ task: planText, env, root });
+  modeDecide.source = task ? 'görev' : qs.active ? 'iş sırası' : 'CONTEXT';
+
+  const sess = sessionReport(root);
+
   return {
     root, kitVersion: card.kitVersion || '', profile: card.profile || card.kind || '', stack,
     platform: plat, adapter,
@@ -176,10 +189,14 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     memory: findMem0({ root, env, home: home ?? env.USERPROFILE ?? env.HOME }),
     branch: { strategy: readStrategy(root).name ?? 'geçersiz', notes: checkBranches(root).filter((f) => f.severity === 'INFO').map((f) => f.message) },
     briefMissing: thinBrief,
-    queue: queueSummary(root),
+    queue: qs,
+    modeDecide,
     links: (() => { try { return activeLinks(root); } catch { return null; } })(),
     talimat: talimatSummary(root),
+    kararlar: recentEntries(root, 5),
     committer: { status: committerStatus(root, { env }), machine: machineCommitter({ env, home: home ?? env.USERPROFILE ?? env.HOME }) },
+    stale: sess.stale,
+    sessionActive: sess.active,
     missing,
   };
 }
@@ -196,6 +213,38 @@ function kitLock(root) {
   return { state: drift.length ? 'drift' : 'clean', version: lock.kit.version, drift: drift.map((e) => e.path) };
 }
 
+const STALE_HOURS = 4;
+const hoursSince = (iso) => { const t = Date.parse(iso); return Number.isNaN(t) ? NaN : (Date.now() - t) / 3600000; };
+
+// Bayat aktif oturumlar (ADR 0033, Q-007): kapsam, son sinyal yaşı, `Session:` trailer'lı commit'ler,
+// kapsamdaki commit'lenmemiş değişiklikler ve worktree. open raporunda karar istenir; sessizce atlanmaz.
+function sessionReport(root) {
+  let sessions;
+  try { sessions = loadSessions(root); } catch { return { stale: [], active: 0 }; }
+  return {
+    stale: sessions
+      .filter((s) => s.status === 'active' && hoursSince(s.heartbeatAt) >= STALE_HOURS)
+      .map((s) => {
+      const tree = sessionTree(s, root);
+      const info = {
+        id: s.id, agent: s.agent || '', stage: s.stage || '', scope: [].concat(s.scope ?? []),
+        heartbeatAt: s.heartbeatAt || '', ageHours: Math.floor(hoursSince(s.heartbeatAt)),
+        branch: s.branch || '', worktree: s.worktree || '', commits: [], dirty: [],
+      };
+      if (!tree || !existsSync(tree)) return info;
+      const lg = spawnSync('git', ['-C', tree, 'log', '--grep', `Session: ${s.id}`, '--format=%h %s', '-n', '10'], { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
+      if (lg.status === 0) info.commits = lg.stdout.split(/\r?\n/).filter(Boolean);
+      const st = spawnSync('git', ['-C', tree, 'status', '--porcelain'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+      if (st.status === 0) {
+        info.dirty = st.stdout.split(/\r?\n/).filter(Boolean).map((l) => l.slice(3).replace(/^"|"$/g, ''))
+          .filter((p) => info.scope.some((sc) => pathWithin(p.replace(/\\/g, '/'), sc))).slice(0, 10);
+      }
+      return info;
+      }),
+    active: sessions.filter((s) => s.status === 'active').length,
+  };
+}
+
 export function formatOpen(r) {
   const skill = r.skills.matches.length
     ? r.skills.matches.map((s) => `${s.name} (${s.scope}; ${s.why.join(', ')})`).join(', ')
@@ -207,7 +256,13 @@ export function formatOpen(r) {
   const lines = [];
   lines.push(`open: ${r.root}  (kit ${r.kitVersion || '?'} · profil ${r.profile || '?'})`);
   lines.push(`Platform: ${r.platform ? `${r.platform.name} (${r.platform.evidence})${r.adapter ? ' → ' + r.adapter : ''}` : 'belirlenmedi → .agents/adapters/README.md tablosundan kendi adaptörünü oku'}`);
-  lines.push(`Stack: ${r.stack || '[?]'} / Skill: ${skill} / Ekip: ${team} / Mod: tek ajan; Review/Release → ekip + bağımsız inceleme / Eksik: ${eksik.length ? eksik.join('; ') : 'yok'}`);
+  const d = r.modeDecide || { effective: 'tek-ajan', mod: 'tek-ajan', reason: '', parts: [] };
+  const modText = d.effective === 'subagent'
+    ? `subagent — ${d.reason} (parçalar: ${d.parts.join(' | ')})`
+    : d.mod === 'subagent'
+      ? `tek ajan — öneri subagent ama ${d.reason} (parçalar: ${d.parts.join(' | ')})`
+      : `tek ajan${d.reason ? ` — ${d.reason}` : ''}`;
+  lines.push(`Stack: ${r.stack || '[?]'} / Skill: ${skill} / Ekip: ${team} / Mod: ${modText}; Review/Release → ekip + bağımsız inceleme / Eksik: ${eksik.length ? eksik.join('; ') : 'yok'}`);
   if (r.lock) {
     const l = r.lock;
     lines.push('Kit kilidi: ' + (l.state === 'none' ? `yok (${LOCK_PATH}) — eski düzen; node <kit>/scripts/kit.mjs upgrade <proje> --dry-run (kilitsizse adopt yapar)`
@@ -228,7 +283,25 @@ export function formatOpen(r) {
   // ADR 0023: odak kilidi kalıcı sırada; ajan yeni isteği sıraya alır, aktif iş bitmeden konuyu değiştirmez.
   if (r.queue) lines.push(formatSummary(r.queue, { bin: existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts', skill: existsSync(path.join(r.root, 'skills/odak-sira/SKILL.md')) }));
   if (r.links) lines.push(`Bağlar: ${r.links.id} → ${r.links.out.length ? r.links.out.join(', ') : 'bağ yok (queue link aktif <kimlik>)'}${r.links.in.length ? ` · ona bağlı: ${r.links.in.join(', ')}` : ''} ${r.links.warns ? ` · ${r.links.warns} bağ uyarısı (kit.mjs graph check)` : ''} — ayrıntı: kit.mjs graph --format toon --focus ${r.links.id}`);
+  // R14: oturum kapalıysa yazımdan önce oturum açılması önerilir (otOMatik açılmaz — ajan kararı).
+  if (r.sessionActive === 0) lines.push('Oturum: yok — R14: ilk yazımdan önce open + session start önerilir (session start --agent <ad> --scope <yollar>)');
+  else if (r.sessionActive > 1) lines.push(`Oturum: ${r.sessionActive} aktif`);
+  if (r.stale?.length) {
+    lines.push(`Bayat oturum: ${r.stale.length} — karar ver: sürdür (session resume --id <kimlik>), bırak (session release --id <kimlik>), sahiplen (kapsamı al: session start --agent <ad> --scope <yollar>)`);
+    for (const s of r.stale.slice(0, 3)) {
+      lines.push(`  ${s.id} | ${s.agent}${s.stage ? ` [${s.stage}]` : ''} | kapsam: ${s.scope.join(', ') || '*'} | son sinyal: ${s.heartbeatAt} (${s.ageHours} sa önce)${s.branch ? ` | dal: ${s.branch}` : ''}${s.worktree ? ` | agac: ${s.worktree}` : ''}`);
+      for (const c of s.commits.slice(0, 3)) lines.push(`    commit: ${c}`);
+      if (s.dirty.length) lines.push(`    kapsamda commit'siz: ${s.dirty.length} dosya — ${s.dirty.slice(0, 3).join(', ')}${s.dirty.length > 3 ? ', …' : ''}`);
+      if (!s.commits.length) lines.push('    commit: yok (eski oturum — Session: trailer öncesi)');
+    }
+    if (r.stale.length > 3) lines.push(`  … ${r.stale.length - 3} bayat oturum daha (session list)`);
+  }
   if (r.talimat !== undefined) lines.push(formatTalimatSummary(r.talimat, existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts'));
+  // Q-008: son çalışma zamanı kararları — ajan kararları kullanıcıya sunulur, geri alma karar günlüğünden.
+  if (r.kararlar?.length) {
+    lines.push(`Kararlar: ${r.kararlar.map((k) => `${k.id} ${k.kind === 'onay' ? 'onay' : 'ajan kararı'}${k.reversed ? ' (geri alındı)' : ''} — ${k.what}`).join(' · ')}`);
+    lines.push('  geri al: node <bin>/kit.mjs karar geri-al <K-NNN> --why "<neden>" · yeni: karar add --class ajan|kullanici');
+  }
   if (r.briefMissing && existsSync(path.join(r.root, 'skills/proje-tarifi/SKILL.md'))) lines.push('Proje tarifi: eksik — skills/proje-tarifi/SKILL.md (algılanamayanı kullanıcıya sor: amaç, alan, bitiş ölçütü…; CONTEXT.md ve agent.config.json brief alanına yaz)');
   // ADR 0019: AGENTS.md kısa kural + dizin; akış orkestratör skill'inde. Hook'la açılan araç da bunu görür.
   if (existsSync(path.join(r.root, 'skills/kit-akis/SKILL.md'))) lines.push('Akış: skills/kit-akis/SKILL.md — duruma uyan skill\'i seç (AGENTS.md §3 dizini); araç skill yüklemiyorsa SKILL.md dosyasını oku');

@@ -32,6 +32,18 @@ function withProject(fn) {
 
 const count = (root) => Number(git(root, 'rev-list', '--count', 'HEAD').stdout.trim());
 
+test('seçici commit: verify kapısı yalnız seçilen dosyaları ölçer (Q-012)', () => withProject(({ root, run }) => {
+  mkdirSync(path.join(root, 'src'));
+  writeFileSync(path.join(root, 'src/app.js'), 'console.log(1);\n');
+  writeFileSync(path.join(root, 'bozuk.ps1'), 'Write-Host "ğüş"\n'); // BOM\'suz non-ASCII → encoding FAIL
+  const ok = run('--message=Add app', '--files=src/app.js', '--no-docs=deneme');
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.match(ok.stdout, /CHECKPOINT: TAMAM/);
+  const blocked = run('--message=Add ps1', '--files=bozuk.ps1', '--no-docs=deneme');
+  assert.equal(blocked.status, 1, 'seçilen dosyadaki FAIL commit\'i durdurur');
+  assert.match(blocked.stdout, /verify seçilen dosyalarda/);
+}));
+
 test('kullanım hataları: mesaj yok 2, dosya seçimi yok, virgüllü tek argüman', () => withProject(({ root, run }) => {
   assert.equal(run('--files=a').status, 2);
   assert.notEqual(run('--message=x').status, 0);
@@ -64,13 +76,34 @@ test('dry-run commit atmaz; seçilen dosya kapılardan geçip commit edilir', ()
   assert.match(git(root, 'status', '--porcelain').stdout, /notlar\.txt/, 'seçilmeyen dosya dokunulmadan kalır');
 }));
 
+test('commit trailerları: Session/Agent yazılır, oturum commiti kendi kimliğini taşır (Q-007)', () => withProject(({ root, run, session }) => {
+  writeFileSync(path.join(root, 'a.txt'), 'a\n');
+  const plain = run('--message=Add a', '--files=a.txt', '--skip-gates');
+  assert.equal(plain.status, 0, plain.stdout + plain.stderr);
+  const body = git(root, 'log', '-1', '--format=%b').stdout;
+  assert.match(body, /^Session: none$/m);
+  assert.match(body, /^Agent: \S+/m, 'AI_AGENT env ya da oturum ajanı');
+
+  mkdirSync(path.join(root, 'src'));
+  const id = session('start', '--agent=devin-test', '--scope=src').stdout.trim().split(/\r?\n/).at(-1);
+  writeFileSync(path.join(root, 'src/b.js'), '1\n');
+  const s = run('--message=Add b', '--files=src/b.js', `--session-id=${id}`, '--skip-gates');
+  assert.equal(s.status, 0, s.stdout + s.stderr);
+  const sbody = git(root, 'log', '-1', '--format=%b').stdout;
+  assert.match(sbody, new RegExp(`^Session: ${id}$`, 'm'));
+  assert.match(sbody, /^Agent: devin-test$/m);
+}));
+
 test('kapı kırmızıysa commit atılmaz (verify FAIL)', () => withProject(({ root, run }) => {
   rmSync(path.join(root, '.agents/claims.md'));
   writeFileSync(path.join(root, 'yeni-belge.md'), '# Yeni\n');
-  const r = run('--message=Add doc', '--files=yeni-belge.md');
+  // Q-012: seçici commit'te verify yalnız seçilen dosyaları ölçer; kusur seçime girince durur.
+  const unrelated = run('--message=Add doc', '--files=yeni-belge.md', '--no-docs=deneme');
+  assert.equal(unrelated.status, 0, unrelated.stdout + unrelated.stderr);
+  const r = run('--message=Drop claims', '--files=.agents/claims.md', '--no-docs=deneme');
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /CHECKPOINT: FAIL/);
-  assert.equal(count(root), 1);
+  assert.equal(count(root), 2);
 }));
 
 test('aktif oturumda kapsam dışı ve ortak durum dosyaları reddedilir', () => withProject(({ root, run, session }) => {
@@ -99,6 +132,27 @@ test('kritik yüzey onaysız 2 ile durur; açık onayla geçer', () => withProje
   const ack = run('--message=Add image', '--files=Dockerfile', '--acknowledge-critical', '--no-docs=boş imaj');
   assert.equal(ack.status, 0, ack.stdout + ack.stderr);
   assert.deepEqual(criticalHits(root, ['./Dockerfile', 'src/a.js', 'backups/x']), ['Dockerfile', 'backups/x']);
+}));
+
+test('kritik yüzey kayıtlı kullanıcı onayıyla tekrar sorulmaz (Q-008)', () => withProject(({ root, run }) => {
+  writeFileSync(path.join(root, 'Dockerfile'), 'FROM scratch\n');
+  writeFileSync(path.join(root, 'docs/decisions.md'), [
+    '# Karar günlüğü', '',
+    '## 2026-12-22 — boş imaj kararı', '',
+    '<!-- karar:K-001 class:kullanici -->',
+    '- **Tarih:** 2026-12-22', '- **Sınıf:** kullanıcı onayı', '- **Ne:** boş imaj build', '',
+    '## 2026-12-22 — boş imaj onayı', '',
+    '<!-- onay:K-002 by:kullanıcı for:K-001 -->',
+    '- **Tarih:** 2026-12-22', '- **Sınıf:** kullanıcı onayı', '- **Ne:** boş imaj build',
+    '- **Kapsam:** Dockerfile', '- **Onaylayan:** kullanıcı', '',
+  ].join('\n'));
+  // INDEX.md docs/decisions.md'yi izler: dizini tazeleyip karar günlüğünü de commit'le.
+  spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'index'], { cwd: root, encoding: 'utf8' });
+  git(root, 'add', 'INDEX.md', 'docs/decisions.md'); // Dockerfile değişik kalmalı (seçilecek dosya)
+  git(root, 'commit', '-q', '-m', 'docs: add karar günlüğü');
+  const ok = run('--message=Add image', '--files=Dockerfile', '--no-docs=boş imaj');
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.match(ok.stdout, /\[onay\] kritik yüzey/);
 }));
 
 test('--all devri eşitler, DONE satırı ekler; milestone arşiv devri yazar', () => withProject(({ root, run }) => {

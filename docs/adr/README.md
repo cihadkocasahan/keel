@@ -39,4 +39,5 @@ Kilitli kararlar bu klasörde numaralı olarak tutulur. Yeni karar: `node script
 - [ADR 0032 — Rename the kit to Keel](0032-rename-to-keel.md) · Kabul edildi
 - [ADR 0033 — Keel self-governance: session traceability, decision rules, self-evolving configuration](0033-self-governance.md) · Kabul edildi
 - [ADR 0034 — Committer guard: ajanlar kullanıcı kimliğiyle commit atar](0034-committer-guard.md) · Kabul edildi
+- [ADR 0035 — Dirty-write guard: upgrade ve checkpoint kirli dosyaya dokunmaz](0035-dirty-write-guard-upgrade-ve-checkpoint-kirli-dosyaya-dokunmaz.md) · Kabul edildi
 <!-- adr:list:end -->

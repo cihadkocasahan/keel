@@ -23,8 +23,11 @@ import { verifyEvidence } from './project-workflow.mjs';
 import { docGate } from './doc-check.mjs';
 import { GRAPH_PATH, refreshGraph } from './graph.mjs';
 import { loadLedger, openEntries } from './talimat.mjs';
-import { hasTool, readText, slugify, today, toolRel, withProjectLock } from './util.mjs';
+import { hasTool, detectAgent, readText, slugify, today, toolRel, withProjectLock } from './util.mjs';
+import { queueSummary } from './queue.mjs';
 import { guardCommitter } from './committer.mjs';
+import { verify } from './verify.mjs';
+import { onayKapsar } from './karar.mjs';
 
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 class Exit { constructor(code) { this.code = code; } }
@@ -159,13 +162,42 @@ export function criticalHits(target, selected) {
   return hits;
 }
 
+// verify bulgularını seçilen dosya kümesine indirger (Q-012): seçici commit'te kapı yalnız
+// seçilen dosyaları ölçer; seçilmeyen kirli dosyanın bulgusu commit'i durdurmaz.
+// Dosyasız (proje düzeyi) bulgular her zaman sayılır; dizin bulgusu altındaki seçimi kapsar.
+export function scopeFindings(findings, selected) {
+  const norm = (p) => String(p ?? '').replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '');
+  const sel = selected.map(norm).filter(Boolean);
+  return findings.filter((f) => {
+    const file = norm(f.file);
+    if (!file) return true;
+    return sel.some((s) => file === s || file.startsWith(s + '/') || s.startsWith(file + '/'));
+  });
+}
+
 function gates(kitRoot, target, selected, o, log) {
   const node = process.execPath;
   const cli = path.join(...(hasTool(target, 'kit.mjs') ? [target, toolRel(target, 'kit.mjs')] : [kitRoot, toolRel(kitRoot, 'kit.mjs') ?? 'scripts/kit.mjs']));
   const run = (args) => spawnSync(node, args, { stdio: 'inherit', cwd: target }).status ?? 1;
 
   if (hasTool(target, 'verify.ps1', 'kit.mjs')) {
-    if (run([cli, 'verify', '--root', target, '--strict']) !== 0) { log('CHECKPOINT: FAIL — verify kırmızı, commit atılmadı.'); throw new Exit(1); }
+    if (o.all) {
+      if (run([cli, 'verify', '--root', target, '--strict']) !== 0) { log('CHECKPOINT: FAIL — verify kırmızı, commit atılmadı.'); throw new Exit(1); }
+    } else {
+      // --files/--files-from: verify'ı süreç içinde koşturup bulguları seçime indirger.
+      // --strict eşdeğeri: kapsam içindeki her bulgu (WARN dahil) commit'i durdurur.
+      let res;
+      try { res = verify(target); }
+      catch (e) { log(`CHECKPOINT: FAIL — verify koşulamadı: ${e.message}.`); throw new Exit(1); }
+      const hits = scopeFindings(res.findings ?? [], selected);
+      if (hits.length) {
+        const fails = hits.filter((f) => f.severity === 'FAIL').length;
+        for (const f of hits.slice(0, 12)) log(`  [verify] ${f.severity} ${f.id} ${f.message}${f.file ? ' → ' + f.file : ''}`);
+        if (hits.length > 12) log(`  [verify] … ${hits.length - 12} bulgu daha`);
+        log(`CHECKPOINT: FAIL — verify seçilen dosyalarda ${fails} FAIL / ${hits.length - fails} WARN, commit atılmadı (--all tüm depoyu ölçer).`);
+        throw new Exit(1);
+      }
+    }
   }
   // Oturum içinde INDEX.md ortak üretilen dosyadır: kapsamdaki commit'i durdurmaz, aynı ağaçtaki son oturum
   // kapanırken (`session end`, izole oturumda `session end --merge`) iş dalında tazelenir (ADR 0025).
@@ -190,6 +222,12 @@ function gates(kitRoot, target, selected, o, log) {
 
   const hits = criticalHits(target, selected);
   if (!hits.length) return;
+  // Q-008: docs/decisions.md'de kapsamı karşılayan, geri alınmamış kullanıcı onayı varsa tekrar sormaz.
+  const needed = hits.filter((h) => !onayKapsar(target, h));
+  if (!needed.length) {
+    log(`  [onay] kritik yüzey karar günlüğündeki kullanıcı onayıyla kapsanıyor: ${hits.join(', ')}`);
+    return;
+  }
   if (o.evidence) {
     const head = git(target, ['rev-parse', '--verify', '--quiet', 'HEAD']).stdout.trim();
     if (head) {
@@ -201,7 +239,8 @@ function gates(kitRoot, target, selected, o, log) {
       }
     }
   } else if (!o.acknowledgeCritical) {
-    log(`[INTERRUPT] Kritik yuzey degisikligi tespit edildi: ${hits.join(', ')}`);
+    log(`[INTERRUPT] Kritik yuzey degisikligi tespit edildi: ${needed.join(', ')}`);
+    log('  Kayıtlı onay: node <bin>/kit.mjs karar add --class kullanici --what "<karar>" --kapsam <yol> --approved-by "<kullanıcı>" (onay verilince kapı tekrar sormaz).');
     log('  Devam etmek icin --evidence <review.json> veya kullanici onayiyla --acknowledge-critical verin.');
     throw new Exit(2);
   }
@@ -261,6 +300,8 @@ export async function checkpoint(kitRoot, o, log = console.log) {
       // İzole oturum yalnız kendi çalışma ağacında commit atar; başka ağaçtaki oturumlar bu ağacı paylaşmaz.
       if (own?.worktree && !samePath(own.worktree, target)) throw fail(`Bu oturumun checkpoint'i kendi çalışma ağacında atılır: ${own.worktree}`);
       if (active.some((s) => samePath(sessionTree(s, target), target)) && !own) throw fail('Aktif oturum var. --session-id ve --files zorunludur.');
+      // R14: oturum kapalıyken yazım — hatırlat (bloklamaz; zorunluluk kullanıcı kararı).
+      if (!own && active.length === 0) log('  not: aktif oturum yok — R14: yazımdan önce open + session start önerilir');
       if (o.sessionId && o.milestone) throw fail('Milestone kapanışı için önce aktif oturumları kapatın.');
 
       const cached = git(target, ['-c', 'core.quotePath=false', 'diff', '--cached', '--no-renames', '--name-only', '--relative', '--', '.']);
@@ -348,7 +389,17 @@ export async function checkpoint(kitRoot, o, log = console.log) {
       if (check.status !== 0) throw fail('Seçilen dosyalarda boşluk hatası var.');
 
       const msgFile = path.join(os.tmpdir(), `checkpoint-msg-${randomUUID().replace(/-/g, '')}.txt`);
-      const trailers = [talimat.length ? `Talimat: ${talimat.join(', ')}` : '', o.trivial ? `Trivial: ${o.trivial}` : '', o.noDocs ? `Docs: not updated (${o.noDocs})` : ''].filter(Boolean);
+      // İzlenebilirlik trailer'ları (ADR 0033, Q-007): git log --grep "Session: <kimlik>" oturumun commit'lerini verir.
+      const agent = own?.agent || detectAgent();
+      const workId = queueSummary(target).active?.id ?? '';
+      const trailers = [
+        `Session: ${o.sessionId || 'none'}`,
+        agent ? `Agent: ${agent}` : '',
+        workId ? `Work: ${workId}` : '',
+        talimat.length ? `Talimat: ${talimat.join(', ')}` : '',
+        o.trivial ? `Trivial: ${o.trivial}` : '',
+        o.noDocs ? `Docs: not updated (${o.noDocs})` : '',
+      ].filter(Boolean);
       writeFileSync(msgFile, trailers.length ? `${message.trimEnd()}\n\n${trailers.join('\n')}\n` : message);
       let commit;
       try { commit = git(target, ['--literal-pathspecs', 'commit', '-q', '-F', msgFile, '--only', '--', ...staged], { stdio: 'inherit' }); }

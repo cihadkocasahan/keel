@@ -10,6 +10,13 @@
 //   kitten kalkmış, kilitteki hash ile aynı   → retire   (arşive taşınır, boş klasör kalkar)
 //   kitten kalkmış, elle değiştirilmiş        → retire   (arşive taşınır; manual satırı)
 //   eski yükseltmeden kalan <yol>.kit-new     → retire   (arşive taşınır)
+//
+// Kirli-dosya bekçisi (Q-012): planın yazacağı/sileceği dosyalardan git'te commit'lenmemiş
+// değişikliği olanlar `dirtyWrite`'a girer; uygulama onlara dokunmadan durur (çıkış 2).
+// `--allow-dirty` ile geçilirse her kirli dosyanın yükseltme öncesi hali
+// `<arşiv>/oncesi/<yol>` altına kopyalanır. .kit-new artıkları ve kit defteri
+// (agent.config.json, kit.lock.json, INDEX.md) kapsam dışıdır; göçlerin kendi yazdıkları
+// bu listeye giremez — göçler ctx.archive ile kendi arşivini tutar.
 // Arşiv: .agentwork/archive/<zaman>-<eski>-to-<yeni>/ altında aynı göreli yollar + ARCHIVE.md listesi (workspace.mjs).
 // Hiçbir dosya silinmez; kullanıcı birkaç sürüm boyunca arşivi inceleyip hizalamayı oturtur.
 // seed dosyası projenindir: yalnız yoksa yazılır, hiç silinmez. AGENTS.md'de (lite) yalnız
@@ -211,6 +218,14 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
   const changed = actions.length > 0 || migrations.some((m) => m.changes.length) || projectDocs.length > 0 || adrList || from !== to;
   const index = changed && existsSync(path.join(target, 'INDEX.md'));
 
+  // Q-012 kirli-dosya bekçisi: planın yazacağı/sileceği yollardan git'te commit'lenmemiş
+  // değişikliği olanlar. .kit-new artıkları kit malıdır; sayılmaz. Git yoksa/okunamazsa boş.
+  const dirtySet = gitDirtyPaths(target);
+  const dirtyWrite = dirtySet
+    ? [...new Set(actions.filter((a) => a.owner !== 'leftover').map((a) => a.path))]
+      .filter((rel) => dirtyHit(dirtySet, rel)).sort()
+    : [];
+
   return {
     schema: 1,
     target,
@@ -225,6 +240,7 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
     projectDocs,
     adrList,
     index,
+    dirtyWrite,
     packs: profile === 'lite' ? { list: packs, record: recordPacks } : null,
     _internal: { manifest, lock, rewrites, card },
   };
@@ -239,8 +255,15 @@ function removeEmptyParents(target, rel) {
   }
 }
 
-// Planı uygular: önce göçlerin "before" adımı, sonra dosya tablosu, blok, "after" adımı, kilit ve künye.
-export async function applyUpgrade(kitRoot, plan) {
+// Planı uygular: önce kirli-dosya bekçisi, sonra göçlerin "before" adımı, dosya tablosu, blok, "after".
+export async function applyUpgrade(kitRoot, plan, { allowDirty = false } = {}) {
+  const dirty = plan.dirtyWrite ?? [];
+  if (dirty.length && !allowDirty) {
+    throw Object.assign(new Error(
+      `yazılacak/silinecek dosyalarda commit'lenmemiş değişiklik var (${dirty.length}): ` +
+      `${dirty.slice(0, 12).join(', ')}${dirty.length > 12 ? ', …' : ''} — önce commit'le ya da --allow-dirty ile önceki halleri arşive aldır`),
+      { exitCode: 2 });
+  }
   const { manifest, lock, rewrites, card } = plan._internal;
   const target = plan.target;
   const has = (rel) => Boolean(manifest.files[rel]) || existsSync(path.join(target, rel));
@@ -252,6 +275,19 @@ export async function applyUpgrade(kitRoot, plan) {
   const ctx = { kitRoot, target, dryRun: false, has, lock, manifest, archive: plan.archive };
   const archived = [];
   ctx.recordArchive = (rel, why) => archived.push({ path: rel, why }); // göçün arşive taşıdığı dosya da listeye girer
+  // --allow-dirty: kirli yazma hedeflerinin yükseltme ÖNCESİ hali arşive alınır — göçler ve
+  // dosya tablosu yazmadan önce, tek noktadan (replace/retire'ın kendi arşivi göç sonrası
+  // içeriği yakalayabilir; oncesi/ her zaman gerçek önceki haldir).
+  if (dirty.length) {
+    for (const rel of dirty) {
+      const src = path.join(target, rel);
+      if (!existsSync(src)) continue;
+      const dst = path.join(target, plan.archive, 'oncesi', rel);
+      mkdirSync(path.dirname(dst), { recursive: true });
+      writeFileSync(dst, readFileSync(src));
+      archived.push({ path: `oncesi/${rel}`, why: 'git\'te kirliydi; yükseltme öncesi hali korundu (--allow-dirty)' });
+    }
+  }
   for (const mod of mods) if (typeof mod.before === 'function') await mod.before(ctx);
 
   ensureWorkspace(target);
@@ -361,6 +397,7 @@ export function printPlan(plan, { dryRun, log = console.log }) {
   if (plan.adrList) log('  [hizala] docs/adr/README.md (ADR listesi kendiliğinden üretilir)');
   if (plan.index) log('  [dizin] INDEX.md yeniden üretilir');
   for (const m of plan.manual) log(`  [manual] ${m.path} — ${m.reason}`);
+  for (const rel of plan.dirtyWrite ?? []) log(`  [kirli] ${rel} — commit'lenmemiş değişiklik; uygulama durur, önce commit'le ya da --allow-dirty`);
   const changes = plan.actions.length + plan.migrations.reduce((n, m) => n + m.changes.length, 0) + (plan.reconcile ?? []).length + (plan.projectDocs ?? []).length + (plan.adrList ? 1 : 0);
   if (!changes && !plan.manual.length && plan.from.version === plan.to.version) log('Güncel: değişiklik yok.');
   else log(`Plan: ${changes} değişiklik, ${plan.manual.length} manual${dryRun ? ' (dry-run: dosya yazılmadı)' : ''}`);
@@ -369,6 +406,30 @@ export function printPlan(plan, { dryRun, log = console.log }) {
 function gitDirty(target) {
   const r = spawnSync('git', ['-C', target, 'status', '--porcelain'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   return r.status === 0 && r.stdout.trim().length > 0;
+}
+
+// Hedefin git çalışma ağacındaki kirli (commit'lenmemiş) yollar — porcelain v1, hedefe göreli.
+// Git deposu değilse ya da git okunamazsa null döner; bekçi o durumda sessiz kalır.
+export function gitDirtyPaths(target) {
+  const r = spawnSync('git', ['-C', target, '-c', 'core.quotePath=false', 'status', '--porcelain'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (r.status !== 0) return null;
+  const out = new Set();
+  for (const line of String(r.stdout).split(/\r?\n/)) {
+    if (line.length < 4) continue;
+    let p = line.slice(3);
+    const arrow = p.indexOf(' -> ');
+    if (arrow >= 0) p = p.slice(arrow + 4); // rename/copy: yeni yol
+    p = p.replace(/^"|"$/g, '');
+    if (p) out.add(p);
+  }
+  return out;
+}
+
+// Kirli kümede yol var mı: tam eşitlik ya da izlenmeyen klasör öneki (`dir/`).
+function dirtyHit(dirty, rel) {
+  const n = String(rel).replace(/\\/g, '/');
+  for (const d of dirty) if (n === d || (d.endsWith('/') && n.startsWith(d))) return true;
+  return false;
 }
 
 // Yükseltme sonrası denetim ve onarım (ADR 0020): kırılanı yakalar, güvenle onarılabileni onarır, kalanı raporlar.
@@ -410,10 +471,10 @@ export function checkAfterUpgrade(kitRoot, target, { profile = 'lite', skip = ()
   };
 }
 
-export async function upgradeProject(kitRoot, target, { dryRun = false, git = true, check = true } = {}) {
+export async function upgradeProject(kitRoot, target, { dryRun = false, git = true, check = true, allowDirty = false } = {}) {
   const plan = await planUpgrade(kitRoot, target, { git });
   if (!dryRun) {
-    await applyUpgrade(kitRoot, plan);
+    await applyUpgrade(kitRoot, plan, { allowDirty });
     if (check) plan.check = checkAfterUpgrade(kitRoot, target, { profile: plan.profile, skip: (rel) => plan._internal.manifest.files[rel]?.owner === 'kit' });
   }
   return plan;
@@ -427,20 +488,20 @@ export function printCheck(check, log = console.log) {
   else log(`Denetim: ${check.fail} FAIL, ${check.warn} WARN kaldı — skills/upgrade-onarim/SKILL.md ile çöz`);
 }
 
-export async function runUpgradeCli({ kitRoot, target, dryRun, asJson }) {
+export async function runUpgradeCli({ kitRoot, target, dryRun, asJson, allowDirty = false }) {
   if (!target) { console.error('upgrade: proje klasörü gerekli — node scripts/kit.mjs upgrade <proje> [--dry-run]'); return 2; }
   if (!existsSync(target)) { console.error(`upgrade: klasör yok: ${target}`); return 2; }
   // Kilitsiz ama künyeli (kitle kurulmuş eski) proje: ajan tek komutla ilerlesin diye adopt'a geçilir.
   if (!existsSync(path.join(target, LOCK_PATH)) && existsSync(path.join(target, 'agent.config.json'))) {
     if (!asJson) console.log('upgrade: kilit yok → adopt (geriye dönük kilit, sonra yükseltme)');
     const { runAdoptCli } = await import('./adopt.mjs');
-    return runAdoptCli({ kitRoot, target, dryRun, asJson });
+    return runAdoptCli({ kitRoot, target, dryRun, asJson, allowDirty });
   }
   if (!dryRun && !asJson && existsSync(path.join(target, '.git')) && gitDirty(target)) {
     console.log('upgrade: uyarı — çalışma ağacında commit edilmemiş değişiklik var; yükseltme farkı onlarla karışır.');
   }
   let plan;
-  try { plan = await upgradeProject(kitRoot, target, { dryRun }); }
+  try { plan = await upgradeProject(kitRoot, target, { dryRun, allowDirty }); }
   catch (e) { console.error(`upgrade: ${e.message}`); return e.exitCode ?? 2; }
   if (asJson) process.stdout.write(JSON.stringify({ ...publicPlan(plan), dryRun: !!dryRun }, null, 2) + '\n');
   else { printPlan(plan, { dryRun }); printCheck(plan.check); }
