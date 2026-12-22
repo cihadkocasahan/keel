@@ -179,7 +179,8 @@
       ".editorconfig": ".editorconfig",
       ".agents/adapters/README.md": ".agents/adapters/README.md",
       ".agents/claims.md": ".agents/claims.md",
-      ".agents/user-profile.md": ".agents/user-profile.template.md"
+      ".agents/user-profile.md": ".agents/user-profile.template.md",
+      ".agents/capabilities.json": "payload/lite/capabilities.json"
     },
     "retired": {
       "scripts/_lib.ps1": null,
@@ -237,8 +238,9 @@
     ],
     "seed": {
       ".agents/user-profile.md": ".agents/user-profile.template.md",
+      ".agents/capabilities.json": "payload/lite/capabilities.json",
       ".gitignore": ".gitignore"
     }
   },
-  "local": "^\\.agents/(sessions\\.json(\\..*\\.tmp)?|sessions/.*|claims\\.md(\\..*\\.tmp)?|logs/sessions\\.jsonl|kit-alignment\\.json(\\..*\\.tmp)?|kit\\.lock\\.json|tasks/.+|queue\\.md|toolbox\\.json)$"
+  "local": "^\\.agents/(sessions\\.json(\\..*\\.tmp)?|sessions/.*|claims\\.md(\\..*\\.tmp)?|logs/sessions\\.jsonl|kit-alignment\\.json(\\..*\\.tmp)?|kit\\.lock\\.json|tasks/.+|queue\\.md|toolbox\\.json|graph\\.json|capabilities\\.json|talimatlar\\.md|user-profile\\.md|encoding-baseline\\.json)$"
 }

@@ -357,7 +357,7 @@
       "id": "Q-016",
       "type": "queue",
       "title": "Olu/sahipsiz yer taramasi: kit + urunlerde kirik ref, olu dosya, kullanilmayan script/skill, sahipsiz dokuman (codedna dead-code + knip/vulture)",
-      "status": "later",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {

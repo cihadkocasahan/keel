@@ -35,7 +35,7 @@ export function codeNameId(sessions = []) {
 // scripts/session.ps1 aynı komutları bu modüle devreden ince sarmalayıcıdır.
 import { loadLedger, openEntries } from './talimat.mjs';
 import { spawnSync } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -270,7 +270,8 @@ function planIsolation(coord, { id, agent, sessions, others, source, isolate, re
   if (!remote && !hasLocalBranch(info.mainTop, base)) {
     throw fail(`Paralel oturum dalı '${base}' iş dalından açılır, dal yok (${st.name ?? DEFAULT_STRATEGY}). Önce dalları kurun (align --apply --normalize-branches) ya da --no-isolate.`);
   }
-  const name = `${branchSlug(agent)}-${id.slice(-8)}`;
+  // Oturum kimliği kod adı (<sıfat>-<isim>-<4hex>); dal adı için kimlikten kararlı 8-hex özet (UUID dönemiyle aynı biçim).
+  const name = `${branchSlug(agent)}-${createHash('sha1').update(id).digest('hex').slice(0, 8)}`;
   if (existsSync(worktreeTop(info, name))) throw fail(`Çalışma ağacı klasörü zaten var: ${worktreeTop(info, name)}`);
   return { project: path.join(worktreeTop(info, name), info.rel), branch: `feature/${name}`, base, reused: false, name, info };
 }

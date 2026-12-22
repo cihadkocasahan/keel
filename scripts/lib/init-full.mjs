@@ -62,7 +62,7 @@ export function copyKitItem(kitRoot, target, item, local = new RegExp(loadPayloa
       return !local.test(p) || (p === '.agents/claims.md' && !existsSync(path.join(target, p)));
     }
     : item === 'docs'
-      ? (rel) => !/^team\/.+\.json$/i.test(rel) && !/^sprint-\d+\.md$/i.test(rel) // docs/team/*.json = ekip kapı kütüğü (runtime state); docs/sprint-NNN.md = kitin kendi sprintleri (iş sırasına bağlı); yeni projeye taşınmaz
+      ? (rel) => rel === 'project-workflow.md' // Yalnız genel kullanım kılavuzu projeye gider; kitin kendi ADR/handoff/sprint/site dokümanları (ve docs/adr/README'sindeki kit listesi) proje bağlamına ait değildir — projelerin dokümanları fill/şema hattıyla üretilir (Q-016).
       : () => true;
   copyTree(src, dest, filter);
   if (item === '.agents') writeSeeds(kitRoot, target, seeds);
