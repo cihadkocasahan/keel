@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-016 Olu/sahipsiz yer taramasi: kit + urunlerde kirik ref, olu dosya, kullanilmayan script/skill, sahipsiz dokuman (codedna dead-code + knip/vulture) · eklendi 2026-12-22 · başladı 2026-12-22
 
 ## Sırada
 
@@ -17,11 +16,12 @@
 ## Değerlendirilecek
 
 <!-- arada söylenenler: zamanı gelince sıraya al ya da gerekçeyle bırak -->
-- [?] Q-013 upgrade künyedeki sourceKit bu makinede artık yoksa (ör. silinmiş Codex worktree yolu) onu bulunan kit yoluyla değiştirsin; şimdi yalnız sourceKits'e ekliyor (bir projede) · eklendi 2026-12-17
 
 ## Bitti
 
 <!-- son 20 -->
+- [-] Q-013 upgrade künyedeki sourceKit bu makinede artık yoksa (ör. silinmiş Codex worktree yolu) onu bulunan kit yoluyla değiştirsin; şimdi yalnız sourceKits'e ekliyor (bir projede) · eklendi 2026-12-17 · bırakıldı 2026-12-22 · neden: degerlendirildi: mevcut davranis kasitli cok-makine tasarimi (upgrade.mjs ~353 yorumu) — sourceKit commit'lenen ortak kunye oldugundan baska makinenin yolu korunur; findKit olu yolu atlayip sourceKits/env/~/.keel sirasiyla bulur, verify R25 de findKit uzerinden calisir, fonksiyonel sorun yok. Olu yolun maliyeti yalniz kunye kirliligi; Makine-yereli temizlik istenirse ayri kucuk is olarak ele alinir
+- [x] Q-016 Olu/sahipsiz yer taramasi: kit + urunlerde kirik ref, olu dosya, kullanilmayan script/skill, sahipsiz dokuman (codedna dead-code + knip/vulture) · eklendi 2026-12-22 · bitti 2026-12-22 · not: tarama tamam: kit temiz (codedna deadcode low=false-positive, donguler lazy-import); urunlerde 2 olu dosya -> proje-e Q-039 plan-card+actions, proje-j Q-001 ConfirmModal; proje-n components belgeli mockup scaffold
 - [x] Q-009 Eşzamanlı oturumlar arası haberleşme: ACP (Agent Client Protocol / Agent Communication Protocol, A2A birleşmesi) ya da yerel röle ile oturumlar birbirine kapsam, kilit, devir ve soru iletsin; önce araştır (repo-research; yerel ajan rölesi projesine bak), dosya tabanlı oturum kaydına ek mi yerine mi karar ver. Örnek (2026-12-17): Devin kitte Claude'un commit'lenmemiş işini görüp dokunmadı; haberleşme olsa 'commit atıyorum, seninkileri de atayım mı' diye sorabilir, sahibi 'hayır, testim koşuyor' ya da 'şu dosyalar benim' diye cevaplardı. Kayıtsız (oturumsuz) değişikliğin sahibi de bilinmeli · eklendi 2026-12-17 · bitti 2026-12-22 · refs Q-007, SPR-004, ADR-0033
 - [x] Q-011 Kendi kendini geliştiren proje yapılandırması: ilk kurulumdan sonraki ilk oturumda ve her upgrade'den sonra kit repoyu tarar (stack, modüller, tekrar eden iş, Q-010 mod kararı) ve eksik skill/ekip/subagent tanımlarını gerekçeli olarak iş sırasına koyar; sırası gelince üretir (skill-uretici, new-team, runtime subagent tanımı: .claude/agents vb.); üretilenler kayda girer (ne için, hangi kanıt, ne zaman) ve sonraki oturum/ajanlar onu kullanır, repo değiştikçe günceller. open 'Ekip: yok' yerine adım önerir · eklendi 2026-12-17 · bitti 2026-12-22 · refs Q-010, SPR-003, ADR-0033 · not: capabilities.json + kesif + agent new + open/upgrade tetikleyici; retro entegrasyonu manuel (session-retro)
 - [x] Q-008 Onay politikası: ajan kapsam ve etkiye göre kararı kendisi verir (geri alınabilir/yerel/kapsam içi: karar ajan, kayda yazılır) ya da kullanıcıya sorar (geri alınamaz, dış yazma, kapsam değişikliği - AGENTS §7); kullanıcı onayı kayda girer (onay: kullanıcı, tarih) ve kit kapıları onaylı kararı tekrar sormadan geçirir; open ajan kararlarını listeler, kullanıcı geri çevirebilir · eklendi 2026-12-17 · bitti 2026-12-22 · refs Q-007, SPR-002, ADR-0033 · not: karar.mjs + kit.mjs karar + checkpoint onayKapsar + open Kararlar; 3e10380

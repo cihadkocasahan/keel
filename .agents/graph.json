@@ -336,7 +336,7 @@
       "id": "Q-013",
       "type": "queue",
       "title": "upgrade künyedeki sourceKit bu makinede artık yoksa (ör. silinmiş Codex worktree yolu) onu bulunan kit yoluyla değiştirsin; şimdi yalnız sourceKits'e ekliyor (bir projede)",
-      "status": "later",
+      "status": "dropped",
       "path": ".agents/queue.md"
     },
     {
@@ -357,7 +357,7 @@
       "id": "Q-016",
       "type": "queue",
       "title": "Olu/sahipsiz yer taramasi: kit + urunlerde kirik ref, olu dosya, kullanilmayan script/skill, sahipsiz dokuman (codedna dead-code + knip/vulture)",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
