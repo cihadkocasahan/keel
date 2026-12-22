@@ -4,7 +4,9 @@
 //                                      [--stage plan|build|verify|review|release] [--force] [--isolate | --no-isolate]
 //   node scripts/kit.mjs session heartbeat --id <kimlik> [--stage ...]   (resume: bayat oturumu sürdürme takma adı)
 //   node scripts/kit.mjs session end --id <kimlik> [--merge [--skip-gates]] [--summary ".."] [--next ".."] [--to-agent <ad>] [--verification ".."]
-//   node scripts/kit.mjs session release --id <kimlik> [--reason ".."]
+//   node scripts/kit.mjs session release --id <kimlik> [--reason ".."] [--to <yeni-oturum>]
+//   node scripts/kit.mjs session send|ask --id <kimlik|ajan> --to <kimlik|ajan|agent:<ad>|*> [--wait <sn>] "<metin>"
+//   node scripts/kit.mjs session inbox --id <kimlik|ajan> [--all] [--ack <m-id>] | reply --to-msg <m-id> "<cevap>"
 //   node scripts/kit.mjs session list [--stale-hours 4] | show --id <kimlik> | redact
 //   node scripts/kit.mjs session merge (--id <kimlik> | --all) [--skip-gates]      (uzak dal modu)
 //   node scripts/kit.mjs session remote on [--remote origin] | off | status
@@ -48,9 +50,12 @@ import {
   assertSessionBranch, cloneId, deleteRemoteBranch, fetchBranch, fetchRegistry, freshestBase, pushBranch, pushRegistry,
   readRemoteSetting, REGISTRY_REF, remoteOf,
 } from './session-remote.mjs';
+import {
+  appendMail, mailTo, normalizeMail, pendingAsks, readMail, unreadMail, waitForAnswer, writeMail,
+} from './mail.mjs';
 
 export const STAGES = ['plan', 'build', 'verify', 'review', 'release'];
-const ACTIONS = ['start', 'heartbeat', 'resume', 'end', 'release', 'list', 'show', 'redact', 'merge', 'remote'];
+const ACTIONS = ['start', 'heartbeat', 'resume', 'end', 'release', 'list', 'show', 'redact', 'merge', 'remote', 'send', 'inbox', 'reply', 'ask'];
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 
 // ── Gizli bilgi temizliği: özet, sıradaki adım ve doğrulama metninde parola / anahtar kalmaz ──
@@ -66,6 +71,19 @@ const SECRET_PATTERNS = [
 ].map((p) => new RegExp(p, 'giu'));
 const PLACEHOLDER = /^(?:\[gizlendi\]|\*+|\$env:\w+|\$\{\w+\}|<[^>]*>)$/i;
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Serbest metin için aynı maskeleme (posta kutusu gövdesi gibi protectRecord alanı olmayan metinler).
+export function maskSecrets(text) {
+  let out = String(text ?? '');
+  for (const re of SECRET_PATTERNS) {
+    out = out.replace(re, (m, ...rest) => {
+      const g = rest.find((a) => a && typeof a === 'object');
+      const v = g?.value;
+      return v && !PLACEHOLDER.test(String(v).replace(/^["']+|["']+$/g, '')) ? m.replace(v, '[gizlendi]') : m;
+    });
+  }
+  return out;
+}
 
 export function protectRecord(record) {
   const fields = ['summary', 'next', 'verification'].filter((f) => record && Object.hasOwn(record, f));
@@ -572,6 +590,92 @@ function remoteCommand(coord, o, log) {
   throw fail('session remote: on [--remote <ad>] | off | status', 2);
 }
 
+// ── Q-009 posta kutusu komutları: oturum kaydına dokunmaz; çözümleme için loadSessions okur,
+// yazmalar withProjectLock altında mail.jsonl'e gider. Uzak dal modunda kutu yereldir.
+function resolveWho(sessions, token, agentHint = '') {
+  const t = String(token ?? '').trim();
+  if (!t) return { id: '', agent: String(agentHint).trim() };
+  const byId = sessions.find((s) => s.id === t);
+  if (byId) return { id: byId.id, agent: byId.agent || '' };
+  const bare = t.replace(/^agent:/, '');
+  const byAgent = sessions.filter((s) => s.agent === bare);
+  if (byAgent.length === 1) return { id: byAgent[0].id, agent: byAgent[0].agent || '' };
+  if (byAgent.length > 1) throw fail(`Birden çok oturum aynı ajan adı taşıyor: ${t} — oturum kimliği ver`, 2);
+  return { id: t, agent: agentHint || bare };
+}
+
+const mailLine = (m) => `  [${m.id}] ${m.kind} ← ${m.from}${m.paths?.length ? ` | ${m.paths.join(',')}` : ''} | ${m.status} | ${m.body.slice(0, 100)}`;
+
+function mailCommand(coord, action, o, log) {
+  const sessions = loadSessions(coord, () => {});
+  const me = resolveWho(sessions, o.id, o.agent);
+  const who = { id: me.id, agent: me.agent };
+  const needId = () => { if (!who.id && !who.agent) throw fail(`${action} için --id (oturum kimliği ya da ajan adı) zorunludur.`); };
+
+  if (action === 'send' || action === 'ask') {
+    needId();
+    const to = String(o.to ?? '').trim();
+    if (!to) throw fail(`${action} için --to zorunludur (oturum kimliği | ajan adı | agent:<ad> | *).`);
+    const body = maskSecrets(String(o.body ?? o._?.join(' ') ?? '').trim());
+    if (!body) throw fail(`${action} için mesaj metni zorunludur.`);
+    const msg = normalizeMail({
+      from: who.id || who.agent, to, kind: action === 'ask' ? 'ask' : (o.kind || 'note'),
+      ref: String(o.ref ?? ''), paths: String(o.paths ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+      body, ttl: o.ttl === true ? 72 : Number(o.ttl ?? 72) || 72,
+    });
+    withProjectLock(coord, () => appendMail(coord, msg));
+    log(`[mail] gönderildi: ${msg.id} → ${to} (${msg.kind})`);
+    if (action !== 'ask') return 0;
+    const wait = Number(o.wait ?? 0) || 0;
+    if (!wait) { log('Cevap için: session inbox --id <ben> ya da session ask --wait <sn>'); return 0; }
+    const ans = waitForAnswer(coord, { id: who.id, agent: who.agent, askId: msg.id, seconds: wait, sleepFn: sleep });
+    if (!ans) { log(`[mail] ${wait} sn beklendi — cevap yok; varsayılan: dokunma`); return 0; }
+    withProjectLock(coord, () => { const all = readMail(coord); const a = all.find((m) => m.id === ans.id); if (a) a.status = 'read'; writeMail(coord, all); });
+    log(`[mail] cevap: ${ans.from} — ${ans.body}`);
+    return 0;
+  }
+
+  if (action === 'inbox') {
+    needId();
+    const all = readMail(coord).filter((m) => mailTo(m, who));
+    const shown = o.all ? all : all.filter((m) => m.status === 'new');
+    if (!shown.length) { log(`[mail] ${who.id || who.agent}: mesaj yok`); return 0; }
+    for (const m of shown.slice(-20)) log(mailLine(m));
+    if (o.ack) {
+      const ids = new Set(String(o.ack).split(',').map((s) => s.trim()));
+      withProjectLock(coord, () => {
+        const cur = readMail(coord);
+        for (const m of cur) if (ids.has(m.id) && mailTo(m, who)) m.status = 'read';
+        writeMail(coord, cur);
+      });
+      log(`[mail] okundu işaretlendi: ${[...ids].join(', ')}`);
+    }
+    return 0;
+  }
+
+  if (action === 'reply') {
+    needId();
+    const origId = String(o['to-msg'] ?? o.msg ?? '').trim();
+    if (!origId) throw fail('reply için --to-msg <mesaj kimliği> zorunludur.');
+    const body = maskSecrets(String(o.body ?? o._?.join(' ') ?? '').trim());
+    if (!body) throw fail('reply için cevap metni zorunludur.');
+    const all = readMail(coord);
+    const orig = all.find((m) => m.id === origId && mailTo(m, who));
+    if (!orig) throw fail(`Mesaj bulunamadı ya da size ait değil: ${origId}`);
+    const ans = normalizeMail({ from: who.id || who.agent, to: orig.from, kind: 'answer', ref: orig.id, body });
+    withProjectLock(coord, () => {
+      const cur = readMail(coord);
+      const o2 = cur.find((m) => m.id === orig.id);
+      if (o2) o2.status = 'answered';
+      cur.push(ans);
+      writeMail(coord, cur);
+    });
+    log(`[mail] cevap gönderildi: ${ans.id} → ${orig.from} (soru ${orig.id} yanıtlandı)`);
+    return 0;
+  }
+  return 2;
+}
+
 export function sessionCommand(root, action, o = {}, log = console.log) {
   action = String(action ?? '').toLowerCase();
   if (!ACTIONS.includes(action)) throw fail(`session: işlem şunlardan biri olmalı: ${ACTIONS.join(', ')}`, 2);
@@ -580,6 +684,7 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
   const coord = coordRoot(root);
   mkdirSync(path.join(coord, '.agents/logs'), { recursive: true });
   if (action === 'remote') return remoteCommand(coord, o, log);
+  if (['send', 'inbox', 'reply', 'ask'].includes(action)) return mailCommand(coord, action, o, log);
   const remote = remoteOf(coord);
   if (action === 'merge') return integrate(coord, remote, o, log);
   if (action === 'end' && o.merge) return remote ? handIn(coord, remote, o, log) : mergeAndEnd(coord, o, log);
@@ -653,6 +758,12 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
               ? `[session] bitince: session end --id ${id} --merge (dali ${ctx.remote.name} uzagina teslim eder); ${iso.base} dalina birlestirme: session merge --id ${id}.`
               : `[session] bitince: session end --id ${id} --merge (dali ${iso.base} dalina --no-ff birlestirir, agaci siler).`);
           }
+          // Q-009: yeni oturum ajan adına/adrese gelen okunmamış postayı görür.
+          const un = unreadMail(coord, { id, agent });
+          if (un.length) {
+            log(`  [mail] ${un.length} okunmamis mesaj — session inbox --id ${id}`);
+            log(`    ilk: [${un[0].id}] ${un[0].kind} ← ${un[0].from}: ${un[0].body.slice(0, 90)}`);
+          }
           log(id);
         });
         return 0;
@@ -667,6 +778,13 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
         if (o.stage) s.stage = o.stage;
         ctx.save(`${action} ${o.id}`);
         L(`[session] ${action === 'resume' ? 'surduruldu' : 'heartbeat guncellendi'}: ${o.id}`);
+        // Q-009: okunmamış posta — ajan bir sonraki komutunda görür.
+        const un = unreadMail(coord, { id: o.id, agent: s.agent });
+        if (un.length) {
+          const asks = un.filter((m) => m.kind === 'ask').length;
+          L(`  [mail] ${un.length} okunmamis mesaj${asks ? ` (${asks} soru)` : ''} — session inbox --id ${o.id}`);
+          L(`    ilk: [${un[0].id}] ${un[0].kind} ← ${un[0].from}: ${un[0].body.slice(0, 90)}`);
+        }
         return 0;
       }
 
@@ -678,6 +796,9 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
         if (!s) throw fail(`Aktif oturum bulunamadi: ${o.id}`);
         const openT = openEntries(loadLedger(coord), o.id);
         if (openT.length && !o.allowOpen) throw fail(`Bu oturumun açık talimatı var: ${openT.map((e) => e.id).join(', ')} — talimat done <kimlik> --result --evidence, talimat drop <kimlik> --note ya da --allow-open "<neden>"`, 2);
+        // Q-009: kapanırken yanıtlanmamış soru varsa uyar (bloklamaz — devir notuna düşer).
+        const asks = pendingAsks(coord, { id: o.id, agent: s.agent });
+        if (asks.length) L(`[UYARI] ${asks.length} yanıtsız soru var — session inbox --id ${o.id} ile bak; devir notuna eklenebilir`);
         Object.assign(s, { status: 'closed', endedAt: now, heartbeatAt: now, summary, next, toAgent: o.toAgent ?? '', verification });
         s.stage = o.stage || (s.stage ? String(s.stage) : (verification ? 'verify' : 'build'));
         const started = Date.parse(s.startedAt);
@@ -712,6 +833,22 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
         const s = active(o.id);
         if (!s) throw fail(`Aktif oturum bulunamadi: ${o.id}`);
         Object.assign(s, { status: 'released', endedAt: now, summary: o.reason || 'manual release' });
+        // Q-009: --to <yeni oturum> verilirse okunmamış mesajlar ve kapsam devredilir, eskiye handover kaydı düşer.
+        if (o.to) {
+          const target = sessions.find((x) => x.id === o.to && x.status === 'active');
+          if (!target) throw fail(`Devralacak aktif oturum yok: ${o.to}`);
+          withProjectLock(coord, () => {
+            const all = readMail(coord);
+            let moved = 0;
+            for (const m of all) if (m.status === 'new' && m.to === o.id) { m.to = o.to; moved++; }
+            all.push(normalizeMail({
+              from: o.id, to: o.to, kind: 'handover', ref: o.id,
+              paths: [].concat(s.scope ?? []), body: maskSecrets(`Kapsam devri: ${[].concat(s.scope ?? []).join(', ') || '*'} — ${o.reason || 'release'}`),
+            }));
+            writeMail(coord, all);
+            if (moved) log(`[mail] ${moved} okunmamış mesaj ${o.to} oturumuna devredildi`);
+          });
+        }
         ctx.save(`release ${o.id}`);
         const rec = { ...s };
         ctx.after(() => {
@@ -793,6 +930,10 @@ export function runSessionCli(o) {
       reason: str(o.reason), staleHours: str(o['stale-hours']), force: !!o.force,
       isolate: o['no-isolate'] ? false : (o.isolate ? true : undefined), merge: !!o.merge, skipGates: !!o['skip-gates'],
       all: !!o.all, remote: str(o.remote), mode: str(o._[1]), allowOpen: str(o['allow-open']),
+      _: o._?.slice(1) ?? [],
+      // Q-009 posta kutusu
+      to: str(o.to), kind: str(o.kind), paths: str(o.paths), ref: str(o.ref), ttl: str(o.ttl),
+      wait: str(o.wait), ack: str(o.ack), 'to-msg': str(o['to-msg']), msg: str(o.msg), body: str(o.body),
     });
   } catch (e) {
     console.error(`session: ${e.message}`);

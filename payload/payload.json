@@ -107,7 +107,8 @@
       ".agents/bin/lib/karar.mjs": "scripts/lib/karar.mjs",
       ".agents/bin/lib/capabilities.mjs": "scripts/lib/capabilities.mjs",
       ".agents/bin/lib/kesif.mjs": "scripts/lib/kesif.mjs",
-      ".agents/bin/lib/agent.mjs": "scripts/lib/agent.mjs"
+      ".agents/bin/lib/agent.mjs": "scripts/lib/agent.mjs",
+      ".agents/bin/lib/mail.mjs": "scripts/lib/mail.mjs"
     },
     "packs": {
       "base": [
@@ -239,5 +240,5 @@
       ".gitignore": ".gitignore"
     }
   },
-  "local": "^\\.agents/(sessions\\.json(\\..*\\.tmp)?|claims\\.md(\\..*\\.tmp)?|logs/sessions\\.jsonl|kit-alignment\\.json(\\..*\\.tmp)?|kit\\.lock\\.json|tasks/.+|queue\\.md|toolbox\\.json)$"
+  "local": "^\\.agents/(sessions\\.json(\\..*\\.tmp)?|sessions/.*|claims\\.md(\\..*\\.tmp)?|logs/sessions\\.jsonl|kit-alignment\\.json(\\..*\\.tmp)?|kit\\.lock\\.json|tasks/.+|queue\\.md|toolbox\\.json)$"
 }

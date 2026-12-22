@@ -114,6 +114,57 @@ test('gizli bilgiler kayda düşmez; redact eski kayıtları temizler', () => wi
   assert.match(session(root, 'redact').stdout, /Geçmiş güncellendi: False/);
 }));
 
+test('Q-009 posta kutusu: send → inbox → reply → ask cevabı', () => withTemp((root) => {
+  const a = idOf(session(root, 'start', '--agent=ajan-a', '--scope=src'));
+  const b = idOf(session(root, 'start', '--agent=ajan-b', '--scope=docs'));
+
+  // a → b not; b inbox'ta görür, heartbeat de yüzeye çıkarır.
+  const send = session(root, 'send', `--id=${a}`, `--to=${b}`, 'src/app.js eklendi, göz at');
+  assert.equal(send.status, 0, send.stderr);
+  const hb = session(root, 'heartbeat', `--id=${b}`);
+  assert.match(hb.stdout, /\[mail\] 1 okunmamis mesaj/);
+  assert.match(hb.stdout, /session inbox --id/);
+
+  const inbox = session(root, 'inbox', `--id=${b}`);
+  assert.equal(inbox.status, 0);
+  assert.match(inbox.stdout, /note ← /);
+  const mId = /\[(m-[^\]]+)\]/.exec(inbox.stdout)[1];
+
+  // a'nın inbox'ı boş; b cevaplar → a inbox'ında answer.
+  assert.match(session(root, 'inbox', `--id=${a}`).stdout, /mesaj yok/);
+  assert.equal(session(root, 'reply', `--id=${b}`, `--to-msg=${mId}`, 'tamam, teslim aldım').status, 0);
+  const ain = session(root, 'inbox', `--id=${a}`);
+  assert.match(ain.stdout, /answer ← /);
+
+  // Soru sor → cevap gelince ask kendini işaretler; ajan adıyla adresleme de çalışır.
+  const ask = session(root, 'ask', '--id=ajan-a', '--to=ajan-b', 'hangi dal birleştirilecek?');
+  assert.equal(ask.status, 0, ask.stderr);
+  const qId = /gönderildi: (m-[^ ]+)/.exec(ask.stdout)[1];
+  session(root, 'reply', `--id=${b}`, `--to-msg=${qId}`, 'develop');
+  const q = JSON.parse(readFileSync(path.join(root, '.agents/sessions/mail.jsonl'), 'utf8').trim().split(/\r?\n/).map((l) => l).find((l) => l.includes(qId)));
+  assert.equal(q.status, 'answered');
+}));
+
+test('Q-009: end yanıtsız soruda uyarır, release --to mesajları devreder', () => withTemp((root) => {
+  const a = idOf(session(root, 'start', '--agent=a', '--scope=src'));
+  const b = idOf(session(root, 'start', '--agent=b', '--scope=docs'));
+  session(root, 'ask', `--id=${b}`, `--to=${a}`, 'devam edeyim mi?');
+
+  const end = session(root, 'end', `--id=${a}`, '--summary=bitti', '--next=yok');
+  assert.equal(end.status, 0, end.stderr);
+  assert.match(end.stdout, /\[UYARI\] 1 yan.ts.z soru/);
+
+  // b release --to c: a'ya gelen new mesajlar c'ye geçer + handover kaydı.
+  const c = idOf(session(root, 'start', '--agent=c', '--scope=tests'));
+  session(root, 'send', `--id=${a}`, `--to=${b}`, 'not bye'); // a kapandı ama gönderen kimliği serbest
+  const rel = session(root, 'release', `--id=${b}`, '--reason=devir', `--to=${c}`);
+  assert.equal(rel.status, 0, rel.stderr);
+  const mail = readFileSync(path.join(root, '.agents/sessions/mail.jsonl'), 'utf8').trim().split(/\r?\n/).map((l) => JSON.parse(l));
+  const moved = mail.filter((m) => m.to === c);
+  assert.ok(moved.some((m) => m.kind === 'handover'), 'handover kaydı');
+  assert.ok(moved.some((m) => m.body === 'not bye'), 'new mesaj devredildi');
+}));
+
 test('protectRecord ve pathWithin birim davranışı', () => {
   const r = { summary: 'API_KEY=xyz ve WIFI:T:WPA;S:ev;P:kablosuz1;;', next: '$env:TOKEN kullan', verification: '' };
   assert.equal(protectRecord(r), true);
