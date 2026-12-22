@@ -78,11 +78,12 @@ test('dry-run commit atmaz; seçilen dosya kapılardan geçip commit edilir', ()
 
 test('commit trailerları: Session/Agent yazılır, oturum commiti kendi kimliğini taşır (Q-007)', () => withProject(({ root, run, session }) => {
   writeFileSync(path.join(root, 'a.txt'), 'a\n');
-  const plain = run('--message=Add a', '--files=a.txt', '--skip-gates');
+  // AI_AGENT'ı açık ver: CI'da ortam değişkeni yok, detectAgent '' döner ve Agent trailer'ı yazılmaz (ortama bağlı test kırılırdı).
+  const plain = spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'checkpoint', '--message=Add a', '--files=a.txt', '--skip-gates'], { cwd: root, encoding: 'utf8', env: { ...process.env, AI_AGENT: 'ci-test' } });
   assert.equal(plain.status, 0, plain.stdout + plain.stderr);
   const body = git(root, 'log', '-1', '--format=%b').stdout;
   assert.match(body, /^Session: none$/m);
-  assert.match(body, /^Agent: \S+/m, 'AI_AGENT env ya da oturum ajanı');
+  assert.match(body, /^Agent: ci-test$/m);
 
   mkdirSync(path.join(root, 'src'));
   const id = session('start', '--agent=devin-test', '--scope=src').stdout.trim().split(/\r?\n/).at(-1);
