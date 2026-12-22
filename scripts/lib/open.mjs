@@ -1,9 +1,11 @@
 // open.mjs — oturum açılış raporu. Ajanın ezberden yazdığı "Stack / Skill / Ekip / Mod / Eksik"
 // satırını diskten ölçerek üretir; uyan skill yoksa "yok" der, uydurmaz.
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { loadSessions, pathWithin, sessionTree } from './session.mjs';
 import { verify } from './verify.mjs';
 import { checkBranches, readStrategy } from './branch.mjs';
 import { LOCK_PATH, lockStatus, readLock, validateLock } from './lock.mjs';
@@ -180,6 +182,7 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     links: (() => { try { return activeLinks(root); } catch { return null; } })(),
     talimat: talimatSummary(root),
     committer: { status: committerStatus(root, { env }), machine: machineCommitter({ env, home: home ?? env.USERPROFILE ?? env.HOME }) },
+    stale: staleSessions(root),
     missing,
   };
 }
@@ -194,6 +197,35 @@ function kitLock(root) {
   if (validateLock(lock).length) return { state: 'invalid' };
   const drift = lockStatus(root, lock).filter((e) => e.state !== 'clean');
   return { state: drift.length ? 'drift' : 'clean', version: lock.kit.version, drift: drift.map((e) => e.path) };
+}
+
+const STALE_HOURS = 4;
+const hoursSince = (iso) => { const t = Date.parse(iso); return Number.isNaN(t) ? NaN : (Date.now() - t) / 3600000; };
+
+// Bayat aktif oturumlar (ADR 0033, Q-007): kapsam, son sinyal yaşı, `Session:` trailer'lı commit'ler,
+// kapsamdaki commit'lenmemiş değişiklikler ve worktree. open raporunda karar istenir; sessizce atlanmaz.
+function staleSessions(root) {
+  let sessions;
+  try { sessions = loadSessions(root); } catch { return []; }
+  return sessions
+    .filter((s) => s.status === 'active' && hoursSince(s.heartbeatAt) >= STALE_HOURS)
+    .map((s) => {
+      const tree = sessionTree(s, root);
+      const info = {
+        id: s.id, agent: s.agent || '', stage: s.stage || '', scope: [].concat(s.scope ?? []),
+        heartbeatAt: s.heartbeatAt || '', ageHours: Math.floor(hoursSince(s.heartbeatAt)),
+        branch: s.branch || '', worktree: s.worktree || '', commits: [], dirty: [],
+      };
+      if (!tree || !existsSync(tree)) return info;
+      const lg = spawnSync('git', ['-C', tree, 'log', '--grep', `Session: ${s.id}`, '--format=%h %s', '-n', '10'], { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
+      if (lg.status === 0) info.commits = lg.stdout.split(/\r?\n/).filter(Boolean);
+      const st = spawnSync('git', ['-C', tree, 'status', '--porcelain'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+      if (st.status === 0) {
+        info.dirty = st.stdout.split(/\r?\n/).filter(Boolean).map((l) => l.slice(3).replace(/^"|"$/g, ''))
+          .filter((p) => info.scope.some((sc) => pathWithin(p.replace(/\\/g, '/'), sc))).slice(0, 10);
+      }
+      return info;
+    });
 }
 
 export function formatOpen(r) {
@@ -228,6 +260,16 @@ export function formatOpen(r) {
   // ADR 0023: odak kilidi kalıcı sırada; ajan yeni isteği sıraya alır, aktif iş bitmeden konuyu değiştirmez.
   if (r.queue) lines.push(formatSummary(r.queue, { bin: existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts', skill: existsSync(path.join(r.root, 'skills/odak-sira/SKILL.md')) }));
   if (r.links) lines.push(`Bağlar: ${r.links.id} → ${r.links.out.length ? r.links.out.join(', ') : 'bağ yok (queue link aktif <kimlik>)'}${r.links.in.length ? ` · ona bağlı: ${r.links.in.join(', ')}` : ''} ${r.links.warns ? ` · ${r.links.warns} bağ uyarısı (kit.mjs graph check)` : ''} — ayrıntı: kit.mjs graph --format toon --focus ${r.links.id}`);
+  if (r.stale?.length) {
+    lines.push(`Bayat oturum: ${r.stale.length} — karar ver: sürdür (session resume --id <kimlik>), bırak (session release --id <kimlik>), sahiplen (kapsamı al: session start --agent <ad> --scope <yollar>)`);
+    for (const s of r.stale.slice(0, 3)) {
+      lines.push(`  ${s.id} | ${s.agent}${s.stage ? ` [${s.stage}]` : ''} | kapsam: ${s.scope.join(', ') || '*'} | son sinyal: ${s.heartbeatAt} (${s.ageHours} sa önce)${s.branch ? ` | dal: ${s.branch}` : ''}${s.worktree ? ` | agac: ${s.worktree}` : ''}`);
+      for (const c of s.commits.slice(0, 3)) lines.push(`    commit: ${c}`);
+      if (s.dirty.length) lines.push(`    kapsamda commit'siz: ${s.dirty.length} dosya — ${s.dirty.slice(0, 3).join(', ')}${s.dirty.length > 3 ? ', …' : ''}`);
+      if (!s.commits.length) lines.push('    commit: yok (eski oturum — Session: trailer öncesi)');
+    }
+    if (r.stale.length > 3) lines.push(`  … ${r.stale.length - 3} bayat oturum daha (session list)`);
+  }
   if (r.talimat !== undefined) lines.push(formatTalimatSummary(r.talimat, existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts'));
   if (r.briefMissing && existsSync(path.join(r.root, 'skills/proje-tarifi/SKILL.md'))) lines.push('Proje tarifi: eksik — skills/proje-tarifi/SKILL.md (algılanamayanı kullanıcıya sor: amaç, alan, bitiş ölçütü…; CONTEXT.md ve agent.config.json brief alanına yaz)');
   // ADR 0019: AGENTS.md kısa kural + dizin; akış orkestratör skill'inde. Hook'la açılan araç da bunu görür.

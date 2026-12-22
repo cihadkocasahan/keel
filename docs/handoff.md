@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-22
-- **Son iş:** docs(handoff): record commit-msg block change and develop-master merge
+- **Son iş:** feat(sessions): commit traceability trailers, stale-session open report, session resume/show (Q-007, ADR 0033)
 - **Durum:** develop/master GitHub (`cihadkocasahan/keel`) ve Gitea'da senkron; tüm geçmiş Conventional Commits İngilizce'ye çevrildi ve force-push edildi (SHA'lar değişti); `v0.47.0` etiketi master'da; CHANGELOG `[Unreleased]` 0.45–0.47 + bu turun kayıtlarını taşıyor.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -44,6 +44,7 @@
 - 2026-12-22 — docs: session close — committer guard rollout, gitea push, github cleanup, history normalize
 - 2026-12-22 — fix(hooks): commit-msg blocks agent signature trailers instead of warning (ADR 0034)
 - 2026-12-22 — docs(handoff): record commit-msg block change and develop-master merge
+- 2026-12-22 — feat(sessions): commit traceability trailers, stale-session open report, session resume/show (Q-007, ADR 0033)
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
@@ -54,7 +55,7 @@
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
 
-Keel 0.47.0 bütün projelerde (13 proje, 2026-12-17); Q-006 kapandı. Sıradaki iş Q-007, SPR-001 (ADR 0033): önce Değerlendirilecek'teki Q-012/Q-013'ü önceliklendir (`node scripts/kit.mjs queue`), sonra `node scripts/kit.mjs queue start` ve `node scripts/kit.mjs sprint open 001`.
+Keel 0.47.0 bütün projelerde (15 repo, 2026-12-22); committer guard + commit-msg bloklaması yayında, Q-007 kapandı (Session/Agent/Work trailer'ları, session show, open bayat oturum raporu, session resume). Sıradaki iş Q-010 (open modu iş anında yeniden değerlendirsin), sonra Q-008, Q-011; Değerlendirilecek'teki Q-012/Q-013 önce önceliklendir (`node scripts/kit.mjs queue`).
 
 <!-- @end -->
 ## 4. Tuzaklar

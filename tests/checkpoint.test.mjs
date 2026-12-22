@@ -64,6 +64,24 @@ test('dry-run commit atmaz; seçilen dosya kapılardan geçip commit edilir', ()
   assert.match(git(root, 'status', '--porcelain').stdout, /notlar\.txt/, 'seçilmeyen dosya dokunulmadan kalır');
 }));
 
+test('commit trailerları: Session/Agent yazılır, oturum commiti kendi kimliğini taşır (Q-007)', () => withProject(({ root, run, session }) => {
+  writeFileSync(path.join(root, 'a.txt'), 'a\n');
+  const plain = run('--message=Add a', '--files=a.txt', '--skip-gates');
+  assert.equal(plain.status, 0, plain.stdout + plain.stderr);
+  const body = git(root, 'log', '-1', '--format=%b').stdout;
+  assert.match(body, /^Session: none$/m);
+  assert.match(body, /^Agent: \S+/m, 'AI_AGENT env ya da oturum ajanı');
+
+  mkdirSync(path.join(root, 'src'));
+  const id = session('start', '--agent=devin-test', '--scope=src').stdout.trim().split(/\r?\n/).at(-1);
+  writeFileSync(path.join(root, 'src/b.js'), '1\n');
+  const s = run('--message=Add b', '--files=src/b.js', `--session-id=${id}`, '--skip-gates');
+  assert.equal(s.status, 0, s.stdout + s.stderr);
+  const sbody = git(root, 'log', '-1', '--format=%b').stdout;
+  assert.match(sbody, new RegExp(`^Session: ${id}$`, 'm'));
+  assert.match(sbody, /^Agent: devin-test$/m);
+}));
+
 test('kapı kırmızıysa commit atılmaz (verify FAIL)', () => withProject(({ root, run }) => {
   rmSync(path.join(root, '.agents/claims.md'));
   writeFileSync(path.join(root, 'yeni-belge.md'), '# Yeni\n');

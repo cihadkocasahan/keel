@@ -2,7 +2,7 @@
 //
 //   node scripts/kit.mjs session start --agent <ad> (--scope "a/,b.rs" | --scope-from <dosya> | --from-handoff <kimlik>)
 //                                      [--stage plan|build|verify|review|release] [--force] [--isolate | --no-isolate]
-//   node scripts/kit.mjs session heartbeat --id <kimlik> [--stage ...]
+//   node scripts/kit.mjs session heartbeat --id <kimlik> [--stage ...]   (resume: bayat oturumu sürdürme takma adı)
 //   node scripts/kit.mjs session end --id <kimlik> [--merge [--skip-gates]] [--summary ".."] [--next ".."] [--to-agent <ad>] [--verification ".."]
 //   node scripts/kit.mjs session release --id <kimlik> [--reason ".."]
 //   node scripts/kit.mjs session list [--stale-hours 4] | show --id <kimlik> | redact
@@ -34,7 +34,7 @@ import {
 } from './session-remote.mjs';
 
 export const STAGES = ['plan', 'build', 'verify', 'review', 'release'];
-const ACTIONS = ['start', 'heartbeat', 'end', 'release', 'list', 'show', 'redact', 'merge', 'remote'];
+const ACTIONS = ['start', 'heartbeat', 'resume', 'end', 'release', 'list', 'show', 'redact', 'merge', 'remote'];
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 
 // ── Gizli bilgi temizliği: özet, sıradaki adım ve doğrulama metninde parola / anahtar kalmaz ──
@@ -642,14 +642,15 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
         return 0;
       }
 
-      case 'heartbeat': {
-        if (!o.id) throw fail('Heartbeat icin --id zorunludur.');
+      case 'heartbeat': case 'resume': {
+        // resume: bayat oturumu sürdürme takma adı (ADR 0033, Q-007) — heartbeat ile aynı kayıt.
+        if (!o.id) throw fail(`${action} için --id zorunludur.`);
         const s = active(o.id);
         if (!s) throw fail(`Aktif oturum bulunamadi: ${o.id}`);
         s.heartbeatAt = now;
         if (o.stage) s.stage = o.stage;
-        ctx.save(`heartbeat ${o.id}`);
-        L(`[session] heartbeat guncellendi: ${o.id}`);
+        ctx.save(`${action} ${o.id}`);
+        L(`[session] ${action === 'resume' ? 'surduruldu' : 'heartbeat guncellendi'}: ${o.id}`);
         return 0;
       }
 
@@ -753,8 +754,9 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
 
       case 'show': {
         if (!o.id) throw fail('Show için --id zorunludur.');
-        const e = findClosed(coord, sessions, o.id);
-        if (!e) throw fail(`Devir bulunamadı: ${o.id}`);
+        // Kimlik önce aktif/kayıtlı oturumlarda, sonra kapanan devirlerde aranır (Q-007: yalnız devir aramak yetmiyordu).
+        const e = sessions.find((x) => x.id === o.id) ?? findClosed(coord, sessions, o.id);
+        if (!e) throw fail(`Oturum bulunamadı: ${o.id}`);
         const c = { ...e };
         protectRecord(c);
         L(JSON.stringify(c, null, 2));

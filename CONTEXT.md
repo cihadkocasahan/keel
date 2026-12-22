@@ -115,6 +115,6 @@
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
 
-Keel 0.47.0 bütün projelerde (13 proje, 2026-12-17); Q-006 kapandı. Sıradaki iş Q-007, SPR-001 (ADR 0033): önce Değerlendirilecek'teki Q-012/Q-013'ü önceliklendir (`node scripts/kit.mjs queue`), sonra `node scripts/kit.mjs queue start` ve `node scripts/kit.mjs sprint open 001`.
+Keel 0.47.0 bütün projelerde (15 repo, 2026-12-22); committer guard + commit-msg bloklaması yayında, Q-007 kapandı (Session/Agent/Work trailer'ları, session show, open bayat oturum raporu, session resume). Sıradaki iş Q-010 (open modu iş anında yeniden değerlendirsin), sonra Q-008, Q-011; Değerlendirilecek'teki Q-012/Q-013 önce önceliklendir (`node scripts/kit.mjs queue`).
 
 <!-- @end -->

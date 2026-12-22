@@ -151,3 +151,17 @@ export function makeHooksExecutable(root, { dryRun = false } = {}) {
   }
   return fixed;
 }
+
+// Oturum kaydı olmayan commit'lerde ajan adayı: AI_AGENT (örn. devin_3000-17-27_agent) bilinen öneke indirgenir,
+// yoksa platform env'lerine bakılır. Hiçbiri yoksa '' (Agent trailer'ı yazılmaz).
+const AGENT_PREFIX = /^(devin|claude|codex|kiro|gemini|copilot|cursor|windsurf|antigravity|qoder|trae|codebuddy|autoclaw|opencode|aider|cline|cody|junie|amp)(?![a-z])/i;
+export function detectAgent(env = process.env) {
+  const raw = String(env.AI_AGENT ?? '').trim();
+  if (raw) {
+    const m = raw.match(AGENT_PREFIX);
+    if (m) return m[1].toLowerCase() === 'claude' ? 'claude-code' : m[1].toLowerCase();
+    return raw;
+  }
+  if (env.CLAUDECODE === '1') return 'claude-code';
+  return '';
+}

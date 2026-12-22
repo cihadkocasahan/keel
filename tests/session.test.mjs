@@ -75,6 +75,16 @@ test('heartbeat, end ile devir, show ve tek seferlik devralma', () => withTemp((
   assert.notEqual(session(root, 'start', '--agent=b', `--from-handoff=${id}`).status, 0, 'devir iki kez alınmaz');
 }));
 
+test('show aktif oturum kimliğini de bulur (Q-007)', () => withTemp((root) => {
+  const id = idOf(session(root, 'start', '--agent=a', '--scope=src'));
+  const show = session(root, 'show', `--id=${id}`);
+  assert.equal(show.status, 0, show.stderr);
+  const shown = JSON.parse(show.stdout);
+  assert.equal(shown.id, id);
+  assert.equal(shown.status, 'active');
+  assert.equal(shown.agent, 'a');
+}));
+
 test('release ve list', () => withTemp((root) => {
   const id = idOf(session(root, 'start', '--agent=a', '--scope=src'));
   assert.equal(session(root, 'release', `--id=${id}`, '--reason=bayat').status, 0);

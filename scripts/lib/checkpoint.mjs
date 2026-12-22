@@ -23,7 +23,8 @@ import { verifyEvidence } from './project-workflow.mjs';
 import { docGate } from './doc-check.mjs';
 import { GRAPH_PATH, refreshGraph } from './graph.mjs';
 import { loadLedger, openEntries } from './talimat.mjs';
-import { hasTool, readText, slugify, today, toolRel, withProjectLock } from './util.mjs';
+import { hasTool, detectAgent, readText, slugify, today, toolRel, withProjectLock } from './util.mjs';
+import { queueSummary } from './queue.mjs';
 import { guardCommitter } from './committer.mjs';
 
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
@@ -348,7 +349,17 @@ export async function checkpoint(kitRoot, o, log = console.log) {
       if (check.status !== 0) throw fail('Seçilen dosyalarda boşluk hatası var.');
 
       const msgFile = path.join(os.tmpdir(), `checkpoint-msg-${randomUUID().replace(/-/g, '')}.txt`);
-      const trailers = [talimat.length ? `Talimat: ${talimat.join(', ')}` : '', o.trivial ? `Trivial: ${o.trivial}` : '', o.noDocs ? `Docs: not updated (${o.noDocs})` : ''].filter(Boolean);
+      // İzlenebilirlik trailer'ları (ADR 0033, Q-007): git log --grep "Session: <kimlik>" oturumun commit'lerini verir.
+      const agent = own?.agent || detectAgent();
+      const workId = queueSummary(target).active?.id ?? '';
+      const trailers = [
+        `Session: ${o.sessionId || 'none'}`,
+        agent ? `Agent: ${agent}` : '',
+        workId ? `Work: ${workId}` : '',
+        talimat.length ? `Talimat: ${talimat.join(', ')}` : '',
+        o.trivial ? `Trivial: ${o.trivial}` : '',
+        o.noDocs ? `Docs: not updated (${o.noDocs})` : '',
+      ].filter(Boolean);
       writeFileSync(msgFile, trailers.length ? `${message.trimEnd()}\n\n${trailers.join('\n')}\n` : message);
       let commit;
       try { commit = git(target, ['--literal-pathspecs', 'commit', '-q', '-F', msgFile, '--only', '--', ...staged], { stdio: 'inherit' }); }
