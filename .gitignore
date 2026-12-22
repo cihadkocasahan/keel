@@ -33,6 +33,7 @@ site/
 # Yerel oturum kayıtları ve atomik yazım dosyaları
 .agents/sessions.json
 .agents/sessions.json.*.tmp
+.agents/sessions/
 .agents/logs/sessions.jsonl
 .agents/kit-alignment.json.*.tmp
 
