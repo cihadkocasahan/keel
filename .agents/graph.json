@@ -242,6 +242,13 @@
       "path": "docs/adr/0034-committer-guard.md"
     },
     {
+      "id": "ADR-0035",
+      "type": "adr",
+      "title": "Dirty-write guard: upgrade ve checkpoint kirli dosyaya dokunmaz",
+      "status": "accepted",
+      "path": "docs/adr/0035-dirty-write-guard-upgrade-ve-checkpoint-kirli-dosyaya-dokunmaz.md"
+    },
+    {
       "id": "Q-001",
       "type": "queue",
       "title": "adopt/upgrade: agent-conventions biçimli AGENTS.md tanima + eski scripts/*.ps1 normalizasyonu",
@@ -308,7 +315,7 @@
       "id": "Q-010",
       "type": "queue",
       "title": "open modu iş anında yeniden değerlendirsin: istek/plan 2+ bağımsız parça içeriyorsa 'Mod: subagent' ve parçaları öner; oturum açmadan kit dosyası değişiyorsa uyar (orchestration §1 ve §2.1 okunacak dosyada kalmasın, karar anında görünsün). Karar ajanın muhakemesine bırakılmaz: kit belirlenebilir kuralla verir (plandaki bağımsız kapsam sayısı, dosya çakışması, aşama), open ve talimat defterine yazar; alt ajan aracı olmayan ajan için 'alt ajan yok, seri' kaydı; hangi ajan gelirse gelsin aynı kararı görür (kullanıcı 2026-12-17)",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
@@ -322,7 +329,7 @@
       "id": "Q-012",
       "type": "queue",
       "title": "upgrade commit'lenmemiş dosyaya yazmadan önce dursun: yazacağı/göç edeceği dosyalardan git'te kirli olanları listeleyip reddetsin (--allow-dirty ile geçilir) ve geçilirse önceki hallerini arşive alsın; 2026-12-17'de iki projede başka işin kirli AGENTS.md/CONTEXT.md/SKILL.md dosyaları yedeksiz değişti",
-      "status": "queued",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {
@@ -554,6 +561,21 @@
     {
       "from": "ADR-0034",
       "to": "ADR-0027",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0035",
+      "to": "ADR-0016",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0035",
+      "to": "ADR-0033",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0035",
+      "to": "Q-012",
       "kind": "refs"
     },
     {

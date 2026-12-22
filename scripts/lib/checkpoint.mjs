@@ -26,6 +26,7 @@ import { loadLedger, openEntries } from './talimat.mjs';
 import { hasTool, detectAgent, readText, slugify, today, toolRel, withProjectLock } from './util.mjs';
 import { queueSummary } from './queue.mjs';
 import { guardCommitter } from './committer.mjs';
+import { verify } from './verify.mjs';
 
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 class Exit { constructor(code) { this.code = code; } }
@@ -160,13 +161,42 @@ export function criticalHits(target, selected) {
   return hits;
 }
 
+// verify bulgularını seçilen dosya kümesine indirger (Q-012): seçici commit'te kapı yalnız
+// seçilen dosyaları ölçer; seçilmeyen kirli dosyanın bulgusu commit'i durdurmaz.
+// Dosyasız (proje düzeyi) bulgular her zaman sayılır; dizin bulgusu altındaki seçimi kapsar.
+export function scopeFindings(findings, selected) {
+  const norm = (p) => String(p ?? '').replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '');
+  const sel = selected.map(norm).filter(Boolean);
+  return findings.filter((f) => {
+    const file = norm(f.file);
+    if (!file) return true;
+    return sel.some((s) => file === s || file.startsWith(s + '/') || s.startsWith(file + '/'));
+  });
+}
+
 function gates(kitRoot, target, selected, o, log) {
   const node = process.execPath;
   const cli = path.join(...(hasTool(target, 'kit.mjs') ? [target, toolRel(target, 'kit.mjs')] : [kitRoot, toolRel(kitRoot, 'kit.mjs') ?? 'scripts/kit.mjs']));
   const run = (args) => spawnSync(node, args, { stdio: 'inherit', cwd: target }).status ?? 1;
 
   if (hasTool(target, 'verify.ps1', 'kit.mjs')) {
-    if (run([cli, 'verify', '--root', target, '--strict']) !== 0) { log('CHECKPOINT: FAIL — verify kırmızı, commit atılmadı.'); throw new Exit(1); }
+    if (o.all) {
+      if (run([cli, 'verify', '--root', target, '--strict']) !== 0) { log('CHECKPOINT: FAIL — verify kırmızı, commit atılmadı.'); throw new Exit(1); }
+    } else {
+      // --files/--files-from: verify'ı süreç içinde koşturup bulguları seçime indirger.
+      // --strict eşdeğeri: kapsam içindeki her bulgu (WARN dahil) commit'i durdurur.
+      let res;
+      try { res = verify(target); }
+      catch (e) { log(`CHECKPOINT: FAIL — verify koşulamadı: ${e.message}.`); throw new Exit(1); }
+      const hits = scopeFindings(res.findings ?? [], selected);
+      if (hits.length) {
+        const fails = hits.filter((f) => f.severity === 'FAIL').length;
+        for (const f of hits.slice(0, 12)) log(`  [verify] ${f.severity} ${f.id} ${f.message}${f.file ? ' → ' + f.file : ''}`);
+        if (hits.length > 12) log(`  [verify] … ${hits.length - 12} bulgu daha`);
+        log(`CHECKPOINT: FAIL — verify seçilen dosyalarda ${fails} FAIL / ${hits.length - fails} WARN, commit atılmadı (--all tüm depoyu ölçer).`);
+        throw new Exit(1);
+      }
+    }
   }
   // Oturum içinde INDEX.md ortak üretilen dosyadır: kapsamdaki commit'i durdurmaz, aynı ağaçtaki son oturum
   // kapanırken (`session end`, izole oturumda `session end --merge`) iş dalında tazelenir (ADR 0025).

@@ -32,6 +32,18 @@ function withProject(fn) {
 
 const count = (root) => Number(git(root, 'rev-list', '--count', 'HEAD').stdout.trim());
 
+test('seçici commit: verify kapısı yalnız seçilen dosyaları ölçer (Q-012)', () => withProject(({ root, run }) => {
+  mkdirSync(path.join(root, 'src'));
+  writeFileSync(path.join(root, 'src/app.js'), 'console.log(1);\n');
+  writeFileSync(path.join(root, 'bozuk.ps1'), 'Write-Host "ğüş"\n'); // BOM\'suz non-ASCII → encoding FAIL
+  const ok = run('--message=Add app', '--files=src/app.js', '--no-docs=deneme');
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.match(ok.stdout, /CHECKPOINT: TAMAM/);
+  const blocked = run('--message=Add ps1', '--files=bozuk.ps1', '--no-docs=deneme');
+  assert.equal(blocked.status, 1, 'seçilen dosyadaki FAIL commit\'i durdurur');
+  assert.match(blocked.stdout, /verify seçilen dosyalarda/);
+}));
+
 test('kullanım hataları: mesaj yok 2, dosya seçimi yok, virgüllü tek argüman', () => withProject(({ root, run }) => {
   assert.equal(run('--files=a').status, 2);
   assert.notEqual(run('--message=x').status, 0);
@@ -85,10 +97,13 @@ test('commit trailerları: Session/Agent yazılır, oturum commiti kendi kimliğ
 test('kapı kırmızıysa commit atılmaz (verify FAIL)', () => withProject(({ root, run }) => {
   rmSync(path.join(root, '.agents/claims.md'));
   writeFileSync(path.join(root, 'yeni-belge.md'), '# Yeni\n');
-  const r = run('--message=Add doc', '--files=yeni-belge.md');
+  // Q-012: seçici commit'te verify yalnız seçilen dosyaları ölçer; kusur seçime girince durur.
+  const unrelated = run('--message=Add doc', '--files=yeni-belge.md', '--no-docs=deneme');
+  assert.equal(unrelated.status, 0, unrelated.stdout + unrelated.stderr);
+  const r = run('--message=Drop claims', '--files=.agents/claims.md', '--no-docs=deneme');
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /CHECKPOINT: FAIL/);
-  assert.equal(count(root), 1);
+  assert.equal(count(root), 2);
 }));
 
 test('aktif oturumda kapsam dışı ve ortak durum dosyaları reddedilir', () => withProject(({ root, run, session }) => {

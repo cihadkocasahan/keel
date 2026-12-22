@@ -126,8 +126,8 @@ const COMMANDS = {
   ask: (o) => lazy('./lib/ask.mjs', 'runAskCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, schema: o._[0] ?? (o.schema === true ? '' : o.schema), answers: o.answers === true ? '' : o.answers, nonInteractive: !!(o['non-interactive'] || o.noninteractive), force: !!o.force }),
   'memory-sink': (o) => lazy('./lib/memory-sink.mjs', 'runMemorySinkCli')({ ...o, root: o.root ? path.resolve(String(o.root)) : defaultRoot }),
   index: (o) => lazy('./lib/index.mjs', 'runIndexCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, check: !!o.check, asJson: !!o.json, out: o.out ? String(o.out) : 'INDEX.md' }),
-  adopt: (o) => !inKit ? viaKit('adopt', o) : lazy('./lib/adopt.mjs', 'runAdoptCli')({ kitRoot: defaultRoot, target: o._[0] ? path.resolve(String(o._[0])) : '', dryRun: !!o['dry-run'], asJson: !!o.json }),
-  upgrade: (o) => !inKit ? viaKit('upgrade', o) : lazy('./lib/upgrade.mjs', 'runUpgradeCli')({ kitRoot: defaultRoot, target: o._[0] ?? (o.path && o.path !== true ? o.path : '') ? path.resolve(String(o._[0] ?? o.path)) : '', dryRun: !!o['dry-run'], asJson: !!o.json }),
+  adopt: (o) => !inKit ? viaKit('adopt', o) : lazy('./lib/adopt.mjs', 'runAdoptCli')({ kitRoot: defaultRoot, target: o._[0] ? path.resolve(String(o._[0])) : '', dryRun: !!o['dry-run'], asJson: !!o.json, allowDirty: !!o['allow-dirty'] }),
+  upgrade: (o) => !inKit ? viaKit('upgrade', o) : lazy('./lib/upgrade.mjs', 'runUpgradeCli')({ kitRoot: defaultRoot, target: o._[0] ?? (o.path && o.path !== true ? o.path : '') ? path.resolve(String(o._[0] ?? o.path)) : '', dryRun: !!o['dry-run'], asJson: !!o.json, allowDirty: !!o['allow-dirty'] }),
   align: (o) => !inKit ? (console.error('align: yalnız kit kökünde çalışır.'), 2) : lazy('./lib/align-project.mjs', 'runAlignCli')({ ...o, kitRoot: defaultRoot }),
   sync: (o) => !inKit ? (console.error('sync: yalnız kit kökünde çalışır; projede `upgrade` kullanın.'), 2) : lazy('./lib/sync.mjs', 'runSyncCli')({ ...o, kitRoot: defaultRoot }),
   'alignment-test': (o) => !inKit ? (console.error('alignment-test: yalnız kit kökünde çalışır.'), 2) : lazy('./lib/alignment-test.mjs', 'runAlignmentTestCli')({ ...o, kitRoot: defaultRoot }),
@@ -190,7 +190,7 @@ komutlar:
   ask      şemanın sorularını sorar, .answers/<id>.json yazar  (<şema> --answers --non-interactive --force --root)
   memory-sink tur notunu yerel belleğe (.agentwork/memory), varsa mem0'a yazar  (--message --project --sha --next --state)
   index    INDEX.md üretir; --check güncel mi (0 güncel, 1 bayat)  (--root <klasör> --check --json)
-  upgrade  projeyi kitin sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .kit-new + manual  (<proje> --dry-run --json)
+  upgrade  projeyi kitin sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .kit-new + manual  (<proje> --dry-run --json --allow-dirty)
            projede: <proje> verilmez, kit künyeden (sourceKit), KEEL_KIT_DIR'den, makine kurulumundan ya da ~/.keel'den bulunur
   align    [kit] eski projeye boşluk raporu; --apply ile kayıpsız hizalar (init --align)  (<proje> --apply --name --stack --git --normalize-branches)
   sync     [kit] kiti kopyalara taşır: künyeli proje upgrade/adopt, kit kopyası klasör kopyası  (--external <proje> --only <ad> --dry-run --no-verify)
@@ -199,7 +199,7 @@ komutlar:
   flow-converge   [kit] flow-test'i tekrar koşar; ardışık yeşil ister  (--runs 3 --require-green 2)
   rebuild         [kit] projeyi recipe/ tarifinden yeniden üretir; kapılar + hizalama  (<projects/proje> --target projects/_x --force --dry-run)
   production-converge  [kit] rebuild'i geçici klasörde tekrarlar, çıktı aynı mı  (--project --runs 2 --scratch --keep)
-  adopt    kilitsiz eski projeyi içeri alır (geriye dönük kilit, AGENTS.md bloğu), sonra yükseltir  (<proje> --dry-run --json)
+  adopt    kilitsiz eski projeyi içeri alır (geriye dönük kilit, AGENTS.md bloğu), sonra yükseltir  (<proje> --dry-run --json --allow-dirty)
   new-skill   şablon + sorularla skill üretir (skills/<slug>/SKILL.md)  ("<Ad>" --team <ekip> --answers --non-interactive --force)
   new-skills  paket brifinden birden çok skill  (<paket> --destination --non-interactive --force)
   new-team    ekip üretir (teams/<slug>/TEAM.md + members/)  ("<Ad>" --members a,b --answers --non-interactive --force)
