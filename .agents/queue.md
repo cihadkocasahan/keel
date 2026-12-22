@@ -3,7 +3,7 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/kit.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 14 -->
+<!-- queue:last-id 15 -->
 
 ## Aktif
 
@@ -15,6 +15,7 @@
 - [P1] Q-010 open modu iş anında yeniden değerlendirsin: istek/plan 2+ bağımsız parça içeriyorsa 'Mod: subagent' ve parçaları öner; oturum açmadan kit dosyası değişiyorsa uyar (orchestration §1 ve §2.1 okunacak dosyada kalmasın, karar anında görünsün). Karar ajanın muhakemesine bırakılmaz: kit belirlenebilir kuralla verir (plandaki bağımsız kapsam sayısı, dosya çakışması, aşama), open ve talimat defterine yazar; alt ajan aracı olmayan ajan için 'alt ajan yok, seri' kaydı; hangi ajan gelirse gelsin aynı kararı görür (kullanıcı 2026-12-17) · eklendi 2026-12-17 · refs Q-007, SPR-002, ADR-0033
 - [P1] Q-008 Onay politikası: ajan kapsam ve etkiye göre kararı kendisi verir (geri alınabilir/yerel/kapsam içi: karar ajan, kayda yazılır) ya da kullanıcıya sorar (geri alınamaz, dış yazma, kapsam değişikliği - AGENTS §7); kullanıcı onayı kayda girer (onay: kullanıcı, tarih) ve kit kapıları onaylı kararı tekrar sormadan geçirir; open ajan kararlarını listeler, kullanıcı geri çevirebilir · eklendi 2026-12-17 · refs Q-007, SPR-002, ADR-0033
 - [P1] Q-011 Kendi kendini geliştiren proje yapılandırması: ilk kurulumdan sonraki ilk oturumda ve her upgrade'den sonra kit repoyu tarar (stack, modüller, tekrar eden iş, Q-010 mod kararı) ve eksik skill/ekip/subagent tanımlarını gerekçeli olarak iş sırasına koyar; sırası gelince üretir (skill-uretici, new-team, runtime subagent tanımı: .claude/agents vb.); üretilenler kayda girer (ne için, hangi kanıt, ne zaman) ve sonraki oturum/ajanlar onu kullanır, repo değiştikçe günceller. open 'Ekip: yok' yerine adım önerir · eklendi 2026-12-17 · refs Q-010, SPR-003, ADR-0033
+- [P1] Q-015 i18n hardcoded-string WARN kurallari: stack basina regex cikar (kit projeleri + PC kodu), audit.rules'a WARN olarak ekle; once stack envanteri cikarildi (rust: proje-l/proje-n/proje-e/proje-f, ts: proje-a/proje-j, py: proje-g, generic: gerisi) · eklendi 2026-12-22 · refs Q-007
 - [P2] Q-009 Eşzamanlı oturumlar arası haberleşme: ACP (Agent Client Protocol / Agent Communication Protocol, A2A birleşmesi) ya da yerel röle ile oturumlar birbirine kapsam, kilit, devir ve soru iletsin; önce araştır (repo-research; yerel ajan rölesi projesine bak), dosya tabanlı oturum kaydına ek mi yerine mi karar ver. Örnek (2026-12-17): Devin kitte Claude'un commit'lenmemiş işini görüp dokunmadı; haberleşme olsa 'commit atıyorum, seninkileri de atayım mı' diye sorabilir, sahibi 'hayır, testim koşuyor' ya da 'şu dosyalar benim' diye cevaplardı. Kayıtsız (oturumsuz) değişikliğin sahibi de bilinmeli · eklendi 2026-12-17 · refs Q-007, SPR-004, ADR-0033
 
 ## Değerlendirilecek

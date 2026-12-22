@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 14,
+  "queueLastId": 15,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -340,6 +340,13 @@
       "path": ".agents/queue.md"
     },
     {
+      "id": "Q-015",
+      "type": "queue",
+      "title": "i18n hardcoded-string WARN kurallari: stack basina regex cikar (kit projeleri + PC kodu), audit.rules'a WARN olarak ekle; once stack envanteri cikarildi (rust: proje-l/proje-n/proje-e/proje-f, ts: proje-a/proje-j, py: proje-g, generic: gerisi)",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
       "id": "SPR-001",
       "type": "sprint",
       "title": "SPR-001 · Her commit hangi oturumun ve işin olduğunu taşır; yarım kalan ve sahipsiz iş `open` açılışında görünür ve karar ister.",
@@ -627,6 +634,11 @@
     {
       "from": "Q-011",
       "to": "SPR-003",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-015",
+      "to": "Q-007",
       "kind": "refs"
     },
     {
