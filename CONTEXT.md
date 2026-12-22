@@ -115,6 +115,6 @@
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
 
-Keel 0.47.0 bütün projelerde (15 repo, 2026-12-22); committer guard + commit-msg bloklaması yayında, Q-007 kapandı (Session/Agent/Work trailer'ları, session show, open bayat oturum raporu, session resume), Q-015 kapandı (verify R38 i18n sabit-metin WARN'ı, `scripts/lib/i18n.mjs`; ürünlere dağıtım bekliyor). Sıradaki iş Q-010 (open modu iş anında yeniden değerlendirsin), sonra Q-008, Q-011; Değerlendirilecek'teki Q-012/Q-013 önce önceliklendir (`node scripts/kit.mjs queue`).
+Keel 0.47.0 bütün projelerde (15 repo, 2026-12-22); committer guard + commit-msg bloklaması yayında, Q-007 kapandı (Session/Agent/Work trailer'ları, session show, open bayat oturum raporu, session resume), Q-015 kapandı (verify R38 i18n sabit-metin WARN'ı, `scripts/lib/i18n.mjs`), Q-010 kapandı (modplan.mjs deterministik mod kararı — open `Mod:` satırı + talimat defteri `Mod:` alanı; ürünlere dağıtım bekliyor). Sıradaki iş Q-012 (upgrade kirli dosya bekçisi — P1, veri kaybı yaşandı), sonra Q-008, Q-011; Değerlendirilecek'teki sourceKit yolu bir maddesi kaldı (`node scripts/kit.mjs queue`).
 
 <!-- @end -->

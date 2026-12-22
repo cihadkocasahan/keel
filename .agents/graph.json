@@ -308,7 +308,7 @@
       "id": "Q-010",
       "type": "queue",
       "title": "open modu iş anında yeniden değerlendirsin: istek/plan 2+ bağımsız parça içeriyorsa 'Mod: subagent' ve parçaları öner; oturum açmadan kit dosyası değişiyorsa uyar (orchestration §1 ve §2.1 okunacak dosyada kalmasın, karar anında görünsün). Karar ajanın muhakemesine bırakılmaz: kit belirlenebilir kuralla verir (plandaki bağımsız kapsam sayısı, dosya çakışması, aşama), open ve talimat defterine yazar; alt ajan aracı olmayan ajan için 'alt ajan yok, seri' kaydı; hangi ajan gelirse gelsin aynı kararı görür (kullanıcı 2026-12-17)",
-      "status": "queued",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {
@@ -322,7 +322,7 @@
       "id": "Q-012",
       "type": "queue",
       "title": "upgrade commit'lenmemiş dosyaya yazmadan önce dursun: yazacağı/göç edeceği dosyalardan git'te kirli olanları listeleyip reddetsin (--allow-dirty ile geçilir) ve geçilirse önceki hallerini arşive alsın; 2026-12-17'de iki projede başka işin kirli AGENTS.md/CONTEXT.md/SKILL.md dosyaları yedeksiz değişti",
-      "status": "later",
+      "status": "queued",
       "path": ".agents/queue.md"
     },
     {

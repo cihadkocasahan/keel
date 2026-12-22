@@ -17,17 +17,19 @@
 //   - **Anlaşılan:** …
 //   - **Plan:** …
 //   - **Bitti ölçütü:** …
+//   - **Mod:** …                  (Q-010: modplan.mjs kararının özeti — open ile aynı kural)
 //   - **Oturum:** <id>            (isteğe bağlı)
 //   - **Sonuç:** …                (bitti/bırakıldı)
 //   - **Kanıt:** …                (bitti)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
+import { decideMode } from './modplan.mjs';
 
 export const LEDGER_PATH = '.agents/talimatlar.md';
 export const ID_RE = /\bT-\d{8}-\d{2,3}\b/g;
 const STATES = ['açık', 'bitti', 'bırakıldı'];
-const FIELDS = [['date', 'Tarih'], ['said', 'Söylenen'], ['understood', 'Anlaşılan'], ['plan', 'Plan'], ['doneWhen', 'Bitti ölçütü'], ['session', 'Oturum'], ['result', 'Sonuç'], ['evidence', 'Kanıt']];
+const FIELDS = [['date', 'Tarih'], ['said', 'Söylenen'], ['understood', 'Anlaşılan'], ['plan', 'Plan'], ['doneWhen', 'Bitti ölçütü'], ['mod', 'Mod'], ['session', 'Oturum'], ['result', 'Sonuç'], ['evidence', 'Kanıt']];
 const LABEL = Object.fromEntries(FIELDS.map(([k, l]) => [l.toLocaleLowerCase('tr-TR'), k]));
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -92,10 +94,11 @@ export function nextId(entries, date = today()) {
   return `T-${d}-${String(n + 1).padStart(2, '0')}`;
 }
 
-export function addEntry(entries, { said, understood, plan, doneWhen, session = '', date = today() }) {
+export function addEntry(entries, { said, understood, plan, doneWhen, session = '', mod = '', date = today() }) {
   const missing = [['--said', said], ['--understood', understood], ['--plan', plan], ['--done-when', doneWhen]].filter(([, v]) => !one(v)).map(([k]) => k);
   if (missing.length) return { error: `eksik alan: ${missing.join(', ')}` };
   const e = { id: nextId(entries, date), state: 'açık', date, said: one(said), understood: one(understood), plan: one(plan), doneWhen: one(doneWhen) };
+  if (one(mod)) e.mod = one(mod);
   if (one(session)) e.session = one(session);
   entries.push(e);
   return { entry: e };
@@ -168,7 +171,11 @@ export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, 
       return 0;
     }
     case 'add': {
-      const r = addEntry(entries, { said: str(said), understood: str(understood), plan: str(plan), doneWhen: str(doneWhen), session: str(session) });
+      // Q-010: mod kararı deterministik (modplan.mjs) — deftere yazılır, ajanın
+      // kendi tahminine bırakılmaz; open raporuyla aynı kural, aynı sonuç.
+      const d = decideMode({ task: `${str(said)} ${str(understood)} ${str(plan)}`, env: process.env, root });
+      const mod = `${d.effective === 'subagent' ? 'subagent' : 'tek ajan'} — ${d.reason}${d.parts.length > 1 ? ` [${d.parts.join(' | ')}]` : ''}`;
+      const r = addEntry(entries, { said: str(said), understood: str(understood), plan: str(plan), doneWhen: str(doneWhen), session: str(session), mod });
       if (r.error) { err(`talimat add: ${r.error}`); return 2; }
       saveLedger(root, entries);
       log(`eklendi: ${r.entry.id} — commit ve CHANGELOG satırında bu kimliği an (checkpoint --talimat ${r.entry.id})`);

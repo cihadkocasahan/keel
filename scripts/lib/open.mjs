@@ -15,6 +15,7 @@ import { formatSummary, queueSummary } from './queue.mjs';
 import { activeLinks } from './graph.mjs';
 import { formatTalimatSummary, talimatSummary } from './talimat.mjs';
 import { committerStatus, formatStatus, machineCommitter } from './committer.mjs';
+import { decideMode } from './modplan.mjs';
 
 const read = (p) => readFileSync(p, 'utf8').replace(/^\uFEFF/, '');
 const json = (p) => { try { return JSON.parse(read(p)); } catch { return null; } };
@@ -166,6 +167,13 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
   if (!stack) missing.push('stack [?]');
   if (q === null && ctx) missing.push('CONTEXT "## Açık sorular" bölümü');
 
+  const qs = queueSummary(root);
+  // Q-010: mod kararı deterministik (modplan.mjs) — görev metni, yoksa aktif iş,
+  // o da yoksa CONTEXT NEXT. open ve talimat defteri aynı kararı gösterir.
+  const planText = task || (qs.active && qs.active.text) || nextStep(ctx);
+  const modeDecide = decideMode({ task: planText, env, root });
+  modeDecide.source = task ? 'görev' : qs.active ? 'iş sırası' : 'CONTEXT';
+
   return {
     root, kitVersion: card.kitVersion || '', profile: card.profile || card.kind || '', stack,
     platform: plat, adapter,
@@ -178,7 +186,8 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     memory: findMem0({ root, env, home: home ?? env.USERPROFILE ?? env.HOME }),
     branch: { strategy: readStrategy(root).name ?? 'geçersiz', notes: checkBranches(root).filter((f) => f.severity === 'INFO').map((f) => f.message) },
     briefMissing: thinBrief,
-    queue: queueSummary(root),
+    queue: qs,
+    modeDecide,
     links: (() => { try { return activeLinks(root); } catch { return null; } })(),
     talimat: talimatSummary(root),
     committer: { status: committerStatus(root, { env }), machine: machineCommitter({ env, home: home ?? env.USERPROFILE ?? env.HOME }) },
@@ -239,7 +248,13 @@ export function formatOpen(r) {
   const lines = [];
   lines.push(`open: ${r.root}  (kit ${r.kitVersion || '?'} · profil ${r.profile || '?'})`);
   lines.push(`Platform: ${r.platform ? `${r.platform.name} (${r.platform.evidence})${r.adapter ? ' → ' + r.adapter : ''}` : 'belirlenmedi → .agents/adapters/README.md tablosundan kendi adaptörünü oku'}`);
-  lines.push(`Stack: ${r.stack || '[?]'} / Skill: ${skill} / Ekip: ${team} / Mod: tek ajan; Review/Release → ekip + bağımsız inceleme / Eksik: ${eksik.length ? eksik.join('; ') : 'yok'}`);
+  const d = r.modeDecide || { effective: 'tek-ajan', mod: 'tek-ajan', reason: '', parts: [] };
+  const modText = d.effective === 'subagent'
+    ? `subagent — ${d.reason} (parçalar: ${d.parts.join(' | ')})`
+    : d.mod === 'subagent'
+      ? `tek ajan — öneri subagent ama ${d.reason} (parçalar: ${d.parts.join(' | ')})`
+      : `tek ajan${d.reason ? ` — ${d.reason}` : ''}`;
+  lines.push(`Stack: ${r.stack || '[?]'} / Skill: ${skill} / Ekip: ${team} / Mod: ${modText}; Review/Release → ekip + bağımsız inceleme / Eksik: ${eksik.length ? eksik.join('; ') : 'yok'}`);
   if (r.lock) {
     const l = r.lock;
     lines.push('Kit kilidi: ' + (l.state === 'none' ? `yok (${LOCK_PATH}) — eski düzen; node <kit>/scripts/kit.mjs upgrade <proje> --dry-run (kilitsizse adopt yapar)`
