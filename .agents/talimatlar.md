@@ -193,3 +193,15 @@
 - **Sohbet:** 37954230 · 2026-12-23 08:29
 - **Sonuç:** Farklı kimlikle commit duruyor; onay yalnız o depo ve o kimlik için
 - **Kanıt:** tests/committer.test.mjs; tüm testler Windows ve Linux
+
+## T-20261223-12 · bitti
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** o özel proje keelde geçmesin
+- **Anlaşılan:** Bilgisayardaki özel projenin adı Keel dosyalarında geçmesin; aynı adlı herkese açık araca yapılan atıf adsız yazılsın
+- **Plan:** Belgeden adı ve bağlantıyı çıkar, tara
+- **Bitti ölçütü:** adim gizli temiz
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 09:02
+- **Sonuç:** Ad belgeden çıkarıldı
+- **Kanıt:** kit.mjs adim gizli: temiz
