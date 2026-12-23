@@ -158,3 +158,15 @@
 - **Sohbet:** 37954230 · 2026-12-23 07:00
 - **Sonuç:** 292/292 test, denetimler temiz, altı durum denendi, on inceleme bulgusunun dokuzu kodda düzeltildi, biri belgede sınır olarak yazıldı; new-kit eksiği giderildi
 - **Kanıt:** 94355dd
+
+## T-20261223-09 · bitti
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** Evet, sürümü çıkar
+- **Anlaşılan:** v0.49.0 master'a birleşsin, etiketlensin, GitHub'a ve yerel depoya normal push ile gitsin
+- **Plan:** Onayı kaydet, develop'ı gönder, CI yeşilse sprint close 005 --tag v0.49.0, push
+- **Bitti ölçütü:** Etiket ve master iki uzak depoda, CI yeşil
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 07:48
+- **Sonuç:** Kullanıcı v0.49.0'ı onayladı; onay karar günlüğünde, sürüm sprint close 005 ile çıkar
+- **Kanıt:** docs/decisions.md, surum/v0.49.0

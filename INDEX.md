@@ -227,6 +227,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0041-is-birimi-ve-surum-kapilari.md` | ADR 0041 — İş birimi ve sürüm kapıları: kayıtsız iş ve onaysız sürüm geçmez |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/calisma-duzeni.md` | Çalışma Düzeni — oturumun açılışından kapanışına |
+| `docs/decisions.md` | Karar günlüğü |
 | `docs/handoff.md` | Handoff — Keel |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
 | `docs/handoffs/2026-12-23-sprint-005-065707827-d22a79bd.md` | Milestone Handoff — sprint-005 |
@@ -282,4 +283,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 56 · Doküman: 64
+- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 56 · Doküman: 65

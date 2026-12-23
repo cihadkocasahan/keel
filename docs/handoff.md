@@ -2,8 +2,8 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-23
-- **Son iş:** iş birimi ve sürüm kapıları, bağımsız inceleme düzeltmeleri (ADR 0041, sprint 005)
-- **Durum:** develop 0.49.0 hazır, sürüm çıkmadı; master ve GitHub `v0.48.3`'te. Kitin kendi kapıları açık (`sdlc.enforce`).
+- **Son iş:** docs: record user approval for v0.49.0 (ADR 0041)
+- **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; kitin kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
 - `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `kit.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.
@@ -58,6 +58,7 @@
 - 2026-12-23 — feat: gate work units, closed requests and releases (ADR 0041)
 - 2026-12-23 — docs: record work-unit and release gates, prepare 0.49.0 (ADR 0041, SPR-005)
 - 2026-12-23 — [milestone sprint-005] chore: close sprint 005
+- 2026-12-23 — docs: record user approval for v0.49.0 (ADR 0041)
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
@@ -68,7 +69,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-Kullanıcı onaylarsa 0.49.0'ı çıkar: onayı `karar add … --kapsam surum/v0.49.0` ile yaz, `sprint close 005 --tag v0.49.0 --kanit "CI: …; yükseltme: …" --dry-run`. Sonra Q-020: eksik denetimi (kit ve ürün, miras kurgusu).
+Q-020: eksik denetimi (kit ve ürün, miras kurgusu) — `node scripts/kit.mjs queue start`. Ürünler 0.49.0'a tek tek yükselir: `node scripts/kit.mjs upgrade <proje> --dry-run`, planı oku, uygula.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->

@@ -1,11 +1,11 @@
 # CONTEXT — keel
 
 > Canlı durum dosyası. Her oturum açılışında okunur, her dilim kapanışında güncellenir.
-> Son güncelleme: 2026-12-23 · Sürüm: 0.49.0 hazır (yayımlanan 0.48.3)
+> Son güncelleme: 2026-12-23 · Sürüm: 0.49.0
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
-- **Plan ve sürüm kapıları (2026-12-23, ADR 0041, sprint 005):** kod commit'i açık bir işe ya da sprint'e, her commit açık talimata bağlanır; sürüm numarası `kit.mjs surum` ile önerilir, kullanıcı onayı olmadan çıkmaz. Altı durum denendi, bağımsız inceleme yapıldı. 0.49.0 develop'ta hazır; master, etiket ve GitHub kullanıcı onayı bekliyor.
+- **Plan ve sürüm kapıları (2026-12-23, ADR 0041, sprint 005):** kod commit'i açık bir işe ya da sprint'e, her commit açık talimata bağlanır; sürüm numarası `kit.mjs surum` ile önerilir, kullanıcı onayı olmadan çıkmaz. Altı durum denendi, bağımsız inceleme yapıldı. 0.49.0 kullanıcı onayıyla yayımlandı.
 - **Sürüm 0.48.3 (2026-12-23):** develop master'a birleşti ve `v0.48.3` etiketlendi; 0.34.0 sonrası birikmiş değişiklikler CHANGELOG'da bu başlık altında. 0.48.1–0.48.3 düzeltmeleri: yükseltmede kaybolan kapı ayarı, full projede paylaşım kapısı, `install --list` ve Node denetimi.
 - **Oturum kapanışı, belge, paylaşım ve yetenek (2026-12-23, ADR 0038–0040):** `kit.mjs kapat` tek zincir; yeni özellik kullanıcı belgesi ister; `adim gizli` proje adı ve kişisel bilgiyi durdurur; `kit.mjs yetenek` 20 alanın kararını tutar, yeni kanıtta yeniden açar.
 - **Adım denetimi ve sohbet kaydı (2026-12-23, ADR 0036, 0037, 0.48.0):** `kit.mjs adim` her adım ve seçimin zorlanıp zorlanmadığını gösterir; checkpoint, commit-msg, kapanış ve sürüm eksikte durur. `kit.mjs sohbet` ve `sohbet-kaydi` skill'i dökümü yerelde, özeti git'te tutar. 0.48.0 göçü kapısı yazılı olmayan projelerde kapıları açar.
@@ -116,5 +116,5 @@
 
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
-Kullanıcı onaylarsa 0.49.0'ı çıkar: onayı `karar add … --kapsam surum/v0.49.0` ile yaz, `sprint close 005 --tag v0.49.0 --kanit "CI: …; yükseltme: …" --dry-run`. Sonra Q-020: eksik denetimi (kit ve ürün, miras kurgusu).
+Q-020: eksik denetimi (kit ve ürün, miras kurgusu) — `node scripts/kit.mjs queue start`. Ürünler 0.49.0'a tek tek yükselir: `node scripts/kit.mjs upgrade <proje> --dry-run`, planı oku, uygula.
 <!-- @end -->
