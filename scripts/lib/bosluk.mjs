@@ -15,13 +15,13 @@ const urune = 'yok: ürünün kendi ihtiyacı; kit yalnız kararı sorar';
 const LLM = 'yok: yalnız LLM kullanan üründe anlamlı; kit LLM çağırmaz';
 
 export const DESTEK = {
-  skill: { uret: '`kit.mjs new-skill`, `kit.mjs extend-skill`', denet: '`kit.mjs verify` (R12, R20, R24)', dene: 'yok: doğru anda seçildiğini ölçen deneme yazılmadı', tasi: '`payload/payload.json` ve `kit.mjs packs`', arac: 'beş araç, `scripts/lib/tools.mjs` köprüleri' },
+  skill: { uret: '`kit.mjs new-skill`, `kit.mjs extend-skill`', denet: '`kit.mjs verify` (R12, R20, R24)', dene: '`kit.mjs yetenek` dene skill: soruları hazırlar, yeni ajanın cevabını ölçer', tasi: '`payload/payload.json` ve `kit.mjs packs`', arac: 'beş araç, `scripts/lib/tools.mjs` köprüleri' },
   plugin: { uret: 'yok: her aracın eklenti biçimi farklı', denet: '`kit.mjs yetenek` kayıtsız eklentiyi bulur (yalnız Claude Code)', dene: 'yok: aracın içinde denenir', tasi: urune, arac: 'yalnız Claude Code ayarı okunur' },
-  mcp: { uret: 'yok: sunucu yazmak ürün işidir; hazır iskelet yok', denet: '`kit.mjs yetenek` kayıtsız sunucuyu bulur; dış kaynakta onay, sürüm, lisans', dene: 'yok: ürün sunucusu için bağlantı denemesi yazılmadı', tasi: urune, arac: 'altı aracın yapılandırması okunur' },
+  mcp: { uret: 'yok: sunucu yazmak ürün işidir; hazır iskelet yok', denet: '`kit.mjs yetenek` kayıtsız sunucuyu bulur; dış kaynakta onay, sürüm, lisans', dene: '`kit.mjs yetenek` dene mcp: stdio sunucuyu başlatır, araç listesini ister', tasi: urune, arac: 'altı aracın yapılandırması okunur' },
   ekip: { uret: '`kit.mjs new-team`', denet: '`kit.mjs verify` (R13, R23)', dene: '`kit.mjs team` kapıları koşar', tasi: '`payload/lite/team.md.tpl`', arac: 'araçtan bağımsız dosya' },
-  persona: { uret: 'yok: dört genel rol elle yazıldı, üretici komut yok', denet: 'yok: içerik kuralı tanımlı değil', dene: 'yok: ölçütü yok', tasi: 'yalnız full profil', arac: 'araçtan bağımsız dosya' },
+  persona: { uret: 'yok: dört genel rol yetiyor; üretici ihtiyacı görülmedi', denet: 'yok: içerik kuralı tanımlı değil', dene: 'yok: ölçütü yok', tasi: 'yalnız full profil', arac: 'araçtan bağımsız dosya' },
   altajan: { uret: '`kit.mjs agent`', denet: '`kit.mjs yetenek` kayıtsız tanımı bulur', dene: 'yok: araç içinde denenir', tasi: urune, arac: 'dosyayı yalnız Claude Code için yazar; diğerlerinde kayıt' },
-  hook: { uret: 'yok: kit kendi hook\'larını kurar, projeye özel hook üretmez', denet: '`kit.mjs yetenek` kayıtsız hook\'u bulur', dene: '`tests/tools.test.mjs` (kitin hook\'ları)', tasi: '`scripts/lib/tools.mjs`', arac: 'Claude Code ve Codex; diğerleri adaptörde' },
+  hook: { uret: 'yok: kit kendi hook\'larını kurar; projeye özel hook kod çalıştırır, elle ve kullanıcı onayıyla yazılır', denet: '`kit.mjs yetenek` kayıtsız hook\'u bulur', dene: '`tests/tools.test.mjs` (kitin hook\'ları)', tasi: '`scripts/lib/tools.mjs`', arac: 'Claude Code ve Codex; diğerleri adaptörde' },
   talimat: { uret: '`kit.mjs init`', denet: '`kit.mjs verify` (R01, R05, R27)', dene: '`kit.mjs alignment-test`', tasi: '`payload/lite/agents-block.md.tpl`', arac: 'beş adaptör, `.agents/adapters/README.md`' },
   komut: { uret: 'yok: skill aynı işi görüyor; ayrı biçim ihtiyacı görülmedi', denet: kayit, dene: 'yok: üretilmiyor', tasi: urune, arac: 'yok: üretilmiyor' },
   bellek: { uret: '`kit.mjs memory-sink`', denet: 'açılış raporu hangi belleğin bulunduğunu yazar', dene: '`tests/memory-sink.test.mjs`', tasi: '`payload/payload.json`', arac: 'yerel dosya her araçta; mem0 isteğe bağlı' },
@@ -31,10 +31,10 @@ export const DESTEK = {
   zamanli: { uret: urune, denet: kayit, dene: urune, tasi: urune, arac: urune },
   ci: { uret: 'yok: ürünün CI dosyasını kit yazmaz', denet: kayit, dene: '`.github/workflows/verify.yml` (kitin kendisi)', tasi: urune, arac: 'araçtan bağımsız' },
   eval: { uret: LLM, denet: kayit, dene: LLM, tasi: urune, arac: urune },
-  butce: { uret: 'yok: token ölçümü yazılmadı (iş sırasında)', denet: '`kit.mjs verify` (R26, R27 satır sınırı)', dene: 'yok: ölçüm yok', tasi: '`payload/payload.json`', arac: 'araçtan bağımsız' },
+  butce: { uret: '`kit.mjs yuk` ölçer', denet: '`kit.mjs verify` (R26, R27) ve açılış satırı', dene: '`tests/yuk.test.mjs`', tasi: '`payload/payload.json`', arac: 'araçtan bağımsız' },
   gozlem: { uret: LLM, denet: kayit, dene: LLM, tasi: urune, arac: urune },
   a2a: { uret: '`kit.mjs session` posta kutusu ve devir', denet: '`kit.mjs session-retro`', dene: '`tests/session.test.mjs`', tasi: '`payload/payload.json`', arac: 'araçtan bağımsız dosya' },
-  tedarik: { uret: 'yok: inceleme insan ya da ajan işidir', denet: '`kit.mjs yetenek` dış kaynakta onay, sabit sürüm ve lisans ister', dene: 'yok: içerik taraması yazılmadı', tasi: '`payload/payload.json`', arac: 'araçtan bağımsız' },
+  tedarik: { uret: 'yok: inceleme insan ya da ajan işidir', denet: '`kit.mjs yetenek` dış kaynakta onay, sabit sürüm ve lisans ister', dene: '`kit.mjs yetenek` tara: dış skill içeriğinde şüpheli kalıp', tasi: '`payload/payload.json`', arac: 'araçtan bağımsız' },
 };
 
 const local = (root) => { try { return JSON.parse(readFileSync(path.join(root, '.agents/capabilities.json'), 'utf8').replace(/^\uFEFF/, '')).destek ?? {}; } catch { return {}; } };

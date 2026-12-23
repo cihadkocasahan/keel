@@ -99,6 +99,7 @@ Detaylar: [Kurulum](#bilgisayara-kurulum) · [Komutlar](#komutlar)
 | Burası kit mi ürün mü, hangi durumda, ne zaman yükseltildi | `kit.mjs kimlik` |
 | Hatadan çıkan dersi çözümüyle yaz | `kit.mjs ders add` · `ders check` |
 | Testleri yerel Linux konteynerinde dene (Docker isteğe bağlı) | `kit.mjs linux -- "<test>"` |
+| Doğru skill seçiliyor mu, MCP sunucusu cevap veriyor mu, dış skill güvenli görünüyor mu | `kit.mjs yetenek dene skill` · `dene mcp` · `tara <klasör>` |
 | Ajanın başlarken okuduğu metin ne kadar, sınırı aştı mı | `kit.mjs yuk` |
 | Yayımlanmamış işi, önerilen sürümü ve eksik şartları gör | `kit.mjs surum` |
 | Aynı anda birden çok ajan | `kit.mjs session start` (kapsam kilidi, ayrı çalışma ağacı) |

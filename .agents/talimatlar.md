@@ -321,3 +321,13 @@
 - **Bitti ölçütü:** Ölçüm komutu ve sınır testi yeşil
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 10:23
+
+## T-20261223-23 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** ok bitirene kadar devam edersin işleri
+- **Anlaşılan:** Eksik tablosundaki değerli boşluklar kapansın
+- **Plan:** dene.mjs: skill, mcp, tara; tablo, ADR
+- **Bitti ölçütü:** Gerçek denemeler yapıldı, testler yeşil
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 10:26
