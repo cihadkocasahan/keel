@@ -22,6 +22,7 @@ import { workflowProfile } from './project-workflow.mjs';
 import { docsInit } from './docs-site.mjs';
 import { verify, formatFinding } from './verify.mjs';
 import { alignmentBaseline, migrateLayout, writeAlignmentNote } from './align.mjs';
+import { parentOf } from './kimlik.mjs';
 import { isoLocal, makeHooksExecutable, readText, slugify, today } from './util.mjs';
 import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './branch.mjs';
 import { findMem0, memoryLine } from './memory-sink.mjs';
@@ -171,7 +172,7 @@ function writeCard(target, { name, stack, kitRoot, packs }) {
     answers: prev?.answers ? String(prev.answers) : '', templates: [],
     outputs: ['AGENTS.md', 'CONTEXT.md', 'CHANGELOG.md', 'docs/handoff.md'],
     history,
-    profile: 'lite', stack, sourceKit: kitRoot, skillPacks: packs,
+    profile: 'lite', stack, sourceKit: kitRoot, parent: parentOf(kitRoot), skillPacks: packs,
     ...(prev?.brief && typeof prev.brief === 'object' ? { brief: prev.brief } : {}),
   };
   writeFileSync(file, JSON.stringify(card, null, 2));

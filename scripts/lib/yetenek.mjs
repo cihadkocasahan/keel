@@ -6,6 +6,7 @@
 //   node <bin>/kit.mjs yetenek ekle <alan> <ad> --kaynak proje|kit|makine|uretim|resmi|topluluk --why "…" --by agent|user
 //        dış kaynakta (resmi, topluluk) ayrıca: --adres <url> --surum <sabit sürüm ya da commit> --lisans <ad>
 //   node <bin>/kit.mjs yetenek check          0 temiz, 2 eksik
+//   node <bin>/kit.mjs yetenek bosluk         Keel her alanda ne üretiyor, denetliyor, deniyor (bosluk.mjs)
 //
 // Ajan önce kendi karar verir; kullanıcıya yalnız dış kaynak, yetki, ücret ve geri alınması zor kurulum sorulur.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -214,7 +215,8 @@ export function runYetenekCli({ root, _ = [], json: asJson = false, log = consol
     log(`yetenek: ${card.kitVersion} ekosistem taraması yazıldı (${src.length} kaynak)`);
     return 0;
   }
-  if (!['list', 'check'].includes(cmd)) { err(`yetenek: bilinmeyen alt komut: ${cmd} (list | karar | ekle | alan | ekosistem | check)`); return 2; }
+  if (cmd === 'bosluk') return import('./bosluk.mjs').then((m) => m.runBosluk({ root, json: asJson, log }));
+  if (!['list', 'check'].includes(cmd)) { err(`yetenek: bilinmeyen alt komut: ${cmd} (list | karar | ekle | alan | bosluk | ekosistem | check)`); return 2; }
   const rows = abilityRows(root);
   const bad = rows.filter((r) => r.durum !== 'tamam');
   if (asJson) log(JSON.stringify(rows, null, 2));

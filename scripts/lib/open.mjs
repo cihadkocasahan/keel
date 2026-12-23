@@ -15,6 +15,7 @@ import { formatSummary, queueSummary } from './queue.mjs';
 import { activeLinks } from './graph.mjs';
 import { chatHookError, latestSummary } from './sohbet.mjs';
 import { chatLevel } from './tools.mjs';
+import { identityLine } from './kimlik.mjs';
 import { adimSummary, noteOpening, unfinishedProblem } from './adim.mjs';
 import { readClosing } from './kapat.mjs';
 import { formatUnreleased, unreleased } from './surum.mjs';
@@ -209,6 +210,7 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     links: (() => { try { return activeLinks(root); } catch { return null; } })(),
     talimat: talimatSummary(root),
     sohbet: latestSummary(root),
+    kimlik: identityLine(root),
     kayit: { level: env.KEEL_SOHBET === '0' ? 'kapalı (KEEL_SOHBET=0)' : chatLevel(root, plat?.id ?? plat?.name ?? plat), error: chatHookError(root) },
     adim: adimSummary(root),
     yayim: unreleased(root),
@@ -276,6 +278,7 @@ export function formatOpen(r) {
   if (r.openQuestions) eksik.push(`${r.openQuestions} açık soru`);
   const lines = [];
   lines.push(`open: ${r.root}  (kit ${r.kitVersion || '?'} · profil ${r.profile || '?'})`);
+  if (r.kimlik) lines.push(r.kimlik);
   lines.push(`Platform: ${r.platform ? `${r.platform.name} (${r.platform.evidence})${r.adapter ? ' → ' + r.adapter : ''}` : 'belirlenmedi → .agents/adapters/README.md tablosundan kendi adaptörünü oku'}`);
   const d = r.modeDecide || { effective: 'tek-ajan', mod: 'tek-ajan', reason: '', parts: [] };
   const modText = d.effective === 'subagent'

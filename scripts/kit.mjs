@@ -167,6 +167,7 @@ const COMMANDS = {
   kapat: (o) => { const s = (k) => (o[k] === undefined || o[k] === true ? '' : String(o[k])); return lazy('./lib/kapat.mjs', 'runKapatCli')({ root: path.resolve(String(o.path ?? o.root ?? defaultRoot)), id: s('id'), ozet: s('ozet'), sonraki: s('sonraki'), devret: s('devret'), sohbetYok: s('sohbet-yok'), push: s('push'), pushYok: s('push-yok'), dryRun: !!o['dry-run'] }); },
   adim: (o) => lazy('./lib/adim.mjs', 'runAdimCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, by: o.by === true ? '' : String(o.by ?? ''), note: o.note === true ? '' : String(o.note ?? ''), json: !!o.json }),
   queue: (o) => lazy('./lib/queue.mjs', 'runQueueCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, p: o.p ?? o.prio, later: !!o.later, note: o.note, refs: o.refs, clear: !!o.clear, force: !!o.force, json: !!o.json, dryRun: !!o['dry-run'] }),
+  kimlik: (o) => lazy('./lib/kimlik.mjs', 'runKimlikCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, json: !!o.json }),
   encoding: (o) => lazy('./lib/encoding.mjs', 'runEncodingCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, baseline: !!o.baseline, fixBom: !!o['fix-bom'], files: o.files, json: !!o.json }),
   graph: (o) => lazy('./lib/graph.mjs', 'runGraphCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, format: o.format, focus: o.focus, depth: o.depth, json: !!o.json }),
   toolbox: (o) => lazy('./lib/toolbox.mjs', 'runToolboxCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, desc: o.desc, run: o.run, file: o.file, force: !!o.force, json: !!o.json }),
@@ -248,6 +249,7 @@ komutlar:
   yetenek  yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json
            (list | karar <alan[,alan]> --deger "<ad | yok>" --why --by agent|user | ekle <alan> <ad> --kaynak proje|kit|makine|uretim|resmi|topluluk --why --by [--adres --surum --lisans]
            | alan <yeni başlık> --ne --why | ekosistem --kaynaklar <url,…> --why: kit sürümü öncesi tarama kaydı | check)
+  kimlik   burası kit mi ürün mü, kökeni, o anki durum ve zaman çizgisi (ADR 0044; --json)
   sohbet   sohbet kaydı (ADR 0036): özet docs/sohbet/ (git), tam döküm .agentwork/sohbet/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır
            (kaydet --ad <kisa-ad> --kaynak <kayit.jsonl> --tz | list | check: 0 temiz, 2 bulgu)
   kesif    repo taraması (Q-011): eksik ekip/alt-ajan/pack önerilerini kanıtla kuyruğa ve capabilities.json'a yazar  (scan | list [--dry-run] [--json])

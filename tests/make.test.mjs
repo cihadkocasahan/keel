@@ -98,6 +98,12 @@ test('üçüncü kuşak: türeyen kitin ürünü kapılarıyla kurulur, denetimd
     assert.ok(existsSync(path.join(child, '.githooks/commit-msg')));
     const card = (d) => JSON.parse(readFileSync(path.join(d, 'agent.config.json'), 'utf8'));
     assert.deepEqual([card(sub).kind, card(child).kind, card(child).sdlc.enforce], ['kit', 'project', true]);
+    // Kimlik miras alınmaz: köken bir üst kuşaktır, aynı komut her kuşakta kendini doğru tanır (ADR 0044).
+    assert.deepEqual([card(sub).parent.name, card(child).parent.name], ['Keel', 'Alt Kit']);
+    const kim = (d, bin) => JSON.parse(spawnSync(process.execPath, [path.join(d, bin, 'kit.mjs'), 'kimlik', '--json'], { encoding: 'utf8', cwd: d }).stdout);
+    const a = kim(sub, 'scripts'), b = kim(child, '.agents/bin');
+    assert.deepEqual([a.kimlik.tur, a.kimlik.ad, a.durum], ['kit', 'Alt Kit', 'turetme']);
+    assert.deepEqual([b.kimlik.tur, b.kimlik.ad, b.kimlik.koken.ad, b.durum], ['ürün', 'Torun', 'Alt Kit', 'sifirdan']);
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });
 

@@ -35,6 +35,7 @@ export function codeNameId(sessions = []) {
 // scripts/session.ps1 aynı komutları bu modüle devreden ince sarmalayıcıdır.
 import { loadLedger, openEntries, unrecordedWork } from './talimat.mjs';
 import { closeProblems } from './adim.mjs';
+import { identity, situation } from './kimlik.mjs';
 import { sdlcSettings } from './sdlc.mjs';
 import { spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
@@ -757,6 +758,8 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
           id, agent, scope: list, branch, stage, fromHandoff: o.fromHandoff || '',
           ...(iso ? { worktree: iso.project, base: iso.base, isolated: true } : {}),
           ...(ctx.remote ? { clone: cloneId(coord) } : {}),
+          // Kayıt sonradan okununca hangi sürümde ve hangi durumda çalışıldığı bilinsin (ADR 0044).
+          kimlik: { tur: identity(root).tur, durum: situation(root), kit: identity(root).surum },
           startedAt: now, heartbeatAt: now, status: 'active', summary: '', next: '', endedAt: '',
         });
         ctx.save(`start ${id}`);

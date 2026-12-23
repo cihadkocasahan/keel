@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 32,
+  "queueLastId": 33,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -305,11 +305,11 @@
       "path": "docs/adr/0043-komut-baglari-komut-skill-kapi-ve-sonraki-adim-tek-tabloda.md"
     },
     {
-      "id": "Q-002",
-      "type": "queue",
-      "title": "Bag haritasi: kimlik+refs, kit.mjs graph (json/toon), verify kopuk bag kontrolu (ADR 0029)",
-      "status": "done",
-      "path": ".agents/queue.md"
+      "id": "ADR-0044",
+      "type": "adr",
+      "title": "Kimlik, durum ve eksik denetimi: aynı kurgu kitte ve üründe",
+      "status": "accepted",
+      "path": "docs/adr/0044-kimlik-durum-ve-eksik-denetimi-ayni-kurgu-kitte-ve-urunde.md"
     },
     {
       "id": "Q-003",
@@ -434,7 +434,7 @@
       "id": "Q-020",
       "type": "queue",
       "title": "Eksik denetimi (kit ve ürün): her yetenek alanı için karar, üretici, denetim, deneme, ürüne taşınma ve araç desteği var mı tablosu; boş hücre gerekçesizse uyarı. İlk bilinen boşluklar: plugin/MCP/hook/persona üreticisi, agent new yalnız Claude Code, skill tetiklenme denemesi, temel paketin her projeye gitmesi, AGENTS.md payı",
-      "status": "queued",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {
@@ -518,7 +518,14 @@
       "id": "Q-032",
       "type": "queue",
       "title": "Komut bağları: her komut → skill → kapı → sonraki adım tek tabloda; kit.mjs girişinde uygulanır, ilk kullanımda kısa kontrol listesi basar, iz yazar",
-      "status": "active",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-033",
+      "type": "queue",
+      "title": "Bilinen boşluklardan değerli olanlar: skill'in doğru anda seçildiğini ölçen deneme, ürün MCP sunucusu için bağlantı denemesi, dış skill içerik taraması, hook ve persona üreticisi",
+      "status": "later",
       "path": ".agents/queue.md"
     },
     {
@@ -864,8 +871,38 @@
       "kind": "refs"
     },
     {
-      "from": "Q-002",
-      "to": "ADR-0029",
+      "from": "ADR-0044",
+      "to": "ADR-0016",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0044",
+      "to": "ADR-0016",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0044",
+      "to": "ADR-0040",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0044",
+      "to": "ADR-0040",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0044",
+      "to": "ADR-0043",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0044",
+      "to": "ADR-0043",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0044",
+      "to": "Q-020",
       "kind": "refs"
     },
     {
@@ -1006,6 +1043,11 @@
     {
       "from": "Q-032",
       "to": "Q-020",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-033",
+      "to": "ADR-0044",
       "kind": "refs"
     },
     {

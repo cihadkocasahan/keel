@@ -23,6 +23,7 @@ export const BAGLAR = {
   kapat: { skill: 'session-close', kapi: ['kapat', 'sohbet', 'iz'] },
   context: { skill: 'session-close', kapi: ['kapat'] },
   sohbet: { skill: 'sohbet-kaydi', kapi: ['sohbet'] },
+  kimlik: { skill: 'session-openup', kapi: ['acilis'], sessiz: true },
   talimat: { skill: 'session-openup', kapi: ['talimat', 'duzeltme'], sessiz: true },
   'talimat add': { skill: 'session-openup', kapi: ['talimat'], sessiz: true, sonra: 'kod işiyse sıraya bağla: queue add, queue start' },
   queue: { skill: 'odak-sira', kapi: ['sira', 'odak'] },

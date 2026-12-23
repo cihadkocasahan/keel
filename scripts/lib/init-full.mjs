@@ -30,6 +30,7 @@ import { writeManifest } from './card.mjs';
 import { findMem0, memoryLine } from './memory-sink.mjs';
 import { reconcile } from './reconcile.mjs';
 import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './branch.mjs';
+import { parentOf } from './kimlik.mjs';
 import { committerForBootstrap } from './committer.mjs';
 
 const PROJECT_OWNED = ['AGENTS.md', 'CONTEXT.md', 'README.md', '.gitignore', '.editorconfig', 'docs'];
@@ -104,7 +105,7 @@ export function writeFullCard(target, { name, stack, kitRoot, templates, outputs
   const versionFile = path.join(target, '.agents/VERSION');
   const kitVersion = existsSync(versionFile) ? readText(versionFile).trim() : '0.0.0';
   writeManifest(path.join(target, 'agent.config.json'), { kind: 'project', name, slug: path.basename(target), kitVersion,
-    templates, outputs, answers, action, profile: 'full', stack, sourceKit: kitRoot });
+    templates, outputs, answers, action, profile: 'full', stack, sourceKit: kitRoot, parent: parentOf(kitRoot) });
 }
 
 export async function initFullProject(kitRoot, { name, target, stack = 'auto', initGit = false, force = false, docs = false, align = false,

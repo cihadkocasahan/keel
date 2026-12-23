@@ -5,7 +5,7 @@
 import { existsSync, writeFileSync } from 'node:fs';
 import { isoLocal, readText } from './util.mjs';
 
-export function writeManifest(file, { kind, name, slug, kitVersion, templates = [], answers = '', outputs = [], action = 'init', profile = '', stack = '', sourceKit = '', branchStrategy = '' }) {
+export function writeManifest(file, { kind, name, slug, kitVersion, templates = [], answers = '', outputs = [], action = 'init', profile = '', stack = '', sourceKit = '', parent, branchStrategy = '' }) {
   const prev = existsSync(file) ? JSON.parse(readText(file)) : null;
   const now = isoLocal();
   const history = [...(Array.isArray(prev?.history) ? prev.history.filter(Boolean) : []), { at: now, action, kitVersion }].slice(-20);
@@ -20,6 +20,8 @@ export function writeManifest(file, { kind, name, slug, kitVersion, templates = 
     if (v) card[k] = v;
     else if (prev && prev[k] !== undefined) card[k] = String(prev[k]);
   }
+  // Köken yazılır ya da korunur; kimlik (kind, name) hiçbir zaman kökenden okunmaz.
+  if (parent ?? prev?.parent) card.parent = parent ?? prev.parent;
   writeFileSync(file, JSON.stringify(card, null, 2));
   return card;
 }

@@ -80,6 +80,8 @@ kit.mjs yetenek karar mcp --deger yok --why "dış sistem yok" --by agent
 kit.mjs yetenek ekle plugin <ad> --kaynak resmi --adres https://… --surum 1.2.3 --lisans MIT --why "…" --by user
 ```
 
+`kit.mjs yetenek bosluk` Keel'in hangi alanda üretici, denetim, deneme, taşıma ya da araç desteği sunmadığını nedeniyle gösterir.
+
 Projede bulunan ama kaydı olmayan MCP sunucusu, plugin, hook ve alt ajan kapanışı durdurur.
 
 ## Oturumu kapatmak
@@ -96,6 +98,21 @@ Projede bulunan ama kaydı olmayan MCP sunucusu, plugin, hook ve alt ajan kapan�
 8. **gönder** — iş dalı yalnız yerel ağdaki depoya gider; internetteki depo için `--push <ad>`, göndermeden kapatmak için `--push-yok "<neden>"`
 
 Sürüm dalına birleştirme ve etiket bu zincirde yoktur; onlar `kit.mjs sprint close` işidir.
+
+## Kimlik ve durum
+
+Keel kendini Keel'in kurallarıyla yönetir, ürün de aynı kuralları miras alır. İkisi karışmasın diye açılış raporu ilk satırlarda burasının **kit mi ürün mü** olduğunu yazar; bunu yalnız `agent.config.json` dosyasından okur. Aynı satır o anki durumu ve o durumda en kolay karıştırılan kuralı söyler (ADR 0044):
+
+| Durum | Ne zaman |
+|---|---|
+| kiti geliştirme | Keel'in ya da türeyen bir kitin kendi deposunda |
+| yeni kit türetme | `new-kit` yeni bitti |
+| sıfırdan ürün | ürün kuruldu, tarifi henüz yok |
+| üründe günlük iş | tarifli üründe olağan çalışma |
+| ürünü yükseltme | `upgrade` yazıldı, commit edilmedi |
+| projeye Keel ekleme | klasörde Keel yok ya da ilk hizalama commit edilmedi |
+
+`kit.mjs kimlik` kurulum, yükseltme ve kapı anlarını tek zaman çizgisinde gösterir.
 
 ## Komut bağları
 

@@ -208,7 +208,7 @@
 - **Sonuç:** Ad belgeden çıkarıldı
 - **Kanıt:** kit.mjs adim gizli: temiz
 
-## T-20261223-13 · açık
+## T-20261223-13 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** js leri koşarken bağlamaları da yaptıramaz mısın
@@ -217,3 +217,15 @@
 - **Bitti ölçütü:** Her komutun satırı var, ilk kullanımda kısa liste çıkıyor, bağ kopunca test kırmızı
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 09:10
+- **Sonuç:** Komut bağları tek tabloda, kit.mjs girişinde uygulanıyor
+- **Kanıt:** ADR 0043; 303/303 Windows ve Linux
+
+## T-20261223-14 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** keelden üretilenler de keel gibi yönetilecek; miras alırken kendini keel ile karıştırmasın; ekle
+- **Anlaşılan:** Kimlik ve altı durum ölçülsün, açılış yazsın; her yetenek alanının eksiği kit ve ürün için tabloyla görünsün
+- **Plan:** kimlik.mjs, bosluk.mjs, parent alanı, test, ADR, belge
+- **Bitti ölçütü:** Üç kuşak kendini doğru tanıyor, altı durum denendi, boş hücre testte kırmızı
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 09:31

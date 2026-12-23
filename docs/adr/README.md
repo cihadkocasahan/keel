@@ -48,4 +48,5 @@ Kilitli kararlar bu klasörde numaralı olarak tutulur. Yeni karar: `node script
 - [ADR 0041 — İş birimi ve sürüm kapıları: kayıtsız iş ve onaysız sürüm geçmez](0041-is-birimi-ve-surum-kapilari.md) · Kabul edildi
 - [ADR 0042 — Sohbet kaydı: hook ile döküm, eski özet denetimi, araca göre düzey](0042-sohbet-kaydi-hook-ile-dokum-eski-ozet-denetimi-araca-gore-duzey.md) · Kabul edildi
 - [ADR 0043 — Komut bağları: komut, skill, kapı ve sonraki adım tek tabloda](0043-komut-baglari-komut-skill-kapi-ve-sonraki-adim-tek-tabloda.md) · Kabul edildi
+- [ADR 0044 — Kimlik, durum ve eksik denetimi: aynı kurgu kitte ve üründe](0044-kimlik-durum-ve-eksik-denetimi-ayni-kurgu-kitte-ve-urunde.md) · Kabul edildi
 <!-- adr:list:end -->

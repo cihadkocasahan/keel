@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Kimlik ve durum (ADR 0044):** açılış raporu burasının kit mi ürün mü olduğunu, kökenini ve altı durumdan hangisinde çalışıldığını yazar; `kit.mjs kimlik` zaman çizgisini gösterir. Köken künyede `parent` alanındadır, oturum kaydı durumu ve Keel sürümünü taşır. (T-20261223-14)
+- **Eksik denetimi (ADR 0044):** `kit.mjs yetenek bosluk` Keel'in her yetenek alanında ne ürettiğini, denetlediğini, denediğini, taşıdığını ve hangi aracı desteklediğini gösterir; boşluk gerekçesiz kalamaz. (T-20261223-14)
 - **Komut bağları (ADR 0043):** her komut, ilgili skill'in kısa kontrol listesini oturumda bir kez gösterir ve sonraki adımı söyler; komut, skill ve kapı eşleşmesi tek tabloda ve testle denetlenir. `KEEL_BAG=0` yazıyı kapatır. (T-20261223-13)
 - **Sohbet kaydı kendiliğinden (ADR 0042):** Claude Code ve Codex'te hook her yanıtta dökümü yazar (yerel, maskeli, token harcamaz); özet son kullanıcı mesajının gerisindeyse `kapat` ve sürüm durur. Her adaptör kayıt düzeyini yazar. Alt ajan raporu artık kullanıcı mesajı sayılmaz. (T-20261223-10)
 - **Kayıtlı kimlikten farklı adla commit yok (ADR 0034):** makine kaydından farklı bir insan adı (genel git ayarı, ortam değişkeni, `--author`) commit'i durdurur; geçiş yalnız o depo ve o kimlik için `committer --onayla --by <kullanıcı>`. (T-20261223-11)

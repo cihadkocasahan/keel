@@ -35,6 +35,7 @@ import { buildManifest, liteBytes, loadPayload, pathRewrites, sameContent, sha25
 import { detectPacks, readCardPacks } from './packs.mjs';
 import { createLock, readLock, validateLock, writeLock, LOCK_PATH } from './lock.mjs';
 import { findBlock, kitBlock, normalizeBlock, replaceBlock } from './block.mjs';
+import { parentOf } from './kimlik.mjs';
 import { isoLocal, readText } from './util.mjs';
 import { reconcile } from './reconcile.mjs';
 import { ensureWorkspace, workPath, workRel } from './workspace.mjs';
@@ -360,6 +361,7 @@ export async function applyUpgrade(kitRoot, plan, { allowDirty = false } = {}) {
       const list = (Array.isArray(card.sourceKits) ? card.sourceKits : []).map(String).filter((d) => d && d !== prev && d !== kitRoot);
       card.sourceKits = [kitRoot, ...list].slice(0, 5);
     }
+    card.parent = parentOf(kitRoot) ?? card.parent;
     if (plan.packs?.record) card.skillPacks = plan.packs.list;
     card.history = [...(Array.isArray(card.history) ? card.history.filter(Boolean) : []),
       { at: now, action: 'upgrade', kitVersion: manifest.kit.version, from: plan.from.version }].slice(-20);
