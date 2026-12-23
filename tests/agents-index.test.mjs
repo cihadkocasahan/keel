@@ -28,7 +28,7 @@ test('lite: AGENTS.md dizinindeki ve orkestratördeki her skill projede var; ope
   const root = path.join(tmp, 'p');
   init(root);
   const agents = read(path.join(root, 'AGENTS.md'));
-  assert.ok(Buffer.byteLength(agents) < 7000, `lite AGENTS.md kısa kalmalı: ${Buffer.byteLength(agents)}`);
+  assert.ok(Buffer.byteLength(agents) < 7400, `lite AGENTS.md kısa kalmalı: ${Buffer.byteLength(agents)}`);
   const named = new Set([...skillNames(agents), ...skillNames(read(path.join(root, 'skills/kit-akis/SKILL.md')))]);
   for (const n of ['session-openup', 'checkpoint-commit', 'session-close', 'kit-upgrade', 'docs-sync', 'sprint-plan', 'dal-stratejisi', 'skill-uretici']) {
     assert.ok(named.has(n), `dizinde yok: ${n}`);

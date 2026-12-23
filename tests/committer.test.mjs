@@ -49,7 +49,7 @@ test('isAgentIdentity: bilinen ajan adlarını yakalar, insan adlarını geçiri
   ];
   for (const [n, e] of agents) assert.equal(isAgentIdentity(n, e), true, `${n} <${e}>`);
   const humans = [
-    ['Cihan Örnek', 'gelistirici@ornek.com'], ['fatma ornek', 'fatma@ornek.com'],
+    ['Cihan Örnek', 'cihan@ornek.com'], ['fatma ornek', 'fatma@ornek.com'],
     ['Agent Smith', 'smith@ornek.com'], ['', ''],
   ];
   for (const [n, e] of humans) assert.equal(isAgentIdentity(n, e), false, `${n} <${e}>`);

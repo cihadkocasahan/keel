@@ -10,17 +10,20 @@
 // Çıkış: 0 commit atıldı (veya değişiklik yok) · 1 kapı kırmızı / git hatası · 2 kullanım hatası veya
 // kritik yüzey duraklaması · 3 kit kökünde projelerin commit edilmemiş kodu var.
 // scripts/checkpoint.ps1 bu modüle devreden ince sarmalayıcıdır.
-import { sdlcFindings } from './sdlc.mjs';
+import { sdlcFindings, sdlcSettings, WORK_TYPES } from './sdlc.mjs';
+import { closeProblems, openingProblem, testProblem, unfinishedProblem } from './adim.mjs';
+import { saveChat } from './sohbet.mjs';
+import { abilityRows } from './yetenek.mjs';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { loadSessions, pathWithin, protectRecord, readPathList, sessionFiles, sessionTree } from './session.mjs';
+import { sessionCommand, loadSessions, pathWithin, protectRecord, readPathList, sessionFiles, sessionTree } from './session.mjs';
 import { pushBranch, remoteOf } from './session-remote.mjs';
 import { samePath } from './worktree.mjs';
 import { verifyEvidence } from './project-workflow.mjs';
-import { docGate } from './doc-check.mjs';
+import { docGate, isCodePath } from './doc-check.mjs';
 import { GRAPH_PATH, refreshGraph } from './graph.mjs';
 import { loadLedger, openEntries } from './talimat.mjs';
 import { hasTool, detectAgent, readText, slugify, today, toolRel, withProjectLock } from './util.mjs';
@@ -272,7 +275,21 @@ export async function checkpoint(kitRoot, o, log = console.log) {
   const talimat = String(o.talimat ?? '').split(',').map((t) => t.trim()).filter(Boolean);
   const unknown = talimat.filter((t) => !ledger.some((e) => e.id === t));
   if (unknown.length) { log(`  talimat defterde yok: ${unknown.join(', ')} — node <bin>/kit.mjs talimat list`); return 2; }
+  // Tek açık talimat varsa commit ona bağlanır; birden çoksa ajan seçer.
+  const enforce = sdlcSettings(target).enforce;
+  if (enforce && !talimat.length && !o.trivial && !o.milestone) {
+    const own = openEntries(ledger, o.sessionId || undefined);
+    const only = own.length ? own : openEntries(ledger);
+    if (only.length === 1) { talimat.push(only[0].id); log(`  talimat: ${only[0].id} (tek açık kayıt, kendiliğinden bağlandı)`); }
+  }
   const sdlc = sdlcFindings(target, { message, talimat, trivial: o.trivial, milestone: o.milestone });
+  if (enforce && !o.internal) {
+    const p = openingProblem(target);
+    if (p) sdlc.push(p);
+    const left = unfinishedProblem(target);
+    if (left) sdlc.push(`oturum: ${left} — kit.mjs adim devral --note "<ne yarım kalmış>" ya da kit.mjs kapat`);
+    if (o.milestone) sdlc.push(...closeProblems(target, { ignore: ['acilis', 'talimat', 'kapat'] }));
+  }
   if (sdlc.length) {
     log('  SDLC kapısı kırmızı (agent.config.json → sdlc.enforce):');
     for (const f of sdlc) log(`    - ${f}`);
@@ -290,6 +307,7 @@ export async function checkpoint(kitRoot, o, log = console.log) {
     throw fail('Kaydedilecek dosyaları --files veya --files-from ile belirtin. Tek başına çalışırken tüm değişiklikler için --all kullanın.');
   }
 
+  let testNote = '';
   let sha = '', nextText = '', pushOwn = null;
   try {
     const coord = sessionFiles(target).root;
@@ -356,6 +374,11 @@ export async function checkpoint(kitRoot, o, log = console.log) {
         if (git(target, ['status', '--porcelain', '--', GRAPH_PATH]).stdout.trim() && !selected.includes(GRAPH_PATH)) selected.push(GRAPH_PATH);
       }
       if (!o.skipGates) gates(kitRoot, target, selected, { ...o, message }, log);
+      else if (enforce) {
+        // --skip-gates yavaş denetimleri geçer; belge kapısı ucuzdur ve yalnız --no-docs ile geçilir.
+        const p = docGate(target, selected, { message, session: !!o.sessionId, noDocs: o.noDocs ?? '' });
+        if (p.length) { for (const x of p) log(`  [doküman] ${x}`); log('CHECKPOINT: FAIL — doküman kapısı kırmızı, commit atılmadı (skills/docs-sync/SKILL.md).'); throw new Exit(1); }
+      }
 
       // Kit kökünde çalışırken projelerde yarıda kalan kod yanlışlıkla alınmasın (ölçüt künyedir: kind=kit).
       let kind = '';
@@ -382,6 +405,13 @@ export async function checkpoint(kitRoot, o, log = console.log) {
       }
 
       // Committer guard (ADR 0034): ajan kimliği/eksik kimlik makine kaydıyla düzeltilir; çözülemezse commit yok.
+      const type = (/^([a-z]+)(\([^)]*\))?!?:/.exec(message) ?? [])[1] ?? '';
+      if (enforce && WORK_TYPES.includes(type) && !o.trivial) {
+        const problem = o.noTests ? '' : testProblem(target, selected.filter(isCodePath));
+        if (problem) { log(`  [test] ${problem}`); log('CHECKPOINT: FAIL — test kanıtı yok, commit atılmadı.'); throw new Exit(1); }
+        if (o.noTests) testNote = `Tests: not run (${o.noTests})`;
+      }
+
       const who = guardCommitter(target, { log });
       if (!who.ok) { log(`CHECKPOINT: FAIL — ${who.problem}`); throw new Exit(1); }
 
@@ -399,12 +429,16 @@ export async function checkpoint(kitRoot, o, log = console.log) {
       const agent = own?.agent || detectAgent();
       const workId = queueSummary(target).active?.id ?? '';
       const trailers = [
+        ...(o.noDocs ? [`Docs: not needed (${o.noDocs})`] : []),
         `Session: ${o.sessionId || 'none'}`,
         agent ? `Agent: ${agent}` : '',
         workId ? `Work: ${workId}` : '',
         talimat.length ? `Talimat: ${talimat.join(', ')}` : '',
         o.trivial ? `Trivial: ${o.trivial}` : '',
         o.noDocs ? `Docs: not updated (${o.noDocs})` : '',
+        o.milestone ? `Milestone: ${o.milestone}` : '',
+        testNote,
+        o.skipGates && !o.internal ? 'Gates: skipped' : '',
       ].filter(Boolean);
       writeFileSync(msgFile, trailers.length ? `${message.trimEnd()}\n\n${trailers.join('\n')}\n` : message);
       let commit;
@@ -432,6 +466,15 @@ export async function checkpoint(kitRoot, o, log = console.log) {
     }
   }
 
+  // Ara adım (ADR 0038): oturum sinyali ve sohbet dökümü her commit'te tazelenir; oturum yarım kalırsa iz buradadır.
+  if (o.sessionId) { try { sessionCommand(target, 'heartbeat', { id: o.sessionId }, () => {}); } catch { /* kayıt kapandıysa commit geçerlidir */ } }
+  if (enforce && !o.internal) {
+    const moved = abilityRows(target).filter((r) => r.durum === 'degismis').map((r) => `${r.id.slice(8)} (${r.not.split(';')[0]})`);
+    if (moved.length) log(`  yetenek: yeniden değerlendir — ${moved.join(', ')} (kit.mjs yetenek list)`);
+    try { const r = saveChat(target, { summary: false }); if (r.dump) log(`  sohbet : ${r.dump}`); }
+    catch (e) { log(`  UYARI: sohbet dökümü yenilenemedi (${e.message})`); }
+  }
+
   // Bellek notu: her kökte yerel (.agentwork/memory, git dışı), mem0 bulunursa oraya da (memory-sink.mjs).
   const { memorySink } = await import('./memory-sink.mjs');
   await memorySink(kitRoot, { message, project: path.basename(target), sha, next: nextText });
@@ -449,7 +492,7 @@ export async function runCheckpointCli(o) {
       message: str(o.message), project: str(o.project), files, filesFrom: str(o['files-from']), all: !!o.all,
       sessionId: str(o['session-id']), dryRun: !!o['dry-run'], skipGates: !!o['skip-gates'], noHandoff: !!o['no-handoff'],
       includeProjectCode: !!o['include-project-code'], milestone: str(o.milestone), evidence: str(o.evidence),
-      acknowledgeCritical: !!o['acknowledge-critical'], noDocs: str(o['no-docs']) ?? '', talimat: str(o.talimat) ?? '', trivial: str(o.trivial) ?? '',
+      acknowledgeCritical: !!o['acknowledge-critical'], noDocs: str(o['no-docs']) ?? '', talimat: str(o.talimat) ?? '', trivial: str(o.trivial) ?? '', noTests: str(o['no-tests']) ?? '',
     });
   } catch (e) {
     console.error(`checkpoint: ${e.message}`);

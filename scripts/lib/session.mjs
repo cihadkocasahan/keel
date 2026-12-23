@@ -33,7 +33,9 @@ export function codeNameId(sessions = []) {
 // Uzak dal modunda (ADR 0026, session-remote.mjs) kayıt uzaktaki refs/kit/sessions başvurusunda paylaşılır,
 // her oturum izole açılır, `end --merge` dalı uzağa teslim eder, `session merge` iş dalının olduğu klonda birleştirir.
 // scripts/session.ps1 aynı komutları bu modüle devreden ince sarmalayıcıdır.
-import { loadLedger, openEntries } from './talimat.mjs';
+import { loadLedger, openEntries, unrecordedWork } from './talimat.mjs';
+import { closeProblems } from './adim.mjs';
+import { sdlcSettings } from './sdlc.mjs';
 import { spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
@@ -73,12 +75,14 @@ const PLACEHOLDER = /^(?:\[gizlendi\]|\*+|\$env:\w+|\$\{\w+\}|<[^>]*>)$/i;
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Serbest metin için aynı maskeleme (posta kutusu gövdesi gibi protectRecord alanı olmayan metinler).
-export function maskSecrets(text) {
+// prose: sohbet gibi düz yazıda "parolası değişmeli" cümlesi sır sayılmaz; ayraçsız kalıpta değer rakam ya da simge taşımalı.
+export function maskSecrets(text, { prose = false } = {}) {
   let out = String(text ?? '');
   for (const re of SECRET_PATTERNS) {
     out = out.replace(re, (m, ...rest) => {
       const g = rest.find((a) => a && typeof a === 'object');
       const v = g?.value;
+      if (prose && v && re === SECRET_PATTERNS[1] && /^\p{L}*[.!?]*$/u.test(v)) return m;
       return v && !PLACEHOLDER.test(String(v).replace(/^["']+|["']+$/g, '')) ? m.replace(v, '[gizlendi]') : m;
     });
   }
@@ -440,11 +444,26 @@ function mergeCore(coord, rec, wtInfo, o, log, { afterClose } = {}) {
   return code;
 }
 
+// Kapanış kapısı (ADR 0027, 0037): normal, --merge ve uzak teslim yolunun üçünde de çalışır.
+function endGuard(coord, s, o, log) {
+  if (o.allowOpen) return;
+  const tree = sessionTree(s, coord);
+  const root = tree && existsSync(tree) ? tree : coord;
+  // İzole oturumda defter kendi ağacında da yazılmış olabilir.
+  const openT = [...new Set([coord, root].flatMap((r) => openEntries(loadLedger(r), s.id)).map((e) => e.id))];
+  if (openT.length) throw fail(`Bu oturumun açık talimatı var: ${openT.join(', ')} — talimat done <kimlik> --result --evidence, talimat drop <kimlik> --note ya da --allow-open "<neden>"`, 2);
+  const work = unrecordedWork(root, { since: s.startedAt, session: s.id });
+  if (!sdlcSettings(root).enforce) { if (work) log(`[UYARI] ${work}`); return; }
+  const missing = [...(work ? [`talimat: ${work}`] : []), ...closeProblems(root, { ignore: ['kapat', 'acilis', 'talimat'] })];
+  if (missing.length) throw fail(`Atlanan adım var:\n  ${missing.join('\n  ')}\n  Düzelt ya da --allow-open "<neden>"`, 2);
+}
+
 // session end --merge (bu klonda): izole oturumun dalını iş dalına birleştirir.
 function mergeAndEnd(coord, o, log) {
   if (!o.id) throw fail('End icin --id zorunludur.');
   if (o.toAgent && (!String(o.summary ?? '').trim() || !String(o.next ?? '').trim())) throw fail('Hedef ajana devir için --summary ve --next zorunludur.');
   const rec = withProjectLock(coord, () => isolatedActive(readSessions(coord), o.id));
+  endGuard(coord, rec, o, log);
   const wtInfo = rec.worktree ? repoInfo(rec.worktree) : null;
   if (!wtInfo) throw fail(`Oturumun çalışma ağacı bulunamadı: ${rec.worktree ?? '-'}`);
   return mergeCore(coord, rec, wtInfo, o, log);
@@ -458,6 +477,7 @@ function handIn(coord, remote, o, log) {
   const rec = isolatedActive(transact(coord, (ctx) => ctx.sessions, log), o.id);
   if (rec.mergeState === 'ready') { log(`[session] ${o.id} zaten teslim edildi; birlestirme: session merge --id ${o.id}`); return 0; }
   if (!rec.worktree || !existsSync(rec.worktree)) throw fail(`Bu oturumun çalışma ağacı bu klonda yok; teslim, oturumun çalıştığı klondan yapılır (ya da --from-handoff ile devralın).`);
+  endGuard(coord, rec, o, log);
   const wtInfo = repoInfo(rec.worktree);
   const wt = wtInfo.top;
   const dirty = dirtyFiles(wt);
@@ -795,8 +815,7 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
         if (o.toAgent && (!summary.trim() || !next.trim())) throw fail('Hedef ajana devir için --summary ve --next zorunludur.');
         const s = active(o.id);
         if (!s) throw fail(`Aktif oturum bulunamadi: ${o.id}`);
-        const openT = openEntries(loadLedger(coord), o.id);
-        if (openT.length && !o.allowOpen) throw fail(`Bu oturumun açık talimatı var: ${openT.map((e) => e.id).join(', ')} — talimat done <kimlik> --result --evidence, talimat drop <kimlik> --note ya da --allow-open "<neden>"`, 2);
+        endGuard(coord, s, o, L);
         // Q-009: kapanırken yanıtlanmamış soru varsa uyar (bloklamaz — devir notuna düşer).
         const asks = pendingAsks(coord, { id: o.id, agent: s.agent });
         if (asks.length) L(`[UYARI] ${asks.length} yanıtsız soru var — session inbox --id ${o.id} ile bak; devir notuna eklenebilir`);

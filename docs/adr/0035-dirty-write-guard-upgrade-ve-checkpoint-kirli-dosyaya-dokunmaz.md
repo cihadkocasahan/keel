@@ -9,7 +9,7 @@
 İki ayrı yerde commit'lenmemiş iş, başka bir işlemin yazmasıyla sessizce kaybolabiliyordu:
 
 - **Upgrade:** `kit.mjs upgrade`/`adopt` planın yazacağı, sileceği ya da `AGENTS.md` bloğunu güncelleyeceği dosyaların git'te kirli olup olmadığına bakmıyordu. 2026-12-17'de iki projede başka işin commit'siz `AGENTS.md`/`CONTEXT.md`/`SKILL.md` değişiklikleri yükseltmeyle yedeksiz ezildi (`replace` dışı aksiyonlar — `update`, `block`, `retire` — arşivlemiyordu ya da göçler önce yazıyordu). Tek savunma satır sonu `git status`'un genel bir uyarısıydı; dosya bazlı değildi ve durdurmuyordu.
-- **Checkpoint:** `--files` ile seçici commit'te `verify --strict` tüm depoyu ölçüyordu. Seçilmeyen, bu işle ilgisiz kirli bir dosyadaki FAIL/WARN, seçici commit'i durduruyordu (ör. proje-k'de R38 i18n bulgusu).
+- **Checkpoint:** `--files` ile seçici commit'te `verify --strict` tüm depoyu ölçüyordu. Seçilmeyen, bu işle ilgisiz kirli bir dosyadaki FAIL/WARN, seçici commit'i durduruyordu (ör. bir üründe R38 i18n bulgusu).
 <!-- @end -->
 
 ## 2. Karar

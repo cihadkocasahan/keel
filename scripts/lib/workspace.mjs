@@ -5,6 +5,7 @@
 //   workflow-runs/  iş akışı kayıtları (workflow.mjs)
 //   archive/        yükseltmede ezilen ya da kitten kalkan dosyalar (sürüm başına klasör, ARCHIVE.md listesi)
 //   ref/            kullanıcının verdiği referans malzeme (dış repo kopyası, örnek çıktı)
+//   sohbet/         sohbet dökümleri (sohbet.mjs, ADR 0036); yalnız bu bilgisayarda
 //   tmp/            ara derleme, deneme çıktısı; silinebilir
 // Buraya konmaz: sır, token, parola; gerçek kişisel veri (yeri projenin git dışı `.local/` klasörü).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,12 +20,13 @@ export const WORK_DIRS = Object.freeze({
   workflowRuns: 'workflow-runs',
   archive: 'archive',
   ref: 'ref',
+  sohbet: 'sohbet',
   tmp: 'tmp',
 });
 
 // Kökten `.agentwork/<alt>/...` mutlak yolu. Bilinmeyen alt ad hatadır (düzen tek yerde tanımlı kalsın).
 export function workPath(root, key, ...rest) {
-  if (!key) return path.join(root, AGENTWORK);
+  if (!key) return path.join(root, AGENTWORK, ...rest);
   const sub = WORK_DIRS[key];
   if (!sub) throw new Error(`.agentwork alt klasörü tanımsız: ${key} (izinli: ${Object.keys(WORK_DIRS).join(', ')})`);
   return path.join(root, AGENTWORK, sub, ...rest);
@@ -44,6 +46,7 @@ Bu klasör kit tarafından yönetilir, git dışıdır ve her projede aynı düz
 | \`workflow-runs/\` | İş akışı kayıtları |
 | \`archive/\` | Yükseltmede ezilen ya da kitten kalkan dosyalar; her yükseltme ayrı klasör, içinde \`ARCHIVE.md\` |
 | \`ref/\` | Kullanıcının verdiği referans malzeme |
+| \`sohbet/\` | Sohbet dökümleri; özetleri docs/sohbet altında |
 | \`tmp/\` | Ara derleme ve deneme çıktısı; silinebilir |
 
 Buraya sır, token, parola ve gerçek kişisel veri konmaz. Kişisel veri projenin git dışı \`.local/\` klasöründe durur.

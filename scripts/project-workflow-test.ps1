@@ -24,6 +24,11 @@ try {
     & (Join-Path $PSScriptRoot 'init-project.ps1') -Name 'Fresh' -Path $p -Profile lite -Stack generic -NonInteractive | Out-Null
     Assert-True ($LASTEXITCODE -eq 0) 'Lite init failed'
     $bin = Join-Path $p '.agents/bin'
+    # Bu test giriş noktalarını sınar; seçim kapıları tests/adim.test.mjs ve tests/kapat.test.mjs içinde sınanır.
+    $cardFile = Join-Path $p 'agent.config.json'
+    $card = Get-Content -LiteralPath $cardFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    $card.sdlc.enforce = $false
+    [IO.File]::WriteAllText($cardFile, ($card | ConvertTo-Json -Depth 20), $utf8)
     foreach ($f in @('workflow.ps1', 'sync-context.ps1', 'project-workflow.ps1')) {
         Assert-True (Test-Path -LiteralPath (Join-Path $bin $f)) ('Lite init omitted ' + $f)
     }

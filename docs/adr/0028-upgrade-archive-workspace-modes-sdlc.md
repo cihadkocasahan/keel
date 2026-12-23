@@ -6,7 +6,7 @@
 
 ## 1. Bağlam
 <!-- @id:CONTEXT @required:true -->
-Kullanıcı (proje-k, 2026-12-16) kitin ürettiği projelerde ajanların ekip gibi, belirli ve standart bir SDLC ile çalışmasını istedi. Mevcut durumda dal stratejisi ve talimat defteri yalnız tavsiyeydi; proje-k'te günlük işler `master`'a doğrudan gidiyordu. Yükseltme (`upgrade`) elle değişmiş kit dosyasını `.kit-new` yanına bırakıyor, kitten kalkan dosyayı siliyordu; eski sürümün ne olduğu sonradan incelenemiyordu. Proje türü (Delphi masaüstü, web fullstack, Flutter mobil) kurulumu değiştirmiyor, ürün kırılımları için soru sorulmuyordu. Çalışma alanı `.zwork/` adı ve skill başlığındaki üst düzey `version/updated/based_on` alanları açık skill standardına uymuyordu.
+Kullanıcı (2026-12-16) kitin ürettiği projelerde ajanların ekip gibi, belirli ve standart bir SDLC ile çalışmasını istedi. Mevcut durumda dal stratejisi ve talimat defteri yalnız tavsiyeydi; saha projesinde günlük işler `master`'a doğrudan gidiyordu. Yükseltme (`upgrade`) elle değişmiş kit dosyasını `.kit-new` yanına bırakıyor, kitten kalkan dosyayı siliyordu; eski sürümün ne olduğu sonradan incelenemiyordu. Proje türü (Delphi masaüstü, web fullstack, Flutter mobil) kurulumu değiştirmiyor, ürün kırılımları için soru sorulmuyordu. Çalışma alanı `.zwork/` adı ve skill başlığındaki üst düzey `version/updated/based_on` alanları açık skill standardına uymuyordu.
 <!-- @end -->
 
 ## 2. Karar

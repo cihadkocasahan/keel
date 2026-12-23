@@ -35,8 +35,8 @@ node scripts/kit.mjs install --claude --codex
 # 2) Open a new project — lite profile
 node scripts/kit.mjs init "Order Service" --path D:/projects/order-service --stack rust --git
 
-# 3) Open a session at the project root
-node scripts/kit.mjs context open --compact
+# 3) Get the opening report inside the project folder
+node .agents/bin/kit.mjs open --task "first task"
 ```
 
 One-line install (Linux/macOS/Windows):
@@ -59,7 +59,27 @@ Details: [Installation](#installation) · [Commands](#commands)
 | Design a new doc template | `kit.mjs new-template designer/briefs/<pack>.json` |
 | Spawn a sub-kit | `kit.mjs new-kit "<Name>"` |
 | Machine audit | `kit.mjs verify` → work is not done until **0 FAIL** |
-| Session open/close | `skills/session-bootstrap` → `session-openup` · `session-close` |
+| Open / close a session | `kit.mjs open --task "<request>"` · `kit.mjs kapat` |
+| Record a request and how it was understood | `kit.mjs talimat add` · `duzelt` · `done` |
+| See which step or choice was skipped | `kit.mjs adim list` · `adim check` |
+| Run tests with evidence, commit through the gates | `kit.mjs adim kos -- <test>` · `kit.mjs checkpoint` |
+| Decide on skills, plugins, MCP servers, teams, hooks, permissions, evals and more; reopened when the project changes | `kit.mjs yetenek list` · `karar` · `ekle` |
+| Keep decisions and the work queue | `kit.mjs karar` · `queue` · `adr` |
+| Save a chat summary and transcript | `kit.mjs sohbet kaydet --ad <topic>` |
+| Several agents at once | `kit.mjs session start` (scope lock, separate worktree) |
+
+## Steps cannot be skipped silently
+
+Rules do not live only in prose. New projects start with these gates on:
+
+- Every commit links to a written request; small work passes with a stated reason.
+- Code changes need passing test evidence, and a new feature needs a README or guide update.
+- Daily work stays off the release branch, and agent names stay out of the commit identity.
+- Choices such as mode, branch strategy and packs record who made them; a release stops while one is missing.
+- `kit.mjs kapat` closes a session in a fixed order from audit to push, stops on red and resumes where it stopped.
+- Other project names, real e-mail addresses and local paths cannot enter a repository marked public.
+
+Pass `--no-sdlc` at setup to turn the gates off. Details, including what code cannot measure, are in the [working guide](docs/calisma-duzeni.md) (Turkish).
 
 ## Four + one loops
 
@@ -96,6 +116,9 @@ payload/             payload sent to projects: payload.json + lite/*.tpl
 scripts/             kit.mjs + lib/ — single entry for all commands
 designer/            template design layer (briefs/) + generation pipeline
 docs/adr/            the kit's own decision records
+modes/               project types: suggested packs, roles, gates and questions
+mcp/                 MCP server that exposes the kit commands
+research/            design research
 migrations/          version migrations · tests/ — kit tests (node --test)
 assets/              logo and static assets
 ```
@@ -122,6 +145,16 @@ node scripts/kit.mjs uninstall                  # roll back
 ```
 
 What gets recorded: config (`%APPDATA%\keel\config.json` / `~/.config/keel/config.json`), `KEEL_KIT_DIR` env var, `project-bootstrap` + `kit-kurulum` skills into each tool's user skill folder, and `~/.local/bin/kit` on Linux/macOS.
+
+**Who configures what:**
+
+| Layer | Done by | Coverage |
+| --- | --- | --- |
+| Shared rules | The kit (`AGENTS.md`) | Any tool that reads `AGENTS.md`; no extra setup |
+| Global skills | `install` | Claude Code, Codex, Kiro, Antigravity, plus the shared `~/.agents/skills` folder (also read by Cursor, Zed, Copilot, Gemini CLI) |
+| Tool-specific setup | The agent that opens the session | `.agents/adapters/<tool>.md`; included: Claude Code, Codex, Kiro, Antigravity, Devin. Any other tool writes its own file from `_template.md` |
+
+The kit refuses to run below Node 18. In projects with gates enabled, commits stop when Node is missing.
 
 ## Commands
 

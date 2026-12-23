@@ -231,7 +231,7 @@ export async function closeSprint(kitRoot, root, value, { dryRun = false, noRele
   if (!repo) { log(`sprint ${no} kapandı (git yok: commit ve sürüm atlandı).`); return 0; }
 
   const { checkpoint } = await import('./checkpoint.mjs');
-  const cp = await checkpoint(kitRoot, { project: root, cwd: root, files: rolled ? [STATE, 'CHANGELOG.md'] : [STATE], milestone: `sprint-${no}`, skipGates: true,
+  const cp = await checkpoint(kitRoot, { project: root, cwd: root, files: rolled ? [STATE, 'CHANGELOG.md'] : [STATE], milestone: `sprint-${no}`, skipGates: true, internal: true,
     message: message || `chore: close sprint ${no}` }, log);
   if (cp !== 0) { log(`SPRINT ${no}: kapanış commit'i atılamadı (checkpoint ${cp}).`); return 1; }
   if (noRelease) { log(`SPRINT ${no}: kapandı; sürüm adımı istenmedi.`); return 0; }

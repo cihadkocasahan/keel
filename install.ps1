@@ -33,6 +33,10 @@ $ErrorActionPreference = 'Stop'
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
     throw 'Node 18 veya ustu gerekli: https://nodejs.org'
 }
+$nodeVersion = (& node -p 'process.versions.node') | Select-Object -First 1
+if ([int]($nodeVersion -split '\.')[0] -lt 18) {
+    throw ('Node 18 veya ustu gerekli (bulunan ' + $nodeVersion + '): https://nodejs.org')
+}
 
 if (-not $SkipGit) {
     if (Test-Path -LiteralPath (Join-Path $InstallDir '.git')) {

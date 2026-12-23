@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { projectProfile } from './profile.mjs';
-import { readText } from './util.mjs';
+import { binRel, readText } from './util.mjs';
 
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 const win = path.sep === '\\';
@@ -49,7 +49,7 @@ export function workflowProfile(target, stack, prof) {
   try { mode = resolveMode(target).mode; } catch { mode = null; }
   if (mode) {
     for (const r of mode.roles ?? []) if (!roles.includes(r.id)) roles.push(r.id);
-    for (const g of mode.gates ?? []) gates.push({ id: `mode-${g.id}`, stages: [g.stage], area: `mode:${mode.id}`, independent: false, command: g.command });
+    for (const g of mode.gates ?? []) gates.push({ id: `mode-${g.id}`, stages: [g.stage], area: `mode:${mode.id}`, independent: false, command: String(g.command).replace('node scripts/kit.mjs', `node ${binRel(target)}/kit.mjs`) });
   }
   return { schema: 1, stack, projectKind: prof.projectKind, stacks: prof.stacks, mode: mode?.id ?? null, team: 'teams/project-delivery/TEAM.md', roles, signals, gates };
 }

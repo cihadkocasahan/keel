@@ -279,3 +279,19 @@ test('0.43.0 göçü: .zwork/ içeriği .agentwork/ altına taşınır, çakış
     assert.deepEqual(mig.before({ target: tmp, dryRun: false }), [], 'tekrar çalıştırılabilir');
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('göçün künyeye yazdığı alan yükseltme sonunda kaybolmaz', () => withFixture(async ({ kit, project }) => {
+  writeKit(kit, '2.0.0', v2Files, { migrations: { '2.0.0': `import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+export function after({ target, dryRun }) {
+  const f = path.join(target, 'agent.config.json');
+  const c = JSON.parse(readFileSync(f, 'utf8'));
+  if (!dryRun) writeFileSync(f, JSON.stringify({ ...c, sdlc: { enforce: true } }, null, 2));
+  return ['agent.config.json'];
+}
+` } });
+  await upgradeProject(kit, project, { dryRun: false, git: false });
+  const card = JSON.parse(read(project, 'agent.config.json'));
+  assert.equal(card.sdlc?.enforce, true);
+  assert.equal(card.kitVersion, '2.0.0');
+}));

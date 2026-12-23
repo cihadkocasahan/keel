@@ -35,8 +35,8 @@ node scripts/kit.mjs install --claude --codex
 # 2) Yeni proje aç — hafif (lite) profil
 node scripts/kit.mjs init "Sipariş Servisi" --path D:/projects/siparis-servisi --stack rust --git
 
-# 3) Proje kökünde oturum aç
-node scripts/kit.mjs context open --compact
+# 3) Proje klasöründe açılış raporunu al
+node .agents/bin/kit.mjs open --task "ilk iş"
 ```
 
 Tek satır kurulum (Linux/macOS/Windows):
@@ -59,7 +59,27 @@ Detaylar: [Kurulum](#bilgisayara-kurulum) · [Komutlar](#komutlar)
 | Yeni doküman şablonu tasarla | `kit.mjs new-template designer/briefs/<paket>.json` |
 | Yeni alt-kit doğur | `kit.mjs new-kit "<Ad>"` |
 | Makine denetimi | `kit.mjs verify` → **0 FAIL** olmadan iş bitmez |
-| Oturum aç/kapa | `skills/session-bootstrap` → `session-openup` · `session-close` |
+| Oturumu aç / kapat | `kit.mjs open --task "<istek>"` · `kit.mjs kapat` |
+| İsteği ve anlaşılanı kaydet | `kit.mjs talimat add` · `duzelt` · `done` |
+| Hangi adım ya da seçim atlandı | `kit.mjs adim list` · `adim check` |
+| Testi kanıt bırakarak koş, kapılı commit at | `kit.mjs adim kos -- <test>` · `kit.mjs checkpoint` |
+| Skill, plugin, MCP, ekip, hook, izin, eval gibi ihtiyaçlara karar ver; ihtiyaç değişince yeniden sor | `kit.mjs yetenek list` · `karar` · `ekle` |
+| Kararları ve iş sırasını tut | `kit.mjs karar` · `queue` · `adr` |
+| Sohbetin özetini ve dökümünü sakla | `kit.mjs sohbet kaydet --ad <konu>` |
+| Aynı anda birden çok ajan | `kit.mjs session start` (kapsam kilidi, ayrı çalışma ağacı) |
+
+## Adımlar atlanmasın
+
+Kurallar yalnız metinde kalmaz; yeni projelerde şu kapılar açık gelir:
+
+- Her commit yazılı bir isteğe bağlanır; küçük iş gerekçeyle geçer.
+- Kod değişikliği başarılı test kanıtı, yeni özellik README ya da kılavuz güncellemesi ister.
+- Günlük iş sürüm dalına, ajan adı commit kimliğine girmez.
+- Mod, dal stratejisi ve paket gibi seçimler kimin verdiğiyle kayıtlıdır; eksik seçimle sürüm çıkmaz.
+- `kit.mjs kapat` denetimden göndermeye kadar sabit sırayla ilerler, kırmızıda durur, kaldığı yerden sürer.
+- Herkese açık işaretlenen depoya başka proje adı, gerçek e-posta ve yerel yol girmez.
+
+Kurulumda `--no-sdlc` kapıları kapatır. Ayrıntı ve kodun ölçemediği sınırlar: [Çalışma düzeni](docs/calisma-duzeni.md).
 
 ## Dört + bir döngü
 
@@ -96,6 +116,9 @@ payload/             projeye giden yük: payload.json + lite/*.tpl
 scripts/             kit.mjs + lib/ — tüm komutların tek girişi
 designer/            şablon tasarım katmanı (briefs/) + üretim hattı
 docs/adr/            kitin kendi karar kayıtları
+modes/               proje türleri: önerilen paket, rol, kapı ve sorular
+mcp/                 kit komutlarını sunan MCP sunucusu
+research/            tasarım araştırmaları
 migrations/          sürüm göçleri · tests/ — kit testleri (node --test)
 assets/              logo ve statik varlıklar
 ```
@@ -122,6 +145,16 @@ node scripts/kit.mjs uninstall                  # geri al
 ```
 
 Kaydedilenler: yapılandırma (`%APPDATA%\keel\config.json` / `~/.config/keel/config.json`), `KEEL_KIT_DIR` ortam değişkeni, araçların kullanıcı skill klasörüne `project-bootstrap` + `kit-kurulum`, Linux/macOS'ta `~/.local/bin/kit` komutu.
+
+**Hangi araç nasıl yapılandırılır:**
+
+| Katman | Kim yapar | Kapsam |
+| --- | --- | --- |
+| Ortak kurallar | Kit (`AGENTS.md`) | `AGENTS.md` okuyan her araç; ek kurulum istemez |
+| Global skill | `install` | Claude Code, Codex, Kiro, Antigravity ve ortak `~/.agents/skills` klasörü (Cursor, Zed, Copilot, Gemini CLI de okur) |
+| Araca özel ayar | Oturumu açan ajan | `.agents/adapters/<araç>.md`; hazır: Claude Code, Codex, Kiro, Antigravity, Devin. Başka araç `_template.md` şablonundan kendi dosyasını yazar |
+
+Node 18 altındaysa kit çalışmaz. Kapıları açık projede Node bulunamazsa commit durur.
 
 ## Komutlar
 

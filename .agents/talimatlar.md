@@ -38,7 +38,7 @@
 
 - **Tarih:** 2026-12-21
 - **Söylenen:** Git geçmişi yeniden yazılıp tüm commit kimlikleri tek geliştirici kimliğine alınacak
-- **Anlaşılan:** 97 commit'in author+committer'ı Cihan Örnek <gelistirici@ornek.com> olacak; force-push
+- **Anlaşılan:** 97 commit'in author+committer'ı deponun sahibi olacak; force-push
 - **Plan:** git filter-repo --mailmap, remote geri ekle, force-push develop/master/tag
 - **Bitti ölçütü:** ls-remote yeni SHA'lar, tek kimlik
 - **Sonuç:** 97 commit tek kimlik, tagger dahil; mesajlardaki bot imzaları söküldü; Conventional Commits normalize; force-push yapıldı
@@ -63,3 +63,47 @@
 - **Bitti ölçütü:** hook feat commit'siz izi bloklar, talimatlı geçirir; verify 0 FAIL
 - **Sonuç:** commit-msg hook eklendi, payload lite eşlemesi, defter/user-profile temizlendi; hook kendi feat commit'ini bile bloklayıp Talimat trailer'ıyla geçirdi
 - **Kanıt:** hook testi rc1/rc0/rc0, hooks.test 4/4, verify 0 FAIL
+
+## T-20261223-01 · bitti
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** Sohbeti kayıpsız özet ve tam döküm olarak kaydetme tarzı kite eklensin; ne dendi, ne anlaşıldı adım adım izlensin
+- **Anlaşılan:** Komut + skill + kapanış uyarısı; döküm varsayılan olarak yerelde, özet git'te; deftere düzeltme alanı
+- **Plan:** sohbet.mjs, talimat duzelt, kapanış uyarısı, sohbet-kaydi skill'i, ADR, testler
+- **Bitti ölçütü:** testler ve verify yeşil, gerçek bir sohbet kaydedildi
+- **Mod:** tek ajan — tek kapsam
+- **Sonuç:** sohbet komutu, sohbet-kaydi skill'i, defterde Düzeltme ve Sohbet alanları, kapanış denetimi
+- **Kanıt:** ADR 0036, tests/sohbet.test.mjs
+
+## T-20261223-02 · bitti
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** Keel'de her adım kesin uygulanıyor mu, bazıları atlanıyor mu kontrol edilip düzeltilsin; sonra bilgisayardaki diğer Keel ürünleri yükseltilsin
+- **Anlaşılan:** Zorunlu adımların hangisini kapı zorluyor, hangisi atlanabiliyor çıkar; atlanabilenlere denetim ekle; ardından ürünleri kirli dosyaya dokunmadan yükselt
+- **Plan:** adım-kapı tablosu, geçmiş kanıtı, eksik kapılar + test, birleştirme, ürün başına önizleme ve yükseltme
+- **Bitti ölçütü:** tablodaki zorunlu adımların kapısı ya da gerekçesi var; ürünler verify 0 FAIL
+- **Mod:** tek ajan — tek kapsam
+- **Sonuç:** adım ve seçim kapıları eklendi; 15 proje 0.48.1'e yükseltildi, 1 etkin proje ile 2 eski sürüm ve 1 referans proje bekliyor
+- **Kanıt:** 0.48.1 göçü, tests/upgrade.test.mjs, 49 test dosyası yeşil, ürünlerde verify 0 FAIL
+
+## T-20261223-03 · bitti
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** Oturumu kapat zinciri net ve sıkı olsun; yarım kalan oturumda döküm ara adımlarda yönetilsin; belgeler (README dahil) denetime girsin; herkese açık kit proje adı ve kişisel bilgi taşımasın, gerekirse geçmiş yeniden yazılsın; skill, plugin, ekip, hook ve ekosistemdeki diğer ihtiyaçlara ajan karar versin, ihtiyaç sonradan çıkarsa yeniden değerlendirsin
+- **Anlaşılan:** kapat komutu, yarım oturum kapısı, belge ve paylaşım kapısı, yetenek kararları; güncel dosyalar ve git geçmişi temizlenir, force-push onaylı
+- **Plan:** ADR 0038, 0039, 0040; testler; commit; yedek ve geçmiş temizliği; gönderme
+- **Bitti ölçütü:** testler yeşil, adim gizli ve gizli gecmis temiz, uzaklar yerelle aynı
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** a8553b74 · 2026-12-23 04:51
+- **Sonuç:** kapat zinciri, yarım oturum kapısı, belge ve paylaşım kapısı, yetenek kararları; dosyalar temizlendi, geçmiş temizliği ayrı adımda
+- **Kanıt:** ADR 0038-0040, tests/adim.test.mjs, tests/kapat.test.mjs
+
+## T-20261223-04 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** develop master'a birleştirilip v0.48.3 etiketiyle GitHub'a ve Gitea'ya gönderilsin; önce Keel'de oturum açılıp Keel'in kendi denetimleri yapılsın
+- **Anlaşılan:** Oturum açılır, tüm denetim ve testler koşar; yeşilse CHANGELOG ve durum dosyaları 0.48.3'e gelir, develop master'a birleşir, v0.48.3 etiketi atılır, iki uzağa normal push yapılır
+- **Plan:** denetim ve testler, sürüm commit'i, --no-ff birleştirme, etiket, push, CI denetimi, kapat zinciri
+- **Bitti ölçütü:** develop, master ve v0.48.3 iki uzakta yerelle aynı; develop CI yeşil; çalışma ağacı temiz
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 05:50

@@ -16,7 +16,8 @@
 - **Orkestrasyon (Ekip / Subagent / Loop):** [.agents/workflows/orchestration.md](.agents/workflows/orchestration.md) ve `teams/project-delivery/TEAM.md`: 2+ bağımsız modülde alt ajan (derinlik max 2), `Review`/`Release` için bağımsız inceleyici (`implementer != reviewer`), hatada 2 tekrar kilitli doğrulama döngüsü.
 - **Kullanıcı Profili ve İsterler:** `.agents/user-profile.md` içindeki tarz ve öncelikleri (`P0`/`P1`) işe başlarken oku; yeni tercih veya ister gelince güncelle.
 - **Kesintisiz Bitir, Kısa Yaz:** Teknik adımda onay isteme; uçtan uca bitir, doğrula, kısa raporla. Yalnız geri alınamaz işlem, kapsam değişikliği ya da iş kararında tek soru sor.
-- **Talimat Defteri:** Talimatı işe başlamadan `kit.mjs talimat add` ile yaz; commit/CHANGELOG `T-…` kimliğini anar.
+- **Talimat Defteri:** Talimatı işe başlamadan `kit.mjs talimat add` ile yaz; her commit `T-…` anar. Yanlış anladıysan `talimat duzelt`.
+- **Adım Atlanmaz:** Kod `kit.mjs adim kos -- <test>` kanıtı, yeni özellik README/kılavuz ister; seçimleri `adim onayla` ile kaydet. Eksikler: `adim check`.
 - **Odak Kilidi ve İş Sırası:** Tek aktif iş; bitmeden başka konuya geçme ("elindekini durdur" denmedikçe). Araya giren istek `kit.mjs queue add "<iş>" --p P0|P1|P2` (belirsizse `--later`); iş bitince sırayı yeniden düzenle (`odak-sira`).
 - **Kodlama:** UTF-8; ASCII dışı `.ps1` BOM'lu. Bozulmayı R36 durdurur (`kit.mjs encoding`).
 - **Araç Disiplini:** Betik yazmadan önce: MCP aracı → kit komutu → projenin kayıtlı aracı (`kit.mjs toolbox`) → stack aracı → yeni araç Node'da. İhtiyaç ikinci kez gelirse `kit.mjs toolbox new` ile kalıcı araca çevir (`arac-disiplini`).
@@ -32,7 +33,9 @@ Skill dizini (orkestratör `kit-akis`; her skill `skills/<ad>/SKILL.md`):
 | Yeni istek, araya giren söz, "sıradaki ne" | `odak-sira` | `kit.mjs queue` · `queue add` · `queue done` |
 | Betik yazmadan önce, tekrar eden iş | `arac-disiplini` | `kit.mjs toolbox` · `toolbox new` · `toolbox scan` |
 | Bir adım bitti, commit, milestone | `checkpoint-commit` | `kit.mjs checkpoint --message "<özet>" --files <a,b>` |
-| İş/oturum bitiyor, devir | `session-close` | `kit.mjs session end` · `kit.mjs context close` |
+| İş/oturum bitiyor, devir | `session-close` | `kit.mjs kapat` |
+| Skill, plugin, MCP, ekip, hook gerekli mi | `proje-tarifi` | `kit.mjs yetenek list` |
+| Sohbeti kaydet | `sohbet-kaydi` | `kit.mjs sohbet kaydet --ad <konu>` |
 | `open` "Kit hizası" geride, yükseltme isteği | `kit-upgrade` | `kit.mjs upgrade --dry-run` |
 | Kod/kontrat değişti, doküman, ADR | `docs-sync` | `kit.mjs doc-check` · `kit.mjs adr new --title` · `kit.mjs docs-site build` |
 | Sprint planı, açma, kapama | `sprint-plan` | `kit.mjs fill sprint` · `kit.mjs sprint close <NNN> --dry-run` |

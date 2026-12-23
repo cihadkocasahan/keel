@@ -3,6 +3,7 @@
 //
 //   node scripts/kit.mjs install [--claude --codex --kiro --antigravity --agents] [--all] [--kit-dir <klasör>]
 //                                [--no-env] [--no-shim] [--dry-run] [--json]
+//   node scripts/kit.mjs install --list [--json]
 //   node scripts/kit.mjs uninstall [--dry-run]
 //
 // Kaydedilenler:
@@ -214,6 +215,31 @@ export function uninstall({ env = process.env, home = os.homedir(), platform = p
     if (!dryRun) rmSync(f, { force: true });
   }
   return { kitDir: config?.kitDir ?? '', actions };
+}
+
+// Kurulu araçlar: makinede var mı, global skill'ler kurulu ve bu kitle aynı mı. Hiçbir şey yazmaz.
+export function installed(kitRoot, { env = process.env, home = os.homedir(), platform = process.platform } = {}) {
+  const config = readConfig({ env, home, platform });
+  const found = detectTools({ home, env });
+  const kitDir = config?.kitDir || kitRoot;
+  const tools = Object.entries(TOOLS).map(([id, t]) => {
+    const state = GLOBAL_SKILLS.map((s) => {
+      const f = path.join(home, t.skills, s, 'SKILL.md');
+      return !existsSync(f) ? 'yok' : nl(readFileSync(f, 'utf8')) === nl(globalSkillText(kitRoot, s, kitDir)) ? 'güncel' : 'eski';
+    });
+    const skills = state.every((x) => x === 'güncel') ? 'güncel' : state.every((x) => x === 'yok') ? 'yok' : state.includes('yok') ? 'eksik' : 'eski';
+    return { id, name: t.name, found: found.includes(id), skills, dir: path.join(home, t.skills) };
+  });
+  return { kitDir: config?.kitDir ?? '', node: process.versions.node, tools };
+}
+
+export function runInstallListCli({ kitRoot, asJson = false, log = console.log }) {
+  const r = installed(kitRoot);
+  if (asJson) { process.stdout.write(JSON.stringify(r, null, 2) + '\n'); return 0; }
+  log(`kit: ${r.kitDir || 'kayıtlı kurulum yok'} · Node ${r.node}`);
+  for (const t of r.tools) log(`  ${t.id.padEnd(12)} ${t.found ? 'makinede var' : 'bulunamadı  '} · skill ${t.skills} · ${t.dir}`);
+  if (r.tools.some((t) => t.found && t.skills !== 'güncel')) log('Tazelemek için: node scripts/kit.mjs install');
+  return 0;
 }
 
 function print(r, log) {

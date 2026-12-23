@@ -1,6 +1,6 @@
 # INDEX — Keel
 
-> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.47.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.48.3` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/kit.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -42,7 +42,7 @@
 
 Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşeni, **capability** = üretilmiş yetenek.
 
-### 3.1 Kit bileşenleri (24)
+### 3.1 Kit bileşenleri (25)
 
 | Skill | Ne zaman / ne yapar (ilk 110) | Blok |
 |---|---|---:|
@@ -67,6 +67,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `session-close` | Oturum kapanışında çalışır: doğrulamayı yeşile alır, canlı durumu, changelog'u ve devir notunu yazar, oturum k… | 7 |
 | `session-openup` | Her oturumun başında çalışır: açılış raporunu (open) alır, kit hizasını ve denetimi okur, canlı durumu ve son … | 7 |
 | `skill-uretici` | Projede tekrar eden bir iş, projeye özel bir kural ya da birlikte çalışan roller için kit standardında yeni sk… | 9 |
+| `sohbet-kaydi` | Bir sohbeti projeye kalıcı kaydeder: kayıpsız özet (karar, öneri, vazgeçilen, açık soru ayrı) ve tam döküm. Pl… | 6 |
 | `template-designer` | Yeni doküman tipini designer brifiyle tasarlar: `designer/briefs/<id>.json` yazar, `node scripts/kit.mjs new-t… | 8 |
 | `upgrade-onarim` | Kit yükseltmesinden (upgrade/adopt) sonra kalanları çözer: [manual] satırları ve arşivdeki eski sürümle birleş… | 7 |
 | `uyum-denetimi` | Projenin (ya da kitin) kit standartlarına ve tek komut diline uyumunu denetler: talimatlarda kalan .ps1 komutl… | 7 |
@@ -122,6 +123,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 | Komut | İş |
 |---|---|
+| `node scripts/kit.mjs adim` | adım ve seçim denetimi (ADR 0037): hangi adım kapıyla zorlanıyor, hangi seçim onaysız ya da uygulanmamış |
 | `node scripts/kit.mjs adopt` | kilitsiz eski projeyi içeri alır (geriye dönük kilit, AGENTS.md bloğu), sonra yükseltir |
 | `node scripts/kit.mjs adr` | mimari karar kaydı: numarayı verir, şablondan yazar, docs/adr/README.md listesini yeniler |
 | `node scripts/kit.mjs agent` | runtime alt ajan tanımı üretir (.claude/agents/<ad>.md) ve yetenek kaydına girer |
@@ -144,6 +146,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs index` | INDEX.md üretir; --check güncel mi |
 | `node scripts/kit.mjs init` | [kit] yeni proje kurar: lite (varsayılan, etkileşimsiz) veya --profile full |
 | `node scripts/kit.mjs install` | [kit] makine kurulumu: kit klasörünü kaydeder (KEEL_KIT_DIR + yapılandırma), araçlara global skill, kit komutu |
+| `node scripts/kit.mjs kapat` | "oturumu kapat" zinciri (ADR 0038): denetim → talimat → iş commit'i → birleştir → sohbet → durum → durum commit'i → gönder |
 | `node scripts/kit.mjs karar` | çalışma zamanı karar/onay günlüğü (Q-008): ajan sınıfı anında yazılır, kullanıcı sınıfı onaysız durur |
 | `node scripts/kit.mjs kesif` | repo taraması (Q-011): eksik ekip/alt-ajan/pack önerilerini kanıtla kuyruğa ve capabilities.json'a yazar |
 | `node scripts/kit.mjs lock` | [kit] projeye .agents/kit.lock.json yazar; kit dosyaları birebir aynı değilse yazmaz |
@@ -163,6 +166,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs rebuild` | [kit] projeyi recipe/ tarifinden yeniden üretir; kapılar + hizalama |
 | `node scripts/kit.mjs session` | oturum kaydı, kapsam kilidi, devir; paralelde worktree + dal; posta kutusu |
 | `node scripts/kit.mjs session-retro` | oturum izlerinden tekrarlayan tuzak ve öneri |
+| `node scripts/kit.mjs sohbet` | sohbet kaydı (ADR 0036): özet docs/sohbet/ (git), tam döküm .agentwork/sohbet/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır |
 | `node scripts/kit.mjs sprint` | sprint aç/kapat: kapanışta kapılar, milestone checkpoint, dal stratejisine göre merge + tag |
 | `node scripts/kit.mjs status` | projenin kit kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok |
 | `node scripts/kit.mjs sync` | [kit] kiti kopyalara taşır: künyeli proje upgrade/adopt, kit kopyası klasör kopyası |
@@ -173,6 +177,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs upgrade` | projeyi kitin sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .kit-new + manual |
 | `node scripts/kit.mjs verify` | audit.rules kurallarını uygular |
 | `node scripts/kit.mjs workflow-init` | [kit] projeye ekip ve kapı profilini yazar, varsa korur |
+| `node scripts/kit.mjs yetenek` | yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json |
 
 ## 6. Dokümanlar
 
@@ -213,9 +218,16 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0033-self-governance.md` | ADR 0033 — Keel self-governance: session traceability, decision rules, self-evolving configuration |
 | `docs/adr/0034-committer-guard.md` | ADR 0034 — Committer guard: ajanlar kullanıcı kimliğiyle commit atar |
 | `docs/adr/0035-dirty-write-guard-upgrade-ve-checkpoint-kirli-dosyaya-dokunmaz.md` | ADR 0035 — Dirty-write guard: upgrade ve checkpoint kirli dosyaya dokunmaz |
+| `docs/adr/0036-sohbet-kaydi.md` | ADR 0036 — Sohbet kaydı: yerel döküm, git'te özet |
+| `docs/adr/0037-adim-denetimi.md` | ADR 0037 — Adım ve seçim denetimi: atlanan adım görünür, zorunlu olan durdurur |
+| `docs/adr/0038-oturum-kapanis-zinciri.md` | ADR 0038 — Oturum kapanış zinciri ve yarım kalan oturum |
+| `docs/adr/0039-belge-ve-paylasim-kapisi.md` | ADR 0039 — Belge ve paylaşım kapısı |
+| `docs/adr/0040-yetenek-kurulumu.md` | ADR 0040 — Yetenek kurulumu: önce ajan karar verir, dış kaynak kullanıcıya sorulur |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
+| `docs/calisma-duzeni.md` | Çalışma Düzeni — oturumun açılışından kapanışına |
 | `docs/handoff.md` | Handoff — Keel |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
+| `docs/handoffs/2026-12-23-v0-48-3-060126659-4a1d3a04.md` | Milestone Handoff — v0.48.3 |
 | `docs/index.md` | Keel — Dokümantasyon |
 | `docs/nasil-guncellenir.md` | Dokümantasyon Güncelleme Rehberi |
 | `docs/project-workflow.md` | Proje ekibi ve kabul kanıtı |
@@ -229,7 +241,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `research/2026-11-16-platform-dortlu.md` | Platform Dörtlüsü — Oturum Açılışı, Talimat Dosyası, Skill Dizini |
 | `research/2026-11-16-platform-editorler.md` | Araştırma — Editör/IDE ajanlarında oturum başlatma, talimat ve skill yüzeyi |
 | `research/2026-11-16-uretim-motorlari.md` | Üretim motorları taraması — 2026-11-16 |
-| `research/2026-12-16-zorunlu-sdlc-ekip.md` | Zorunlu SDLC ve ekip davranışı — proje-k sahasından boşluk analizi |
+| `research/2026-12-16-zorunlu-sdlc-ekip.md` | Zorunlu SDLC ve ekip davranışı — saha projesinden boşluk analizi |
 | `research/2026-12-17-oturumlar-arasi-haberlesme.md` | Oturumlar arası haberleşme — araştırma (Q-009) |
 
 ## 7. Tekrar raporu
@@ -265,4 +277,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 58 · Ekip: 3 · Script: 51 · Doküman: 53
+- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 55 · Doküman: 60

@@ -1,8 +1,9 @@
 name: verify
 
 on:
+  # master'a yalnız develop'ta denenmiş kod gelir; aynı testler ikinci kez koşmaz.
   push:
-    branches: [master, develop]
+    branches: [develop]
   pull_request:
 
 jobs:

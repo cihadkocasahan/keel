@@ -27,7 +27,7 @@ metadata:
 
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
-1. Önce planı göster: `node scripts/kit.mjs install --dry-run` (araç seçimi: `--claude --codex --kiro --antigravity`, hepsi için `--all`; bayrak yoksa makinede bulunan araçlar).
+1. Kurulu olanı gör: `node scripts/kit.mjs install --list`. Sonra planı göster: `node scripts/kit.mjs install --dry-run` (araç seçimi: `--claude --codex --kiro --antigravity`, hepsi için `--all`; bayrak yoksa makinede bulunan araçlar).
 2. Kullanıcı ortam değişkenine ya da kabuk profiline yazılmasını istemiyorsa `--no-env`, kit komutu istemiyorsa `--no-shim` ekle.
 3. Uygula: `node scripts/kit.mjs install` aynı bayraklarla. Tekrar çalıştırmak güvenlidir: aynı olanı `güncel` diye geçer.
 4. Doğrula: yeni bir terminalde `KEEL_KIT_DIR` kit klasörünü gösterir; bir projede `open` artık `Kit hizası: kit klasörü bilinmiyor` demez.

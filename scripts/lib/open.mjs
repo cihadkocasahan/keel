@@ -13,6 +13,9 @@ import { findKit, isKitRoot, kitVersionAt, versionNewer } from './util.mjs';
 import { findMem0, memoryLine } from './memory-sink.mjs';
 import { formatSummary, queueSummary } from './queue.mjs';
 import { activeLinks } from './graph.mjs';
+import { latestSummary } from './sohbet.mjs';
+import { adimSummary, noteOpening, unfinishedProblem } from './adim.mjs';
+import { readClosing } from './kapat.mjs';
 import { formatTalimatSummary, talimatSummary } from './talimat.mjs';
 import { committerStatus, formatStatus, machineCommitter } from './committer.mjs';
 import { decideMode } from './modplan.mjs';
@@ -203,6 +206,8 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     modeDecide,
     links: (() => { try { return activeLinks(root); } catch { return null; } })(),
     talimat: talimatSummary(root),
+    sohbet: latestSummary(root),
+    adim: adimSummary(root),
     kararlar: recentEntries(root, 5),
     committer: { status: committerStatus(root, { env }), machine: machineCommitter({ env, home: home ?? env.USERPROFILE ?? env.HOME }) },
     stale: sess.stale,
@@ -313,6 +318,12 @@ export function formatOpen(r) {
     if (r.stale.length > 3) lines.push(`  … ${r.stale.length - 3} bayat oturum daha (session list)`);
   }
   if (r.talimat !== undefined) lines.push(formatTalimatSummary(r.talimat, existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts'));
+  if (r.yarim) lines.push(`Yarım oturum: ${r.yarim} — dökümü (.agentwork/sohbet/), açık talimatları ve git log'u oku; sonra adim devral --note "<ne yarım kalmış>" ya da kapat. Karar verilmeden checkpoint geçmez`);
+  if (r.kapanis) lines.push(`Yarım kapanış: ${r.kapanis.bitti.length} halka tamam (${r.kapanis.bitti.at(-1) ?? 'başta'}) — sürdür: kit.mjs kapat`);
+  if (r.adim?.open.length) lines.push(`Seçimler: ${r.adim.open.length} eksik / ${r.adim.choices} — ${r.adim.open.slice(0, 6).join(', ')}${r.adim.open.length > 6 ? ' …' : ''}. Kullanıcıya sor, kaydet (kit.mjs adim list); kapanış ve sürüm bunlarla kapanmaz`);
+  if (r.adim?.agent.length) lines.push(`Ajanın seçtiği, kullanıcıya sunulacak: ${r.adim.agent.join(', ')} (onay: kit.mjs adim onayla <ad> --by user)`);
+  if (r.adim && !r.adim.enforce) lines.push('UYARI: zorunlu kapılar kapalı (agent.config.json → sdlc.enforce)');
+  if (r.sohbet) lines.push(`Son sohbet özeti: ${r.sohbet} — kararlar, açık sorular ve kalınan yer; işe başlamadan oku`);
   // Q-008: son çalışma zamanı kararları — ajan kararları kullanıcıya sunulur, geri alma karar günlüğünden.
   if (r.kararlar?.length) {
     lines.push(`Kararlar: ${r.kararlar.map((k) => `${k.id} ${k.kind === 'onay' ? 'onay' : 'ajan kararı'}${k.reversed ? ' (geri alındı)' : ''} — ${k.what}`).join(' · ')}`);
@@ -356,6 +367,9 @@ export function formatAlignment(a, bin) {
 // hook: ajan aracının oturum açılış hook'u çağırır (ADR 0018); çıktı bağlama girer, çıkış hep 0 (oturum durmaz).
 export async function runOpenCli({ root, task = '', asJson = false, hook = false, log = console.log, env = process.env } = {}) {
   const r = open(root, { task, env });
+  noteOpening(r.root, env);
+  r.yarim = unfinishedProblem(r.root);
+  r.kapanis = readClosing(r.root);
   r.alignment = await kitAlignment(r.root, { env });
   if (asJson) log(JSON.stringify(r, null, 2));
   else {

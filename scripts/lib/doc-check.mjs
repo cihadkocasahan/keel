@@ -9,6 +9,7 @@
 // (4) CHANGELOG.md "## [Unreleased]" bölümü · (5) docs/adr/README.md ADR listesi güncel mi (kit.mjs adr index).
 //
 // Çıkış: 0 TAMAM; --strict ile uyarı varsa 1. scripts/doc-check.ps1 bu modüle devreden ince sarmalayıcıdır.
+import { sdlcSettings } from './sdlc.mjs';
 import { ledgerProblems } from './talimat.mjs';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, statSync } from 'node:fs';
@@ -189,6 +190,23 @@ export function docCheck(root, { strict = false } = {}, log = console.log) {
 //   - seçilen dokümanlarda kırık yol · mkdocs.yml seçildiyse kırık nav · ADR seçildiyse liste bayat
 //   - kod seçildi ama hiçbir doküman seçilmedi (noDocs gerekçesiyle geçilir)
 //   - feat/fix commit'i kod içeriyor, CHANGELOG.md var ama seçilmedi (oturum commit'inde aranmaz; noDocs ile geçilir)
+// Kullanıcının okuduğu belge: README ve docs/ altındaki kılavuzlar. Süreç kayıtları (ADR, devir, karar, sprint) sayılmaz.
+export const isUserDoc = (p) => /(^|\/)README(\.[a-z-]+)?\.md$/i.test(p) || (/^docs\/.+\.md$/i.test(p) && !/^docs\/(?:adr|handoffs|sohbet|team|sprints?)\/|^docs\/(?:handoff|decisions|index|project-workflow|sprint-[^/]*)\.md$/i.test(p));
+const PROCESS_CODE = /^(\.agents|\.githooks|\.github|tests?|__tests__)\/|(^|\/)(tests?|__tests__)\/|\.(test|spec)\.[a-z]+$/i;
+// Yeni özellik ya da kırıcı değişiklik kullanıcı belgesine yazılmadan geçmez (ADR 0037). Boşsa sorun yok.
+export function userDocGap(root, files, message) {
+  const sel = files.map((p) => String(p).replace(/\\/g, '/'));
+  const head = String(message).trim();
+  if (!/^feat(\([^)]*\))?!?:|^[a-z]+(\([^)]*\))?!:|^BREAKING CHANGE:/m.test(head)) return '';
+  if (!sel.some((f) => isCodePath(f) && !PROCESS_CODE.test(f))) return '';
+  if (!sel.some(isUserDoc)) return 'yeni özellik kullanıcı belgesine yazılmamış — README ya da docs/ kılavuzunu aynı commit\'te güncelle';
+  // Çevrilmiş README'ler birlikte güncellenir.
+  const readmes = sel.filter((f) => /^README(\.[a-z-]+)?\.md$/i.test(f));
+  const all = readmes.length ? readdirSync(root).filter((f) => /^README(\.[a-z-]+)?\.md$/i.test(f)) : [];
+  const left = all.filter((f) => !readmes.includes(f));
+  return left.length ? `README çevirisi geride kaldı: ${left.join(', ')}` : '';
+}
+
 export function docGate(root, selected, { message = '', session = false, noDocs = '' } = {}) {
   const problems = [];
   const sel = selected.map((p) => String(p).replace(/\\/g, '/'));
@@ -208,6 +226,7 @@ export function docGate(root, selected, { message = '', session = false, noDocs 
   } else if (code.length && !session && /^(feat|fix)(\([^)]*\))?!?:/i.test(message.trim()) && isFile(path.join(root, 'CHANGELOG.md')) && !sel.includes('CHANGELOG.md')) {
     problems.push('feat/fix commit\'i: CHANGELOG.md [Unreleased] satırı eklenmedi — ekle ya da --no-docs "<neden>"');
   }
+  if (sdlcSettings(root).enforce) { const gap = userDocGap(root, sel, message); if (gap) problems.push(`${gap}, ya da --no-docs "<neden>"`); }
   return problems;
 }
 

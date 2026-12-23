@@ -264,7 +264,7 @@ export async function applyUpgrade(kitRoot, plan, { allowDirty = false } = {}) {
       `${dirty.slice(0, 12).join(', ')}${dirty.length > 12 ? ', …' : ''} — önce commit'le ya da --allow-dirty ile önceki halleri arşive aldır`),
       { exitCode: 2 });
   }
-  const { manifest, lock, rewrites, card } = plan._internal;
+  const { manifest, lock, rewrites } = plan._internal;
   const target = plan.target;
   const has = (rel) => Boolean(manifest.files[rel]) || existsSync(path.join(target, rel));
   const mods = [];
@@ -344,6 +344,8 @@ export async function applyUpgrade(kitRoot, plan, { allowDirty = false } = {}) {
   const next = createLock(manifest, { answers });
   writeLock(target, next);
 
+  // Künye göçlerden sonra yeniden okunur: plan sırasında okunan kopya yazılırsa göçün künyeye eklediği alan silinir.
+  const card = plan._internal.card ? readCard(target) ?? plan._internal.card : null;
   if (card) {
     const now = isoLocal();
     card.kitVersion = manifest.kit.version;

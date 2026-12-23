@@ -6,7 +6,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { configPath, detectTools, install, uninstall } from '../scripts/lib/install.mjs';
+import { spawnSync } from 'node:child_process';
+import { configPath, detectTools, install, installed, uninstall } from '../scripts/lib/install.mjs';
 import { legacyConfigPath, readConfig } from '../scripts/lib/util.mjs';
 import { findKit } from '../scripts/lib/util.mjs';
 
@@ -137,4 +138,35 @@ test('Keel geçişi: eski adlı kabuk bloğu yenisiyle değişir, eski yapıland
   writeFileSync(path.join(project, 'agent.config.json'), JSON.stringify({ kind: 'project', sourceKit: path.join(home, 'yok') }));
   assert.equal(findKit(project, { AGENT_KIT_DIR: kit }), kit, 'eski ortam değişkeni');
   assert.equal(findKit(project, { KEEL_KIT_DIR: kit, AGENT_KIT_DIR: path.join(home, 'yok') }), kit, 'yeni ortam değişkeni önce');
+}));
+
+test('install --list: bulunan araç ve skill durumu; hiçbir şey yazmaz', () => withHome((home) => {
+  const state = (id) => installed(kit, unix(home)).tools.find((t) => t.id === id).skills;
+  assert.equal(state('claude'), 'yok');
+  assert.ok(!existsSync(path.join(home, '.claude')));
+  install(kit, { ...unix(home), tools: ['claude'] });
+  assert.equal(state('claude'), 'güncel'); assert.equal(state('kiro'), 'yok');
+  writeFileSync(path.join(home, '.claude/skills/kit-kurulum/SKILL.md'), 'eski');
+  assert.equal(state('claude'), 'eski');
+}));
+
+test('README install örneklerindeki bayraklar CLI\'da tanımlı', () => {
+  const allowed = readFileSync(path.join(kit, 'scripts/kit.mjs'), 'utf8').match(/INSTALL_FLAGS = \[([^\]]+)\]/)[1];
+  for (const f of ['README.md', 'README.en.md', 'skills/kit-kurulum/SKILL.md']) {
+    for (const line of readFileSync(path.join(kit, f), 'utf8').matchAll(/kit\.mjs install ([^`\n]*)/g)) for (const m of line[1].split('uninstall')[0].matchAll(/--([a-z][\w-]*)/g)) assert.ok(allowed.includes(`'${m[1]}'`), `${f}: --${m[1]}`);
+  }
+});
+
+test('hook: kapıları açık projede Node yoksa commit durur, kapalıysa geçer', { skip: process.platform === 'win32' && !process.env.MSYSTEM && 'sh yok' }, () => withHome((home) => {
+  const sh = (...a) => spawnSync('sh', a, { cwd: home, encoding: 'utf8' });
+  spawnSync('git', ['init', '-q', home]);
+  writeFileSync(path.join(home, 'msg'), 'feat: x\n');
+  const run = (enforce) => {
+    writeFileSync(path.join(home, 'agent.config.json'), JSON.stringify({ sdlc: { enforce } }, null, 2));
+    // Node'u gizle: `command -v node` başarısız olsun, geri kalan komutlar çalışsın.
+    const hook = path.join(kit, '.githooks/commit-msg').split(path.sep).join('/');
+    return sh('-c', `command() { [ "$2" = node ] && return 1; builtin command "$@" 2>/dev/null; }; set -- msg; . "${hook}"`);
+  };
+  const r = run(true); assert.equal(r.status, 1, r.stdout + r.stderr); assert.match(r.stdout, /Node bulunamadi/);
+  assert.equal(run(false).status, 0);
 }));

@@ -1,0 +1,81 @@
+# Çalışma Düzeni — oturumun açılışından kapanışına
+
+Bu kılavuz Keel kurulu bir projede işin nasıl ilerlediğini ve hangi adımın atlanamadığını anlatır. Komutlar projede `node .agents/bin/kit.mjs …`, kit deposunda ve full profilde `node scripts/kit.mjs …` ile çalışır; aşağıda kısaca `kit.mjs` yazılır.
+
+## Bir oturum
+
+| Sıra | Ne yapılır | Komut |
+|---|---|---|
+| 1 | Açılış raporunu al: durum, yarım kalan iş, eksik seçimler | `kit.mjs open --task "<istek>"` |
+| 2 | Söyleneni ve anlaşılanı yaz | `kit.mjs talimat add --said … --understood … --plan … --done-when …` |
+| 3 | Kodu ve ilgili belgeyi birlikte değiştir | — |
+| 4 | Testi kanıt bırakarak koş | `kit.mjs adim kos -- <test komutu>` |
+| 5 | Commit | `kit.mjs checkpoint --message "…" --files a,b` |
+| 6 | Talimatı kapat | `kit.mjs talimat done <T-…> --result … --evidence …` |
+| 7 | Oturumu kapat | `kit.mjs kapat` |
+
+Yanlış anlaşılan istek silinmez, düzeltilir: `kit.mjs talimat duzelt <T-…> --understood "<doğrusu>"`.
+
+## Hangi adım durdurur
+
+Yeni projelerde kapılar açıktır (`agent.config.json` → `sdlc.enforce`). Tam liste ve şu anki durum: `kit.mjs adim list`; yalnız eksikler: `kit.mjs adim check`.
+
+| Kapı | Nerede durdurur | Gerekçeli geçiş |
+|---|---|---|
+| Son 24 saatte açılış raporu | checkpoint | yok |
+| Yarım kalan önceki oturum | checkpoint | `adim devral --note "<durum>"` |
+| Talimat bağı | checkpoint, commit-msg | `--trivial "<neden>"` |
+| Test kanıtı (feat, fix, refactor, perf) | checkpoint | `--no-tests "<neden>"` |
+| CHANGELOG ve kullanıcı belgesi | checkpoint, commit-msg, kapanış | `--no-docs "<neden>"` |
+| Günlük iş sürüm dalına gitmez | checkpoint, commit-msg | sürümde `--milestone` |
+| Commit kimliği | pre-commit, commit-msg, checkpoint | yok |
+| Seçimler kayıtlı ve uygulanmış | kapanış, sürüm | `--allow-open "<neden>"` |
+
+Gerekçeler commit gövdesine yazılır, sonradan bulunabilir. Kod şunları ölçemez: ajanın sözü doğru anladığı, belgenin doğru olduğu, testin yeterli olduğu. `git commit --no-verify` hook'ları atlar; böyle bir commit kapanışta yakalanır.
+
+## Seçimler
+
+Mod, profil, dal stratejisi, paketler ve keşif soruları için kimin karar verdiği künyede durur. Kullanıcı söylediyse `kit.mjs adim onayla <seçim> --by user`, ajan seçtiyse `--by agent`. Ajanın seçtiği geçer ama her açılış raporunda sunulacak olarak görünür. Değer sonradan değişirse onay düşer.
+
+## Yetenek kurulumu: skill, plugin, MCP, ekip, hook ve diğerleri
+
+Hangi ajan aracı çalışırsa çalışsın kararlar aynı dosyadan okunur: `.agents/capabilities.json`. Ajan ihtiyacı kendi belirler ve gerekçesini yazar; "gerekmiyor" da bir karardır.
+
+Alanlar: skill, plugin, MCP, ekip, persona, alt ajan, hook, talimat dosyası, komut, bellek, bilgi kaynağı, model, izin, zamanlanmış iş, CI ajanı, değerlendirme testi, bütçe, gözlem, ajanlar arası iletişim ve dış eklentilerin güvenlik incelemesi. Listede olmayan ihtiyaç `yetenek alan <ad> --ne … --why …` ile eklenir. Çoğu projede çoğu "yok"tur; kanıtı olmayan alanlar tek komutta kapatılır (`yetenek karar komut,a2a,eval --deger yok …`).
+
+İhtiyaç sonradan çıkarsa: projeye yeni teknoloji, veritabanı, LLM bağımlılığı ya da CI girince ilgili karar kendiliğinden yeniden açılır. Açılış ve checkpoint gösterir, kapanış ve sürüm durdurur. Kodun ölçemediği ihtiyacı ajan fark eder ve kararı elle yeniler.
+
+Kaynak sırası: projede var olan → Keel paketi → bilgisayarda kurulu olan → projede üretmek → resmî kaynak → topluluk deposu. Son ikisi kullanıcı onayı, adres, sabit sürüm ve lisans olmadan kaydedilmez. Yetki, ücret ve geri alınması zor kurulum da kullanıcıya sorulur. Keel eklentiyi kendisi indirmez.
+
+```bash
+kit.mjs yetenek list
+kit.mjs yetenek karar mcp --deger yok --why "dış sistem yok" --by agent
+kit.mjs yetenek ekle plugin <ad> --kaynak resmi --adres https://… --surum 1.2.3 --lisans MIT --why "…" --by user
+```
+
+Projede bulunan ama kaydı olmayan MCP sunucusu, plugin, hook ve alt ajan kapanışı durdurur.
+
+## Oturumu kapatmak
+
+`kit.mjs kapat` şu halkaları sırayla işler ve kırmızıda durur; düzeltip aynı komutu çalıştırınca kaldığı yerden sürer:
+
+1. **denetim** — verify, doküman denetimi, atlanan adımlar, son test sonucu
+2. **talimat** — açık kayıt kalmaz; iş yarımsa `--devret "<neden>"`
+3. **iş commit'i** — commit edilmemiş iş dosyası kalmaz
+4. **birleştir** — paralel oturumun dalı iş dalına birleşir, oturum kaydı kapanır
+5. **sohbet** — döküm yenilenir, özet yazılmış olmalıdır; gerekmiyorsa `--sohbet-yok "<neden>"`
+6. **durum** — `CONTEXT.md` ve `docs/handoff.md` bu oturumda güncellenmiş olmalıdır
+7. **durum commit'i**
+8. **gönder** — iş dalı yalnız yerel ağdaki depoya gider; internetteki depo için `--push <ad>`, göndermeden kapatmak için `--push-yok "<neden>"`
+
+Sürüm dalına birleştirme ve etiket bu zincirde yoktur; onlar `kit.mjs sprint close` işidir.
+
+## Sohbet kaydı
+
+`kit.mjs sohbet kaydet --ad <konu>` tam dökümü `.agentwork/sohbet/` altına (git dışı) yazar ve `docs/sohbet/` altında özet iskeleti açar. Döküm her checkpoint'te yenilenir, böylece kapatılmadan biten oturum da izlenebilir. Ham kayıt şimdilik yalnız Claude Code'dan okunur; diğer araçlarda özet elle yazılır. Okumayı kapatmak için `KEEL_SOHBET=0`.
+
+Bilinen sır kalıpları, e-posta ve IP maskelenir; düz kelimeden oluşan parola tanınmaz. Dökümü git'e almadan önce oku.
+
+## Paylaşılan depo
+
+Depo herkese açıksa künyeye `"paylasim": "public"` yaz. Bundan sonra aynı bilgisayardaki diğer projelerin adı, gerçek e-posta, kullanıcı klasörü ve iç ağ adresi commit'e giremez. Elle tarama: `kit.mjs adim gizli`; geçmiş dahil: `kit.mjs adim gizli gecmis`. Yanlış uyarı veren ad, kullanıcı yapılandırmasındaki `keel/config.json` dosyasına `gizli.haric` listesiyle eklenir.
