@@ -5,6 +5,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Yeni sürüm uyarısı (ADR 0047):** açılış günde en çok bir kez kitin sürüm etiketlerine bakar, yenisi varsa tek satır yazar. Güncellemez, proje bilgisi göndermez; `KEEL_SURUM_KONTROL=0` kapatır. (T-20261223-20)
 - **Güvenlik — sohbet dökümü:** ön ekli anahtar, JSON anahtarı, `Bearer` değeri ve daha çok servis belirteci maskelenir; kullanıcı adıyla aynı olan parola da artık doğru yerde gizlenir. (T-20261223-16)
 - **Kimlik kapısı:** birleştirme de ölçülür; geri alma ya da `--no-verify` ile kayıtlı kimlik dışında atılan yerel commit kapanışı durdurur; makine kaydını değiştirmek `--by <kullanıcı>` ister. (T-20261223-16)
 - **Bağımsız inceleme düzeltmeleri:** ilk sürüm de inceleme ister, kitin kendi dosyaları ürünün riskine girmez, Linux kanıtı gerektiğinde eskir ve worktree'de çalışır, sohbet özeti kapısı kilitlenmez, ders defterindeki elle yazılmış notlar korunur. (T-20261223-16)

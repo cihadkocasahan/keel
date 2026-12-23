@@ -291,3 +291,13 @@
 - **Sohbet:** 37954230 · 2026-12-23 10:07
 - **Sonuç:** Kayıtlar güncel
 - **Kanıt:** adim check
+
+## T-20261223-20 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** keeli kullananlarda yeni sürüm kontrolünü git'ten yaptırıp uyarı versek; ok bitirene kadar devam edersin işleri
+- **Anlaşılan:** Açılış günde bir kez yeni sürüme baksın; kalan işler onay beklemeden sürsün
+- **Plan:** yeni-surum.mjs, open satırı, ADR, belge
+- **Bitti ölçütü:** Gerçek depoda denendi, test yeşil
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 10:20

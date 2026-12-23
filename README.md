@@ -110,6 +110,7 @@ Kurallar yalnız metinde kalmaz; yeni projelerde şu kapılar açık gelir:
 - Kod değişikliği başarılı test kanıtı, yeni özellik README ya da kılavuz güncellemesi ister.
 - Günlük iş sürüm dalına, ajan adı commit kimliğine girmez.
 - Düzeltilen istek ve geri alınan değişiklik ders defterine girer; aynı hatayı bir daha yapmamak için çözümüyle yazılır.
+- Yeni Keel sürümü çıkınca açılış raporu tek satır haber verir; güncellemeye sen karar verirsin (`KEEL_SURUM_KONTROL=0` kapatır).
 - Komut çalışınca ilgili skill'in kısa kontrol listesi bir kez görünür; ajan doğru kuralı aramak zorunda kalmaz.
 - Mod, dal stratejisi ve paket gibi seçimler kimin verdiğiyle kayıtlıdır; eksik seçimle sürüm çıkmaz.
 - Sürüm numarası değişikliğin türünden önerilir (düzeltme yama, özellik ara numara); çıkması kullanıcının kayıtlı onayını ister. Açılış raporu yayımlanmamış işi sayar.

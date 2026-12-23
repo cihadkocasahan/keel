@@ -53,6 +53,7 @@
       ".agents/bin/lib/baglar.mjs": "scripts/lib/baglar.mjs",
       ".agents/bin/lib/kimlik.mjs": "scripts/lib/kimlik.mjs",
       ".agents/bin/lib/ders.mjs": "scripts/lib/ders.mjs",
+      ".agents/bin/lib/yeni-surum.mjs": "scripts/lib/yeni-surum.mjs",
       ".agents/bin/lib/guvence.mjs": "scripts/lib/guvence.mjs",
       ".agents/bin/lib/bosluk.mjs": "scripts/lib/bosluk.mjs",
       ".agents/bin/lib/committer.mjs": "scripts/lib/committer.mjs",

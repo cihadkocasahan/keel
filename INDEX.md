@@ -233,6 +233,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0044-kimlik-durum-ve-eksik-denetimi-ayni-kurgu-kitte-ve-urunde.md` | ADR 0044 — Kimlik, durum ve eksik denetimi: aynı kurgu kitte ve üründe |
 | `docs/adr/0045-ders-dongusu-hata-iz-birakir-ders-cozumuyle-yazilir.md` | ADR 0045 — Ders döngüsü: hata iz bırakır, ders çözümüyle yazılır |
 | `docs/adr/0046-gonderim-ve-inceleme-guvencesi-linux-kosusu-risk-ve-zayiflayan-test.md` | ADR 0046 — Gönderim ve inceleme güvencesi: Linux koşusu, risk ve zayıflayan test |
+| `docs/adr/0047-yeni-keel-surumu-uyarisi-acilis-gunde-bir-kez-etiketlere-bakar.md` | ADR 0047 — Yeni Keel sürümü uyarısı: açılış günde bir kez etiketlere bakar |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/calisma-duzeni.md` | Çalışma Düzeni — oturumun açılışından kapanışına |
 | `docs/decisions.md` | Karar günlüğü |
@@ -292,4 +293,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 59 · Doküman: 71
+- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 59 · Doküman: 72

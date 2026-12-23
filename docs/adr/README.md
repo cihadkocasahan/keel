@@ -51,4 +51,5 @@ Kilitli kararlar bu klasörde numaralı olarak tutulur. Yeni karar: `node script
 - [ADR 0044 — Kimlik, durum ve eksik denetimi: aynı kurgu kitte ve üründe](0044-kimlik-durum-ve-eksik-denetimi-ayni-kurgu-kitte-ve-urunde.md) · Kabul edildi
 - [ADR 0045 — Ders döngüsü: hata iz bırakır, ders çözümüyle yazılır](0045-ders-dongusu-hata-iz-birakir-ders-cozumuyle-yazilir.md) · Kabul edildi
 - [ADR 0046 — Gönderim ve inceleme güvencesi: Linux koşusu, risk ve zayıflayan test](0046-gonderim-ve-inceleme-guvencesi-linux-kosusu-risk-ve-zayiflayan-test.md) · Kabul edildi
+- [ADR 0047 — Yeni Keel sürümü uyarısı: açılış günde bir kez etiketlere bakar](0047-yeni-keel-surumu-uyarisi-acilis-gunde-bir-kez-etiketlere-bakar.md) · Kabul edildi
 <!-- adr:list:end -->

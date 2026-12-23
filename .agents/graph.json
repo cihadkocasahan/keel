@@ -326,6 +326,13 @@
       "path": "docs/adr/0046-gonderim-ve-inceleme-guvencesi-linux-kosusu-risk-ve-zayiflayan-test.md"
     },
     {
+      "id": "ADR-0047",
+      "type": "adr",
+      "title": "Yeni Keel sürümü uyarısı: açılış günde bir kez etiketlere bakar",
+      "status": "accepted",
+      "path": "docs/adr/0047-yeni-keel-surumu-uyarisi-acilis-gunde-bir-kez-etiketlere-bakar.md"
+    },
+    {
       "id": "Q-007",
       "type": "queue",
       "title": "Commit ve dal kararlarını oturumla ilişkilendir: checkpoint 'Session: <kimlik>' (+ ajan, iş Q-NNN) trailer'ı yazsın; session dal açarken/merge ederken kaydı tutsun; oturumsuz commit 'Session: none' ile açık olsun; git log'dan oturuma geri izlenebilsin. Amaç yarım kalan oturum: PC kapanır/ajan çöker, oturum kapanmaz (ör. bir projede Devin, 2026-12-16). open bayat oturumu göstersin (kapsam, son sinyal, oturuma bağlı commit'ler, kapsamdaki commit'lenmemiş değişiklik, worktree) ve karar istesin: sürdür / devral / kapat; sessizce atlanmasın. session show oturum kimliğini de bulsun (şimdi yalnız devir arıyor)",
@@ -441,7 +448,7 @@
       "id": "Q-024",
       "type": "queue",
       "title": "Yeni Keel sürümü uyarısı: açılış uzak depodaki sürüm etiketlerine günde en çok bir kez, kısa zaman aşımıyla baksın, tek satır uyarsın; internet yoksa sessiz, durdurmaz, kendiliğinden güncellemez, kapatılabilir; proje bilgisi göndermez",
-      "status": "later",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {
@@ -952,6 +959,31 @@
     {
       "from": "ADR-0046",
       "to": "Q-030",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0047",
+      "to": "ADR-0021",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0047",
+      "to": "ADR-0021",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0047",
+      "to": "ADR-0032",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0047",
+      "to": "ADR-0032",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0047",
+      "to": "Q-024",
       "kind": "refs"
     },
     {
