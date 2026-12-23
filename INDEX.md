@@ -231,6 +231,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/handoff.md` | Handoff — Keel |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
 | `docs/handoffs/2026-12-23-sprint-005-065707827-d22a79bd.md` | Milestone Handoff — sprint-005 |
+| `docs/handoffs/2026-12-23-sprint-005-082608035-50f7ae6b.md` | Milestone Handoff — sprint-005 |
 | `docs/handoffs/2026-12-23-v0-48-3-060126659-4a1d3a04.md` | Milestone Handoff — v0.48.3 |
 | `docs/index.md` | Keel — Dokümantasyon |
 | `docs/nasil-guncellenir.md` | Dokümantasyon Güncelleme Rehberi |
@@ -283,4 +284,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 56 · Doküman: 65
+- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 56 · Doküman: 66

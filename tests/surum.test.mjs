@@ -1,4 +1,5 @@
 // surum.test.mjs — sürüm kuralı ve kapısı (ADR 0041): numara, kullanıcı onayı, şartlar, açılış satırı.
+import './yalit.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

@@ -1,4 +1,5 @@
 // is-birimi.test.mjs — iş birimi ve talimat kapısı (ADR 0041) gerçek bir lite projede: checkpoint, düz git commit, kapanış.
+import './yalit.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

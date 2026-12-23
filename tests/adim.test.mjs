@@ -1,4 +1,5 @@
 // adim.test.mjs — adım, seçim, belge, yetenek ve paylaşım kapıları gerçek bir lite projede (ADR 0037–0040).
+import './yalit.mjs';
 import { test } from 'node:test';
 import { isShared } from '../scripts/lib/gizli.mjs';
 import assert from 'node:assert/strict';

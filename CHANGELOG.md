@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Kayıtlı kimlikten farklı adla commit yok (ADR 0034):** makine kaydından farklı bir insan adı (genel git ayarı, ortam değişkeni, `--author`) commit'i durdurur; geçiş yalnız o depo ve o kimlik için `committer --onayla --by <kullanıcı>`. (T-20261223-11)
+
 ## [0.49.0] - 2026-12-23
 
 - **İş birimi kapısı (ADR 0041, 0.49.0):** feat, fix, refactor ve perf commit'i iş sırasındaki açık bir kayda ya da açık sprint'e bağlanır; checkpoint `Work:` satırını kendisi yazar (`--work`), küçük iş `--trivial` ile geçer. checkpoint, commit-msg ve kapanış durdurur. (T-20261223-05)

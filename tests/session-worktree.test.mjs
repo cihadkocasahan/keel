@@ -1,6 +1,7 @@
 // session-worktree.test.mjs — paralel oturum için worktree + kısa ömürlü dal (ADR 0025, scripts/lib/worktree.mjs).
 // Gerçek lite proje (init --git) üzerinde: ikinci oturum kendi ağacında ve dalında açılır, kayıt tek yerde,
 // checkpoint kendi ağacında, end --merge iş dalına --no-ff birleştirip temizler, çakışmada durur.
+import './yalit.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

@@ -49,3 +49,13 @@ Commit kimliği üç katmanda korunur; kaynak tek yerde, makine yapılandırmas�
 <!-- @id:REFS @required:false -->
 ADR-0015, ADR-0016, ADR-0021, ADR-0027
 <!-- @end -->
+
+## Ek (2026-12-23): kayıtlı kimlikten farklı insan adı
+
+**Neden:** Bekçi yalnız ajan adını ve eksik kimliği tutuyordu. Bir araç makinenin genel git ayarını başka bir insan adıyla değiştirince commit'ler sessizce o adla atıldı.
+
+- Makine kaydı varken commit'i atan ya da yazan kimlik kayıttan farklıysa `checkpoint` ve pre-commit **durur**. Kimlik kendiliğinden düzeltilmez: hangisinin doğru olduğunu yalnız kullanıcı bilir.
+- Kayıtlı kimlikle atmak için `kit.mjs committer --apply`. Kullanıcı farklı kimliği onaylarsa `kit.mjs committer --onayla --by <kullanıcı>`; onay yalnız o depo ve o kimlik için geçerlidir, deponun yerel git ayarında durur (`keel.committerApproved`), depoya girmez.
+- Başkasının commit'ini amend, cherry-pick, rebase ya da merge etmek yazar farkı sayılmaz.
+- `init` yeni depoya kayıtlı kimliği yazar; açılış raporundaki `Committer:` satırı farkı gösterir.
+- **Sınır:** Makine kaydı yoksa karşılaştıracak şey yoktur; git ayarındaki insan adı geçer. `--no-verify` pre-commit'i atlar.

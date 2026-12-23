@@ -1,5 +1,6 @@
 // init.test.mjs — lite kurulum ve hizalama (ADR 0016 dilim 2b). Lite kurulumun tek uygulaması
 // scripts/lib/init.mjs; bu testler gerçek kit kökünden geçici klasörlere kurar.
+import './yalit.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

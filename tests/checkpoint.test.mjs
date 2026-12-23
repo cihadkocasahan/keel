@@ -1,5 +1,6 @@
 // checkpoint.test.mjs — kapılar, seçili commit, kapsam denetimi, kritik yüzey duraklaması ve devir eşitleme
 // (scripts/lib/checkpoint.mjs). Lite proje init.mjs ile kurulur ve projenin kendi kit.mjs'i çağrılır.
+import './yalit.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

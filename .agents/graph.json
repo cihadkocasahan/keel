@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 26,
+  "queueLastId": 31,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -473,6 +473,41 @@
       "path": ".agents/queue.md"
     },
     {
+      "id": "Q-027",
+      "type": "queue",
+      "title": "Sohbet kaydı otomatik: döküm hook ile (Stop, PreCompact, SessionEnd), işlenmemiş mesaj varsa kapat ve sürüm durur, her adaptör seviyesini yazar (otomatik, hatırlatmalı, yok), alt ajan iletisi kullanıcı sayılmaz",
+      "status": "active",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-028",
+      "type": "queue",
+      "title": "Commit kimliği makine kaydından farklı bir insan adıysa commit dursun; geçiş yalnız o depo ve o kimlik için kullanıcı onayıyla",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-029",
+      "type": "queue",
+      "title": "Ders döngüsü: düzeltilen ya da yeniden açılan talimat, tekrarlanan hata ve geri alınan commit ders kaydı ister (ne oldu, neden yakalanmadı, çözüm seviyesi, kanıt); genel ders Keel'e öneri olur, kullanıcı onaylar; ortak skill'lere neyi atladık sorusu",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-030",
+      "type": "queue",
+      "title": "Gönderim ve inceleme güvencesi: sürüm öncesi yerel Linux testi (Docker varsa), riske göre bağımsız inceleme, silinen ya da atlanan testte uyarı, kuralın nedeni yanında yazılı",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-031",
+      "type": "queue",
+      "title": "README'yi yeni gelen gözüyle toparla: başlık ne olduğunu söylesin (Keel Kit gibi), ilk cümle ne iş yaptığını anlatsın; tr ve en",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
       "id": "SPR-001",
       "type": "sprint",
       "title": "SPR-001 · Her commit hangi oturumun ve işin olduğunu taşır; yarım kalan ve sahipsiz iş `open` açılışında görünür ve karar ister.",
@@ -867,6 +902,21 @@
     {
       "from": "Q-026",
       "to": "ADR-0041",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-027",
+      "to": "ADR-0036",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-027",
+      "to": "ADR-0038",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-028",
+      "to": "ADR-0034",
       "kind": "refs"
     },
     {

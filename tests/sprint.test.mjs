@@ -1,4 +1,5 @@
 // sprint.test.mjs — kit.mjs sprint open/close/status: kapılar, milestone checkpoint, dal stratejisine göre sürüm.
+import './yalit.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

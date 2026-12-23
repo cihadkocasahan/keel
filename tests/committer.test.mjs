@@ -177,3 +177,32 @@ test('kit.mjs committer uçtan uca: open Committer satırı ve checkpoint kapıs
     assert.equal(chk.status, 1);
   } finally { s.done(); }
 });
+
+test('kayıtlı kimlikten farklı insan adı durur; yalnız kullanıcı onayı o depo ve o kimlik için geçirir', async () => {
+  const s = sandbox();
+  try {
+    applyCommitter(s.repo, { name: 'Fatma Örnek', email: 'fatma@ornek.com' });
+    assert.equal(guardCommitter(s.repo, { env: s.env }).ok, true, 'makine kaydı yoksa karşılaştırma yapılmaz');
+    saveMachineCommitter({ name: 'Cihan Örnek', email: 'cihan@ornek.com' }, { env: s.env });
+    const cli = (o) => runCommitterCli({ root: s.repo, env: s.env, log: () => {}, ...o });
+
+    const g = guardCommitter(s.repo, { env: s.env });
+    assert.equal(g.ok, false); assert.match(g.problem, /Fatma Örnek.*Cihan Örnek.*--onayla/);
+    assert.equal(committerStatus(s.repo, { env: s.env }).name, 'Fatma Örnek', 'kimlik kendiliğinden değişmez');
+    assert.equal(await cli({ check: true }), 1);
+    assert.equal(await cli({ onayla: true }), 2, 'onaylayan adsız olmaz');
+    assert.equal(await cli({ onayla: true, by: 'claude' }), 2, 'ajan onaylayamaz');
+    assert.equal(await cli({ onayla: true, by: 'kullanıcı' }), 0);
+    assert.equal(await cli({ check: true }), 0);
+    applyCommitter(s.repo, { name: 'Üçüncü Kişi', email: 'ucuncu@ornek.com' });
+    assert.equal(await cli({ check: true }), 1, 'onay başka kimliğe geçmez');
+
+    assert.equal(await cli({ apply: true }), 0);
+    assert.equal(await cli({ check: true }), 0);
+    assert.equal(guardCommitter(s.repo, { env: { ...s.env, GIT_COMMITTER_NAME: 'Üçüncü Kişi' } }).ok, false, 'ortam değişkeni de sayılır');
+    const author = { GIT_AUTHOR_NAME: 'Üçüncü Kişi', GIT_AUTHOR_EMAIL: 'ucuncu@ornek.com', GIT_AUTHOR_DATE: '1700000000 +0000' };
+    assert.equal(guardCommitter(s.repo, { env: { ...s.env, ...author } }).ok, false, 'yazar da sayılır');
+    spawnSync('git', ['-C', s.repo, 'commit', '-q', '--allow-empty', '-m', 'x'], { env: { ...s.env, ...author } });
+    assert.equal(guardCommitter(s.repo, { env: { ...s.env, ...author } }).ok, true, 'başkasının commitini amend etmek serbest');
+  } finally { s.done(); }
+});

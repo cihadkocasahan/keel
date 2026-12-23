@@ -171,3 +171,25 @@
 - **Sohbet:** 37954230 · 2026-12-23 07:48
 - **Sonuç:** Kullanıcı v0.49.0'ı onayladı; CI'da çıkan aynı saniye hatası düzeltildi
 - **Kanıt:** docs/decisions.md, surum/v0.49.0; Windows ve Linux testleri
+
+## T-20261223-10 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** tüm eksikleri tamamlarsın iş planına göre; hook ile basabilir miyiz transkripte; farklılarsa onlar da ona göre davransın
+- **Anlaşılan:** Konuşulan eksikler iş planına yazılsın ve sırayla bitsin; ilk iş sohbet kaydının hook ile otomatikleşmesi ve eski özetin kapanışta yakalanması, her araç adaptöründe kendi seviyesiyle
+- **Plan:** Sırayı yaz, özeti güncelle, sohbet hook'u ve özet denetimi, adaptör satırı, testler
+- **Bitti ölçütü:** Döküm hook ile yazılıyor, işlenmemiş mesaj kapanışı durduruyor, her adaptörde sohbet seviyesi var, testler iki sistemde yeşil
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 08:28
+
+## T-20261223-11 · bitti
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** git configde değilse atmasın, illa zorlamak istiyorsa onay alsın
+- **Anlaşılan:** Commit kimliği kullanıcının kayıtlı kimliğinden farklıysa commit durur; geçiş yalnız o depo ve o kimlik için kullanıcı onayıyla
+- **Plan:** Kapı, onay komutu, açılış satırı, test, belge
+- **Bitti ölçütü:** Farklı insan adıyla commit iki yolda da duruyor, onaylı kimlik geçiyor, test kapı sökülünce kırmızı
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 08:29
+- **Sonuç:** Farklı kimlikle commit duruyor; onay yalnız o depo ve o kimlik için
+- **Kanıt:** tests/committer.test.mjs; tüm testler Windows ve Linux

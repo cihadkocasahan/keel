@@ -1,4 +1,5 @@
 // kapat.test.mjs — "oturumu kapat" zinciri gerçek bir lite projede baştan sona (ADR 0038).
+import './yalit.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
