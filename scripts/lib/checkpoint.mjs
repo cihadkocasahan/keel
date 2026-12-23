@@ -32,6 +32,7 @@ import { guardCommitter } from './committer.mjs';
 import { verify } from './verify.mjs';
 import { onayKapsar } from './karar.mjs';
 import { unreadMail } from './mail.mjs';
+import { describeLoss, riskOf, testLoss } from './guvence.mjs';
 
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 class Exit { constructor(code) { this.code = code; } }
@@ -312,7 +313,7 @@ export async function checkpoint(kitRoot, o, log = console.log) {
     throw fail('Kaydedilecek dosyaları --files veya --files-from ile belirtin. Tek başına çalışırken tüm değişiklikler için --all kullanın.');
   }
 
-  let testNote = '';
+  let testNote = '', lossNote = '';
   let sha = '', nextText = '', pushOwn = null;
   try {
     const coord = sessionFiles(target).root;
@@ -417,6 +418,14 @@ export async function checkpoint(kitRoot, o, log = console.log) {
         if (o.noTests) testNote = `Tests: not run (${o.noTests})`;
       }
 
+      // Testi zayıflatarak yeşile dönmek görünmez kalmasın (ADR 0046): durdurmaz, uyarır ve commit gövdesine yazar.
+      if (!o.internal) {
+        const loss = testLoss(target, selected);
+        if (loss) { lossNote = `Test loss: ${describeLoss(loss)}`; log(`  [UYARI] test zayıfladı: ${describeLoss(loss)}. Hatayı gizlemek için değilse nedenini kullanıcıya söyle`); }
+        const risk = riskOf(selected);
+        if (risk.duzey === 'yüksek') log(`  risk   : yüksek (${risk.neden}) — yazan dışında biri incelesin; sürüm bunu ister`);
+      }
+
       const who = guardCommitter(target, { log });
       if (!who.ok) { log(`CHECKPOINT: FAIL — ${who.problem}`); throw new Exit(1); }
 
@@ -442,6 +451,7 @@ export async function checkpoint(kitRoot, o, log = console.log) {
         o.noDocs ? `Docs: not updated (${o.noDocs})` : '',
         o.milestone ? `Milestone: ${o.milestone}` : '',
         testNote,
+        lossNote,
         o.skipGates && !o.internal ? 'Gates: skipped' : '',
       ].filter(Boolean);
       writeFileSync(msgFile, trailers.length ? `${message.trimEnd()}\n\n${trailers.join('\n')}\n` : message);

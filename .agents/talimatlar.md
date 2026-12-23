@@ -220,7 +220,7 @@
 - **Sonuç:** Komut bağları tek tabloda, kit.mjs girişinde uygulanıyor
 - **Kanıt:** ADR 0043; 303/303 Windows ve Linux
 
-## T-20261223-14 · açık
+## T-20261223-14 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** keelden üretilenler de keel gibi yönetilecek; miras alırken kendini keel ile karıştırmasın; ekle
@@ -229,6 +229,8 @@
 - **Bitti ölçütü:** Üç kuşak kendini doğru tanıyor, altı durum denendi, boş hücre testte kırmızı
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 09:31
+- **Sonuç:** Kimlik, altı durum ve eksik tablosu çalışıyor
+- **Kanıt:** ADR 0044; 309/309 Windows ve Linux
 
 ## T-20261223-15 · açık
 
@@ -239,3 +241,13 @@
 - **Bitti ölçütü:** Cevapsız iz kapanışı durduruyor, bugünkü dersler defterde
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 09:44
+
+## T-20261223-16 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** yazıdaki akışla karşılaştırmadan çıkan eksikler de iş planına göre tamamlansın
+- **Anlaşılan:** Göndermeden önce Linux testi, riske göre inceleme, zayıflayan testte uyarı, kuralın nedeni yanında
+- **Plan:** guvence.mjs, checkpoint ve sürüm bağlantısı, ADR, belge
+- **Bitti ölçütü:** Testler yeşil, linux komutu gerçek Docker'da denendi
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 09:48

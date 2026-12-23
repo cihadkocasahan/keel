@@ -24,7 +24,7 @@
 - **Ne oldu:** Aynı saniyede atılan yeni commit amend sanılıp kapıdan geçti; yalnız Linux CI yakaladı
 - **Neden yakalanmadı:** Yerelde testler yalnız Windows'ta koşuluyordu
 - **Çözüm düzeyi:** kapi
-- **Çözüm:** Yeni commit'te konu da karşılaştırılır; sürüm öncesi yerel Linux testi Q-030'da
+- **Çözüm:** Yeni commit'te konu da karşılaştırılır; kit sürümü yerel Linux koşusu ister (ADR 0046)
 - **Kanıt:** tests/is-birimi.test.mjs
 
 ## D-20261223-04 · kapalı

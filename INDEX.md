@@ -151,6 +151,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs karar` | çalışma zamanı karar/onay günlüğü (Q-008): ajan sınıfı anında yazılır, kullanıcı sınıfı onaysız durur |
 | `node scripts/kit.mjs kesif` | repo taraması (Q-011): eksik ekip/alt-ajan/pack önerilerini kanıtla kuyruğa ve capabilities.json'a yazar |
 | `node scripts/kit.mjs kimlik` | burası kit mi ürün mü, kökeni, o anki durum ve zaman çizgisi |
+| `node scripts/kit.mjs linux` | testleri yerel Linux konteynerinde koşar (ADR 0046): linux [--imaj <ad>] -- "<test>"; Docker isteğe bağlı, imaj indirmez |
 | `node scripts/kit.mjs lock` | [kit] projeye .agents/kit.lock.json yazar; kit dosyaları birebir aynı değilse yazmaz |
 | `node scripts/kit.mjs manifest` | [kit] projeye yazılan dosyaların haritası + SHA-256 |
 | `node scripts/kit.mjs memory-sink` | tur notunu yerel belleğe (.agentwork/memory), varsa mem0'a yazar |
@@ -231,6 +232,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0043-komut-baglari-komut-skill-kapi-ve-sonraki-adim-tek-tabloda.md` | ADR 0043 — Komut bağları: komut, skill, kapı ve sonraki adım tek tabloda |
 | `docs/adr/0044-kimlik-durum-ve-eksik-denetimi-ayni-kurgu-kitte-ve-urunde.md` | ADR 0044 — Kimlik, durum ve eksik denetimi: aynı kurgu kitte ve üründe |
 | `docs/adr/0045-ders-dongusu-hata-iz-birakir-ders-cozumuyle-yazilir.md` | ADR 0045 — Ders döngüsü: hata iz bırakır, ders çözümüyle yazılır |
+| `docs/adr/0046-gonderim-ve-inceleme-guvencesi-linux-kosusu-risk-ve-zayiflayan-test.md` | ADR 0046 — Gönderim ve inceleme güvencesi: Linux koşusu, risk ve zayıflayan test |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/calisma-duzeni.md` | Çalışma Düzeni — oturumun açılışından kapanışına |
 | `docs/decisions.md` | Karar günlüğü |
@@ -290,4 +292,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 58 · Doküman: 70
+- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 59 · Doküman: 71

@@ -319,11 +319,11 @@
       "path": "docs/adr/0045-ders-dongusu-hata-iz-birakir-ders-cozumuyle-yazilir.md"
     },
     {
-      "id": "Q-003",
-      "type": "queue",
-      "title": "Kodlama butunlugu denetimi: gecersiz UTF-8, U+FFFD, cift kodlanmis Turkce karakter, BOM kurali; verify kurali + pre-commit + lite gocu",
-      "status": "done",
-      "path": ".agents/queue.md"
+      "id": "ADR-0046",
+      "type": "adr",
+      "title": "Gönderim ve inceleme güvencesi: Linux koşusu, risk ve zayıflayan test",
+      "status": "accepted",
+      "path": "docs/adr/0046-gonderim-ve-inceleme-guvencesi-linux-kosusu-risk-ve-zayiflayan-test.md"
     },
     {
       "id": "Q-004",
@@ -441,7 +441,7 @@
       "id": "Q-020",
       "type": "queue",
       "title": "Eksik denetimi (kit ve ürün): her yetenek alanı için karar, üretici, denetim, deneme, ürüne taşınma ve araç desteği var mı tablosu; boş hücre gerekçesizse uyarı. İlk bilinen boşluklar: plugin/MCP/hook/persona üreticisi, agent new yalnız Claude Code, skill tetiklenme denemesi, temel paketin her projeye gitmesi, AGENTS.md payı",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
@@ -511,7 +511,7 @@
       "id": "Q-030",
       "type": "queue",
       "title": "Gönderim ve inceleme güvencesi: sürüm öncesi yerel Linux testi (Docker varsa), riske göre bağımsız inceleme, silinen ya da atlanan testte uyarı, kuralın nedeni yanında yazılı",
-      "status": "queued",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {
@@ -945,6 +945,41 @@
     {
       "from": "ADR-0045",
       "to": "Q-029",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0046",
+      "to": "ADR-0037",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0046",
+      "to": "ADR-0037",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0046",
+      "to": "ADR-0041",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0046",
+      "to": "ADR-0041",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0046",
+      "to": "ADR-0045",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0046",
+      "to": "ADR-0045",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0046",
+      "to": "Q-030",
       "kind": "refs"
     },
     {

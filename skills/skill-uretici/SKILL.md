@@ -39,6 +39,7 @@ metadata:
 6. Ekip için: önce üye skilleri üret, sonra `node scripts/kit.mjs new-team "<Ad>" --members a,b --non-interactive`; üye eklemek için `new-skill "<Ad>" --team <ekip>`.
 7. Üretilen dosyada yalnız anchor blokları (`<!-- @id:... -->`) içini düzelt; yeniden üretmek için cevap dosyasını değiştirip `--force` ile tekrar çalıştır.
 8. Tür kaydını kontrol et: proje skilli `.agents/rules/` altındaki skills.local.rules dosyasına `capability` olarak otomatik yazılır; satır yoksa ekle.
+   Kuralın nedenini aynı satırda kısaca yaz; nedeni bilinmeyen kuralı sonraki ajan yanlışlıkla geri alır.
    Kontrol listesine yaşanmış bir hata varsa "Sık atlanan:" diye bir satır ekle; tahminle doldurma, yoksa yazma.
 9. Ekip kapılarını koş: `node scripts/kit.mjs team <ekip> --run` (kapılar TEAM.md §5'ten okunur, sonuç ekip defterine yazılır).
 10. Bitirmeden `node scripts/kit.mjs index` ve `node scripts/kit.mjs verify --strict` çalıştır; skill bağlantıları için gerekiyorsa `node scripts/link-skills.mjs --project . --targets agents`.

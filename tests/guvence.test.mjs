@@ -1,0 +1,68 @@
+// guvence.test.mjs — gönderim ve inceleme güvencesi (ADR 0046): risk, zayıflayan test, yerel Linux koşusu, sürüm şartı.
+import './yalit.mjs';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { assuranceProblems, describeLoss, riskOf, runLinux, testLoss } from '../scripts/lib/guvence.mjs';
+
+function withRepo(fn) {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'kit-guvence-'));
+  const put = (f, t) => { mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); writeFileSync(path.join(root, f), t); };
+  const git = (...a) => { const r = spawnSync('git', ['-C', root, '-c', 'user.name=Deneme Kisi', '-c', 'user.email=kisi@ornek.com', '-c', 'core.autocrlf=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
+  const commit = (m) => { git('add', '-A'); git('commit', '-q', '-m', m); return git('rev-parse', 'HEAD'); };
+  try { git('init', '-q'); return fn({ root, put, git, commit }); } finally { rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+}
+const T = (n) => `test('${n}', () => {});\n`;
+
+test('risk: belge ve test düşük, kod normal, kapı, göç, yetki ve veri yüksek', () => {
+  assert.equal(riskOf(['docs/a.md', 'tests/login.test.mjs']).duzey, 'düşük');
+  assert.equal(riskOf(['src/list.ts']).duzey, 'normal');
+  for (const f of ['.githooks/pre-commit', 'migrations/0.1.0.mjs', 'src/auth-service.ts', 'db/x.sql', 'Dockerfile', '.github/workflows/ci.yml']) assert.equal(riskOf(['docs/a.md', f]).duzey, 'yüksek', f);
+});
+
+test('zayıflayan test görülür; taşınan ve çoğalan test uyarı vermez', () => withRepo(({ root, put, commit }) => {
+  put('tests/a.test.mjs', T('1') + T('2') + T('3')); put('src/a.js', '1'); commit('ilk');
+  put('tests/a.test.mjs', T('1') + T('2') + T('3') + T('4'));
+  assert.equal(testLoss(root, ['tests/a.test.mjs']), null);
+  put('tests/a.test.mjs', T('1') + `test.${'skip'}('2', () => {});\n` + T('3'));
+  assert.match(describeLoss(testLoss(root, ['tests/a.test.mjs'])), /1 test atlanıyor/);
+  put('tests/a.test.mjs', T('1'));
+  assert.match(describeLoss(testLoss(root, ['tests/a.test.mjs'])), /2 test azaldı/);
+  put('tests/b.test.mjs', T('2') + T('3'));
+  assert.equal(testLoss(root, ['tests/a.test.mjs', 'tests/b.test.mjs']), null, 'taşınan test');
+  rmSync(path.join(root, 'tests/a.test.mjs'));
+  assert.match(describeLoss(testLoss(root, ['tests/a.test.mjs'])), /3 test azaldı; silinen dosya: tests\/a\.test\.mjs/);
+  assert.equal(testLoss(root, ['src/a.js']), null);
+}));
+
+test('sürüm: yüksek risk inceleme, kit Linux koşusu ister; koşudan sonra kod değişirse yeniden ister', () => withRepo(({ root, put, git, commit }) => {
+  put('src/a.js', '1'); commit('ilk'); git('tag', 'v1');
+  const p = (o) => assuranceProblems(root, { since: 'v1', ...o }).map((x) => x.split(':')[0]);
+  put('src/a.js', '2'); let sha = commit('normal');
+  assert.deepEqual(p(), []);
+  assert.deepEqual(p({ kit: true }), ['linux']);
+  assert.deepEqual(p({ kit: true, linux: { cikis: 0, sha } }), []);
+  assert.deepEqual(p({ kit: true, linux: { cikis: 1, sha } }), ['linux']);
+  assert.deepEqual(p({ kit: true, kanit: 'linux: CI 12' }), []);
+  put('docs/a.md', 'x'); commit('belge');
+  assert.deepEqual(p({ kit: true, linux: { cikis: 0, sha } }), [], 'belge değişikliği koşuyu bayatlatmaz');
+  put('src/login.js', 'x'); commit('riskli');
+  assert.deepEqual(p({ kit: true, linux: { cikis: 0, sha } }), ['inceleme', 'linux']);
+  assert.deepEqual(p({ kanit: 'inceleme: bağımsız ajan, bulgu yok' }), []);
+}));
+
+test('linux: Docker ya da imaj yoksa kurmaz ve indirmez; klasör salt okunur bağlanır', () => withRepo(({ root, put, commit }) => {
+  put('a.txt', '1'); const sha = commit('ilk');
+  const go = (fake, raw = ['--', 'npm', 'test']) => { const calls = [], e = [], s = []; const rc = runLinux({ root, raw, log: () => {}, err: (x) => e.push(x), stamp: (x) => s.push(x), run: (c, a) => { calls.push(a); return { status: fake(a) }; } }); return { rc, calls, e: e.join(), s }; };
+  assert.equal(go(() => 0, []).rc, 2);
+  assert.match(go(() => 1).e, /Docker çalışmıyor/);
+  const none = go((a) => (a[0] === 'version' ? 0 : 1));
+  assert.equal(none.rc, 3); assert.match(none.e, /kendiliğinden indirilmez/); assert.ok(!none.calls.some((a) => a[0] === 'pull' || a[0] === 'run'));
+  const ok = go(() => 0);
+  assert.equal(ok.rc, 0);
+  assert.ok(ok.calls.at(-1).some((x) => x.endsWith(':/src:ro'))); assert.ok(ok.calls.at(-1).includes('KEEL_KOMUT=npm test'));
+  assert.deepEqual([ok.s[0].linux.sha, ok.s[0].linux.cikis], [sha, 0]);
+}));

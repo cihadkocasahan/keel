@@ -169,6 +169,7 @@ const COMMANDS = {
   queue: (o) => lazy('./lib/queue.mjs', 'runQueueCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, p: o.p ?? o.prio, later: !!o.later, note: o.note, refs: o.refs, clear: !!o.clear, force: !!o.force, json: !!o.json, dryRun: !!o['dry-run'] }),
   kimlik: (o) => lazy('./lib/kimlik.mjs', 'runKimlikCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, json: !!o.json }),
   ders: (o) => lazy('./lib/ders.mjs', 'runDersCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, ne: o.ne, neden: o.neden, duzey: o.duzey, cozum: o.cozum, kanit: o.kanit, iz: o.iz, keel: !!o.keel, by: o.by === true ? '' : String(o.by ?? ''), why: o.why === true ? '' : String(o.why ?? ''), note: o.note === true ? '' : String(o.note ?? ''), json: !!o.json }),
+  linux: (o) => lazy('./lib/guvence.mjs', 'runLinuxCli')({ root: o.root && !o.__raw.slice(o.__raw.indexOf('--')).includes('--root') ? path.resolve(String(o.root)) : defaultRoot, raw: o.__raw, imaj: o.imaj === true ? '' : String(o.imaj ?? '') }),
   encoding: (o) => lazy('./lib/encoding.mjs', 'runEncodingCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, baseline: !!o.baseline, fixBom: !!o['fix-bom'], files: o.files, json: !!o.json }),
   graph: (o) => lazy('./lib/graph.mjs', 'runGraphCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, format: o.format, focus: o.focus, depth: o.depth, json: !!o.json }),
   toolbox: (o) => lazy('./lib/toolbox.mjs', 'runToolboxCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, desc: o.desc, run: o.run, file: o.file, force: !!o.force, json: !!o.json }),
@@ -250,6 +251,7 @@ komutlar:
   yetenek  yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json
            (list | karar <alan[,alan]> --deger "<ad | yok>" --why --by agent|user | ekle <alan> <ad> --kaynak proje|kit|makine|uretim|resmi|topluluk --why --by [--adres --surum --lisans]
            | alan <yeni başlık> --ne --why | ekosistem --kaynaklar <url,…> --why: kit sürümü öncesi tarama kaydı | check)
+  linux    testleri yerel Linux konteynerinde koşar (ADR 0046): linux [--imaj <ad>] -- "<test>"; Docker isteğe bağlı, imaj indirmez
   ders     hatadan çıkan ders ve çözümü (ADR 0045): add --ne --neden --duzey --cozum --kanit --iz | yok --iz --why | onayla <D-…> --by user | al <ürün> | list | check
   kimlik   burası kit mi ürün mü, kökeni, o anki durum ve zaman çizgisi (ADR 0044; --json)
   sohbet   sohbet kaydı (ADR 0036): özet docs/sohbet/ (git), tam döküm .agentwork/sohbet/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır

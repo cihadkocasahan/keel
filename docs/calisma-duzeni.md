@@ -30,7 +30,7 @@ Yeni projelerde kapılar açıktır (`agent.config.json` → `sdlc.enforce`). Ta
 | Test kanıtı (feat, fix, refactor, perf) | checkpoint | `--no-tests "<neden>"` |
 | CHANGELOG ve kullanıcı belgesi | checkpoint, commit-msg, kapanış | `--no-docs "<neden>"` |
 | Günlük iş sürüm dalına gitmez | checkpoint, commit-msg | sürümde `--milestone` |
-| Sürüm: onay, numara, CHANGELOG, test, CI ve yükseltme beyanı | `sprint close`; onaysız etiket kapanışta | yok |
+| Sürüm: onay, numara, CHANGELOG, test, CI ve yükseltme beyanı; yüksek riskte inceleme | `sprint close`; onaysız etiket kapanışta | yok |
 | Commit kimliği: ajan adı, eksik ya da kayıtlı kimlikten farklı ad geçmez; farklı adı yalnız kullanıcı onaylar (`committer --onayla --by <kullanıcı>`) | pre-commit, commit-msg, checkpoint | yok |
 | Seçimler kayıtlı ve uygulanmış | kapanış, sürüm | `--allow-open "<neden>"` |
 
@@ -55,7 +55,7 @@ Ajan sürümü hazırlar ve önerir, çıkıp çıkmayacağına kullanıcı kara
 
 ```bash
 kit.mjs karar add --class kullanici --what "v1.5.0 sürümü" --kapsam surum/v1.5.0 --approved-by "<ad>"
-kit.mjs sprint close 004 --kanit "CI: <koşu>; yükseltme: <deneme>" --dry-run
+kit.mjs sprint close 004 --kanit "CI: <koşu>; yükseltme: <deneme>; inceleme: <kim, ne buldu>" --dry-run
 ```
 
 Onay yoksa sprint `--no-release` ile kapanır ve `CHANGELOG.md` girdileri `[Unreleased]` altında kalır. Onay gelince aynı sprint `--tag v1.5.0` ile sürüme çevrilir; temiz ağaç istenir ve sprint kapıları yeniden koşar. `git merge` ile elle birleştirilen iş durdurulmaz, açılışta etiketsiz iş olarak görünür.
@@ -119,6 +119,19 @@ Keel kendini Keel'in kurallarıyla yönetir, ürün de aynı kuralları miras al
 Doğru skill'i hatırlamak ajana bırakılmaz. Bir Keel komutu oturumda ilk kez çalışınca, o işin skill'indeki kısa kontrol listesi kendiliğinden görünür; iş bitince sonraki adım söylenir (ADR 0043). İkinci kullanımda susar, komutun asıl çıktısını değiştirmez. Kapatmak için `KEEL_BAG=0`.
 
 Listeyi görmek uygulandığını göstermez; atlanan adımı yine kapılar durdurur.
+
+## İnceleme ve Linux testi
+
+İncelemenin derinliği değişikliğin riskine göre seçilir (ADR 0046):
+
+| Risk | Örnek | Beklenen |
+|---|---|---|
+| düşük | belge, test | denetimler yeşil |
+| normal | olağan kod | testler yeşil |
+| yüksek | kapı, giriş ve yetki, ödeme, veri göçü, altyapı | yazan dışında biri inceler; sürüm bunu ister |
+
+- **Zayıflayan test:** test silinir, azalır ya da atlanırsa checkpoint uyarır ve bunu commit gövdesine yazar. Durdurmaz, ama saklanmaz da.
+- **Linux:** `kit.mjs linux -- "<test komutu>"` commit edilmiş hâli yerel bir Linux konteynerinde dener. Docker isteğe bağlıdır; Keel onu kurmaz, imaj indirmez. Yoksa CI sonucuna bakılır. Bu koşuyu yalnız Keel'in kendi sürümü zorunlu tutar.
 
 ## Ders defteri
 
