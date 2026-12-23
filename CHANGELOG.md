@@ -5,6 +5,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **İsteğe bağlı hazır araçlar (ADR 0051):** `yetenek arac` her ihtiyaç için Keel'in yolunu, önerilen aracı ve alternatifi gösterir; seçim kullanıcınındır, Keel kurmaz. MkDocs önerisi `mkdocs<2` oldu, çünkü 2.0 mevcut siteleri bozuyor. (T-20261223-25)
 - **Kayıt arşivi (ADR 0050):** sürüm çıkınca kapanmış talimatlar ve biten işler `.agents/arsiv/<sürüm>/` altına taşınır; açık olanlar yerinde kalır, kapılar arşivi de okur. (T-20261223-24)
 - **Yetenek denemeleri (ADR 0049):** `yetenek dene skill` doğru skill'in seçilip seçilmediğini, `yetenek dene mcp` projedeki MCP sunucusunun cevap verip vermediğini ölçer; `yetenek tara <klasör>` dışarıdan gelen skill'de şüpheli içeriği gösterir. (T-20261223-23)
 - **Oturum başı yük (ADR 0048):** `kit.mjs yuk` ajanın başlarken okuduğu metni ölçer; sınır aşılırsa açılış çözümüyle söyler. `help` artık kısa liste verir (11 KB yerine 4 KB); ayrıntı `help <kelime>`, hepsi `help --tam`. (T-20261223-22)

@@ -292,7 +292,7 @@
 - **Sonuç:** Kayıtlar güncel
 - **Kanıt:** adim check
 
-## T-20261223-20 · açık
+## T-20261223-20 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** keeli kullananlarda yeni sürüm kontrolünü git'ten yaptırıp uyarı versek; ok bitirene kadar devam edersin işleri
@@ -301,8 +301,10 @@
 - **Bitti ölçütü:** Gerçek depoda denendi, test yeşil
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 10:20
+- **Sonuç:** Yeni sürüm uyarısı gerçek depoda çalıştı
+- **Kanıt:** ADR 0047; 3d6c073
 
-## T-20261223-21 · açık
+## T-20261223-21 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** ok bitirene kadar devam edersin işleri
@@ -311,8 +313,10 @@
 - **Bitti ölçütü:** İki istemci türü testte geçiyor
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 10:21
+- **Sonuç:** MCP sunucusu iki protokolle çalışıyor
+- **Kanıt:** 8544973; tests/mcp-protocol.test.mjs
 
-## T-20261223-22 · açık
+## T-20261223-22 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** bunu düşünmeliyiz; tüm keeldeki token ekonomisi değerlendirmelere eklendi değil mi
@@ -321,8 +325,10 @@
 - **Bitti ölçütü:** Ölçüm komutu ve sınır testi yeşil
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 10:23
+- **Sonuç:** Yük ölçülüyor; Keel 58 KB'tan 44 KB'a indi
+- **Kanıt:** ADR 0048; db42599
 
-## T-20261223-23 · açık
+## T-20261223-23 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** ok bitirene kadar devam edersin işleri
@@ -331,8 +337,10 @@
 - **Bitti ölçütü:** Gerçek denemeler yapıldı, testler yeşil
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 10:26
+- **Sonuç:** Skill, MCP ve dış skill denemeleri çalışıyor; seçim 20/20
+- **Kanıt:** ADR 0049; a3327f4
 
-## T-20261223-24 · açık
+## T-20261223-24 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** sprintler queue'ler versiyon bazlı klasörlense mi
@@ -341,3 +349,15 @@
 - **Bitti ölçütü:** Sürümlü kapanış testinde arşiv commit'e giriyor
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 10:28
+- **Sonuç:** Kapanan kayıtlar sürüm klasörüne geçiyor
+- **Kanıt:** ADR 0050; 4202224
+
+## T-20261223-25 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** hazır çözümler de kullanabiliriz ama 3rd party araçlar opsiyonel olmalı; kararı ve önerisini Keel sunmalı
+- **Anlaşılan:** Her ihtiyaç için Keel'in yolu, önerilen araç ve alternatif yazılsın; seçim kullanıcıda kalsın
+- **Plan:** araclar.mjs tablosu, araştırma raporu, ADR, mkdocs sürüm sınırı
+- **Bitti ölçütü:** Tablo ve test hazır, kaynaklar raporda
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 10:34

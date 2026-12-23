@@ -239,6 +239,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0048-oturum-basi-yuk-olculur-ve-sinirlanir.md` | ADR 0048 — Oturum başı yük ölçülür ve sınırlanır |
 | `docs/adr/0049-yetenek-denemeleri-skill-secimi-mcp-baglantisi-dis-skill-taramasi.md` | ADR 0049 — Yetenek denemeleri: skill seçimi, MCP bağlantısı, dış skill taraması |
 | `docs/adr/0050-kapanan-kayitlar-surume-gore-arsivlenir.md` | ADR 0050 — Kapanan kayıtlar sürüme göre arşivlenir |
+| `docs/adr/0051-hazir-araclar-istege-baglidir-keel-onerir-kullanici-secer.md` | ADR 0051 — Hazır araçlar isteğe bağlıdır; Keel önerir, kullanıcı seçer |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/calisma-duzeni.md` | Çalışma Düzeni — oturumun açılışından kapanışına |
 | `docs/decisions.md` | Karar günlüğü |
@@ -265,6 +266,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `research/2026-11-16-uretim-motorlari.md` | Üretim motorları taraması — 2026-11-16 |
 | `research/2026-12-16-zorunlu-sdlc-ekip.md` | Zorunlu SDLC ve ekip davranışı — saha projesinden boşluk analizi |
 | `research/2026-12-17-oturumlar-arasi-haberlesme.md` | Oturumlar arası haberleşme — araştırma (Q-009) |
+| `research/2026-12-23-hazir-araclar.md` | Hazır araç değerlendirmesi (2026-12-23) |
 
 ## 7. Tekrar raporu
 
@@ -299,4 +301,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 61 · Doküman: 76
+- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 61 · Doküman: 78

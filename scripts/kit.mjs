@@ -251,6 +251,7 @@ komutlar:
   adim     adım ve seçim denetimi (ADR 0037): hangi adım kapıyla zorlanıyor, hangi seçim onaysız ya da uygulanmamış
            (list | check: 0 temiz, 2 eksik | onayla <seçim|hepsi> --by user|agent | devral --note | uygula | kos -- <test komutu> | gizli [gecmis])
   yetenek  yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json
+           arac [<ihtiyaç> --deger <ad|keel|yok> --why --by user]: isteğe bağlı hazır araçlar (ADR 0051)
            dene skill [--cevap <json>] · dene mcp [<ad>]: deneme · tara <klasör>: dışarıdan gelen skill'de şüpheli içerik (ADR 0049)
            (list | karar <alan[,alan]> --deger "<ad | yok>" --why --by agent|user | ekle <alan> <ad> --kaynak proje|kit|makine|uretim|resmi|topluluk --why --by [--adres --surum --lisans]
            | alan <yeni başlık> --ne --why | ekosistem --kaynaklar <url,…> --why: kit sürümü öncesi tarama kaydı | check)

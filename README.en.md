@@ -100,6 +100,7 @@ Details: [Installation](#installation) · [Commands](#commands)
 | Record a lesson together with its fix | `kit.mjs ders add` · `ders check` |
 | Try the tests in a local Linux container (Docker optional) | `kit.mjs linux -- "<test>"` |
 | Is the right skill picked, does the MCP server answer, does an outside skill look safe | `kit.mjs yetenek dene skill` · `dene mcp` · `tara <folder>` |
+| Which ready-made tool would help (optional, Keel installs none) | `kit.mjs yetenek arac` |
 | How much text the agent reads at the start, and is it over the limit | `kit.mjs yuk` |
 | See unreleased work, the proposed version and missing conditions | `kit.mjs surum` |
 | Several agents at once | `kit.mjs session start` (scope lock, separate worktree) |

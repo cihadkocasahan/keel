@@ -218,8 +218,9 @@ export function runYetenekCli({ root, _ = [], json: asJson = false, log = consol
     return 0;
   }
   if (cmd === 'bosluk') return import('./bosluk.mjs').then((m) => m.runBosluk({ root, json: asJson, log }));
+  if (cmd === 'arac') return import('./araclar.mjs').then((m) => m.runArac({ root, id: alan, json: asJson, log, err, ...o }));
   if (cmd === 'dene' || cmd === 'tara') return import('./dene.mjs').then((m) => m.runDene({ root, _, cevap: o.cevap, json: asJson, log, err }));
-  if (!['list', 'check'].includes(cmd)) { err(`yetenek: bilinmeyen alt komut: ${cmd} (list | karar | ekle | alan | bosluk | dene | tara | ekosistem | check)`); return 2; }
+  if (!['list', 'check'].includes(cmd)) { err(`yetenek: bilinmeyen alt komut: ${cmd} (list | karar | ekle | alan | bosluk | arac | dene | tara | ekosistem | check)`); return 2; }
   const rows = abilityRows(root);
   const bad = rows.filter((r) => r.durum !== 'tamam');
   if (asJson) log(JSON.stringify(rows, null, 2));

@@ -55,4 +55,5 @@ Kilitli kararlar bu klasörde numaralı olarak tutulur. Yeni karar: `node script
 - [ADR 0048 — Oturum başı yük ölçülür ve sınırlanır](0048-oturum-basi-yuk-olculur-ve-sinirlanir.md) · Kabul edildi
 - [ADR 0049 — Yetenek denemeleri: skill seçimi, MCP bağlantısı, dış skill taraması](0049-yetenek-denemeleri-skill-secimi-mcp-baglantisi-dis-skill-taramasi.md) · Kabul edildi
 - [ADR 0050 — Kapanan kayıtlar sürüme göre arşivlenir](0050-kapanan-kayitlar-surume-gore-arsivlenir.md) · Kabul edildi
+- [ADR 0051 — Hazır araçlar isteğe bağlıdır; Keel önerir, kullanıcı seçer](0051-hazir-araclar-istege-baglidir-keel-onerir-kullanici-secer.md) · Kabul edildi
 <!-- adr:list:end -->
