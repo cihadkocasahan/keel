@@ -387,3 +387,13 @@
 - **Sohbet:** 37954230 · 2026-12-23 11:11
 - **Sonuç:** Kayıtlar güncel
 - **Kanıt:** adim check
+
+## T-20261223-28 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** Evet, sürümü çıkar
+- **Anlaşılan:** v0.50.0 çıksın: develop GitHub'a gitsin, testler yeşilse master'a birleşip etiketlensin
+- **Plan:** son düzeltmelerin incelemesi, numara, ekosistem kaydı, sprint 006, CI, sprint close
+- **Bitti ölçütü:** v0.50.0 etiketi iki uzak depoda, CI yeşil
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 13:10

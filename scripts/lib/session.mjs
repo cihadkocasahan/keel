@@ -65,6 +65,7 @@ const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exit
 // .NET \b Unicode harflerini tanır; JS \b tanımaz, bu yüzden sınır elle yazılır.
 const B = '(?<![\\p{L}\\p{N}_])';
 const VALUE = '(?<value>\\\\"(?:(?!\\\\").)+\\\\"|"[^"\\r\\n]+"|\'[^\'\\r\\n]+\'|[^\\s,;()]+)';
+const FLAG = '--[a-z0-9-]{0,30}(?:password|passwd|token|secret|api-?key)';
 const SECRET_PATTERNS = [
   // Ön ek (DB_PASSWORD, clientSecret), son ek (secret_key) ve tırnaklı JSON anahtarı da tanınır.
   B + '[a-z0-9_.-]{0,40}(?:password|passwd|passphrase|pwd|secret|token|api[ _-]?key|access[_-]?key|private[_-]?key|parola|şifre|sifre|parolası|şifresi|sifresi)(?:[_-]?key)?(?:_base)?\\\\?["\']?\\s*[:=]\\s*' + VALUE,
@@ -72,10 +73,12 @@ const SECRET_PATTERNS = [
   B + 'Authorization\\s*:\\s*(?:Bearer|Basic)\\s+' + VALUE,
   B + 'Bearer\\s+(?=\\S*\\d)(?<value>[a-z0-9._~+/=-]{16,})',
   B + '[a-z][a-z0-9+.-]*://[^\\s:/@]*:(?<value>[^\\s/]+)@',
-  B + '[a-z0-9_]{1,40}_pass\\s*[:=]\\s*' + VALUE,
-  // Komut satırı: --password X, curl -u ad:parola
-  '--[a-z0-9-]{0,30}(?:password|passwd|token|secret|api-?key)(?:\\s+|=)(?!-)' + VALUE,
-  B + 'curl\\s[^\\r\\n]*?(?:-u|--user)\\s*["\']?[^\\s:"\']*:(?<value>[^\\s"\']+)',
+  // `first_pass: 1 hata` ya da `x_pass=true` parola değildir; iki nokta düz yazıda da geçer, değer harf ve rakam taşımalı.
+  B + '[a-z0-9_]{1,40}_pass(?:\\s*=\\s*|\\s*:\\s*(?=["\']|[^\\s\\p{N}]*\\p{L}\\S*\\p{N}|\\p{N}+\\p{L}))(?!(?:\\p{N}+|\\p{L}{1,5})(?![^\\s.,;)]))' + VALUE,
+  // Komut satırı: --password=X, --password X, curl -u ad:parola. Boşluklu biçimde düz sözcük ("--token ile") sır sayılmaz.
+  FLAG + '=' + VALUE,
+  FLAG + '[ \\t]+(?!-)(?=["\']|\\S*[\\p{N}_$!@#%^&*+=~])' + VALUE,
+  B + 'curl(?=\\s)[^\\r\\n]*?\\s(?:-u\\s*|--user(?:\\s+|=))["\']?[^\\s:"\']*:(?<value>[^\\s"\']+)',
   B + 'WIFI:[^\\r\\n]*?;P:(?<value>[^;\\r\\n]+);',
 ].map((p) => new RegExp(p, 'giu'));
 const PLACEHOLDER = /^(?:\[gizlendi\]|\*+|\$env:\w+|\$\{\w+\}|<[^>]*>)$/i;
@@ -112,7 +115,8 @@ export function protectRecord(record) {
   }
   if (!secrets.length) return false;
   const unique = [...new Set(secrets)].sort((a, b) => b.length - a.length);
-  const alt = new RegExp('\\[gizlendi\\]|' + unique.map(escapeRe).join('|'), 'g');
+  // Aynı değer öbür alanlarda da gizlenir ama yalnız tek başına geçtiği yerde: başka sözcüğün içi bozulmaz.
+  const alt = new RegExp('\\[gizlendi\\]|(?<![\\p{L}\\p{N}])(?:' + unique.map(escapeRe).join('|') + ')(?![\\p{L}\\p{N}])', 'gu');
   let changed = false;
   for (const f of fields) {
     const before = String(record[f] ?? '');

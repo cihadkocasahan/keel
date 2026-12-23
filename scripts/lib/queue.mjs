@@ -27,7 +27,7 @@ const KEYS = ['eklendi', 'başladı', 'bitti', 'bırakıldı', 'refs', 'not', 'n
 const LAST_ID = /^<!--\s*queue:last-id\s+(\d+)\s*-->$/;
 const qid = (n) => `Q-${String(n).padStart(3, '0')}`;
 const PRIOS = ['P0', 'P1', 'P2'];
-const DONE_KEEP = 50; // fazlası .agents/arsiv/surumsuz altına, sürüm çıkınca hepsi sürüm klasörüne taşınır (ADR 0050)
+const DONE_KEEP = 50; // fazlası .agents/arsiv/surumsuz altına geçer ve orada kalır; sürüm çıkınca buradakiler sürüm klasörüne taşınır (ADR 0050)
 
 const today = () => new Date().toISOString().slice(0, 10);
 const read = (p) => readFileSync(p, 'utf8').replace(/^﻿/, '');

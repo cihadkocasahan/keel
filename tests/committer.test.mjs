@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  applyCommitter, committerForBootstrap, committerStatus, guardCommitter, isAgentIdentity, localForeignCommits,
+  applyCommitter, committerForBootstrap, committerStatus, guardCommitter, foreignCommits, isAgentIdentity, localForeignCommits,
   machineCommitter, resolveCommitter, runCommitterCli, saveMachineCommitter,
 } from '../scripts/lib/committer.mjs';
 import { runAdimCli } from '../scripts/lib/adim.mjs';
@@ -223,15 +223,24 @@ test('birleştirme ve geri alma da yabancı kimlikle sessiz geçmez; kaydı yaln
     git(s.repo, ['revert', '--no-edit', '--allow-empty', 'HEAD']);
     if (git(s.repo, ['log', '-1', '--format=%cn']).stdout.trim() !== 'Baska Biri') git(s.repo, ['commit', '-q', '--allow-empty', '--no-verify', '-m', 'atla']);
     assert.equal(localForeignCommits(s.repo, { since, env: s.env }).length, 1);
-    // Yazarı başka olan ve başka dalda atılıp ileri sarılan commit de görülür; onay hepsini kapsar.
+    // Yazarı başka olan ve başka dalda atılıp ileri sarılan commit de görülür; onay yalnız adı yazılanı kapsar.
     id('Ada Test', 'ada@ornek.com');
     git(s.repo, ['checkout', '-q', '-b', 'yan']);
     git(s.repo, ['commit', '-q', '--allow-empty', '--no-verify', '--author=Ucuncu Kisi <ucuncu@ornek.com>', '-m', 'yazar']);
     git(s.repo, ['checkout', '-q', '-']); git(s.repo, ['merge', '-q', '--ff-only', 'yan']);
     assert.equal(localForeignCommits(s.repo, { since, env: s.env }).length, 2);
     writeFileSync(path.join(s.repo, 'agent.config.json'), JSON.stringify({ sdlc: { since } }));
-    assert.equal(await runCommitterCli({ root: s.repo, env: s.env, log: () => {}, onayla: true, by: 'Ada Test' }), 0);
-    assert.deepEqual(localForeignCommits(s.repo, { since, env: s.env }), []);
+    const onay = (onayla) => runCommitterCli({ root: s.repo, env: s.env, log: () => {}, onayla, by: 'Ada Test' });
+    const kalan = () => foreignCommits(s.repo, { since, env: s.env }).map((x) => x.who.name).sort();
+    assert.equal(await onay(true), 2, 'eski commit sahibi adıyla onaylanır');
+    assert.equal(await onay('Yok Boyle <yok@ornek.com>'), 2);
+    assert.deepEqual(kalan(), ['Baska Biri', 'Ucuncu Kisi']);
+    id('Baska Biri', 'baska@ornek.com');
+    assert.equal(await onay(true), 0);
+    assert.deepEqual(kalan(), ['Ucuncu Kisi'], 'etkin kimliğin onayı ötekini kapsamaz');
+    id('Ada Test', 'ada@ornek.com');
+    assert.equal(await onay('Ucuncu Kisi <ucuncu@ornek.com>'), 0);
+    assert.deepEqual(kalan(), []);
     git(s.repo, ['config', '--unset-all', 'keel.committerApproved']);
     id('Baska Biri', 'baska@ornek.com');
     // Birleştirme sürerken commit-msg kimliği ölçer.
@@ -248,4 +257,37 @@ test('birleştirme ve geri alma da yabancı kimlikle sessiz geçmez; kaydı yaln
     assert.equal(machineCommitter({ env: s.env }).name, 'Ada Test');
     assert.equal(await cli({ name: 'Baska Biri', email: 'baska@ornek.com', by: 'Ada Test' }), 0);
   } finally { if (old === undefined) delete process.env.KEEL_KIT_CONFIG; else process.env.KEEL_KIT_CONFIG = old; s.done(); }
+});
+
+test('ekip arkadaşının commit\'i rebase, ileri sarma ve çakışmalı cherry-pick ile yabancı sayılmaz', () => {
+  const s = sandbox();
+  try {
+    const id = (n, e) => { git(s.repo, ['config', 'user.name', n]); git(s.repo, ['config', 'user.email', e]); };
+    const save = (f, x, m) => { writeFileSync(path.join(s.repo, f), x); git(s.repo, ['add', f]); git(s.repo, ['commit', '-q', '--no-verify', '-m', m]); };
+    saveMachineCommitter({ name: 'Ada Test', email: 'ada@ornek.com' }, { env: s.env });
+    id('Ada Test', 'ada@ornek.com');
+    save('a.txt', 'bir\n', 'taban');
+    const since = new Date(Date.now() - 60000).toISOString();
+    // Ekip arkadaşı başka bir klonda çalışır; buraya yalnız fetch ile gelir.
+    const other = path.join(s.tmp, 'ekip');
+    spawnSync('git', ['clone', '-q', s.repo, other]);
+    const o = (...a) => { const r = spawnSync('git', ['-C', other, '-c', 'user.name=Ekip Arkadasi', '-c', 'user.email=ekip@ornek.com', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); };
+    writeFileSync(path.join(other, 'a.txt'), 'ekip\n'); o('commit', '-q', '--no-verify', '-am', 'ekip');
+    git(s.repo, ['fetch', '-q', other, 'HEAD:refs/remotes/ekip/is']);
+    const base = git(s.repo, ['rev-parse', 'HEAD']).stdout.trim();
+    save('b.txt', 'x\n', 'benim');
+    git(s.repo, ['rebase', '-q', 'ekip/is']);
+    assert.equal(git(s.repo, ['log', '-1', '--format=%s', 'HEAD~1']).stdout.trim(), 'ekip', 'rebase oldu');
+    assert.deepEqual(foreignCommits(s.repo, { since, env: s.env }), []);
+    git(s.repo, ['reset', '-q', '--hard', base]);
+    git(s.repo, ['rebase', '-q', 'ekip/is']);
+    assert.deepEqual(foreignCommits(s.repo, { since, env: s.env }), []);
+    git(s.repo, ['reset', '-q', '--hard', base]);
+    save('a.txt', 'benim\n', 'cakisan');
+    spawnSync('git', ['-C', s.repo, 'cherry-pick', 'ekip/is'], { env: s.env });
+    writeFileSync(path.join(s.repo, 'a.txt'), 'cozum\n'); git(s.repo, ['add', 'a.txt']);
+    git(s.repo, ['commit', '-q', '--no-verify', '--no-edit']);
+    assert.equal(git(s.repo, ['log', '-1', '--format=%an']).stdout.trim(), 'Ekip Arkadasi');
+    assert.deepEqual(foreignCommits(s.repo, { since, env: s.env }), []);
+  } finally { s.done(); }
 });

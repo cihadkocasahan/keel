@@ -123,17 +123,19 @@ export function foreignIdentity(root, { env = process.env, home } = {}) {
 // Bu makinede atılmış ama kayıtlı kimliği taşımayan commit'ler (HEAD'de olanlar). `git revert` ve --no-verify kimlik
 // hook'unu çalıştırmaz; reflog yalnız yereldeki işlemi tutar, ekipten çekilen commit'ler sayılmaz.
 const LOCAL_OP = /^(commit|revert|cherry-pick|rebase|(merge|pull)\b.*: Merge made)/;
+// Başkasının commit'ine yalnız geçiş yapan adımlar (rebase başlangıcı, ileri sarma) yeni commit yazmaz.
+const PASS_OP = /^rebase\b[^:]*\((start|finish)\)|^(rebase|cherry-pick)\b[^:]*: fast-forward$/;
 export const localForeignCommits = (root, o) => foreignCommits(root, o).map((x) => x.sha.slice(0, 7));
-function foreignCommits(root, { since = '', env = process.env } = {}) {
+export function foreignCommits(root, { since = '', env = process.env } = {}) {
   const m = machineCommitter({ env });
   if (!m || !since) return [];
   const ok = approvals(root);
   const seen = new Map();
   for (const l of gitOut(root, ['log', '-g', '--all', '-n', '2000', '--format=%H%x1f%cn%x1f%ce%x1f%cI%x1f%gs%x1f%an%x1f%ae', '--']).split('\n')) {
     const [sha, name, email, at, op, an, ae] = l.split('\x1f');
-    if (!sha || !LOCAL_OP.test(op ?? '') || Date.parse(at) < Date.parse(since)) continue;
+    if (!sha || !LOCAL_OP.test(op ?? '') || PASS_OP.test(op) || Date.parse(at) < Date.parse(since)) continue;
     // Yazar yalnız burada yazılan commit'te ölçülür: amend, cherry-pick ve rebase başkasının yazarlığını korur.
-    const who = [{ name, email }, ...(/^(commit( \((initial|merge)\))?|revert)\b(?! \(amend\))/.test(op) ? [{ name: an, email: ae }] : [])].find((w) => !same(w, m) && !ok.includes(show(w)));
+    const who = [{ name, email }, ...(/^(commit( \((initial|merge)\))?|revert)\b(?! \((?:amend|cherry-pick|rebase)\))/.test(op) ? [{ name: an, email: ae }] : [])].find((w) => !same(w, m) && !ok.includes(show(w)));
     if (who) seen.set(sha, who);
   }
   return [...seen].filter(([sha]) => git(root, ['merge-base', '--is-ancestor', sha, 'HEAD']).status === 0).map(([sha, who]) => ({ sha, who }));
@@ -244,16 +246,20 @@ export async function runCommitterCli({ root = process.cwd(), name = '', email =
     const who = String(by ?? '').trim();
     if (!who || isAgentIdentity(who)) { console.error('committer: --onayla kullanıcı kararıdır; --by <kullanıcı> gerekli, ajan onaylayamaz.'); return 2; }
     const f = inRepo ? foreignIdentity(root, { env }) : null;
-    // Kapanışın durdurduğu atılmış commit'lerin kimliği de aynı kararla onaylanır.
+    // Yalnız kullanıcıya gösterilen kimlik onaylanır: etkin kimlik ya da adıyla yazılan eski commit sahibi.
     let since = '';
     try { since = JSON.parse(readText(path.join(root, 'agent.config.json'))).sdlc?.since ?? ''; } catch { /* künyesiz */ }
-    const list = new Map([...(f ? [f.who] : []), ...(inRepo ? foreignCommits(root, { since, env }).map((x) => x.who) : [])].map((w) => [show(w), w]));
-    if (!list.size) { log('committer: onaylanacak farklı kimlik yok'); return 0; }
-    if ([...list.values()].some((w) => isAgentIdentity(w.name, w.email))) { console.error('committer: ajan kimliği onaylanamaz.'); return 2; }
-    for (const k of list.keys()) {
-      git(root, ['config', '--local', '--add', APPROVED, `${k} | ${who} | ${new Date().toISOString().slice(0, 10)}`]);
-      log(`committer: ${k} yalnız bu depoda onaylandı (${who})`);
+    const past = inRepo ? [...new Map(foreignCommits(root, { since, env }).map((x) => [show(x.who), x.who])).values()] : [];
+    const named = typeof onayla === 'string' ? onayla.trim() : '';
+    const pick = named ? [...(f ? [f.who] : []), ...past].find((w) => show(w) === named) : f?.who;
+    if (!pick) {
+      if (!past.length && !named) { log('committer: onaylanacak farklı kimlik yok'); return 0; }
+      console.error(`committer: ${named ? `${named} onay bekleyenler arasında yok` : 'hangi kimlik? adıyla yaz'}: ${[...(f ? [f.who] : []), ...past].map((w) => `--onayla "${show(w)}"`).join(' | ') || 'bekleyen yok'}`);
+      return 2;
     }
+    if (isAgentIdentity(pick.name, pick.email)) { console.error('committer: ajan kimliği onaylanamaz.'); return 2; }
+    git(root, ['config', '--local', '--add', APPROVED, `${show(pick)} | ${who} | ${new Date().toISOString().slice(0, 10)}`]);
+    log(`committer: ${show(pick)} yalnız bu depoda onaylandı (${who})`);
     return 0;
   }
 

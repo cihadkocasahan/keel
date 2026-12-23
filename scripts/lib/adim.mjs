@@ -15,7 +15,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { committerStatus, guardCommitter, localForeignCommits, runCommitterCli } from './committer.mjs';
+import { committerStatus, foreignCommits, guardCommitter, runCommitterCli } from './committer.mjs';
 import { readStrategy, STRATEGIES } from './branch.mjs';
 import { openQuestions, readDecisions } from './discover.mjs';
 import { loadEntries } from './karar.mjs';
@@ -252,7 +252,7 @@ export function steps(root) {
   return out;
 }
 
-const foreign = (root, since) => { const l = localForeignCommits(root, { since }); return l.length ? `kayıtlı kimlikten farklı adla atılmış commit: ${l.slice(0, 5).join(', ')}; kullanıcıya sor (düzelt ya da committer --onayla --by <kullanıcı>)` : ''; };
+const foreign = (root, since) => { const l = foreignCommits(root, { since }); return l.length ? `kayıtlı kimlikten farklı adla atılmış commit: ${l.slice(0, 5).map((x) => x.sha.slice(0, 7)).join(', ')} (${[...new Set(l.map((x) => `${x.who.name} <${x.who.email}>`))].join(', ')}); kullanıcıya sor (düzelt ya da committer --onayla "Ad <eposta>" --by <kullanıcı>)` : ''; };
 const committerProblem = (root) => { const c = committerStatus(root); return c.ok ? '' : c.missing ? 'commit kimliği tanımsız' : `ajan kimliği: ${c.name}`; };
 const later = (a, b) => ([a, b].filter((x) => !Number.isNaN(Date.parse(x ?? ''))).sort((x, y) => Date.parse(x) - Date.parse(y)).at(-1) ?? '');
 const pendingAgent = (root) => {

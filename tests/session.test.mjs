@@ -165,6 +165,14 @@ test('Q-009: end yanıtsız soruda uyarır, release --to mesajları devreder', (
   assert.ok(moved.some((m) => m.body === 'not bye'), 'new mesaj devredildi');
 }));
 
+test('protectRecord sözcüklerin içini bozmaz, sırrı öbür alanda da gizler', () => {
+  const r = { summary: '--token ile giriş eklendi, ailesi ile test edildi; first_pass: 1 hata, sürüm 0.51.1', next: 'silecek listeyi ile, Q-011' };
+  assert.equal(protectRecord({ ...r }), false);
+  const x = { summary: 'DB_PASSWORD=abc1', next: 'abc1 ile dene, xabc12 kalsın' };
+  assert.equal(protectRecord(x), true);
+  assert.deepEqual(x, { summary: 'DB_PASSWORD=[gizlendi]', next: '[gizlendi] ile dene, xabc12 kalsın' });
+});
+
 test('protectRecord ve pathWithin birim davranışı', () => {
   const r = { summary: 'API_KEY=xyz ve WIFI:T:WPA;S:ev;P:kablosuz1;;', next: '$env:TOKEN kullan', verification: '' };
   assert.equal(protectRecord(r), true);

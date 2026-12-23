@@ -18,3 +18,21 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** v0.49.0 sürümü
 - **Kapsam:** surum/v0.49.0
 - **Onaylayan:** kullanıcı
+
+## 2026-12-23T13:10:23 — v0.50.0 sürümü
+
+<!-- karar:K-003 class:kullanici -->
+- **Tarih:** 2026-12-23T13:10:23
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.50.0 sürümü
+- **Gerekçe:** Kullanıcı 'v0.50.0 çıksın, GitHub'a gitsin mi?' sorusuna 'Evet, sürümü çıkar' dedi
+- **Kapsam:** surum/v0.50.0
+
+## 2026-12-23T13:10:23 — onay: v0.50.0 sürümü
+
+<!-- onay:K-004 by:Cihad Kocaşahan for:K-003 -->
+- **Tarih:** 2026-12-23T13:10:23
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.50.0 sürümü
+- **Kapsam:** surum/v0.50.0
+- **Onaylayan:** Cihad Kocaşahan

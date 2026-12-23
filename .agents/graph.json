@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 34,
+  "queueLastId": 35,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -522,6 +522,13 @@
       "path": ".agents/queue.md"
     },
     {
+      "id": "Q-035",
+      "type": "queue",
+      "title": "v0.50.0 sürümünü çıkar",
+      "status": "active",
+      "path": ".agents/queue.md"
+    },
+    {
       "id": "SPR-001",
       "type": "sprint",
       "title": "SPR-001 · Her commit hangi oturumun ve işin olduğunu taşır; yarım kalan ve sahipsiz iş `open` açılışında görünür ve karar ister.",
@@ -555,6 +562,13 @@
       "title": "SPR-005 · Kayıtsız iş, kapalı talimata bağlanan commit ve onaysız sürüm kapıda durur; açılış yayımlanmamış işi gösterir.",
       "status": "closed",
       "path": "docs/sprint-005.md"
+    },
+    {
+      "id": "SPR-006",
+      "type": "sprint",
+      "title": "SPR-006 · v0.50.0 kullanıcı onayıyla, iki sistemde yeşil testle ve bağımsız incelemeyle çıkar.",
+      "status": "planned",
+      "path": "docs/sprint-006.md"
     }
   ],
   "edges": [
@@ -1331,6 +1345,66 @@
     {
       "from": "SPR-005",
       "to": "Q-018",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0042",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0043",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0044",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0045",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0046",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0047",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0048",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0049",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0050",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0051",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "Q-035",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "Q-035",
       "kind": "scope"
     }
   ]

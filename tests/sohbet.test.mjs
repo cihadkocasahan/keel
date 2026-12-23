@@ -155,9 +155,9 @@ test('sırası karışık kayıt ve araç bildirimleri özet kapısını kilitle
 }));
 
 test('maske: boş kullanıcı adlı adres, iç içe JSON, komut satırı parolası', () => {
-  for (const x of ['REDIS_URL=redis://:hunter2@host:6379', 'postgres://u:hun@ter2@h/db', '{\\"password\\": \\"hunter2 correct horse\\"}', 'mysql --password hunter2', 'SECRET_KEY_BASE=hunter2', 'DATABASE_PASS=hunter2', 'curl -s -u admin:hunter2 https://ornek.com']) {
+  for (const x of ['REDIS_URL=redis://:hunter2@host:6379', 'postgres://u:hun@ter2@h/db', '{\\"password\\": \\"hunter2 correct horse\\"}', 'mysql --password hunter2', 'SECRET_KEY_BASE=hunter2', 'DATABASE_PASS=hunter2', 'curl -s -u admin:hunter2 https://ornek.com', 'curl --user admin:hunter2 x', '--token=hunter2', 'db_pass: hunter2', '--password "hunter2 correct horse"']) {
     const y = maskChat(x);
     assert.ok(!/hunter2|ter2|correct horse/.test(y), `${x} → ${y}`);
   }
-  for (const x of ['http://localhost:3000/a', 'bypass: true', 'git log --oneline -5', '--no-secret']) assert.equal(maskChat(x), x);
+  for (const x of ['http://localhost:3000/a', 'bypass: true', 'git log --oneline -5', '--no-secret', '--token ile giriş eklendi', 'Added --token flag and docs', '--password\n\nSonraki 2 paragraf', 'first_pass: 1 hata, 11 test', 'curl https://ornek.com/my-url:8080/x', 'curl --url=http://localhost:3000/api']) assert.equal(maskChat(x), x);
 });

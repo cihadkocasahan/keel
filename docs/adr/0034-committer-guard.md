@@ -66,4 +66,4 @@ Bağımsız inceleme iki açık buldu: `git merge` pre-commit'i, `git revert` hi
 
 Sınır: `--by` adını kimin yazdığını kod bilemez; reflog'u silinen depoda geçmiş işlem görülmez.
 
-**Ek 3 (2026-12-23):** Denetim bütün dalların reflog'una ve yazar adına da bakar. `--onayla`, kapanışın durdurduğu atılmış commit'lerin kimliğini de kapsar. Silinen dalın reflog'u kalmaz; orada atılan commit görülmeyebilir.
+**Ek 3 (2026-12-23):** Denetim bütün dalların reflog'una ve yazar adına da bakar. `--onayla` yalnız etkin kimliği onaylar; kapanışın durdurduğu eski commit'in sahibi adıyla onaylanır (`--onayla "Ad <eposta>"`), kapanış bu adları yazar. Rebase ve ileri sarmayla gelen ekip commit'i yabancı sayılmaz. Silinen dalın reflog'u kalmaz; orada atılan commit görülmeyebilir.
