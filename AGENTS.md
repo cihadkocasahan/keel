@@ -79,7 +79,7 @@ keel session open --task "<istek>"      # açılış raporu + denetim
 node scripts/kit.mjs verify --strict             # tam denetim (node scripts/kit.mjs verify ile eşdeğer)
 node scripts/kit.mjs init "<Ad>" --path <klasör> --stack auto --git   # yeni proje (lite; full: --profile full)
 node scripts/kit.mjs upgrade <proje> --dry-run   # dış projeyi kitle hizala
-node scripts/kit.mjs committer --name "<ad>" --email "<eposta>"  # commit kimliğini makine geneline bir kez kaydet (R13)
+node scripts/kit.mjs committer --name "<ad>" --email "<eposta>"  # commit kimliğini makine geneline bir kez kaydet; değiştirmek --by <kullanıcı> ister (R13)
 node --test "tests/*.test.mjs"                  # kit testleri (+ tests/lint-ps-strings.mjs, tests/mcp-smoke.mjs)
 node scripts/kit.mjs help                        # tüm komutlar; aynı adlı .ps1 ince sarmalayıcıdır
 ```

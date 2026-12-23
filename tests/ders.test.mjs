@@ -3,7 +3,7 @@ import './yalit.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { closeProblems } from '../scripts/lib/adim.mjs';
@@ -23,7 +23,7 @@ function withRoot(fn) {
     return fn({ root, card, cli, out, git });
   } finally { rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
-const LEDGER = '# Talimat defteri\n\n## T-20260101-01 · bitti\n\n- **Tarih:** 2026-01-01\n- **Söylenen:** s\n- **Anlaşılan:** u\n- **Plan:** p\n- **Bitti ölçütü:** d\n- **Düzeltme:** 2026-01-01: ilk; 2026-01-05: yeniden açıldı — eksik (önceki durum: bitti)\n';
+const LEDGER = '# Talimat defteri\n\n## T-20260101-01 · bitti\n\n- **Tarih:** 2026-01-01\n- **Söylenen:** s\n- **Anlaşılan:** u\n- **Plan:** p\n- **Bitti ölçütü:** d\n- **Düzeltme:** 2026-01-01: ilk → 2026-01-05: yeniden açıldı 2026-02-01: metin içi tarih — eksik (önceki durum: bitti)\n';
 
 test('düzeltilen talimat ve geri alınan commit iz bırakır; cevap verilince kapanış geçer', () => withRoot(({ root, card, cli, out, git }) => {
   writeFileSync(path.join(root, '.agents/talimatlar.md'), LEDGER);
@@ -80,4 +80,25 @@ test('D-20261223-05: geçici klasördeki kit kopyası kayıtlı kit yolunun üst
   assert.equal(keepSource(kopya, kalici, tmp), false, 'kalıcı yol geçiciyi düzeltir');
   assert.equal(keepSource(path.join(root, 'yok'), kopya, tmp), false);
   assert.equal(keepSource('', kopya, tmp), false);
+}));
+
+test('elle yazılan not ve eski dersler yeni kayıtta ve onayda durur', () => withRoot(({ root, card, cli }) => {
+  card({});
+  const f = path.join(root, '.agents/dersler.md');
+  const o = { ne: 'a', neden: 'n', duzey: 'uyari', cozum: 'c', kanit: 'k', keel: true };
+  cli(['add'], o);
+  writeFileSync(f, readFileSync(f, 'utf8') + '\nElle not\n');
+  cli(['add'], { ...o, ne: 'b' });
+  const [a, b] = loadLessons(root);
+  assert.equal(cli(['onayla', a.id], { by: 'user' }), 0);
+  assert.match(readFileSync(f, 'utf8'), /Elle not/);
+  assert.deepEqual(loadLessons(root).map((d) => [d.ne, d.durum, !!d.onay]), [['a', 'kapalı', true], ['b', 'öneri', false]]);
+  assert.equal(b.ne, 'b');
+}));
+
+test('başlangıçtan önce yazılıp sonra rebase edilen geri alma sorulmaz', () => withRoot(({ root, card, git }) => {
+  git('init', '-q'); git('add', '-A'); git('commit', '-q', '--allow-empty', '-m', 'ilk');
+  git('commit', '-q', '--allow-empty', '--date=2025-11-01T00:00:00Z', '-m', 'Revert "x"', '-m', 'This reverts commit abc1234.');
+  card({ enforce: true, ders: '2026-01-02T00:00:00Z' });
+  assert.deepEqual(openTraces(root), []);
 }));

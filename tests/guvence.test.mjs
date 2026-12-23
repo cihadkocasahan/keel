@@ -3,10 +3,11 @@ import './yalit.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { assuranceProblems, describeLoss, riskOf, runLinux, testLoss } from '../scripts/lib/guvence.mjs';
+import { assuranceProblems, describeLoss, ownFiles, riskOf, runLinux, testLoss } from '../scripts/lib/guvence.mjs';
 
 function withRepo(fn) {
   const root = mkdtempSync(path.join(os.tmpdir(), 'kit-guvence-'));
@@ -19,7 +20,7 @@ const T = (n) => `test('${n}', () => {});\n`;
 
 test('risk: belge ve test düşük, kod normal, kapı, göç, yetki ve veri yüksek', () => {
   assert.equal(riskOf(['docs/a.md', 'tests/login.test.mjs']).duzey, 'düşük');
-  assert.equal(riskOf(['src/list.ts']).duzey, 'normal');
+  assert.equal(riskOf(['src/list.ts', 'src/author.ts']).duzey, 'normal');
   for (const f of ['.githooks/pre-commit', 'migrations/0.1.0.mjs', 'src/auth-service.ts', 'db/x.sql', 'Dockerfile', '.github/workflows/ci.yml']) assert.equal(riskOf(['docs/a.md', f]).duzey, 'yüksek', f);
 });
 
@@ -64,5 +65,46 @@ test('linux: Docker ya da imaj yoksa kurmaz ve indirmez; klasör salt okunur ba�
   const ok = go(() => 0);
   assert.equal(ok.rc, 0);
   assert.ok(ok.calls.at(-1).some((x) => x.endsWith(':/src:ro'))); assert.ok(ok.calls.at(-1).includes('KEEL_KOMUT=npm test'));
+  assert.ok(go(() => 0, ['--', 'bash', '-c', "node --test 'a b'"]).calls.at(-1).includes(`KEEL_KOMUT=bash -c 'node --test '\\''a b'\\'''`), 'tırnak korunur');
+  const broken = go((a) => (a[0] === 'run' ? 97 : 0));
+  assert.deepEqual([broken.rc, broken.s.length], [3, 0], 'hazırlanamayan koşu kanıt bırakmaz');
   assert.deepEqual([ok.s[0].linux.sha, ok.s[0].linux.cikis], [sha, 0]);
+}));
+
+test('ilk sürüm de incelenir; bilinmeyen commit ve hook değişikliği Linux kanıtını eskitir', () => withRepo(({ root, put, commit }) => {
+  put('src/login.js', '1'); const sha = commit('ilk');
+  assert.match(assuranceProblems(root, { since: '' }).join(), /^inceleme/);
+  const linux = (s) => assuranceProblems(root, { since: '', kanit: 'inceleme: x', kit: true, linux: { cikis: 0, sha: s } });
+  assert.deepEqual(linux(sha), []);
+  assert.equal(linux('0123456789012345678901234567890123456789').length, 1);
+  put('.githooks/pre-commit', 'x'); commit('hook');
+  assert.equal(linux(sha).length, 1);
+}));
+
+test('tanınmayan dilde silinen test ve renkli git ayarı kaçmaz', () => withRepo(({ root, put, git, commit }) => {
+  put('tests/evals.ps1', 'x'); put('tests/a.test.mjs', T('1')); commit('ilk');
+  git('config', 'color.ui', 'always'); git('config', 'diff.noprefix', 'true');
+  for (const f of ['tests/evals.ps1', 'tests/a.test.mjs']) rmSync(path.join(root, f));
+  assert.deepEqual(testLoss(root, ['tests/evals.ps1']).silinen, ['tests/evals.ps1']);
+  assert.deepEqual(testLoss(root, ['tests/a.test.mjs']).silinen, ['tests/a.test.mjs']);
+}));
+
+test('kitin yazdığı ve değişmemiş dosya ürünün riski sayılmaz; elle değişen sayılır', () => withRepo(({ root, put, commit }) => {
+  const f = '.agents/bin/lib/checkpoint.mjs';
+  put(f, 'kit\n'); put('src/a.ts', '1');
+  put('.agents/kit.lock.json', JSON.stringify({ schema: 1, files: { [f]: { sha256: createHash('sha256').update('kit\n').digest('hex'), owner: 'kit' } } }));
+  commit('ilk');
+  assert.deepEqual(ownFiles(root, [f, 'src/a.ts']), ['src/a.ts']);
+  assert.deepEqual(assuranceProblems(root, { since: '' }), []);
+  put(f, 'elle\n');
+  assert.match(assuranceProblems(root, { since: '' }).join(), /^inceleme/);
+}));
+
+test('linux: worktree içinden ortak .git klasörü bağlanır', () => withRepo(({ root, put, git, commit }) => {
+  put('a.txt', '1'); commit('ilk');
+  const wt = path.join(root, 'wt'); git('worktree', 'add', '-q', wt);
+  const calls = [];
+  runLinux({ root: wt, raw: ['--', 'true'], log: () => {}, err: () => {}, run: (c, a) => { calls.push(a); return { status: 0 }; } });
+  const mount = calls.at(-1).find((x) => x.endsWith(':/src:ro'));
+  assert.equal(path.basename(mount.slice(0, -':/src:ro'.length)), '.git');
 }));

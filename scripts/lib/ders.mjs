@@ -34,9 +34,10 @@ export function parseLessons(text) {
   }));
 }
 export const loadLessons = (root) => parseLessons(read(path.join(root, LESSONS)));
-function save(root, all) {
-  const body = all.map((d) => `## ${d.id} · ${d.durum}\n\n${FIELDS.filter(([k]) => d[k]).map(([k, ad]) => `- **${ad}:** ${one(d[k])}`).join('\n')}\n`).join('\n');
-  writeAtomic(path.join(root, LESSONS), `${HEAD}\n${body}`);
+function append(root, ...items) {
+  const body = items.map((d) => `## ${d.id} · ${d.durum}\n\n${FIELDS.filter(([k]) => d[k]).map(([k, ad]) => `- **${ad}:** ${one(d[k])}`).join('\n')}\n`).join('\n');
+  // Elle yazılmış notlar durur: dosya yeniden üretilmez, yalnız sonuna eklenir.
+  writeAtomic(path.join(root, LESSONS), `${(read(path.join(root, LESSONS)) || HEAD).trimEnd()}\n\n${body}`);
 }
 const nextId = (all) => { const p = `D-${today().replace(/-/g, '')}-`; return p + String(Math.max(0, ...all.filter((d) => d.id.startsWith(p)).map((d) => Number(d.id.slice(-2)))) + 1).padStart(2, '0'); };
 
@@ -49,11 +50,11 @@ export function traces(root) {
   const out = [];
   for (const e of loadLedger(root)) {
     // Düzeltme satırı yalnız gün taşır: başlangıç günündeki düzeltmeler sorulmaz.
-    const hits = [...String(e.correction ?? '').matchAll(/(\d{4}-\d{2}-\d{2}): /g)].map((m) => m[1]);
+    const hits = String(e.correction ?? '').split(' → ').map((x) => /^(\d{4}-\d{2}-\d{2}): /.exec(x)?.[1]).filter(Boolean);
     hits.forEach((d, i) => { if (d > day) out.push({ iz: `${e.id}#${i + 1}`, ne: 'talimat düzeltildi ya da yeniden açıldı' }); });
   }
-  const r = spawnSync('git', ['-C', root, 'log', `--since=${since}`, '-n', '200', '--grep=^This reverts commit', '--format=%h%x1f%s', '--', '.'], { encoding: 'utf8' });
-  if (r.status === 0) for (const l of r.stdout.split('\n').filter(Boolean)) { const [h, s] = l.split('\x1f'); out.push({ iz: h, ne: `geri alınan commit: ${s}` }); }
+  const r = spawnSync('git', ['-C', root, 'log', `--since=${since}`, '-n', '200', '--grep=^This reverts commit', '--format=%h%x1f%s%x1f%aI', '--', '.'], { encoding: 'utf8' });
+  if (r.status === 0) for (const l of r.stdout.split('\n').filter(Boolean)) { const [h, s, at] = l.split('\x1f'); /* rebase tarihi yeniler */ if (Date.parse(at) >= Date.parse(since)) out.push({ iz: h, ne: `geri alınan commit: ${s}` }); }
   return out;
 }
 const answered = (ids, iz) => ids.some((x) => x === iz || (/^[0-9a-f]{7,40}$/.test(x) && (iz.startsWith(x) || x.startsWith(iz))));
@@ -69,7 +70,7 @@ export function addLesson(root, o) {
   if (!DUZEYLER[o.duzey]) return { error: `--duzey şunlardan biri: ${Object.keys(DUZEYLER).join(', ')}` };
   const all = loadLessons(root);
   const d = { id: nextId(all), durum: o.keel ? 'öneri' : 'kapalı', ...Object.fromEntries(['ne', 'neden', 'duzey', 'cozum', 'kanit', 'iz'].map((k) => [k, one(o[k] === true ? '' : o[k])])) };
-  save(root, [...all, d]);
+  append(root, d);
   return { id: d.id, durum: d.durum };
 }
 
@@ -86,7 +87,7 @@ export function runDersCli({ root, _ = [], by = '', why = '', note = '', json = 
     const ids = list(o.iz === true ? '' : o.iz);
     if (!ids.length || !one(why)) { err('ders yok --iz <iz,iz> --why "<neden ders değil>"'); return 2; }
     const all = loadLessons(root);
-    save(root, [...all, { id: nextId(all), durum: 'yok', ne: `ders değil: ${why}`, iz: ids.join(', ') }]);
+    append(root, { id: nextId(all), durum: 'yok', ne: `ders değil: ${why}`, iz: ids.join(', ') });
     log(`${ids.join(', ')}: ders değil (${one(why)})`);
     return 0;
   }
@@ -95,8 +96,11 @@ export function runDersCli({ root, _ = [], by = '', why = '', note = '', json = 
     const d = all.find((x) => x.id === _[1]);
     if (!d || d.durum !== 'öneri') { err(`ders onayla: onay bekleyen ders değil: ${_[1] ?? ''}`); return 2; }
     if (by !== 'user') { err('ders onayla: genel dersi yalnız kullanıcı onaylar (--by user)'); return 2; }
-    d.durum = 'kapalı'; d.onay = `kullanıcı, ${today()}${note ? ` — ${note}` : ''}`;
-    save(root, all);
+    const onay = `- **Onay:** kullanıcı, ${today()}${note ? ` — ${one(note)}` : ''}`;
+    const text = read(path.join(root, LESSONS));
+    const at = text.indexOf(`## ${d.id} · öneri`), next = text.indexOf('\n## ', at);
+    const part = text.slice(at, next < 0 ? undefined : next).replace('· öneri', '· kapalı').replace(/(- \*\*[^\n]*)(?![\s\S]*\n- \*\*)/, (m) => `${m}\n${onay}`);
+    writeAtomic(path.join(root, LESSONS), text.slice(0, at) + part + (next < 0 ? '' : text.slice(next)));
     log(`${d.id}: onaylandı`);
     return 0;
   }
@@ -104,11 +108,12 @@ export function runDersCli({ root, _ = [], by = '', why = '', note = '', json = 
     const from = _[1] ? path.resolve(String(_[1])) : '';
     if (!from || !existsSync(path.join(from, LESSONS))) { err('ders al <ürün klasörü>: ders defteri yok'); return 2; }
     let all = loadLessons(root), n = 0;
+    const added = [];
     for (const d of pendingLessons(from)) {
       if (all.some((x) => x.ne === d.ne && x.cozum === d.cozum)) continue;
-      all = [...all, { ...d, id: nextId(all), iz: '' }]; n++;
+      added.push({ ...d, id: nextId(all), iz: '' }); all = [...all, added.at(-1)]; n++;
     }
-    if (n) save(root, all);
+    if (n) append(root, ...added);
     log(`ders al: ${n} öneri alındı (ürün adı yazılmaz; commit'ten önce metni oku)`);
     return 0;
   }

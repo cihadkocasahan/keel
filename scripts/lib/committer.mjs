@@ -120,6 +120,23 @@ export function foreignIdentity(root, { env = process.env, home } = {}) {
   return bad(author) && !rewriting(root, author) ? { who: author, expected: m } : null;
 }
 
+// Bu makinede atılmış ama kayıtlı kimliği taşımayan commit'ler (HEAD'de olanlar). `git revert` ve --no-verify kimlik
+// hook'unu çalıştırmaz; reflog yalnız yereldeki işlemi tutar, ekipten çekilen commit'ler sayılmaz.
+const LOCAL_OP = /^(commit|revert|cherry-pick|rebase|(merge|pull)\b.*: Merge made)/;
+export function localForeignCommits(root, { since = '', env = process.env } = {}) {
+  const m = machineCommitter({ env });
+  if (!m || !since) return [];
+  const ok = approvals(root);
+  const seen = new Set();
+  for (const l of gitOut(root, ['log', '-g', '-n', '500', '--format=%H%x1f%cn%x1f%ce%x1f%cI%x1f%gs', 'HEAD', '--']).split('\n')) {
+    const [sha, name, email, at, op] = l.split('\x1f');
+    if (!sha || !LOCAL_OP.test(op ?? '') || Date.parse(at) < Date.parse(since)) continue;
+    const w = { name, email };
+    if (!same(w, m) && !ok.includes(show(w))) seen.add(sha);
+  }
+  return [...seen].filter((sha) => git(root, ['merge-base', '--is-ancestor', sha, 'HEAD']).status === 0).map((s) => s.slice(0, 7));
+}
+
 const foreignProblem = ({ who, expected }) => `commit kimliği ${show(who)}, bu makinedeki kayıtlı kimlik ${show(expected)}. Commit durdu, kullanıcıya sor. `
   + 'Kayıtlı kimlikle at: kit.mjs committer --apply (GIT_AUTHOR_*/GIT_COMMITTER_* ya da --author verildiyse kaldır). '
   + 'Kullanıcı bu depoda bu kimliği onaylarsa: kit.mjs committer --onayla --by <kullanıcı>.';
@@ -206,6 +223,14 @@ export function formatStatus(st, machine, foreign = null) {
 export async function runCommitterCli({ root = process.cwd(), name = '', email = '', apply = false, check = false, clear = false, onayla = false, by = '', asJson = false, log = console.log, env = process.env } = {}) {
   const inRepo = existsSync(path.join(root, '.git')) || gitOut(root, ['rev-parse', '--show-toplevel']) !== '';
   const opts = { env };
+
+  // Kaydı değiştirmek de kimlik kapısını açar: var olan kaydı yalnız kullanıcı değiştirir.
+  const old = machineCommitter(opts);
+  const byUser = String(by ?? '').trim() && !isAgentIdentity(String(by).trim());
+  if (old && !byUser && (clear || (name && email && !same(old, { name: String(name), email: String(email) })))) {
+    console.error(`committer: bu makinede ${show(old)} kayıtlı; değiştirmek ya da silmek kullanıcı kararıdır, --by <kullanıcı> gerekli.`);
+    return 2;
+  }
 
   if (clear) {
     clearMachineCommitter(opts);

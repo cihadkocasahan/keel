@@ -8,9 +8,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  applyCommitter, committerForBootstrap, committerStatus, guardCommitter, isAgentIdentity,
+  applyCommitter, committerForBootstrap, committerStatus, guardCommitter, isAgentIdentity, localForeignCommits,
   machineCommitter, resolveCommitter, runCommitterCli, saveMachineCommitter,
 } from '../scripts/lib/committer.mjs';
+import { runAdimCli } from '../scripts/lib/adim.mjs';
 
 const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const git = (cwd, args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
@@ -156,8 +157,8 @@ test('runCommitterCli --check: ajan/eksik 1, temiz 0; --name/--email kaydeder', 
     // Ajan kimliği kaydetme reddedilir.
     code = await runCommitterCli({ root: s.repo, name: 'Devin', email: 'd@x.com', env: s.env, log: () => {} });
     assert.equal(code, 2);
-    // --clear makine kaydını siler.
-    code = await runCommitterCli({ root: s.repo, clear: true, env: s.env, log: () => {} });
+    // --clear makine kaydını siler; kullanıcı kararıdır.
+    code = await runCommitterCli({ root: s.repo, clear: true, by: 'Cihan Örnek', env: s.env, log: () => {} });
     assert.equal(code, 0);
     assert.equal(machineCommitter({ env: s.env }), null);
   } finally { s.done(); }
@@ -205,4 +206,35 @@ test('kayıtlı kimlikten farklı insan adı durur; yalnız kullanıcı onayı o
     spawnSync('git', ['-C', s.repo, 'commit', '-q', '--allow-empty', '-m', 'x'], { env: { ...s.env, ...author } });
     assert.equal(guardCommitter(s.repo, { env: { ...s.env, ...author } }).ok, true, 'başkasının commitini amend etmek serbest');
   } finally { s.done(); }
+});
+
+test('birleştirme ve geri alma da yabancı kimlikle sessiz geçmez; kaydı yalnız kullanıcı değiştirir', async () => {
+  const s = sandbox();
+  const old = process.env.KEEL_KIT_CONFIG;
+  try {
+    process.env.KEEL_KIT_CONFIG = s.cfg;
+    const id = (n, e) => { git(s.repo, ['config', 'user.name', n]); git(s.repo, ['config', 'user.email', e]); };
+    saveMachineCommitter({ name: 'Ada Test', email: 'ada@ornek.com' }, { env: s.env });
+    id('Ada Test', 'ada@ornek.com');
+    const since = new Date(Date.now() - 5000).toISOString();
+    for (const m of ['bir', 'iki']) git(s.repo, ['commit', '-q', '--allow-empty', '-m', m]);
+    assert.deepEqual(localForeignCommits(s.repo, { since, env: s.env }), []);
+    id('Baska Biri', 'baska@ornek.com');
+    git(s.repo, ['revert', '--no-edit', '--allow-empty', 'HEAD']);
+    if (git(s.repo, ['log', '-1', '--format=%cn']).stdout.trim() !== 'Baska Biri') git(s.repo, ['commit', '-q', '--allow-empty', '--no-verify', '-m', 'atla']);
+    assert.equal(localForeignCommits(s.repo, { since, env: s.env }).length, 1);
+    // Birleştirme sürerken commit-msg kimliği ölçer.
+    writeFileSync(path.join(s.repo, '.git/MERGE_HEAD'), git(s.repo, ['rev-parse', 'HEAD~1']).stdout);
+    writeFileSync(path.join(s.tmp, 'msg'), 'Merge');
+    const e = [];
+    assert.equal(await runAdimCli({ root: s.repo, _: ['commit-msg', path.join(s.tmp, 'msg')], err: (x) => e.push(x) }), 1);
+    assert.match(e.join(), /kimlik: commit kimliği Baska Biri/);
+    rmSync(path.join(s.repo, '.git/MERGE_HEAD'));
+    const cli = (o) => runCommitterCli({ root: s.repo, env: s.env, log: () => {}, ...o });
+    assert.equal(await cli({ name: 'Baska Biri', email: 'baska@ornek.com' }), 2);
+    assert.equal(await cli({ clear: true }), 2);
+    assert.equal(await cli({ name: 'Baska Biri', email: 'baska@ornek.com', by: 'claude' }), 2);
+    assert.equal(machineCommitter({ env: s.env }).name, 'Ada Test');
+    assert.equal(await cli({ name: 'Baska Biri', email: 'baska@ornek.com', by: 'Ada Test' }), 0);
+  } finally { if (old === undefined) delete process.env.KEEL_KIT_CONFIG; else process.env.KEEL_KIT_CONFIG = old; s.done(); }
 });

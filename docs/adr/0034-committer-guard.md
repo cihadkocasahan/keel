@@ -59,3 +59,9 @@ ADR-0015, ADR-0016, ADR-0021, ADR-0027
 - Başkasının commit'ini amend, cherry-pick, rebase ya da merge etmek yazar farkı sayılmaz.
 - `init` yeni depoya kayıtlı kimliği yazar; açılış raporundaki `Committer:` satırı farkı gösterir.
 - **Sınır:** Makine kaydı yoksa karşılaştıracak şey yoktur; git ayarındaki insan adı geçer. `--no-verify` pre-commit'i atlar.
+
+## Ek 2 (2026-12-23): birleştirme, geri alma ve kaydın değişmesi
+
+Bağımsız inceleme iki açık buldu: `git merge` pre-commit'i, `git revert` hiçbir kimlik hook'unu çalıştırmıyor. Birleştirmede kimlik `commit-msg` içinde de ölçülür. Geri alma ve `--no-verify` kapanışta yakalanır: bu makinede atılmış (reflog) ve kayıtlı kimliği taşımayan commit kapanışı durdurur; çekilen ekip commit'leri sayılmaz. Var olan makine kaydını değiştirmek ya da silmek `--by <kullanıcı>` ister.
+
+Sınır: `--by` adını kimin yazdığını kod bilemez; reflog'u silinen depoda geçmiş işlem görülmez.

@@ -37,3 +37,7 @@ Ortak iş (okuma, maske, yazma, özet denetimi) tek yerde kalır; araca göre de
 <!-- @id:REFS @required:false -->
 - Q-027, ADR-0018, ADR-0036, ADR-0038
 <!-- @end -->
+
+## Ek (2026-12-23): maskeleme
+
+İnceleme, dökümde açık kalan sırlar buldu: ön ekli anahtarlar (`DB_PASSWORD`), JSON anahtarları, `Bearer` değeri, bazı servis belirteçleri ve kullanıcı adıyla aynı parola. Kalıplar genişletildi, değer artık bulunduğu yerde gizlenir. Maskeleme bilinen kalıpları tanır; düz cümle içinde geçen parolayı yakalayamaz. Döküm bu yüzden varsayılan olarak yalnız yereldedir.

@@ -66,14 +66,19 @@ const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exit
 const B = '(?<![\\p{L}\\p{N}_])';
 const VALUE = '(?<value>"[^"\\r\\n]+"|\'[^\'\\r\\n]+\'|[^\\s,;()]+)';
 const SECRET_PATTERNS = [
-  B + '(?:password|passwd|passphrase|pwd|secret|token|api[ _-]?key|parola|şifre|sifre|parolası|şifresi|sifresi)\\s*[:=]\\s*' + VALUE,
+  // Ön ek (DB_PASSWORD, clientSecret), son ek (secret_key) ve tırnaklı JSON anahtarı da tanınır.
+  B + '[a-z0-9_.-]{0,40}(?:password|passwd|passphrase|pwd|secret|token|api[ _-]?key|access[_-]?key|private[_-]?key|parola|şifre|sifre|parolası|şifresi|sifresi)(?:[_-]?key)?\\\\?["\']?\\s*[:=]\\s*' + VALUE,
   B + '(?:parolası|şifresi|sifresi)\\s+' + VALUE,
   B + 'Authorization\\s*:\\s*(?:Bearer|Basic)\\s+' + VALUE,
+  B + 'Bearer\\s+(?=\\S*\\d)(?<value>[a-z0-9._~+/=-]{16,})',
   B + '[a-z][a-z0-9+.-]*://[^\\s:/@]+:(?<value>[^\\s/@]+)@',
   B + 'WIFI:[^\\r\\n]*?;P:(?<value>[^;\\r\\n]+);',
 ].map((p) => new RegExp(p, 'giu'));
 const PLACEHOLDER = /^(?:\[gizlendi\]|\*+|\$env:\w+|\$\{\w+\}|<[^>]*>)$/i;
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Değer kalıbın hep sonundadır; aynı metin adres ya da kullanıcı adında da geçebilir, ilk geçene bakılmaz.
+const maskAt = (m, v) => { const i = m.lastIndexOf(v); return m.slice(0, i) + '[gizlendi]' + m.slice(i + v.length); };
 
 // Serbest metin için aynı maskeleme (posta kutusu gövdesi gibi protectRecord alanı olmayan metinler).
 // prose: sohbet gibi düz yazıda "parolası değişmeli" cümlesi sır sayılmaz; ayraçsız kalıpta değer rakam ya da simge taşımalı.
@@ -84,7 +89,7 @@ export function maskSecrets(text, { prose = false } = {}) {
       const g = rest.find((a) => a && typeof a === 'object');
       const v = g?.value;
       if (prose && v && re === SECRET_PATTERNS[1] && /^\p{L}*[.!?]*$/u.test(v)) return m;
-      return v && !PLACEHOLDER.test(String(v).replace(/^["']+|["']+$/g, '')) ? m.replace(v, '[gizlendi]') : m;
+      return v && !PLACEHOLDER.test(String(v).replace(/^["']+|["']+$/g, '')) ? maskAt(m, v) : m;
     });
   }
   return out;

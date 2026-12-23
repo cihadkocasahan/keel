@@ -232,7 +232,7 @@
 - **Sonuç:** Kimlik, altı durum ve eksik tablosu çalışıyor
 - **Kanıt:** ADR 0044; 309/309 Windows ve Linux
 
-## T-20261223-15 · açık
+## T-20261223-15 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** hatadan ders çıkarıp çözüm üretmek; onlar da öyle yapmalı; kendiliğinden fark etmen için neler olmalı
@@ -241,6 +241,8 @@
 - **Bitti ölçütü:** Cevapsız iz kapanışı durduruyor, bugünkü dersler defterde
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 09:44
+- **Sonuç:** Ders döngüsü çalışıyor, yedi ders defterde
+- **Kanıt:** ADR 0045; 314/314 Windows ve Linux; tests/ders.test.mjs
 
 ## T-20261223-16 · açık
 
@@ -264,7 +266,7 @@
 - **Sonuç:** Başlık Keel Kit; giriş sadeleşti, iki dilde
 - **Kanıt:** README.md, README.en.md
 
-## T-20261223-18 · açık
+## T-20261223-18 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** tüm eksikleri tamamlarsın iş planına göre
@@ -273,3 +275,5 @@
 - **Bitti ölçütü:** Yeni test yeşil, milestone commit'i INDEX kapısında durmuyor
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 09:57
+- **Sonuç:** Milestone notu INDEX'i tazeliyor
+- **Kanıt:** commit cbd50dd; tests/checkpoint.test.mjs

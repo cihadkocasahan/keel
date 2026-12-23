@@ -15,7 +15,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { committerStatus, runCommitterCli } from './committer.mjs';
+import { committerStatus, guardCommitter, localForeignCommits, runCommitterCli } from './committer.mjs';
 import { readStrategy, STRATEGIES } from './branch.mjs';
 import { openQuestions, readDecisions } from './discover.mjs';
 import { loadEntries } from './karar.mjs';
@@ -231,7 +231,7 @@ export function steps(root) {
     add('gizli', 'commit', 'Paylaşılan depoya proje adı, kişisel bilgi ve yerel yol girmez', 'kapi', 'pre-commit, kapanış, sürüm', leak.length ? `${leak.slice(0, 3).join('; ')}${leak.length > 3 ? ` … (${leak.length})` : ''}` : '', `genel örnekle değiştir (${bin} adim gizli)`);
   }
   add('dal', 'commit', 'Günlük iş sürüm dalına gitmez', 'kapi', 'checkpoint, commit-msg');
-  add('kimlik', 'commit', 'Commit kullanıcı kimliğiyle atılır', 'kapi', 'checkpoint, pre-commit, commit-msg', committerProblem(root), `${bin} committer --name "<ad>" --email "<eposta>"`);
+  add('kimlik', 'commit', 'Commit kullanıcı kimliğiyle atılır', 'kapi', 'checkpoint, pre-commit, commit-msg (birleştirme), kapanış', committerProblem(root) || foreign(root, since), `${bin} committer --name "<ad>" --email "<eposta>"`);
   add('kritik', 'commit', 'Kritik yüzey onaysız geçmez', 'kapi', 'checkpoint');
   const hooks = git(root, 'rev-parse', '--is-inside-work-tree') === 'true' && existsSync(path.join(root, '.githooks/commit-msg')) ? git(root, 'config', 'core.hooksPath') ?? '' : null;
   add('hook', 'commit', 'Git hook\'ları bağlı', 'kapi', 'kapanış', hooks !== null && !/\.githooks\/?$/.test(hooks) ? `core.hooksPath ${hooks || 'ayarlı değil'}; düz git commit kapıları atlar` : '', 'git config core.hooksPath .githooks');
@@ -252,6 +252,7 @@ export function steps(root) {
   return out;
 }
 
+const foreign = (root, since) => { const l = localForeignCommits(root, { since }); return l.length ? `kayıtlı kimlikten farklı adla atılmış commit: ${l.slice(0, 5).join(', ')}; kullanıcıya sor (düzelt ya da committer --onayla --by <kullanıcı>)` : ''; };
 const committerProblem = (root) => { const c = committerStatus(root); return c.ok ? '' : c.missing ? 'commit kimliği tanımsız' : `ajan kimliği: ${c.name}`; };
 const later = (a, b) => ([a, b].filter((x) => !Number.isNaN(Date.parse(x ?? ''))).sort((x, y) => Date.parse(x) - Date.parse(y)).at(-1) ?? '');
 const pendingAgent = (root) => {
@@ -344,6 +345,12 @@ export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', j
     if (sdlcSettings(root).enforce && !/^Docs: not needed|^Milestone: /m.test(text) && git(root, 'rev-parse', '--verify', '--quiet', 'MERGE_HEAD') === null) {
       const gap = userDocGap(root, (git(root, '-c', 'core.quotePath=false', 'diff', '--cached', '--name-only', '--relative') ?? '').split('\n').filter(Boolean), text);
       if (gap) p.push(`belge: ${gap}, ya da gövdeye "Docs: not needed (<neden>)"`);
+    }
+    // git merge pre-commit'i çalıştırmaz: kimlik burada da ölçülür. Düzeltilen ayar süren birleştirmeye yetişmez.
+    if (git(root, 'rev-parse', '--verify', '--quiet', 'MERGE_HEAD') !== null) {
+      const id = guardCommitter(root);
+      if (!id.ok) p.push(`kimlik: ${id.problem}`);
+      else if (id.fixed) p.push('kimlik: depo ayarı şimdi düzeltildi; birleştirmeyi yeniden çalıştır');
     }
     for (const x of p) err(`[BLOCKED] ${x}`);
     return p.length ? 1 : 0;

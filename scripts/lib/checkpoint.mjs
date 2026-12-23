@@ -32,7 +32,7 @@ import { guardCommitter } from './committer.mjs';
 import { verify } from './verify.mjs';
 import { onayKapsar } from './karar.mjs';
 import { unreadMail } from './mail.mjs';
-import { describeLoss, riskOf, testLoss } from './guvence.mjs';
+import { describeLoss, ownFiles, riskOf, testLoss } from './guvence.mjs';
 
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 class Exit { constructor(code) { this.code = code; } }
@@ -430,7 +430,7 @@ export async function checkpoint(kitRoot, o, log = console.log) {
       if (!o.internal) {
         const loss = testLoss(target, selected);
         if (loss) { lossNote = `Test loss: ${describeLoss(loss)}`; log(`  [UYARI] test zayıfladı: ${describeLoss(loss)}. Hatayı gizlemek için değilse nedenini kullanıcıya söyle`); }
-        const risk = riskOf(selected);
+        const risk = riskOf(ownFiles(target, selected));
         if (risk.duzey === 'yüksek') log(`  risk   : yüksek (${risk.neden}) — yazan dışında biri incelesin; sürüm bunu ister`);
       }
 

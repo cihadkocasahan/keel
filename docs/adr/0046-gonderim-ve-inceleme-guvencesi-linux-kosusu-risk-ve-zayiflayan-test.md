@@ -36,3 +36,9 @@ v0.49.0 adayında bir hata yalnız Linux CI'da göründü; yerelde testler yaln�
 <!-- @id:REFS @required:false -->
 - Q-030, ADR-0037, ADR-0041, ADR-0045
 <!-- @end -->
+
+## Ek (2026-12-23): inceleme sonrası
+
+- Etiketi olmayan depoda bütün dosyalar yeni sayılır; ilk sürüm de inceleme ister.
+- Kitin yazdığı ve projede değişmemiş dosyalar (kilit hash'i) ürünün riskine girmez.
+- Linux kanıtını yalnız `.md` ve bağ haritası dışındaki değişiklik eskitir; bilinmeyen commit'in kanıtı geçmez. Hazırlanamayan konteyner kanıt bırakmaz.

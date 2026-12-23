@@ -130,3 +130,26 @@ test('Codex kaydı: kullanıcı ve ajan mesajları; aracın eklediği bağlam ku
   assert.match(text, /Codex isteği[\s\S]*Yapılan işlemler \(1\)[\s\S]*Codex yanıtı/);
   assert.doesNotMatch(text, /GELISTIRICI|BAGLAM|ORTAM|GIZLI_KOMUT/);
 }));
+
+test('maske: ön ekli anahtar, JSON, yaygın belirteçler; kullanıcı adıyla aynı parola doğru yerde gizlenir', () => {
+  const G = '[gizlendi]', long = 'A1b2C3d4'.repeat(5);
+  assert.equal(maskChat('postgres://postgres:postgres@db'), `postgres://postgres:${G}@db`);
+  assert.equal(maskChat('password=pass'), `password=${G}`);
+  for (const x of ['DB_PASSWORD=hunter2', 'OPENAI_API_KEY: "hunter2"', 'AWS_SECRET_ACCESS_KEY=hunter2', 'client_secret=hunter2', 'clientSecret: hunter2', '{"password": "hunter2"}', '{\\"password\\": \\"hunter2\\"}']) {
+    assert.ok(!maskChat(x).includes('hunter2'), `${x} → ${maskChat(x)}`);
+  }
+  for (const x of [`Bearer ${long}`, `AI${'za'}${long}`, `gl${'pat-'}${long}`, `np${'m_'}${long}`, `sk${'_live_'}${long}`]) assert.ok(!maskChat(x).includes(long.slice(8)), maskChat(x));
+  for (const x of ['bearer authentication ile giriş', 'token sayısı azaldı', 'max_tokens 500']) assert.equal(maskChat(x), x);
+});
+
+test('sırası karışık kayıt ve araç bildirimleri özet kapısını kilitlemez', () => withChat(({ root, src }) => {
+  const r = saveChat(root, { source: src, name: 'deneme', env: {} });
+  const file = path.join(root, r.summary);
+  writeFileSync(file, readFileSync(file, 'utf8').replaceAll('(doldurulacak)', 'yazıldı'));
+  const user = (at, content) => appendFileSync(src, line({ type: 'user', timestamp: at, sessionId: 's-1', message: { role: 'user', content } }) + '\n');
+  user('2026-12-23T10:05:00.000Z', 'geç'); user('2026-12-23T10:04:00.000Z', 'erken');
+  assert.equal(runSohbetCli({ root, _: ['islendi'], kaynak: src, env: {}, log: () => {}, err: () => {} }), 0);
+  assert.deepEqual(staleSummary(root, { source: src }), []);
+  user('2026-12-23T11:00:00.000Z', '<command-name>/compact</command-name>'); user('2026-12-23T11:01:00.000Z', '[Request interrupted by user]');
+  assert.deepEqual(staleSummary(root, { source: src }), []);
+}));

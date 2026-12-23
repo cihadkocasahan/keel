@@ -42,3 +42,19 @@
 - **Çözüm düzeyi:** otomatik
 - **Çözüm:** Geçici klasördeki kit kopyası, geçerli kayıtlı kit yolunun üstüne yazılmaz
 - **Kanıt:** tests/ders.test.mjs
+
+## D-20261223-06 · kapalı
+
+- **Ne oldu:** Sohbet dökümü bazı parolaları açık bıraktı; bağımsız inceleme buldu
+- **Neden yakalanmadı:** Maske testi tek ve kolay bir örnekle yazılmıştı
+- **Çözüm düzeyi:** otomatik
+- **Çözüm:** Kalıplar genişledi, değer bulunduğu yerde gizlenir; test yaygın biçimlerin listesini koşar
+- **Kanıt:** tests/sohbet.test.mjs
+
+## D-20261223-07 · kapalı
+
+- **Ne oldu:** Yeni kapılar yazıldığı gün on açıkla çıktı; yazanın testleri hepsini geçiyordu
+- **Neden yakalanmadı:** Yazan yalnız düşündüğü yolu denedi
+- **Çözüm düzeyi:** kapi
+- **Çözüm:** Yüksek riskli değişiklik sürümden önce yazan dışında birinin incelemesini ister (ADR 0046)
+- **Kanıt:** tests/guvence.test.mjs

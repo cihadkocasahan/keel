@@ -5,6 +5,9 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Güvenlik — sohbet dökümü:** ön ekli anahtar, JSON anahtarı, `Bearer` değeri ve daha çok servis belirteci maskelenir; kullanıcı adıyla aynı olan parola da artık doğru yerde gizlenir. (T-20261223-16)
+- **Kimlik kapısı:** birleştirme de ölçülür; geri alma ya da `--no-verify` ile kayıtlı kimlik dışında atılan yerel commit kapanışı durdurur; makine kaydını değiştirmek `--by <kullanıcı>` ister. (T-20261223-16)
+- **Bağımsız inceleme düzeltmeleri:** ilk sürüm de inceleme ister, kitin kendi dosyaları ürünün riskine girmez, Linux kanıtı gerektiğinde eskir ve worktree'de çalışır, sohbet özeti kapısı kilitlenmez, ders defterindeki elle yazılmış notlar korunur. (T-20261223-16)
 - **Milestone kaydı:** `checkpoint --milestone` yazdığı notun ardından INDEX.md dosyasını tazeler; kendi INDEX kapısında takılmaz.
 - **Gönderim ve inceleme güvencesi (ADR 0046):** `kit.mjs linux -- "<test>"` testleri yerel Linux konteynerinde koşar (Docker isteğe bağlı, imaj indirmez); silinen, azalan ya da atlanan test uyarı verir ve commit gövdesine yazılır; yüksek riskli değişiklik sürümden önce bağımsız inceleme ister. (T-20261223-16)
 - **Ders döngüsü (ADR 0045):** düzeltilen ya da yeniden açılan talimat ve geri alınan commit, ders ya da "ders değil, çünkü…" cevabı ister; cevapsız iz kapanışı ve sürümü durdurur. Genel dersi kullanıcı onaylar, ürünün önerisi `ders al` ile Keel'e gelir. Aynı komut üst üste üçüncü kez kırılınca uyarı çıkar. (T-20261223-15)

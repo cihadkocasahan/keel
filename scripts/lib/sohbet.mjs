@@ -182,7 +182,7 @@ export function readClaudeTranscript(file) {
 }
 
 // ── Gizleme ──
-const TOKENS = /\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|xox[abprs]-[\w-]{10,}|AKIA[0-9A-Z]{16}|eyJ[\w-]{20,}\.[\w-]+(?:\.[\w-]+)?|SUA[A-Z0-9]{40,})/g;
+const TOKENS = /\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|xox[abprs]-[\w-]{10,}|AKIA[0-9A-Z]{16}|eyJ[\w-]{20,}\.[\w-]+(?:\.[\w-]+)?|SUA[A-Z0-9]{40,}|AIza[\w-]{30,}|glpat-[\w-]{16,}|npm_[A-Za-z0-9]{30,}|[rs]k_(?:live|test)_[A-Za-z0-9]{16,})/g;
 const PEM = /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g;
 export function maskChat(text) {
   return maskSecrets(String(text).replace(PEM, '[gizlendi]').replace(TOKENS, '[gizlendi]'), { prose: true })
@@ -295,9 +295,10 @@ export function pendingMessages(root, { env = process.env, source = '' } = {}) {
   const chat = readTranscript(src);
   const file = mdFiles(path.join(root, SUMMARY_DIR)).find((f) => !isDump(f) && markOf(f) === chat.id);
   if (!file) return null;
-  const users = chat.items.filter((x) => x.at && x.who.startsWith('Kullanıcı'));
+  // Araç komutu (/compact) ve kesme bildirimi konuşma değildir. Dosya sırası zaman sırası olmayabilir.
+  const users = chat.items.filter((x) => x.at && x.who.startsWith('Kullanıcı') && !/^\s*(<(command-|local-command)|\[Request interrupted)/.test(x.text));
   const after = DONE.exec(read(file))?.[1] ?? '';
-  return { file, rel: path.relative(root, file).split(path.sep).join('/'), pending: users.filter((x) => x.at > after), last: users.at(-1)?.at ?? '' };
+  return { file, rel: path.relative(root, file).split(path.sep).join('/'), pending: users.filter((x) => x.at > after), last: users.reduce((m, x) => (x.at > m ? x.at : m), after) };
 }
 
 export function staleSummary(root, opts = {}) {
