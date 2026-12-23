@@ -25,7 +25,9 @@
           "gate": "verify --strict",
           "ok": true
         }
-      ]
+      ],
+      "tag": "v0.49.0",
+      "kanit": "CI: 51254248119 yeşil (fa9f24f); yükseltme: 0.47.0 ve 0.48.3 lite projelerden denendi"
     }
   ]
 }

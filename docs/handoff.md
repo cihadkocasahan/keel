@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-23
-- **Son iş:** docs: record user approval for v0.49.0 (ADR 0041)
+- **Son iş:** [milestone sprint-005] chore(release): 0.49.0
 - **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; kitin kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -59,6 +59,7 @@
 - 2026-12-23 — docs: record work-unit and release gates, prepare 0.49.0 (ADR 0041, SPR-005)
 - 2026-12-23 — [milestone sprint-005] chore: close sprint 005
 - 2026-12-23 — docs: record user approval for v0.49.0 (ADR 0041)
+- 2026-12-23 — [milestone sprint-005] chore(release): 0.49.0
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
