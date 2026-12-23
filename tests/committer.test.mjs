@@ -233,6 +233,7 @@ test('birleştirme ve geri alma da yabancı kimlikle sessiz geçmez; kaydı yaln
     const onay = (onayla) => runCommitterCli({ root: s.repo, env: s.env, log: () => {}, onayla, by: 'Ada Test' });
     const kalan = () => foreignCommits(s.repo, { since, env: s.env }).map((x) => x.who.name).sort();
     assert.equal(await onay(true), 2, 'eski commit sahibi adıyla onaylanır');
+    assert.equal(await onay(''), 2);
     assert.equal(await onay('Yok Boyle <yok@ornek.com>'), 2);
     assert.deepEqual(kalan(), ['Baska Biri', 'Ucuncu Kisi']);
     id('Baska Biri', 'baska@ornek.com');

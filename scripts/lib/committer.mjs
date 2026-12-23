@@ -122,7 +122,7 @@ export function foreignIdentity(root, { env = process.env, home } = {}) {
 
 // Bu makinede atılmış ama kayıtlı kimliği taşımayan commit'ler (HEAD'de olanlar). `git revert` ve --no-verify kimlik
 // hook'unu çalıştırmaz; reflog yalnız yereldeki işlemi tutar, ekipten çekilen commit'ler sayılmaz.
-const LOCAL_OP = /^(commit|revert|cherry-pick|rebase|(merge|pull)\b.*: Merge made)/;
+const LOCAL_OP = /^(commit|revert|cherry-pick|rebase|(merge|pull)\b.*: Merge made|pull\b.*?\((?!start|finish)\w+\): )/;
 // Başkasının commit'ine yalnız geçiş yapan adımlar (rebase başlangıcı, ileri sarma) yeni commit yazmaz.
 const PASS_OP = /^rebase\b[^:]*\((start|finish)\)|^(rebase|cherry-pick)\b[^:]*: fast-forward$/;
 export const localForeignCommits = (root, o) => foreignCommits(root, o).map((x) => x.sha.slice(0, 7));
@@ -242,9 +242,10 @@ export async function runCommitterCli({ root = process.cwd(), name = '', email =
     return 0;
   }
 
-  if (onayla) {
+  if (onayla || onayla === '') {
     const who = String(by ?? '').trim();
     if (!who || isAgentIdentity(who)) { console.error('committer: --onayla kullanıcı kararıdır; --by <kullanıcı> gerekli, ajan onaylayamaz.'); return 2; }
+    if (typeof onayla === 'string' && !onayla.trim()) { console.error('committer: --onayla değeri boş; "Ad <eposta>" yaz.'); return 2; }
     const f = inRepo ? foreignIdentity(root, { env }) : null;
     // Yalnız kullanıcıya gösterilen kimlik onaylanır: etkin kimlik ya da adıyla yazılan eski commit sahibi.
     let since = '';

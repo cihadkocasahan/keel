@@ -73,12 +73,12 @@ const SECRET_PATTERNS = [
   B + 'Authorization\\s*:\\s*(?:Bearer|Basic)\\s+' + VALUE,
   B + 'Bearer\\s+(?=\\S*\\d)(?<value>[a-z0-9._~+/=-]{16,})',
   B + '[a-z][a-z0-9+.-]*://[^\\s:/@]*:(?<value>[^\\s/]+)@',
-  // `first_pass: 1 hata` ya da `x_pass=true` parola değildir; iki nokta düz yazıda da geçer, değer harf ve rakam taşımalı.
-  B + '[a-z0-9_]{1,40}_pass(?:\\s*=\\s*|\\s*:\\s*(?=["\']|[^\\s\\p{N}]*\\p{L}\\S*\\p{N}|\\p{N}+\\p{L}))(?!(?:\\p{N}+|\\p{L}{1,5})(?![^\\s.,;)]))' + VALUE,
+  // `first_pass: 1 hata` ya da `x_pass=true` parola değildir. Bakışlar sınırlıdır: uzun ve boşluksuz satırda süre patlamasın.
+  B + '[a-z0-9_]{1,40}_pass\\\\?["\']?(?:\\s*=\\s*|\\s*:\\s*(?=["\']|\\p{N}{4}|(?=\\S{0,200}\\p{L})\\S{0,200}[\\p{N}!@#$%^&*]))(?!["\']?(?:\\p{N}{1,3}|true|false|yes|no|ok|evet|hayır)["\']?(?![^\\s.,;)}\\]]))' + VALUE,
   // Komut satırı: --password=X, --password X, curl -u ad:parola. Boşluklu biçimde düz sözcük ("--token ile") sır sayılmaz.
   FLAG + '=' + VALUE,
-  FLAG + '[ \\t]+(?!-)(?=["\']|\\S*[\\p{N}_$!@#%^&*+=~])' + VALUE,
-  B + 'curl(?=\\s)[^\\r\\n]*?\\s(?:-u\\s*|--user(?:\\s+|=))["\']?[^\\s:"\']*:(?<value>[^\\s"\']+)',
+  FLAG + '(?:[ \\t]+|[ \\t]*\\\\\\r?\\n[ \\t]*)(?!-)(?=["\']|\\S{0,200}(?:[\\p{N}_$!@#%^&*+=~]|[./:-]\\p{L}))' + VALUE,
+  B + 'curl(?:\\.exe)?(?=\\s)[^\\r\\n]{0,400}?\\s(?:-[a-z]{0,5}u\\s*|--user(?:\\s+|=))["\']?[^\\s:"\']{0,200}:(?<value>[^\\s"\']+)',
   B + 'WIFI:[^\\r\\n]*?;P:(?<value>[^;\\r\\n]+);',
 ].map((p) => new RegExp(p, 'giu'));
 const PLACEHOLDER = /^(?:\[gizlendi\]|\*+|\$env:\w+|\$\{\w+\}|<[^>]*>)$/i;
@@ -115,8 +115,8 @@ export function protectRecord(record) {
   }
   if (!secrets.length) return false;
   const unique = [...new Set(secrets)].sort((a, b) => b.length - a.length);
-  // Aynı değer öbür alanlarda da gizlenir ama yalnız tek başına geçtiği yerde: başka sözcüğün içi bozulmaz.
-  const alt = new RegExp('\\[gizlendi\\]|(?<![\\p{L}\\p{N}])(?:' + unique.map(escapeRe).join('|') + ')(?![\\p{L}\\p{N}])', 'gu');
+  // Aynı değer öbür alanlarda da gizlenir. Sözcüğe benzeyen ya da kısa değer yalnız tek başına geçtiği yerde: başka sözcüğün içi bozulmaz.
+  const alt = new RegExp('\\[gizlendi\\]|' + unique.map((x) => (x.length >= 6 && /[^\p{L}]/u.test(x) ? escapeRe(x) : `(?<![\\p{L}\\p{N}])${escapeRe(x)}(?![\\p{L}\\p{N}])`)).join('|'), 'gu');
   let changed = false;
   for (const f of fields) {
     const before = String(record[f] ?? '');

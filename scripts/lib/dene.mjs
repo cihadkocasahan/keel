@@ -81,7 +81,8 @@ export function tryMcp(root, s, { timeout = 20000 } = {}) {
     const send = (o) => { try { child.stdin.write(JSON.stringify({ jsonrpc: '2.0', ...o }) + '\n'); } catch { /* kapanan süreç aşağıda raporlanır */ } };
     child.stdin.on('error', () => {});
     child.on('error', (e) => end({ hata: `başlatılamadı: ${e.code ?? e.message}` }));
-    child.on('exit', (c) => end({ hata: `cevap vermeden kapandı (çıkış ${c})` }));
+    // close: çıktı tamamen okunduktan sonra gelir; exit son satırdan önce düşebilir.
+    child.on('close', (c) => end({ hata: `cevap vermeden kapandı (çıkış ${c})` }));
     const M = 'io.modelcontextprotocol/';
     const meta = { _meta: { [`${M}protocolVersion`]: '2026-07-28', [`${M}clientCapabilities`]: {}, [`${M}clientInfo`]: { name: 'keel-dene', version: '1' } } };
     child.stdout.setEncoding('utf8');

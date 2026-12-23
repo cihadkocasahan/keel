@@ -168,6 +168,9 @@ test('Q-009: end yanıtsız soruda uyarır, release --to mesajları devreder', (
 test('protectRecord sözcüklerin içini bozmaz, sırrı öbür alanda da gizler', () => {
   const r = { summary: '--token ile giriş eklendi, ailesi ile test edildi; first_pass: 1 hata, sürüm 0.51.1', next: 'silecek listeyi ile, Q-011' };
   assert.equal(protectRecord({ ...r }), false);
+  const y = { summary: 'DB_PASSWORD=hunter2 sonra mysql -uroot -phunter2 app' };
+  protectRecord(y);
+  assert.ok(!y.summary.includes('hunter2'));
   const x = { summary: 'DB_PASSWORD=abc1', next: 'abc1 ile dene, xabc12 kalsın' };
   assert.equal(protectRecord(x), true);
   assert.deepEqual(x, { summary: 'DB_PASSWORD=[gizlendi]', next: '[gizlendi] ile dene, xabc12 kalsın' });

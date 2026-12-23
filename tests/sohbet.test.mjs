@@ -155,9 +155,16 @@ test('sırası karışık kayıt ve araç bildirimleri özet kapısını kilitle
 }));
 
 test('maske: boş kullanıcı adlı adres, iç içe JSON, komut satırı parolası', () => {
-  for (const x of ['REDIS_URL=redis://:hunter2@host:6379', 'postgres://u:hun@ter2@h/db', '{\\"password\\": \\"hunter2 correct horse\\"}', 'mysql --password hunter2', 'SECRET_KEY_BASE=hunter2', 'DATABASE_PASS=hunter2', 'curl -s -u admin:hunter2 https://ornek.com', 'curl --user admin:hunter2 x', '--token=hunter2', 'db_pass: hunter2', '--password "hunter2 correct horse"']) {
+  for (const x of ['REDIS_URL=redis://:hunter2@host:6379', 'postgres://u:hun@ter2@h/db', '{\\"password\\": \\"hunter2 correct horse\\"}', 'mysql --password hunter2', 'SECRET_KEY_BASE=hunter2', 'DATABASE_PASS=hunter2', 'curl -s -u admin:hunter2 https://ornek.com', 'curl --user admin:hunter2 x', '--token=hunter2', 'db_pass: hunter2', '{"db_pass":"hunter2"}', 'db_pass: hun!ter2', '--password \\\n  hunter2', 'curl.exe -su admin:hunter2 x', '--password "hunter2 correct horse"']) {
     const y = maskChat(x);
     assert.ok(!/hunter2|ter2|correct horse/.test(y), `${x} → ${y}`);
   }
-  for (const x of ['http://localhost:3000/a', 'bypass: true', 'git log --oneline -5', '--no-secret', '--token ile giriş eklendi', 'Added --token flag and docs', '--password\n\nSonraki 2 paragraf', 'first_pass: 1 hata, 11 test', 'curl https://ornek.com/my-url:8080/x', 'curl --url=http://localhost:3000/api']) assert.equal(maskChat(x), x);
+  for (const x of ['http://localhost:3000/a', 'bypass: true', 'git log --oneline -5', '--no-secret', '--token ile giriş eklendi', 'Added --token flag and docs', '--password\n\nSonraki 2 paragraf', 'first_pass: 1 hata, 11 test', 'x_pass=true', '{"unit_pass":true}', 'curl https://ornek.com/my-url:8080/x', 'curl --url=http://localhost:3000/api']) assert.equal(maskChat(x), x);
+});
+
+test('maske: zayıf parola da gizlenir, uzun boşluksuz satırda kilitlenmez', () => {
+  for (const [x, v] of [['DB_PASS=123456', '123456'], ['DB_PASS=admin', 'admin'], ['db_pass: 123456', '123456'], ['mysql --password hun-ter', 'hun-ter'], ['--password hunter.two', 'hunter.two']]) assert.ok(!maskChat(x).includes(v), x);
+  const t0 = performance.now();
+  for (const x of ['"step":"lint",unit_pass:true,'.repeat(1500), 'x_pass:'.repeat(5000), `x_pass:${'a'.repeat(40000)}`, `curl ${'-u'.repeat(15000)}`, `--token ${'a'.repeat(40000)}`]) maskChat(x);
+  assert.ok(performance.now() - t0 < 5000, `${Math.round(performance.now() - t0)} ms`);
 });
