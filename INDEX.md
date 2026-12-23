@@ -1,6 +1,6 @@
 # INDEX — Keel
 
-> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.48.3` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.49.0` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/kit.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -169,6 +169,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs sohbet` | sohbet kaydı (ADR 0036): özet docs/sohbet/ (git), tam döküm .agentwork/sohbet/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır |
 | `node scripts/kit.mjs sprint` | sprint aç/kapat: kapanışta kapılar, milestone checkpoint, dal stratejisine göre merge + tag |
 | `node scripts/kit.mjs status` | projenin kit kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok |
+| `node scripts/kit.mjs surum` | yayımlanmamış iş, önerilen numara ve eksik şartlar; kararı kullanıcı verir |
 | `node scripts/kit.mjs sync` | [kit] kiti kopyalara taşır: künyeli proje upgrade/adopt, kit kopyası klasör kopyası |
 | `node scripts/kit.mjs talimat` | talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/talimatlar.md |
 | `node scripts/kit.mjs team` | ekip kapıları sırayla; kütük docs/team/<ekip>.json |
@@ -279,4 +280,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 55 · Doküman: 62
+- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 56 · Doküman: 62

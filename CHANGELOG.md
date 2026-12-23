@@ -5,6 +5,12 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **İş birimi kapısı (ADR 0041, 0.49.0):** feat, fix, refactor ve perf commit'i iş sırasındaki açık bir kayda ya da açık sprint'e bağlanır; checkpoint `Work:` satırını kendisi yazar (`--work`), küçük iş `--trivial` ile geçer. checkpoint, commit-msg ve kapanış durdurur. (T-20261223-05)
+- **Kapalı talimata commit yok (ADR 0041):** kapanmış ya da defterde olmayan kayda bağlanan commit durur; `talimat ac` aynı işi yeniden açar. Kaydı kapatan commit, birleştirme, geri alma ve `--amend` geçer. (T-20261223-05)
+- **Sürüm kuralı ve kapısı (ADR 0041):** `kit.mjs surum` numarayı commit türünden önerir (düzeltme yama, özellik ara, yalnız belge sürüm yok). `sprint close` kullanıcının kayıtlı onayı, CHANGELOG, yeşil test, CI ve yükseltme beyanı olmadan sürüm çıkarmaz; elle atılan onaysız etiket kapanışta yakalanır. (T-20261223-05)
+- **Açılışta yayımlanmamış iş:** sürüm dalına gitmemiş özellik ve düzeltmeler sayısıyla görünür. 0.49.0 göçü denetimin başlangıç anını yazar, eski commit'leri sormaz. (T-20261223-05)
+- **0.48.x için geriye dönük kayıt:** o sürümlerde atlanan planlama adımları ve nedenleri tek kayıtta. (T-20261223-06)
+
 ## [0.48.3] - 2026-12-23
 
 - **Kurulum ve Node denetimi (0.48.3):** README'de yazan ama çalışmayan `install --list` eklendi; Node 18 altı açık hatayla durur; kapıları açık projede Node yoksa commit sessizce geçmek yerine durur. (T-20261223-02)

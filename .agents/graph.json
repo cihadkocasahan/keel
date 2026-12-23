@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 20,
+  "queueLastId": 21,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -413,7 +413,7 @@
       "id": "Q-018",
       "type": "queue",
       "title": "Plan ve sürüm kapıları: iş birimi (sprint ya da Q), kapalı talimata commit yok, sürüm kuralı, açılışta yayımlanmamış iş",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
@@ -428,6 +428,13 @@
       "type": "queue",
       "title": "Eksik denetimi (kit ve ürün): her yetenek alanı için karar, üretici, denetim, deneme, ürüne taşınma ve araç desteği var mı tablosu; boş hücre gerekçesizse uyarı. İlk bilinen boşluklar: plugin/MCP/hook/persona üreticisi, agent new yalnız Claude Code, skill tetiklenme denemesi, temel paketin her projeye gitmesi, AGENTS.md payı",
       "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-021",
+      "type": "queue",
+      "title": "MCP 2026-07-28 uyumu: yeni sürüm initialize el sıkışmasını ve oturumu kaldırdı; mcp/kit-server.mjs yeni ve eski istemciyle denensin",
+      "status": "later",
       "path": ".agents/queue.md"
     },
     {

@@ -3,27 +3,28 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/kit.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 20 -->
+<!-- queue:last-id 21 -->
 
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P0] Q-018 Plan ve sürüm kapıları: iş birimi (sprint ya da Q), kapalı talimata commit yok, sürüm kuralı, açılışta yayımlanmamış iş · eklendi 2026-12-23 · başladı 2026-12-23 · refs ADR-0037, ADR-0041, SPR-005
 
 ## Sırada
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
-- [P1] Q-020 Eksik denetimi (kit ve ürün): her yetenek alanı için karar, üretici, denetim, deneme, ürüne taşınma ve araç desteği var mı tablosu; boş hücre gerekçesizse uyarı. İlk bilinen boşluklar: plugin/MCP/hook/persona üreticisi, agent new yalnız Claude Code, skill tetiklenme denemesi, temel paketin her projeye gitmesi, AGENTS.md payı · eklendi 2026-12-23 · refs ADR-0040 · not: kullanıcı onayladı (2026-12-23), Q-019 öncesi. Özyineli kurgu: tek tanım kitte; Keel aynı tabloyla kendini denetler; ürün miras alır, yerelde ekler ya da gerekçeyle ezer; ürünün ezdiği upgrade ile silinmez; üründen türeyen de aynı kuralla devralır
+- [P1] Q-020 Eksik denetimi (kit ve ürün): her yetenek alanı için karar, üretici, denetim, deneme, ürüne taşınma ve araç desteği var mı tablosu; boş hücre gerekçesizse uyarı. İlk bilinen boşluklar: plugin/MCP/hook/persona üreticisi, agent new yalnız Claude Code, skill tetiklenme denemesi, temel paketin her projeye gitmesi, AGENTS.md payı · ürün: kural miras, burada yalnız uyarlama), miras ve yerel ayrımını göstersin, tek komut kalsın · eklendi 2026-12-23 · refs ADR-0040 · not: kullanıcı onayladı (2026-12-23), Q-019 öncesi. Özyineli kurgu: tek tanım kitte; Keel aynı tabloyla kendini denetler; ürün miras alır, yerelde ekler ya da gerekçeyle ezer; ürünün ezdiği upgrade ile silinmez; üründen türeyen de aynı kuralla devralır; açılış raporu nerede olduğunu kendisi yazsın (Keel: burada değişen kural ürünlere gider
 - [P2] Q-017 checkpoint --milestone doğrudan çağrılınca INDEX kapısında kalıyor: rastgele adlı milestone notu INDEX'i bayatlatıyor; not yazıldıktan sonra INDEX tazelensin, dry-run bunu göstersin · eklendi 2026-12-23
 
 ## Değerlendirilecek
 
 <!-- arada söylenenler: zamanı gelince sıraya al ya da gerekçeyle bırak -->
 - [?] Q-019 Komut çıktılarını kısalt: yeşilde tek satır, kırmızıda yalnız hatalar, tam log dosyada; önce hangi komutun ne kadar çıktı bastığını ve oturum başı token maliyetini ölç · eklendi 2026-12-23
+- [?] Q-021 MCP 2026-07-28 uyumu: yeni sürüm initialize el sıkışmasını ve oturumu kaldırdı; mcp/kit-server.mjs yeni ve eski istemciyle denensin · eklendi 2026-12-23
 
 ## Bitti
 
 <!-- son 20 -->
+- [x] Q-018 Plan ve sürüm kapıları: iş birimi (sprint ya da Q), kapalı talimata commit yok, sürüm kuralı, açılışta yayımlanmamış iş · eklendi 2026-12-23 · bitti 2026-12-23 · refs ADR-0037, ADR-0041, SPR-005 · not: 0fdad65, 290/290 test
 - [-] Q-013 upgrade künyedeki sourceKit bu makinede artık yoksa (ör. silinmiş Codex worktree yolu) onu bulunan kit yoluyla değiştirsin; şimdi yalnız sourceKits'e ekliyor (bir projede) · eklendi 2026-12-17 · bırakıldı 2026-12-22 · neden: degerlendirildi: mevcut davranis kasitli cok-makine tasarimi (upgrade.mjs ~353 yorumu) — sourceKit commit'lenen ortak kunye oldugundan baska makinenin yolu korunur; findKit olu yolu atlayip sourceKits/env/~/.keel sirasiyla bulur, verify R25 de findKit uzerinden calisir, fonksiyonel sorun yok. Olu yolun maliyeti yalniz kunye kirliligi; Makine-yereli temizlik istenirse ayri kucuk is olarak ele alinir
 - [x] Q-016 Olu/sahipsiz yer taramasi: kit + urunlerde kirik ref, olu dosya, kullanilmayan script/skill, sahipsiz dokuman (codedna dead-code + knip/vulture) · eklendi 2026-12-22 · bitti 2026-12-22 · not: tarama tamam: kit temiz (codedna deadcode low=false-positive, donguler lazy-import); urunlerde 2 olu dosya ilgili depolarin kuyruguna yazildi
 - [x] Q-009 Eşzamanlı oturumlar arası haberleşme: ACP (Agent Client Protocol / Agent Communication Protocol, A2A birleşmesi) ya da yerel röle ile oturumlar birbirine kapsam, kilit, devir ve soru iletsin; önce araştır (repo-research; yerel ajan rölesi projesine bak), dosya tabanlı oturum kaydına ek mi yerine mi karar ver. Örnek (2026-12-17): Devin kitte Claude'un commit'lenmemiş işini görüp dokunmadı; haberleşme olsa 'commit atıyorum, seninkileri de atayım mı' diye sorabilir, sahibi 'hayır, testim koşuyor' ya da 'şu dosyalar benim' diye cevaplardı. Kayıtsız (oturumsuz) değişikliğin sahibi de bilinmeli · eklendi 2026-12-17 · bitti 2026-12-22 · refs Q-007, SPR-004, ADR-0033

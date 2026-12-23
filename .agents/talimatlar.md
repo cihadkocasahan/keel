@@ -110,7 +110,7 @@
 - **Sonuç:** 0.48.3 çıktı: develop master'a birleşti (f09ff4c), v0.48.3 etiketi iki uzakta; bayat bir oturum kaydı bırakıldı
 - **Kanıt:** sürüm commit'i 0371986; 280/280 test; verify, doc-check, index, gizli temiz; develop CI 51233780214 yeşil
 
-## T-20261223-05 · açık
+## T-20261223-05 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** eksikleri tamamlayalım ok; ama az önce yapılan iş neden sprint dışı ve Keel'in yapısından ayrı oldu, açık mı var
@@ -119,6 +119,8 @@
 - **Bitti ölçütü:** her kapının kapısız kırmızı testi var; tüm testler ve verify --strict yeşil; commit'ler develop'ta ve yerel depoda; master, etiket ve GitHub'a gönderme yok
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 06:14
+- **Sonuç:** İş birimi, kapalı talimat ve sürüm kapıları; açılışta yayımlanmamış iş; 0.49.0 göçü. Sürüm kullanıcı onayı bekliyor
+- **Kanıt:** 0fdad65, 290/290 test, her kapı kapısız kopyada kırmızı
 
 ## T-20261223-06 · bitti
 
