@@ -28,3 +28,13 @@
 - **Sohbet:** 37954230 · 2026-12-23 14:09
 - **Sonuç:** Neden bulundu, iki yönlü düzeltildi
 - **Kanıt:** tests/adim.test.mjs, tests/is-birimi.test.mjs
+
+## T-20261223-30 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** GitHub'da düşen test neden düştü, düzelt
+- **Anlaşılan:** Tam test, full profilin Keel'in kendi kayıtlarını kopyaladığını gösterdi; kopyalanmasın, eski ürünler temizlensin
+- **Plan:** payload local listesi, upgrade retire kuralı, test
+- **Bitti ölçütü:** Yeni full projede Keel kaydı yok; ürünün yazdığı kayıt yükseltmede kalıyor
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 14:49

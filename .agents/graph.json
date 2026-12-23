@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 36,
+  "queueLastId": 38,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -532,7 +532,21 @@
       "id": "Q-036",
       "type": "queue",
       "title": "GitHub Linux koşusundaki kararsız adim testi: aynı saniyedeki commit kapıdan kaçıyor",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-037",
+      "type": "queue",
+      "title": "Full profil Keel'in kendi arşiv, ders, sprint ve ekosistem kaydını yeni projeye kopyalıyor",
       "status": "active",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-038",
+      "type": "queue",
+      "title": "README: şemada binişme, ekran görüntüleri",
+      "status": "queued",
       "path": ".agents/queue.md"
     },
     {

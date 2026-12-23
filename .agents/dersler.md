@@ -83,3 +83,11 @@
 - **Çözüm:** Sınır anı değişince iki yön birlikte sınanır: önceki sorulmaz, sonraki kaçmaz; tam test gönderimden önce koşar
 - **Kanıt:** tests/is-birimi.test.mjs, tests/adim.test.mjs
 - **İz:** T-20261223-29#1
+
+## D-20261223-11 · kapalı
+
+- **Ne oldu:** v0.50.0, full profille kurulan projeye Keel'in kendi arşiv, ders, sprint ve ekosistem kaydını kopyalıyordu
+- **Neden yakalanmadı:** Arşiv klasörü ilk kez sürüm commit'inde oluştu; sürümden sonraki tam Windows testi koşulana kadar o hâl denenmedi
+- **Çözüm düzeyi:** otomatik
+- **Çözüm:** Kitin kayıt dosyaları local listesinde; full kurulum testi her birinin kopyalanmadığını ölçer
+- **Kanıt:** tests/init-full.test.mjs
