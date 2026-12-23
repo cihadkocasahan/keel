@@ -53,10 +53,12 @@
     },
     "bellek": {
       "deger": "yerel .agentwork/memory, varsa mem0",
-      "why": "zorunlu dış hizmet yok",
+      "why": "talimat, karar, ders defteri ve sohbet özeti kalıcı bilgiyi depoda tutuyor; zorunlu dış hizmet gerekmiyor",
       "by": "agent",
       "at": "2026-12-23",
-      "kanit": []
+      "kanit": [
+        "yirmi ve üstü talimat"
+      ]
     },
     "ci": {
       "deger": "verify iş akışı",
@@ -99,10 +101,12 @@
     },
     "komut": {
       "deger": "yok",
-      "why": "kit LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
+      "why": "yinelenen işler zaten kit.mjs komutu; araca özel slash komutu tek araca bağlar, skill'ler aynı işi görür",
       "by": "agent",
       "at": "2026-12-23",
-      "kanit": []
+      "kanit": [
+        "yirmi ve üstü talimat"
+      ]
     },
     "bilgi": {
       "deger": "yok",

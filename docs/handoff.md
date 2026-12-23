@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-23
-- **Son iş:** fix: refresh INDEX.md after writing the milestone note
+- **Son iş:** docs: record the finished work plan and the next step
 - **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; kitin kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -61,6 +61,7 @@
 - 2026-12-23 — docs: record user approval for v0.49.0 (ADR 0041)
 - 2026-12-23 — [milestone sprint-005] chore(release): 0.49.0
 - 2026-12-23 — fix: refresh INDEX.md after writing the milestone note
+- 2026-12-23 — docs: record the finished work plan and the next step
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
@@ -71,7 +72,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-Q-020: eksik denetimi (kit ve ürün, miras kurgusu) — `node scripts/kit.mjs queue start`. Ürünler 0.49.0'a tek tek yükselir: `node scripts/kit.mjs upgrade <proje> --dry-run`, planı oku, uygula.
+Kullanıcıya sor: develop GitHub'a gitsin mi, v0.50.0 çıksın mı? Onaydan sonra `node scripts/kit.mjs surum` eksik şartları gösterir. Sıradaki işler `queue` → Değerlendirilecek.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->

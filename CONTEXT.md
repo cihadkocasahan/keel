@@ -116,5 +116,5 @@
 
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
-Q-020: eksik denetimi (kit ve ürün, miras kurgusu) — `node scripts/kit.mjs queue start`. Ürünler 0.49.0'a tek tek yükselir: `node scripts/kit.mjs upgrade <proje> --dry-run`, planı oku, uygula.
+Kullanıcıya sor: develop GitHub'a gitsin mi, v0.50.0 çıksın mı? Onaydan sonra `node scripts/kit.mjs surum` eksik şartları gösterir. Sıradaki işler `queue` → Değerlendirilecek.
 <!-- @end -->

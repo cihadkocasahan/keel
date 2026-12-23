@@ -244,7 +244,7 @@
 - **Sonuç:** Ders döngüsü çalışıyor, yedi ders defterde
 - **Kanıt:** ADR 0045; 314/314 Windows ve Linux; tests/ders.test.mjs
 
-## T-20261223-16 · açık
+## T-20261223-16 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** yazıdaki akışla karşılaştırmadan çıkan eksikler de iş planına göre tamamlansın
@@ -253,6 +253,8 @@
 - **Bitti ölçütü:** Testler yeşil, linux komutu gerçek Docker'da denendi
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 09:48
+- **Sonuç:** Linux koşusu, risk ve test kaybı uyarısı çalışıyor; bağımsız incelemenin on bulgusu düzeltildi
+- **Kanıt:** ADR 0046; commit c3af751, 83700c9
 
 ## T-20261223-17 · bitti
 
@@ -277,3 +279,15 @@
 - **Sohbet:** 37954230 · 2026-12-23 09:57
 - **Sonuç:** Milestone notu INDEX'i tazeliyor
 - **Kanıt:** commit cbd50dd; tests/checkpoint.test.mjs
+
+## T-20261223-19 · bitti
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** tüm eksikleri tamamlarsın iş planına göre
+- **Anlaşılan:** İş planı bitti; kayıtlar son duruma getirilsin
+- **Plan:** sıra, defter, CONTEXT, sohbet özeti
+- **Bitti ölçütü:** adim check temiz
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 10:07
+- **Sonuç:** Kayıtlar güncel
+- **Kanıt:** adim check
