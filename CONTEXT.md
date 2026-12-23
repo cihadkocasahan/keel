@@ -79,5 +79,5 @@
 
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
-İş sırası boş; sıradaki işi kullanıcı seçer. Açık soru: README'ye konacak demo HTML hangisi?
+İş sırası boş; sıradaki işi kullanıcı seçer.
 <!-- @end -->
