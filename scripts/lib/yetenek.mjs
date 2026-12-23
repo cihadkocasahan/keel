@@ -45,7 +45,9 @@ const ECO = '.agents/ekosistem.json';
 export function ecosystemRow(root) {
   const v = json(path.join(root, 'agent.config.json'))?.kitVersion ?? '';
   const last = json(path.join(root, ECO))?.taramalar?.[0];
-  const ok = last?.surum === v;
+  // Yama sürümü yeni özellik taşımaz: tarama ana.ara sürüm başına bir kez istenir.
+  const minor = (x) => String(x ?? '').split('.').slice(0, 2).join('.');
+  const ok = minor(last?.surum) === minor(v);
   return { id: 'ekosistem', deger: last?.surum ?? '', durum: ok ? 'tamam' : 'onaysiz', not: ok ? '' : `${v} için ajan ekosistemi taranmamış (yeni standart, başlık, araç özelliği)`, duzelt: ok ? '' : 'güncel kaynaklardan ara, sonra node scripts/kit.mjs yetenek ekosistem --kaynaklar <url,url> --why "<ne bulundu, ne eklendi, ne ertelendi>"' };
 }
 

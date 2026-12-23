@@ -112,7 +112,7 @@ export function choices(root, { kitRoot = null } = {}) {
   };
 
   const sdlc = card.sdlc?.enforce;
-  add('kapilar', sdlc === true ? 'açık' : sdlc === false ? 'kapalı' : '', { bad: typeof sdlc === 'boolean' ? '' : 'sdlc.enforce yazılı değil; zorunlu kapılar çalışmıyor', fix: `${bin} upgrade (0.48.0 göçü açar)` });
+  add('kapilar', sdlc === true ? 'açık' : sdlc === false ? 'kapalı' : '', { bad: typeof sdlc === 'boolean' ? '' : 'sdlc.enforce yazılı değil; zorunlu kapılar çalışmıyor', fix: `${bin} upgrade (göç açar)` });
 
   const st = readStrategy(root);
   const strat = st.name ? STRATEGIES[st.name] : null;

@@ -22,7 +22,10 @@ function withProject(fn) {
     initProject(kit, { name: 'Adım Deneme', target: root, stack: 'generic', log: () => {} });
     git(root, 'init', '-q', '-b', 'master');
     for (const [k, v] of [['user.name', 'Deneme Kisi'], ['user.email', 'kisi@ornek.com'], ['core.autocrlf', 'false']]) git(root, 'config', k, v);
-    git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'init');
+    git(root, 'add', '-A');
+    // Kurulum commit'i oturumdan önceye ait: aynı saniyede atılırsa oturumun işi sayılır.
+    const once = new Date(Date.now() - 60_000).toISOString();
+    spawnSync('git', ['-C', root, 'commit', '-q', '-m', 'init'], { env: { ...process.env, GIT_AUTHOR_DATE: once, GIT_COMMITTER_DATE: once } });
     git(root, 'switch', '-q', '-c', 'develop');
     git(root, 'config', 'core.hooksPath', '.githooks');
     const run = (...args) => { const r = spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), ...args], { cwd: root, encoding: 'utf8', env: ENV }); return { rc: r.status, out: r.stdout + r.stderr }; };
