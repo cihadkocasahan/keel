@@ -602,7 +602,7 @@
       "id": "SPR-007",
       "type": "sprint",
       "title": "SPR-007 · v0.50.1 düzeltme sürümü kullanıcı onayıyla ve iki sistemde yeşil testle çıkar.",
-      "status": "planned",
+      "status": "open",
       "path": "docs/sprint-007.md"
     }
   ],

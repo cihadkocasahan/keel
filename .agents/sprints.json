@@ -56,6 +56,13 @@
       ],
       "tag": "v0.50.0",
       "kanit": "CI: 51307586646 (be25fce) ve 51310596589 (ecc34fc) yeşil, d84dd52 Linux koşusu kırmızı, yerelde tekrarlanmadı; yükseltme: 0.49.0 lite ürün 0.50.0'a, 0 manual, verify temiz; inceleme: dört bağımsız ajan turu, bulgular düzeltildi, son maskeleme düzeltmesi (ecc34fc) yalnız testle doğrulandı; linux: yerel ecc34fc yeşil"
+    },
+    {
+      "no": "007",
+      "file": "docs/sprint-007.md",
+      "status": "open",
+      "openedAt": "2026-12-23T16:04:14",
+      "strategy": "develop-master"
     }
   ]
 }
