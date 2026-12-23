@@ -105,7 +105,7 @@ function onlyFlags(cmd, o, allowed) {
   console.error(`${cmd}: bilinmeyen argüman: ${bad.join(' ')} — hiçbir şey yazılmadı. Geçerli: ${allowed.map((k) => `--${k}`).join(' ')}  (önizleme: --dry-run)`);
   return 2;
 }
-const INSTALL_FLAGS = ['claude', 'codex', 'kiro', 'antigravity', 'agents', 'tools', 'all', 'kit-dir', 'no-env', 'no-shim', 'dry-run', 'json'];
+const INSTALL_FLAGS = ['claude', 'codex', 'kiro', 'antigravity', 'agents', 'tools', 'all', 'kit-dir', 'no-env', 'no-shim', 'dry-run', 'json', 'list'];
 
 const COMMANDS = {
   verify: (o) => runVerifyCli({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, strict: !!o.strict, compact: !!o.compact }),
@@ -146,7 +146,7 @@ const COMMANDS = {
   'extend-skill': (o) => makeCli('extend-skill', o),
   'new-kit': (o) => kitOnly('new-kit', o),
   team: (o) => lazy('./lib/team.mjs', 'runTeamCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, team: o._[0] ?? (o.team === true ? '' : o.team), pass: o.pass, fail: o.fail, run: !!o.run, note: o.note === true ? '' : o.note }),
-  install: (o) => onlyFlags('install', o, INSTALL_FLAGS) ?? (isKitRoot(defaultRoot)
+  install: (o) => onlyFlags('install', o, INSTALL_FLAGS) ?? (o.list ? lazy('./lib/install.mjs', 'runInstallListCli')({ kitRoot: defaultRoot, asJson: !!o.json }) : isKitRoot(defaultRoot)
     ? lazy('./lib/install.mjs', 'runInstallCli')({
       kitRoot: defaultRoot, all: !!o.all, kitDir: o['kit-dir'] ? String(o['kit-dir']) : '',
       tools: [...['claude', 'codex', 'kiro', 'antigravity', 'agents'].filter((t) => o[t]), ...String(o.tools ?? '').split(',').map((t) => t.trim()).filter((t) => t && t !== 'true')],
@@ -220,7 +220,7 @@ komutlar:
   new-template briften şablon + şema  (<brif> --force)
   new-kit     bu kitten fabrika kopyası (kits/<slug>/)  ("<Ad>" --destination --answers --non-interactive --force)
   team        ekip kapıları sırayla; kütük docs/team/<ekip>.json  (<ekip> --pass N --run --fail N --note)
-  install  [kit] makine kurulumu: kit klasörünü kaydeder (KEEL_KIT_DIR + yapılandırma), araçlara global skill, kit komutu  (--claude --codex --kiro --antigravity --all --kit-dir --no-env --no-shim --dry-run --json)
+  install  [kit] makine kurulumu: kit klasörünü kaydeder (KEEL_KIT_DIR + yapılandırma), araçlara global skill, kit komutu  (--claude --codex --kiro --antigravity --all --kit-dir --no-env --no-shim --dry-run --list --json)
   uninstall  makine kurulumunu geri alır (skill'ler, KEEL_KIT_DIR, kit komutu, yapılandırma); kit klasörüne dokunmaz  (--dry-run --json)
   packs    stack skill paketleri: seçili, algılanan, eksik; künyeyi değiştirir, dosyaları upgrade yazar  (--root <proje> --add a,b --remove a --set auto|a,b --json)
   mode     proje modu (arketip): türüne göre paket, rol, kapı, doküman, sürüm çıktısı ve keşif soruları  (--root <proje> --set <id>|auto --json)
@@ -264,6 +264,8 @@ Aynı adlı .ps1 betikleri bu komutlara devreder; kitin kendi PowerShell araçla
 
 // PowerShell sarmalayıcıları argümanları tek parça base64 JSON dizisi olarak geçer
 // (--powershell-args=<b64>): tırnak, boşluk ve Türkçe karakterler PS 5.1'de bozulmadan ulaşır.
+// Eski Node'da kapılar anlaşılmaz hatayla ya da yanlış sonuçla çalışmasın.
+if (Number(process.versions.node.split('.')[0]) < 18) { console.error(`kit: Node 18 veya üstü gerekli (bulunan ${process.versions.node}): https://nodejs.org`); process.exit(2); }
 let argv = process.argv.slice(2);
 const b64 = argv.find((a) => a.startsWith('--powershell-args='));
 if (b64) argv = JSON.parse(Buffer.from(b64.slice('--powershell-args='.length), 'base64').toString('utf8')).map(String);

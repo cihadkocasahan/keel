@@ -5,6 +5,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Kurulum ve Node denetimi (0.48.3):** README'de yazan ama çalışmayan `install --list` eklendi; Node 18 altı açık hatayla durur; kapıları açık projede Node yoksa commit sessizce geçmek yerine durur. (T-20261223-02)
 - **Paylaşım kapısı full projeyi kit sanıyordu (0.48.2):** full profilli özel projede proje adı ve e-posta commit'i durduruyordu; artık künyenin türüne bakılır. (T-20261223-02)
 - **Yükseltmede kaybolan kapı ayarı (0.48.1):** `upgrade`, göçün künyeye yazdığı `sdlc` ayarını göçten önce okuduğu kopyayla eziyordu; 0.43.0 ve 0.48.0 göçleri bu yüzden projelerde kapıları açamadı. Künye göçten sonra yeniden okunuyor; 0.48.1 göçü ayarı geri yazar. CI yalnız develop'ta ve PR'larda koşar. (T-20261223-02)
 - **Adım ve seçim denetimi (ADR 0037, 0.48.0):** `kit.mjs adim list|check|onayla|uygula|kos`. Her commit talimata bağlanır (tek açık kayıt kendiliğinden), kod commit'i test kanıtı ister, açılış raporu alınmadan checkpoint geçmez; aynı talimat ve dal kuralı düz `git commit` için hook'ta. Kapanış ve sürüm; kayıtsız ya da uygulanmamış seçim, kapıyı atlamış commit ve boş defterde durur. `session end --merge` artık açık talimatı atlamıyor. Lite projede mod kapısının komut yolu düzeldi. 0.48.0 göçü kapıları açar, `enforce: false` korunur. (T-20261223-02)

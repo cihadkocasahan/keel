@@ -5,6 +5,12 @@
 
 MSG="$1"
 
+# Node yoksa zorunlu kapilar calisamaz; sessizce gecmek yerine durur (kunyede sdlc.enforce acikken).
+if ! command -v node >/dev/null 2>&1 && grep -qE '"enforce"[[:space:]]*:[[:space:]]*true' "$(git rev-parse --show-toplevel)/agent.config.json" 2>/dev/null; then
+    echo "[BLOCKED] Node bulunamadi; Keel kapilari calisamiyor. Node 18+ kur ya da PATH'e ekle: https://nodejs.org"
+    exit 1
+fi
+
 # Kural tek yerdedir: scripts/lib/sdlc.mjs (adim commit-msg). Kapi yalniz sdlc.enforce acikken calisir.
 BIN=""
 for d in .agents/bin scripts; do

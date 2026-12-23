@@ -11,6 +11,12 @@ if printf '%s' "$STAGED_DIFF" | grep -qE 'SUA[A-Z0-9]{40,}|eyJ[A-Za-z0-9_-]{60,}
     exit 1
 fi
 
+# Node yoksa zorunlu kapilar calisamaz; sessizce gecmek yerine durur (kunyede sdlc.enforce acikken).
+if ! command -v node >/dev/null 2>&1 && grep -qE '"enforce"[[:space:]]*:[[:space:]]*true' agent.config.json 2>/dev/null; then
+    echo "[BLOCKED] Node bulunamadi; Keel kapilari calisamiyor. Node 18+ kur ya da PATH'e ekle: https://nodejs.org"
+    exit 1
+fi
+
 # 2. verify kapisi: once Node (tek bagimlilik, ADR 0015), yoksa PowerShell sarmalayicisi.
 #    Kit betikleri uretilen projede .agents/bin/, kit deposunda ve eski duzende scripts/ altinda.
 BIN=""

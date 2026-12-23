@@ -146,6 +146,16 @@ node scripts/kit.mjs uninstall                  # roll back
 
 What gets recorded: config (`%APPDATA%\keel\config.json` / `~/.config/keel/config.json`), `KEEL_KIT_DIR` env var, `project-bootstrap` + `kit-kurulum` skills into each tool's user skill folder, and `~/.local/bin/kit` on Linux/macOS.
 
+**Who configures what:**
+
+| Layer | Done by | Coverage |
+| --- | --- | --- |
+| Shared rules | The kit (`AGENTS.md`) | Any tool that reads `AGENTS.md`; no extra setup |
+| Global skills | `install` | Claude Code, Codex, Kiro, Antigravity, plus the shared `~/.agents/skills` folder (also read by Cursor, Zed, Copilot, Gemini CLI) |
+| Tool-specific setup | The agent that opens the session | `.agents/adapters/<tool>.md`; included: Claude Code, Codex, Kiro, Antigravity, Devin. Any other tool writes its own file from `_template.md` |
+
+The kit refuses to run below Node 18. In projects with gates enabled, commits stop when Node is missing.
+
 ## Commands
 
 ```bash

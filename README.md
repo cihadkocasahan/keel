@@ -146,6 +146,16 @@ node scripts/kit.mjs uninstall                  # geri al
 
 Kaydedilenler: yapılandırma (`%APPDATA%\keel\config.json` / `~/.config/keel/config.json`), `KEEL_KIT_DIR` ortam değişkeni, araçların kullanıcı skill klasörüne `project-bootstrap` + `kit-kurulum`, Linux/macOS'ta `~/.local/bin/kit` komutu.
 
+**Hangi araç nasıl yapılandırılır:**
+
+| Katman | Kim yapar | Kapsam |
+| --- | --- | --- |
+| Ortak kurallar | Kit (`AGENTS.md`) | `AGENTS.md` okuyan her araç; ek kurulum istemez |
+| Global skill | `install` | Claude Code, Codex, Kiro, Antigravity ve ortak `~/.agents/skills` klasörü (Cursor, Zed, Copilot, Gemini CLI de okur) |
+| Araca özel ayar | Oturumu açan ajan | `.agents/adapters/<araç>.md`; hazır: Claude Code, Codex, Kiro, Antigravity, Devin. Başka araç `_template.md` şablonundan kendi dosyasını yazar |
+
+Node 18 altındaysa kit çalışmaz. Kapıları açık projede Node bulunamazsa commit durur.
+
 ## Komutlar
 
 ```bash
