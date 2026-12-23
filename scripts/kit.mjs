@@ -158,6 +158,7 @@ const COMMANDS = {
   mode: (o) => lazy('./lib/mode.mjs', 'runModeCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json, kitRoot: findKit(defaultRoot) ?? defaultRoot }),
   discover: (o) => lazy('./lib/discover.mjs', 'runDiscoverCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, answers: o.answers && o.answers !== true ? String(o.answers) : '', asJson: !!o.json, kitRoot: findKit(defaultRoot) ?? defaultRoot }),
   committer: (o) => lazy('./lib/committer.mjs', 'runCommitterCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, name: o.name === true ? '' : String(o.name ?? ''), email: o.email === true ? '' : String(o.email ?? ''), apply: !!o.apply, check: !!o.check, clear: !!o.clear, asJson: !!o.json }),
+  surum: (o) => lazy('./lib/surum.mjs', 'runSurumCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, tag: o.tag === true ? '' : String(o.tag ?? ''), kanit: o.kanit === true ? '' : String(o.kanit ?? ''), json: !!o.json }),
   karar: (o) => lazy('./lib/karar.mjs', 'runKararCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, what: o.what === true ? '' : String(o.what ?? ''), why: o.why === true ? '' : String(o.why ?? ''), kapsam: o.kapsam === true ? '' : String(o.kapsam ?? ''), cls: o.class === true ? '' : String(o.class ?? o.cls ?? ''), approvedBy: o['approved-by'] === true ? '' : String(o['approved-by'] ?? ''), son: o.son === true ? 5 : Number(o.son ?? 5), asJson: !!o.json }),
   talimat: (o) => lazy('./lib/talimat.mjs', 'runTalimatCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, said: o.said, understood: o.understood, plan: o.plan, doneWhen: o['done-when'], session: o.session, result: o.result, evidence: o.evidence, note: o.note, open: !!o.open, json: !!o.json }),
   sohbet: (o) => lazy('./lib/sohbet.mjs', 'runSohbetCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, ad: o.ad === true ? '' : String(o.ad ?? ''), kaynak: o.kaynak === true ? '' : String(o.kaynak ?? ''), tz: o.tz === true ? '' : String(o.tz ?? ''), json: !!o.json }),
@@ -190,9 +191,10 @@ komutlar:
            ayrı klonlar: remote on [--remote origin]|off|status (uzak dal modu); merge --id <kimlik>|--all (teslim edilen dalları birleştirir)
   checkpoint kapıları koşar ve seçilen dosyaları commit eder  (--message --files a,b|--files-from|--all
            --project --session-id --dry-run --milestone --evidence|--acknowledge-critical
-           --no-docs "<neden>": doküman kapısını, --no-tests "<neden>": test kanıtını gerekçeyle geçer)
+           --no-docs "<neden>": doküman kapısını, --no-tests "<neden>": test kanıtını gerekçeyle geçer; --work Q-NNN|SPR-NNN: iş birimi, verilmezse aktif iş ve açık sprint)
   sprint   sprint aç/kapat: kapanışta kapılar, milestone checkpoint, dal stratejisine göre merge + tag  (open <NNN> | close <NNN>
-           --dry-run --no-release --tag <ad> --message | status --root)
+           --dry-run --no-release --tag <vX.Y.Z> --kanit "CI: …; yükseltme: …" --message | status --root)
+  surum    yayımlanmamış iş, önerilen numara ve eksik şartlar; kararı kullanıcı verir (ADR 0041)  (--tag --kanit --json)
   context  oturum açılış/kapanış kontrolü; çıkış sorun sayısı  (open|close --root --compact --handoff-id --skip-verify)
   doc-check  dokümandaki yolları (docs/** dahil), kod-doküman sapmasını, CHANGELOG ve ADR listesini denetler  (--root --strict)
   adr      mimari karar kaydı: numarayı verir, şablondan yazar, docs/adr/README.md listesini yeniler  (next | new --title "<başlık>" --slug --answers --status | index --check | list)
@@ -237,7 +239,7 @@ komutlar:
            (--root <klasör> --name <ad> --email <eposta> | --apply depoya yazar | --check hook/kapı: 0 temiz, 1 ajan/eksik | --clear | --json;
            acil geçiş: KEEL_ALLOW_AGENT_COMMITTER=1)
   talimat  talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/talimatlar.md
-           (list --open | add --said --understood --plan --done-when [--session] | duzelt <T-…> --understood | done <T-…> --result --evidence | drop <T-…> --note | check: 0 temiz, 2 bulgu)
+           (list --open | add --said --understood --plan --done-when [--session] | duzelt <T-…> --understood | ac <T-…> --note | done <T-…> --result --evidence | drop <T-…> --note | check: 0 temiz, 2 bulgu)
   kapat    "oturumu kapat" zinciri (ADR 0038): denetim → talimat → iş commit'i → birleştir → sohbet → durum → durum commit'i → gönder
            (--id <oturum> --ozet --sonraki --devret "<neden>" --sohbet-yok "<neden>" --push <remote> --push-yok "<neden>" --dry-run); durursa aynı komut kaldığı yerden sürer
   adim     adım ve seçim denetimi (ADR 0037): hangi adım kapıyla zorlanıyor, hangi seçim onaysız ya da uygulanmamış

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 18,
+  "queueLastId": 20,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -417,6 +417,20 @@
       "path": ".agents/queue.md"
     },
     {
+      "id": "Q-019",
+      "type": "queue",
+      "title": "Komut çıktılarını kısalt: yeşilde tek satır, kırmızıda yalnız hatalar, tam log dosyada; önce hangi komutun ne kadar çıktı bastığını ve oturum başı token maliyetini ölç",
+      "status": "later",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-020",
+      "type": "queue",
+      "title": "Eksik denetimi (kit ve ürün): her yetenek alanı için karar, üretici, denetim, deneme, ürüne taşınma ve araç desteği var mı tablosu; boş hücre gerekçesizse uyarı. İlk bilinen boşluklar: plugin/MCP/hook/persona üreticisi, agent new yalnız Claude Code, skill tetiklenme denemesi, temel paketin her projeye gitmesi, AGENTS.md payı",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
       "id": "SPR-001",
       "type": "sprint",
       "title": "SPR-001 · Her commit hangi oturumun ve işin olduğunu taşır; yarım kalan ve sahipsiz iş `open` açılışında görünür ve karar ister.",
@@ -796,6 +810,11 @@
     {
       "from": "Q-018",
       "to": "SPR-005",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-020",
+      "to": "ADR-0040",
       "kind": "refs"
     },
     {

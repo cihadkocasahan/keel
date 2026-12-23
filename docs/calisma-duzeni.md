@@ -8,13 +8,14 @@ Bu kılavuz Keel kurulu bir projede işin nasıl ilerlediğini ve hangi adımın
 |---|---|---|
 | 1 | Açılış raporunu al: durum, yarım kalan iş, eksik seçimler | `kit.mjs open --task "<istek>"` |
 | 2 | Söyleneni ve anlaşılanı yaz | `kit.mjs talimat add --said … --understood … --plan … --done-when …` |
-| 3 | Kodu ve ilgili belgeyi birlikte değiştir | — |
-| 4 | Testi kanıt bırakarak koş | `kit.mjs adim kos -- <test komutu>` |
-| 5 | Commit | `kit.mjs checkpoint --message "…" --files a,b` |
-| 6 | Talimatı kapat | `kit.mjs talimat done <T-…> --result … --evidence …` |
-| 7 | Oturumu kapat | `kit.mjs kapat` |
+| 3 | İşi sıraya yaz ve başlat; büyükse sprint aç | `kit.mjs queue add "<iş>"`, `queue start` · `sprint open <NNN>` |
+| 4 | Kodu ve ilgili belgeyi birlikte değiştir | — |
+| 5 | Testi kanıt bırakarak koş | `kit.mjs adim kos -- <test komutu>` |
+| 6 | Commit | `kit.mjs checkpoint --message "…" --files a,b` |
+| 7 | Talimatı ve işi kapat | `kit.mjs talimat done <T-…> --result … --evidence …` · `queue done` |
+| 8 | Oturumu kapat | `kit.mjs kapat` |
 
-Yanlış anlaşılan istek silinmez, düzeltilir: `kit.mjs talimat duzelt <T-…> --understood "<doğrusu>"`.
+Yanlış anlaşılan istek silinmez, düzeltilir: `kit.mjs talimat duzelt <T-…> --understood "<doğrusu>"`. Kapanan talimatın işi sürüyorsa yeniden açılır: `kit.mjs talimat ac <T-…> --note "<neden>"`. Ayrı bir istek için yeni kayıt yaz.
 
 ## Hangi adım durdurur
 
@@ -24,14 +25,40 @@ Yeni projelerde kapılar açıktır (`agent.config.json` → `sdlc.enforce`). Ta
 |---|---|---|
 | Son 24 saatte açılış raporu | checkpoint | yok |
 | Yarım kalan önceki oturum | checkpoint | `adim devral --note "<durum>"` |
-| Talimat bağı | checkpoint, commit-msg | `--trivial "<neden>"` |
+| Talimat bağı; kayıt defterde ve açık olmalı | checkpoint, commit-msg | `--trivial "<neden>"` |
+| İş birimi: feat, fix, refactor, perf sıradaki işe ya da açık sprint'e bağlı | checkpoint, commit-msg, kapanış | `--trivial "<neden>"` |
 | Test kanıtı (feat, fix, refactor, perf) | checkpoint | `--no-tests "<neden>"` |
 | CHANGELOG ve kullanıcı belgesi | checkpoint, commit-msg, kapanış | `--no-docs "<neden>"` |
 | Günlük iş sürüm dalına gitmez | checkpoint, commit-msg | sürümde `--milestone` |
+| Sürüm: onay, numara, CHANGELOG, test, CI ve yükseltme beyanı | `sprint close`; onaysız etiket kapanışta | yok |
 | Commit kimliği | pre-commit, commit-msg, checkpoint | yok |
 | Seçimler kayıtlı ve uygulanmış | kapanış, sürüm | `--allow-open "<neden>"` |
 
-Gerekçeler commit gövdesine yazılır, sonradan bulunabilir. Kod şunları ölçemez: ajanın sözü doğru anladığı, belgenin doğru olduğu, testin yeterli olduğu. `git commit --no-verify` hook'ları atlar; böyle bir commit kapanışta yakalanır.
+Gerekçeler commit gövdesine yazılır, sonradan bulunabilir. Kod şunları ölçemez: ajanın sözü doğru anladığı, belgenin doğru olduğu, testin yeterli olduğu, commit tipinin doğru seçildiği, onayı gerçekten kullanıcının verdiği, yazılan CI sonucunun doğru olduğu. `git commit --no-verify` hook'ları atlar; böyle bir commit kapanışta yakalanır; yalnız kapalı talimata bağlandıysa yakalanmaz.
+
+## İş birimi
+
+Checkpoint aktif işi ve açık sprint'i commit gövdesine kendisi yazar (`Work: Q-007, SPR-002`); başka işe bağlamak için `--work Q-NNN`. Düz `git commit` atarken bu satırı sen yazarsın. Küçük düzeltme sprint istemez, sıradaki bir kayıt yeter. Kaydı kapatan commit, birleştirme, geri alma ve `--amend` durmaz.
+
+## Sürüm
+
+`kit.mjs surum` son etiketten beri giren işleri, önerilen numarayı ve eksik şartları gösterir; hiçbir şey yazmaz. Açılış raporu da sürüm dalına gitmemiş iş varsa sayısını söyler.
+
+| Son etiketten beri | Numara |
+|---|---|
+| Yalnız düzeltme | yama (1.4.2 → 1.4.3) |
+| Yeni özellik | ara (1.4.2 → 1.5.0) |
+| Bozan değişiklik | 0.x'te ara, 1.0 sonrasında ana (1.4.2 → 2.0.0) |
+| Yalnız belge, not, test, oturum kaydı | sürüm yok |
+
+Ajan sürümü hazırlar ve önerir, çıkıp çıkmayacağına kullanıcı karar verir. Onay her numara için ayrı yazılır:
+
+```bash
+kit.mjs karar add --class kullanici --what "v1.5.0 sürümü" --kapsam surum/v1.5.0 --approved-by "<ad>"
+kit.mjs sprint close 004 --kanit "CI: <koşu>; yükseltme: <deneme>" --dry-run
+```
+
+Onay yoksa sprint `--no-release` ile kapanır ve `CHANGELOG.md` girdileri `[Unreleased]` altında kalır. Onay gelince aynı sprint `--tag v1.5.0` ile sürüme çevrilir.
 
 ## Seçimler
 

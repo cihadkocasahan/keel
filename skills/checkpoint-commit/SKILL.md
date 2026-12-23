@@ -2,8 +2,8 @@
 name: checkpoint-commit
 description: "Her biten adımı kapılardan geçirip commitler: verify, index, handoff denetimi, seçili dosyalar, İngilizce mesaj ve bellek notu tek komutta (checkpoint). Paralel oturumda kapsamlı commit, milestone kapanışında tek arşiv. 'Commit at', 'adımı kaydet', 'milestone kapat' dendiğinde ve her dilim bitişinde kullanılır."
 metadata:
-  version: 0.4.1
-  updated: 2026-12-22
+  version: 0.5.0
+  updated: 2026-12-23
   based_on: kit-akis, .agents/workflows/orchestration.md §2 ve §7
 ---
 
@@ -27,7 +27,7 @@ metadata:
 
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
-1. Adımın testini/derlemesini `node scripts/kit.mjs adim kos -- <komut>` ile koş; kırmızıysa commit yok. Kod içeren feat, fix, refactor ve perf commit'i bu kanıtı ister; gerçekten test yoksa `--no-tests "<neden>"`. Commit'i `--talimat T-…` ile bağla (tek açık talimat kendiliğinden bağlanır). Aynı hata iki kez birebir tekrarlanırsa dur, kanıtı yaz, tek soru sor (orkestrasyon §3).
+1. Adımın testini/derlemesini `node scripts/kit.mjs adim kos -- <komut>` ile koş; kırmızıysa commit yok. Kod içeren feat, fix, refactor ve perf commit'i bu kanıtı ister; gerçekten test yoksa `--no-tests "<neden>"`. Commit'i `--talimat T-…` ile bağla (tek açık talimat kendiliğinden bağlanır); kapalı talimata commit bağlanmaz: aynı iş sürüyorsa `talimat ac T-… --note`, ayrı istekse `talimat add`. Kod işi ayrıca sıradaki bir işe ya da açık sprint'e bağlanır (ADR 0041): aktif iş ve sprint `Work:` satırına kendiliğinden yazılır, başkası için `--work Q-NNN`, küçük iş için `--trivial "<neden>"`. Aynı hata iki kez birebir tekrarlanırsa dur, kanıtı yaz, tek soru sor (orkestrasyon §3).
 2. Kod/kontrat değiştiyse aynı adımda dokümanı güncelle (`docs-sync`), `CHANGELOG.md` → `[Unreleased]` satırını ekle ve bu dosyaları `--files` listesine koy.
 3. Önce dene: `node scripts/kit.mjs checkpoint --message "<feat|fix|docs|chore>: <özet>" --files <a,b> --dry-run`.
 4. Committer guard (ADR 0034): commit'ten önce etkin git kimliği denetlenir. Ajan adı ya da eksik kimlik varsa makine kaydı (`kit.mjs committer --name --email` ile bir kez sorulur) depo yerel config'ine yazılır; kayıt da yoksa commit durur. `KEEL_ALLOW_AGENT_COMMITTER=1` yalnız acil geçiştir, rutin kullanma.

@@ -27,7 +27,8 @@ import { chatProblems } from './sohbet.mjs';
 import { isCodePath, isUserDoc, userDocGap } from './doc-check.mjs';
 import { runGizliCli, scanRepo, scanStaged, isShared } from './gizli.mjs';
 import { abilityRows, ecosystemRow } from './yetenek.mjs';
-import { commitMessageFindings, sdlcSettings } from './sdlc.mjs';
+import { commitMessageFindings, commitType, sdlcSettings, WORK_TYPES } from './sdlc.mjs';
+import { unapprovedTags } from './surum.mjs';
 import { loadLedger, openEntries, unrecordedWork } from './talimat.mjs';
 import { binRel, findKit, isKitRoot, isoLocal } from './util.mjs';
 import { workPath } from './workspace.mjs';
@@ -215,7 +216,10 @@ export function steps(root) {
   add('oturum', 'açılış', 'Oturum kaydı ve kapsam alınır', 'uyari', 'checkpoint notu; paralel oturumda kapı');
   add('talimat', 'plan', 'Söylenen ve anlaşılan işten önce yazılır; commit ona bağlanır', 'kapi', 'checkpoint, commit-msg, kapanış', unrecordedWork(root, { since: later(since, readStamp(root).acilis) }), `${bin} talimat add`);
   add('duzeltme', 'plan', 'Yanlış anlaşılan söz düzeltme olarak yazılır', 'beyan', 'talimat duzelt');
-  add('sira', 'plan', 'Tek aktif iş; araya giren istek sıraya girer', 'uyari', 'queue');
+  const unit = json(cardFile(root))?.sdlc?.isBirimi ?? '';
+  const loose = enforce ? looseCommits(root, unit, ledger) : [];
+  add('sira', 'plan', 'Kod işi sıradaki bir işe (Q) ya da açık sprint\'e (SPR) bağlanır', 'kapi', 'checkpoint, commit-msg, kapanış', loose.length ? `iş birimine bağlanmamış commit: ${loose.slice(0, 5).join(', ')}${loose.length > 5 ? ` … (${loose.length})` : ''}` : '', `${bin} talimat done <T-…> --evidence "<sha>" ile defterde an`);
+  add('odak', 'plan', 'Tek aktif iş; araya giren istek sıraya girer', 'beyan', 'queue start (ikinci aktif işi reddeder)');
   add('secim', 'plan', 'Mod, profil, dal, paket, yetenek kurulumu ve keşif seçimleri kayıtlı ve uygulanmış', 'kapi', 'kapanış, sürüm');
   add('karar', 'plan', 'Geri alınamaz ya da kapsam değiştiren karar kullanıcıya sorulur', 'beyan', 'karar add; kritik yüzeyde kapı');
   add('test', 'yapım', 'Kod değişikliği testten geçer', 'kapi', 'checkpoint (feat, fix, refactor, perf)');
@@ -232,6 +236,8 @@ export function steps(root) {
   add('hook', 'commit', 'Git hook\'ları bağlı', 'kapi', 'kapanış', hooks !== null && !/\.githooks\/?$/.test(hooks) ? `core.hooksPath ${hooks || 'ayarlı değil'}; düz git commit kapıları atlar` : '', 'git config core.hooksPath .githooks');
   const bare = enforce ? bareCommits(root, since, ledger) : [];
   add('iz', 'commit', 'Kapıyı atlayan (--no-verify) commit kalmaz', 'kapi', 'kapanış', bare.length ? `talimata bağlanmamış commit: ${bare.slice(0, 5).join(', ')}${bare.length > 5 ? ` … (${bare.length})` : ''}` : '', `${bin} talimat done <T-…> --evidence "<sha>" ile defterde an`);
+  const tags = enforce ? unapprovedTags(root, unit) : [];
+  add('surum', 'kapanış', 'Sürüm kurala uygun numarayla ve kullanıcı onayıyla çıkar', 'kapi', 'sprint close, kapanış', tags.length ? `onaysız sürüm etiketi: ${tags.join(', ')}` : '', `kullanıcıya sor; onayladıysa ${bin} karar add --class kullanici --what "<etiket> sürümü" --kapsam surum/<etiket> --approved-by "<ad>"`);
   const open = openEntries(ledger);
   add('kapat', 'kapanış', 'Biten talimat sonuç ve kanıtla kapatılır', 'kapi', 'session end', open.length ? `açık talimat: ${open.map((e) => e.id).join(', ')}` : '', `${bin} talimat done | drop`);
   const chat = chatProblems(root);
@@ -252,14 +258,18 @@ const pendingAgent = (root) => {
 };
 
 // Kapıların açıldığı andan (sdlc.since) beri talimata bağlanmadan girmiş commit'ler; defterde sha'sı anılan sayılmaz.
-function bareCommits(root, since, ledger) {
+const bareCommits = (root, since, ledger) => commitsMissing(root, since, ledger, (msg) => commitMessageFindings(msg).length > 0);
+// İş birimi taşımayan kod commit'leri (ADR 0041); sdlc.isBirimi göçle yazılır, öncesi sorulmaz.
+const looseCommits = (root, since, ledger) => commitsMissing(root, since, ledger, (msg) => WORK_TYPES.includes(commitType(msg)) && !/^(Work|Trivial|Milestone): \S/m.test(msg));
+
+function commitsMissing(root, since, ledger, missing) {
   if (!since) return [];
   const raw = git(root, 'log', '--no-merges', '--min-parents=1', `--since=${since}`, '-n', '500', '--format=%h%x1f%B%x1e', '--', '.');
   if (!raw) return [];
   const evidence = ledger.map((e) => `${e.evidence ?? ''} ${e.result ?? ''}`).join(' ');
   return raw.split('\x1e').map((x) => x.trim()).filter(Boolean).flatMap((x) => {
     const [sha, msg = ''] = x.split('\x1f');
-    return commitMessageFindings(msg).length && !evidence.includes(sha) ? [sha] : [];
+    return missing(msg) && !evidence.includes(sha) ? [sha] : [];
   });
 }
 

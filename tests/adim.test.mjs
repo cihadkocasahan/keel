@@ -43,6 +43,7 @@ test('checkpoint: açılış, talimat, test kanıtı ve kullanıcı belgesi olma
   assert.equal(r.rc, 1); assert.match(r.out, /açılış raporu alınmamış/); assert.match(r.out, /talimat:/);
   run('open', '--task', 'a');
   const id = talimat(run);
+  run('queue', 'add', 'a'); run('queue', 'start');
   r = cp(run, 'feat: a', 'src/a.js,CHANGELOG.md');
   assert.equal(r.rc, 1); assert.match(r.out, /README ya da docs/);
   put(root, 'README.md', readFileSync(path.join(root, 'README.md'), 'utf8') + '\n## a\n\na değerini verir.\n');

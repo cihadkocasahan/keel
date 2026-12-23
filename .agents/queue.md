@@ -3,7 +3,7 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/kit.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 18 -->
+<!-- queue:last-id 20 -->
 
 ## Aktif
 
@@ -13,11 +13,13 @@
 ## Sırada
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
+- [P1] Q-020 Eksik denetimi (kit ve ürün): her yetenek alanı için karar, üretici, denetim, deneme, ürüne taşınma ve araç desteği var mı tablosu; boş hücre gerekçesizse uyarı. İlk bilinen boşluklar: plugin/MCP/hook/persona üreticisi, agent new yalnız Claude Code, skill tetiklenme denemesi, temel paketin her projeye gitmesi, AGENTS.md payı · eklendi 2026-12-23 · refs ADR-0040 · not: kullanıcı onayladı (2026-12-23), Q-019 öncesi. Özyineli kurgu: tek tanım kitte; Keel aynı tabloyla kendini denetler; ürün miras alır, yerelde ekler ya da gerekçeyle ezer; ürünün ezdiği upgrade ile silinmez; üründen türeyen de aynı kuralla devralır
 - [P2] Q-017 checkpoint --milestone doğrudan çağrılınca INDEX kapısında kalıyor: rastgele adlı milestone notu INDEX'i bayatlatıyor; not yazıldıktan sonra INDEX tazelensin, dry-run bunu göstersin · eklendi 2026-12-23
 
 ## Değerlendirilecek
 
 <!-- arada söylenenler: zamanı gelince sıraya al ya da gerekçeyle bırak -->
+- [?] Q-019 Komut çıktılarını kısalt: yeşilde tek satır, kırmızıda yalnız hatalar, tam log dosyada; önce hangi komutun ne kadar çıktı bastığını ve oturum başı token maliyetini ölç · eklendi 2026-12-23
 
 ## Bitti
 

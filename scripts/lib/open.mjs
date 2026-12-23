@@ -16,6 +16,7 @@ import { activeLinks } from './graph.mjs';
 import { latestSummary } from './sohbet.mjs';
 import { adimSummary, noteOpening, unfinishedProblem } from './adim.mjs';
 import { readClosing } from './kapat.mjs';
+import { formatUnreleased, unreleased } from './surum.mjs';
 import { formatTalimatSummary, talimatSummary } from './talimat.mjs';
 import { committerStatus, formatStatus, machineCommitter } from './committer.mjs';
 import { decideMode } from './modplan.mjs';
@@ -208,6 +209,7 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     talimat: talimatSummary(root),
     sohbet: latestSummary(root),
     adim: adimSummary(root),
+    yayim: unreleased(root),
     kararlar: recentEntries(root, 5),
     committer: { status: committerStatus(root, { env }), machine: machineCommitter({ env, home: home ?? env.USERPROFILE ?? env.HOME }) },
     stale: sess.stale,
@@ -293,6 +295,8 @@ export function formatOpen(r) {
   }
   if (r.memory) lines.push(memoryLine(r.memory));
   if (r.branch) lines.push(`Dal stratejisi: ${r.branch.strategy}${r.branch.notes.length ? ' — ' + r.branch.notes.join('; ') + ' (align --apply --normalize-branches)' : ''}`);
+  const waiting = formatUnreleased(r.yayim, existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts');
+  if (waiting) lines.push(waiting);
   if (r.committer) lines.push(`Committer: ${formatStatus(r.committer.status, r.committer.machine)}`);
   lines.push(`Denetim: verify ${r.verify.fail ? 'BAŞARISIZ' : 'TAMAM'} (${r.verify.fail} FAIL, ${r.verify.warn} WARN)`);
   for (const f of r.verify.findings.slice(0, 5)) lines.push(`  [${f.severity}] ${f.id} ${f.message}${f.file ? ' → ' + f.file : ''}`);

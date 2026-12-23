@@ -66,16 +66,18 @@ Detaylar: [Kurulum](#bilgisayara-kurulum) · [Komutlar](#komutlar)
 | Skill, plugin, MCP, ekip, hook, izin, eval gibi ihtiyaçlara karar ver; ihtiyaç değişince yeniden sor | `kit.mjs yetenek list` · `karar` · `ekle` |
 | Kararları ve iş sırasını tut | `kit.mjs karar` · `queue` · `adr` |
 | Sohbetin özetini ve dökümünü sakla | `kit.mjs sohbet kaydet --ad <konu>` |
+| Yayımlanmamış işi, önerilen sürümü ve eksik şartları gör | `kit.mjs surum` |
 | Aynı anda birden çok ajan | `kit.mjs session start` (kapsam kilidi, ayrı çalışma ağacı) |
 
 ## Adımlar atlanmasın
 
 Kurallar yalnız metinde kalmaz; yeni projelerde şu kapılar açık gelir:
 
-- Her commit yazılı bir isteğe bağlanır; küçük iş gerekçeyle geçer.
+- Her commit yazılı ve açık bir isteğe, kod işi ayrıca iş sırasındaki bir kayda ya da açık sprint'e bağlanır; küçük iş gerekçeyle geçer.
 - Kod değişikliği başarılı test kanıtı, yeni özellik README ya da kılavuz güncellemesi ister.
 - Günlük iş sürüm dalına, ajan adı commit kimliğine girmez.
 - Mod, dal stratejisi ve paket gibi seçimler kimin verdiğiyle kayıtlıdır; eksik seçimle sürüm çıkmaz.
+- Sürüm numarası değişikliğin türünden önerilir (düzeltme yama, özellik ara numara); çıkması kullanıcının kayıtlı onayını ister. Açılış raporu yayımlanmamış işi sayar.
 - `kit.mjs kapat` denetimden göndermeye kadar sabit sırayla ilerler, kırmızıda durur, kaldığı yerden sürer.
 - Herkese açık işaretlenen depoya başka proje adı, gerçek e-posta ve yerel yol girmez.
 

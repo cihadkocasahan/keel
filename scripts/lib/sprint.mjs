@@ -1,7 +1,8 @@
 // sprint.mjs — sprint yaşam döngüsü: aç, kapat (kapılar → milestone checkpoint → stratejiye göre sürüm), durum.
 //
 //   node kit.mjs sprint open <NNN>      docs/sprint-NNN.md (sprint-plan ile yazılmış) açık sprint olur; tek açık sprint
-//   node kit.mjs sprint close <NNN> [--dry-run] [--no-release] [--tag <ad>] [--message "<özet>"]
+//   node kit.mjs sprint close <NNN> [--dry-run] [--no-release] [--tag <vX.Y.Z>] [--kanit "CI: …; yükseltme: …"] [--message "<özet>"]
+//        0) sürüm şartları (ADR 0041, kapılar açıksa): kullanıcı onayı, numara, CHANGELOG, test ve kanıt; --no-release sürüm istemez
 //        1) kapılar: sprint dosyasının GATES bloğundaki her `komut` (çıkış 0 beklenir) + verify --strict
 //        2) .agents/sprints.json kapandı yazılır; CHANGELOG [Unreleased] girdileri [<tag>] - <tarih> bölümüne taşınır;
 //           checkpoint --milestone sprint-NNN (devir + milestone notu + commit)
@@ -20,6 +21,8 @@ import { verify } from './verify.mjs';
 import { isoLocal } from './util.mjs';
 import { localSession, readSessions } from './session.mjs';
 import { refreshGraph } from './graph.mjs';
+import { sdlcSettings } from './sdlc.mjs';
+import { releaseProblems, unreleased } from './surum.mjs';
 
 export const STATE = '.agents/sprints.json';
 const fail = (message, exitCode = 2) => Object.assign(new Error(message), { exitCode });
@@ -182,7 +185,7 @@ export function assertNoActiveSessions(root, what) {
   throw fail(`${what} dal değiştirir; önce aktif oturumları kapatın (session end --merge ya da session end):\n  ${active.map((x) => `${x.id} (${x.agent}${x.isolated ? `, dal ${x.branch}` : ''})`).join('\n  ')}`);
 }
 
-export async function closeSprint(kitRoot, root, value, { dryRun = false, noRelease = false, tag = '', message = '', log = console.log, runner } = {}) {
+export async function closeSprint(kitRoot, root, value, { dryRun = false, noRelease = false, tag = '', kanit = '', message = '', log = console.log, runner } = {}) {
   const no = sprintNo(value);
   if (!no) throw fail('sprint close: sprint numarası gerekli (ör. 001)');
   const state = readState(root);
@@ -191,20 +194,46 @@ export async function closeSprint(kitRoot, root, value, { dryRun = false, noRele
   const st = readStrategy(root);
   if (st.invalid !== undefined) throw fail(`branchStrategy geçersiz: '${st.invalid}'`);
   const s = STRATEGIES[st.name];
-  const tagName = tag || entry.tag || `sprint-${no}`;
   const repo = isRepo(root);
+  // Kapılar açıkken etiket sürüm numarasıdır ve sürüm kullanıcı onayı ister (ADR 0041).
+  const gated = repo && !noRelease && sdlcSettings(root).enforce;
+  const tagName = tag || entry.tag || (gated && unreleased(root)?.oneri) || `sprint-${no}`;
+  const heading = tagName.replace(/^v(?=\d)/, '');
+  const releaseBlocked = () => {
+    const p = gated ? releaseProblems(root, { tag: tagName, kanit }) : [];
+    if (p.length) { log(`sürüm şartları eksik (${tagName}; sürüm istenmiyorsa --no-release):`); for (const x of p) log(`  - ${x}`); }
+    return p.length > 0;
+  };
   // Sürüm adımı dal değiştirir: paralel oturum varken ortak ağacın altından dal çekilmez (ADR 0025).
   if (repo && !dryRun && !noRelease) assertNoActiveSessions(root, 'sprint kapanışı');
 
+  const commitClose = async ({ rolled, message: text }) => {
+    const { checkpoint } = await import('./checkpoint.mjs');
+    const cp = await checkpoint(kitRoot, { project: root, cwd: root, files: rolled ? [STATE, 'CHANGELOG.md'] : [STATE], milestone: `sprint-${no}`, skipGates: true, internal: true, message: text }, log);
+    if (cp !== 0) log(`SPRINT ${no}: kapanış commit'i atılamadı (checkpoint ${cp}).`);
+    return cp;
+  };
+
   if (entry.status === 'closed') {
     // Önceki kapanışta sürüm adımı kaldıysa yalnız onu yeniden dener.
-    if (!repo || noRelease || dryRun) { log(`sprint ${no} zaten kapalı (${entry.closedAt}).`); return 0; }
-    log(`sprint ${no} kapalı; sürüm adımı yeniden deneniyor`);
+    const tagged = entry.tag && ok(git(root, ['rev-parse', '--verify', '--quiet', `refs/tags/${entry.tag}`]));
+    if (!repo || noRelease || tagged) { log(`sprint ${no} zaten kapalı (${entry.closedAt}).`); return 0; }
+    log(`sprint ${no} kapalı; ${entry.tag ? 'sürüm adımı yeniden deneniyor' : 'sürüm hazırlanıyor'}`);
     if (currentBranch(root) !== s.work) throw fail(`sürüm iş dalından yapılır: ${s.work} (şu an ${currentBranch(root)})`);
+    if (releaseBlocked()) { log(`SPRINT ${no}: sürüm çıkmadı.`); return 1; }
+    if (dryRun) { log(`DRY-RUN: ${tagName} çıkabilir; bir şey yazılmadı.`); return 0; }
+    // Sürümsüz kapanışta [Unreleased] yerinde kalır; sürüm çıkarken numarasını alır.
+    if (entry.tag !== tagName) {
+      Object.assign(entry, { tag: tagName, ...(kanit ? { kanit } : {}) });
+      writeState(root, state);
+      const cp = await commitClose({ rolled: rollChangelog(root, heading), message: message || `chore(release): ${heading}` });
+      if (cp !== 0) return 1;
+    }
     return release(root, { no, tag: tagName, strategy: st.name, log });
   }
 
   log(`sprint ${no} kapanışı (${st.name})`);
+  if (releaseBlocked()) { log(`SPRINT ${no}: kapanmadı.`); return 1; }
   if (repo) {
     const branch = currentBranch(root);
     if (branch !== s.work) throw fail(`sprint kapanışı iş dalında yapılır: ${s.work} (şu an ${branch || 'ayrık HEAD'})`);
@@ -216,24 +245,21 @@ export async function closeSprint(kitRoot, root, value, { dryRun = false, noRele
   const gates = await runGates(root, no, { log, runner });
   if (gates.some((g) => !g.ok)) { log(`SPRINT ${no}: kapılar kırmızı — kapanmadı.`); return 1; }
   if (dryRun) {
-    const n = rollChangelog(root, tagName, { dryRun: true });
-    if (n) log(`  CHANGELOG: [Unreleased] altındaki ${n} satır [${tagName}] bölümüne taşınacak`);
+    const n = noRelease ? 0 : rollChangelog(root, heading, { dryRun: true });
+    if (n) log(`  CHANGELOG: [Unreleased] altındaki ${n} satır [${heading}] bölümüne taşınacak`);
     log(`DRY-RUN: kapılar yeşil; kapanış, commit ve sürüm (${noRelease || !repo ? 'yok' : tagName}) yazılmadı.`);
     return 0;
   }
 
   Object.assign(entry, { status: 'closed', closedAt: isoLocal(), strategy: st.name, gates: gates.map((g) => ({ gate: g.gate, ok: g.ok })) });
-  if (repo && !noRelease) entry.tag = tagName;
+  if (repo && !noRelease) Object.assign(entry, { tag: tagName, ...(kanit ? { kanit } : {}) });
   writeState(root, state);
-  // Sürüm notu: Unreleased girdileri sprint bölümüne geçer (tag ile aynı ad); kapanış commit'ine girer.
-  const rolled = rollChangelog(root, tagName);
-  if (rolled) log(`  CHANGELOG: ${rolled} satır [${tagName}] bölümüne taşındı`);
+  // Sürüm notu: Unreleased girdileri sürüm bölümüne geçer ve kapanış commit'ine girer; sürümsüz kapanışta yerinde kalır.
+  const rolled = noRelease ? 0 : rollChangelog(root, heading);
+  if (rolled) log(`  CHANGELOG: ${rolled} satır [${heading}] bölümüne taşındı`);
   if (!repo) { log(`sprint ${no} kapandı (git yok: commit ve sürüm atlandı).`); return 0; }
 
-  const { checkpoint } = await import('./checkpoint.mjs');
-  const cp = await checkpoint(kitRoot, { project: root, cwd: root, files: rolled ? [STATE, 'CHANGELOG.md'] : [STATE], milestone: `sprint-${no}`, skipGates: true, internal: true,
-    message: message || `chore: close sprint ${no}` }, log);
-  if (cp !== 0) { log(`SPRINT ${no}: kapanış commit'i atılamadı (checkpoint ${cp}).`); return 1; }
+  if (await commitClose({ rolled, message: message || `chore: close sprint ${no}` }) !== 0) return 1;
   if (noRelease) { log(`SPRINT ${no}: kapandı; sürüm adımı istenmedi.`); return 0; }
   const rc = release(root, { no, tag: tagName, strategy: st.name, log });
   log(rc === 0 ? `SPRINT ${no}: kapandı · ${tagName}` : `SPRINT ${no}: kapandı, sürüm adımı kaldı — düzelt, sonra yeniden: sprint close ${no}`);
@@ -258,7 +284,7 @@ export async function runSprintCli(o) {
   const str = (v) => (v === undefined || v === true ? '' : String(v));
   try {
     if (action === 'open') return openSprint(root, o._[1] ?? str(o.no));
-    if (action === 'close') return await closeSprint(o.kitRoot, root, o._[1] ?? str(o.no), { dryRun: !!o['dry-run'], noRelease: !!o['no-release'], tag: str(o.tag), message: str(o.message) });
+    if (action === 'close') return await closeSprint(o.kitRoot, root, o._[1] ?? str(o.no), { dryRun: !!o['dry-run'], noRelease: !!o['no-release'], tag: str(o.tag), kanit: str(o.kanit), message: str(o.message) });
     if (action === 'status') return sprintStatus(root);
     console.error('sprint: kullanım — sprint open <NNN> | close <NNN> [--dry-run] [--no-release] [--tag <ad>] [--message ..] | status');
     return 2;

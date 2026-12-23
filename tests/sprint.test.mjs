@@ -14,11 +14,12 @@ const node = (cli, args, cwd) => spawnSync(process.execPath, [cli, ...args], { e
 const git = (cwd, args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
 const out = (r) => r.stdout + r.stderr;
 
+// Sürüm onayı ve şartları tests/surum.test.mjs'de; burada dal ve kapanış mekaniği kapısız ölçülür.
 async function withSprint(strategy, gate, fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-sprint-'));
   const root = path.join(tmp, 'p');
   try {
-    const r = node(kitCli, ['init', 'Sprint Proje', '--path', root, '--git', '--branch-strategy', strategy, '--non-interactive'], kit);
+    const r = node(kitCli, ['init', 'Sprint Proje', '--path', root, '--git', '--branch-strategy', strategy, '--non-interactive', '--no-sdlc'], kit);
     assert.equal(r.status, 0, out(r));
     git(root, ['config', 'user.name', 'test']);
     git(root, ['config', 'user.email', 'test@example.invalid']);

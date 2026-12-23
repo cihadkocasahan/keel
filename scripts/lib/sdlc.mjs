@@ -1,13 +1,15 @@
 // sdlc.mjs — zorunlu SDLC kapıları (künyede `sdlc.enforce: true` iken; 0.43.0 göçü var olan projelerde açar).
 // checkpoint her commit'ten önce çağırır; kapı kırmızıysa commit atılmaz.
 //   dal     : develop-master ve gitflow'da günlük commit sürüm dalına (master) gitmez; sürüm kapanışı --milestone ile.
-//   talimat : her commit talimat defterine bağlanır (--talimat T-…); küçük iş --trivial "<neden>" (ADR 0037).
+//   talimat : her commit talimat defterindeki açık bir kayda bağlanır (--talimat T-…); küçük iş --trivial "<neden>" (ADR 0037, 0041).
+//   iş      : feat, fix, refactor, perf sıradaki bir işe ya da açık sprint'e bağlanır (`Work: Q-…|SPR-…`, ADR 0041).
 // Yalnız kitin kendi bakım commit'leri (chore(kit), kit hizalaması), birleştirme, geri alma ve ilk commit talimatsız geçer.
 // Aynı kural .githooks/commit-msg'de de çalışır (adim commit-msg); düz git commit kapıyı atlayamaz.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { readStrategy, STRATEGIES } from './branch.mjs';
+import { baseFor, talimatFindings, workFindings, workIds } from './is-birimi.mjs';
 
 export const WORK_TYPES = ['feat', 'fix', 'refactor', 'perf'];
 
@@ -24,6 +26,7 @@ const currentBranch = (root) => {
 };
 
 const AUTOMATIC = /^(Merge |Revert |revert(\([^)]*\))?!?:|chore\(kit\)!?:|chore: align project with agent kit|chore\(release\)!?:)/;
+export const commitType = (text) => (/^([a-z]+)(\([^)]*\))?!?:/.exec(String(text)) ?? [])[1] ?? '';
 const LINKED = /^(Talimat: T-\d{8}-\d{2,3}|Trivial: \S|Milestone: \S)/m;
 
 function branchFinding(root) {
@@ -38,28 +41,35 @@ function branchFinding(root) {
 // Hazır commit mesajının bulguları. hook: kapı açıksa dal da ölçülür; birleştirme ve ilk commit geçer.
 export function commitMessageFindings(text, { root = '', hook = false } = {}) {
   const body = String(text).split(/\r?\n/).filter((l) => !l.startsWith('#')).join('\n').trim();
-  if (AUTOMATIC.test(body)) return [];
+  if (/^(Merge |Revert )/.test(body)) return [];
+  const out = [];
   if (hook) {
     if (!sdlcSettings(root).enforce) return [];
     const ref = (name) => spawnSync('git', ['-C', root, 'rev-parse', '--verify', '--quiet', name]).status === 0;
-    if (ref('MERGE_HEAD') || ref('CHERRY_PICK_HEAD') || ref('REVERT_HEAD') || !ref('HEAD')) return [];
+    if (['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'REBASE_HEAD'].some(ref) || !ref('HEAD')) return [];
+    const base = baseFor(root, body);
+    const line = (key) => [...body.matchAll(new RegExp(`^${key}: (.+)$`, 'gm'))].map((m) => m[1]).join(' ');
+    out.push(...talimatFindings(root, line('Talimat').match(/T-\d{8}-\d{2,3}/g) ?? [], { base }));
+    if (WORK_TYPES.includes(commitType(body)) && !/^(Trivial|Milestone): \S/m.test(body)) out.push(...workFindings(root, workIds(line('Work')), { base }).map((x) => `${x} (gövdeye "Work: <kimlik>" ya da "Trivial: <neden>"; checkpoint kendisi yazar)`));
   }
-  const out = [];
+  if (AUTOMATIC.test(body)) return out;
   if (hook && !/^Milestone: \S/m.test(body)) { const b = branchFinding(root); if (b) out.push(b); }
   if (!LINKED.test(body)) out.push('talimat: commit talimat defterine bağlanmalı — kit.mjs talimat add, sonra gövdeye "Talimat: T-YYYYMMDD-NN" (checkpoint --talimat yazar); küçük iş için "Trivial: <neden>"');
   return out;
 }
 
-// Kapı bulguları (boşsa geçer). o: { message, talimat: [], trivial, milestone }
+// Kapı bulguları (boşsa geçer). o: { message, talimat: [], work: [], trivial, milestone }
 export function sdlcFindings(root, o) {
   if (!sdlcSettings(root).enforce) return [];
   const out = [];
   if (!o.milestone) { const b = branchFinding(root); if (b) out.push(b); }
   const message = String(o.message ?? '');
   if (!o.milestone && !(o.talimat ?? []).length && !String(o.trivial ?? '').trim() && !AUTOMATIC.test(message)) {
-    const type = (message.match(/^([a-z]+)(\([^)]*\))?!?:/) ?? [])[1] ?? 'bu';
+    const type = commitType(message) || 'bu';
     out.push(`talimat: "${type}" commit'i talimat defterine bağlanır — önce kit.mjs talimat add, sonra --talimat T-…; küçük iş için --trivial "<neden>"`);
   }
+  out.push(...talimatFindings(root, o.talimat ?? []));
+  if (!o.milestone && !String(o.trivial ?? '').trim() && WORK_TYPES.includes(commitType(message))) out.push(...workFindings(root, o.work ?? []));
   return out;
 }
 
@@ -75,13 +85,26 @@ export function enableSdlc(root, { dryRun = false, value = true } = {}) {
   try { card = JSON.parse(raw.replace(/^﻿/, '')); } catch { return false; }
   // Kapı açık ama başlangıç anı yazılmamış (kit < 0.48): iz denetimi bu andan başlar.
   if (card.sdlc?.enforce === true && !card.sdlc.since && value === true) {
-    if (!dryRun) { card.sdlc.since = new Date().toISOString(); writeFileSync(file, JSON.stringify(card, null, 2) + (raw.includes('\r\n') ? '\r\n' : '\n')); }
+    if (!dryRun) { card.sdlc.since = new Date().toISOString(); card.sdlc.isBirimi = card.sdlc.since; writeFileSync(file, JSON.stringify(card, null, 2) + (raw.includes('\r\n') ? '\r\n' : '\n')); }
     return true;
   }
   if (card.kind === 'kit' || (value === true && card.sdlc && typeof card.sdlc.enforce === 'boolean')) return false;
   if (!dryRun) {
-    card.sdlc = { ...(card.sdlc ?? {}), enforce: value, ...(value ? { since: new Date().toISOString() } : {}) };
+    const now = new Date().toISOString();
+    card.sdlc = { ...(card.sdlc ?? {}), enforce: value, ...(value ? { since: now, isBirimi: now } : {}) };
     writeFileSync(file, JSON.stringify(card, null, 2) + (raw.includes('\r\n') ? '\r\n' : '\n'));
   }
+  return true;
+}
+
+// İş birimi ve sürüm denetiminin geçmişe bakmaya başladığı an (0.49.0 göçü): önceki commit ve etiketler sorulmaz.
+export function startWorkUnits(root, { dryRun = false } = {}) {
+  const file = path.join(root, 'agent.config.json');
+  if (!existsSync(file)) return false;
+  const raw = readFileSync(file, 'utf8');
+  let card;
+  try { card = JSON.parse(raw.replace(/^﻿/, '')); } catch { return false; }
+  if (card.sdlc?.enforce !== true || card.sdlc.isBirimi) return false;
+  if (!dryRun) { card.sdlc.isBirimi = new Date().toISOString(); writeFileSync(file, JSON.stringify(card, null, 2) + (raw.includes('\r\n') ? '\r\n' : '\n')); }
   return true;
 }

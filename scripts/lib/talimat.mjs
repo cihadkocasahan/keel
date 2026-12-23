@@ -8,6 +8,7 @@
 //   node <bin>/kit.mjs talimat add --said "<söylenen>" --understood "<anlaşılan>" --plan "<plan>" --done-when "<ölçüt>" [--session <id>]
 //   node <bin>/kit.mjs talimat duzelt <T-…> --understood "<doğrusu>"   (yanlış anlaşıldıysa; ilk anlayış silinmez)
 //   node <bin>/kit.mjs talimat done <T-…> --result "<ne yapıldı>" --evidence "<commit/CI/test>"
+//   node <bin>/kit.mjs talimat ac <T-…> --note "<neden>"   (kapalı kaydı yeniden açar; önceki sonuç düzeltme satırında kalır)
 //   node <bin>/kit.mjs talimat drop <T-…> --note "<neden>"
 //   node <bin>/kit.mjs talimat check      (0 temiz, 2 bulgu)
 //
@@ -217,6 +218,17 @@ export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, 
       log(`${e.id}: düzeltme eklendi (ilk anlayış duruyor)`);
       return 0;
     }
+    case 'ac': {
+      const e = find();
+      if (!e) { err(`talimat ac: kayıt yok: ${id ?? '(kimlik ver)'}`); return 2; }
+      if (e.state === 'açık') { log(`${e.id}: zaten açık`); return 0; }
+      if (!str(note)) { err('talimat ac: --note "<neden>" zorunlu; ayrı istekse yeniden açma, talimat add ile yeni kayıt yaz'); return 2; }
+      e.correction = [e.correction, `${today()}: yeniden açıldı — ${one(note)} (önceki durum: ${e.state}${e.result ? `, ${e.result}` : ''}${e.evidence ? `; kanıt: ${e.evidence}` : ''})`].filter(Boolean).join(' → ');
+      Object.assign(e, { state: 'açık', result: '', evidence: '' });
+      saveLedger(root, entries);
+      log(`${e.id}: açık`);
+      return 0;
+    }
     case 'done': case 'drop': {
       const e = find();
       if (!e) { err(`talimat ${cmd}: kayıt yok: ${id ?? '(kimlik ver)'}`); return 2; }
@@ -241,7 +253,7 @@ export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, 
       return p.length ? 2 : 0;
     }
     default:
-      err(`talimat: bilinmeyen alt komut: ${cmd} (list | add | duzelt | done | drop | check)`);
+      err(`talimat: bilinmeyen alt komut: ${cmd} (list | add | duzelt | ac | done | drop | check)`);
       return 2;
   }
 }

@@ -11,6 +11,8 @@
       ".agents/bin/lib/workspace.mjs": "scripts/lib/workspace.mjs",
       ".agents/bin/lib/mode.mjs": "scripts/lib/mode.mjs",
       ".agents/bin/lib/sdlc.mjs": "scripts/lib/sdlc.mjs",
+      ".agents/bin/lib/is-birimi.mjs": "scripts/lib/is-birimi.mjs",
+      ".agents/bin/lib/surum.mjs": "scripts/lib/surum.mjs",
       ".agents/bin/lib/discover.mjs": "scripts/lib/discover.mjs",
       ".agents/modes/desktop-delphi.json": "modes/desktop-delphi.json",
       ".agents/modes/generic.json": "modes/generic.json",

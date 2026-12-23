@@ -119,3 +119,15 @@
 - **Bitti ölçütü:** her kapının kapısız kırmızı testi var; tüm testler ve verify --strict yeşil; commit'ler develop'ta ve yerel depoda; master, etiket ve GitHub'a gönderme yok
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 06:14
+
+## T-20261223-06 · bitti
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** Az önceki yapılanlar neden sprint dışı, neden Keel'in yapısından ayrı; açık mı var
+- **Anlaşılan:** 0.48.0-0.48.3 sürümleri Keel'in kendi planlama düzeni dışında çıktı; atlananlar geçmiş yeniden yazılmadan tek kayıtta dursun
+- **Plan:** Atlanan adımları ve nedenlerini bu kayda yaz, commit geçmişine dokunma
+- **Bitti ölçütü:** Atlananlar ve nedenleri tek kayıtta
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 06:30
+- **Sonuç:** Geriye dönük tek kayıt. Atlananlar: 0.48.0, 0.48.1, 0.48.2 ve 0.48.3 için iş sırası kaydı ve sprint açılmadı; ba63acd ve e6474e5 kapanmış T-20261223-02 kaydına bağlandı; install --list ve Node denetimi gibi ayrı istekler aynı kayda yazıldı; sürüm numaraları yazılı kural olmadan seçildi. Neden: iş sırası adımı yalnız uyarıydı, commit-msg yalnız kimliğin biçimine bakıyordu, sürüm kuralı yoktu. Kapılar 0.49.0'da eklendi, geçmiş değiştirilmedi
+- **Kanıt:** ba63acd, e6474e5, ADR 0041

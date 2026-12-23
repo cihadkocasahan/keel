@@ -43,7 +43,8 @@ metadata:
    - Sonra `queue start` ve işe başla. Kullanıcı "onay almadan sırayla devam" dediyse sormadan devam et.
 6. **Kapanışta** aktif iş bitmediyse aktif kalır; devirde (`session-close`) aktif işi ve sıradaki ilk işi yaz.
 7. **Bağları yaz (ADR 0029).** Her iş `Q-NNN` kimliği taşır. İşin dayandığı karar, sprint, spec ya da plan varsa ekle: `queue add "<iş>" --refs "ADR-0029, SPR-003"` ya da sonradan `queue link <n|aktif|Q-NNN> <kimlik...>` (`--clear` siler). Bağlar `node scripts/kit.mjs graph` ile haritaya girer; ajan bağlamı için `graph --format toon --focus <kimlik>`, tavsiyeler için `graph check`. Olmayan kimliğe bağ `verify` R35'te FAIL verir.
-8. Eski düzende kuyruk `.agents/user-profile.md` → Bekleyen Kuyruk altındaysa: `node scripts/kit.mjs queue import` (kayıpsız taşır; `upgrade` de yapar).
+8. **Kod işi kayıtsız kalmaz (ADR 0041).** Commit aktif işe kendiliğinden bağlanır; bu yüzden işe başlamadan `queue add` ve `queue start` koş. Kapanmış ya da henüz sıraya alınmamış kayda commit bağlanmaz.
+9. Eski düzende kuyruk `.agents/user-profile.md` → Bekleyen Kuyruk altındaysa: `node scripts/kit.mjs queue import` (kayıpsız taşır; `upgrade` de yapar).
 <!-- @end -->
 
 ## 4. Çıktılar

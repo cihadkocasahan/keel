@@ -66,16 +66,18 @@ Details: [Installation](#installation) · [Commands](#commands)
 | Decide on skills, plugins, MCP servers, teams, hooks, permissions, evals and more; reopened when the project changes | `kit.mjs yetenek list` · `karar` · `ekle` |
 | Keep decisions and the work queue | `kit.mjs karar` · `queue` · `adr` |
 | Save a chat summary and transcript | `kit.mjs sohbet kaydet --ad <topic>` |
+| See unreleased work, the proposed version and missing conditions | `kit.mjs surum` |
 | Several agents at once | `kit.mjs session start` (scope lock, separate worktree) |
 
 ## Steps cannot be skipped silently
 
 Rules do not live only in prose. New projects start with these gates on:
 
-- Every commit links to a written request; small work passes with a stated reason.
+- Every commit links to a written, open request, and code work also links to a queued item or an open sprint; small work passes with a stated reason.
 - Code changes need passing test evidence, and a new feature needs a README or guide update.
 - Daily work stays off the release branch, and agent names stay out of the commit identity.
 - Choices such as mode, branch strategy and packs record who made them; a release stops while one is missing.
+- The version number is proposed from the kind of change (fix: patch, feature: minor), and a release needs the user's recorded approval. The opening report counts unreleased work.
 - `kit.mjs kapat` closes a session in a fixed order from audit to push, stops on red and resumes where it stopped.
 - Other project names, real e-mail addresses and local paths cannot enter a repository marked public.
 
