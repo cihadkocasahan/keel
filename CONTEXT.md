@@ -1,10 +1,11 @@
 # CONTEXT — keel
 
 > Canlı durum dosyası. Her oturum açılışında okunur, her dilim kapanışında güncellenir.
-> Son güncelleme: 2026-12-22 · Sürüm: 0.48.0
+> Son güncelleme: 2026-12-23 · Sürüm: 0.48.3
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **Sürüm 0.48.3 (2026-12-23):** develop master'a birleşti ve `v0.48.3` etiketlendi; 0.34.0 sonrası birikmiş değişiklikler CHANGELOG'da bu başlık altında. 0.48.1–0.48.3 düzeltmeleri: yükseltmede kaybolan kapı ayarı, full projede paylaşım kapısı, `install --list` ve Node denetimi.
 - **Oturum kapanışı, belge, paylaşım ve yetenek (2026-12-23, ADR 0038–0040):** `kit.mjs kapat` tek zincir; yeni özellik kullanıcı belgesi ister; `adim gizli` proje adı ve kişisel bilgiyi durdurur; `kit.mjs yetenek` 20 alanın kararını tutar, yeni kanıtta yeniden açar.
 - **Adım denetimi ve sohbet kaydı (2026-12-23, ADR 0036, 0037, 0.48.0):** `kit.mjs adim` her adım ve seçimin zorlanıp zorlanmadığını gösterir; checkpoint, commit-msg, kapanış ve sürüm eksikte durur. `kit.mjs sohbet` ve `sohbet-kaydi` skill'i dökümü yerelde, özeti git'te tutar. 0.48.0 göçü kapısı yazılı olmayan projelerde kapıları açar.
 - **Committer guard (2026-12-22, ADR 0034, R13):** ajanlar kullanıcı kimliğiyle commit atar. `kit.mjs committer` kimliği makine geneline (`keel/config.json` → `committer`) bir kez kaydeder. Kapılar: `checkpoint` commit öncesi `guardCommitter` (ajan/eksik kimliği makine kaydıyla depo config'ine yazar, yoksa durur), `.githooks/pre-commit` → `committer --check` (düz `git commit` dahil), `verify` R37 WARN (ajan kimliği), `open` `Committer:` satırı, `commit-msg` ajan imzasını commit'i durdurarak reddeder. `init`/`init-full` bootstrap commit'i `agent-kit` yerine çözülen kullanıcı kimliğini kullanır; `KEEL_ALLOW_AGENT_COMMITTER=1` acil geçiş. Test: `tests/committer.test.mjs` (9 test).
@@ -28,7 +29,6 @@
 - **ADR 0016 dilim 2a — TAMAM (2026-12-12):** `kit.mjs index` ve `kit.mjs init` Node'da; `init-project.ps1` varsayılanı `lite`, yeni lite projeyi Node'a devreder (`-Legacy` PowerShell yolu). `tests/init-parity.ps1` boş, Rust, Python ve `--git` senaryolarında iki init'in aynı projeyi kurduğunu ölçer. `INDEX.md` artık Git dışı `docs/team` klasörüne bakmıyor (CI'da hep bayat çıkıyordu); CI Node 22.
 - **Kalıcı iş akışı:** `scripts/workflow.mjs` kit, Lite ve Full projelerde kullanılabilir. Uygulama ve inceleme ayrı adımlar, durum yerelde kalıcı. Özel tarifler `.devin/workflows/` altında tutulur.
 - **Dağıtım ve devir (2026-12-09):** 12 dış projede doğrulama ve CLI sorgusu geçti; değişiklikler yerel ağaçlarda. `scripts/workflow.ps1` PowerShell girişi eklendi; `List` dış kopyalarda doğrulandı.
-
 - **Agent Plugins 1.0.0 (0.34.1) — TAMAMLANDI:** `plugin.json` (name `agent-env-setup`, v0.34.1, author object, keywords) ve `mcp.json` (stdio, `node mcp/kit-server.mjs`) köke eklendi. 20 skills SKILL.md frontmatter (`name`+`description`) zaten uygundu, değişiklik gerekmedi. `AGENTS.md` §4 klasör haritası güncellendi.
 - **Aşama:** Fabrika + denetim + kalite katmanı tamam. MCP yüzeyi (9 araç) çalışıyor; uçtan uca akış `flow-test.ps1` ile CI'da doğrulanıyor. Türe göre kalite denetimi `quality-review` skill'i olarak eklendi. **Hizalanma katmanı** eklendi: `alignment-test.ps1` taze ajanın projeyi yalnızca dosyalardan okuyabildiğini 28 kontrolle kanıtlıyor; proje sözleşmesi “İlk komut” satırı ve platform vaadi taşıyor. **Yeniden üretim** eklendi: `rebuild-project.ps1` projeyi kendi `recipe/` tarifinden sıfırdan üretiyor; aynı tariften iki üretim birebir aynı çıktı verdi. **Kabuk yedeği** eklendi: “İlk komut” bash için `powershell.exe -File ./scripts/verify.ps1` eşdeğerini ve “powershell yoksa risk yaz” kuralını taşıyor.
 - **Ürün kabulü:** Yaşam döngüsü, bootstrap ve `quality-review` güncellendi. Lite/full init, önizleme, hizalama ve Review/Release kanıtı geçici örneklerde doğrulandı.
@@ -116,5 +116,5 @@
 
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
-Ürünleri 0.48.0'a tek tek yükselt: `node scripts/kit.mjs upgrade <proje> --dry-run`, planı oku, uygula, `adim list` eksiklerini kullanıcıya sor. Değerlendirilecek: `sourceKit` yolu makinede yoksa upgrade bulunan kitin yolunu yazsın.
+Ürünleri 0.48.3'e tek tek yükselt: `node scripts/kit.mjs upgrade <proje> --dry-run`, planı oku, uygula, `adim list` eksiklerini kullanıcıya sor. Değerlendirilecek: `sourceKit` yolu makinede yoksa upgrade bulunan kitin yolunu yazsın.
 <!-- @end -->

@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.48.3] - 2026-12-23
+
 - **Kurulum ve Node denetimi (0.48.3):** README'de yazan ama çalışmayan `install --list` eklendi; Node 18 altı açık hatayla durur; kapıları açık projede Node yoksa commit sessizce geçmek yerine durur. (T-20261223-02)
 - **Paylaşım kapısı full projeyi kit sanıyordu (0.48.2):** full profilli özel projede proje adı ve e-posta commit'i durduruyordu; artık künyenin türüne bakılır. (T-20261223-02)
 - **Yükseltmede kaybolan kapı ayarı (0.48.1):** `upgrade`, göçün künyeye yazdığı `sdlc` ayarını göçten önce okuduğu kopyayla eziyordu; 0.43.0 ve 0.48.0 göçleri bu yüzden projelerde kapıları açamadı. Künye göçten sonra yeniden okunuyor; 0.48.1 göçü ayarı geri yazar. CI yalnız develop'ta ve PR'larda koşar. (T-20261223-02)

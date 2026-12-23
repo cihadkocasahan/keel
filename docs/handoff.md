@@ -2,8 +2,8 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-23
-- **Son iş:** feat: enforce steps, choices, docs and session closing (ADR 0036-0040)
-- **Durum:** develop 0.48.0; kitin kendi kapıları açık (`sdlc.enforce`). Git geçmişinden proje adları ve kişisel bilgiler temizlenince commit kimlikleri değişti: eski klonlar yeniden klonlanır.
+- **Son iş:** chore(release): 0.48.3
+- **Durum:** develop ve master 0.48.3, etiket `v0.48.3`; kitin kendi kapıları açık (`sdlc.enforce`). Git geçmişinden proje adları ve kişisel bilgiler temizlenince commit kimlikleri değişti: eski klonlar yeniden klonlanır.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
 - `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `kit.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.
@@ -54,17 +54,18 @@
 - 2026-12-22 — docs(handoff): close session — queue Q-016, lifecycle distribution note
 - 2026-12-22 — feat(session): inter-session mailbox — send/ask/inbox/reply over .agents/sessions/mail.jsonl, heartbeat/start/checkpoint surface, release --to handover (Q-009, ADR 0033 SPR-004 stage 1)
 - 2026-12-23 — feat: enforce steps, choices, docs and session closing (ADR 0036-0040)
+- 2026-12-23 — chore(release): 0.48.3
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
-- `v0.47.0` etiketlendi (2026-12-21); CHANGELOG'da `[0.47.0]` sürüm başlığı henüz ayrılmadı — istenirse `kit.mjs fill changelog` ile düzenlenir.
+- CHANGELOG'da 0.34.0 ile 0.48.3 arasındaki sürümlerin ayrı başlığı yok; hepsi `[0.48.3]` altında, ara sürüm numaraları maddelerin içinde yazılı.
 - Projelerde kullanıcı kararı bekleyenler: eski `scripts/*.ps1` kit kopyaları (silme adayı), bazı projelerde açık Devin oturumu, `branchStrategy` farkı (master'da çalışılıyor), eski mutlak yol referansı ve başka işle karışık commit'siz çalışma ağaçları (adlar genelleştirildi).
 - Kit eksikleri sırada: Q-013 (bayat sourceKit yolu — Değerlendirilecek), `queue done Q-NNN` aktif işte çalışmıyor.
 - Q-016 eklendi (Değerlendirilecek): ölü/sahipsiz yer taraması — codedna dead-code + knip/vulture.
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-Ürünleri 0.48.0'a tek tek yükselt: `node scripts/kit.mjs upgrade <proje> --dry-run`, planı oku, uygula, `adim list` eksiklerini kullanıcıya sor. Değerlendirilecek: `sourceKit` yolu makinede yoksa upgrade bulunan kitin yolunu yazsın.
+Ürünleri 0.48.3'e tek tek yükselt: `node scripts/kit.mjs upgrade <proje> --dry-run`, planı oku, uygula, `adim list` eksiklerini kullanıcıya sor. Değerlendirilecek: `sourceKit` yolu makinede yoksa upgrade bulunan kitin yolunu yazsın.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->
