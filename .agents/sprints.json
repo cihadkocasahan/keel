@@ -60,9 +60,30 @@
     {
       "no": "007",
       "file": "docs/sprint-007.md",
-      "status": "open",
+      "status": "closed",
       "openedAt": "2026-12-23T16:04:14",
-      "strategy": "develop-master"
+      "strategy": "develop-master",
+      "closedAt": "2026-12-23T16:13:13",
+      "gates": [
+        {
+          "gate": "node --test tests/init-full.test.mjs tests/adim.test.mjs tests/is-birimi.test.mjs",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/kit.mjs doc-check --strict",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/kit.mjs alignment-test",
+          "ok": true
+        },
+        {
+          "gate": "verify --strict",
+          "ok": true
+        }
+      ],
+      "tag": "v0.50.1",
+      "kanit": "CI: 51339081694 (15b2989) iki işte yeşil; yükseltme: v0.50.0 full proje 0.50.1'e, 0 FAIL; inceleme: bağımsız ajan, engel yok, bulgular düzeltildi (15b2989), düzeltmeler yalnız testle doğrulandı; linux: 347/347; windows: 347/347"
     }
   ]
 }

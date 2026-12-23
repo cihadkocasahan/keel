@@ -526,28 +526,28 @@
       "type": "queue",
       "title": "v0.50.0 sürümünü çıkar",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.1/isler.md"
     },
     {
       "id": "Q-036",
       "type": "queue",
       "title": "GitHub Linux koşusundaki kararsız adim testi: aynı saniyedeki commit kapıdan kaçıyor",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.1/isler.md"
     },
     {
       "id": "Q-037",
       "type": "queue",
       "title": "Full profil Keel'in kendi arşiv, ders, sprint ve ekosistem kaydını yeni projeye kopyalıyor",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.1/isler.md"
     },
     {
       "id": "Q-038",
       "type": "queue",
       "title": "README: şemada binişme, ekran görüntüleri",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.1/isler.md"
     },
     {
       "id": "Q-039",
@@ -602,7 +602,7 @@
       "id": "SPR-007",
       "type": "sprint",
       "title": "SPR-007 · v0.50.1 düzeltme sürümü kullanıcı onayıyla ve iki sistemde yeşil testle çıkar.",
-      "status": "open",
+      "status": "closed",
       "path": "docs/sprint-007.md"
     }
   ],

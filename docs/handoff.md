@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-23
-- **Son iş:** docs: update the chat summary for the 0.50.1 release
+- **Son iş:** [milestone sprint-007] chore: close sprint 007
 - **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; kitin kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -70,6 +70,7 @@
 - 2026-12-23 — fix: do not skip a commit made in the second the gates opened
 - 2026-12-23 — fix: write a project README on full installs and prepare 0.50.1
 - 2026-12-23 — docs: update the chat summary for the 0.50.1 release
+- 2026-12-23 — [milestone sprint-007] chore: close sprint 007
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
