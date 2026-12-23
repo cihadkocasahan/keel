@@ -84,7 +84,7 @@ export function listMigrations(kitRoot) {
 }
 
 // Diskteki dosya girdiyle aynı içerik mi (satır sonu farkı yok sayılır; manifest.mjs sameContent).
-const sameOnDisk = (abs, entry) => sameContent(readFileSync(abs), entry);
+export const sameOnDisk = (abs, entry) => sameContent(readFileSync(abs), entry);
 
 function kitBytes(kitRoot, profile, rewrites, rel, entry) {
   if (profile === 'full') return readFileSync(path.join(kitRoot, rel));
@@ -163,9 +163,15 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
     if (!existsSync(abs)) continue;
     const edited = !sameOnDisk(abs, entry);
     // Kitin eskiden yanlışlıkla kopyaladığı kayıt (sprint, ders): proje kendi satırını yazdıysa artık projenindir, yerinde kalır.
-    if (edited && local.test(rel)) continue;
+    if (edited && local.test(rel)) {
+      manual.push({ path: rel, reason: 'projenin kaydı olarak yerinde kaldı; içinde kitin eski satırları da olabilir (sprint numarası, ders) — sana ait olmayanı sil' });
+      continue;
+    }
     actions.push({ path: rel, action: 'retire', owner: 'kit', edited });
     if (edited) manual.push({ path: rel, reason: `kitten kaldırıldı, elle değiştirilmişti; arşive taşındı (${archive}/${rel}) — gerekiyorsa projeye özel yere geri al` });
+  }
+  if (profile === 'full' && existsSync(path.join(target, 'README.md')) && /assets\/logo\.svg" alt="Keel"/.test(readText(path.join(target, 'README.md')))) {
+    manual.push({ path: 'README.md', reason: 'eski kurulum kitin README\'sini kopyalamış; projeyi anlatan kendi metninle değiştir' });
   }
   // Eski sürümlerin bıraktığı <yol>.kit-new dosyaları da arşive toplanır.
   for (const rel of new Set([...Object.keys(lock.files), ...Object.keys(manifest.files)])) {

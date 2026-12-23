@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 38,
+  "queueLastId": 39,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -546,6 +546,13 @@
       "id": "Q-038",
       "type": "queue",
       "title": "README: şemada binişme, ekran görüntüleri",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-039",
+      "type": "queue",
+      "title": "v0.50.1 sürümünü çıkar",
       "status": "active",
       "path": ".agents/queue.md"
     },
@@ -590,6 +597,13 @@
       "title": "SPR-006 · v0.50.0 kullanıcı onayıyla, iki sistemde yeşil testle ve bağımsız incelemeyle çıkar.",
       "status": "closed",
       "path": "docs/sprint-006.md"
+    },
+    {
+      "id": "SPR-007",
+      "type": "sprint",
+      "title": "SPR-007 · v0.50.1 düzeltme sürümü kullanıcı onayıyla ve iki sistemde yeşil testle çıkar.",
+      "status": "planned",
+      "path": "docs/sprint-007.md"
     }
   ],
   "edges": [
@@ -1426,6 +1440,46 @@
     {
       "from": "SPR-006",
       "to": "Q-035",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-007",
+      "to": "ADR-0045",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-007",
+      "to": "ADR-0050",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-007",
+      "to": "Q-036",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-007",
+      "to": "Q-036",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-007",
+      "to": "Q-037",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-007",
+      "to": "Q-037",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-007",
+      "to": "Q-038",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-007",
+      "to": "Q-038",
       "kind": "scope"
     }
   ]

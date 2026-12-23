@@ -76,14 +76,14 @@ export function sdlcFindings(root, o) {
 
 export const sdlcEnabledHint = (root) => existsSync(path.join(root, 'agent.config.json')) && sdlcSettings(root).enforce;
 
-// Künyede sdlc alanı yoksa zorunlu kapıları açar (init ve 0.43.0 göçü). Kullanıcı `enforce: false` yazdıysa dokunmaz.
 // Denetimin başlangıç anı. Git tarihi saniyeye yuvarlıdır: son commit bu saniyedeyse sonraki saniye yazılır.
-// Böylece beforeSince eski commit'i sormaz, kapılar açıldıktan sonraki commit'i de kaçırmaz.
+// Böylece beforeSince eski commit'i sormaz. Aynı saniyede hem önce hem sonra commit varsa sonraki ayırt edilemez, sorulmaz.
 function startMoment(root) {
-  const now = Date.now(), r = spawnSync('git', ['-C', root, 'log', '-1', '--format=%at'], { encoding: 'utf8' });
-  const same = r.status === 0 && Number(r.stdout.trim()) === Math.floor(now / 1000);
+  const now = Date.now(), r = spawnSync('git', ['-C', root, 'log', '-1', '--format=%at %ct'], { encoding: 'utf8' });
+  const same = r.status === 0 && r.stdout.trim().split(' ').some((x) => Number(x) === Math.floor(now / 1000));
   return new Date(same ? (Math.floor(now / 1000) + 1) * 1000 : now).toISOString();
 }
+// Künyede sdlc alanı yoksa zorunlu kapıları açar (init ve 0.43.0 göçü). Kullanıcı `enforce: false` yazdıysa dokunmaz.
 // value:false (init --no-sdlc) kapıları açıkça kapalı yazar; göç bu değeri korur.
 export function enableSdlc(root, { dryRun = false, value = true } = {}) {
   const file = path.join(root, 'agent.config.json');

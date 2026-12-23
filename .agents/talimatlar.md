@@ -41,7 +41,7 @@
 - **Sonuç:** Kayıtlar kopyalanmıyor, eski ürün temizleniyor
 - **Kanıt:** 16a9c21; tests/init-full.test.mjs
 
-## T-20261223-31 · açık
+## T-20261223-31 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** readme de bir kısım var birbirine girmiş; sc falan da al bence readme de olsun; deneme ve demo html var ondan da al
@@ -50,3 +50,15 @@
 - **Bitti ölçütü:** Şema ve görüntüler iki README'de de düzgün
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 14:52
+- **Sonuç:** Şema ve görüntüler iki README'de; demo HTML'in yeri kullanıcıya soruldu
+- **Kanıt:** d5e368e
+
+## T-20261223-32 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** Evet, sürümü çıkar
+- **Anlaşılan:** v0.50.1 çıksın: develop gönderilsin, testler yeşilse master'a birleşip etiketlensin
+- **Plan:** inceleme, numara, sprint 007, CI, sprint close
+- **Bitti ölçütü:** v0.50.1 etiketi iki uzak depoda, CI yeşil
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 15:22

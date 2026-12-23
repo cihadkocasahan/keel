@@ -1,10 +1,11 @@
 # CONTEXT — keel
 
 > Canlı durum dosyası. Her oturum açılışında okunur, her dilim kapanışında güncellenir.
-> Son güncelleme: 2026-12-23 · Sürüm: 0.50.0
+> Son güncelleme: 2026-12-23 · Sürüm: 0.50.1
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **0.50.1 (2026-12-23, sprint 007, kullanıcı onayıyla):** full kurulum kitin kendi arşiv, ders, sprint ve ekosistem kaydını kopyalamaz (`payload.json` → `local`); denetimin başlangıç anı saniye sınırına yazılır (`beforeSince`, `startMoment`).
 - **0.50.0 (2026-12-23, ADR 0042–0051, sprint 006, kullanıcı onayıyla):** sohbet dökümü hook ile yazılır; her komut skill'ine ve kapısına bağlı (`baglar.mjs`); açılış kimliği ve durumu söyler, `yetenek bosluk` eksikleri sayar; `kit.mjs ders` hatanın dersini ister; `kit.mjs linux`, risk düzeyi ve test kaybı uyarısı; kayıtlı kimlikten farklı ad commit'i durdurur.
 - **Plan ve sürüm kapıları (2026-12-23, ADR 0041, sprint 005):** kod commit'i açık bir işe ya da sprint'e, her commit açık talimata bağlanır; sürüm numarası `kit.mjs surum` ile önerilir, kullanıcı onayı olmadan çıkmaz. Altı durum denendi, bağımsız inceleme yapıldı. 0.49.0 kullanıcı onayıyla yayımlandı.
 - **Sürüm 0.48.3 (2026-12-23):** develop master'a birleşti ve `v0.48.3` etiketlendi; 0.34.0 sonrası birikmiş değişiklikler CHANGELOG'da bu başlık altında. 0.48.1–0.48.3 düzeltmeleri: yükseltmede kaybolan kapı ayarı, full projede paylaşım kapısı, `install --list` ve Node denetimi.
@@ -78,5 +79,5 @@
 
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
-İş sırası boş; sıradaki işi kullanıcı seçer. GitHub Linux koşusunu bir kez kırmızı yapan hata düzeltildi, sonraki sürüme girer.
+İş sırası boş; sıradaki işi kullanıcı seçer. Açık soru: README'ye konacak demo HTML hangisi?
 <!-- @end -->
