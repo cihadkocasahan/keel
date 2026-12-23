@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 17,
+  "queueLastId": 18,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -284,6 +284,13 @@
       "path": "docs/adr/0040-yetenek-kurulumu.md"
     },
     {
+      "id": "ADR-0041",
+      "type": "adr",
+      "title": "İş birimi ve sürüm kapıları: kayıtsız iş ve onaysız sürüm geçmez",
+      "status": "accepted",
+      "path": "docs/adr/0041-is-birimi-ve-surum-kapilari.md"
+    },
+    {
       "id": "Q-001",
       "type": "queue",
       "title": "adopt/upgrade: agent-conventions biçimli AGENTS.md tanima + eski scripts/*.ps1 normalizasyonu",
@@ -403,6 +410,13 @@
       "path": ".agents/queue.md"
     },
     {
+      "id": "Q-018",
+      "type": "queue",
+      "title": "Plan ve sürüm kapıları: iş birimi (sprint ya da Q), kapalı talimata commit yok, sürüm kuralı, açılışta yayımlanmamış iş",
+      "status": "active",
+      "path": ".agents/queue.md"
+    },
+    {
       "id": "SPR-001",
       "type": "sprint",
       "title": "SPR-001 · Her commit hangi oturumun ve işin olduğunu taşır; yarım kalan ve sahipsiz iş `open` açılışında görünür ve karar ister.",
@@ -429,6 +443,13 @@
       "title": "SPR-004 · Eşzamanlı iki oturum birbirine kayıtlı mesaj ve soru gönderebilir; çevrimdışı oturum mesajı sonra okur.",
       "status": "planned",
       "path": "docs/sprint-004.md"
+    },
+    {
+      "id": "SPR-005",
+      "type": "sprint",
+      "title": "SPR-005 · Kayıtsız iş, kapalı talimata bağlanan commit ve onaysız sürüm kapıda durur; açılış yayımlanmamış işi gösterir.",
+      "status": "open",
+      "path": "docs/sprint-005.md"
     }
   ],
   "edges": [
@@ -633,6 +654,46 @@
       "kind": "mentions"
     },
     {
+      "from": "ADR-0041",
+      "to": "ADR-0017",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0041",
+      "to": "ADR-0017",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0041",
+      "to": "ADR-0023",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0041",
+      "to": "ADR-0023",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0041",
+      "to": "ADR-0037",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0041",
+      "to": "ADR-0037",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0041",
+      "to": "Q-018",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0041",
+      "to": "SPR-005",
+      "kind": "refs"
+    },
+    {
       "from": "Q-002",
       "to": "ADR-0029",
       "kind": "refs"
@@ -723,6 +784,21 @@
       "kind": "refs"
     },
     {
+      "from": "Q-018",
+      "to": "ADR-0037",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-018",
+      "to": "ADR-0041",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-018",
+      "to": "SPR-005",
+      "kind": "refs"
+    },
+    {
       "from": "SPR-001",
       "to": "ADR-0025",
       "kind": "refs"
@@ -811,6 +887,31 @@
       "from": "SPR-004",
       "to": "SPR-001",
       "kind": "refs"
+    },
+    {
+      "from": "SPR-005",
+      "to": "ADR-0017",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-005",
+      "to": "ADR-0037",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-005",
+      "to": "ADR-0041",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-005",
+      "to": "Q-018",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-005",
+      "to": "Q-018",
+      "kind": "scope"
     }
   ]
 }

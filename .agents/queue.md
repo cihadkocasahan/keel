@@ -3,11 +3,12 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/kit.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 17 -->
+<!-- queue:last-id 18 -->
 
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
+- [P0] Q-018 Plan ve sürüm kapıları: iş birimi (sprint ya da Q), kapalı talimata commit yok, sürüm kuralı, açılışta yayımlanmamış iş · eklendi 2026-12-23 · başladı 2026-12-23 · refs ADR-0037, ADR-0041, SPR-005
 
 ## Sırada
 

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "sprints": [
+    {
+      "no": "005",
+      "file": "docs/sprint-005.md",
+      "status": "open",
+      "openedAt": "2026-12-23T06:15:48",
+      "strategy": "develop-master"
+    }
+  ]
+}

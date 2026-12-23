@@ -109,3 +109,13 @@
 - **Sohbet:** 37954230 · 2026-12-23 05:50
 - **Sonuç:** 0.48.3 çıktı: develop master'a birleşti (f09ff4c), v0.48.3 etiketi iki uzakta; bayat bir oturum kaydı bırakıldı
 - **Kanıt:** sürüm commit'i 0371986; 280/280 test; verify, doc-check, index, gizli temiz; develop CI 51233780214 yeşil
+
+## T-20261223-05 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** eksikleri tamamlayalım ok; ama az önce yapılan iş neden sprint dışı ve Keel'in yapısından ayrı oldu, açık mı var
+- **Anlaşılan:** Plan ve sürüm açıkları kapıyla kapansın: iş birimi zorunlu, kapalı talimata commit yok, sürüm kuralı yazılı, açılış yayımlanmamış işi gösterir; bu iş de baştan sona Keel akışıyla yürür
+- **Plan:** kuyruk ve sprint kaydı, ADR 0041, kapılar ve testleri, lite yük ve göç, skill ve kılavuz, 0.48.x için geriye dönük kayıt, sprint kapanışı sürümsüz
+- **Bitti ölçütü:** her kapının kapısız kırmızı testi var; tüm testler ve verify --strict yeşil; commit'ler develop'ta ve yerel depoda; master, etiket ve GitHub'a gönderme yok
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 06:14

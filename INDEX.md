@@ -223,6 +223,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0038-oturum-kapanis-zinciri.md` | ADR 0038 — Oturum kapanış zinciri ve yarım kalan oturum |
 | `docs/adr/0039-belge-ve-paylasim-kapisi.md` | ADR 0039 — Belge ve paylaşım kapısı |
 | `docs/adr/0040-yetenek-kurulumu.md` | ADR 0040 — Yetenek kurulumu: önce ajan karar verir, dış kaynak kullanıcıya sorulur |
+| `docs/adr/0041-is-birimi-ve-surum-kapilari.md` | ADR 0041 — İş birimi ve sürüm kapıları: kayıtsız iş ve onaysız sürüm geçmez |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/calisma-duzeni.md` | Çalışma Düzeni — oturumun açılışından kapanışına |
 | `docs/handoff.md` | Handoff — Keel |
@@ -235,6 +236,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/sprint-002.md` | Sprint — SPR-002 · Çalışma modu ve onay gerekip gerekmediği kitte kuralla belirlenir; verilen onay kayda girer ve tekrar sorulmaz. |
 | `docs/sprint-003.md` | Sprint — SPR-003 · Kurulumdan ve yükseltmeden sonra eksik skill, ekip ve subagent'lar gerekçeli olarak sıraya girer; üretilenler kayıtlıdır ve sonraki oturumlarca kullanılır. |
 | `docs/sprint-004.md` | Sprint — SPR-004 · Eşzamanlı iki oturum birbirine kayıtlı mesaj ve soru gönderebilir; çevrimdışı oturum mesajı sonra okur. |
+| `docs/sprint-005.md` | Sprint — SPR-005 · Kayıtsız iş, kapalı talimata bağlanan commit ve onaysız sürüm kapıda durur; açılış yayımlanmamış işi gösterir. |
 | `research/2026-11-16-ekip-tasarimi.md` | Ekip Tasarımı — Çok Ajanlı Organizasyon Desenleri |
 | `research/2026-11-16-forge-alternatifleri.md` | Forge Alternatifleri — Şablon ve Ajan Kiti Taraması |
 | `research/2026-11-16-github.md` | GitHub Taraması — `agent-env-setup` kitine benzer hazır repo/şablon var mı? |
@@ -277,4 +279,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 55 · Doküman: 60
+- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 55 · Doküman: 62
