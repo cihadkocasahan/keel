@@ -20,6 +20,36 @@
 - **Kullanılmaz:** framework, şablon seti, iskelet (tek başına)
 - **Nerede:** `AGENTS.md`, `README.md`
 
+### Ürün
+- **Resmî:** ürün (künyede `kind: "project"`)
+- **Tanım:** Keel'den türeyen ve onun çalışma düzenini kendine uyarlayan proje; kendisi kit değildir.
+- **Kullanılmaz:** kopya, alt kit, müşteri projesi
+- **Nerede:** `agent.config.json` → `kind`
+
+### Künye
+- **Resmî:** künye (`agent.config.json`)
+- **Tanım:** Klasörün kimliği: türü (`kind`: `kit` ya da `project`), kit sürümü ve seçimleri. Tür buradan okunur, klasör yapısından tahmin edilmez.
+- **Kullanılmaz:** kart, config, ayar dosyası
+- **Nerede:** `agent.config.json`
+
+### Miras
+- **Resmî:** miras
+- **Tanım:** Kitten ürüne `upgrade` ile gelen kural, skill ve kapı. Kimlik, iş sırası, talimat ve kararlar miras alınmaz.
+- **Kullanılmaz:** kalıtım, kopyalama; ekip üyeliği ve türev skill için kullanılmaz
+- **Nerede:** `node scripts/kit.mjs upgrade`, `.agents/kit.lock.json`
+
+### Uyarlama
+- **Resmî:** uyarlama
+- **Tanım:** Ürünün miras aldığına bilerek, gerekçesiyle eklediği ya da değiştirdiği yerel kural. Gerekçesiz fark sapmadır.
+- **Kullanılmaz:** özelleştirme, override (metinde)
+- **Nerede:** ürünün `AGENTS.md` proje bölümü, `skills/`
+
+### İş birimi
+- **Resmî:** iş birimi
+- **Tanım:** Kod commit'inin bağlandığı açık kayıt: iş sırasındaki iş (`Q-NNN`) ya da açık sprint (`SPR-NNN`). Talimat (`T-…`) ne istendiğini, iş birimi ne yapıldığını söyler.
+- **Kullanılmaz:** ticket, görev
+- **Nerede:** commit gövdesinde `Work:` satırı, ADR 0041
+
 ### Dilim
 - **Resmî:** dilim
 - **Tanım:** Doğrulanabilir tek iş birimi; `lifecycle.md` plan adımının çıktısı.
@@ -107,7 +137,7 @@
 ### Kit kilidi
 - **Resmî:** kit kilidi (`.agents/kit.lock.json`)
 - **Tanım:** Projeye kitin hangi sürümünden hangi dosyanın hangi içerikle (SHA-256) yazıldığının kaydı; yükseltme dokunulmamış dosyayı buradan tanır.
-- **Kullanılmaz:** kart (kart `agent.config.json`'dır), kit listesi, lock (Türkçe metinde tek başına)
+- **Kullanılmaz:** künye (künye `agent.config.json`'dır), kit listesi, lock (Türkçe metinde tek başına)
 - **Nerede:** `.agents/kit.lock.json`, `node scripts/kit.mjs status`, ADR 0016
 
 ### Sapma
@@ -161,6 +191,17 @@
 - **Kullanılmaz:** agent karakteri, bot kişiliği
 - **Nerede:** `.agents/personas/`
 <!-- @end-profile -->
+
+## Ajan için okunabilir adlandırma
+
+Metni ilk kez ve bağlamsız okuyan bir dil modeli yanlış yorumlamasın diye:
+
+- Bir kavramın tek adı olur; aynı şeye ikinci ad verme, aynı adı iki şeye kullanma.
+- Tür ile özel ad ayrı yazılır: `kind` türü söyler (`kit`, `project`), "Keel" bir kitin adıdır.
+- Kullanıcıya görünen metinde "Keel" ve "ürün", künye ile kodda `kit` ve `project` yazılır.
+- "Bu proje", "burası", "kök" yerine hangisi olduğunu yaz: Keel ya da ürün. Miras yüzünden ikisi birbirine benzer.
+- Kural, nerede geçerli olduğunu ve uymayınca ne olduğunu söyler: uyarı mı, kapı mı.
+- Hata mesajı sorunun yanında çalıştırılacak komutu verir.
 
 ## Yasaklı ifadeler
 

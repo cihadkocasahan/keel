@@ -133,3 +133,15 @@
 - **Sohbet:** 37954230 · 2026-12-23 06:30
 - **Sonuç:** Geriye dönük tek kayıt. Atlananlar: 0.48.0, 0.48.1, 0.48.2 ve 0.48.3 için iş sırası kaydı ve sprint açılmadı; ba63acd ve e6474e5 kapanmış T-20261223-02 kaydına bağlandı; install --list ve Node denetimi gibi ayrı istekler aynı kayda yazıldı; sürüm numaraları yazılı kural olmadan seçildi. Neden: iş sırası adımı yalnız uyarıydı, commit-msg yalnız kimliğin biçimine bakıyordu, sürüm kuralı yoktu. Kapılar 0.49.0'da eklendi, geçmiş değiştirilmedi
 - **Kanıt:** ba63acd, e6474e5, ADR 0041
+
+## T-20261223-07 · bitti
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** AI/LLM gözünden kendi açından terminolojiyi ele alıp kaydedebilirsin
+- **Anlaşılan:** Miras kurgusunda ajanın Keel ile ürünü karıştırmaması için terimler sözlüğe yazılsın; kind değeri kit/project kalsın
+- **Plan:** terminology.md'ye ürün, künye, miras, uyarlama, iş birimi kartları ve ajan için adlandırma kuralları
+- **Bitti ölçütü:** sözlük güncel, verify --strict temiz
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 06:57
+- **Sonuç:** Beş terim ve adlandırma kuralları eklendi; kart/künye çelişkisi sözlükte giderildi. Kimlik kurallarının kodu Q-020'de
+- **Kanıt:** .agents/rules/terminology.md
