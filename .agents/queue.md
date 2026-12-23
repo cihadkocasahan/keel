@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P0] Q-039 v0.50.1 sürümünü çıkar · eklendi 2026-12-23 · başladı 2026-12-23
 
 ## Sırada
 
@@ -21,3 +20,4 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-039 v0.50.1 sürümünü çıkar · eklendi 2026-12-23 · bitti 2026-12-23
