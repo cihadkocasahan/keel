@@ -5,7 +5,7 @@
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
-- **0.50.0 adayı (2026-12-23, ADR 0042–0051, yalnız yerelde):** sohbet dökümü hook ile yazılır; her komut skill'ine ve kapısına bağlı (`baglar.mjs`); açılış kimliği ve durumu söyler, `yetenek bosluk` eksikleri sayar; `kit.mjs ders` hatanın dersini ister; `kit.mjs linux`, risk düzeyi ve test kaybı uyarısı; kayıtlı kimlikten farklı ad commit'i durdurur.
+- **0.50.0 (2026-12-23, ADR 0042–0051, sprint 006, kullanıcı onayıyla):** sohbet dökümü hook ile yazılır; her komut skill'ine ve kapısına bağlı (`baglar.mjs`); açılış kimliği ve durumu söyler, `yetenek bosluk` eksikleri sayar; `kit.mjs ders` hatanın dersini ister; `kit.mjs linux`, risk düzeyi ve test kaybı uyarısı; kayıtlı kimlikten farklı ad commit'i durdurur.
 - **Plan ve sürüm kapıları (2026-12-23, ADR 0041, sprint 005):** kod commit'i açık bir işe ya da sprint'e, her commit açık talimata bağlanır; sürüm numarası `kit.mjs surum` ile önerilir, kullanıcı onayı olmadan çıkmaz. Altı durum denendi, bağımsız inceleme yapıldı. 0.49.0 kullanıcı onayıyla yayımlandı.
 - **Sürüm 0.48.3 (2026-12-23):** develop master'a birleşti ve `v0.48.3` etiketlendi; 0.34.0 sonrası birikmiş değişiklikler CHANGELOG'da bu başlık altında. 0.48.1–0.48.3 düzeltmeleri: yükseltmede kaybolan kapı ayarı, full projede paylaşım kapısı, `install --list` ve Node denetimi.
 - **Oturum kapanışı, belge, paylaşım ve yetenek (2026-12-23, ADR 0038–0040):** `kit.mjs kapat` tek zincir; yeni özellik kullanıcı belgesi ister; `adim gizli` proje adı ve kişisel bilgiyi durdurur; `kit.mjs yetenek` 20 alanın kararını tutar, yeni kanıtta yeniden açar.
@@ -78,5 +78,5 @@
 
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
-Kullanıcıya sor: develop GitHub'a gitsin mi, v0.50.0 çıksın mı? Onaydan sonra `node scripts/kit.mjs surum` eksik şartları gösterir. İş sırası boş.
+İş sırası boş; sıradaki işi kullanıcı seçer. GitHub Linux koşusu bir kez nedensiz kırmızı çıktı (`d84dd52`); yeniden olursa günlüğüne bak.
 <!-- @end -->

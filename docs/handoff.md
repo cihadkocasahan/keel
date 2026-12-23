@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-23
-- **Son iş:** fix: keep masking out of ordinary words and approve identities by name
+- **Son iş:** docs(plan): open sprint 006 for the 0.50.0 release
 - **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; kitin kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -65,6 +65,7 @@
 - 2026-12-23 — feat: measure the start-up load and shorten help (ADR 0048)
 - 2026-12-23 — docs: record the finished work and the pending release decision
 - 2026-12-23 — fix: keep masking out of ordinary words and approve identities by name
+- 2026-12-23 — docs(plan): open sprint 006 for the 0.50.0 release
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
@@ -75,7 +76,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-Kullanıcıya sor: develop GitHub'a gitsin mi, v0.50.0 çıksın mı? Onaydan sonra `node scripts/kit.mjs surum` eksik şartları gösterir. İş sırası boş.
+İş sırası boş; sıradaki işi kullanıcı seçer. GitHub Linux koşusu bir kez nedensiz kırmızı çıktı (`d84dd52`); yeniden olursa günlüğüne bak.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->

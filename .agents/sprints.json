@@ -28,6 +28,13 @@
       ],
       "tag": "v0.49.0",
       "kanit": "CI: 51254248119 yeşil (fa9f24f); yükseltme: 0.47.0 ve 0.48.3 lite projelerden denendi"
+    },
+    {
+      "no": "006",
+      "file": "docs/sprint-006.md",
+      "status": "open",
+      "openedAt": "2026-12-23T13:39:44",
+      "strategy": "develop-master"
     }
   ]
 }

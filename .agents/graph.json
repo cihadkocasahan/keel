@@ -567,7 +567,7 @@
       "id": "SPR-006",
       "type": "sprint",
       "title": "SPR-006 · v0.50.0 kullanıcı onayıyla, iki sistemde yeşil testle ve bağımsız incelemeyle çıkar.",
-      "status": "planned",
+      "status": "open",
       "path": "docs/sprint-006.md"
     }
   ],
