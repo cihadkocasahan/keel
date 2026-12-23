@@ -74,3 +74,12 @@
 - **Çözüm düzeyi:** kapi
 - **Çözüm:** Karşılaştırma tek işlevde ve saniye düzeyinde (beforeSince); test o anı bilerek kurar
 - **Kanıt:** tests/adim.test.mjs
+
+## D-20261223-10 · kapalı
+
+- **Ne oldu:** Aynı saniye düzeltmesi ilk hâliyle eski commit'i de sorguya soktu
+- **Neden yakalanmadı:** Commit, yalnız ilgili üç testle atıldı; sınırın öbür yanını tutan test başka dosyadaydı
+- **Çözüm düzeyi:** otomatik
+- **Çözüm:** Sınır anı değişince iki yön birlikte sınanır: önceki sorulmaz, sonraki kaçmaz; tam test gönderimden önce koşar
+- **Kanıt:** tests/is-birimi.test.mjs, tests/adim.test.mjs
+- **İz:** T-20261223-29#1

@@ -21,9 +21,10 @@
 - **Tarih:** 2026-12-23
 - **Söylenen:** niye giriş yapmıyorsun apimiz de olmsı gerek; ok mi
 - **Anlaşılan:** Düşen GitHub testinin günlüğünü oku, nedenini bul ve düzelt
+- **Düzeltme:** 2026-12-23: yeniden açıldı — tam testte eski commit'i sorma beklentisi bozuldu; başlangıç anı saniye sınırına taşındı (önceki durum: bitti, Neden bulundu ve düzeltildi; kanıt: tests/adim.test.mjs; GitHub iş 158492608561)
 - **Plan:** gh ile günlük, beforeSince, sınır anı testi
 - **Bitti ölçütü:** Test eski kodda kırmızı, yenide yeşil
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 14:09
-- **Sonuç:** Neden bulundu ve düzeltildi
-- **Kanıt:** tests/adim.test.mjs; GitHub iş 158492608561
+- **Sonuç:** Neden bulundu, iki yönlü düzeltildi
+- **Kanıt:** tests/adim.test.mjs, tests/is-birimi.test.mjs

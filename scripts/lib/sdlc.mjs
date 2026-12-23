@@ -77,6 +77,13 @@ export function sdlcFindings(root, o) {
 export const sdlcEnabledHint = (root) => existsSync(path.join(root, 'agent.config.json')) && sdlcSettings(root).enforce;
 
 // Künyede sdlc alanı yoksa zorunlu kapıları açar (init ve 0.43.0 göçü). Kullanıcı `enforce: false` yazdıysa dokunmaz.
+// Denetimin başlangıç anı. Git tarihi saniyeye yuvarlıdır: son commit bu saniyedeyse sonraki saniye yazılır.
+// Böylece beforeSince eski commit'i sormaz, kapılar açıldıktan sonraki commit'i de kaçırmaz.
+function startMoment(root) {
+  const now = Date.now(), r = spawnSync('git', ['-C', root, 'log', '-1', '--format=%at'], { encoding: 'utf8' });
+  const same = r.status === 0 && Number(r.stdout.trim()) === Math.floor(now / 1000);
+  return new Date(same ? (Math.floor(now / 1000) + 1) * 1000 : now).toISOString();
+}
 // value:false (init --no-sdlc) kapıları açıkça kapalı yazar; göç bu değeri korur.
 export function enableSdlc(root, { dryRun = false, value = true } = {}) {
   const file = path.join(root, 'agent.config.json');
@@ -86,12 +93,12 @@ export function enableSdlc(root, { dryRun = false, value = true } = {}) {
   try { card = JSON.parse(raw.replace(/^﻿/, '')); } catch { return false; }
   // Kapı açık ama başlangıç anı yazılmamış (kit < 0.48): iz denetimi bu andan başlar.
   if (card.sdlc?.enforce === true && !card.sdlc.since && value === true) {
-    if (!dryRun) { card.sdlc.since = new Date().toISOString(); card.sdlc.isBirimi = card.sdlc.since; card.sdlc.ders ??= card.sdlc.since; writeFileSync(file, JSON.stringify(card, null, 2) + (raw.includes('\r\n') ? '\r\n' : '\n')); }
+    if (!dryRun) { card.sdlc.since = startMoment(root); card.sdlc.isBirimi = card.sdlc.since; card.sdlc.ders ??= card.sdlc.since; writeFileSync(file, JSON.stringify(card, null, 2) + (raw.includes('\r\n') ? '\r\n' : '\n')); }
     return true;
   }
   if (card.kind === 'kit' || (value === true && card.sdlc && typeof card.sdlc.enforce === 'boolean')) return false;
   if (!dryRun) {
-    const now = new Date().toISOString();
+    const now = startMoment(root);
     card.sdlc = { ...(card.sdlc ?? {}), enforce: value, ...(value ? { since: now, isBirimi: now, ders: now } : {}) };
     writeFileSync(file, JSON.stringify(card, null, 2) + (raw.includes('\r\n') ? '\r\n' : '\n'));
   }
@@ -108,6 +115,6 @@ function startGate(root, key, { dryRun = false } = {}) {
   let card;
   try { card = JSON.parse(raw.replace(/^﻿/, '')); } catch { return false; }
   if (card.sdlc?.enforce !== true || card.sdlc[key]) return false;
-  if (!dryRun) { card.sdlc[key] = new Date().toISOString(); writeFileSync(file, JSON.stringify(card, null, 2) + (raw.includes('\r\n') ? '\r\n' : '\n')); }
+  if (!dryRun) { card.sdlc[key] = startMoment(root); writeFileSync(file, JSON.stringify(card, null, 2) + (raw.includes('\r\n') ? '\r\n' : '\n')); }
   return true;
 }
