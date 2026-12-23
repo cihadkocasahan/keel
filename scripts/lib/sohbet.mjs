@@ -2,6 +2,9 @@
 //
 //   node <bin>/kit.mjs sohbet kaydet [--ad <kisa-ad>] [--kaynak <kayit.jsonl>] [--tz Europe/Istanbul]
 //   node <bin>/kit.mjs sohbet list | check      (0 temiz, 2 bulgu)
+//   node <bin>/kit.mjs sohbet yeni              özete işlenmemiş kullanıcı mesajları
+//   node <bin>/kit.mjs sohbet islendi [--neden "<özet neden değişmedi>"]   özet buraya kadar işlendi
+//   node <bin>/kit.mjs sohbet hook              araç hook'u (Stop, PreCompact, SessionEnd): stdin JSON, çıktı yok, çıkış hep 0
 //
 // Özet  : docs/sohbet/<tarih>-<ad>-ozet.md — git'te; ajan yazar (skills/sohbet-kaydi/SKILL.md). Var olan özet ezilmez.
 // Döküm : .agentwork/sohbet/<tarih>-<ad>-dokum.md — yalnız bu bilgisayarda. Künyede `sohbet.dokum: "git"` ise
@@ -10,12 +13,15 @@
 // Ara adım: her checkpoint dökümü yeniler (ADR 0038); oturum yarım kalsa da son commit'e kadar kayıtlıdır.
 // KEEL_SOHBET=0 ham kaydı okumayı kapatır.
 // Dökümde komut çıktısı, okunan dosya içeriği, iç not ve sistem iletisi yoktur; sır, e-posta, IP ve kullanıcı
-// klasörü maskelenir. Desteklenen ham kayıt: Claude Code. Diğer araçlarda yalnız özet iskeleti açılır.
-import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, statSync, writeFileSync } from 'node:fs';
+// klasörü maskelenir. Desteklenen ham kayıt: Claude Code ve Codex. Diğer araçlarda yalnız özet iskeleti açılır.
+// Hangi aracın hangi düzeyde kayıt tuttuğu: tools.mjs → TOOLS.chat ve .agents/adapters/<araç>.md
+import { createHash } from 'node:crypto';
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { maskSecrets } from './session.mjs';
 import { loadLedger } from './talimat.mjs';
+import { writeAtomic } from './util.mjs';
 import { workPath, workRel } from './workspace.mjs';
 
 export const SUMMARY_DIR = 'docs/sohbet';
@@ -33,6 +39,9 @@ const read = (p) => readFileSync(p, 'utf8').replace(/^﻿/, '').replace(/\r\n/g,
 const isDir = (p) => { try { return statSync(p).isDirectory(); } catch { return false; } };
 const mdFiles = (dir) => (isDir(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md')).sort().map((f) => path.join(dir, f)) : []);
 
+const json = (p) => { try { return JSON.parse(read(p)); } catch { return null; } };
+const hookFile = (root, name) => workPath(root, 'sohbet', name);
+
 // ── Ham kaydı bulma ──
 const projectsDir = (env) => path.join(env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'projects');
 const slugOf = (dir) => path.resolve(dir).replace(/[^A-Za-z0-9]/g, '-');
@@ -41,19 +50,21 @@ const slugOf = (dir) => path.resolve(dir).replace(/[^A-Za-z0-9]/g, '-');
 // Üst klasörde açılmış sohbet kimliksiz tahmin edilmez: başka projenin sohbetini kaydetme riski var.
 export function findTranscript(root, env = process.env) {
   const base = projectsDir(env);
-  if (env.KEEL_SOHBET === '0' || !isDir(base)) return '';
+  if (env.KEEL_SOHBET === '0') return '';
   const id = String(env.CLAUDE_CODE_SESSION_ID ?? '').trim();
   if (/^[\w-]+$/.test(id)) {
-    for (const d of readdirSync(base)) {
+    for (const d of isDir(base) ? readdirSync(base) : []) {
       const f = path.join(base, d, `${id}.jsonl`);
       if (existsSync(f)) return f;
     }
     return '';
   }
-  const want = slugOf(root).toLowerCase();
-  const dir = readdirSync(base).find((d) => d.toLowerCase() === want);
-  if (!dir) return '';
-  return readdirSync(path.join(base, dir)).filter((f) => f.endsWith('.jsonl')).map((f) => path.join(base, dir, f))
+  const dir = isDir(base) ? readdirSync(base).find((d) => d.toLowerCase() === slugOf(root).toLowerCase()) : '';
+  // Hook'un en son yazdığı kayıt: Codex gibi kimliğini ortama yazmayan araçta sohbet böyle bulunur.
+  const last = json(hookFile(root, 'son-kayit.json'))?.path;
+  const known = last && existsSync(last) ? [last] : [];
+  if (!dir) return known[0] ?? '';
+  return known.concat(readdirSync(path.join(base, dir)).filter((f) => f.endsWith('.jsonl')).map((f) => path.join(base, dir, f)))
     .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0] ?? '';
 }
 
@@ -62,6 +73,8 @@ const cleanUser = (t) => String(t ?? '')
   .replace(/<(system-reminder|artifact-view-context|local-command-stdout|local-command-caveat)\b[^>]*>[\s\S]*?<\/\1>/g, '')
   .replace(/<!-- attach -->/g, '').trim()
   .replace(/^(?:\[SYSTEM NOTIFICATION[\s\S]*|<task-notification>[\s\S]*)$/, '');
+// Alt ajan raporu ham kayıtta kullanıcı satırı olarak durur; kullanıcının sözü sayılmaz.
+const AGENT_MSG = /<agent-message\b[^>]*>([\s\S]*?)(?:<\/agent-message>|$)/g;
 const textOf = (c) => (typeof c === 'string' ? c : (c ?? []).filter((b) => b?.type === 'text').map((b) => b.text).join('\n'));
 const HIDDEN_TOOLS = new Set(['update_plan', 'wrap_up', 'ToolSearch', 'TodoWrite']);
 const INTERIM = /has read this reply of yours: "([\s\S]*?)"\s*Treat/;
@@ -81,6 +94,43 @@ function* jsonLines(file) {
   } finally { closeSync(fd); }
 }
 
+// Aracı dosyanın ilk satırı söyler: Codex kaydı session_meta ile başlar.
+export function readTranscript(file) {
+  for (const l of jsonLines(file)) {
+    if (!l.trim()) continue;
+    let d = null;
+    try { d = JSON.parse(l); } catch { /* ilk satır bozuksa Claude Code okuyucusu sayar */ }
+    return d?.type === 'session_meta' ? readCodexTranscript(file) : readClaudeTranscript(file);
+  }
+  return { id: '', items: [], broken: 0 };
+}
+
+// Codex kaydı kararlı arayüz sayılmaz (resmî belge): mesaj çıkmazsa saveChat hata verir, sessiz geçmez.
+export function readCodexTranscript(file) {
+  const items = [];
+  let acts = [];
+  let broken = 0;
+  let id = '';
+  const flush = () => { if (acts.length) items.push({ who: 'işlem', acts }); acts = []; };
+  for (const line of jsonLines(file)) {
+    if (!line.trim()) continue;
+    let d;
+    try { d = JSON.parse(line); } catch { broken++; continue; }
+    const p = d.payload ?? {};
+    if (d.type === 'session_meta') id ||= String(p.session_id ?? p.id ?? '');
+    if (d.type !== 'response_item') continue;
+    if (/tool_call$|function_call$|shell_call$/.test(p.type ?? '')) { acts.push(String(p.name ?? p.type)); continue; }
+    if (p.type !== 'message' || !['user', 'assistant'].includes(p.role)) continue;
+    const kinds = p.internal_chat_message_metadata_passthrough?.content_item_kinds ?? [];
+    // Aracın eklediği bağlam (AGENTS.md, ortam bilgisi) kullanıcı mesajı değildir.
+    const own = (c, i) => p.role === 'assistant' || (kinds[i] ? kinds[i] === 'user.text' : !/^\s*(?:<[a-z_]+>|# AGENTS\.md)/.test(c.text ?? ''));
+    const text = (p.content ?? []).filter((c, i) => c?.text && own(c, i)).map((c) => c.text).join('\n').trim();
+    if (text) { flush(); items.push({ who: p.role === 'user' ? 'Kullanıcı' : 'Ajan', at: d.timestamp, text }); }
+  }
+  flush();
+  return { id: id || path.basename(file, '.jsonl'), items, broken };
+}
+
 // Döner: { id, items: [{ who, at, text } | { who: 'işlem', acts }], broken }. broken: okunamayan satır sayısı.
 export function readClaudeTranscript(file) {
   const items = [];
@@ -90,6 +140,11 @@ export function readClaudeTranscript(file) {
   let id = path.basename(file, '.jsonl');
   const flush = () => { if (acts.length) items.push({ who: 'işlem', acts }); acts = []; };
   const say = (who, at, text) => { if (text) { flush(); items.push({ who, at, text }); } };
+  const sayUser = (who, at, raw) => {
+    const t = cleanUser(raw);
+    say(who, at, t.replace(AGENT_MSG, '').trim());
+    for (const m of t.matchAll(AGENT_MSG)) say('Alt ajan', at, m[1].trim());
+  };
   for (const line of jsonLines(file)) {
     if (!line.trim()) continue;
     let d;
@@ -98,10 +153,10 @@ export function readClaudeTranscript(file) {
     if (d.isCompactSummary) { flush(); items.push({ who: 'not', text: 'Sohbet uzadığı için araç önceki bölümü burada kendi içinde özetledi; konuşma kesintisiz sürdü.' }); continue; }
     if (d.isSidechain || d.isMeta) continue;
     const at = d.timestamp;
-    if (d.type === 'user') say('Kullanıcı', at, cleanUser(textOf(d.message?.content)));
+    if (d.type === 'user') sayUser('Kullanıcı', at, textOf(d.message?.content));
     else if (d.type === 'attachment') {
       const k = d.attachment ?? {};
-      if (k.type === 'queued_command') say('Kullanıcı (iş sürerken)', at, cleanUser(textOf(k.prompt)));
+      if (k.type === 'queued_command') sayUser('Kullanıcı (iş sürerken)', at, textOf(k.prompt));
       else if (k.type === 'hook_additional_context') {
         const c = typeof k.content === 'string' ? k.content : (k.content ?? []).map((x) => (typeof x === 'string' ? x : x?.text ?? '')).join('\n');
         const m = INTERIM.exec(c);
@@ -127,11 +182,11 @@ export function readClaudeTranscript(file) {
 }
 
 // ── Gizleme ──
-const TOKENS = /\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|xox[abprs]-[\w-]{10,}|AKIA[0-9A-Z]{16}|eyJ[\w-]{20,}\.[\w-]+(?:\.[\w-]+)?|SUA[A-Z0-9]{40,})/g;
+const TOKENS = /\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|xox[abprs]-[\w-]{10,}|AKIA[0-9A-Z]{16}|eyJ[\w-]{20,}\.[\w-]+(?:\.[\w-]+)?|SUA[A-Z0-9]{40,}|AIza[\w-]{30,}|glpat-[\w-]{16,}|npm_[A-Za-z0-9]{30,}|[rs]k_(?:live|test)_[A-Za-z0-9]{16,})/g;
 const PEM = /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g;
 export function maskChat(text) {
   return maskSecrets(String(text).replace(PEM, '[gizlendi]').replace(TOKENS, '[gizlendi]'), { prose: true })
-    .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, '[e-posta]')
+    .replace(/(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, '[e-posta]')
     .replace(/(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])/g, (ip) => (/^(127\.0\.0\.1|0\.0\.0\.0)$/.test(ip) ? ip : '[ip]'))
     .replace(/([A-Za-z]:[\\/]+Users[\\/]+|\/(?:home|Users)\/)[^\\/\s"'`)]+/g, '$1[kullanıcı]');
 }
@@ -178,16 +233,16 @@ const markOf = (file) => MARK.exec(read(file).slice(0, 400))?.[1] ?? '';
 const isDump = (file) => /^# Sohbetin tam dökümü/m.test(read(file).slice(0, 600));
 const slug = (s) => String(s).toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g, (c) => 'cgiosu'['çğıöşü'.indexOf(c)]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48);
 
-export function saveChat(root, { name = '', source = '', tz = 'Europe/Istanbul', env = process.env, summary = true } = {}) {
+export function saveChat(root, { name = '', source = '', tz = 'Europe/Istanbul', env = process.env, summary = true, local = false } = {}) {
   const file = source ? path.resolve(source) : findTranscript(root, env);
   if (source && !existsSync(file)) return { error: `ham kayıt yok: ${file}` };
-  const chat = file ? readClaudeTranscript(file) : null;
+  const chat = file ? readTranscript(file) : null;
   const talk = chat?.items.filter((x) => x.at) ?? [];
   if (file && !talk.length) return { error: `ham kayıtta mesaj bulunamadı: ${path.basename(file)}` };
   const date = (talk.length ? stamp(talk[0].at, tz) : stamp(Date.now(), tz)).slice(0, 10);
   const id = chat?.id ?? `${date}-${slug(name) || 'sohbet'}`;
   const base = `${date}-${slug(name) || id.slice(0, 8)}`;
-  const toGit = card(root)?.sohbet?.dokum === 'git';
+  const toGit = !local && card(root)?.sohbet?.dokum === 'git';
   const out = { id, users: talk.filter((x) => x.who.startsWith('Kullanıcı')).length, agents: talk.filter((x) => x.who.startsWith('Ajan')).length, broken: chat?.broken ?? 0, dump: '', summary: '', created: false };
 
   if (chat) {
@@ -195,7 +250,7 @@ export function saveChat(root, { name = '', source = '', tz = 'Europe/Istanbul',
     const old = mdFiles(dir).find((f) => isDump(f) && markOf(f) === id);
     const target = old ?? path.join(dir, `${base}-dokum.md`);
     mkdirSync(dir, { recursive: true });
-    writeFileSync(target, renderTranscript(chat, tz));
+    writeAtomic(target, renderTranscript(chat, tz));
     out.dump = path.relative(root, target).split(path.sep).join('/');
     // Yazılan dosya geri okunur: her mesaj sırasıyla yerinde mi?
     const back = read(target);
@@ -228,6 +283,62 @@ export function chatProblems(root) {
   return problems;
 }
 
+// ── Özet güncel mi? ──
+// Özetteki `<!-- islendi:<zaman> <iz> -->` son işlenen kullanıcı mesajını ve o andaki metnin izini tutar.
+const DONE = /\n?<!--\s*islendi:(\S+)\s+(\w+)\s*-->/;
+const bodyHash = (t) => createHash('sha256').update(t.replace(DONE, '').trim()).digest('hex').slice(0, 12);
+
+// Bu sohbetin özeti varsa { file, rel, pending, last }; ham kayıt ya da özet yoksa null.
+export function pendingMessages(root, { env = process.env, source = '' } = {}) {
+  const src = source || findTranscript(root, env);
+  if (!src || !existsSync(src)) return null;
+  const chat = readTranscript(src);
+  const file = mdFiles(path.join(root, SUMMARY_DIR)).find((f) => !isDump(f) && markOf(f) === chat.id);
+  if (!file) return null;
+  // Araç komutu (/compact) ve kesme bildirimi konuşma değildir. Dosya sırası zaman sırası olmayabilir.
+  const users = chat.items.filter((x) => x.at && x.who.startsWith('Kullanıcı') && !/^\s*(<(command-|local-command)|\[Request interrupted)/.test(x.text));
+  const after = DONE.exec(read(file))?.[1] ?? '';
+  return { file, rel: path.relative(root, file).split(path.sep).join('/'), pending: users.filter((x) => x.at > after), last: users.reduce((m, x) => (x.at > m ? x.at : m), after) };
+}
+
+export function staleSummary(root, opts = {}) {
+  const p = pendingMessages(root, opts);
+  return p?.pending.length ? [`${p.rel}: ${p.pending.length} kullanıcı mesajı özete işlenmemiş (kit.mjs sohbet yeni; özeti güncelle, sonra sohbet islendi)`] : [];
+}
+
+function markProcessed(root, { env, source, neden }) {
+  const p = pendingMessages(root, { env, source });
+  if (!p) return { error: 'bu sohbetin özeti ya da ham kaydı yok (önce sohbet kaydet)' };
+  const text = read(p.file);
+  if (text.includes(TODO)) return { error: `${p.rel}: yazılmamış bölüm var` };
+  const old = DONE.exec(text);
+  if (p.pending.length && old && old[2] === bodyHash(text) && !neden) return { error: `${p.pending.length} yeni mesaj var ama özet değişmedi; özeti güncelle ya da --neden "<neden>"` };
+  const body = text.replace(DONE, '');
+  writeAtomic(p.file, body.replace(MARK, (m) => `${m}\n<!-- islendi:${p.last} ${bodyHash(body)} -->`));
+  return { rel: p.rel, count: p.pending.length };
+}
+
+// ── Araç hook'u ──
+// Konuşmayı hiçbir koşulda durdurmaz: çıktı yazmaz, hatayı dosyaya bırakır, açılış raporu gösterir.
+const BIG = 50 * 1024 * 1024;
+export function chatHook(root, input, env = process.env) {
+  const src = String(input?.transcript_path ?? '');
+  if (env.KEEL_SOHBET === '0' || !src) return;
+  const last = hookFile(root, 'son-kayit.json');
+  const failed = hookFile(root, 'son-hata.json');
+  try {
+    // Çok büyük kayıt her yanıtta baştan okunmaz; oturum sonu ve sıkıştırma öncesi yine yazılır.
+    if (input.hook_event_name === 'Stop' && existsSync(src) && existsSync(last) && statSync(src).size > BIG && Date.now() - statSync(last).mtimeMs < 300000) return;
+    const r = saveChat(root, { source: src, env, summary: false, local: true });
+    if (r.error || r.missing) throw new Error(r.error ?? `${r.missing} mesaj dökümde yok`);
+    writeAtomic(last, JSON.stringify({ id: r.id, path: src }) + '\n');
+    rmSync(failed, { force: true });
+  } catch (e) {
+    try { mkdirSync(path.dirname(failed), { recursive: true }); writeFileSync(failed, JSON.stringify({ at: new Date().toISOString(), error: e.message }) + '\n'); } catch { /* yazılamayan klasör */ }
+  }
+}
+export const chatHookError = (root) => json(hookFile(root, 'son-hata.json'))?.error ?? '';
+
 // Açılış raporu: devralan ajanın okuyacağı son özet (ada göre değil, sohbet tarihine göre: ad tarihle başlar).
 export function latestSummary(root) {
   const all = mdFiles(path.join(root, SUMMARY_DIR)).filter((f) => !isDump(f) && markOf(f));
@@ -235,7 +346,7 @@ export function latestSummary(root) {
   return last ? path.relative(root, last).split(path.sep).join('/') : '';
 }
 
-export function runSohbetCli({ root, _ = [], ad = '', kaynak = '', tz = '', json = false, env = process.env, log = console.log, err = console.error } = {}) {
+export function runSohbetCli({ root, _ = [], ad = '', kaynak = '', tz = '', neden = '', input, json = false, env = process.env, log = console.log, err = console.error } = {}) {
   const cmd = String(_[0] ?? 'list');
   if (cmd === 'kaydet') {
     let r;
@@ -245,15 +356,34 @@ export function runSohbetCli({ root, _ = [], ad = '', kaynak = '', tz = '', json
     if (json) log(JSON.stringify(r, null, 2));
     else {
       if (r.dump) log(`döküm: ${r.dump} (${r.users} kullanıcı, ${r.agents} ajan mesajı)${r.dump.startsWith('.agentwork/') ? ' — yalnız bu bilgisayarda' : ''}`);
-      else log('döküm: yok — bu aracın ham kaydı bulunamadı; yalnız özet yazılır (Claude Code kaydı için --kaynak <dosya>)');
+      else log('döküm: yok — bu aracın ham kaydı bulunamadı; yalnız özet yazılır (Claude Code ya da Codex kaydı için --kaynak <dosya>)');
       if (r.broken) log(`  [UYARI] ham kayıtta okunamayan ${r.broken} satır atlandı`);
       if (r.missing) log(`  [HATA] ${r.missing} mesaj dökümde yok`);
       log(`özet: ${r.summary}${r.created ? ' — iskelet açıldı, skills/sohbet-kaydi/SKILL.md adımlarıyla doldur' : ' — duruyor; yeni konuşmayı ekle'}`);
     }
     return r.missing ? 2 : 0;
   }
+  if (cmd === 'hook') {
+    let data = input;
+    if (data === undefined && !process.stdin.isTTY) { try { data = JSON.parse(readFileSync(0, 'utf8').replace(/^\uFEFF/, '')); } catch { /* stdin yok */ } }
+    chatHook(root, data, env);
+    return 0;
+  }
+  if (cmd === 'yeni') {
+    const p = pendingMessages(root, { env, source: kaynak });
+    if (!p) { log('sohbet yeni: bu sohbetin özeti ya da ham kaydı yok'); return 0; }
+    for (const x of p.pending) { const t = maskChat(x.text).replace(/\s+/g, ' '); log(`  ${stamp(x.at, tz || 'Europe/Istanbul').slice(11)} ${t.slice(0, 400)}${t.length > 400 ? ' …' : ''}`); }
+    log(`${p.rel}: ${p.pending.length} işlenmemiş mesaj`);
+    return 0;
+  }
+  if (cmd === 'islendi') {
+    const r = markProcessed(root, { env, source: kaynak, neden });
+    if (r.error) { err(`sohbet islendi: ${r.error}`); return 2; }
+    log(`${r.rel}: ${r.count} mesaj işlendi sayıldı${neden ? ` (özet değişmedi: ${neden})` : ''}`);
+    return 0;
+  }
   if (cmd === 'check') {
-    const p = chatProblems(root);
+    const p = [...chatProblems(root), ...staleSummary(root, { env })];
     for (const x of p) log(`  [SOHBET] ${x}`);
     log(p.length ? `sohbet check: ${p.length} bulgu` : 'sohbet check: TAMAM');
     return p.length ? 2 : 0;
@@ -264,6 +394,6 @@ export function runSohbetCli({ root, _ = [], ad = '', kaynak = '', tz = '', json
     if (!all.length) log(`  (kayıt yok) — ${SUMMARY_DIR}/, ${workRel('sohbet')}/`);
     return 0;
   }
-  err(`sohbet: bilinmeyen alt komut: ${cmd} (kaydet | list | check)`);
+  err(`sohbet: bilinmeyen alt komut: ${cmd} (kaydet | yeni | islendi | list | check | hook)`);
   return 2;
 }

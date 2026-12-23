@@ -72,7 +72,7 @@ export function docsBuild(root, { strict = false } = {}, log = console.log) {
   }
   const mk = findMkDocs();
   if (!mk) {
-    log('[UYARI] mkdocs kurulu degil (pip install mkdocs mkdocs-material).');
+    log('[UYARI] mkdocs kurulu degil (pip install "mkdocs<2" mkdocs-material).');
     return strict ? 1 : 0;
   }
   const r = spawnSync(mk.bin, [...mk.prefix, 'build', '-f', yml, ...(strict ? ['--strict'] : [])], { stdio: 'inherit' });
@@ -83,7 +83,7 @@ export function docsServe(root, { port = 8899 } = {}) {
   const yml = path.join(root, 'mkdocs.yml');
   if (!existsSync(yml)) throw fail(`mkdocs.yml bulunamadi (${root}). Once node scripts/kit.mjs docs-site init calistirin.`);
   const mk = findMkDocs();
-  if (!mk) throw fail('mkdocs kurulu degil. Kurulum: pip install mkdocs mkdocs-material');
+  if (!mk) throw fail('mkdocs kurulu degil. Kurulum: pip install "mkdocs<2" mkdocs-material');
   const r = spawnSync(mk.bin, [...mk.prefix, 'serve', '-f', yml, '-a', `127.0.0.1:${port}`], { stdio: 'inherit' });
   return r.status ?? 1;
 }

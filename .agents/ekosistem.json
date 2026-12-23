@@ -2,6 +2,18 @@
   "schema": 1,
   "taramalar": [
     {
+      "surum": "0.50.0",
+      "tarih": "2026-12-23",
+      "sonuc": "MCP 2026-07-28 uyumu eklendi. Dokuz ihtiyaç için hazır araçlar değerlendirildi, isteğe bağlı öneri oldu (ADR 0051). MkDocs önerisi 2.0 altına sınırlandı. Ertelendi: Zensical'a geçiş, 2027 baharından önce yeniden bakılacak. AGENTS.md ve Agent Skills için bu sürümde yeni arama yapılmadı",
+      "kaynaklar": [
+        "https://modelcontextprotocol.io/specification/2026-07-28/changelog",
+        "https://github.com/rtk-ai/rtk",
+        "https://github.com/squidfunk/mkdocs-material/issues/8523",
+        "https://squidfunk.github.io/mkdocs-material/blog/2026/02/18/mkdocs-2.0",
+        "https://pypi.org/project/mkdocs-material/"
+      ]
+    },
+    {
       "surum": "0.49.0",
       "tarih": "2026-12-23",
       "sonuc": "Arama sonuçlarından okundu, sayfalar tek tek açılmadı. MCP kararlı sürümü 2026-07-28: oturum ve initialize el sıkışması kalktı; kit sunucusunun uyumu ertelendi, iş sırasına yazıldı. AGENTS.md ve Agent Skills için yeni alan bulunmadı. Yeni yetenek başlığı eklenmedi",

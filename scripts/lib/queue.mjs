@@ -27,7 +27,7 @@ const KEYS = ['eklendi', 'başladı', 'bitti', 'bırakıldı', 'refs', 'not', 'n
 const LAST_ID = /^<!--\s*queue:last-id\s+(\d+)\s*-->$/;
 const qid = (n) => `Q-${String(n).padStart(3, '0')}`;
 const PRIOS = ['P0', 'P1', 'P2'];
-const DONE_KEEP = 20;
+const DONE_KEEP = 50; // fazlası .agents/arsiv/surumsuz altına geçer ve orada kalır; sürüm çıkınca buradakiler sürüm klasörüne taşınır (ADR 0050)
 
 const today = () => new Date().toISOString().slice(0, 10);
 const read = (p) => readFileSync(p, 'utf8').replace(/^﻿/, '');
@@ -105,8 +105,7 @@ export function formatQueue(q, bin) {
   if (q.lastId) out.push(`<!-- queue:last-id ${q.lastId} -->`, '');
   for (const s of SECTIONS) {
     out.push(`## ${s}`, '', COMMENTS[s]);
-    const items = s === 'Bitti' ? q.sections[s].items.slice(0, DONE_KEEP) : q.sections[s].items;
-    for (const it of items) out.push(formatItem(it));
+    for (const it of q.sections[s].items) out.push(formatItem(it));
     for (const l of q.sections[s].extra) out.push(l);
     out.push('');
   }
@@ -129,9 +128,19 @@ export function ensureIds(q) {
   return q;
 }
 
+// Biten işleri arşiv klasörüne ekler; aynı satır iki kez yazılmaz.
+export function appendDone(root, tag, items) {
+  const f = path.join(root, '.agents/arsiv', tag, 'isler.md');
+  const old = existsSync(f) ? read(f).split(/\r?\n/).filter((l) => /^- \[/.test(l)) : [];
+  mkdirSync(path.dirname(f), { recursive: true });
+  writeFileSync(f, `# İş arşivi — ${tag}\n\n## Bitti\n\n${[...new Set([...items.map(formatItem), ...old])].join('\n')}\n`);
+}
+
 export function saveQueue(root, q) {
   ensureIds(q);
   const p = path.join(root, QUEUE_PATH);
+  const over = q.sections['Bitti'].items.splice(DONE_KEEP);
+  if (over.length) appendDone(root, 'surumsuz', over);
   mkdirSync(path.dirname(p), { recursive: true });
   const eol = existsSync(p) && read(p).includes('\r\n') ? '\r\n' : '\n';
   writeFileSync(p, formatQueue(q, binOf(root)).replace(/\n/g, eol));

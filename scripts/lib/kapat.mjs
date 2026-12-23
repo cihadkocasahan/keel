@@ -17,7 +17,7 @@ import { closeProblems, readStamp, writeStamp } from './adim.mjs';
 import { checkpoint } from './checkpoint.mjs';
 import { docCheck } from './doc-check.mjs';
 import { readSessions, sessionCommand } from './session.mjs';
-import { chatProblems, saveChat } from './sohbet.mjs';
+import { chatProblems, saveChat, staleSummary } from './sohbet.mjs';
 import { loadLedger, openEntries } from './talimat.mjs';
 import { binRel, detectAgent, isoLocal } from './util.mjs';
 import { runVerifyCli } from './verify.mjs';
@@ -25,7 +25,7 @@ import { coordRoot, currentBranch, samePath } from './worktree.mjs';
 import { workPath } from './workspace.mjs';
 
 export const LINKS = ['denetim', 'talimat', 'is-commit', 'birlestir', 'sohbet', 'durum', 'durum-commit', 'gonder'];
-const STATE_FILE = /^(CONTEXT\.md|CHANGELOG\.md|INDEX\.md|docs\/(handoff\.md|decisions\.md|handoffs\/.*|sohbet\/.*)|\.agents\/(talimatlar|queue)\.md|\.agents\/(graph|toolbox|capabilities)\.json)$/;
+const STATE_FILE = /^(CONTEXT\.md|CHANGELOG\.md|INDEX\.md|docs\/(handoff\.md|decisions\.md|handoffs\/.*|sohbet\/.*)|\.agents\/(talimatlar|queue|dersler)\.md|\.agents\/arsiv\/.*|\.agents\/(graph|toolbox|capabilities)\.json)$/;
 const git = (root, ...a) => { const r = spawnSync('git', ['-C', root, '-c', 'core.quotePath=false', ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); return { ok: r.status === 0, out: (r.stdout ?? '').trimEnd(), err: (r.stderr ?? '').trim() }; };
 const file = (root) => workPath(root, null, 'kapat.json');
 export const readClosing = (root) => { try { return JSON.parse(readFileSync(file(coordRoot(root)), 'utf8')); } catch { return null; } };
@@ -129,8 +129,10 @@ export async function closeSession(rootIn, o = {}, log = console.log) {
   try { chat = saveChat(root, { env, summary: !o.sohbetYok && !st.sohbetYok }); } catch (e) { log(`  [UYARI] sohbet dökümü alınamadı: ${e.message}`); }
   if (o.sohbetYok) st.sohbetYok = String(o.sohbetYok);
   const unwritten = chatProblems(root);
+  const behind = st.sohbetYok ? [] : staleSummary(root, { env });
   if (chat?.missing) return stop('sohbet', `${chat.missing} mesaj dökümde yok`, `${bin} sohbet kaydet`);
   if (unwritten.length) return stop('sohbet', 'özet yazılmamış', [...unwritten, 'skills/sohbet-kaydi/SKILL.md; konuşulan karar yoksa iskeleti sil ve kapat --sohbet-yok "<neden>"']);
+  if (behind.length) return stop('sohbet', 'özet geride kaldı', [...behind, `${bin} sohbet yeni → özeti güncelle → ${bin} sohbet islendi`]);
   done('sohbet', st.sohbetYok ? `özet gerekmedi: ${st.sohbetYok}` : chat?.summary || 'ham kayıt yok');
 
   // 6) Durum dosyaları: bu oturumda iş yapıldıysa CONTEXT ve handoff bu oturumda güncellenmiş olmalı.

@@ -8,6 +8,7 @@
 - **Kök yönlendirme dosyası (varsa):** `<AGENTS.md ve bu dosyaya işaret eden yol>`
 - **Yetenek keşfi:** `<çalışma ortamının okuduğu dizinler ve keşfi doğrulama komutu>`
 - **Otomatik Hook / Steering Mekanizması:** `<varsa dosya yolu veya yok>`
+- **Sohbet kaydı:** `<otomatik | hatırlatmalı | yok>` — `<hangi olayda yazılır, ham kaydın yolu nereden gelir; yok ise nedeni>`
 
 ## 2. Bu Runtime'a Özel İhtiyaçlar ve Kısıtlar
 

@@ -46,4 +46,14 @@ Kilitli kararlar bu klasörde numaralı olarak tutulur. Yeni karar: `node script
 - [ADR 0039 — Belge ve paylaşım kapısı](0039-belge-ve-paylasim-kapisi.md) · Kabul edildi
 - [ADR 0040 — Yetenek kurulumu: önce ajan karar verir, dış kaynak kullanıcıya sorulur](0040-yetenek-kurulumu.md) · Kabul edildi
 - [ADR 0041 — İş birimi ve sürüm kapıları: kayıtsız iş ve onaysız sürüm geçmez](0041-is-birimi-ve-surum-kapilari.md) · Kabul edildi
+- [ADR 0042 — Sohbet kaydı: hook ile döküm, eski özet denetimi, araca göre düzey](0042-sohbet-kaydi-hook-ile-dokum-eski-ozet-denetimi-araca-gore-duzey.md) · Kabul edildi
+- [ADR 0043 — Komut bağları: komut, skill, kapı ve sonraki adım tek tabloda](0043-komut-baglari-komut-skill-kapi-ve-sonraki-adim-tek-tabloda.md) · Kabul edildi
+- [ADR 0044 — Kimlik, durum ve eksik denetimi: aynı kurgu kitte ve üründe](0044-kimlik-durum-ve-eksik-denetimi-ayni-kurgu-kitte-ve-urunde.md) · Kabul edildi
+- [ADR 0045 — Ders döngüsü: hata iz bırakır, ders çözümüyle yazılır](0045-ders-dongusu-hata-iz-birakir-ders-cozumuyle-yazilir.md) · Kabul edildi
+- [ADR 0046 — Gönderim ve inceleme güvencesi: Linux koşusu, risk ve zayıflayan test](0046-gonderim-ve-inceleme-guvencesi-linux-kosusu-risk-ve-zayiflayan-test.md) · Kabul edildi
+- [ADR 0047 — Yeni Keel sürümü uyarısı: açılış günde bir kez etiketlere bakar](0047-yeni-keel-surumu-uyarisi-acilis-gunde-bir-kez-etiketlere-bakar.md) · Kabul edildi
+- [ADR 0048 — Oturum başı yük ölçülür ve sınırlanır](0048-oturum-basi-yuk-olculur-ve-sinirlanir.md) · Kabul edildi
+- [ADR 0049 — Yetenek denemeleri: skill seçimi, MCP bağlantısı, dış skill taraması](0049-yetenek-denemeleri-skill-secimi-mcp-baglantisi-dis-skill-taramasi.md) · Kabul edildi
+- [ADR 0050 — Kapanan kayıtlar sürüme göre arşivlenir](0050-kapanan-kayitlar-surume-gore-arsivlenir.md) · Kabul edildi
+- [ADR 0051 — Hazır araçlar isteğe bağlıdır; Keel önerir, kullanıcı seçer](0051-hazir-araclar-istege-baglidir-keel-onerir-kullanici-secer.md) · Kabul edildi
 <!-- adr:list:end -->

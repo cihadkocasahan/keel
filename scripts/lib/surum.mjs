@@ -11,6 +11,8 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { closeProblems, readStamp } from './adim.mjs';
+import { staleSummary } from './sohbet.mjs';
+import { assuranceProblems } from './guvence.mjs';
 import { readStrategy, STRATEGIES } from './branch.mjs';
 import { isAgentIdentity } from './committer.mjs';
 import { loadEntries } from './karar.mjs';
@@ -108,6 +110,8 @@ export function releaseProblems(root, { tag = '', kanit = '' } = {}) {
     if (v !== t.replace(/^v/, '')) out.push(`numara: .agents/VERSION ${v}, sürüm ${t}`);
   }
   out.push(...closeProblems(root, { ignore: ['acilis', 'onceki', 'kapat', 'surum'] }));
+  out.push(...staleSummary(root));
+  out.push(...assuranceProblems(root, { since: u.tag, kanit, kit: isKitRoot(root), linux: readStamp(root).linux }));
   return out;
 }
 

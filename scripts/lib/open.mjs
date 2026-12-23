@@ -13,12 +13,17 @@ import { findKit, isKitRoot, kitVersionAt, versionNewer } from './util.mjs';
 import { findMem0, memoryLine } from './memory-sink.mjs';
 import { formatSummary, queueSummary } from './queue.mjs';
 import { activeLinks } from './graph.mjs';
-import { latestSummary } from './sohbet.mjs';
+import { chatHookError, latestSummary } from './sohbet.mjs';
+import { chatLevel } from './tools.mjs';
+import { identityLine } from './kimlik.mjs';
+import { openTraces, pendingLessons } from './ders.mjs';
+import { loadLine, startLoad } from './yuk.mjs';
+import { newRelease } from './yeni-surum.mjs';
 import { adimSummary, noteOpening, unfinishedProblem } from './adim.mjs';
 import { readClosing } from './kapat.mjs';
 import { formatUnreleased, unreleased } from './surum.mjs';
 import { formatTalimatSummary, talimatSummary } from './talimat.mjs';
-import { committerStatus, formatStatus, machineCommitter } from './committer.mjs';
+import { committerStatus, foreignIdentity, formatStatus, machineCommitter } from './committer.mjs';
 import { decideMode } from './modplan.mjs';
 import { recentEntries } from './karar.mjs';
 import { kesifIfStale } from './kesif.mjs';
@@ -200,6 +205,8 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     verify: { fail: v.fail, warn: v.warn, findings: v.findings },
     lock,
     kitUpdate,
+    yuk: loadLine(startLoad(root)),
+    yeniSurum: newRelease(isKitRoot(root) ? root : findKit(root, env), { env, home }),
     memory: findMem0({ root, env, home: home ?? env.USERPROFILE ?? env.HOME }),
     branch: { strategy: readStrategy(root).name ?? 'geçersiz', notes: checkBranches(root).filter((f) => f.severity === 'INFO').map((f) => f.message) },
     briefMissing: thinBrief,
@@ -208,10 +215,13 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     links: (() => { try { return activeLinks(root); } catch { return null; } })(),
     talimat: talimatSummary(root),
     sohbet: latestSummary(root),
+    kimlik: identityLine(root),
+    ders: { iz: openTraces(root).length, oneri: pendingLessons(root).length },
+    kayit: { level: env.KEEL_SOHBET === '0' ? 'kapalı (KEEL_SOHBET=0)' : chatLevel(root, plat?.id ?? plat?.name ?? plat), error: chatHookError(root) },
     adim: adimSummary(root),
     yayim: unreleased(root),
     kararlar: recentEntries(root, 5),
-    committer: { status: committerStatus(root, { env }), machine: machineCommitter({ env, home: home ?? env.USERPROFILE ?? env.HOME }) },
+    committer: { status: committerStatus(root, { env }), foreign: foreignIdentity(root, { env, home }), machine: machineCommitter({ env, home: home ?? env.USERPROFILE ?? env.HOME }) },
     stale: sess.stale,
     sessionActive: sess.active,
     kesif,
@@ -274,6 +284,7 @@ export function formatOpen(r) {
   if (r.openQuestions) eksik.push(`${r.openQuestions} açık soru`);
   const lines = [];
   lines.push(`open: ${r.root}  (kit ${r.kitVersion || '?'} · profil ${r.profile || '?'})`);
+  if (r.kimlik) lines.push(r.kimlik);
   lines.push(`Platform: ${r.platform ? `${r.platform.name} (${r.platform.evidence})${r.adapter ? ' → ' + r.adapter : ''}` : 'belirlenmedi → .agents/adapters/README.md tablosundan kendi adaptörünü oku'}`);
   const d = r.modeDecide || { effective: 'tek-ajan', mod: 'tek-ajan', reason: '', parts: [] };
   const modText = d.effective === 'subagent'
@@ -293,11 +304,13 @@ export function formatOpen(r) {
     const bin = existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts';
     lines.push(`Kit güncellemesi: ${r.kitUpdate.from || '?'} → ${r.kitUpdate.to} — node ${bin}/kit.mjs upgrade --dry-run, sonra --dry-run olmadan; manual / .kit-new satırlarını çöz`);
   }
+  if (r.yuk) lines.push(r.yuk);
+  if (r.yeniSurum) lines.push(`Yeni Keel sürümü: ${r.yeniSurum.from} → ${r.yeniSurum.to} — kullanıcıya söyle; isterse kit klasöründe git pull, sonra projede upgrade --dry-run (kapat: KEEL_SURUM_KONTROL=0)`);
   if (r.memory) lines.push(memoryLine(r.memory));
   if (r.branch) lines.push(`Dal stratejisi: ${r.branch.strategy}${r.branch.notes.length ? ' — ' + r.branch.notes.join('; ') + ' (align --apply --normalize-branches)' : ''}`);
   const waiting = formatUnreleased(r.yayim, existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts');
   if (waiting) lines.push(waiting);
-  if (r.committer) lines.push(`Committer: ${formatStatus(r.committer.status, r.committer.machine)}`);
+  if (r.committer) lines.push(`Committer: ${formatStatus(r.committer.status, r.committer.machine, r.committer.foreign)}`);
   lines.push(`Denetim: verify ${r.verify.fail ? 'BAŞARISIZ' : 'TAMAM'} (${r.verify.fail} FAIL, ${r.verify.warn} WARN)`);
   for (const f of r.verify.findings.slice(0, 5)) lines.push(`  [${f.severity}] ${f.id} ${f.message}${f.file ? ' → ' + f.file : ''}`);
   lines.push(`Sıradaki adım: ${r.next || '[?] CONTEXT.md içinde yok'}`);
@@ -327,6 +340,11 @@ export function formatOpen(r) {
   if (r.adim?.open.length) lines.push(`Seçimler: ${r.adim.open.length} eksik / ${r.adim.choices} — ${r.adim.open.slice(0, 6).join(', ')}${r.adim.open.length > 6 ? ' …' : ''}. Kullanıcıya sor, kaydet (kit.mjs adim list); kapanış ve sürüm bunlarla kapanmaz`);
   if (r.adim?.agent.length) lines.push(`Ajanın seçtiği, kullanıcıya sunulacak: ${r.adim.agent.join(', ')} (onay: kit.mjs adim onayla <ad> --by user)`);
   if (r.adim && !r.adim.enforce) lines.push('UYARI: zorunlu kapılar kapalı (agent.config.json → sdlc.enforce)');
+  if (r.ders?.iz || r.ders?.oneri) lines.push(`Ders defteri: ${r.ders.iz} cevap bekleyen iz, ${r.ders.oneri} kullanıcı onayı bekleyen öneri (kit.mjs ders)`);
+  if (r.kayit?.level) {
+    const hint = { otomatik: ' — her yanıtta, yerel ve maskeli', hatırlatmalı: ' — bu araç kayıt yolunu vermiyor; kararları özete kendin yaz, kapat denetler', 'hook kurulu değil': ' — kit.mjs upgrade kurar' }[r.kayit.level] ?? '';
+    lines.push(`Sohbet kaydı: ${r.kayit.level}${hint}${r.kayit.error ? ` · [UYARI] son yazım başarısız: ${r.kayit.error}` : ''}`);
+  }
   if (r.sohbet) lines.push(`Son sohbet özeti: ${r.sohbet} — kararlar, açık sorular ve kalınan yer; işe başlamadan oku`);
   // Q-008: son çalışma zamanı kararları — ajan kararları kullanıcıya sunulur, geri alma karar günlüğünden.
   if (r.kararlar?.length) {

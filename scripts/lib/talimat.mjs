@@ -25,7 +25,7 @@
 //   - **Sohbet:** <kimlik> · <saat>  (araç oturum kimliğini veriyorsa; dökümdeki başlığın saati)
 //   - **Sonuç:** …                (bitti/bırakıldı)
 //   - **Kanıt:** …                (bitti)
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { decideMode } from './modplan.mjs';
@@ -71,8 +71,10 @@ export function parseLedger(text) {
   return entries;
 }
 
-function render(entries) {
-  const out = [header()];
+// Dosya tek satır sonuyla biter: kayıt kalmayınca da boş satır artmaz (commit boşluk denetimi durdurur).
+const render = (entries) => `${[header(), renderEntries(entries)].join('\n').trimEnd()}\n`;
+export function renderEntries(entries) {
+  const out = [];
   for (const e of entries) {
     out.push(`## ${e.id} · ${e.state}`, '');
     for (const [k, l] of FIELDS) if (e[k]) out.push(`- **${l}:** ${e[k]}`);
@@ -81,15 +83,30 @@ function render(entries) {
   return out.join('\n');
 }
 
+export const ARCHIVE_DIR = '.agents/arsiv';
+// Arşivdeki kayıtlar, sürüm klasörü adıyla.
+export function archivedEntries(root) {
+  const dir = path.join(root, ARCHIVE_DIR);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).flatMap((d) => { const a = path.join(dir, d, 'talimatlar.md'); return existsSync(a) ? parseLedger(read(a)).map((e) => ({ ...e, arsiv: d })) : []; });
+}
+// Aynı kimlik iki dalda ayrı ayrı üretilmiş olabilir: metni farklıysa ayrı kayıttır.
+export const sameRecord = (a, b) => a.id === b.id && a.date === b.date && a.said === b.said;
 export function loadLedger(root) {
   const f = path.join(root, LEDGER_PATH);
-  return existsSync(f) ? parseLedger(read(f)) : [];
+  const live = existsSync(f) ? parseLedger(read(f)) : [];
+  // Sürümle arşivlenen kayıtlar (ADR 0050) da okunur; aynı kimlik canlı dosyadaysa o geçerlidir.
+  const old = archivedEntries(root);
+  if (!old.length) return live;
+  const ids = new Set(live.map((e) => e.id));
+  return [...old.filter((e) => !ids.has(e.id)), ...live];
 }
 
-function saveLedger(root, entries) {
+// Arşivdeki kayıt canlı dosyaya yazılmaz; komut onu değiştirirse (find) canlıya döner.
+export function saveLedger(root, entries) {
   const f = path.join(root, LEDGER_PATH);
   mkdirSync(path.dirname(f), { recursive: true });
-  writeFileSync(f, render(entries));
+  writeFileSync(f, render(entries.filter((e) => !e.arsiv)));
 }
 
 export function nextId(entries, date = today()) {
@@ -160,6 +177,7 @@ export function ledgerProblems(root, entries = loadLedger(root)) {
   const cl = path.join(root, 'CHANGELOG.md');
   if (existsSync(cl)) for (const id of new Set([...read(cl).matchAll(ID_RE)].map((m) => m[0]))) if (!ids.has(id)) problems.push(`CHANGELOG.md ${id} anıyor ama defterde yok`);
   for (const e of entries) if (e.state === 'bitti' && !refs.has(e.id)) problems.push(`${e.id}: bitti ama hiçbir commit ya da CHANGELOG satırı anmıyor (karşılıksız)`);
+  for (const x of archivedEntries(root)) for (const e of entries) if (!e.arsiv && e.id === x.id && !sameRecord(e, x)) problems.push(`${e.id}: aynı kimlik arşivde başka bir kayıtta (${x.arsiv}); canlı kaydın numarasını değiştir`);
   return problems;
 }
 
@@ -189,13 +207,15 @@ export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, 
   const [cmd = 'list', id] = _.map(String);
   const entries = loadLedger(root);
   const str = (v) => (v === undefined || v === true ? '' : String(v));
-  const find = () => entries.find((e) => e.id === id);
+  const find = () => { const e = entries.find((x) => x.id === id); if (e) delete e.arsiv; return e; };
   switch (cmd) {
     case 'list': case 'show': {
       const list = open ? openEntries(entries) : entries;
       if (json) { log(JSON.stringify({ path: LEDGER_PATH, entries: list }, null, 2)); return 0; }
       log(`Talimat defteri (${LEDGER_PATH}${existsSync(path.join(root, LEDGER_PATH)) ? '' : ', henüz yok'})`);
-      show(list, log);
+      const shown = list.filter((e) => !e.arsiv || e.id === id);
+      show(shown, log);
+      if (shown.length < list.length) log(`  arşivde ${list.length - shown.length} kayıt (${ARCHIVE_DIR}/<sürüm>/; tek kayıt: talimat show <T-…>)`);
       return 0;
     }
     case 'add': {

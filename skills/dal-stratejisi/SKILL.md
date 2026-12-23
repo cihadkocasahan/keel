@@ -48,7 +48,7 @@ metadata:
 | Yalnız belge, not, test, oturum kaydı | sürüm yok |
 
 3b. Ajan hazırlar ve önerir, kullanıcı onaylar; bozan değişiklikte bunu açıkça söyle. Onayı kendin verme. Kullanıcı onayladıysa kaydet: `node scripts/kit.mjs karar add --class kullanici --what "vX.Y.Z sürümü" --kapsam surum/vX.Y.Z --approved-by "<ad>"`. Onay yalnız o numara içindir.
-3c. Şartlar: testler ve CI yeşil, `CHANGELOG.md` ve README güncel, yükseltme denenmiş. CI ve yükseltme sonucunu `--kanit "CI: …; yükseltme: …"` ile yaz; bakmadığın şeyi yazma.
+3c. Şartlar: testler ve CI yeşil, `CHANGELOG.md` ve README güncel, yükseltme denenmiş. CI ve yükseltme sonucunu `--kanit "CI: …; yükseltme: …"` ile yaz; bakmadığın şeyi yazma. Yüksek riskli değişiklikte (kapı, yetki, veri, altyapı) `inceleme: <kim, ne buldu>` da ister: yazan dışında biri incelesin. Yerel Linux denemesi: `node scripts/kit.mjs linux -- "<test>"`; Docker yoksa CI'ın Linux koşusuna bak.
 3d. Birleştirme ve etiketi elle yapma: `node scripts/kit.mjs sprint close <NNN> --kanit "…" --dry-run`, sonra `--dry-run` olmadan (`sprint-plan`). Kullanıcı henüz onaylamadıysa sprint `--no-release` ile kapanır; onay gelince aynı komut `--tag vX.Y.Z` ile sürümü çıkarır.
 4. Stratejiyi değiştirmek bir karardır: kullanıcıya sor, `agent.config.json` → `branchStrategy` alanını değiştir ve ADR yaz (`docs-sync`).
 5. Uzak depoya push, force-push ve korumalı dala yazma kullanıcının iznine bağlıdır.

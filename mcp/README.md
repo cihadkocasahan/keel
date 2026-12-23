@@ -68,3 +68,10 @@ MCP yoksa kit yine çalışır: ajan `scripts/*.ps1` komutlarını doğrudan ça
 Yazma araçları `confirm: true` olmadan **yan etki üretmez**; her yazma `docs/team/mcp-ledger.json`'a (yerel, gitignore) kaydedilir.
 `kit_init_project` yalnız `projects/` altına yazar; dışına çıkan yol reddedilir.
 Yine de onay akışı istemcide ajan tarafından alınmalı — `confirm` sunucu tarafında asgari garantidir (ADR 0014).
+
+## Protokol sürümleri
+
+- **2026-07-28:** el sıkışma yok; istemci `server/discover` ile başlar, her istek `_meta` içinde sürümünü ve yeteneğini taşır. Bilinmeyen sürüme `-32022` ve desteklenen liste döner.
+- **2024-11-05:** `initialize` ile bağlanan eski istemciler aynı biçimde çalışır.
+
+Test: `tests/mcp-protocol.test.mjs`.

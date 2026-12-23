@@ -1,8 +1,9 @@
 // kapat.test.mjs — "oturumu kapat" zinciri gerçek bir lite projede baştan sona (ADR 0038).
+import './yalit.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,7 +29,7 @@ function withProject(fn) {
     spawnSync('git', ['-C', root, 'commit', '-q', '-m', 'init'], { env: { ...process.env, GIT_AUTHOR_DATE: once, GIT_COMMITTER_DATE: once } });
     git(root, 'switch', '-q', '-c', 'develop');
     git(root, 'config', 'core.hooksPath', '.githooks');
-    const run = (...args) => { const r = spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), ...args], { cwd: root, encoding: 'utf8', env: ENV }); return { rc: r.status, out: r.stdout + r.stderr }; };
+    const run = (...args) => { const r = spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), ...args], { input: '', cwd: root, encoding: 'utf8', env: ENV }); return { rc: r.status, out: r.stdout + r.stderr }; };
     return fn({ root, run, tmp });
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
@@ -63,6 +64,23 @@ test('kapat: eksikte durur, düzelince kaldığı yerden sürer, yalnız yerel d
   assert.match(r.out, /\[DUR\] durum: .*CONTEXT\.md/, r.out);
   assert.ok(existsSync(path.join(root, '.agentwork/kapat.json')), 'yarım kapanış kayıtlı');
   for (const d of ['CONTEXT.md', 'docs/handoff.md']) if (existsSync(path.join(root, d))) put(root, d, readFileSync(path.join(root, d), 'utf8').trimEnd() + '\n\nKapanış notu.\n');
+  // Sohbet halkası (ADR 0042): özet boşsa da, son kullanıcı mesajının gerisindeyse de durur.
+  const ham = path.join(tmp, 'claude/projects/x'); mkdirSync(ham, { recursive: true });
+  const mesaj = (text, timestamp) => appendFileSync(path.join(ham, 'test-a.jsonl'), JSON.stringify({ type: 'user', timestamp, sessionId: 'test-a', message: { role: 'user', content: text } }) + '\n');
+  mesaj('ilk istek', '2026-12-23T01:00:00.000Z');
+  Object.assign(ENV, { KEEL_SOHBET: '1', CLAUDE_CONFIG_DIR: path.join(tmp, 'claude') });
+  const kayit = path.join(root, '.agentwork/kapat.json');
+  const st = JSON.parse(readFileSync(kayit, 'utf8')); delete st.sohbetYok; writeFileSync(kayit, JSON.stringify(st));
+  assert.match(run('kapat').out, /\[DUR\] sohbet: özet yazılmamış/);
+  const ozet = path.join(root, 'docs/sohbet/2026-12-23-test-a-ozet.md');
+  writeFileSync(ozet, readFileSync(ozet, 'utf8').replaceAll('(doldurulacak)', 'yazıldı'));
+  assert.equal(run('sohbet', 'islendi').rc, 0);
+  mesaj('sonradan gelen istek', '2026-12-23T02:00:00.000Z');
+  r = run('kapat');
+  assert.match(r.out, /\[DUR\] sohbet: özet geride kaldı/, r.out);
+  assert.match(run('sohbet', 'yeni').out, /sonradan gelen istek/);
+  writeFileSync(ozet, readFileSync(ozet, 'utf8') + '\nek\n');
+  assert.equal(run('sohbet', 'islendi').rc, 0);
   r = run('kapat');
   assert.equal(r.rc, 0, r.out); assert.match(r.out, /sürüyor/); assert.match(r.out, /KAPAT: TAMAM/); assert.match(r.out, /gönderilmedi.*internet/);
   assert.equal(git(path.join(tmp, 'yerel.git'), 'rev-parse', 'develop').stdout, git(root, 'rev-parse', 'HEAD').stdout);

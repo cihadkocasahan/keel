@@ -5,6 +5,29 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.50.0] - 2026-12-23
+
+- **Maskeleme:** parola kalıpları düz sözcükleri silmez, kısa ve yalnız rakamlı parolayı da gizler; uzun ve boşluksuz satırda süre patlamaz. (T-20261223-28)
+- **İkinci inceleme düzeltmeleri:** kimliği çakışan kayıt arşivde kaybolmaz; arşivdeki kapalı talimata commit bağlanamaz; yan dalda ya da başka yazar adıyla atılan yerel commit de kimlik denetimine girer ve kullanıcı bunları adıyla onaylar (`committer --onayla "Ad <eposta>"`); daha çok parola biçimi maskelenir; elli işten fazlası düşmez; katlanmış skill açıklaması okunur. (T-20261223-26)
+- **İsteğe bağlı hazır araçlar (ADR 0051):** `yetenek arac` her ihtiyaç için Keel'in yolunu, önerilen aracı ve alternatifi gösterir; seçim kullanıcınındır, Keel kurmaz. MkDocs önerisi `mkdocs<2` oldu, çünkü 2.0 mevcut siteleri bozuyor. (T-20261223-25)
+- **Kayıt arşivi (ADR 0050):** sürüm çıkınca kapanmış talimatlar ve biten işler `.agents/arsiv/<sürüm>/` altına taşınır; açık olanlar yerinde kalır, kapılar arşivi de okur. (T-20261223-24)
+- **Yetenek denemeleri (ADR 0049):** `yetenek dene skill` doğru skill'in seçilip seçilmediğini, `yetenek dene mcp` projedeki MCP sunucusunun cevap verip vermediğini ölçer; `yetenek tara <klasör>` dışarıdan gelen skill'de şüpheli içeriği gösterir. (T-20261223-23)
+- **Oturum başı yük (ADR 0048):** `kit.mjs yuk` ajanın başlarken okuduğu metni ölçer; sınır aşılırsa açılış çözümüyle söyler. `help` artık kısa liste verir (11 KB yerine 4 KB); ayrıntı `help <kelime>`, hepsi `help --tam`. (T-20261223-22)
+- **MCP 2026-07-28 uyumu:** kitin MCP sunucusu yeni istemciye `server/discover` ile, eski istemciye `initialize` ile aynı süreçte cevap verir. (T-20261223-21)
+- **Yeni sürüm uyarısı (ADR 0047):** açılış günde en çok bir kez kitin sürüm etiketlerine bakar, yenisi varsa tek satır yazar. Güncellemez, proje bilgisi göndermez; `KEEL_SURUM_KONTROL=0` kapatır. (T-20261223-20)
+- **Güvenlik — sohbet dökümü:** ön ekli anahtar, JSON anahtarı, `Bearer` değeri ve daha çok servis belirteci maskelenir; kullanıcı adıyla aynı olan parola da artık doğru yerde gizlenir. (T-20261223-16)
+- **Kimlik kapısı:** birleştirme de ölçülür; geri alma ya da `--no-verify` ile kayıtlı kimlik dışında atılan yerel commit kapanışı durdurur; makine kaydını değiştirmek `--by <kullanıcı>` ister. (T-20261223-16)
+- **Bağımsız inceleme düzeltmeleri:** ilk sürüm de inceleme ister, kitin kendi dosyaları ürünün riskine girmez, Linux kanıtı gerektiğinde eskir ve worktree'de çalışır, sohbet özeti kapısı kilitlenmez, ders defterindeki elle yazılmış notlar korunur. (T-20261223-16)
+- **Milestone kaydı:** `checkpoint --milestone` yazdığı notun ardından INDEX.md dosyasını tazeler; kendi INDEX kapısında takılmaz.
+- **Gönderim ve inceleme güvencesi (ADR 0046):** `kit.mjs linux -- "<test>"` testleri yerel Linux konteynerinde koşar (Docker isteğe bağlı, imaj indirmez); silinen, azalan ya da atlanan test uyarı verir ve commit gövdesine yazılır; yüksek riskli değişiklik sürümden önce bağımsız inceleme ister. (T-20261223-16)
+- **Ders döngüsü (ADR 0045):** düzeltilen ya da yeniden açılan talimat ve geri alınan commit, ders ya da "ders değil, çünkü…" cevabı ister; cevapsız iz kapanışı ve sürümü durdurur. Genel dersi kullanıcı onaylar, ürünün önerisi `ders al` ile Keel'e gelir. Aynı komut üst üste üçüncü kez kırılınca uyarı çıkar. (T-20261223-15)
+- **Geçici kit kopyası:** yükseltme, geçici klasördeki kitin yolunu geçerli kayıtlı yolun üstüne yazmaz. (T-20261223-15)
+- **Kimlik ve durum (ADR 0044):** açılış raporu burasının kit mi ürün mü olduğunu, kökenini ve altı durumdan hangisinde çalışıldığını yazar; `kit.mjs kimlik` zaman çizgisini gösterir. Köken künyede `parent` alanındadır, oturum kaydı durumu ve Keel sürümünü taşır. (T-20261223-14)
+- **Eksik denetimi (ADR 0044):** `kit.mjs yetenek bosluk` Keel'in her yetenek alanında ne ürettiğini, denetlediğini, denediğini, taşıdığını ve hangi aracı desteklediğini gösterir; boşluk gerekçesiz kalamaz. (T-20261223-14)
+- **Komut bağları (ADR 0043):** her komut, ilgili skill'in kısa kontrol listesini oturumda bir kez gösterir ve sonraki adımı söyler; komut, skill ve kapı eşleşmesi tek tabloda ve testle denetlenir. `KEEL_BAG=0` yazıyı kapatır. (T-20261223-13)
+- **Sohbet kaydı kendiliğinden (ADR 0042):** Claude Code ve Codex'te hook her yanıtta dökümü yazar (yerel, maskeli, token harcamaz); özet son kullanıcı mesajının gerisindeyse `kapat` ve sürüm durur. Her adaptör kayıt düzeyini yazar. Alt ajan raporu artık kullanıcı mesajı sayılmaz. (T-20261223-10)
+- **Kayıtlı kimlikten farklı adla commit yok (ADR 0034):** makine kaydından farklı bir insan adı (genel git ayarı, ortam değişkeni, `--author`) commit'i durdurur; geçiş yalnız o depo ve o kimlik için `committer --onayla --by <kullanıcı>`. (T-20261223-11)
+
 ## [0.49.0] - 2026-12-23
 
 - **İş birimi kapısı (ADR 0041, 0.49.0):** feat, fix, refactor ve perf commit'i iş sırasındaki açık bir kayda ya da açık sprint'e bağlanır; checkpoint `Work:` satırını kendisi yazar (`--work`), küçük iş `--trivial` ile geçer. checkpoint, commit-msg ve kapanış durdurur. (T-20261223-05)

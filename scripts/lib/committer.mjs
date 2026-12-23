@@ -4,10 +4,12 @@
 //   checkpoint        commit öncesi guardCommitter: ajan/eksik kimliği makine kimliğiyle düzeltir,
 //                     çözülemezse commit durur
 //   .githooks/pre-commit  `kit.mjs committer --check` (düz git commit dahil her yolu kapsar)
+//   kayıtlı kimlikten farklı insan adı da durur (düzeltilmez: hangisinin doğru olduğunu kullanıcı bilir);
+//   geçiş yalnız o depo ve o kimlik için: committer --onayla --by <kullanıcı>
 //   open / verify     durumu raporlar (yalnız okur, yazmaz)
 //
 //   node scripts/kit.mjs committer [--root <klasör>] [--name <ad>] [--email <eposta>]
-//                                  [--apply] [--check] [--clear] [--json]
+//                                  [--apply] [--check] [--onayla --by <kullanıcı>] [--clear] [--json]
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
@@ -85,6 +87,64 @@ export function resolveCommitter(root, opts = {}) {
   return null;
 }
 
+// ── Kayıtlı kimlikten farklı insan kimliği ──
+// `git var` git'in commit'e gerçekten yazacağı kimliği verir (env, -c, yerel ve genel ayar dahil).
+const ident = (root, key, env) => {
+  const r = git(root, ['var', key], { env });
+  const m = r.status === 0 ? /^(.*) <([^>]*)> (\d+) /.exec(r.stdout.trim()) : null;
+  return m ? { name: m[1], email: m[2], at: m[3] } : null;
+};
+const same = (a, b) => a.name.trim() === b.name.trim() && a.email.trim().toLowerCase() === b.email.trim().toLowerCase();
+const show = (w) => `${w.name} <${w.email}>`;
+const APPROVED = 'keel.committerApproved'; // deponun yerel git ayarı: depoya girmez, worktree'ler paylaşır
+const approvals = (root) => gitOut(root, ['config', '--local', '--get-all', APPROVED]).split('\n').map((l) => l.split(' | ')[0].trim()).filter(Boolean);
+
+// Başkasının commit'ini yeniden yazarken (amend, cherry-pick, rebase, merge) yazar farklı olabilir; o meşrudur.
+function rewriting(root, author) {
+  if (gitOut(root, ['log', '-1', '--format=%an <%ae> %at']) === `${show(author)} ${author.at}`) return true;
+  return ['CHERRY_PICK_HEAD', 'MERGE_HEAD', 'REVERT_HEAD', 'rebase-merge', 'rebase-apply'].some((n) => {
+    const p = gitOut(root, ['rev-parse', '--git-path', n]);
+    return p && existsSync(path.resolve(root, p));
+  });
+}
+
+// Farklıysa { who, expected } döner. Makine kaydı yoksa karşılaştıracak şey de yoktur: null.
+export function foreignIdentity(root, { env = process.env, home } = {}) {
+  const m = machineCommitter({ env, ...(home ? { home } : {}) });
+  if (!m) return null;
+  const ok = approvals(root);
+  const bad = (w) => w && !same(w, m) && !ok.includes(show(w));
+  const committer = ident(root, 'GIT_COMMITTER_IDENT', env);
+  if (bad(committer)) return { who: committer, expected: m };
+  const author = ident(root, 'GIT_AUTHOR_IDENT', env);
+  return bad(author) && !rewriting(root, author) ? { who: author, expected: m } : null;
+}
+
+// Bu makinede atılmış ama kayıtlı kimliği taşımayan commit'ler (HEAD'de olanlar). `git revert` ve --no-verify kimlik
+// hook'unu çalıştırmaz; reflog yalnız yereldeki işlemi tutar, ekipten çekilen commit'ler sayılmaz.
+const LOCAL_OP = /^(commit|revert|cherry-pick|rebase|(merge|pull)\b.*: Merge made|pull\b.*?\((?!start|finish)\w+\): )/;
+// Başkasının commit'ine yalnız geçiş yapan adımlar (rebase başlangıcı, ileri sarma) yeni commit yazmaz.
+const PASS_OP = /^rebase\b[^:]*\((start|finish)\)|^(rebase|cherry-pick)\b[^:]*: fast-forward$/;
+export const localForeignCommits = (root, o) => foreignCommits(root, o).map((x) => x.sha.slice(0, 7));
+export function foreignCommits(root, { since = '', env = process.env } = {}) {
+  const m = machineCommitter({ env });
+  if (!m || !since) return [];
+  const ok = approvals(root);
+  const seen = new Map();
+  for (const l of gitOut(root, ['log', '-g', '--all', '-n', '2000', '--format=%H%x1f%cn%x1f%ce%x1f%cI%x1f%gs%x1f%an%x1f%ae', '--']).split('\n')) {
+    const [sha, name, email, at, op, an, ae] = l.split('\x1f');
+    if (!sha || !LOCAL_OP.test(op ?? '') || PASS_OP.test(op) || Date.parse(at) < Date.parse(since)) continue;
+    // Yazar yalnız burada yazılan commit'te ölçülür: amend, cherry-pick ve rebase başkasının yazarlığını korur.
+    const who = [{ name, email }, ...(/^(commit( \((initial|merge)\))?|revert)\b(?! \((?:amend|cherry-pick|rebase)\))/.test(op) ? [{ name: an, email: ae }] : [])].find((w) => !same(w, m) && !ok.includes(show(w)));
+    if (who) seen.set(sha, who);
+  }
+  return [...seen].filter(([sha]) => git(root, ['merge-base', '--is-ancestor', sha, 'HEAD']).status === 0).map(([sha, who]) => ({ sha, who }));
+}
+
+const foreignProblem = ({ who, expected }) => `commit kimliği ${show(who)}, bu makinedeki kayıtlı kimlik ${show(expected)}. Commit durdu, kullanıcıya sor. `
+  + 'Kayıtlı kimlikle at: kit.mjs committer --apply (GIT_AUTHOR_*/GIT_COMMITTER_* ya da --author verildiyse kaldır). '
+  + 'Kullanıcı bu depoda bu kimliği onaylarsa: kit.mjs committer --onayla --by <kullanıcı>.';
+
 // Kimliği deponun yerel config'ine yazar (git config user.name/user.email — --local örtük).
 export function applyCommitter(root, who) {
   git(root, ['config', 'user.name', who.name]);
@@ -96,7 +156,10 @@ export function applyCommitter(root, who) {
 export function guardCommitter(root, { env = process.env, log = () => {} } = {}) {
   if (env.KEEL_ALLOW_AGENT_COMMITTER) return { ok: true, waived: true };
   const st = committerStatus(root, { env });
-  if (st.ok) return { ok: true, status: st };
+  if (st.ok) {
+    const foreign = foreignIdentity(root, { env });
+    return foreign ? { ok: false, foreign, status: st, problem: foreignProblem(foreign) } : { ok: true, status: st };
+  }
   if (st.envAgent) {
     return { ok: false, problem: `GIT_AUTHOR_*/GIT_COMMITTER_* ortam değişkeni ajan kimliği taşıyor (${st.name || '?'} <${st.email || '?'}>); değişkeni kaldırıp tekrar dene.` };
   }
@@ -117,7 +180,8 @@ export function guardCommitter(root, { env = process.env, log = () => {} } = {})
 // Dönüş: { args, env } — git commit'e eklenecek -c argümanları ve ek ortam değişkenleri.
 export function committerForBootstrap(root, { env = process.env, log = () => {} } = {}) {
   const st = committerStatus(root, { env });
-  if (st.ok) return { args: [], env: {} };
+  // Yeni depo: genel git ayarı başkasınınsa kayıtlı kimlik yazılır, ilk commit kapıda kalmaz.
+  if (st.ok && !foreignIdentity(root, { env })) return { args: [], env: {} };
   if (!st.envAgent) {
     const who = resolveCommitter(root, { env });
     if (who) {
@@ -153,20 +217,50 @@ export function clearMachineCommitter(opts = {}) {
   }
 }
 
-export function formatStatus(st, machine) {
+export function formatStatus(st, machine, foreign = null) {
   if (!st.name && !st.email) return 'tanımsız (user.name/user.email yok)';
-  const tag = st.ok ? '' : st.agent ? ' — AJAN KİMLİĞİ' : ' — EKSİK';
+  const tag = foreign ? ' — KAYITLI KİMLİKTEN FARKLI: commit durur, kullanıcıya sor' : st.ok ? '' : st.agent ? ' — AJAN KİMLİĞİ' : ' — EKSİK';
   const src = st.source === 'env' ? 'ortam değişkeni' : st.source === 'local' ? 'depo' : st.source === 'global' ? 'genel git' : 'yok';
   return `${st.name || '?'} <${st.email || '?'}> (${src})${tag}${machine ? ` · makine kaydı: ${machine.name} <${machine.email}>` : ' · makine kaydı: yok'}`;
 }
 
-export async function runCommitterCli({ root = process.cwd(), name = '', email = '', apply = false, check = false, clear = false, asJson = false, log = console.log, env = process.env } = {}) {
+export async function runCommitterCli({ root = process.cwd(), name = '', email = '', apply = false, check = false, clear = false, onayla = false, by = '', asJson = false, log = console.log, env = process.env } = {}) {
   const inRepo = existsSync(path.join(root, '.git')) || gitOut(root, ['rev-parse', '--show-toplevel']) !== '';
   const opts = { env };
+
+  // Kaydı değiştirmek de kimlik kapısını açar: var olan kaydı yalnız kullanıcı değiştirir.
+  const old = machineCommitter(opts);
+  const byUser = String(by ?? '').trim() && !isAgentIdentity(String(by).trim());
+  if (old && !byUser && (clear || (name && email && !same(old, { name: String(name), email: String(email) })))) {
+    console.error(`committer: bu makinede ${show(old)} kayıtlı; değiştirmek ya da silmek kullanıcı kararıdır, --by <kullanıcı> gerekli.`);
+    return 2;
+  }
 
   if (clear) {
     clearMachineCommitter(opts);
     log('committer: makine kaydı silindi');
+    return 0;
+  }
+
+  if (onayla || onayla === '') {
+    const who = String(by ?? '').trim();
+    if (!who || isAgentIdentity(who)) { console.error('committer: --onayla kullanıcı kararıdır; --by <kullanıcı> gerekli, ajan onaylayamaz.'); return 2; }
+    if (typeof onayla === 'string' && !onayla.trim()) { console.error('committer: --onayla değeri boş; "Ad <eposta>" yaz.'); return 2; }
+    const f = inRepo ? foreignIdentity(root, { env }) : null;
+    // Yalnız kullanıcıya gösterilen kimlik onaylanır: etkin kimlik ya da adıyla yazılan eski commit sahibi.
+    let since = '';
+    try { since = JSON.parse(readText(path.join(root, 'agent.config.json'))).sdlc?.since ?? ''; } catch { /* künyesiz */ }
+    const past = inRepo ? [...new Map(foreignCommits(root, { since, env }).map((x) => [show(x.who), x.who])).values()] : [];
+    const named = typeof onayla === 'string' ? onayla.trim() : '';
+    const pick = named ? [...(f ? [f.who] : []), ...past].find((w) => show(w) === named) : f?.who;
+    if (!pick) {
+      if (!past.length && !named) { log('committer: onaylanacak farklı kimlik yok'); return 0; }
+      console.error(`committer: ${named ? `${named} onay bekleyenler arasında yok` : 'hangi kimlik? adıyla yaz'}: ${[...(f ? [f.who] : []), ...past].map((w) => `--onayla "${show(w)}"`).join(' | ') || 'bekleyen yok'}`);
+      return 2;
+    }
+    if (isAgentIdentity(pick.name, pick.email)) { console.error('committer: ajan kimliği onaylanamaz.'); return 2; }
+    git(root, ['config', '--local', '--add', APPROVED, `${show(pick)} | ${who} | ${new Date().toISOString().slice(0, 10)}`]);
+    log(`committer: ${show(pick)} yalnız bu depoda onaylandı (${who})`);
     return 0;
   }
 
@@ -190,8 +284,8 @@ export async function runCommitterCli({ root = process.cwd(), name = '', email =
 
   if (check) {
     if (env.KEEL_ALLOW_AGENT_COMMITTER) return 0;
-    if (st.ok) return 0;
     const g = guardCommitter(root, { env, log: () => {} });
+    if (g.ok && !g.fixed) return 0;
     if (g.ok) { log(`committer: ${st.agent || st.missing ? 'düzeltildi' : ''} ${g.fixed ? `${g.fixed.name} <${g.fixed.email}>` : ''}`.trim()); return 0; }
     console.error(`committer: ${g.problem}`);
     return 1;
@@ -215,6 +309,8 @@ export async function runCommitterCli({ root = process.cwd(), name = '', email =
   log(`  etkin : ${formatStatus(st, machine)}`);
   const who = resolveCommitter(root, opts);
   log(`  kayıt : ${who ? `${who.name} <${who.email}> (${who.source})` : 'yok — node <bin>/kit.mjs committer --name "<ad>" --email "<eposta>"'}`);
+  const foreign = st.ok && inRepo ? foreignIdentity(root, { env }) : null;
+  if (foreign) { console.error(`committer: ${foreignProblem(foreign)}`); return 1; }
   if (st.ok) return 0;
 
   // TTY'de eksik/ajan kimliği varsa bir kez sor (session-openup akışının komut karşılığı).

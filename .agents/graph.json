@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 26,
+  "queueLastId": 35,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -291,185 +291,241 @@
       "path": "docs/adr/0041-is-birimi-ve-surum-kapilari.md"
     },
     {
-      "id": "Q-001",
-      "type": "queue",
-      "title": "adopt/upgrade: agent-conventions biçimli AGENTS.md tanima + eski scripts/*.ps1 normalizasyonu",
-      "status": "done",
-      "path": ".agents/queue.md"
+      "id": "ADR-0042",
+      "type": "adr",
+      "title": "Sohbet kaydı: hook ile döküm, eski özet denetimi, araca göre düzey",
+      "status": "accepted",
+      "path": "docs/adr/0042-sohbet-kaydi-hook-ile-dokum-eski-ozet-denetimi-araca-gore-duzey.md"
     },
     {
-      "id": "Q-002",
-      "type": "queue",
-      "title": "Bag haritasi: kimlik+refs, kit.mjs graph (json/toon), verify kopuk bag kontrolu (ADR 0029)",
-      "status": "done",
-      "path": ".agents/queue.md"
+      "id": "ADR-0043",
+      "type": "adr",
+      "title": "Komut bağları: komut, skill, kapı ve sonraki adım tek tabloda",
+      "status": "accepted",
+      "path": "docs/adr/0043-komut-baglari-komut-skill-kapi-ve-sonraki-adim-tek-tabloda.md"
     },
     {
-      "id": "Q-003",
-      "type": "queue",
-      "title": "Kodlama butunlugu denetimi: gecersiz UTF-8, U+FFFD, cift kodlanmis Turkce karakter, BOM kurali; verify kurali + pre-commit + lite gocu",
-      "status": "done",
-      "path": ".agents/queue.md"
+      "id": "ADR-0044",
+      "type": "adr",
+      "title": "Kimlik, durum ve eksik denetimi: aynı kurgu kitte ve üründe",
+      "status": "accepted",
+      "path": "docs/adr/0044-kimlik-durum-ve-eksik-denetimi-ayni-kurgu-kitte-ve-urunde.md"
     },
     {
-      "id": "Q-004",
-      "type": "queue",
-      "title": "Stack release/boyut standardi: Rust [profile.release] (lto, strip, codegen-units, opt-level, panic), cargo bloat, Tauri NSIS lzma; Go, .NET, Node/web, Flutter, Delphi karsiliklari; stack paketi skill + conform bulgusu",
-      "status": "done",
-      "path": ".agents/queue.md"
+      "id": "ADR-0045",
+      "type": "adr",
+      "title": "Ders döngüsü: hata iz bırakır, ders çözümüyle yazılır",
+      "status": "accepted",
+      "path": "docs/adr/0045-ders-dongusu-hata-iz-birakir-ders-cozumuyle-yazilir.md"
     },
     {
-      "id": "Q-005",
-      "type": "queue",
-      "title": "bir mockup deposunu kit 0.45.0'a upgrade et",
-      "status": "done",
-      "path": ".agents/queue.md"
+      "id": "ADR-0046",
+      "type": "adr",
+      "title": "Gönderim ve inceleme güvencesi: Linux koşusu, risk ve zayıflayan test",
+      "status": "accepted",
+      "path": "docs/adr/0046-gonderim-ve-inceleme-guvencesi-linux-kosusu-risk-ve-zayiflayan-test.md"
     },
     {
-      "id": "Q-006",
-      "type": "queue",
-      "title": "Kiti Keel olarak yeniden adlandır: paket/plugin adı, CLI (keel), npx, KEEL_KIT_DIR + AGENT_KIT_DIR geriye uyum, yapılandırma klasörü, sourceKit, dokümanlar; eski adlar bir sürüm geçerli kalır (göç)",
-      "status": "done",
-      "path": ".agents/queue.md"
+      "id": "ADR-0047",
+      "type": "adr",
+      "title": "Yeni Keel sürümü uyarısı: açılış günde bir kez etiketlere bakar",
+      "status": "accepted",
+      "path": "docs/adr/0047-yeni-keel-surumu-uyarisi-acilis-gunde-bir-kez-etiketlere-bakar.md"
     },
     {
-      "id": "Q-007",
-      "type": "queue",
-      "title": "Commit ve dal kararlarını oturumla ilişkilendir: checkpoint 'Session: <kimlik>' (+ ajan, iş Q-NNN) trailer'ı yazsın; session dal açarken/merge ederken kaydı tutsun; oturumsuz commit 'Session: none' ile açık olsun; git log'dan oturuma geri izlenebilsin. Amaç yarım kalan oturum: PC kapanır/ajan çöker, oturum kapanmaz (ör. bir projede Devin, 2026-12-16). open bayat oturumu göstersin (kapsam, son sinyal, oturuma bağlı commit'ler, kapsamdaki commit'lenmemiş değişiklik, worktree) ve karar istesin: sürdür / devral / kapat; sessizce atlanmasın. session show oturum kimliğini de bulsun (şimdi yalnız devir arıyor)",
-      "status": "done",
-      "path": ".agents/queue.md"
+      "id": "ADR-0048",
+      "type": "adr",
+      "title": "Oturum başı yük ölçülür ve sınırlanır",
+      "status": "accepted",
+      "path": "docs/adr/0048-oturum-basi-yuk-olculur-ve-sinirlanir.md"
+    },
+    {
+      "id": "ADR-0049",
+      "type": "adr",
+      "title": "Yetenek denemeleri: skill seçimi, MCP bağlantısı, dış skill taraması",
+      "status": "accepted",
+      "path": "docs/adr/0049-yetenek-denemeleri-skill-secimi-mcp-baglantisi-dis-skill-taramasi.md"
+    },
+    {
+      "id": "ADR-0050",
+      "type": "adr",
+      "title": "Kapanan kayıtlar sürüme göre arşivlenir",
+      "status": "accepted",
+      "path": "docs/adr/0050-kapanan-kayitlar-surume-gore-arsivlenir.md"
+    },
+    {
+      "id": "ADR-0051",
+      "type": "adr",
+      "title": "Hazır araçlar isteğe bağlıdır; Keel önerir, kullanıcı seçer",
+      "status": "accepted",
+      "path": "docs/adr/0051-hazir-araclar-istege-baglidir-keel-onerir-kullanici-secer.md"
     },
     {
       "id": "Q-008",
       "type": "queue",
       "title": "Onay politikası: ajan kapsam ve etkiye göre kararı kendisi verir (geri alınabilir/yerel/kapsam içi: karar ajan, kayda yazılır) ya da kullanıcıya sorar (geri alınamaz, dış yazma, kapsam değişikliği - AGENTS §7); kullanıcı onayı kayda girer (onay: kullanıcı, tarih) ve kit kapıları onaylı kararı tekrar sormadan geçirir; open ajan kararlarını listeler, kullanıcı geri çevirebilir",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-009",
       "type": "queue",
       "title": "Eşzamanlı oturumlar arası haberleşme: ACP (Agent Client Protocol / Agent Communication Protocol, A2A birleşmesi) ya da yerel röle ile oturumlar birbirine kapsam, kilit, devir ve soru iletsin; önce araştır (repo-research; yerel ajan rölesi projesine bak), dosya tabanlı oturum kaydına ek mi yerine mi karar ver. Örnek (2026-12-17): Devin kitte Claude'un commit'lenmemiş işini görüp dokunmadı; haberleşme olsa 'commit atıyorum, seninkileri de atayım mı' diye sorabilir, sahibi 'hayır, testim koşuyor' ya da 'şu dosyalar benim' diye cevaplardı. Kayıtsız (oturumsuz) değişikliğin sahibi de bilinmeli",
       "status": "done",
-      "path": ".agents/queue.md"
-    },
-    {
-      "id": "Q-010",
-      "type": "queue",
-      "title": "open modu iş anında yeniden değerlendirsin: istek/plan 2+ bağımsız parça içeriyorsa 'Mod: subagent' ve parçaları öner; oturum açmadan kit dosyası değişiyorsa uyar (orchestration §1 ve §2.1 okunacak dosyada kalmasın, karar anında görünsün). Karar ajanın muhakemesine bırakılmaz: kit belirlenebilir kuralla verir (plandaki bağımsız kapsam sayısı, dosya çakışması, aşama), open ve talimat defterine yazar; alt ajan aracı olmayan ajan için 'alt ajan yok, seri' kaydı; hangi ajan gelirse gelsin aynı kararı görür (kullanıcı 2026-12-17)",
-      "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-011",
       "type": "queue",
       "title": "Kendi kendini geliştiren proje yapılandırması: ilk kurulumdan sonraki ilk oturumda ve her upgrade'den sonra kit repoyu tarar (stack, modüller, tekrar eden iş, Q-010 mod kararı) ve eksik skill/ekip/subagent tanımlarını gerekçeli olarak iş sırasına koyar; sırası gelince üretir (skill-uretici, new-team, runtime subagent tanımı: .claude/agents vb.); üretilenler kayda girer (ne için, hangi kanıt, ne zaman) ve sonraki oturum/ajanlar onu kullanır, repo değiştikçe günceller. open 'Ekip: yok' yerine adım önerir",
       "status": "done",
-      "path": ".agents/queue.md"
-    },
-    {
-      "id": "Q-012",
-      "type": "queue",
-      "title": "upgrade commit'lenmemiş dosyaya yazmadan önce dursun: yazacağı/göç edeceği dosyalardan git'te kirli olanları listeleyip reddetsin (--allow-dirty ile geçilir) ve geçilirse önceki hallerini arşive alsın; 2026-12-17'de iki projede başka işin kirli AGENTS.md/CONTEXT.md/SKILL.md dosyaları yedeksiz değişti",
-      "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-013",
       "type": "queue",
       "title": "upgrade künyedeki sourceKit bu makinede artık yoksa (ör. silinmiş Codex worktree yolu) onu bulunan kit yoluyla değiştirsin; şimdi yalnız sourceKits'e ekliyor (bir projede)",
       "status": "dropped",
-      "path": ".agents/queue.md"
-    },
-    {
-      "id": "Q-014",
-      "type": "queue",
-      "title": "Ad-hoc: README TR/EN + logo + LICENSE; AGENT_KIT_* env rename kalıntıları; SkillHub kaldırma; delphi/pascal skill'leri çıkıp 5 community skill eklenmesi; git geçmişi tek kimlik + Conventional Commits normalize + bot imzaları sökme; commit konusu standardı kuralı (checkpoint-commit + checkpoint.mjs)",
-      "status": "done",
-      "path": ".agents/queue.md"
-    },
-    {
-      "id": "Q-015",
-      "type": "queue",
-      "title": "i18n hardcoded-string WARN kurallari: stack basina regex cikar (kit projeleri + PC kodu), audit.rules'a WARN olarak ekle; once stack envanteri cikarildi (rust, ts, py, generic)",
-      "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-016",
       "type": "queue",
       "title": "Olu/sahipsiz yer taramasi: kit + urunlerde kirik ref, olu dosya, kullanilmayan script/skill, sahipsiz dokuman (codedna dead-code + knip/vulture)",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-017",
       "type": "queue",
       "title": "checkpoint --milestone doğrudan çağrılınca INDEX kapısında kalıyor: rastgele adlı milestone notu INDEX'i bayatlatıyor; not yazıldıktan sonra INDEX tazelensin, dry-run bunu göstersin",
-      "status": "queued",
-      "path": ".agents/queue.md"
+      "status": "done",
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-018",
       "type": "queue",
       "title": "Plan ve sürüm kapıları: iş birimi (sprint ya da Q), kapalı talimata commit yok, sürüm kuralı, açılışta yayımlanmamış iş",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-019",
       "type": "queue",
       "title": "Tüm Keel'in token ekonomisi: oturum başı toplam yükü ölç (açılış raporu, AGENTS.md, skill açıklamaları, ürüne giden temel paket, komut çıktıları), pahalı olanı küçült, bütçe koy. Komut çıktıları: yeşilde tek satır, kırmızıda yalnız hatalar, tam log dosyada; önce hangi komutun ne kadar çıktı bastığını ve oturum başı token maliyetini ölç",
-      "status": "later",
-      "path": ".agents/queue.md"
+      "status": "done",
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-020",
       "type": "queue",
       "title": "Eksik denetimi (kit ve ürün): her yetenek alanı için karar, üretici, denetim, deneme, ürüne taşınma ve araç desteği var mı tablosu; boş hücre gerekçesizse uyarı. İlk bilinen boşluklar: plugin/MCP/hook/persona üreticisi, agent new yalnız Claude Code, skill tetiklenme denemesi, temel paketin her projeye gitmesi, AGENTS.md payı",
-      "status": "queued",
-      "path": ".agents/queue.md"
+      "status": "done",
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-021",
       "type": "queue",
       "title": "MCP 2026-07-28 uyumu: yeni sürüm initialize el sıkışmasını ve oturumu kaldırdı; mcp/kit-server.mjs yeni ve eski istemciyle denensin",
-      "status": "later",
-      "path": ".agents/queue.md"
+      "status": "done",
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-022",
       "type": "queue",
       "title": "0.49.0 adayını doğrula: tüm testler, denetimler, altı durum denemesi, bağımsız inceleme",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-023",
       "type": "queue",
       "title": "Hazır çözüm değerlendirmesi: Keel'in her ihtiyacı (token ekonomisi, depo haritalama, bellek, ölü kod, belge sitesi, iş sırası…) için kendi kodumuz mu, hazır araç mı; ölçüt: lisans, bağımlılık, platform, güvenlik, bakım, token kazancı. Q-019 ve Q-020 bu sonucu kullansın. Kısıt (kullanıcı): dış araç isteğe bağlı; seçenekler önerilen araç, kendi aracı, alternatif, hiçbiri; hiçbiri seçilince Keel eksiksiz çalışır; kendiliğinden kurulmaz; sürüm takibi ve hizalama yükü değerlendirmeye girer",
-      "status": "later",
-      "path": ".agents/queue.md"
+      "status": "done",
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-024",
       "type": "queue",
       "title": "Yeni Keel sürümü uyarısı: açılış uzak depodaki sürüm etiketlerine günde en çok bir kez, kısa zaman aşımıyla baksın, tek satır uyarsın; internet yoksa sessiz, durdurmaz, kendiliğinden güncellemez, kapatılabilir; proje bilgisi göndermez",
-      "status": "later",
-      "path": ".agents/queue.md"
+      "status": "done",
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-025",
       "type": "queue",
       "title": "Kayıt arşivi: sürüm çıkınca o sürümde kapanan sprint, iş ve talimat sürüm klasörüne taşınsın; açık işler tek yerde; kimlikler değişmesin, kapılar ve bağ haritası arşive de baksın",
-      "status": "later",
-      "path": ".agents/queue.md"
+      "status": "done",
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-026",
       "type": "queue",
       "title": "v0.49.0 CI hatası: aynı saniyede atılan commit amend sayılıp kapıdan geçiyor",
       "status": "done",
+      "path": ".agents/arsiv/v0.50.0/isler.md"
+    },
+    {
+      "id": "Q-027",
+      "type": "queue",
+      "title": "Sohbet kaydı otomatik: döküm hook ile (Stop, PreCompact, SessionEnd), işlenmemiş mesaj varsa kapat ve sürüm durur, her adaptör seviyesini yazar (otomatik, hatırlatmalı, yok), alt ajan iletisi kullanıcı sayılmaz",
+      "status": "done",
+      "path": ".agents/arsiv/v0.50.0/isler.md"
+    },
+    {
+      "id": "Q-028",
+      "type": "queue",
+      "title": "Commit kimliği makine kaydından farklı bir insan adıysa commit dursun; geçiş yalnız o depo ve o kimlik için kullanıcı onayıyla",
+      "status": "done",
+      "path": ".agents/arsiv/v0.50.0/isler.md"
+    },
+    {
+      "id": "Q-029",
+      "type": "queue",
+      "title": "Ders döngüsü: düzeltilen ya da yeniden açılan talimat, tekrarlanan hata ve geri alınan commit ders kaydı ister (ne oldu, neden yakalanmadı, çözüm seviyesi, kanıt); genel ders Keel'e öneri olur, kullanıcı onaylar; ortak skill'lere neyi atladık sorusu",
+      "status": "done",
+      "path": ".agents/arsiv/v0.50.0/isler.md"
+    },
+    {
+      "id": "Q-030",
+      "type": "queue",
+      "title": "Gönderim ve inceleme güvencesi: sürüm öncesi yerel Linux testi (Docker varsa), riske göre bağımsız inceleme, silinen ya da atlanan testte uyarı, kuralın nedeni yanında yazılı",
+      "status": "done",
+      "path": ".agents/arsiv/v0.50.0/isler.md"
+    },
+    {
+      "id": "Q-031",
+      "type": "queue",
+      "title": "README'yi yeni gelen gözüyle toparla: başlık ne olduğunu söylesin (Keel Kit gibi), ilk cümle ne iş yaptığını anlatsın; tr ve en",
+      "status": "done",
+      "path": ".agents/arsiv/v0.50.0/isler.md"
+    },
+    {
+      "id": "Q-032",
+      "type": "queue",
+      "title": "Komut bağları: her komut → skill → kapı → sonraki adım tek tabloda; kit.mjs girişinde uygulanır, ilk kullanımda kısa kontrol listesi basar, iz yazar",
+      "status": "done",
+      "path": ".agents/arsiv/v0.50.0/isler.md"
+    },
+    {
+      "id": "Q-033",
+      "type": "queue",
+      "title": "Bilinen boşluklardan değerli olanlar: skill'in doğru anda seçildiğini ölçen deneme, ürün MCP sunucusu için bağlantı denemesi, dış skill içerik taraması, hook ve persona üreticisi",
+      "status": "done",
+      "path": ".agents/arsiv/v0.50.0/isler.md"
+    },
+    {
+      "id": "Q-034",
+      "type": "queue",
+      "title": "İkinci bağımsız incelemenin sekiz bulgusunu düzelt",
+      "status": "done",
+      "path": ".agents/arsiv/v0.50.0/isler.md"
+    },
+    {
+      "id": "Q-035",
+      "type": "queue",
+      "title": "v0.50.0 sürümünü çıkar",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {
@@ -506,6 +562,13 @@
       "title": "SPR-005 · Kayıtsız iş, kapalı talimata bağlanan commit ve onaysız sürüm kapıda durur; açılış yayımlanmamış işi gösterir.",
       "status": "closed",
       "path": "docs/sprint-005.md"
+    },
+    {
+      "id": "SPR-006",
+      "type": "sprint",
+      "title": "SPR-006 · v0.50.0 kullanıcı onayıyla, iki sistemde yeşil testle ve bağımsız incelemeyle çıkar.",
+      "status": "closed",
+      "path": "docs/sprint-006.md"
     }
   ],
   "edges": [
@@ -750,23 +813,318 @@
       "kind": "refs"
     },
     {
-      "from": "Q-002",
+      "from": "ADR-0042",
+      "to": "ADR-0018",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0042",
+      "to": "ADR-0018",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0042",
+      "to": "ADR-0036",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0042",
+      "to": "ADR-0036",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0042",
+      "to": "ADR-0038",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0042",
+      "to": "ADR-0038",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0042",
+      "to": "Q-027",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0043",
+      "to": "ADR-0037",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0043",
+      "to": "ADR-0037",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0043",
+      "to": "ADR-0040",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0043",
+      "to": "ADR-0040",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0043",
+      "to": "Q-020",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0043",
+      "to": "Q-032",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0044",
+      "to": "ADR-0016",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0044",
+      "to": "ADR-0016",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0044",
+      "to": "ADR-0040",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0044",
+      "to": "ADR-0040",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0044",
+      "to": "ADR-0043",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0044",
+      "to": "ADR-0043",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0044",
+      "to": "Q-020",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0045",
+      "to": "ADR-0036",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0045",
+      "to": "ADR-0036",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0045",
+      "to": "ADR-0037",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0045",
+      "to": "ADR-0037",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0045",
+      "to": "ADR-0043",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0045",
+      "to": "ADR-0043",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0045",
+      "to": "Q-029",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0046",
+      "to": "ADR-0037",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0046",
+      "to": "ADR-0037",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0046",
+      "to": "ADR-0041",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0046",
+      "to": "ADR-0041",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0046",
+      "to": "ADR-0045",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0046",
+      "to": "ADR-0045",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0046",
+      "to": "Q-030",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0047",
+      "to": "ADR-0021",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0047",
+      "to": "ADR-0021",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0047",
+      "to": "ADR-0032",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0047",
+      "to": "ADR-0032",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0047",
+      "to": "Q-024",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0048",
+      "to": "ADR-0019",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0048",
+      "to": "ADR-0019",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0048",
+      "to": "ADR-0026",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0048",
+      "to": "ADR-0026",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0048",
+      "to": "Q-019",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0049",
+      "to": "ADR-0040",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0049",
+      "to": "ADR-0040",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0049",
+      "to": "ADR-0044",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0049",
+      "to": "ADR-0044",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0049",
+      "to": "Q-033",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0050",
+      "to": "ADR-0029",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0050",
       "to": "ADR-0029",
       "kind": "refs"
     },
     {
-      "from": "Q-007",
-      "to": "ADR-0025",
+      "from": "ADR-0050",
+      "to": "ADR-0041",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0050",
+      "to": "ADR-0041",
       "kind": "refs"
     },
     {
-      "from": "Q-007",
-      "to": "ADR-0033",
+      "from": "ADR-0050",
+      "to": "ADR-0048",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0050",
+      "to": "ADR-0048",
       "kind": "refs"
     },
     {
-      "from": "Q-007",
-      "to": "SPR-001",
+      "from": "ADR-0050",
+      "to": "Q-025",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0051",
+      "to": "ADR-0015",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0051",
+      "to": "ADR-0015",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0051",
+      "to": "ADR-0040",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0051",
+      "to": "ADR-0040",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0051",
+      "to": "ADR-0048",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0051",
+      "to": "ADR-0048",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0051",
+      "to": "Q-023",
       "kind": "refs"
     },
     {
@@ -800,21 +1158,6 @@
       "kind": "refs"
     },
     {
-      "from": "Q-010",
-      "to": "ADR-0033",
-      "kind": "refs"
-    },
-    {
-      "from": "Q-010",
-      "to": "Q-007",
-      "kind": "refs"
-    },
-    {
-      "from": "Q-010",
-      "to": "SPR-002",
-      "kind": "refs"
-    },
-    {
       "from": "Q-011",
       "to": "ADR-0033",
       "kind": "refs"
@@ -827,16 +1170,6 @@
     {
       "from": "Q-011",
       "to": "SPR-003",
-      "kind": "refs"
-    },
-    {
-      "from": "Q-012",
-      "to": "ADR-0035",
-      "kind": "refs"
-    },
-    {
-      "from": "Q-015",
-      "to": "Q-007",
       "kind": "refs"
     },
     {
@@ -867,6 +1200,36 @@
     {
       "from": "Q-026",
       "to": "ADR-0041",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-027",
+      "to": "ADR-0036",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-027",
+      "to": "ADR-0038",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-028",
+      "to": "ADR-0034",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-032",
+      "to": "ADR-0040",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-032",
+      "to": "Q-020",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-033",
+      "to": "ADR-0044",
       "kind": "refs"
     },
     {
@@ -982,6 +1345,66 @@
     {
       "from": "SPR-005",
       "to": "Q-018",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0042",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0043",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0044",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0045",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0046",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0047",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0048",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0049",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0050",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "ADR-0051",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "Q-035",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-006",
+      "to": "Q-035",
       "kind": "scope"
     }
   ]

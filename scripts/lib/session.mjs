@@ -35,6 +35,7 @@ export function codeNameId(sessions = []) {
 // scripts/session.ps1 aynı komutları bu modüle devreden ince sarmalayıcıdır.
 import { loadLedger, openEntries, unrecordedWork } from './talimat.mjs';
 import { closeProblems } from './adim.mjs';
+import { identity, situation } from './kimlik.mjs';
 import { sdlcSettings } from './sdlc.mjs';
 import { spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
@@ -63,16 +64,28 @@ const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exit
 // ── Gizli bilgi temizliği: özet, sıradaki adım ve doğrulama metninde parola / anahtar kalmaz ──
 // .NET \b Unicode harflerini tanır; JS \b tanımaz, bu yüzden sınır elle yazılır.
 const B = '(?<![\\p{L}\\p{N}_])';
-const VALUE = '(?<value>"[^"\\r\\n]+"|\'[^\'\\r\\n]+\'|[^\\s,;()]+)';
+const VALUE = '(?<value>\\\\"(?:(?!\\\\").)+\\\\"|"[^"\\r\\n]+"|\'[^\'\\r\\n]+\'|[^\\s,;()]+)';
+const FLAG = '--[a-z0-9-]{0,30}(?:password|passwd|token|secret|api-?key)';
 const SECRET_PATTERNS = [
-  B + '(?:password|passwd|passphrase|pwd|secret|token|api[ _-]?key|parola|şifre|sifre|parolası|şifresi|sifresi)\\s*[:=]\\s*' + VALUE,
+  // Ön ek (DB_PASSWORD, clientSecret), son ek (secret_key) ve tırnaklı JSON anahtarı da tanınır.
+  B + '[a-z0-9_.-]{0,40}(?:password|passwd|passphrase|pwd|secret|token|api[ _-]?key|access[_-]?key|private[_-]?key|parola|şifre|sifre|parolası|şifresi|sifresi)(?:[_-]?key)?(?:_base)?\\\\?["\']?\\s*[:=]\\s*' + VALUE,
   B + '(?:parolası|şifresi|sifresi)\\s+' + VALUE,
   B + 'Authorization\\s*:\\s*(?:Bearer|Basic)\\s+' + VALUE,
-  B + '[a-z][a-z0-9+.-]*://[^\\s:/@]+:(?<value>[^\\s/@]+)@',
+  B + 'Bearer\\s+(?=\\S*\\d)(?<value>[a-z0-9._~+/=-]{16,})',
+  B + '[a-z][a-z0-9+.-]*://[^\\s:/@]*:(?<value>[^\\s/]+)@',
+  // `first_pass: 1 hata` ya da `x_pass=true` parola değildir. Bakışlar sınırlıdır: uzun ve boşluksuz satırda süre patlamasın.
+  B + '[a-z0-9_]{1,40}_pass\\\\?["\']?(?:\\s*=\\s*|\\s*:\\s*(?=["\']|\\p{N}{4}|(?=\\S{0,200}\\p{L})\\S{0,200}[\\p{N}!@#$%^&*]))(?!["\']?(?:\\p{N}{1,3}|true|false|yes|no|ok|evet|hayır)["\']?(?![^\\s.,;)}\\]]))' + VALUE,
+  // Komut satırı: --password=X, --password X, curl -u ad:parola. Boşluklu biçimde düz sözcük ("--token ile") sır sayılmaz.
+  FLAG + '=' + VALUE,
+  FLAG + '(?:[ \\t]+|[ \\t]*\\\\\\r?\\n[ \\t]*)(?!-)(?=["\']|\\S{0,200}(?:[\\p{N}_$!@#%^&*+=~]|[./:-]\\p{L}))' + VALUE,
+  B + 'curl(?:\\.exe)?(?=\\s)[^\\r\\n]{0,400}?\\s(?:-[a-z]{0,5}u\\s*|--user(?:\\s+|=))["\']?[^\\s:"\']{0,200}:(?<value>[^\\s"\']+)',
   B + 'WIFI:[^\\r\\n]*?;P:(?<value>[^;\\r\\n]+);',
 ].map((p) => new RegExp(p, 'giu'));
 const PLACEHOLDER = /^(?:\[gizlendi\]|\*+|\$env:\w+|\$\{\w+\}|<[^>]*>)$/i;
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Değer kalıbın hep sonundadır; aynı metin adres ya da kullanıcı adında da geçebilir, ilk geçene bakılmaz.
+const maskAt = (m, v) => { const i = m.lastIndexOf(v); return m.slice(0, i) + '[gizlendi]' + m.slice(i + v.length); };
 
 // Serbest metin için aynı maskeleme (posta kutusu gövdesi gibi protectRecord alanı olmayan metinler).
 // prose: sohbet gibi düz yazıda "parolası değişmeli" cümlesi sır sayılmaz; ayraçsız kalıpta değer rakam ya da simge taşımalı.
@@ -83,7 +96,7 @@ export function maskSecrets(text, { prose = false } = {}) {
       const g = rest.find((a) => a && typeof a === 'object');
       const v = g?.value;
       if (prose && v && re === SECRET_PATTERNS[1] && /^\p{L}*[.!?]*$/u.test(v)) return m;
-      return v && !PLACEHOLDER.test(String(v).replace(/^["']+|["']+$/g, '')) ? m.replace(v, '[gizlendi]') : m;
+      return v && !PLACEHOLDER.test(String(v).replace(/^["']+|["']+$/g, '')) ? maskAt(m, v) : m;
     });
   }
   return out;
@@ -102,7 +115,8 @@ export function protectRecord(record) {
   }
   if (!secrets.length) return false;
   const unique = [...new Set(secrets)].sort((a, b) => b.length - a.length);
-  const alt = new RegExp('\\[gizlendi\\]|' + unique.map(escapeRe).join('|'), 'g');
+  // Aynı değer öbür alanlarda da gizlenir. Sözcüğe benzeyen ya da kısa değer yalnız tek başına geçtiği yerde: başka sözcüğün içi bozulmaz.
+  const alt = new RegExp('\\[gizlendi\\]|' + unique.map((x) => (x.length >= 6 && /[^\p{L}]/u.test(x) ? escapeRe(x) : `(?<![\\p{L}\\p{N}])${escapeRe(x)}(?![\\p{L}\\p{N}])`)).join('|'), 'gu');
   let changed = false;
   for (const f of fields) {
     const before = String(record[f] ?? '');
@@ -757,6 +771,8 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
           id, agent, scope: list, branch, stage, fromHandoff: o.fromHandoff || '',
           ...(iso ? { worktree: iso.project, base: iso.base, isolated: true } : {}),
           ...(ctx.remote ? { clone: cloneId(coord) } : {}),
+          // Kayıt sonradan okununca hangi sürümde ve hangi durumda çalışıldığı bilinsin (ADR 0044).
+          kimlik: { tur: identity(root).tur, durum: situation(root), kit: identity(root).surum },
           startedAt: now, heartbeatAt: now, status: 'active', summary: '', next: '', endedAt: '',
         });
         ctx.save(`start ${id}`);

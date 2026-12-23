@@ -32,6 +32,7 @@ import { guardCommitter } from './committer.mjs';
 import { verify } from './verify.mjs';
 import { onayKapsar } from './karar.mjs';
 import { unreadMail } from './mail.mjs';
+import { describeLoss, ownFiles, riskOf, testLoss } from './guvence.mjs';
 
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 class Exit { constructor(code) { this.code = code; } }
@@ -312,7 +313,7 @@ export async function checkpoint(kitRoot, o, log = console.log) {
     throw fail('Kaydedilecek dosyaları --files veya --files-from ile belirtin. Tek başına çalışırken tüm değişiklikler için --all kullanın.');
   }
 
-  let testNote = '';
+  let testNote = '', lossNote = '';
   let sha = '', nextText = '', pushOwn = null;
   try {
     const coord = sessionFiles(target).root;
@@ -369,8 +370,16 @@ export async function checkpoint(kitRoot, o, log = console.log) {
           const mh = writeMilestoneHandoff(target, o.milestone, message);
           selected.push('docs/handoffs/' + path.basename(mh));
           log(`  milestone handoff: ${mh}`);
+          // Not, dizinde bir satırdır: tazelenmezse az sonraki INDEX kapısı bu commit'i durdurur (Q-017).
+          if (existsSync(path.join(target, 'INDEX.md'))) {
+            const r = spawnSync(process.execPath, [path.join(target, toolRel(target, 'kit.mjs') ?? 'scripts/kit.mjs'), 'index', '--root', target], { cwd: target, encoding: 'utf8' });
+            if (r.status !== 0) throw fail(`INDEX.md tazelenemedi: ${(r.stderr || r.stdout || '').trim().split('\n').at(-1)}`);
+            if (git(target, ['status', '--porcelain', '--', 'INDEX.md']).stdout.trim() && !selected.includes('INDEX.md')) { selected.push('INDEX.md'); log('  INDEX.md tazelendi'); }
+          }
         }
       }
+
+      if (o.dryRun && o.milestone && !o.noHandoff) log(`  DRY-RUN: gerçek koşu docs/handoffs altına milestone notu yazar${existsSync(path.join(target, 'INDEX.md')) ? ' ve INDEX.md dosyasını tazeler' : ''}`);
 
       // Bağ haritası (ADR 0029) varsa commit'ten önce tazelenir ve değiştiyse commit'e girer (oturum commit'i hariç:
       // ortak üretilen dosya, kapsam dışı olabilir). Elle düzenlenen ADR/REFS haritayı bayat bırakmasın.
@@ -417,6 +426,14 @@ export async function checkpoint(kitRoot, o, log = console.log) {
         if (o.noTests) testNote = `Tests: not run (${o.noTests})`;
       }
 
+      // Testi zayıflatarak yeşile dönmek görünmez kalmasın (ADR 0046): durdurmaz, uyarır ve commit gövdesine yazar.
+      if (!o.internal) {
+        const loss = testLoss(target, selected);
+        if (loss) { lossNote = `Test loss: ${describeLoss(loss)}`; log(`  [UYARI] test zayıfladı: ${describeLoss(loss)}. Hatayı gizlemek için değilse nedenini kullanıcıya söyle`); }
+        const risk = riskOf(ownFiles(target, selected));
+        if (risk.duzey === 'yüksek') log(`  risk   : yüksek (${risk.neden}) — yazan dışında biri incelesin; sürüm bunu ister`);
+      }
+
       const who = guardCommitter(target, { log });
       if (!who.ok) { log(`CHECKPOINT: FAIL — ${who.problem}`); throw new Exit(1); }
 
@@ -442,6 +459,7 @@ export async function checkpoint(kitRoot, o, log = console.log) {
         o.noDocs ? `Docs: not updated (${o.noDocs})` : '',
         o.milestone ? `Milestone: ${o.milestone}` : '',
         testNote,
+        lossNote,
         o.skipGates && !o.internal ? 'Gates: skipped' : '',
       ].filter(Boolean);
       writeFileSync(msgFile, trailers.length ? `${message.trimEnd()}\n\n${trailers.join('\n')}\n` : message);

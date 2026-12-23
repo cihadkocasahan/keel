@@ -1,4 +1,5 @@
 // surum.test.mjs — sürüm kuralı ve kapısı (ADR 0041): numara, kullanıcı onayı, şartlar, açılış satırı.
+import './yalit.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -56,6 +57,17 @@ test('açılış: son etiketten beri sürüm dalına gitmemiş işi sayar; belge
   assert.match(run('open', '--task', 'x').out, /Yayımlanmamış: 1 özellik, 2 düzeltme \(v0\.1\.0 sonrası\) → öneri v0\.2\.0; kararı kullanıcı verir/);
   git(root, 'switch', '-q', 'master'); git(root, 'merge', '-q', '--no-ff', 'develop', '-m', 'birleşti'); git(root, 'switch', '-q', 'develop');
   assert.match(formatUnreleased(unreleased(root)), /^Etiketsiz: 1 özellik, 2 düzeltme master dalında/);
+  // Özeti son kullanıcı mesajının gerisinde kalan sohbetle sürüm çıkmaz (ADR 0042).
+  const ham = path.join(root, '.agentwork/claude/projects/x'); mkdirSync(ham, { recursive: true });
+  writeFileSync(path.join(ham, 'surum-a.jsonl'), JSON.stringify({ type: 'user', timestamp: '2026-12-23T01:00:00.000Z', sessionId: 'surum-a', message: { role: 'user', content: 'istek' } }) + '\n');
+  mkdirSync(path.join(root, 'docs/sohbet'), { recursive: true });
+  writeFileSync(path.join(root, 'docs/sohbet/2026-12-23-a-ozet.md'), '<!-- sohbet:surum-a -->\n# Sohbet özeti\n');
+  const eski = { ...process.env };
+  try {
+    Object.assign(process.env, { CLAUDE_CONFIG_DIR: path.join(root, '.agentwork/claude'), CLAUDE_CODE_SESSION_ID: 'surum-a', KEEL_SOHBET: '1' });
+    assert.match(releaseProblems(root, { tag: 'v0.2.0' }).join('\n'), /1 kullanıcı mesajı özete işlenmemiş/);
+  } finally { for (const k of ['CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_SESSION_ID', 'KEEL_SOHBET']) { if (eski[k] === undefined) delete process.env[k]; else process.env[k] = eski[k]; } }
+  rmSync(path.join(root, 'docs/sohbet'), { recursive: true });
   const u = unreleased(root);
   assert.equal(u.bekleyen.feat, 0, 'sürüm dalına gitti'); assert.equal(u.oneri, 'v0.2.0', 'etiketlenmediği için numara önerisi durur');
 }));

@@ -8,6 +8,7 @@
 - **Kök yönlendirme dosyası:** `AGENTS.md` doğrudan okunur (v2.1.277+) **yalnız** çalışma dizininde veya üstünde `CLAUDE.md`/`CLAUDE.local.md` yoksa. Varsa yalnız `CLAUDE.md` okunur ve `AGENTS.md` **sessizce devre dışı kalır**. Bu durumda `CLAUDE.md` en fazla şu işaretçiyi taşır: `@AGENTS.md` (import).
 - **Yetenek keşfi:** `.claude/skills/` ve `~/.claude/skills/`. `.agents/skills` **okunmaz**; kit yetenekleri `skills/` altında olduğundan köprü gerekir; kurulum ve `upgrade` `.claude/skills` köprüsünü kendisi kurar (ADR 0018), elle: `node scripts/link-skills.mjs --targets claude`. Doğrulama: oturumda yetenek listesinde kit skill'leri görünüyor mu (sembolik bağın izlenmesi bu repoda ölçülmedi).
 - **Otomatik Hook / Steering:** `SessionStart` hook'u var (`startup`/`resume`/`clear`/`compact`/`fork`). Kit `.claude/settings.json`'a `node scripts/kit.mjs open --hook` girdisini kurar (ADR 0018): açılış raporu ve kit hizası oturum başında bağlama girer; diğer ayarlara dokunulmaz. Resmî uyarı: statik bağlam için hook değil `CLAUDE.md` kullan; `AGENTS.md` zaten okunuyorsa hook ile tekrar basma (çift kopya).
+- **Sohbet kaydı:** `otomatik` — `Stop` ve `PreCompact` arka planda (`async`), `SessionEnd` en çok 10 sn: `kit.mjs sohbet hook`. Ham kaydın yolu hook girdisindeki `transcript_path`tir. Kaynak: code.claude.com/docs/en/hooks (2026-12-23).
 
 ## 2. Bu Runtime'a Özel İhtiyaçlar ve Kısıtlar
 

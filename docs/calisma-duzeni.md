@@ -30,8 +30,8 @@ Yeni projelerde kapılar açıktır (`agent.config.json` → `sdlc.enforce`). Ta
 | Test kanıtı (feat, fix, refactor, perf) | checkpoint | `--no-tests "<neden>"` |
 | CHANGELOG ve kullanıcı belgesi | checkpoint, commit-msg, kapanış | `--no-docs "<neden>"` |
 | Günlük iş sürüm dalına gitmez | checkpoint, commit-msg | sürümde `--milestone` |
-| Sürüm: onay, numara, CHANGELOG, test, CI ve yükseltme beyanı | `sprint close`; onaysız etiket kapanışta | yok |
-| Commit kimliği | pre-commit, commit-msg, checkpoint | yok |
+| Sürüm: onay, numara, CHANGELOG, test, CI ve yükseltme beyanı; yüksek riskte inceleme | `sprint close`; onaysız etiket kapanışta | yok |
+| Commit kimliği: ajan adı, eksik ya da kayıtlı kimlikten farklı ad geçmez; farklı adı yalnız kullanıcı onaylar (`committer --onayla --by <kullanıcı>`) | pre-commit, commit-msg, checkpoint | yok |
 | Seçimler kayıtlı ve uygulanmış | kapanış, sürüm | `--allow-open "<neden>"` |
 
 Gerekçeler commit gövdesine yazılır, sonradan bulunabilir. Kod şunları ölçemez: ajanın sözü doğru anladığı, belgenin doğru olduğu, testin yeterli olduğu, commit tipinin doğru seçildiği, onayı gerçekten kullanıcının verdiği, yazılan CI sonucunun doğru olduğu. `git commit --no-verify` hook'ları atlar; böyle bir commit kapanışta yakalanır; yalnız kapalı talimata bağlandıysa yakalanmaz.
@@ -55,7 +55,7 @@ Ajan sürümü hazırlar ve önerir, çıkıp çıkmayacağına kullanıcı kara
 
 ```bash
 kit.mjs karar add --class kullanici --what "v1.5.0 sürümü" --kapsam surum/v1.5.0 --approved-by "<ad>"
-kit.mjs sprint close 004 --kanit "CI: <koşu>; yükseltme: <deneme>" --dry-run
+kit.mjs sprint close 004 --kanit "CI: <koşu>; yükseltme: <deneme>; inceleme: <kim, ne buldu>" --dry-run
 ```
 
 Onay yoksa sprint `--no-release` ile kapanır ve `CHANGELOG.md` girdileri `[Unreleased]` altında kalır. Onay gelince aynı sprint `--tag v1.5.0` ile sürüme çevrilir; temiz ağaç istenir ve sprint kapıları yeniden koşar. `git merge` ile elle birleştirilen iş durdurulmaz, açılışta etiketsiz iş olarak görünür.
@@ -80,6 +80,8 @@ kit.mjs yetenek karar mcp --deger yok --why "dış sistem yok" --by agent
 kit.mjs yetenek ekle plugin <ad> --kaynak resmi --adres https://… --surum 1.2.3 --lisans MIT --why "…" --by user
 ```
 
+`kit.mjs yetenek bosluk` Keel'in hangi alanda üretici, denetim, deneme, taşıma ya da araç desteği sunmadığını nedeniyle gösterir.
+
 Projede bulunan ama kaydı olmayan MCP sunucusu, plugin, hook ve alt ajan kapanışı durdurur.
 
 ## Oturumu kapatmak
@@ -90,16 +92,74 @@ Projede bulunan ama kaydı olmayan MCP sunucusu, plugin, hook ve alt ajan kapan�
 2. **talimat** — açık kayıt kalmaz; iş yarımsa `--devret "<neden>"`
 3. **iş commit'i** — commit edilmemiş iş dosyası kalmaz
 4. **birleştir** — paralel oturumun dalı iş dalına birleşir, oturum kaydı kapanır
-5. **sohbet** — döküm yenilenir, özet yazılmış olmalıdır; gerekmiyorsa `--sohbet-yok "<neden>"`
+5. **sohbet** — döküm yenilenir, özet yazılmış ve son mesaja kadar güncel olmalıdır; gerekmiyorsa `--sohbet-yok "<neden>"`
 6. **durum** — `CONTEXT.md` ve `docs/handoff.md` bu oturumda güncellenmiş olmalıdır
 7. **durum commit'i**
 8. **gönder** — iş dalı yalnız yerel ağdaki depoya gider; internetteki depo için `--push <ad>`, göndermeden kapatmak için `--push-yok "<neden>"`
 
 Sürüm dalına birleştirme ve etiket bu zincirde yoktur; onlar `kit.mjs sprint close` işidir.
 
+## Kimlik ve durum
+
+Keel kendini Keel'in kurallarıyla yönetir, ürün de aynı kuralları miras alır. İkisi karışmasın diye açılış raporu ilk satırlarda burasının **kit mi ürün mü** olduğunu yazar; bunu yalnız `agent.config.json` dosyasından okur. Aynı satır o anki durumu ve o durumda en kolay karıştırılan kuralı söyler (ADR 0044):
+
+| Durum | Ne zaman |
+|---|---|
+| kiti geliştirme | Keel'in ya da türeyen bir kitin kendi deposunda |
+| yeni kit türetme | `new-kit` yeni bitti |
+| sıfırdan ürün | ürün kuruldu, tarifi henüz yok |
+| üründe günlük iş | tarifli üründe olağan çalışma |
+| ürünü yükseltme | `upgrade` yazıldı, commit edilmedi |
+| projeye Keel ekleme | klasörde Keel yok ya da ilk hizalama commit edilmedi |
+
+`kit.mjs kimlik` kurulum, yükseltme ve kapı anlarını tek zaman çizgisinde gösterir.
+
+## Komut bağları
+
+Doğru skill'i hatırlamak ajana bırakılmaz. Bir Keel komutu oturumda ilk kez çalışınca, o işin skill'indeki kısa kontrol listesi kendiliğinden görünür; iş bitince sonraki adım söylenir (ADR 0043). İkinci kullanımda susar, komutun asıl çıktısını değiştirmez. Kapatmak için `KEEL_BAG=0`.
+
+Listeyi görmek uygulandığını göstermez; atlanan adımı yine kapılar durdurur.
+
+## İnceleme ve Linux testi
+
+İncelemenin derinliği değişikliğin riskine göre seçilir (ADR 0046):
+
+| Risk | Örnek | Beklenen |
+|---|---|---|
+| düşük | belge, test | denetimler yeşil |
+| normal | olağan kod | testler yeşil |
+| yüksek | kapı, giriş ve yetki, ödeme, veri göçü, altyapı | yazan dışında biri inceler; sürüm bunu ister |
+
+- **Zayıflayan test:** test silinir, azalır ya da atlanırsa checkpoint uyarır ve bunu commit gövdesine yazar. Durdurmaz, ama saklanmaz da.
+- **Linux:** `kit.mjs linux -- "<test komutu>"` commit edilmiş hâli yerel bir Linux konteynerinde dener. Docker isteğe bağlıdır; Keel onu kurmaz, imaj indirmez. Yoksa CI sonucuna bakılır. Bu koşuyu yalnız Keel'in kendi sürümü zorunlu tutar.
+
+## Kayıt arşivi
+
+Sürüm çıkınca kapanmış talimatlar ve biten işler `.agents/arsiv/` altında o sürümün klasörüne taşınır. Açık işler yerinde kalır, kimlikler değişmez. Eski bir kaydı `kit.mjs talimat show <T-…>` ile bulursun.
+
+## Ders defteri
+
+Aynı hata iki kez yapılmasın diye her ders çözümüyle birlikte yazılır (ADR 0045): ne oldu, neden yakalanmadı, ne değişti, kanıtı ne. Çözümün en güçlüsü seçilir: **otomatik** (kod kendisi yapar), **kapı** (yapılmadan geçilmez), **uyarı**, en son **yazılı kural**.
+
+- Bir talimat düzeltilir ya da yeniden açılırsa, bir commit geri alınırsa Keel bunu görür ve kapanışta dersini sorar. "Ders değil, çünkü…" da geçerli cevaptır: `kit.mjs ders yok --iz <iz> --why "<neden>"`.
+- Herkesi ilgilendiren ders `--keel` ile öneri olarak yazılır. Keel'de `kit.mjs ders al <ürün klasörü>` önerileri alır; kurala dönüşmesini yalnız sen onaylarsın.
+- Ajanın fark etmediği, senin de söylemediğin hatayı kod göremez. Büyük değişiklikte bağımsız inceleme bu yüzden gerekir.
+
 ## Sohbet kaydı
 
-`kit.mjs sohbet kaydet --ad <konu>` tam dökümü `.agentwork/sohbet/` altına (git dışı) yazar ve `docs/sohbet/` altında özet iskeleti açar. Döküm her checkpoint'te yenilenir, böylece kapatılmadan biten oturum da izlenebilir. Ham kayıt şimdilik yalnız Claude Code'dan okunur; diğer araçlarda özet elle yazılır. Okumayı kapatmak için `KEEL_SOHBET=0`.
+`kit.mjs sohbet kaydet --ad <konu>` tam dökümü `.agentwork/sohbet/` altına (git dışı) yazar ve `docs/sohbet/` altında özet iskeleti açar. Kapatılmadan biten oturum da kayıtlı kalır, çünkü dökümü araç kendisi yazdırır (ADR 0042):
+
+| Araç | Düzey | Ne olur |
+|---|---|---|
+| Claude Code | otomatik | Her yanıttan sonra, bağlam sıkıştırılmadan önce ve oturum biterken yazılır |
+| Codex | otomatik | Aynısı; proje güvenilir işaretli olmalı, yeni hook'u bir kez onaylamalısın |
+| Kiro, Devin, Antigravity | hatırlatmalı | Döküm alınamaz; özeti ajan yazar, `kapat` boş özeti geçirmez |
+
+Bu yazım model çağırmaz, sohbete bir şey eklemez, token harcamaz. Düzeyi açılış raporu söyler.
+
+Özeti yalnız ajan yazabilir. Özetten sonra yeni mesaj geldiyse `kapat` ve sürüm durur: `kit.mjs sohbet yeni` işlenmemiş mesajları gösterir, özet güncellenir, `kit.mjs sohbet islendi` işaretler.
+
+Okumayı kapatmak için `KEEL_SOHBET=0`.
 
 Bilinen sır kalıpları, e-posta ve IP maskelenir; düz kelimeden oluşan parola tanınmaz. Dökümü git'e almadan önce oku.
 

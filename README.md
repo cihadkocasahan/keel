@@ -2,11 +2,11 @@
   <img src="assets/logo.svg" alt="Keel" width="160">
 </p>
 
-<h1 align="center">Keel</h1>
+<h1 align="center">Keel Kit</h1>
 
 <p align="center">
-  <b>Agentic AI ile geliştirme yapılan projeler için ortak çalışma düzeni (kit) ve üretim fabrikası.</b><br>
-  Ajanın nereye başlayacağını, hangi şablonu nasıl dolduracağını ve işi ne zaman "bitti" sayacağını bilen yapı.
+  <b>Yapay zekâ ajanlarıyla yürüyen projeler için hazır çalışma düzeni.</b><br>
+  Ajan kaldığı yeri bilir, adım atlamaz, işi kanıtıyla bitirir; karar sende kalır.
 </p>
 
 <p align="center">
@@ -19,12 +19,11 @@
 
 ## Keel nedir?
 
-Keel, klasöre giren **herhangi bir ajanın** (Claude Code, Codex, Copilot, Gemini CLI, Cursor, Devin…) ek açıklama olmadan çalışabilmesi için tasarlanmış bir **kit** ve **fabrika**:
+Keel, projenin içine kurulan bir **kit**: kurallar, şablonlar, kontrol listeleri ve bunları uygulatan komutlar. Claude Code, Codex, Kiro, Devin, Cursor gibi hangi ajanı kullanırsan kullan, hepsi aynı düzeni okur; proje bir ajandan diğerine geçince iş baştan anlatılmaz.
 
-- **Kit** — çalışma düzenini barındırır: ajan sözleşmesi (`AGENTS.md`), kurallar, personalar, şablonlar, skill'ler, ekipler, doğrulama betikleri.
-- **Fabrika** — projeler bu kitten türetilir, kit klasörü dışında yaşar; tek komutla kitin kendisi de kopyalanıp yeni bir "alt-kit" doğurabilir.
+Sen ne istediğini söylersin. Keel ajana nerede kaldığını, ne yapması gerektiğini ve neyin eksik olduğunu gösterir; test, belge ya da onay eksikse kaydı durdurur.
 
-Temel fikir: *doküman elle yazılmaz, şablon + soru-cevap + makine doğrulaması ile üretilir.* Şablonlardaki `@id` anchor'ları `kit.mjs verify` tarafından denetlenir; "doldurulmuş görünen ama boş" doküman üretilemez.
+Kurduğun her proje bu düzeni miras alır, kendi ihtiyacına uyarlar ve kit yenilendikçe tek komutla güncellenir. Keel'in kendisi de aynı kurallarla geliştirilir.
 
 ## Neden var?
 
@@ -96,7 +95,13 @@ Detaylar: [Kurulum](#bilgisayara-kurulum) · [Komutlar](#komutlar)
 | Testi kanıt bırakarak koş, kapılı commit at | `kit.mjs adim kos -- <test>` · `kit.mjs checkpoint` |
 | Skill, plugin, MCP, ekip, hook, izin, eval gibi ihtiyaçlara karar ver; ihtiyaç değişince yeniden sor | `kit.mjs yetenek list` · `karar` · `ekle` |
 | Kararları ve iş sırasını tut | `kit.mjs karar` · `queue` · `adr` |
-| Sohbetin özetini ve dökümünü sakla | `kit.mjs sohbet kaydet --ad <konu>` |
+| Sohbetin özetini ve dökümünü sakla; Claude Code ve Codex'te döküm kendiliğinden yazılır | `kit.mjs sohbet kaydet --ad <konu>` |
+| Burası kit mi ürün mü, hangi durumda, ne zaman yükseltildi | `kit.mjs kimlik` |
+| Hatadan çıkan dersi çözümüyle yaz | `kit.mjs ders add` · `ders check` |
+| Testleri yerel Linux konteynerinde dene (Docker isteğe bağlı) | `kit.mjs linux -- "<test>"` |
+| Doğru skill seçiliyor mu, MCP sunucusu cevap veriyor mu, dış skill güvenli görünüyor mu | `kit.mjs yetenek dene skill` · `dene mcp` · `tara <klasör>` |
+| Hangi hazır araç işe yarar (isteğe bağlı, Keel kurmaz) | `kit.mjs yetenek arac` |
+| Ajanın başlarken okuduğu metin ne kadar, sınırı aştı mı | `kit.mjs yuk` |
 | Yayımlanmamış işi, önerilen sürümü ve eksik şartları gör | `kit.mjs surum` |
 | Aynı anda birden çok ajan | `kit.mjs session start` (kapsam kilidi, ayrı çalışma ağacı) |
 
@@ -107,6 +112,10 @@ Kurallar yalnız metinde kalmaz; yeni projelerde şu kapılar açık gelir:
 - Her commit yazılı ve açık bir isteğe, kod işi ayrıca iş sırasındaki bir kayda ya da açık sprint'e bağlanır; küçük iş gerekçeyle geçer.
 - Kod değişikliği başarılı test kanıtı, yeni özellik README ya da kılavuz güncellemesi ister.
 - Günlük iş sürüm dalına, ajan adı commit kimliğine girmez.
+- Düzeltilen istek ve geri alınan değişiklik ders defterine girer; aynı hatayı bir daha yapmamak için çözümüyle yazılır.
+- Yeni Keel sürümü çıkınca açılış raporu tek satır haber verir; güncellemeye sen karar verirsin (`KEEL_SURUM_KONTROL=0` kapatır).
+- Sürüm çıkınca kapanan istek ve işler sürüm klasörüne arşivlenir; açık işler tek yerde kalır.
+- Komut çalışınca ilgili skill'in kısa kontrol listesi bir kez görünür; ajan doğru kuralı aramak zorunda kalmaz.
 - Mod, dal stratejisi ve paket gibi seçimler kimin verdiğiyle kayıtlıdır; eksik seçimle sürüm çıkmaz.
 - Sürüm numarası değişikliğin türünden önerilir (düzeltme yama, özellik ara numara); çıkması kullanıcının kayıtlı onayını ister. Açılış raporu yayımlanmamış işi sayar.
 - `kit.mjs kapat` denetimden göndermeye kadar sabit sırayla ilerler, kırmızıda durur, kaldığı yerden sürer.
@@ -114,7 +123,9 @@ Kurallar yalnız metinde kalmaz; yeni projelerde şu kapılar açık gelir:
 
 Kurulumda `--no-sdlc` kapıları kapatır. Ayrıntı ve kodun ölçemediği sınırlar: [Çalışma düzeni](docs/calisma-duzeni.md).
 
-## Dört + bir döngü
+## Kiti büyütmek
+
+Doküman, skill ve proje elle kopyalanmaz; kit üretir. Şablondaki zorunlu bölüm boş kalırsa `kit.mjs verify` bunu yakalar.
 
 1. **Kütüphane** — "şu iş için skill/ekip lazım" → `new-skill`, `new-team`, `new-skills`
 2. **Tasarım** — "yeni doküman tipi lazım" → brif JSON → şablon + şema (`new-template`)
@@ -192,7 +203,7 @@ Node 18 altındaysa kit çalışmaz. Kapıları açık projede Node bulunamazsa 
 ## Komutlar
 
 ```bash
-node scripts/kit.mjs help                 # tüm komutlar
+node scripts/kit.mjs help                 # komut listesi (ayrıntı: help <komut>)
 node scripts/kit.mjs verify --strict      # tam denetim
 node scripts/kit.mjs packs                # stack paketleri
 node --test "tests/*.test.mjs"            # kit testleri

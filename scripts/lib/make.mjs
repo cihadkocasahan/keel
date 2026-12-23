@@ -8,6 +8,7 @@
 //   node scripts/kit.mjs new-team "<Ad>" [--members a,b] [--answers <json>] [--non-interactive] [--force]
 //   node scripts/kit.mjs extend-skill <temel> "<Ad>" [--project <proje>] [--context ..] [--delta ..] [--non-interactive] [--force]
 //   node scripts/kit.mjs new-kit "<Ad>" [--destination <klasör>] [--answers <json>] [--non-interactive] [--force]
+import { parentOf } from './kimlik.mjs';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -365,7 +366,7 @@ export async function newKit(root, name, { destination = '', answers = '', nonIn
   const tplDir = path.join(target, 'templates');
   const templates = existsSync(tplDir) ? readdirSync(tplDir, { withFileTypes: true }).filter((e) => e.isFile() && e.name.endsWith('.md'))
     .map((e) => e.name.slice(0, -3)).sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })) : [];
-  writeManifest(path.join(target, 'agent.config.json'), { kind: 'kit', name, slug, kitVersion: version, templates, answers: '.answers/kit-agents.json', action: 'new-kit' });
+  writeManifest(path.join(target, 'agent.config.json'), { kind: 'kit', name, slug, kitVersion: version, templates, answers: '.answers/kit-agents.json', action: 'new-kit', parent: parentOf(root) });
   log('');
   log(`Kimlik kartı yazıldı: ${path.join(target, 'agent.config.json')}`);
   log(`Şablon sayısı: ${templates.length}`);

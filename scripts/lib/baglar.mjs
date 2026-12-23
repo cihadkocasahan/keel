@@ -1,0 +1,133 @@
+// baglar.mjs — komut bağları (ADR 0043): her komutun skill'i, kapısı ve sonraki adımı tek tabloda.
+// kit.mjs her komuttan önce ve sonra buraya uğrar; ajanın doğru skill'i kendisinin hatırlaması gerekmez:
+//   önce : skill'in kontrol listesi, oturumda bir kez (stderr; --json, --hook ve iç çağrıda susar)
+//   sonra: başarılıysa sonraki adım, oturumda bir kez; komutun izi .agentwork/bag.json dosyasına (git dışı)
+// Yeni komut eklenince buraya satır yazılır: skill ya da neden skill'siz olduğu (`neden`). Eksik satır ve kopuk
+// bağ tests/baglar.test.mjs'te kırmızıdır. KEEL_BAG=0 yalnız yazıyı kapatır, iz kalır.
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { writeAtomic } from './util.mjs';
+import { workPath } from './workspace.mjs';
+
+// skill: kontrol listesi basılacak skill · kapi: adim.mjs adım kimlikleri · sonra: başarıdan sonraki adım
+// sessiz: açılış ve okuma komutu; skill bağlıdır ama listesi basılmaz · neden: skill'siz komutun gerekçesi
+const oku = (neden) => ({ neden });
+export const BAGLAR = {
+  open: { skill: 'session-openup', kapi: ['acilis', 'onceki'], sessiz: true },
+  session: { skill: 'session-openup', kapi: ['oturum'], sessiz: true },
+  'session end': { skill: 'session-close', kapi: ['kapat'] },
+  checkpoint: { skill: 'checkpoint-commit', kapi: ['talimat', 'sira', 'test', 'belge', 'dal', 'kimlik'], sonra: 'iş bittiyse talimat done ve queue done; bitmediyse aynı işe devam' },
+  sprint: { skill: 'sprint-plan', kapi: ['sira'] },
+  'sprint close': { skill: 'dal-stratejisi', kapi: ['surum'], sonra: 'uzak depoya gönderim kullanıcı izni ister; önce git fetch ve ayrışma (R11)' },
+  surum: { skill: 'dal-stratejisi', kapi: ['surum'], sonra: 'kararı kullanıcı verir; onayı karar add ile yaz' },
+  kapat: { skill: 'session-close', kapi: ['kapat', 'sohbet', 'iz'] },
+  context: { skill: 'session-close', kapi: ['kapat'] },
+  yuk: { skill: 'session-openup', kapi: ['acilis'], sessiz: true },
+  arsiv: { skill: 'dal-stratejisi', kapi: ['surum'], sessiz: true },
+  linux: { skill: 'dal-stratejisi', kapi: ['surum'], sessiz: true },
+  sohbet: { skill: 'sohbet-kaydi', kapi: ['sohbet'] },
+  kimlik: { skill: 'session-openup', kapi: ['acilis'], sessiz: true },
+  talimat: { skill: 'session-openup', kapi: ['talimat', 'duzeltme'], sessiz: true },
+  'talimat add': { skill: 'session-openup', kapi: ['talimat'], sessiz: true, sonra: 'kod işiyse sıraya bağla: queue add, queue start' },
+  ders: { skill: 'session-close', kapi: ['ders'], sessiz: true },
+  queue: { skill: 'odak-sira', kapi: ['sira', 'odak'] },
+  karar: { skill: 'kit-akis', kapi: ['karar', 'kritik'], sessiz: true },
+  adim: { skill: 'checkpoint-commit', kapi: ['test', 'secim', 'gizli', 'hook'], sessiz: true },
+  committer: { skill: 'checkpoint-commit', kapi: ['kimlik'], sessiz: true },
+  toolbox: { skill: 'arac-disiplini', kapi: ['arac'] },
+  yetenek: { skill: 'proje-tarifi', kapi: ['secim'] },
+  agent: { skill: 'proje-tarifi', kapi: ['secim'] },
+  kesif: { skill: 'proje-tarifi', kapi: ['secim'], sessiz: true },
+  packs: { skill: 'proje-tarifi', kapi: ['secim'], sessiz: true },
+  mode: { skill: 'kesif-gorusmesi', kapi: ['secim'] },
+  discover: { skill: 'kesif-gorusmesi', kapi: ['secim'] },
+  adr: { skill: 'docs-sync', kapi: ['belge'] },
+  'doc-check': { skill: 'docs-sync', kapi: ['belge'], sessiz: true },
+  verify: { skill: 'audit-triage', sessiz: true },
+  'session-retro': { skill: 'audit-triage', sessiz: true },
+  conform: { skill: 'uyum-denetimi' },
+  upgrade: { skill: 'kit-upgrade', sonra: 'verify --strict, sonra ayrı bir hizalama commit\'i' },
+  adopt: { skill: 'kit-upgrade' },
+  align: { skill: 'kit-upgrade' },
+  sync: { skill: 'kit-upgrade' },
+  'new-skill': { skill: 'skill-uretici' },
+  'new-skills': { skill: 'skill-uretici' },
+  'extend-skill': { skill: 'skill-uretici' },
+  'new-team': { skill: 'kit-yonetimi' },
+  'new-kit': { skill: 'kit-yonetimi' },
+  'new-template': { skill: 'template-designer' },
+  init: { skill: 'project-bootstrap', sonra: 'projede oturum aç; tarif eksikse proje-tarifi' },
+  install: { skill: 'kit-kurulum', sessiz: true },
+  uninstall: { skill: 'kit-kurulum', sessiz: true },
+  manifest: oku('kurulumun iç adımı'),
+  lock: oku('kurulumun iç adımı'),
+  'workflow-init': oku('kurulumun iç adımı'),
+  'project-workflow': oku('ekip aşamalarını .agents/workflows/lifecycle.md anlatır'),
+  team: oku('adımları ekibin TEAM.md dosyası anlatır'),
+  fill: oku('soruları şema dosyası taşır'),
+  ask: oku('soruları şema dosyası taşır'),
+  'docs-site': oku('yalnız site derler'),
+  'memory-sink': oku('checkpoint kendisi çağırır'),
+  index: oku('üretilen dosyayı yeniler'),
+  graph: oku('üretilen dosyayı yeniler'),
+  encoding: oku('yalnız ölçer; kural R12'),
+  status: oku('yalnız okur'),
+  help: oku('yalnız okur'),
+  'alignment-test': oku('kitin kendi testi'),
+  'flow-test': oku('kitin kendi testi'),
+  'flow-converge': oku('kitin kendi testi'),
+  rebuild: oku('kitin kendi testi'),
+  'production-converge': oku('kitin kendi testi'),
+};
+
+export const bagOf = (cmd, sub = '') => BAGLAR[`${cmd} ${sub}`] ?? BAGLAR[cmd] ?? null;
+
+export function checklist(root, skill) {
+  const f = path.join(root, 'skills', skill, 'SKILL.md');
+  if (!existsSync(f)) return [];
+  const block = /<!-- @id:CHECKLIST[^>]*-->([\s\S]*?)<!-- @end -->/.exec(readFileSync(f, 'utf8'))?.[1] ?? '';
+  return [...block.matchAll(/^- \[ \] (.+)$/gm)].map((m) => m[1].trim());
+}
+
+const MAX_LINES = 6, MAX_CHARS = 160, KEEP = 60;
+const clip = (s) => (s.length > MAX_CHARS ? `${s.slice(0, MAX_CHARS - 1)}…` : s);
+const file = (root) => workPath(root, null, 'bag.json');
+export const readBag = (root) => { try { return JSON.parse(readFileSync(file(root), 'utf8')); } catch { return {}; } };
+
+// Döner: komut bitince çağrılacak fonksiyon (rc). Bağlama hiçbir koşulda komutu bozmaz ve durdurmaz.
+export function bind(root, cmd, o = {}, { env = process.env, err = console.error, now = () => new Date().toISOString() } = {}) {
+  const none = () => {};
+  const inner = env.KEEL_BAG_IC === '1'; // başka bir kit komutunun ya da git hook'unun çağırdığı komut
+  env.KEEL_BAG_IC = '1';
+  try {
+    const sub = String(o._?.[0] ?? '');
+    const bag = bagOf(cmd, sub);
+    if (inner || !bag || !existsSync(path.join(root, 'agent.config.json'))) return none;
+    const quiet = o.json || o.hook || env.KEEL_BAG === '0' || sub === 'hook';
+    const id = String(env.CLAUDE_CODE_SESSION_ID ?? '').trim() || 'yerel';
+    let st = readBag(root);
+    // Oturum değişince ya da araç oturumu yeniden başlatınca (bağlam sıkıştırma dahil) liste yeniden gösterilir.
+    if (st.oturum !== id || (cmd === 'open' && o.hook)) st = { iz: st.iz };
+    st = { oturum: id, gosterilen: st.gosterilen ?? [], iz: Array.isArray(st.iz) ? st.iz : [] };
+    const once = (key) => { if (quiet || st.gosterilen.includes(key)) return false; st.gosterilen.push(key); return true; };
+    if (bag.skill && !bag.sessiz) {
+      const items = checklist(root, bag.skill);
+      if (items.length && once(bag.skill)) {
+        err(`[bağ] ${cmd}${bag === BAGLAR[`${cmd} ${sub}`] ? ` ${sub}` : ''} → skills/${bag.skill}/SKILL.md; bitirmeden bak:`);
+        for (const x of items.slice(0, MAX_LINES)) err(`  - ${clip(x)}`);
+      }
+    }
+    return (rc) => {
+      try {
+        if (rc === 0 && bag.sonra && once(`${cmd} ${sub}:sonra`)) err(`[bağ] sonraki: ${bag.sonra}`);
+        // Aynı komut üst üste kırılıyorsa yeniden denemek yerine nedenini arat (kapat eksikte durarak ilerler, sayılmaz).
+        const komut = `${cmd} ${sub}`.trim();
+        const fails = rc && cmd !== 'kapat' ? st.iz.slice(-2).filter((x) => x.komut === komut && x.rc).length : 0;
+        if (fails === 2 && !quiet) err(`[bağ] ${komut} art arda 3. kez başarısız: yeniden deneme, nedenini bul (skills/sistematik-hata-ayiklama/SKILL.md); çözünce ders add`);
+        if (cmd !== 'help' && sub !== 'hook') st.iz = [...st.iz, { at: now(), komut, rc }].slice(-KEEP);
+        mkdirSync(path.dirname(file(root)), { recursive: true });
+        writeAtomic(file(root), JSON.stringify(st, null, 1) + '\n');
+      } catch { /* salt okunur klasör: komutun sonucu değişmez */ }
+    };
+  } catch { return none; }
+}

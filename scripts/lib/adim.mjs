@@ -15,7 +15,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { committerStatus, runCommitterCli } from './committer.mjs';
+import { committerStatus, foreignCommits, guardCommitter, runCommitterCli } from './committer.mjs';
 import { readStrategy, STRATEGIES } from './branch.mjs';
 import { openQuestions, readDecisions } from './discover.mjs';
 import { loadEntries } from './karar.mjs';
@@ -27,8 +27,9 @@ import { chatProblems } from './sohbet.mjs';
 import { isCodePath, isUserDoc, userDocGap } from './doc-check.mjs';
 import { runGizliCli, scanRepo, scanStaged, isShared } from './gizli.mjs';
 import { abilityRows, ecosystemRow } from './yetenek.mjs';
-import { commitMessageFindings, commitType, enableSdlc, sdlcSettings, startWorkUnits, WORK_TYPES } from './sdlc.mjs';
+import { commitMessageFindings, commitType, enableSdlc, sdlcSettings, startLessons, startWorkUnits, WORK_TYPES } from './sdlc.mjs';
 import { unapprovedTags } from './surum.mjs';
+import { openTraces } from './ders.mjs';
 import { loadLedger, openEntries, unrecordedWork } from './talimat.mjs';
 import { binRel, findKit, isKitRoot, isoLocal } from './util.mjs';
 import { workPath } from './workspace.mjs';
@@ -230,7 +231,7 @@ export function steps(root) {
     add('gizli', 'commit', 'Paylaşılan depoya proje adı, kişisel bilgi ve yerel yol girmez', 'kapi', 'pre-commit, kapanış, sürüm', leak.length ? `${leak.slice(0, 3).join('; ')}${leak.length > 3 ? ` … (${leak.length})` : ''}` : '', `genel örnekle değiştir (${bin} adim gizli)`);
   }
   add('dal', 'commit', 'Günlük iş sürüm dalına gitmez', 'kapi', 'checkpoint, commit-msg');
-  add('kimlik', 'commit', 'Commit kullanıcı kimliğiyle atılır', 'kapi', 'checkpoint, pre-commit, commit-msg', committerProblem(root), `${bin} committer --name "<ad>" --email "<eposta>"`);
+  add('kimlik', 'commit', 'Commit kullanıcı kimliğiyle atılır', 'kapi', 'checkpoint, pre-commit, commit-msg (birleştirme), kapanış', committerProblem(root) || foreign(root, since), `${bin} committer --name "<ad>" --email "<eposta>"`);
   add('kritik', 'commit', 'Kritik yüzey onaysız geçmez', 'kapi', 'checkpoint');
   const hooks = git(root, 'rev-parse', '--is-inside-work-tree') === 'true' && existsSync(path.join(root, '.githooks/commit-msg')) ? git(root, 'config', 'core.hooksPath') ?? '' : null;
   add('hook', 'commit', 'Git hook\'ları bağlı', 'kapi', 'kapanış', hooks !== null && !/\.githooks\/?$/.test(hooks) ? `core.hooksPath ${hooks || 'ayarlı değil'}; düz git commit kapıları atlar` : '', 'git config core.hooksPath .githooks');
@@ -242,6 +243,8 @@ export function steps(root) {
   add('kapat', 'kapanış', 'Biten talimat sonuç ve kanıtla kapatılır', 'kapi', 'session end', open.length ? `açık talimat: ${open.map((e) => e.id).join(', ')}` : '', `${bin} talimat done | drop`);
   const chat = chatProblems(root);
   add('sohbet', 'kapanış', 'Sohbet özeti yazılır', chat.length ? 'kapi' : 'uyari', 'kapanış (iskelet açıldıysa)', chat.join('; '), 'skills/sohbet-kaydi/SKILL.md');
+  const iz = enforce ? openTraces(root) : [];
+  add('ders', 'kapanış', 'Düzeltilen istek ve geri alınan commit derse bağlanır', 'kapi', 'kapanış, sürüm', iz.length ? `cevapsız iz: ${iz.slice(0, 5).map((t) => `${t.iz} (${t.ne})`).join('; ')}` : '', `${bin} ders add … --iz <iz> ya da ders yok --iz <iz> --why "<neden>"`);
   add('arac', 'kapanış', 'Tekrar eden betik araca çevrilir', 'uyari', 'toolbox scan');
   const ahead = git(root, 'rev-list', '--count', '@{upstream}..HEAD');
   add('push', 'kapanış', 'Commit\'ler uzak depoya gider', 'uyari', 'kullanıcı izni gerekir', Number(ahead) > 0 ? `${ahead} commit gönderilmemiş` : '');
@@ -249,6 +252,7 @@ export function steps(root) {
   return out;
 }
 
+const foreign = (root, since) => { const l = foreignCommits(root, { since }); return l.length ? `kayıtlı kimlikten farklı adla atılmış commit: ${l.slice(0, 5).map((x) => x.sha.slice(0, 7)).join(', ')} (${[...new Set(l.map((x) => `${x.who.name} <${x.who.email}>`))].join(', ')}); kullanıcıya sor (düzelt ya da committer --onayla "Ad <eposta>" --by <kullanıcı>)` : ''; };
 const committerProblem = (root) => { const c = committerStatus(root); return c.ok ? '' : c.missing ? 'commit kimliği tanımsız' : `ajan kimliği: ${c.name}`; };
 const later = (a, b) => ([a, b].filter((x) => !Number.isNaN(Date.parse(x ?? ''))).sort((x, y) => Date.parse(x) - Date.parse(y)).at(-1) ?? '');
 const pendingAgent = (root) => {
@@ -342,6 +346,12 @@ export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', j
       const gap = userDocGap(root, (git(root, '-c', 'core.quotePath=false', 'diff', '--cached', '--name-only', '--relative') ?? '').split('\n').filter(Boolean), text);
       if (gap) p.push(`belge: ${gap}, ya da gövdeye "Docs: not needed (<neden>)"`);
     }
+    // git merge pre-commit'i çalıştırmaz: kimlik burada da ölçülür. Düzeltilen ayar süren birleştirmeye yetişmez.
+    if (git(root, 'rev-parse', '--verify', '--quiet', 'MERGE_HEAD') !== null) {
+      const id = guardCommitter(root);
+      if (!id.ok) p.push(`kimlik: ${id.problem}`);
+      else if (id.fixed) p.push('kimlik: depo ayarı şimdi düzeltildi; birleştirmeyi yeniden çalıştır');
+    }
     for (const x of p) err(`[BLOCKED] ${x}`);
     return p.length ? 1 : 0;
   }
@@ -367,7 +377,7 @@ export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', j
   }
   if (cmd === 'gizli') return runGizliCli({ root, _: _.slice(1), json: asJson, log });
   if (cmd === 'uygula') {
-    if (sdlcSettings(root).enforce && (enableSdlc(root) || startWorkUnits(root))) log('adim: denetimin başlangıç anı künyeye yazıldı (sdlc.isBirimi)');
+    if (sdlcSettings(root).enforce && ([enableSdlc(root), startWorkUnits(root), startLessons(root)].some(Boolean))) log('adim: denetimin başlangıç anı künyeye yazıldı (sdlc.isBirimi, sdlc.ders)');
     const r = applyMode(root);
     if (r.error) { err(`adim uygula: ${r.error}`); return 2; }
     log(r.changed ? `${WORKFLOW} modla eşitlendi` : 'değişiklik yok');

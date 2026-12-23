@@ -1,0 +1,68 @@
+# Ders defteri
+
+> Hatadan çıkan ders ve çözümü (`kit.mjs ders`). Çözüm düzeyi yukarıdan seçilir: otomatik, kapı, uyarı, kural.
+> Ders çözümüyle birlikte yazılır ve kapanır; yeni kural yığını değildir. Proje adı, kişisel bilgi ve sır yazılmaz.
+
+## D-20261223-01 · kapalı
+
+- **Ne oldu:** Sohbet özeti saatlerce eski kaldı, eksik kullanıcı sorunca görüldü
+- **Neden yakalanmadı:** Denetim yalnız boş bölüme bakıyordu, güncelliğe bakmıyordu
+- **Çözüm düzeyi:** kapi
+- **Çözüm:** Özet işlenen son mesajı taşır; kapat ve sürüm geride kalan özette durur (ADR 0042)
+- **Kanıt:** tests/kapat.test.mjs, tests/surum.test.mjs
+
+## D-20261223-02 · kapalı
+
+- **Ne oldu:** Commit'ler kayıtlı kullanıcıdan farklı bir insan adıyla atıldı
+- **Neden yakalanmadı:** Bekçi yalnız ajan adını ve boş kimliği tanıyordu
+- **Çözüm düzeyi:** kapi
+- **Çözüm:** Kayıtlı kimlikten farklı ad commit'i durdurur (ADR 0034 eki)
+- **Kanıt:** tests/committer.test.mjs
+
+## D-20261223-03 · kapalı
+
+- **Ne oldu:** Aynı saniyede atılan yeni commit amend sanılıp kapıdan geçti; yalnız Linux CI yakaladı
+- **Neden yakalanmadı:** Yerelde testler yalnız Windows'ta koşuluyordu
+- **Çözüm düzeyi:** kapi
+- **Çözüm:** Yeni commit'te konu da karşılaştırılır; kit sürümü yerel Linux koşusu ister (ADR 0046)
+- **Kanıt:** tests/is-birimi.test.mjs
+
+## D-20261223-04 · kapalı
+
+- **Ne oldu:** Deneme betiği klasöre giremeyince Keel deposunda commit attı ve git kimliğini değiştirdi
+- **Neden yakalanmadı:** Betik cd hatasında durmuyordu; --no-verify kapıyı atladı
+- **Çözüm düzeyi:** kapi
+- **Çözüm:** Yabancı kimlik kapısı eklendi; --no-verify ile atılan commit kapanışta yakalanır. Betik cd başarısızsa durmalı
+- **Kanıt:** tests/committer.test.mjs
+
+## D-20261223-05 · kapalı
+
+- **Ne oldu:** Yükseltme geçici kit kopyasından yapılınca geçici yol künyeye yazıldı
+- **Neden yakalanmadı:** Kaynak kitin kalıcı bir yerde olup olmadığı ölçülmüyordu
+- **Çözüm düzeyi:** otomatik
+- **Çözüm:** Geçici klasördeki kit kopyası, geçerli kayıtlı kit yolunun üstüne yazılmaz
+- **Kanıt:** tests/ders.test.mjs
+
+## D-20261223-06 · kapalı
+
+- **Ne oldu:** Sohbet dökümü bazı parolaları açık bıraktı; bağımsız inceleme buldu
+- **Neden yakalanmadı:** Maske testi tek ve kolay bir örnekle yazılmıştı
+- **Çözüm düzeyi:** otomatik
+- **Çözüm:** Kalıplar genişledi, değer bulunduğu yerde gizlenir; test yaygın biçimlerin listesini koşar
+- **Kanıt:** tests/sohbet.test.mjs
+
+## D-20261223-07 · kapalı
+
+- **Ne oldu:** Yeni kapılar yazıldığı gün on açıkla çıktı; yazanın testleri hepsini geçiyordu
+- **Neden yakalanmadı:** Yazan yalnız düşündüğü yolu denedi
+- **Çözüm düzeyi:** kapi
+- **Çözüm:** Yüksek riskli değişiklik sürümden önce yazan dışında birinin incelemesini ister (ADR 0046)
+- **Kanıt:** tests/guvence.test.mjs
+
+## D-20261223-08 · kapalı
+
+- **Ne oldu:** Arşiv, kimliği çakışan kaydı sessizce silebiliyordu; 340 test yeşildi, inceleme buldu
+- **Neden yakalanmadı:** Testler tek dalda üretilen kayıtla yazılmıştı; paralel dal düşünülmemişti
+- **Çözüm düzeyi:** kapi
+- **Çözüm:** Kimlik çakışınca arşiv durur ve kayıt yerinde kalır; talimat check çakışmayı söyler
+- **Kanıt:** tests/arsiv.test.mjs

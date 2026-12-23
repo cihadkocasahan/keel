@@ -3,11 +3,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ensureSessionHook, toolSurfaces } from '../scripts/lib/tools.mjs';
+import { chatLevel, ensureChatHooks, ensureSessionHook, toolSurfaces, TOOLS } from '../scripts/lib/tools.mjs';
 import { planUpgrade, upgradeProject } from '../scripts/lib/upgrade.mjs';
 
 const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -78,3 +78,30 @@ test('yükseltme silinen araç tanımlarını geri kurar ve planda gösterir', (
   assert.ok(existsSync(path.join(root, '.claude/settings.json')));
   assert.deepEqual((await planUpgrade(kit, root, { git: false })).reconcile, []);
 }));
+
+test('sohbet hook\'ları: arka planda, bir kez kurulur, kullanıcının hook\'u kalır; olmayan hook otomatik sayılmaz', () => withTmp((root) => {
+  mkdirSync(path.join(root, '.claude'));
+  const file = path.join(root, '.claude/settings.json');
+  writeFileSync(file, JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: 'echo bitti' }] }] } }));
+  assert.equal(chatLevel(root, 'claude-code'), 'hook kurulu değil');
+  assert.ok(ensureChatHooks(root, '.claude/settings.json'));
+  assert.equal(ensureChatHooks(root, '.claude/settings.json'), null);
+  const { Stop, PreCompact, SessionEnd } = json(file).hooks;
+  assert.equal(Stop[0].hooks[0].command, 'echo bitti');
+  assert.equal(Stop[1].hooks[0].command, 'node "${CLAUDE_PROJECT_DIR}/scripts/kit.mjs" sohbet hook');
+  assert.equal(Stop[1].hooks[0].async, true);
+  assert.equal(PreCompact[0].hooks[0].async, true);
+  assert.equal(SessionEnd[0].hooks[0].timeout, 10);
+  assert.equal(chatLevel(root, 'claude-code'), 'otomatik');
+  assert.equal(chatLevel(root, 'kiro'), 'hatırlatmalı');
+}));
+
+test('her adaptör sohbet kaydı düzeyini yazar ve kodla aynı düzeyi söyler', () => {
+  const dir = path.join(kit, '.agents/adapters');
+  const files = readdirSync(dir).filter((f) => f.endsWith('.md') && !['README.md', '_template.md'].includes(f));
+  assert.deepEqual(files.map((f) => f.slice(0, -3)).sort(), Object.keys(TOOLS).sort());
+  for (const f of files) {
+    const level = /^- \*\*Sohbet kaydı:\*\* `(otomatik|hatırlatmalı|yok)` — \S/m.exec(readFileSync(path.join(dir, f), 'utf8'))?.[1];
+    assert.equal(level, TOOLS[f.slice(0, -3)].chat, f);
+  }
+});

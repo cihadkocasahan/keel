@@ -1,4 +1,5 @@
 // talimat.test.mjs — talimat defteri: kayıt, kimlik, kapanış, denetim, checkpoint/session bağları.
+import './yalit.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';

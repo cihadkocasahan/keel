@@ -2,11 +2,11 @@
   <img src="assets/logo.svg" alt="Keel" width="160">
 </p>
 
-<h1 align="center">Keel</h1>
+<h1 align="center">Keel Kit</h1>
 
 <p align="center">
-  <b>A shared working kit and factory for projects developed with agentic AI.</b><br>
-  A structure where any agent knows where to start, which template to fill, and when work is "done".
+  <b>A ready-made way of working for projects built with AI agents.</b><br>
+  The agent knows where it left off, skips no step and finishes with proof; decisions stay with you.
 </p>
 
 <p align="center">
@@ -19,12 +19,11 @@
 
 ## What is Keel?
 
-Keel is a **kit** and **factory** designed so that **any agent** entering a folder (Claude Code, Codex, Copilot, Gemini CLI, Cursor, Devin…) can work without extra explanation:
+Keel is a **kit** you install into a project: rules, templates, checklists and the commands that enforce them. Whichever agent you use (Claude Code, Codex, Kiro, Devin, Cursor), it reads the same setup, so work does not have to be explained again when a project moves from one agent to another.
 
-- **Kit** — hosts the working order: agent contract (`AGENTS.md`), rules, personas, templates, skills, teams, verification scripts.
-- **Factory** — projects are derived from this kit and live outside it; a single command can clone the kit itself into a new "sub-kit".
+You say what you want. Keel shows the agent where things stand, what to do next and what is missing, and it stops the commit when a test, a document or an approval is missing.
 
-Core idea: *documents are never written by hand — they are produced via template + Q&A + machine verification.* The `@id` anchors in templates are checked by `kit.mjs verify`, so a "filled-looking but empty" document cannot be produced.
+Every project you create inherits this setup, adapts it to its own needs and is updated with one command when the kit improves. Keel itself is developed under the same rules.
 
 ## Why does it exist?
 
@@ -96,7 +95,13 @@ Details: [Installation](#installation) · [Commands](#commands)
 | Run tests with evidence, commit through the gates | `kit.mjs adim kos -- <test>` · `kit.mjs checkpoint` |
 | Decide on skills, plugins, MCP servers, teams, hooks, permissions, evals and more; reopened when the project changes | `kit.mjs yetenek list` · `karar` · `ekle` |
 | Keep decisions and the work queue | `kit.mjs karar` · `queue` · `adr` |
-| Save a chat summary and transcript | `kit.mjs sohbet kaydet --ad <topic>` |
+| Save a chat summary and transcript; in Claude Code and Codex the transcript is written automatically | `kit.mjs sohbet kaydet --ad <topic>` |
+| Is this the kit or a product, in which situation, upgraded when | `kit.mjs kimlik` |
+| Record a lesson together with its fix | `kit.mjs ders add` · `ders check` |
+| Try the tests in a local Linux container (Docker optional) | `kit.mjs linux -- "<test>"` |
+| Is the right skill picked, does the MCP server answer, does an outside skill look safe | `kit.mjs yetenek dene skill` · `dene mcp` · `tara <folder>` |
+| Which ready-made tool would help (optional, Keel installs none) | `kit.mjs yetenek arac` |
+| How much text the agent reads at the start, and is it over the limit | `kit.mjs yuk` |
 | See unreleased work, the proposed version and missing conditions | `kit.mjs surum` |
 | Several agents at once | `kit.mjs session start` (scope lock, separate worktree) |
 
@@ -107,6 +112,10 @@ Rules do not live only in prose. New projects start with these gates on:
 - Every commit links to a written, open request, and code work also links to a queued item or an open sprint; small work passes with a stated reason.
 - Code changes need passing test evidence, and a new feature needs a README or guide update.
 - Daily work stays off the release branch, and agent names stay out of the commit identity.
+- Corrected requests and reverted changes go into a lesson log together with the fix that prevents a repeat.
+- When a new Keel version is out, the opening report says so in one line; you decide whether to update (`KEEL_SURUM_KONTROL=0` turns it off).
+- When a version is released, closed requests and finished work move to that version's archive folder; open work stays in one place.
+- Running a command shows the short checklist of the matching skill once, so the agent does not have to look for the right rule.
 - Choices such as mode, branch strategy and packs record who made them; a release stops while one is missing.
 - The version number is proposed from the kind of change (fix: patch, feature: minor), and a release needs the user's recorded approval. The opening report counts unreleased work.
 - `kit.mjs kapat` closes a session in a fixed order from audit to push, stops on red and resumes where it stopped.
@@ -192,7 +201,7 @@ The kit refuses to run below Node 18. In projects with gates enabled, commits st
 ## Commands
 
 ```bash
-node scripts/kit.mjs help                 # all commands
+node scripts/kit.mjs help                 # command list (details: help <command>)
 node scripts/kit.mjs verify --strict      # full audit
 node scripts/kit.mjs packs                # stack packs
 node --test "tests/*.test.mjs"            # kit tests

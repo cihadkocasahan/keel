@@ -1,6 +1,6 @@
 # INDEX — Keel
 
-> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.49.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/kit.mjs index` · Sürüm `0.50.0` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/kit.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -129,11 +129,13 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs agent` | runtime alt ajan tanımı üretir (.claude/agents/<ad>.md) ve yetenek kaydına girer |
 | `node scripts/kit.mjs align` | [kit] eski projeye boşluk raporu; --apply ile kayıpsız hizalar |
 | `node scripts/kit.mjs alignment-test` | [kit] MCP ile yeni proje doğurur, 28 maddelik hizalama denetimi |
+| `node scripts/kit.mjs arsiv` | kapanmış talimat ve işleri sürüm klasörüne taşır; sprint close kendisi çağırır |
 | `node scripts/kit.mjs ask` | şemanın sorularını sorar, .answers/<id>.json yazar |
 | `node scripts/kit.mjs checkpoint` | kapıları koşar ve seçilen dosyaları commit eder |
 | `node scripts/kit.mjs committer` | commit kimliği bekçisi (ADR 0034): ajan adıyla commit atılmaz; kimlik makine geneline bir kez kaydedilir |
 | `node scripts/kit.mjs conform` | kit standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack paketi; 0 uyumlu, 2 bulgu |
 | `node scripts/kit.mjs context` | oturum açılış/kapanış kontrolü; çıkış sorun sayısı |
+| `node scripts/kit.mjs ders` | hatadan çıkan ders ve çözümü (ADR 0045): add --ne --neden --duzey --cozum --kanit --iz | yok --iz --why | onayla <D-…> --by user | al <ürün> | list | check |
 | `node scripts/kit.mjs discover` | keşif görüşmesi: modun karar noktaları seçenek ve öneriyle; cevaplar docs/decisions.md karar günlüğüne |
 | `node scripts/kit.mjs doc-check` | dokümandaki yolları (docs/** dahil), kod-doküman sapmasını, CHANGELOG ve ADR listesini denetler |
 | `node scripts/kit.mjs docs-site` | MkDocs iskeleti, derleme, önizleme |
@@ -149,6 +151,8 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs kapat` | "oturumu kapat" zinciri (ADR 0038): denetim → talimat → iş commit'i → birleştir → sohbet → durum → durum commit'i → gönder |
 | `node scripts/kit.mjs karar` | çalışma zamanı karar/onay günlüğü (Q-008): ajan sınıfı anında yazılır, kullanıcı sınıfı onaysız durur |
 | `node scripts/kit.mjs kesif` | repo taraması (Q-011): eksik ekip/alt-ajan/pack önerilerini kanıtla kuyruğa ve capabilities.json'a yazar |
+| `node scripts/kit.mjs kimlik` | burası kit mi ürün mü, kökeni, o anki durum ve zaman çizgisi |
+| `node scripts/kit.mjs linux` | testleri yerel Linux konteynerinde koşar (ADR 0046): linux [--imaj <ad>] -- "<test>"; Docker isteğe bağlı, imaj indirmez |
 | `node scripts/kit.mjs lock` | [kit] projeye .agents/kit.lock.json yazar; kit dosyaları birebir aynı değilse yazmaz |
 | `node scripts/kit.mjs manifest` | [kit] projeye yazılan dosyaların haritası + SHA-256 |
 | `node scripts/kit.mjs memory-sink` | tur notunu yerel belleğe (.agentwork/memory), varsa mem0'a yazar |
@@ -179,6 +183,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs verify` | audit.rules kurallarını uygular |
 | `node scripts/kit.mjs workflow-init` | [kit] projeye ekip ve kapı profilini yazar, varsa korur |
 | `node scripts/kit.mjs yetenek` | yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json |
+| `node scripts/kit.mjs yuk` | oturum başında okunan metnin boyu ve sınırı |
 
 ## 6. Dokümanlar
 
@@ -225,12 +230,25 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0039-belge-ve-paylasim-kapisi.md` | ADR 0039 — Belge ve paylaşım kapısı |
 | `docs/adr/0040-yetenek-kurulumu.md` | ADR 0040 — Yetenek kurulumu: önce ajan karar verir, dış kaynak kullanıcıya sorulur |
 | `docs/adr/0041-is-birimi-ve-surum-kapilari.md` | ADR 0041 — İş birimi ve sürüm kapıları: kayıtsız iş ve onaysız sürüm geçmez |
+| `docs/adr/0042-sohbet-kaydi-hook-ile-dokum-eski-ozet-denetimi-araca-gore-duzey.md` | ADR 0042 — Sohbet kaydı: hook ile döküm, eski özet denetimi, araca göre düzey |
+| `docs/adr/0043-komut-baglari-komut-skill-kapi-ve-sonraki-adim-tek-tabloda.md` | ADR 0043 — Komut bağları: komut, skill, kapı ve sonraki adım tek tabloda |
+| `docs/adr/0044-kimlik-durum-ve-eksik-denetimi-ayni-kurgu-kitte-ve-urunde.md` | ADR 0044 — Kimlik, durum ve eksik denetimi: aynı kurgu kitte ve üründe |
+| `docs/adr/0045-ders-dongusu-hata-iz-birakir-ders-cozumuyle-yazilir.md` | ADR 0045 — Ders döngüsü: hata iz bırakır, ders çözümüyle yazılır |
+| `docs/adr/0046-gonderim-ve-inceleme-guvencesi-linux-kosusu-risk-ve-zayiflayan-test.md` | ADR 0046 — Gönderim ve inceleme güvencesi: Linux koşusu, risk ve zayıflayan test |
+| `docs/adr/0047-yeni-keel-surumu-uyarisi-acilis-gunde-bir-kez-etiketlere-bakar.md` | ADR 0047 — Yeni Keel sürümü uyarısı: açılış günde bir kez etiketlere bakar |
+| `docs/adr/0048-oturum-basi-yuk-olculur-ve-sinirlanir.md` | ADR 0048 — Oturum başı yük ölçülür ve sınırlanır |
+| `docs/adr/0049-yetenek-denemeleri-skill-secimi-mcp-baglantisi-dis-skill-taramasi.md` | ADR 0049 — Yetenek denemeleri: skill seçimi, MCP bağlantısı, dış skill taraması |
+| `docs/adr/0050-kapanan-kayitlar-surume-gore-arsivlenir.md` | ADR 0050 — Kapanan kayıtlar sürüme göre arşivlenir |
+| `docs/adr/0051-hazir-araclar-istege-baglidir-keel-onerir-kullanici-secer.md` | ADR 0051 — Hazır araçlar isteğe bağlıdır; Keel önerir, kullanıcı seçer |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/calisma-duzeni.md` | Çalışma Düzeni — oturumun açılışından kapanışına |
 | `docs/decisions.md` | Karar günlüğü |
 | `docs/handoff.md` | Handoff — Keel |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
+| `docs/handoffs/2026-12-23-context-arsivi.md` | CONTEXT arşivi (2026-12-23) |
 | `docs/handoffs/2026-12-23-sprint-005-065707827-d22a79bd.md` | Milestone Handoff — sprint-005 |
+| `docs/handoffs/2026-12-23-sprint-005-082608035-50f7ae6b.md` | Milestone Handoff — sprint-005 |
+| `docs/handoffs/2026-12-23-sprint-006-134819262-dc749b65.md` | Milestone Handoff — sprint-006 |
 | `docs/handoffs/2026-12-23-v0-48-3-060126659-4a1d3a04.md` | Milestone Handoff — v0.48.3 |
 | `docs/index.md` | Keel — Dokümantasyon |
 | `docs/nasil-guncellenir.md` | Dokümantasyon Güncelleme Rehberi |
@@ -241,6 +259,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/sprint-003.md` | Sprint — SPR-003 · Kurulumdan ve yükseltmeden sonra eksik skill, ekip ve subagent'lar gerekçeli olarak sıraya girer; üretilenler kayıtlıdır ve sonraki oturumlarca kullanılır. |
 | `docs/sprint-004.md` | Sprint — SPR-004 · Eşzamanlı iki oturum birbirine kayıtlı mesaj ve soru gönderebilir; çevrimdışı oturum mesajı sonra okur. |
 | `docs/sprint-005.md` | Sprint — SPR-005 · Kayıtsız iş, kapalı talimata bağlanan commit ve onaysız sürüm kapıda durur; açılış yayımlanmamış işi gösterir. |
+| `docs/sprint-006.md` | Sprint — SPR-006 · v0.50.0 kullanıcı onayıyla, iki sistemde yeşil testle ve bağımsız incelemeyle çıkar. |
 | `research/2026-11-16-ekip-tasarimi.md` | Ekip Tasarımı — Çok Ajanlı Organizasyon Desenleri |
 | `research/2026-11-16-forge-alternatifleri.md` | Forge Alternatifleri — Şablon ve Ajan Kiti Taraması |
 | `research/2026-11-16-github.md` | GitHub Taraması — `agent-env-setup` kitine benzer hazır repo/şablon var mı? |
@@ -249,6 +268,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `research/2026-11-16-uretim-motorlari.md` | Üretim motorları taraması — 2026-11-16 |
 | `research/2026-12-16-zorunlu-sdlc-ekip.md` | Zorunlu SDLC ve ekip davranışı — saha projesinden boşluk analizi |
 | `research/2026-12-17-oturumlar-arasi-haberlesme.md` | Oturumlar arası haberleşme — araştırma (Q-009) |
+| `research/2026-12-23-hazir-araclar.md` | Hazır araç değerlendirmesi (2026-12-23) |
 
 ## 7. Tekrar raporu
 
@@ -283,4 +303,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 56 · Doküman: 65
+- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 61 · Doküman: 80

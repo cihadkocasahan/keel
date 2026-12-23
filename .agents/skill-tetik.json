@@ -1,0 +1,97 @@
+{
+  "not": "Skill seçim denemesinin soruları (kit.mjs yetenek dene skill). İstek kullanıcının ağzındandır; skill adı geçmez.",
+  "sorular": [
+    {
+      "istek": "Dün kaldığımız yerden devam edelim, durum ne?",
+      "skill": [
+        "session-openup",
+        "session-bootstrap"
+      ]
+    },
+    {
+      "istek": "Bugünlük bu kadar, toparla kapatalım.",
+      "skill": "session-close"
+    },
+    {
+      "istek": "Bu arada şunu da yaparsın sonra: rapor ekranına filtre.",
+      "skill": "odak-sira"
+    },
+    {
+      "istek": "Bu adım bitti, commit atalım.",
+      "skill": "checkpoint-commit"
+    },
+    {
+      "istek": "Keel'in yeni sürümü çıkmış, bu projeyi ona geçir.",
+      "skill": "kit-upgrade"
+    },
+    {
+      "istek": "Yükseltmeden sonra manual satırları kaldı, komutlar bozuk.",
+      "skill": "upgrade-onarim"
+    },
+    {
+      "istek": "Test arada bir kırmızı oluyor, nedenini anlayamadım.",
+      "skill": "sistematik-hata-ayiklama"
+    },
+    {
+      "istek": "Konuştuklarımızı ve aldığımız kararları kaydet.",
+      "skill": "sohbet-kaydi"
+    },
+    {
+      "istek": "Bu özelliği kodladık ama belgeleri güncellemedik.",
+      "skill": "docs-sync"
+    },
+    {
+      "istek": "Aynı log temizleme betiğini üçüncü kez yazıyorsun.",
+      "skill": "arac-disiplini"
+    },
+    {
+      "istek": "Hangi veritabanını seçelim, artılarını eksilerini görelim.",
+      "skill": "kesif-gorusmesi"
+    },
+    {
+      "istek": "Uygulamanın kurulum dosyası çok büyük, küçültelim.",
+      "skill": "release-boyut"
+    },
+    {
+      "istek": "Yeni sürüm çıkaralım, dalları birleştir.",
+      "skill": "dal-stratejisi"
+    },
+    {
+      "istek": "verify kırmızı verdi, ne yapacağız?",
+      "skill": "audit-triage"
+    },
+    {
+      "istek": "Bu yeni bilgisayara kiti kurar mısın?",
+      "skill": "kit-kurulum"
+    },
+    {
+      "istek": "Şu iş için projeye özel bir yetenek tanımla, hep aynı şekilde yapılsın.",
+      "skill": "skill-uretici"
+    },
+    {
+      "istek": "İki haftalık iş paketini planlayalım.",
+      "skill": "sprint-plan"
+    },
+    {
+      "istek": "Değişikliği birleştirmeden önce bir gözden geçir.",
+      "skill": [
+        "kod-incelemesi",
+        "quality-review"
+      ]
+    },
+    {
+      "istek": "Sunucuya gelen girdiler güvenli mi, açık var mı?",
+      "skill": "guvenlik-sikilastirma"
+    },
+    {
+      "istek": "Teşekkürler, eline sağlık.",
+      "skill": "yok"
+    }
+  ],
+  "son": {
+    "tarih": "2026-12-23",
+    "surum": "0.49.0",
+    "dogru": 20,
+    "toplam": 20
+  }
+}

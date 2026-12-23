@@ -33,8 +33,8 @@
 //   node scripts/kit.mjs encoding [--baseline] [--fix-bom] [--files a,b] [--json]   (encoding.mjs, ADR 0030)
 //   node scripts/kit.mjs graph [check] [--format json|toon] [--focus <kimlik>] [--depth <n>]   (graph.mjs, ADR 0029)
 //   node scripts/kit.mjs talimat [list|add|duzelt|done|drop|check] ... (talimat.mjs; talimat defteri)
-//   node scripts/kit.mjs sohbet [kaydet|list|check] ... (sohbet.mjs; sohbet dökümü ve özeti)
-//   node scripts/kit.mjs committer [--root <klasör>] [--name <ad> --email <eposta>] [--apply] [--check] [--clear] [--json]
+//   node scripts/kit.mjs sohbet [kaydet|yeni|islendi|list|check|hook] ... (sohbet.mjs; sohbet dökümü ve özeti)
+//   node scripts/kit.mjs committer [--root <klasör>] [--name <ad> --email <eposta>] [--apply] [--check] [--onayla ["Ad <eposta>"] --by <kullanıcı>] [--clear] [--json]
 //   node scripts/kit.mjs toolbox [list|new|add|remove|run|scan] ... (toolbox.mjs, ADR 0023)
 //   node scripts/kit.mjs help
 //
@@ -50,6 +50,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runVerifyCli } from './lib/verify.mjs';
 import { runOpenCli } from './lib/open.mjs';
+import { bind } from './lib/baglar.mjs';
 import { findKit, isKitRoot, rootFromBin } from './lib/util.mjs';
 
 // Kit kökünde çalışan komutlar (manifest, lock) projeye kopyalanmayan modülleri kullanır;
@@ -157,15 +158,20 @@ const COMMANDS = {
   packs: (o) => lazy('./lib/packs.mjs', 'runPacksCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, add: o.add && o.add !== true ? String(o.add) : '', remove: o.remove && o.remove !== true ? String(o.remove) : '', set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json }),
   mode: (o) => lazy('./lib/mode.mjs', 'runModeCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json, kitRoot: findKit(defaultRoot) ?? defaultRoot }),
   discover: (o) => lazy('./lib/discover.mjs', 'runDiscoverCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, answers: o.answers && o.answers !== true ? String(o.answers) : '', asJson: !!o.json, kitRoot: findKit(defaultRoot) ?? defaultRoot }),
-  committer: (o) => lazy('./lib/committer.mjs', 'runCommitterCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, name: o.name === true ? '' : String(o.name ?? ''), email: o.email === true ? '' : String(o.email ?? ''), apply: !!o.apply, check: !!o.check, clear: !!o.clear, asJson: !!o.json }),
+  committer: (o) => lazy('./lib/committer.mjs', 'runCommitterCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, name: o.name === true ? '' : String(o.name ?? ''), email: o.email === true ? '' : String(o.email ?? ''), apply: !!o.apply, onayla: o.onayla ?? false, by: o.by === true ? '' : String(o.by ?? ''), check: !!o.check, clear: !!o.clear, asJson: !!o.json }),
   surum: (o) => lazy('./lib/surum.mjs', 'runSurumCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, tag: o.tag === true ? '' : String(o.tag ?? ''), kanit: o.kanit === true ? '' : String(o.kanit ?? ''), json: !!o.json }),
   karar: (o) => lazy('./lib/karar.mjs', 'runKararCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, what: o.what === true ? '' : String(o.what ?? ''), why: o.why === true ? '' : String(o.why ?? ''), kapsam: o.kapsam === true ? '' : String(o.kapsam ?? ''), cls: o.class === true ? '' : String(o.class ?? o.cls ?? ''), approvedBy: o['approved-by'] === true ? '' : String(o['approved-by'] ?? ''), son: o.son === true ? 5 : Number(o.son ?? 5), asJson: !!o.json }),
   talimat: (o) => lazy('./lib/talimat.mjs', 'runTalimatCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, said: o.said, understood: o.understood, plan: o.plan, doneWhen: o['done-when'], session: o.session, result: o.result, evidence: o.evidence, note: o.note, open: !!o.open, json: !!o.json }),
-  sohbet: (o) => lazy('./lib/sohbet.mjs', 'runSohbetCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, ad: o.ad === true ? '' : String(o.ad ?? ''), kaynak: o.kaynak === true ? '' : String(o.kaynak ?? ''), tz: o.tz === true ? '' : String(o.tz ?? ''), json: !!o.json }),
-  yetenek: (o) => { const s = (k) => (o[k] === undefined || o[k] === true ? '' : String(o[k])); return lazy('./lib/yetenek.mjs', 'runYetenekCli')({ root: path.resolve(String(o.path ?? o.root ?? defaultRoot)), _: o._ ?? [], json: !!o.json, deger: s('deger'), why: s('why'), by: s('by'), kaynak: s('kaynak'), kaynaklar: s('kaynaklar'), ne: s('ne'), adres: s('adres'), surum: s('surum'), lisans: s('lisans') }); },
+  sohbet: (o) => lazy('./lib/sohbet.mjs', 'runSohbetCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, ad: o.ad === true ? '' : String(o.ad ?? ''), kaynak: o.kaynak === true ? '' : String(o.kaynak ?? ''), neden: o.neden === true ? '' : String(o.neden ?? ''), tz: o.tz === true ? '' : String(o.tz ?? ''), json: !!o.json }),
+  yetenek: (o) => { const s = (k) => (o[k] === undefined || o[k] === true ? '' : String(o[k])); return lazy('./lib/yetenek.mjs', 'runYetenekCli')({ root: path.resolve(String(o.path ?? o.root ?? defaultRoot)), _: o._ ?? [], json: !!o.json, cevap: s('cevap'), deger: s('deger'), why: s('why'), by: s('by'), kaynak: s('kaynak'), kaynaklar: s('kaynaklar'), ne: s('ne'), adres: s('adres'), surum: s('surum'), lisans: s('lisans') }); },
   kapat: (o) => { const s = (k) => (o[k] === undefined || o[k] === true ? '' : String(o[k])); return lazy('./lib/kapat.mjs', 'runKapatCli')({ root: path.resolve(String(o.path ?? o.root ?? defaultRoot)), id: s('id'), ozet: s('ozet'), sonraki: s('sonraki'), devret: s('devret'), sohbetYok: s('sohbet-yok'), push: s('push'), pushYok: s('push-yok'), dryRun: !!o['dry-run'] }); },
   adim: (o) => lazy('./lib/adim.mjs', 'runAdimCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, by: o.by === true ? '' : String(o.by ?? ''), note: o.note === true ? '' : String(o.note ?? ''), json: !!o.json }),
   queue: (o) => lazy('./lib/queue.mjs', 'runQueueCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, p: o.p ?? o.prio, later: !!o.later, note: o.note, refs: o.refs, clear: !!o.clear, force: !!o.force, json: !!o.json, dryRun: !!o['dry-run'] }),
+  kimlik: (o) => lazy('./lib/kimlik.mjs', 'runKimlikCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, json: !!o.json }),
+  ders: (o) => lazy('./lib/ders.mjs', 'runDersCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, ne: o.ne, neden: o.neden, duzey: o.duzey, cozum: o.cozum, kanit: o.kanit, iz: o.iz, keel: !!o.keel, by: o.by === true ? '' : String(o.by ?? ''), why: o.why === true ? '' : String(o.why ?? ''), note: o.note === true ? '' : String(o.note ?? ''), json: !!o.json }),
+  linux: (o) => lazy('./lib/guvence.mjs', 'runLinuxCli')({ root: o.root && !o.__raw.slice(o.__raw.indexOf('--')).includes('--root') ? path.resolve(String(o.root)) : defaultRoot, raw: o.__raw, imaj: o.imaj === true ? '' : String(o.imaj ?? '') }),
+  yuk: (o) => lazy('./lib/yuk.mjs', 'runYukCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, json: !!o.json }),
+  arsiv: (o) => lazy('./lib/arsiv.mjs', 'runArsivCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, dryRun: !!o['dry-run'] }),
   encoding: (o) => lazy('./lib/encoding.mjs', 'runEncodingCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, baseline: !!o.baseline, fixBom: !!o['fix-bom'], files: o.files, json: !!o.json }),
   graph: (o) => lazy('./lib/graph.mjs', 'runGraphCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, format: o.format, focus: o.focus, depth: o.depth, json: !!o.json }),
   toolbox: (o) => lazy('./lib/toolbox.mjs', 'runToolboxCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, desc: o.desc, run: o.run, file: o.file, force: !!o.force, json: !!o.json }),
@@ -173,8 +179,8 @@ const COMMANDS = {
   kesif: (o) => lazy('./lib/kesif.mjs', 'runKesifCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, write: !o['dry-run'], asJson: !!o.json, env: process.env }),
   conform: (o) => lazy('./lib/conform.mjs', 'runConformCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, fix: !!o.fix, asJson: !!o.json }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
-  help: () => {
-    console.log(`kullanım: node ${self} <komut> [seçenekler]
+  help: (o) => {
+    const all = (`kullanım: node ${self} <komut> [seçenekler]
 
 komutlar:
   open     oturum açılış raporu: Stack / Skill / Ekip / Mod / Eksik + denetim + kit hizası  (--root --task "<görev>" --json --hook: araç hook'u, çıkış 0)
@@ -245,8 +251,15 @@ komutlar:
   adim     adım ve seçim denetimi (ADR 0037): hangi adım kapıyla zorlanıyor, hangi seçim onaysız ya da uygulanmamış
            (list | check: 0 temiz, 2 eksik | onayla <seçim|hepsi> --by user|agent | devral --note | uygula | kos -- <test komutu> | gizli [gecmis])
   yetenek  yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json
+           arac [<ihtiyaç> --deger <ad|keel|yok> --why --by user]: isteğe bağlı hazır araçlar (ADR 0051)
+           dene skill [--cevap <json>] · dene mcp [<ad>]: deneme · tara <klasör>: dışarıdan gelen skill'de şüpheli içerik (ADR 0049)
            (list | karar <alan[,alan]> --deger "<ad | yok>" --why --by agent|user | ekle <alan> <ad> --kaynak proje|kit|makine|uretim|resmi|topluluk --why --by [--adres --surum --lisans]
            | alan <yeni başlık> --ne --why | ekosistem --kaynaklar <url,…> --why: kit sürümü öncesi tarama kaydı | check)
+  arsiv    kapanmış talimat ve işleri sürüm klasörüne taşır; sprint close kendisi çağırır (ADR 0050)  (<sürüm> --dry-run --root)
+  yuk      oturum başında okunan metnin boyu ve sınırı (ADR 0048)  (--root --json; aşıldıysa 2)
+  linux    testleri yerel Linux konteynerinde koşar (ADR 0046): linux [--imaj <ad>] -- "<test>"; Docker isteğe bağlı, imaj indirmez
+  ders     hatadan çıkan ders ve çözümü (ADR 0045): add --ne --neden --duzey --cozum --kanit --iz | yok --iz --why | onayla <D-…> --by user | al <ürün> | list | check
+  kimlik   burası kit mi ürün mü, kökeni, o anki durum ve zaman çizgisi (ADR 0044; --json)
   sohbet   sohbet kaydı (ADR 0036): özet docs/sohbet/ (git), tam döküm .agentwork/sohbet/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır
            (kaydet --ad <kisa-ad> --kaynak <kayit.jsonl> --tz | list | check: 0 temiz, 2 bulgu)
   kesif    repo taraması (Q-011): eksik ekip/alt-ajan/pack önerilerini kanıtla kuyruğa ve capabilities.json'a yazar  (scan | list [--dry-run] [--json])
@@ -257,9 +270,25 @@ komutlar:
   status   projenin kit kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
   manifest [kit] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)
   lock     [kit] projeye .agents/kit.lock.json yazar; kit dosyaları birebir aynı değilse yazmaz  (--project <klasör>)
-  help     bu metin
+  help     kısa liste; help <komut ya da kelime>: ayrıntı; help --tam: hepsi
 
 Aynı adlı .ps1 betikleri bu komutlara devreder; kitin kendi PowerShell araçları için bkz. skills/kit-yonetimi/SKILL.md §9.`);
+    // Tam metin her soruda 11 KB okutur: varsayılan yalnız ad ve ilk söz, ayrıntı istenince (ADR 0048).
+    if (o.tam) { console.log(all); return 0; }
+    const items = all.split('\n').slice(3).join('\n').split(/\n(?=  \S)/).map((x) => x.replace(/^\n+/, '')).filter((x) => /^  \S/.test(x));
+    const word = String(o._[0] ?? '').toLowerCase();
+    if (word) {
+      const exact = items.filter((x) => x.trim().split(/\s+/)[0] === word);
+      const hits = exact.length ? exact : items.filter((x) => x.toLowerCase().includes(word));
+      console.log(hits.length ? hits.join('\n') : `"${word}" geçen komut yok (help --tam)`);
+      return hits.length ? 0 : 2;
+    }
+    console.log(`kullanım: node ${self} <komut> [seçenekler]   ayrıntı: help <komut ya da kelime> · hepsi: help --tam`);
+    for (const x of items) {
+      const [, name, rest] = /^  (\S+)\s+([^\n]*)/.exec(x) ?? [, x.trim(), ''];
+      const first = rest.split(/(?:: |; |  \(|\. | — )/)[0].trim();
+      console.log(`  ${name.padEnd(14)} ${first.length > 72 ? `${first.slice(0, 70)}…` : first}`);
+    }
     return 0;
   },
 };
@@ -274,4 +303,9 @@ if (b64) argv = JSON.parse(Buffer.from(b64.slice('--powershell-args='.length), '
 const [cmd = 'help', ...rest] = argv;
 const fn = COMMANDS[cmd.toLowerCase()];
 if (!fn) { console.error(`bilinmeyen komut: ${cmd}  (node ${self} help)`); process.exit(2); }
-process.exit(await fn(parseArgs(rest)));
+const opts = parseArgs(rest);
+const at = opts.root ?? opts.path;
+const done = bind(typeof at === 'string' ? path.resolve(at) : defaultRoot, cmd.toLowerCase(), opts);
+const rc = await fn(opts);
+done(rc);
+process.exit(rc);

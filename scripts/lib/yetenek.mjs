@@ -6,10 +6,13 @@
 //   node <bin>/kit.mjs yetenek ekle <alan> <ad> --kaynak proje|kit|makine|uretim|resmi|topluluk --why "…" --by agent|user
 //        dış kaynakta (resmi, topluluk) ayrıca: --adres <url> --surum <sabit sürüm ya da commit> --lisans <ad>
 //   node <bin>/kit.mjs yetenek check          0 temiz, 2 eksik
+//   node <bin>/kit.mjs yetenek dene skill|mcp · tara <klasör>   deneme ve dış skill taraması (dene.mjs)
+//   node <bin>/kit.mjs yetenek bosluk         Keel her alanda ne üretiyor, denetliyor, deniyor (bosluk.mjs)
 //
 // Ajan önce kendi karar verir; kullanıcıya yalnız dış kaynak, yetki, ücret ve geri alınması zor kurulum sorulur.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { loadLedger } from './talimat.mjs';
 import { loadCapabilities, saveCapabilities } from './capabilities.mjs';
 import { detectPacks } from './packs.mjs';
 import { binRel, today, writeAtomic } from './util.mjs';
@@ -75,7 +78,7 @@ export function signals(root) {
   if (LLM.test(deps)) for (const k of ['model', 'eval', 'butce', 'gozlem']) out[k].push('LLM kullanan ürün');
   if (VECTOR.test(deps)) out.bilgi.push('vektör veritabanı');
   if (/(a2a-sdk|@a2a-js|agent2agent|modelcontextprotocol|fastmcp)/i.test(deps)) { out.a2a.push('ajan protokolü bağımlılığı'); out.mcp.push('MCP geliştirme'); }
-  const said = (read(path.join(root, '.agents/talimatlar.md')).match(/^## T-/gm) ?? []).length;
+  const said = loadLedger(root).length;
   if (said >= 20) for (const k of ['komut', 'bellek']) out[k].push('yirmi ve üstü talimat');
   return out;
 }
@@ -109,7 +112,7 @@ export function detected(root) {
   }
   for (const f of ['.claude/settings.json', '.codex/hooks.json']) {
     for (const [event, list] of Object.entries(json(path.join(root, f))?.hooks ?? {})) {
-      const own = (Array.isArray(list) ? list : []).flatMap((x) => x?.hooks ?? [x]).filter((h) => h?.command && !/kit\.mjs["']?\s+(open|session)/.test(h.command));
+      const own = (Array.isArray(list) ? list : []).flatMap((x) => x?.hooks ?? [x]).filter((h) => h?.command && !/kit\.mjs["']?\s+(open|session|sohbet)\b/.test(h.command));
       if (own.length) add('hook', event, f);
     }
   }
@@ -214,7 +217,10 @@ export function runYetenekCli({ root, _ = [], json: asJson = false, log = consol
     log(`yetenek: ${card.kitVersion} ekosistem taraması yazıldı (${src.length} kaynak)`);
     return 0;
   }
-  if (!['list', 'check'].includes(cmd)) { err(`yetenek: bilinmeyen alt komut: ${cmd} (list | karar | ekle | alan | ekosistem | check)`); return 2; }
+  if (cmd === 'bosluk') return import('./bosluk.mjs').then((m) => m.runBosluk({ root, json: asJson, log }));
+  if (cmd === 'arac') return import('./araclar.mjs').then((m) => m.runArac({ root, id: alan, json: asJson, log, err, ...o }));
+  if (cmd === 'dene' || cmd === 'tara') return import('./dene.mjs').then((m) => m.runDene({ root, _, cevap: o.cevap, json: asJson, log, err }));
+  if (!['list', 'check'].includes(cmd)) { err(`yetenek: bilinmeyen alt komut: ${cmd} (list | karar | ekle | alan | bosluk | arac | dene | tara | ekosistem | check)`); return 2; }
   const rows = abilityRows(root);
   const bad = rows.filter((r) => r.durum !== 'tamam');
   if (asJson) log(JSON.stringify(rows, null, 2));

@@ -42,7 +42,7 @@ Okumadan dosya yazma. `CONTEXT.md` yoksa veya bayatsa ilk iş onu güncellemek. 
 - **R9 — Odak kilidi ve iş sırası.** Tek aktif iş; doğrulanıp bitmeden başka konuya geçme (kullanıcı açıkça "elindekini durdur" demedikçe). Araya giren ayrı istek `node scripts/kit.mjs queue add "<iş>" --p P0|P1|P2`, önemi belirsiz söz `--later` ile sıraya girer; iş bitince sırayı mevcut duruma göre yeniden düzenle, sonra sıradakine geç (`odak-sira`, ADR 0023).
 - **R10 — Araç disiplini.** Betik yazmadan önce sırayla: oturumdaki MCP aracı → kit komutu (`kit.mjs help`) → projenin kayıtlı aracı (`kit.mjs toolbox`) → stack'in kendi aracı → yeni araç Node'da. Aynı ihtiyaç ikinci kez geliyorsa geçici betik yazma, `kit.mjs toolbox new` ile kalıcı araca çevir (`arac-disiplini`).
 - **R12 — Kodlama bütünlüğü.** Metin dosyaları UTF-8 (BOM'suz), ASCII dışı `.ps1` BOM'lu yazılır; dosyayı yeniden yazmadan önce oku, Türkçe karakteri bozma. Bozulma (UTF-8 olmayan, U+FFFD, çift kodlanmış metin) `verify` R36'da durur; `node scripts/kit.mjs encoding` gösterir, `--fix-bom` BOM'u düzeltir (ADR 0030).
-- **R13 — Commit kimliği.** Commit'ler kullanıcı adına atılır; ajan kendi adıyla ya da ajan imzasıyla/trailer'ıyla commit atmaz. Kimlik `kit.mjs committer` ile makine geneline bir kez kaydedilir; kapılar checkpoint + `.githooks/pre-commit` (ADR 0034).
+- **R13 — Commit kimliği.** Commit'ler kullanıcı adına atılır; ajan kendi adıyla ya da ajan imzasıyla/trailer'ıyla commit atmaz. Kimlik `kit.mjs committer` ile makine geneline bir kez kaydedilir; kapılar checkpoint + `.githooks/pre-commit`. Kayıtlı kimlikten farklı bir adla commit durur; geçişi yalnız kullanıcı onaylar (ADR 0034).
 - **R14 — Oturum önce.** Oturum kapalıyken ilk dosya yazımından önce `keel session open` + `session start` koşulur; "oturumu kapat" isteği `kit.mjs kapat` zinciridir (denetim, talimat, commit, birleştirme, sohbet, handoff, yerel depoya push; ADR 0038). Aktif oturum varken checkpoint `--session-id` ister; oturumsuz checkpoint'e kapı hatırlatması düşer.
 - **R15 — Adım atlanmaz.** Her commit açık bir talimata, kod işi ayrıca sıradaki işe ya da açık sprint'e bağlanır (`--trivial` küçük iş), kod değişikliği `kit.mjs adim kos -- <test>` kanıtı, yeni özellik README ya da kılavuz güncellemesi taşır, seçimler kimin seçtiğiyle kayıtlıdır. Eksikler: `kit.mjs adim check`; kapanış ve sürüm eksikle kapanmaz. Sürümü ajan önerir, kullanıcı onaylar (`kit.mjs surum`; ADR 0037, 0039, 0041). Kit herkese açıktır: proje adı, kişisel bilgi, yerel yol yazılmaz (`adim gizli`).
 - **R11 — Push öncesi remote kontrolü.** `git push` (ve `fetch`/`pull` dışı remote yazma) öncesi `git fetch --all` koş, her remote için `git rev-list --count <dal>..<remote>/<dal>` ile ayrışmayı ölç. Remote'ta olup bizde olmayan commit varsa önce birleştir (`merge`/`rebase`), sonra push'la; sessizce üzerine yazma, `--force` kullanma. Birden çok remote tanımlıysa (ör. `origin` + `github`) hepsini ayrı ayrı denetle.
@@ -79,7 +79,7 @@ keel session open --task "<istek>"      # açılış raporu + denetim
 node scripts/kit.mjs verify --strict             # tam denetim (node scripts/kit.mjs verify ile eşdeğer)
 node scripts/kit.mjs init "<Ad>" --path <klasör> --stack auto --git   # yeni proje (lite; full: --profile full)
 node scripts/kit.mjs upgrade <proje> --dry-run   # dış projeyi kitle hizala
-node scripts/kit.mjs committer --name "<ad>" --email "<eposta>"  # commit kimliğini makine geneline bir kez kaydet (R13)
+node scripts/kit.mjs committer --name "<ad>" --email "<eposta>"  # commit kimliğini makine geneline bir kez kaydet; değiştirmek --by <kullanıcı> ister (R13)
 node --test "tests/*.test.mjs"                  # kit testleri (+ tests/lint-ps-strings.mjs, tests/mcp-smoke.mjs)
 node scripts/kit.mjs help                        # tüm komutlar; aynı adlı .ps1 ince sarmalayıcıdır
 ```
@@ -103,6 +103,8 @@ agent.config.json      kimlik kartı: kind, kitVersion, şablonlar, init geçmi�
   claims.md            oturum kapsamı sorgulama talimatı (`node scripts/kit.mjs session` yönetir)
   user-profile.md      kullanıcı tarzı, kırmızı çizgiler, P0/P1 isterler (`.template.md` şablonundan)
   queue.md             iş sırası: tek aktif iş, öncelikli sıra, değerlendirilecekler (`kit.mjs queue`; yoksa ilk `add` yazar)
+  dersler.md           ders defteri: hata, neden yakalanmadı, çözüm, kanıt (`kit.mjs ders`; ADR 0045)
+  arsiv/<sürüm>/       o sürümde kapanan talimat ve işler (`sprint close` taşır; ADR 0050)
   toolbox.json         projenin kayıtlı araçları (`kit.mjs toolbox`; projede, yoksa ilk `new`/`add` yazar)
   graph.json           bağ haritası: iş sırası, sprint, ADR, spec, plan, hikâye (`kit.mjs graph`; üretilir, elle yazılmaz; ADR 0029)
   adapters/            platform runtime eşlemeleri (`README.md` kayıt tablosu, `_template.md`; Claude Code · Codex · Kiro · Devin · Antigravity)
