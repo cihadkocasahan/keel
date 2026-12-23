@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.50.0] - 2026-12-23
+
 - **Maskeleme:** parola kalıpları düz sözcükleri silmez, kısa ve yalnız rakamlı parolayı da gizler; uzun ve boşluksuz satırda süre patlamaz. (T-20261223-28)
 - **İkinci inceleme düzeltmeleri:** kimliği çakışan kayıt arşivde kaybolmaz; arşivdeki kapalı talimata commit bağlanamaz; yan dalda ya da başka yazar adıyla atılan yerel commit de kimlik denetimine girer ve kullanıcı bunları adıyla onaylar (`committer --onayla "Ad <eposta>"`); daha çok parola biçimi maskelenir; elli işten fazlası düşmez; katlanmış skill açıklaması okunur. (T-20261223-26)
 - **İsteğe bağlı hazır araçlar (ADR 0051):** `yetenek arac` her ihtiyaç için Keel'in yolunu, önerilen aracı ve alternatifi gösterir; seçim kullanıcınındır, Keel kurmaz. MkDocs önerisi `mkdocs<2` oldu, çünkü 2.0 mevcut siteleri bozuyor. (T-20261223-25)

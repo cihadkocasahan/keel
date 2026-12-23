@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-23
-- **Son iş:** docs(plan): open sprint 006 for the 0.50.0 release
+- **Son iş:** [milestone sprint-006] chore: close sprint 006
 - **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; kitin kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -66,6 +66,7 @@
 - 2026-12-23 — docs: record the finished work and the pending release decision
 - 2026-12-23 — fix: keep masking out of ordinary words and approve identities by name
 - 2026-12-23 — docs(plan): open sprint 006 for the 0.50.0 release
+- 2026-12-23 — [milestone sprint-006] chore: close sprint 006
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->

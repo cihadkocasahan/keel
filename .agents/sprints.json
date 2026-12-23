@@ -32,9 +32,30 @@
     {
       "no": "006",
       "file": "docs/sprint-006.md",
-      "status": "open",
+      "status": "closed",
       "openedAt": "2026-12-23T13:39:44",
-      "strategy": "develop-master"
+      "strategy": "develop-master",
+      "closedAt": "2026-12-23T13:48:17",
+      "gates": [
+        {
+          "gate": "node --test tests/arsiv.test.mjs tests/committer.test.mjs tests/surum.test.mjs tests/sprint.test.mjs",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/kit.mjs doc-check --strict",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/kit.mjs alignment-test",
+          "ok": true
+        },
+        {
+          "gate": "verify --strict",
+          "ok": true
+        }
+      ],
+      "tag": "v0.50.0",
+      "kanit": "CI: 51307586646 (be25fce) ve 51310596589 (ecc34fc) yeşil, d84dd52 Linux koşusu kırmızı, yerelde tekrarlanmadı; yükseltme: 0.49.0 lite ürün 0.50.0'a, 0 manual, verify temiz; inceleme: dört bağımsız ajan turu, bulgular düzeltildi, son maskeleme düzeltmesi (ecc34fc) yalnız testle doğrulandı; linux: yerel ecc34fc yeşil"
     }
   ]
 }

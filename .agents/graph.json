@@ -365,161 +365,161 @@
       "type": "queue",
       "title": "Onay politikası: ajan kapsam ve etkiye göre kararı kendisi verir (geri alınabilir/yerel/kapsam içi: karar ajan, kayda yazılır) ya da kullanıcıya sorar (geri alınamaz, dış yazma, kapsam değişikliği - AGENTS §7); kullanıcı onayı kayda girer (onay: kullanıcı, tarih) ve kit kapıları onaylı kararı tekrar sormadan geçirir; open ajan kararlarını listeler, kullanıcı geri çevirebilir",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-009",
       "type": "queue",
       "title": "Eşzamanlı oturumlar arası haberleşme: ACP (Agent Client Protocol / Agent Communication Protocol, A2A birleşmesi) ya da yerel röle ile oturumlar birbirine kapsam, kilit, devir ve soru iletsin; önce araştır (repo-research; yerel ajan rölesi projesine bak), dosya tabanlı oturum kaydına ek mi yerine mi karar ver. Örnek (2026-12-17): Devin kitte Claude'un commit'lenmemiş işini görüp dokunmadı; haberleşme olsa 'commit atıyorum, seninkileri de atayım mı' diye sorabilir, sahibi 'hayır, testim koşuyor' ya da 'şu dosyalar benim' diye cevaplardı. Kayıtsız (oturumsuz) değişikliğin sahibi de bilinmeli",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-011",
       "type": "queue",
       "title": "Kendi kendini geliştiren proje yapılandırması: ilk kurulumdan sonraki ilk oturumda ve her upgrade'den sonra kit repoyu tarar (stack, modüller, tekrar eden iş, Q-010 mod kararı) ve eksik skill/ekip/subagent tanımlarını gerekçeli olarak iş sırasına koyar; sırası gelince üretir (skill-uretici, new-team, runtime subagent tanımı: .claude/agents vb.); üretilenler kayda girer (ne için, hangi kanıt, ne zaman) ve sonraki oturum/ajanlar onu kullanır, repo değiştikçe günceller. open 'Ekip: yok' yerine adım önerir",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-013",
       "type": "queue",
       "title": "upgrade künyedeki sourceKit bu makinede artık yoksa (ör. silinmiş Codex worktree yolu) onu bulunan kit yoluyla değiştirsin; şimdi yalnız sourceKits'e ekliyor (bir projede)",
       "status": "dropped",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-016",
       "type": "queue",
       "title": "Olu/sahipsiz yer taramasi: kit + urunlerde kirik ref, olu dosya, kullanilmayan script/skill, sahipsiz dokuman (codedna dead-code + knip/vulture)",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-017",
       "type": "queue",
       "title": "checkpoint --milestone doğrudan çağrılınca INDEX kapısında kalıyor: rastgele adlı milestone notu INDEX'i bayatlatıyor; not yazıldıktan sonra INDEX tazelensin, dry-run bunu göstersin",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-018",
       "type": "queue",
       "title": "Plan ve sürüm kapıları: iş birimi (sprint ya da Q), kapalı talimata commit yok, sürüm kuralı, açılışta yayımlanmamış iş",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-019",
       "type": "queue",
       "title": "Tüm Keel'in token ekonomisi: oturum başı toplam yükü ölç (açılış raporu, AGENTS.md, skill açıklamaları, ürüne giden temel paket, komut çıktıları), pahalı olanı küçült, bütçe koy. Komut çıktıları: yeşilde tek satır, kırmızıda yalnız hatalar, tam log dosyada; önce hangi komutun ne kadar çıktı bastığını ve oturum başı token maliyetini ölç",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-020",
       "type": "queue",
       "title": "Eksik denetimi (kit ve ürün): her yetenek alanı için karar, üretici, denetim, deneme, ürüne taşınma ve araç desteği var mı tablosu; boş hücre gerekçesizse uyarı. İlk bilinen boşluklar: plugin/MCP/hook/persona üreticisi, agent new yalnız Claude Code, skill tetiklenme denemesi, temel paketin her projeye gitmesi, AGENTS.md payı",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-021",
       "type": "queue",
       "title": "MCP 2026-07-28 uyumu: yeni sürüm initialize el sıkışmasını ve oturumu kaldırdı; mcp/kit-server.mjs yeni ve eski istemciyle denensin",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-022",
       "type": "queue",
       "title": "0.49.0 adayını doğrula: tüm testler, denetimler, altı durum denemesi, bağımsız inceleme",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-023",
       "type": "queue",
       "title": "Hazır çözüm değerlendirmesi: Keel'in her ihtiyacı (token ekonomisi, depo haritalama, bellek, ölü kod, belge sitesi, iş sırası…) için kendi kodumuz mu, hazır araç mı; ölçüt: lisans, bağımlılık, platform, güvenlik, bakım, token kazancı. Q-019 ve Q-020 bu sonucu kullansın. Kısıt (kullanıcı): dış araç isteğe bağlı; seçenekler önerilen araç, kendi aracı, alternatif, hiçbiri; hiçbiri seçilince Keel eksiksiz çalışır; kendiliğinden kurulmaz; sürüm takibi ve hizalama yükü değerlendirmeye girer",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-024",
       "type": "queue",
       "title": "Yeni Keel sürümü uyarısı: açılış uzak depodaki sürüm etiketlerine günde en çok bir kez, kısa zaman aşımıyla baksın, tek satır uyarsın; internet yoksa sessiz, durdurmaz, kendiliğinden güncellemez, kapatılabilir; proje bilgisi göndermez",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-025",
       "type": "queue",
       "title": "Kayıt arşivi: sürüm çıkınca o sürümde kapanan sprint, iş ve talimat sürüm klasörüne taşınsın; açık işler tek yerde; kimlikler değişmesin, kapılar ve bağ haritası arşive de baksın",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-026",
       "type": "queue",
       "title": "v0.49.0 CI hatası: aynı saniyede atılan commit amend sayılıp kapıdan geçiyor",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-027",
       "type": "queue",
       "title": "Sohbet kaydı otomatik: döküm hook ile (Stop, PreCompact, SessionEnd), işlenmemiş mesaj varsa kapat ve sürüm durur, her adaptör seviyesini yazar (otomatik, hatırlatmalı, yok), alt ajan iletisi kullanıcı sayılmaz",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-028",
       "type": "queue",
       "title": "Commit kimliği makine kaydından farklı bir insan adıysa commit dursun; geçiş yalnız o depo ve o kimlik için kullanıcı onayıyla",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-029",
       "type": "queue",
       "title": "Ders döngüsü: düzeltilen ya da yeniden açılan talimat, tekrarlanan hata ve geri alınan commit ders kaydı ister (ne oldu, neden yakalanmadı, çözüm seviyesi, kanıt); genel ders Keel'e öneri olur, kullanıcı onaylar; ortak skill'lere neyi atladık sorusu",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-030",
       "type": "queue",
       "title": "Gönderim ve inceleme güvencesi: sürüm öncesi yerel Linux testi (Docker varsa), riske göre bağımsız inceleme, silinen ya da atlanan testte uyarı, kuralın nedeni yanında yazılı",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-031",
       "type": "queue",
       "title": "README'yi yeni gelen gözüyle toparla: başlık ne olduğunu söylesin (Keel Kit gibi), ilk cümle ne iş yaptığını anlatsın; tr ve en",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-032",
       "type": "queue",
       "title": "Komut bağları: her komut → skill → kapı → sonraki adım tek tabloda; kit.mjs girişinde uygulanır, ilk kullanımda kısa kontrol listesi basar, iz yazar",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-033",
       "type": "queue",
       "title": "Bilinen boşluklardan değerli olanlar: skill'in doğru anda seçildiğini ölçen deneme, ürün MCP sunucusu için bağlantı denemesi, dış skill içerik taraması, hook ve persona üreticisi",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-034",
       "type": "queue",
       "title": "İkinci bağımsız incelemenin sekiz bulgusunu düzelt",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.50.0/isler.md"
     },
     {
       "id": "Q-035",
@@ -567,7 +567,7 @@
       "id": "SPR-006",
       "type": "sprint",
       "title": "SPR-006 · v0.50.0 kullanıcı onayıyla, iki sistemde yeşil testle ve bağımsız incelemeyle çıkar.",
-      "status": "open",
+      "status": "closed",
       "path": "docs/sprint-006.md"
     }
   ],
