@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-034 İkinci bağımsız incelemenin sekiz bulgusunu düzelt · eklendi 2026-12-23 · başladı 2026-12-23
 
 ## Sırada
 
@@ -21,6 +20,7 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-034 İkinci bağımsız incelemenin sekiz bulgusunu düzelt · eklendi 2026-12-23 · bitti 2026-12-23 · not: 4ba7f11; 344/344 Windows ve Linux
 - [x] Q-023 Hazır çözüm değerlendirmesi: Keel'in her ihtiyacı (token ekonomisi, depo haritalama, bellek, ölü kod, belge sitesi, iş sırası…) için kendi kodumuz mu, hazır araç mı; ölçüt: lisans, bağımlılık, platform, güvenlik, bakım, token kazancı. Q-019 ve Q-020 bu sonucu kullansın. Kısıt (kullanıcı): dış araç isteğe bağlı; seçenekler önerilen araç, kendi aracı, alternatif, hiçbiri; hiçbiri seçilince Keel eksiksiz çalışır; kendiliğinden kurulmaz; sürüm takibi ve hizalama yükü değerlendirmeye girer · eklendi 2026-12-23 · bitti 2026-12-23 · not: ADR 0051
 - [x] Q-025 Kayıt arşivi: sürüm çıkınca o sürümde kapanan sprint, iş ve talimat sürüm klasörüne taşınsın; açık işler tek yerde; kimlikler değişmesin, kapılar ve bağ haritası arşive de baksın · eklendi 2026-12-23 · bitti 2026-12-23 · not: ADR 0050
 - [x] Q-033 Bilinen boşluklardan değerli olanlar: skill'in doğru anda seçildiğini ölçen deneme, ürün MCP sunucusu için bağlantı denemesi, dış skill içerik taraması, hook ve persona üreticisi · eklendi 2026-12-23 · bitti 2026-12-23 · refs ADR-0044 · not: ADR 0049; 20/20 doğru seçim

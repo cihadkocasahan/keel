@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-23
-- **Son iş:** feat: measure the start-up load and shorten help (ADR 0048)
+- **Son iş:** docs: record the finished work and the pending release decision
 - **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; kitin kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -63,6 +63,7 @@
 - 2026-12-23 — fix: refresh INDEX.md after writing the milestone note
 - 2026-12-23 — docs: record the finished work plan and the next step
 - 2026-12-23 — feat: measure the start-up load and shorten help (ADR 0048)
+- 2026-12-23 — docs: record the finished work and the pending release decision
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
@@ -73,7 +74,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-Kullanıcıya sor: develop GitHub'a gitsin mi, v0.50.0 çıksın mı? Onaydan sonra `node scripts/kit.mjs surum` eksik şartları gösterir. Sıradaki işler `queue` → Değerlendirilecek.
+Kullanıcıya sor: develop GitHub'a gitsin mi, v0.50.0 çıksın mı? Onaydan sonra `node scripts/kit.mjs surum` eksik şartları gösterir. İş sırası boş.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->

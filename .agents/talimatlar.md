@@ -352,7 +352,7 @@
 - **Sonuç:** Kapanan kayıtlar sürüm klasörüne geçiyor
 - **Kanıt:** ADR 0050; 4202224
 
-## T-20261223-25 · açık
+## T-20261223-25 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** hazır çözümler de kullanabiliriz ama 3rd party araçlar opsiyonel olmalı; kararı ve önerisini Keel sunmalı
@@ -361,8 +361,10 @@
 - **Bitti ölçütü:** Tablo ve test hazır, kaynaklar raporda
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 10:34
+- **Sonuç:** Dokuz ihtiyaç için öneri tablosu; seçim kullanıcıda
+- **Kanıt:** ADR 0051; 7a60a59
 
-## T-20261223-26 · açık
+## T-20261223-26 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** ok bitirene kadar devam edersin işleri
@@ -371,3 +373,17 @@
 - **Bitti ölçütü:** İki sistemde tüm testler yeşil
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 10:55
+- **Sonuç:** Sekiz inceleme bulgusu düzeltildi
+- **Kanıt:** 4ba7f11; 344/344 Windows ve Linux
+
+## T-20261223-27 · bitti
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** ok bitirene kadar devam edersin işleri
+- **Anlaşılan:** İşler bitti; kayıtlar son duruma getirilsin
+- **Plan:** defter, sıra, CONTEXT, özet
+- **Bitti ölçütü:** adim check temiz
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 11:11
+- **Sonuç:** Kayıtlar güncel
+- **Kanıt:** adim check
