@@ -333,13 +333,6 @@
       "path": "docs/adr/0047-yeni-keel-surumu-uyarisi-acilis-gunde-bir-kez-etiketlere-bakar.md"
     },
     {
-      "id": "Q-007",
-      "type": "queue",
-      "title": "Commit ve dal kararlarını oturumla ilişkilendir: checkpoint 'Session: <kimlik>' (+ ajan, iş Q-NNN) trailer'ı yazsın; session dal açarken/merge ederken kaydı tutsun; oturumsuz commit 'Session: none' ile açık olsun; git log'dan oturuma geri izlenebilsin. Amaç yarım kalan oturum: PC kapanır/ajan çöker, oturum kapanmaz (ör. bir projede Devin, 2026-12-16). open bayat oturumu göstersin (kapsam, son sinyal, oturuma bağlı commit'ler, kapsamdaki commit'lenmemiş değişiklik, worktree) ve karar istesin: sürdür / devral / kapat; sessizce atlanmasın. session show oturum kimliğini de bulsun (şimdi yalnız devir arıyor)",
-      "status": "done",
-      "path": ".agents/queue.md"
-    },
-    {
       "id": "Q-008",
       "type": "queue",
       "title": "Onay politikası: ajan kapsam ve etkiye göre kararı kendisi verir (geri alınabilir/yerel/kapsam içi: karar ajan, kayda yazılır) ya da kullanıcıya sorar (geri alınamaz, dış yazma, kapsam değişikliği - AGENTS §7); kullanıcı onayı kayda girer (onay: kullanıcı, tarih) ve kit kapıları onaylı kararı tekrar sormadan geçirir; open ajan kararlarını listeler, kullanıcı geri çevirebilir",
@@ -427,7 +420,7 @@
       "id": "Q-021",
       "type": "queue",
       "title": "MCP 2026-07-28 uyumu: yeni sürüm initialize el sıkışmasını ve oturumu kaldırdı; mcp/kit-server.mjs yeni ve eski istemciyle denensin",
-      "status": "later",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {
@@ -448,7 +441,7 @@
       "id": "Q-024",
       "type": "queue",
       "title": "Yeni Keel sürümü uyarısı: açılış uzak depodaki sürüm etiketlerine günde en çok bir kez, kısa zaman aşımıyla baksın, tek satır uyarsın; internet yoksa sessiz, durdurmaz, kendiliğinden güncellemez, kapatılabilir; proje bilgisi göndermez",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
@@ -984,21 +977,6 @@
     {
       "from": "ADR-0047",
       "to": "Q-024",
-      "kind": "refs"
-    },
-    {
-      "from": "Q-007",
-      "to": "ADR-0025",
-      "kind": "refs"
-    },
-    {
-      "from": "Q-007",
-      "to": "ADR-0033",
-      "kind": "refs"
-    },
-    {
-      "from": "Q-007",
-      "to": "SPR-001",
       "kind": "refs"
     },
     {

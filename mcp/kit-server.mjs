@@ -10,7 +10,12 @@ import { slugify } from '../scripts/lib/util.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
-const PROTOCOL = '2024-11-05';
+const PROTOCOL = '2024-11-05'; // initialize ile bağlanan eski istemciler
+// 2026-07-28: el sıkışma ve oturum yok; her istek sürümünü ve yeteneğini _meta içinde taşır.
+const MODERN = ['2026-07-28'];
+const M = 'io.modelcontextprotocol/';
+const serverInfo = () => ({ name: 'kit-server', version: readText('.agents/VERSION').trim() || '0.0.0' });
+const HOUR = 3600000;
 
 // Tüm araçlar kitin tek giriş noktasını çağırır: node scripts/kit.mjs (ADR 0015, PowerShell gerekmez).
 function runKit(args = [], timeout = 180000) {
@@ -265,30 +270,43 @@ const RESOURCES = [
   { uri: 'kit://skills.rules', name: 'Skill türleri', mimeType: 'text/plain', file: '.agents/rules/skills.rules' },
 ];
 
-function reply(id, result) {
-  process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, result }) + '\n');
+// Yeni istemci her sonuçta resultType, listelerde ttlMs ve cacheScope bekler; eski istemciye eski biçim gider.
+function send(id, modern, result, ttl) {
+  const out = modern ? { resultType: 'complete', ...result, _meta: { [M + 'serverInfo']: serverInfo() }, ...(ttl === undefined ? {} : { ttlMs: ttl, cacheScope: 'private' }) } : result;
+  process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, result: out }) + '\n');
 }
 
-function replyError(id, code, message) {
-  process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, error: { code, message } }) + '\n');
+function replyError(id, code, message, data) {
+  process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, error: { code, message, ...(data ? { data } : {}) } }) + '\n');
 }
 
 function handle(msg) {
   const { id, method, params } = msg;
+  const meta = params?._meta ?? {};
+  const wanted = meta[M + 'protocolVersion'];
+  if (id === undefined || id === null) return; // bildirime yanıt verilmez
+  const modern = wanted !== undefined || method === 'server/discover';
+  if (modern) {
+    const caps = meta[M + 'clientCapabilities'];
+    if (typeof wanted !== 'string' || !caps || typeof caps !== 'object') return replyError(id, -32602, `_meta eksik: ${M}protocolVersion ve ${M}clientCapabilities zorunlu`);
+    if (!MODERN.includes(wanted)) return replyError(id, -32022, 'Unsupported protocol version', { supported: MODERN, requested: wanted });
+    if (method === 'server/discover') return send(id, true, { supportedVersions: MODERN, capabilities: { tools: {}, resources: {} } }, HOUR);
+    if (method === 'initialize' || method === 'ping') return replyError(id, -32601, `bilinmeyen metod: ${method}`);
+  }
+  const reply = (rid, result, ttl) => send(rid, modern, result, ttl);
   if (method === 'initialize') {
     return reply(id, {
       protocolVersion: PROTOCOL,
       capabilities: { tools: {}, resources: {} },
-      serverInfo: { name: 'kit-server', version: readText('.agents/VERSION').trim() || '0.0.0' },
+      serverInfo: serverInfo(),
     });
   }
-  if (method === 'notifications/initialized') return;
   if (method === 'ping') return reply(id, {});
 
   if (method === 'tools/list') {
     return reply(id, {
       tools: TOOLS.map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema })),
-    });
+    }, HOUR);
   }
   if (method === 'tools/call') {
     const tool = TOOLS.find((t) => t.name === params?.name);
@@ -303,15 +321,15 @@ function handle(msg) {
   if (method === 'resources/list') {
     return reply(id, {
       resources: RESOURCES.filter((r) => existsSync(path.join(ROOT, r.file))).map(({ uri, name, mimeType }) => ({ uri, name, mimeType })),
-    });
+    }, HOUR);
   }
   if (method === 'resources/read') {
     const r = RESOURCES.find((x) => x.uri === params?.uri);
     if (!r) return replyError(id, -32602, `bilinmeyen kaynak: ${params?.uri}`);
-    return reply(id, { contents: [{ uri: r.uri, mimeType: r.mimeType, text: readText(r.file) }] });
+    return reply(id, { contents: [{ uri: r.uri, mimeType: r.mimeType, text: readText(r.file) }] }, 0);
   }
 
-  if (id !== undefined && id !== null) replyError(id, -32601, `bilinmeyen metod: ${method}`);
+  replyError(id, -32601, `bilinmeyen metod: ${method}`);
 }
 
 let buf = '';

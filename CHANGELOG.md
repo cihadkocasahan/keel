@@ -5,6 +5,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **MCP 2026-07-28 uyumu:** kitin MCP sunucusu yeni istemciye `server/discover` ile, eski istemciye `initialize` ile aynı süreçte cevap verir. (T-20261223-21)
 - **Yeni sürüm uyarısı (ADR 0047):** açılış günde en çok bir kez kitin sürüm etiketlerine bakar, yenisi varsa tek satır yazar. Güncellemez, proje bilgisi göndermez; `KEEL_SURUM_KONTROL=0` kapatır. (T-20261223-20)
 - **Güvenlik — sohbet dökümü:** ön ekli anahtar, JSON anahtarı, `Bearer` değeri ve daha çok servis belirteci maskelenir; kullanıcı adıyla aynı olan parola da artık doğru yerde gizlenir. (T-20261223-16)
 - **Kimlik kapısı:** birleştirme de ölçülür; geri alma ya da `--no-verify` ile kayıtlı kimlik dışında atılan yerel commit kapanışı durdurur; makine kaydını değiştirmek `--by <kullanıcı>` ister. (T-20261223-16)

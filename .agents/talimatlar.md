@@ -301,3 +301,13 @@
 - **Bitti ölçütü:** Gerçek depoda denendi, test yeşil
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 10:20
+
+## T-20261223-21 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** ok bitirene kadar devam edersin işleri
+- **Anlaşılan:** Keel'in MCP sunucusu yeni protokolle de çalışsın
+- **Plan:** server/discover, _meta denetimi, eski istemci aynı kalır
+- **Bitti ölçütü:** İki istemci türü testte geçiyor
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 10:21

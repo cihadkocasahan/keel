@@ -8,7 +8,7 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P2] Q-024 Yeni Keel sürümü uyarısı: açılış uzak depodaki sürüm etiketlerine günde en çok bir kez, kısa zaman aşımıyla baksın, tek satır uyarsın; internet yoksa sessiz, durdurmaz, kendiliğinden güncellemez, kapatılabilir; proje bilgisi göndermez · eklendi 2026-12-23 · başladı 2026-12-23
+- [P2] Q-021 MCP 2026-07-28 uyumu: yeni sürüm initialize el sıkışmasını ve oturumu kaldırdı; mcp/kit-server.mjs yeni ve eski istemciyle denensin · eklendi 2026-12-23 · başladı 2026-12-23
 
 ## Sırada
 
@@ -18,7 +18,6 @@
 
 <!-- arada söylenenler: zamanı gelince sıraya al ya da gerekçeyle bırak -->
 - [?] Q-019 Tüm Keel'in token ekonomisi: oturum başı toplam yükü ölç (açılış raporu, AGENTS.md, skill açıklamaları, ürüne giden temel paket, komut çıktıları), pahalı olanı küçült, bütçe koy. Komut çıktıları: yeşilde tek satır, kırmızıda yalnız hatalar, tam log dosyada; önce hangi komutun ne kadar çıktı bastığını ve oturum başı token maliyetini ölç · eklendi 2026-12-23
-- [?] Q-021 MCP 2026-07-28 uyumu: yeni sürüm initialize el sıkışmasını ve oturumu kaldırdı; mcp/kit-server.mjs yeni ve eski istemciyle denensin · eklendi 2026-12-23
 - [?] Q-023 Hazır çözüm değerlendirmesi: Keel'in her ihtiyacı (token ekonomisi, depo haritalama, bellek, ölü kod, belge sitesi, iş sırası…) için kendi kodumuz mu, hazır araç mı; ölçüt: lisans, bağımlılık, platform, güvenlik, bakım, token kazancı. Q-019 ve Q-020 bu sonucu kullansın. Kısıt (kullanıcı): dış araç isteğe bağlı; seçenekler önerilen araç, kendi aracı, alternatif, hiçbiri; hiçbiri seçilince Keel eksiksiz çalışır; kendiliğinden kurulmaz; sürüm takibi ve hizalama yükü değerlendirmeye girer · eklendi 2026-12-23
 - [?] Q-025 Kayıt arşivi: sürüm çıkınca o sürümde kapanan sprint, iş ve talimat sürüm klasörüne taşınsın; açık işler tek yerde; kimlikler değişmesin, kapılar ve bağ haritası arşive de baksın · eklendi 2026-12-23
 - [?] Q-033 Bilinen boşluklardan değerli olanlar: skill'in doğru anda seçildiğini ölçen deneme, ürün MCP sunucusu için bağlantı denemesi, dış skill içerik taraması, hook ve persona üreticisi · eklendi 2026-12-23 · refs ADR-0044
@@ -26,6 +25,7 @@
 ## Bitti
 
 <!-- son 20 -->
+- [x] Q-024 Yeni Keel sürümü uyarısı: açılış uzak depodaki sürüm etiketlerine günde en çok bir kez, kısa zaman aşımıyla baksın, tek satır uyarsın; internet yoksa sessiz, durdurmaz, kendiliğinden güncellemez, kapatılabilir; proje bilgisi göndermez · eklendi 2026-12-23 · bitti 2026-12-23 · not: ADR 0047; 3d6c073
 - [x] Q-031 README'yi yeni gelen gözüyle toparla: başlık ne olduğunu söylesin (Keel Kit gibi), ilk cümle ne iş yaptığını anlatsın; tr ve en · eklendi 2026-12-23 · bitti 2026-12-23 · not: 6537c1e
 - [x] Q-017 checkpoint --milestone doğrudan çağrılınca INDEX kapısında kalıyor: rastgele adlı milestone notu INDEX'i bayatlatıyor; not yazıldıktan sonra INDEX tazelensin, dry-run bunu göstersin · eklendi 2026-12-23 · bitti 2026-12-23 · not: cbd50dd
 - [x] Q-029 Ders döngüsü: düzeltilen ya da yeniden açılan talimat, tekrarlanan hata ve geri alınan commit ders kaydı ister (ne oldu, neden yakalanmadı, çözüm seviyesi, kanıt); genel ders Keel'e öneri olur, kullanıcı onaylar; ortak skill'lere neyi atladık sorusu · eklendi 2026-12-23 · bitti 2026-12-23 · not: ADR 0045; 7e02392
@@ -45,4 +45,3 @@
 - [x] Q-012 upgrade commit'lenmemiş dosyaya yazmadan önce dursun: yazacağı/göç edeceği dosyalardan git'te kirli olanları listeleyip reddetsin (--allow-dirty ile geçilir) ve geçilirse önceki hallerini arşive alsın; 2026-12-17'de iki projede başka işin kirli AGENTS.md/CONTEXT.md/SKILL.md dosyaları yedeksiz değişti · eklendi 2026-12-17 Ayrıca checkpoint kapısı (verify --strict, devir kontrolü) seçilmeyen kirli dosyaya bakıp seçici commit'i durduruyor (iki projede --skip-gates gerekti); kapı yalnız seçilen dosyaları ölçsün. · bitti 2026-12-22 · refs ADR-0035 · not: dirtyWrite bekçisi + --allow-dirty/oncesi arşivi + checkpoint scopeFindings; 75aa744
 - [x] Q-010 open modu iş anında yeniden değerlendirsin: istek/plan 2+ bağımsız parça içeriyorsa 'Mod: subagent' ve parçaları öner; oturum açmadan kit dosyası değişiyorsa uyar (orchestration §1 ve §2.1 okunacak dosyada kalmasın, karar anında görünsün). Karar ajanın muhakemesine bırakılmaz: kit belirlenebilir kuralla verir (plandaki bağımsız kapsam sayısı, dosya çakışması, aşama), open ve talimat defterine yazar; alt ajan aracı olmayan ajan için 'alt ajan yok, seri' kaydı; hangi ajan gelirse gelsin aynı kararı görür (kullanıcı 2026-12-17) · eklendi 2026-12-17 · bitti 2026-12-22 · refs Q-007, SPR-002, ADR-0033 · not: modplan.mjs deterministik karar — open Mod: satırı + talimat defteri Mod: alanı; 14 ürüne dağıtıldı
 - [x] Q-015 i18n hardcoded-string WARN kurallari: stack basina regex cikar (kit projeleri + PC kodu), audit.rules'a WARN olarak ekle; once stack envanteri cikarildi (rust, ts, py, generic) · eklendi 2026-12-22 · bitti 2026-12-22 · refs Q-007
-- [x] Q-007 Commit ve dal kararlarını oturumla ilişkilendir: checkpoint 'Session: <kimlik>' (+ ajan, iş Q-NNN) trailer'ı yazsın; session dal açarken/merge ederken kaydı tutsun; oturumsuz commit 'Session: none' ile açık olsun; git log'dan oturuma geri izlenebilsin. Amaç yarım kalan oturum: PC kapanır/ajan çöker, oturum kapanmaz (ör. bir projede Devin, 2026-12-16). open bayat oturumu göstersin (kapsam, son sinyal, oturuma bağlı commit'ler, kapsamdaki commit'lenmemiş değişiklik, worktree) ve karar istesin: sürdür / devral / kapat; sessizce atlanmasın. session show oturum kimliğini de bulsun (şimdi yalnız devir arıyor) · eklendi 2026-12-17 · bitti 2026-12-22 · refs ADR-0025, SPR-001, ADR-0033 · not: checkpoint Session/Agent/Work trailer + session show id + open bayat oturum raporu + session resume; testler yeşil
