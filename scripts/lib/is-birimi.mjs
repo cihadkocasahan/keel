@@ -57,11 +57,13 @@ export function closingRecordFindings(root, ids, { base = 'HEAD' } = {}) {
 // `git commit --amend` son commit'i yeniden yazar: karşılaştırma onun öncesiyle yapılır.
 // Git hook'a yazar tarihini verir; amend'de bu, son commit'in yazar tarihidir.
 export function baseFor(root, text) {
-  const stamp = /^@?(\d+) /.exec(process.env.GIT_AUTHOR_DATE ?? '')?.[1];
-  if (stamp) return stamp === git(root, 'log', '-1', '--format=%at')?.trim() && git(root, 'rev-parse', '--verify', '--quiet', 'HEAD^') !== null ? 'HEAD^' : 'HEAD';
   const subject = String(text).split('\n').find((l) => l.trim() && !l.startsWith('#'))?.trim() ?? '';
-  const last = git(root, 'log', '-1', '--format=%s')?.trim();
-  return subject && subject === last && git(root, 'rev-parse', '--verify', '--quiet', 'HEAD^') !== null ? 'HEAD^' : 'HEAD';
+  const sameSubject = () => !!subject && subject === git(root, 'log', '-1', '--format=%s')?.trim();
+  const stamp = /^@?(\d+) /.exec(process.env.GIT_AUTHOR_DATE ?? '')?.[1];
+  // Son commit yeni atıldıysa saniye eşitliği tesadüf olabilir: o zaman konu da aynı olmalı.
+  const fresh = Date.now() / 1000 - Number(stamp) < 5; // yavaş hook payı
+  if (stamp) return stamp === git(root, 'log', '-1', '--format=%at')?.trim() && (!fresh || sameSubject()) && git(root, 'rev-parse', '--verify', '--quiet', 'HEAD^') !== null ? 'HEAD^' : 'HEAD';
+  return sameSubject() && git(root, 'rev-parse', '--verify', '--quiet', 'HEAD^') !== null ? 'HEAD^' : 'HEAD';
 }
 
 export function talimatFindings(root, ids, o = {}) {

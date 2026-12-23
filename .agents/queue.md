@@ -3,7 +3,7 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/kit.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 25 -->
+<!-- queue:last-id 26 -->
 
 ## Aktif
 
@@ -27,6 +27,7 @@
 ## Bitti
 
 <!-- son 20 -->
+- [x] Q-026 v0.49.0 CI hatası: aynı saniyede atılan commit amend sayılıp kapıdan geçiyor · eklendi 2026-12-23 · bitti 2026-12-23 · refs ADR-0041 · not: Windows ve Linux'ta tüm testler
 - [x] Q-022 0.49.0 adayını doğrula: tüm testler, denetimler, altı durum denemesi, bağımsız inceleme · eklendi 2026-12-23 · bitti 2026-12-23 · refs ADR-0041 · not: 94355dd, 292/292 test
 - [x] Q-018 Plan ve sürüm kapıları: iş birimi (sprint ya da Q), kapalı talimata commit yok, sürüm kuralı, açılışta yayımlanmamış iş · eklendi 2026-12-23 · bitti 2026-12-23 · refs ADR-0037, ADR-0041, SPR-005 · not: 0fdad65, 290/290 test
 - [-] Q-013 upgrade künyedeki sourceKit bu makinede artık yoksa (ör. silinmiş Codex worktree yolu) onu bulunan kit yoluyla değiştirsin; şimdi yalnız sourceKits'e ekliyor (bir projede) · eklendi 2026-12-17 · bırakıldı 2026-12-22 · neden: degerlendirildi: mevcut davranis kasitli cok-makine tasarimi (upgrade.mjs ~353 yorumu) — sourceKit commit'lenen ortak kunye oldugundan baska makinenin yolu korunur; findKit olu yolu atlayip sourceKits/env/~/.keel sirasiyla bulur, verify R25 de findKit uzerinden calisir, fonksiyonel sorun yok. Olu yolun maliyeti yalniz kunye kirliligi; Makine-yereli temizlik istenirse ayri kucuk is olarak ele alinir

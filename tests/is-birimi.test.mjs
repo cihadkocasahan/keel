@@ -37,6 +37,7 @@ function withProject(fn) {
     return fn({ root, run, put, queue, active, talimat, done, cp, commit, gates });
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
+const wait = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const body = (root) => git(root, 'log', '-1', '--format=%B').stdout;
 
 test('checkpoint: kayıtsız kod işi durur; sıradaki iş, sprint ya da gerekçe geçirir', () => withProject(({ root, queue, active, talimat, cp, gates }) => {
@@ -80,6 +81,7 @@ test('talimat: kapalı ve olmayan kayda bağlanan commit iki kapıda da durur; k
   assert.equal(cp('docs: ilk', 'a.txt', files, `--talimat=${t}`).rc, 0);
   done(t);
   assert.equal(commit(`docs: kapatan\n\nTalimat: ${t}`, 'b.txt').rc, 0, 'kaydı aynı commit\'te kapatan geçer');
+  wait(5100); // tesadüf payı (baseFor) geçsin
   assert.equal(git(root, 'commit', '--amend', '-m', `docs: düzeltilmiş konu\n\nTalimat: ${t}`).status, 0, 'konusu değişen amend geçer');
   const amend = git(root, 'commit', '--amend', '--no-edit');
   assert.equal(amend.status, 0, amend.stderr);
@@ -99,6 +101,7 @@ test('talimat: kapalı ve olmayan kayda bağlanan commit iki kapıda da durur; k
   assert.equal(commit(`docs: sürüyor\n\nTalimat: ${t}`, 'd.txt').rc, 0);
   done(t);
   assert.equal(commit(`docs: yine kapatan\n\nTalimat: ${t}`, 'e.txt').rc, 0);
+  wait(1100);
   assert.notEqual(commit(`docs: yine kapatan\n\nTalimat: ${t}`, 'e2.txt').rc, 0, 'aynı konu amend sayılmaz');
   run('talimat', 'ac', t, '--note', 'son ek'); done(t);
   put('yan.txt'); git(root, 'add', 'yan.txt');

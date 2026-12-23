@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 25,
+  "queueLastId": 26,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -466,6 +466,13 @@
       "path": ".agents/queue.md"
     },
     {
+      "id": "Q-026",
+      "type": "queue",
+      "title": "v0.49.0 CI hatası: aynı saniyede atılan commit amend sayılıp kapıdan geçiyor",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
       "id": "SPR-001",
       "type": "sprint",
       "title": "SPR-001 · Her commit hangi oturumun ve işin olduğunu taşır; yarım kalan ve sahipsiz iş `open` açılışında görünür ve karar ister.",
@@ -854,6 +861,11 @@
     },
     {
       "from": "Q-022",
+      "to": "ADR-0041",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-026",
       "to": "ADR-0041",
       "kind": "refs"
     },
