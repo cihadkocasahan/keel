@@ -1,5 +1,6 @@
 // adim.test.mjs — adım, seçim, belge, yetenek ve paylaşım kapıları gerçek bir lite projede (ADR 0037–0040).
 import { test } from 'node:test';
+import { isShared } from '../scripts/lib/gizli.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -132,4 +133,16 @@ test('kitte README komutları gerçek; her adım kendi düzeyini söyler', () =>
     for (const m of readFileSync(path.join(kit, f), 'utf8').matchAll(/kit\.mjs ([a-z][\w-]*)/g)) assert.match(src, new RegExp(`['\\s]${m[1]}'?: |^  ${m[1]} `, 'm'), `${f}: ${m[1]}`);
   }
   assert.ok(steps(kit).every((s) => ['kapi', 'uyari', 'beyan', 'kapali'].includes(s.seviye)));
+});
+
+test('paylaşım kapısı: kit ve public işaretli proje; kit dosyası taşıyan özel proje değil', () => {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-paylasim-'));
+  const card = (c) => writeFileSync(path.join(tmp, 'agent.config.json'), JSON.stringify(c));
+  try {
+    // Full profilli proje kit kökünün işaret dosyalarını da taşır.
+    for (const f of ['payload/payload.json', 'scripts/kit.mjs', '.agents/VERSION', 'BOOTSTRAP.md']) { mkdirSync(path.dirname(path.join(tmp, f)), { recursive: true }); writeFileSync(path.join(tmp, f), '{}'); }
+    card({ kind: 'project' }); assert.equal(isShared(tmp), false);
+    card({ kind: 'project', paylasim: 'public' }); assert.equal(isShared(tmp), true);
+    card({ kind: 'kit' }); assert.equal(isShared(tmp), true);
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
 });

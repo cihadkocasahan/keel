@@ -75,7 +75,7 @@
 - **Sonuç:** sohbet komutu, sohbet-kaydi skill'i, defterde Düzeltme ve Sohbet alanları, kapanış denetimi
 - **Kanıt:** ADR 0036, tests/sohbet.test.mjs
 
-## T-20261223-02 · açık
+## T-20261223-02 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** Keel'de her adım kesin uygulanıyor mu, bazıları atlanıyor mu kontrol edilip düzeltilsin; sonra bilgisayardaki diğer Keel ürünleri yükseltilsin
@@ -83,6 +83,8 @@
 - **Plan:** adım-kapı tablosu, geçmiş kanıtı, eksik kapılar + test, birleştirme, ürün başına önizleme ve yükseltme
 - **Bitti ölçütü:** tablodaki zorunlu adımların kapısı ya da gerekçesi var; ürünler verify 0 FAIL
 - **Mod:** tek ajan — tek kapsam
+- **Sonuç:** adım ve seçim kapıları eklendi; 15 proje 0.48.1'e yükseltildi, 1 etkin proje ile 2 eski sürüm ve 1 referans proje bekliyor
+- **Kanıt:** 0.48.1 göçü, tests/upgrade.test.mjs, 49 test dosyası yeşil, ürünlerde verify 0 FAIL
 
 ## T-20261223-03 · bitti
 

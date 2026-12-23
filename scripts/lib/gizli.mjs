@@ -16,7 +16,7 @@ const BINARY = /\.(png|jpe?g|gif|ico|webp|pdf|zip|woff2?|ttf|lock)$/i;
 const fold = (s) => s.replace(/[ığüşöçİĞÜŞÖÇ]/g, (c) => 'igusocigusoc'['ığüşöçİĞÜŞÖÇ'.indexOf(c)]).toLowerCase();
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-export const isShared = (root) => { const c = json(path.join(root, 'agent.config.json')); return isKitRoot(root) || c?.kind === 'kit' || c?.paylasim === 'public'; };
+export const isShared = (root) => { const c = json(path.join(root, 'agent.config.json')); return c?.paylasim === 'public' || (c?.kind ? c.kind === 'kit' : isKitRoot(root)); }; // full projede de kit dosyaları vardır; künyenin türü belirler
 
 export function privateNames(root, { env = process.env, config } = {}) {
   const g = (config ?? json(configPath({ env })) ?? {}).gizli ?? {};
