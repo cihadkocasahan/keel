@@ -29,7 +29,7 @@
 - **Sonuç:** Neden bulundu, iki yönlü düzeltildi
 - **Kanıt:** tests/adim.test.mjs, tests/is-birimi.test.mjs
 
-## T-20261223-30 · açık
+## T-20261223-30 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** GitHub'da düşen test neden düştü, düzelt
@@ -38,3 +38,15 @@
 - **Bitti ölçütü:** Yeni full projede Keel kaydı yok; ürünün yazdığı kayıt yükseltmede kalıyor
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 14:49
+- **Sonuç:** Kayıtlar kopyalanmıyor, eski ürün temizleniyor
+- **Kanıt:** 16a9c21; tests/init-full.test.mjs
+
+## T-20261223-31 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** readme de bir kısım var birbirine girmiş; sc falan da al bence readme de olsun; deneme ve demo html var ondan da al
+- **Anlaşılan:** README şemasındaki binişme düzelsin, gerçek çıktı görüntüleri eklensin; demo HTML'in hangisi olduğu sorulacak
+- **Plan:** mermaid yerine SVG, deneme projesinden iki çıktı
+- **Bitti ölçütü:** Şema ve görüntüler iki README'de de düzgün
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 14:52

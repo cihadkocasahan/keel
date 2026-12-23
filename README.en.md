@@ -42,19 +42,21 @@ AI agents write code quickly, but they forget, skip steps and like to say "done"
 
 You ask, the agent does the work, Keel guides it and checks the result:
 
-```mermaid
-flowchart LR
-    U["You<br>ask"] --> A["Agent<br>does the work"]
-    A --> G{"Checks<br>tests, docs, approval"}
-    G -->|"passed"| C["Saved<br>commit, release"]
-    G -->|"failed: reason and fix"| A
-    K["Keel<br>rules and memory"] -.-> A
-    K -.-> G
-```
+![You ask, the agent does the work, Keel guides it and checks the result](assets/flow.svg)
 
 Keel is not an agent or an AI model. It is a set of files and commands inside your project, next to the tool you already use, such as Claude Code, Codex or Kiro.
 
 It cannot know everything: it cannot tell whether the agent understood you or whether the tests are sufficient. The limits are listed in the [working guide](docs/calisma-duzeni.md) (Turkish).
+
+## What does it look like?
+
+The agent reads the state and the next step before it starts. These images are real output from a trial project with some lines left out; the messages are in Turkish:
+
+![Opening report](assets/ornek-acilis.svg)
+
+When the docs are missing, the commit stops and says what to do:
+
+![A commit stopped because its docs are missing](assets/ornek-kapi.svg)
 
 ## Quick start
 

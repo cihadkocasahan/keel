@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 213" width="860" height="213" role="img" aria-label="Eksik varken commit durur">
+<rect width="860" height="213" rx="10" fill="#0d1117" stroke="#30363d"/>
+<circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
+<text x="430.0" y="24" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" fill="#9198a1">Eksik varken commit durur</text>
+<g font-family="Consolas,Menlo,DejaVu Sans Mono,monospace" font-size="13.5" xml:space="preserve">
+<text x="22" y="56" fill="#7ee787">$ node .agents/bin/kit.mjs checkpoint --message=&quot;feat: add discount&quot; --files=src/total.mjs</text>
+<text x="22" y="77" fill="#e6edf3">  talimat: T-20261223-01 (tek açık kayıt, kendiliğinden bağlandı)</text>
+<text x="22" y="98" fill="#e3b341">  [doküman] kod değişti (src/total.mjs) ama doküman seçilmedi — CHANGELOG/README/CONTEXT/docs</text>
+<text x="22" y="119" fill="#e3b341">    güncelle ya da --no-docs &quot;&lt;neden&gt;&quot;</text>
+<text x="22" y="140" fill="#e3b341">  [doküman] yeni özellik kullanıcı belgesine yazılmamış — README ya da docs/ kılavuzunu aynı</text>
+<text x="22" y="161" fill="#e3b341">    commit&#x27;te güncelle, ya da --no-docs &quot;&lt;neden&gt;&quot;</text>
+<text x="22" y="182" fill="#ff7b72">CHECKPOINT: FAIL — doküman kapısı kırmızı, commit atılmadı (skills/docs-sync/SKILL.md).</text>
+</g></svg>

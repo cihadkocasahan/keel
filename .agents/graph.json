@@ -539,14 +539,14 @@
       "id": "Q-037",
       "type": "queue",
       "title": "Full profil Keel'in kendi arşiv, ders, sprint ve ekosistem kaydını yeni projeye kopyalıyor",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
       "id": "Q-038",
       "type": "queue",
       "title": "README: şemada binişme, ekran görüntüleri",
-      "status": "queued",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {

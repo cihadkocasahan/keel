@@ -5,6 +5,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **README:** şema GitHub düğmeleriyle üst üste binmez; açılış raporu ve duran commit'in gerçek çıktısı eklendi. (T-20261223-31)
 - **Düzeltme — full profil:** Keel'in kendi arşiv, ders, sprint ve ekosistem kayıtları yeni projeye kopyalanmaz. Yükseltme bunları eski projeden arşive kaldırır; projenin kendi yazdığı kayıt yerinde kalır. (T-20261223-30)
 - **Düzeltme:** kapıların açıldığı saniyede atılan commit artık talimat, kimlik ve ders denetiminden kaçmaz. Kapılar açılmadan hemen önceki commit ise sorulmaz. (T-20261223-29)
 
