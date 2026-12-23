@@ -19,6 +19,8 @@ export function loadCapabilities(root) {
       schema: 1,
       kitVersion: String(j.kitVersion ?? ''),
       scannedAt: String(j.scannedAt ?? ''),
+      ...(j.kurulum && typeof j.kurulum === 'object' ? { kurulum: j.kurulum } : {}),
+      ...(j.ekAlanlar && typeof j.ekAlanlar === 'object' ? { ekAlanlar: j.ekAlanlar } : {}),
       entries: Array.isArray(j.entries) ? j.entries.filter((e) => e && typeof e === 'object') : [],
     };
   } catch { return { schema: 1, kitVersion: '', scannedAt: '', entries: [] }; }

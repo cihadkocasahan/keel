@@ -1,9 +1,9 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — Keel
 
-- **Tarih:** 2026-12-22
-- **Son iş:** docs(handoff): close session — queue Q-016, lifecycle distribution note
-- **Durum:** develop/master GitHub (`cihadkocasahan/keel`) ve Gitea'da senkron; tüm geçmiş Conventional Commits İngilizce'ye çevrildi ve force-push edildi (SHA'lar değişti); `v0.47.0` etiketi master'da; CHANGELOG `[Unreleased]` 0.45–0.47 + bu turun kayıtlarını taşıyor.
+- **Tarih:** 2026-12-23
+- **Son iş:** feat: enforce steps, choices, docs and session closing (ADR 0036-0040)
+- **Durum:** develop 0.48.0; kitin kendi kapıları açık (`sdlc.enforce`). Git geçmişinden proje adları ve kişisel bilgiler temizlenince commit kimlikleri değişti: eski klonlar yeniden klonlanır.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
 - `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `kit.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.
@@ -34,12 +34,12 @@
 - 2026-12-17 — chore: session close - all projects on Keel 0.47.0, next Q-007
 - 2026-12-19 — Add shotocr tool: URL/image to OCR text via headless browser + Windows.Media.Ocr
 - 2026-12-19 — shotocr: add --dom and --layout modes, isolate browser profile for reliable headless runs
-- 2026-12-21 — feat: komut-ciktisi-ayristirma skill (base paket; Anthropic cmd-output-parser'ın Node portu); 12 proje (proje-o hariç) upgrade edilip commit'lendi; v0.47.0 tag
-- 2026-12-21 — Public yayın: repo `github.com/cihadkocasahan/keel` (public, MIT); history tek kimlikte (Cihan Örnek), Conventional Commits + `(ADR|SPR|sprint)` referansı standardı; commit-msg hook'u talimat kapısını checkpoint dışına taşıdı (yalnız `sdlc.enforce` açık projelerde)
+- 2026-12-21 — feat: komut-ciktisi-ayristirma skill (base paket; Anthropic cmd-output-parser'ın Node portu); 12 proje upgrade edilip commit'lendi; v0.47.0 tag
+- 2026-12-21 — Public yayın: repo `github.com/cihadkocasahan/keel` (public, MIT); history tek kimlikte, Conventional Commits + `(ADR|SPR|sprint)` referansı standardı; commit-msg hook'u talimat kapısını checkpoint dışına taşıdı (yalnız `sdlc.enforce` açık projelerde)
 - 2026-12-21 — CI düzeltmesi: `.githooks/commit-msg` CRLF → LF (Linux shebang kırılması bootstrap commit'i blokluyordu) + hook'un sdlc koşulsuzluğu giderildi; verify develop+master yeşil
 - 2026-12-22 — feat(kit): committer guard — agents commit as user, not as themselves (ADR 0034)
-- 2026-12-22 — 15 ürün reposu 0.47.0'a yükseltildi; kit dosyaları `kit.lock.json` kümesiyle seçilip `chore(kit): upgrade to 0.47.0` + `kit.lock.json sync` commit'leriyle Gitea'ya push'landı (proje-n ve proje-b Gitea'da yeni açıldı); `proje-a` AGENTS.md'ye `kit:begin/end` bloğu eklendi, proje-e `build-android.ps1` BOM düzeltildi
-- 2026-12-22 — GitHub temizliği: eski hesap altındaki 10 geçici repo silindi, 15 repodan `github` remote'u kaldırıldı; keel geçmişi (develop+master+3 tag) Conventional Commits İngilizce'ye normalize edilip force-push edildi — tüm SHA'lar değişti, eski clone'lar reset ister
+- 2026-12-22 — 15 ürün reposu 0.47.0'a yükseltildi; kit dosyaları `kit.lock.json` kümesiyle seçilip `chore(kit): upgrade to 0.47.0` + `kit.lock.json sync` commit'leriyle Gitea'ya push'landı; bir projeye `kit:begin/end` bloğu, bir betiğe BOM eklendi
+, 15 repodan `github` remote'u kaldırıldı; keel geçmişi (develop+master+3 tag) Conventional Commits İngilizce'ye normalize edilip force-push edildi — tüm SHA'lar değişti, eski clone'lar reset ister
 - 2026-12-22 — `.githooks/commit-msg` ajan imzası/trailer'ı artık uyarı değil commit'i durdurur (ADR 0034 güncellendi); ürünler bir sonraki `upgrade` ile alır; develop → master merge + push
 - 2026-12-22 — docs: session close — committer guard rollout, gitea push, github cleanup, history normalize
 - 2026-12-22 — fix(hooks): commit-msg blocks agent signature trailers instead of warning (ADR 0034)
@@ -53,6 +53,7 @@
 - 2026-12-22 — feat(session): code-name ids, close-means-push, R14 open-session reminder
 - 2026-12-22 — docs(handoff): close session — queue Q-016, lifecycle distribution note
 - 2026-12-22 — feat(session): inter-session mailbox — send/ask/inbox/reply over .agents/sessions/mail.jsonl, heartbeat/start/checkpoint surface, release --to handover (Q-009, ADR 0033 SPR-004 stage 1)
+- 2026-12-23 — feat: enforce steps, choices, docs and session closing (ADR 0036-0040)
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
@@ -63,7 +64,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-Q-016 kapandı (ölü/sahipsiz taraması): kit temiz — codedna deadcode 22 low bulgunun tamamı yanlış pozitif (fixture/skill-script/MCP-config), 3 import döngüsü lazy-import veya yol referansı; 60 lib dosyasının tamamı referanslı, şablon↔şema↔tpl eşleşik. Ürün taraması: proje-e saas usage/plan-card.tsx+actions.ts ölü (Q-039), proje-j ConfirmModal.tsx sahipsiz (Q-001) — ikisi de ilgili repo kuyruğuna P2 yazıldı; proje-n components/ belgeli mockup scaffold, diğerleri temiz. Bu oturumun ilk bulguları da kapatıldı: docs kopya filtresi yalnız project-workflow.md, new-kit kendi docs/handoff.md üretiyor, capabilities.json lite+full seed, payload.local proje-yereli durumlar, oturum kod adıyla dal adı sha1-8hex. Değerlendirilecek: sourceKit bayat yol maddesi (upgrade künye sourceKit'i makinede yoksa bulunan kit yoluyla değiştirsin).
+Ürünleri 0.48.0'a tek tek yükselt: `node scripts/kit.mjs upgrade <proje> --dry-run`, planı oku, uygula, `adim list` eksiklerini kullanıcıya sor. Değerlendirilecek: `sourceKit` yolu makinede yoksa upgrade bulunan kitin yolunu yazsın.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->

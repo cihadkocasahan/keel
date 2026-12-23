@@ -6,6 +6,7 @@
 //
 //   node <bin>/kit.mjs talimat [list] [--open] [--json]
 //   node <bin>/kit.mjs talimat add --said "<söylenen>" --understood "<anlaşılan>" --plan "<plan>" --done-when "<ölçüt>" [--session <id>]
+//   node <bin>/kit.mjs talimat duzelt <T-…> --understood "<doğrusu>"   (yanlış anlaşıldıysa; ilk anlayış silinmez)
 //   node <bin>/kit.mjs talimat done <T-…> --result "<ne yapıldı>" --evidence "<commit/CI/test>"
 //   node <bin>/kit.mjs talimat drop <T-…> --note "<neden>"
 //   node <bin>/kit.mjs talimat check      (0 temiz, 2 bulgu)
@@ -15,10 +16,12 @@
 //   - **Tarih:** 2026-12-14
 //   - **Söylenen:** …
 //   - **Anlaşılan:** …
+//   - **Düzeltme:** …             (isteğe bağlı; tarihli, birikir)
 //   - **Plan:** …
 //   - **Bitti ölçütü:** …
 //   - **Mod:** …                  (Q-010: modplan.mjs kararının özeti — open ile aynı kural)
 //   - **Oturum:** <id>            (isteğe bağlı)
+//   - **Sohbet:** <kimlik> · <saat>  (araç oturum kimliğini veriyorsa; dökümdeki başlığın saati)
 //   - **Sonuç:** …                (bitti/bırakıldı)
 //   - **Kanıt:** …                (bitti)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -29,7 +32,7 @@ import { decideMode } from './modplan.mjs';
 export const LEDGER_PATH = '.agents/talimatlar.md';
 export const ID_RE = /\bT-\d{8}-\d{2,3}\b/g;
 const STATES = ['açık', 'bitti', 'bırakıldı'];
-const FIELDS = [['date', 'Tarih'], ['said', 'Söylenen'], ['understood', 'Anlaşılan'], ['plan', 'Plan'], ['doneWhen', 'Bitti ölçütü'], ['mod', 'Mod'], ['session', 'Oturum'], ['result', 'Sonuç'], ['evidence', 'Kanıt']];
+const FIELDS = [['date', 'Tarih'], ['said', 'Söylenen'], ['understood', 'Anlaşılan'], ['correction', 'Düzeltme'], ['plan', 'Plan'], ['doneWhen', 'Bitti ölçütü'], ['mod', 'Mod'], ['session', 'Oturum'], ['chat', 'Sohbet'], ['result', 'Sonuç'], ['evidence', 'Kanıt']];
 const LABEL = Object.fromEntries(FIELDS.map(([k, l]) => [l.toLocaleLowerCase('tr-TR'), k]));
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -94,17 +97,40 @@ export function nextId(entries, date = today()) {
   return `T-${d}-${String(n + 1).padStart(2, '0')}`;
 }
 
-export function addEntry(entries, { said, understood, plan, doneWhen, session = '', mod = '', date = today() }) {
+export function addEntry(entries, { said, understood, plan, doneWhen, session = '', mod = '', chat = '', date = today() }) {
   const missing = [['--said', said], ['--understood', understood], ['--plan', plan], ['--done-when', doneWhen]].filter(([, v]) => !one(v)).map(([k]) => k);
   if (missing.length) return { error: `eksik alan: ${missing.join(', ')}` };
   const e = { id: nextId(entries, date), state: 'açık', date, said: one(said), understood: one(understood), plan: one(plan), doneWhen: one(doneWhen) };
   if (one(mod)) e.mod = one(mod);
   if (one(session)) e.session = one(session);
+  if (one(chat)) e.chat = one(chat);
   entries.push(e);
   return { entry: e };
 }
 
+// Talimatın sohbetteki yeri: döküm başlıkları da bu saati taşır.
+export function chatRef(env = process.env, now = new Date()) {
+  const id = String(env.CLAUDE_CODE_SESSION_ID ?? '').trim();
+  return id ? `${id.slice(0, 8)} · ${now.toLocaleString('sv-SE', { timeZone: 'Europe/Istanbul' }).slice(0, 16)}` : '';
+}
+
 export const openEntries = (entries, session) => entries.filter((e) => e.state === 'açık' && (!session || e.session === session));
+
+// Kapanış denetimi: `since`ten beri commit atılmış ya da dosya değişmiş ama deftere hiç talimat yazılmamış mı?
+// Defter bu aralıkta doluysa boş döner. Git deposu değilse sessizdir. (ADR 0036)
+export function unrecordedWork(root, { since = '', session = '' } = {}) {
+  const run = (...a) => { const r = spawnSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); return r.status === 0 ? r.stdout.split('\n').filter(Boolean) : null; };
+  const from = since || new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const commits = run('log', '--no-merges', `--since=${from}`, '--format=%h %s');
+  const dirty = run('status', '--porcelain', '--', '.');
+  if (!commits && !dirty) return '';
+  const day = from.slice(0, 10);
+  if (loadLedger(root).some((e) => (session && e.session === session) || e.date >= day)) return '';
+  const n = commits?.length ?? 0;
+  const d = dirty?.length ?? 0;
+  if (!n && !d) return '';
+  return `${[n ? `${n} commit` : '', d ? `${d} değişen dosya` : ''].filter(Boolean).join(', ')} var ama talimat defterinde ${day} ve sonrası için kayıt yok — talimat add ile yaz (söylenen, anlaşılan)`;
+}
 
 // Kimliği metinlerde arar: CHANGELOG ve son commit mesajları.
 function references(root) {
@@ -152,6 +178,7 @@ function show(entries, log) {
   if (!entries.length) { log('  (kayıt yok)'); return; }
   for (const e of entries) {
     log(`  ${e.id} · ${e.state} · ${e.understood || e.said}`);
+    if (e.correction) log(`      düzeltme: ${e.correction}`);
     if (e.state === 'açık') log(`      bitti ölçütü: ${e.doneWhen || '-'}`);
     else if (e.result) log(`      sonuç: ${e.result}${e.evidence ? ` · kanıt: ${e.evidence}` : ''}`);
   }
@@ -175,10 +202,19 @@ export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, 
       // kendi tahminine bırakılmaz; open raporuyla aynı kural, aynı sonuç.
       const d = decideMode({ task: `${str(said)} ${str(understood)} ${str(plan)}`, env: process.env, root });
       const mod = `${d.effective === 'subagent' ? 'subagent' : 'tek ajan'} — ${d.reason}${d.parts.length > 1 ? ` [${d.parts.join(' | ')}]` : ''}`;
-      const r = addEntry(entries, { said: str(said), understood: str(understood), plan: str(plan), doneWhen: str(doneWhen), session: str(session), mod });
+      const r = addEntry(entries, { said: str(said), understood: str(understood), plan: str(plan), doneWhen: str(doneWhen), session: str(session), mod, chat: chatRef() });
       if (r.error) { err(`talimat add: ${r.error}`); return 2; }
       saveLedger(root, entries);
       log(`eklendi: ${r.entry.id} — commit ve CHANGELOG satırında bu kimliği an (checkpoint --talimat ${r.entry.id})`);
+      return 0;
+    }
+    case 'duzelt': {
+      const e = find();
+      if (!e) { err(`talimat duzelt: kayıt yok: ${id ?? '(kimlik ver)'}`); return 2; }
+      if (!str(understood)) { err('talimat duzelt: --understood "<doğru anlam>" zorunlu'); return 2; }
+      e.correction = [e.correction, `${today()}: ${one(understood)}`].filter(Boolean).join(' → ');
+      saveLedger(root, entries);
+      log(`${e.id}: düzeltme eklendi (ilk anlayış duruyor)`);
       return 0;
     }
     case 'done': case 'drop': {
@@ -205,7 +241,7 @@ export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, 
       return p.length ? 2 : 0;
     }
     default:
-      err(`talimat: bilinmeyen alt komut: ${cmd} (list | add | done | drop | check)`);
+      err(`talimat: bilinmeyen alt komut: ${cmd} (list | add | duzelt | done | drop | check)`);
       return 2;
   }
 }

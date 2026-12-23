@@ -27,7 +27,7 @@ metadata:
 
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
-1. Adımın testini/derlemesini koş; kırmızıysa commit yok. Aynı hata iki kez birebir tekrarlanırsa dur, kanıtı yaz, tek soru sor (orkestrasyon §3).
+1. Adımın testini/derlemesini `node scripts/kit.mjs adim kos -- <komut>` ile koş; kırmızıysa commit yok. Kod içeren feat, fix, refactor ve perf commit'i bu kanıtı ister; gerçekten test yoksa `--no-tests "<neden>"`. Commit'i `--talimat T-…` ile bağla (tek açık talimat kendiliğinden bağlanır). Aynı hata iki kez birebir tekrarlanırsa dur, kanıtı yaz, tek soru sor (orkestrasyon §3).
 2. Kod/kontrat değiştiyse aynı adımda dokümanı güncelle (`docs-sync`), `CHANGELOG.md` → `[Unreleased]` satırını ekle ve bu dosyaları `--files` listesine koy.
 3. Önce dene: `node scripts/kit.mjs checkpoint --message "<feat|fix|docs|chore>: <özet>" --files <a,b> --dry-run`.
 4. Committer guard (ADR 0034): commit'ten önce etkin git kimliği denetlenir. Ajan adı ya da eksik kimlik varsa makine kaydı (`kit.mjs committer --name --email` ile bir kez sorulur) depo yerel config'ine yazılır; kayıt da yoksa commit durur. `KEEL_ALLOW_AGENT_COMMITTER=1` yalnız acil geçiştir, rutin kullanma.

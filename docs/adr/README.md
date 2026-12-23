@@ -40,4 +40,9 @@ Kilitli kararlar bu klasörde numaralı olarak tutulur. Yeni karar: `node script
 - [ADR 0033 — Keel self-governance: session traceability, decision rules, self-evolving configuration](0033-self-governance.md) · Kabul edildi
 - [ADR 0034 — Committer guard: ajanlar kullanıcı kimliğiyle commit atar](0034-committer-guard.md) · Kabul edildi
 - [ADR 0035 — Dirty-write guard: upgrade ve checkpoint kirli dosyaya dokunmaz](0035-dirty-write-guard-upgrade-ve-checkpoint-kirli-dosyaya-dokunmaz.md) · Kabul edildi
+- [ADR 0036 — Sohbet kaydı: yerel döküm, git'te özet](0036-sohbet-kaydi.md) · Kabul edildi
+- [ADR 0037 — Adım ve seçim denetimi: atlanan adım görünür, zorunlu olan durdurur](0037-adim-denetimi.md) · Kabul edildi
+- [ADR 0038 — Oturum kapanış zinciri ve yarım kalan oturum](0038-oturum-kapanis-zinciri.md) · Kabul edildi
+- [ADR 0039 — Belge ve paylaşım kapısı](0039-belge-ve-paylasim-kapisi.md) · Kabul edildi
+- [ADR 0040 — Yetenek kurulumu: önce ajan karar verir, dış kaynak kullanıcıya sorulur](0040-yetenek-kurulumu.md) · Kabul edildi
 <!-- adr:list:end -->

@@ -249,6 +249,41 @@
       "path": "docs/adr/0035-dirty-write-guard-upgrade-ve-checkpoint-kirli-dosyaya-dokunmaz.md"
     },
     {
+      "id": "ADR-0036",
+      "type": "adr",
+      "title": "Sohbet kaydı: yerel döküm, git'te özet",
+      "status": "accepted",
+      "path": "docs/adr/0036-sohbet-kaydi.md"
+    },
+    {
+      "id": "ADR-0037",
+      "type": "adr",
+      "title": "Adım ve seçim denetimi: atlanan adım görünür, zorunlu olan durdurur",
+      "status": "accepted",
+      "path": "docs/adr/0037-adim-denetimi.md"
+    },
+    {
+      "id": "ADR-0038",
+      "type": "adr",
+      "title": "Oturum kapanış zinciri ve yarım kalan oturum",
+      "status": "accepted",
+      "path": "docs/adr/0038-oturum-kapanis-zinciri.md"
+    },
+    {
+      "id": "ADR-0039",
+      "type": "adr",
+      "title": "Belge ve paylaşım kapısı",
+      "status": "accepted",
+      "path": "docs/adr/0039-belge-ve-paylasim-kapisi.md"
+    },
+    {
+      "id": "ADR-0040",
+      "type": "adr",
+      "title": "Yetenek kurulumu: önce ajan karar verir, dış kaynak kullanıcıya sorulur",
+      "status": "accepted",
+      "path": "docs/adr/0040-yetenek-kurulumu.md"
+    },
+    {
       "id": "Q-001",
       "type": "queue",
       "title": "adopt/upgrade: agent-conventions biçimli AGENTS.md tanima + eski scripts/*.ps1 normalizasyonu",
@@ -349,7 +384,7 @@
     {
       "id": "Q-015",
       "type": "queue",
-      "title": "i18n hardcoded-string WARN kurallari: stack basina regex cikar (kit projeleri + PC kodu), audit.rules'a WARN olarak ekle; once stack envanteri cikarildi (rust: proje-l/proje-n/proje-e/proje-f, ts: proje-a/proje-j, py: proje-g, generic: gerisi)",
+      "title": "i18n hardcoded-string WARN kurallari: stack basina regex cikar (kit projeleri + PC kodu), audit.rules'a WARN olarak ekle; once stack envanteri cikarildi (rust, ts, py, generic)",
       "status": "done",
       "path": ".agents/queue.md"
     },
@@ -584,6 +619,11 @@
       "from": "ADR-0035",
       "to": "Q-012",
       "kind": "refs"
+    },
+    {
+      "from": "ADR-0036",
+      "to": "ADR-0027",
+      "kind": "mentions"
     },
     {
       "from": "Q-002",

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "taramalar": [
+    {
+      "surum": "0.48.0",
+      "tarih": "2026-12-23",
+      "sonuc": "AGENTS.md, Agent Skills, MCP ve plugin paketleri ortak standart olarak yerleşiyor; mevcut başlıklar karşılıyor. Eklendi: tedarik (dış skill, plugin ve MCP güvenlik incelemesi). Ertelendi: MCP ve A2A'nın güncel sürüm numaraları resmî kaynaktan doğrulanmadı.",
+      "kaynaklar": [
+        "https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-Agentic-ai-Foundation",
+        "https://www.infoq.com/news/2025/12/agentic-ai-foundation",
+        "https://dev.to/nareshh74/your-coding-agents-sandbox-wont-save-you-locking-down-agent-skills-mcp-servers-and-local-gguf-2io8",
+        "https://agentpedia.codes/blog/agent-skills-vs-mcp-vs-plugins-vs-subagents"
+      ]
+    }
+  ]
+}

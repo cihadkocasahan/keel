@@ -1,0 +1,60 @@
+---
+name: sohbet-kaydi
+description: "Bir sohbeti projeye kalıcı kaydeder: kayıpsız özet (karar, öneri, vazgeçilen, açık soru ayrı) ve tam döküm. Plan ya da beyin fırtınası oturumu kapanırken, bağlam dolmadan önce, 'sohbeti kaydet', 'özetini çıkar', 'ne konuştuk, ne anladın' dendiğinde kullanılır."
+metadata:
+  version: 0.1.0
+  updated: 2026-12-23
+  based_on: session-close, ADR 0027, ADR 0036
+---
+
+# Sohbet Kaydı — ne dendi, ne anlaşıldı
+
+> Orkestratör: `skills/kit-akis/SKILL.md`. Tek tek talimatın kaydı talimat defteridir (`kit.mjs talimat`); bu skill sohbetin bütününü kaydeder.
+
+## 1. Ne zaman kullanılır
+<!-- @id:WHEN @required:true -->
+- Kararların konuşularak alındığı oturum (plan, ürün, tasarım) kapanırken
+- Bağlam dolmak üzereyken ya da iş başka ajana geçerken
+- Kullanıcı sohbetin özetini ya da dökümünü istediğinde
+<!-- @end -->
+
+## 2. Girdiler
+<!-- @id:INPUTS @required:true -->
+- Aracın ham sohbet kaydı (Claude Code'da kendiliğinden bulunur; başka araçta döküm çıkmaz, yalnız özet yazılır)
+- `.agents/talimatlar.md`, `docs/decisions.md`, varsa önceki özet (`docs/sohbet/`)
+<!-- @end -->
+
+## 3. Adımlar
+<!-- @id:STEPS @required:true -->
+1. `node scripts/kit.mjs sohbet kaydet --ad <konu>` çalıştır. Komut dökümü yazar, her mesajın dökümde olduğunu denetler ve özet iskeletini açar. Aynı sohbette yeniden çalıştırmak dökümü yeniler, özete dokunmaz.
+2. Dökümü baştan oku. Hafızadan özetleme: bağlam sıkıştırıldıysa ilk bölümler sende eksiktir.
+3. Özeti doldur, her `(doldurulacak)` işaretini kaldır:
+   - **Karar** yalnız kullanıcının söylediği ya da açıkça onayladığıdır. Kullanıcının itiraz etmemesi onay değildir.
+   - **Öneri** ajanındır; onaylanmadığını yaz.
+   - **Vazgeçilen** fikri nedeniyle yaz; sonraki ajan aynı fikri yeniden önermesin.
+   - Kullanıcının verdiği örnekleri, sayıları ve kendi terimlerini koru. Ölçülmeyen sayıya "tahmin" de.
+4. Her kullanıcı mesajı için sor: özette karşılığı var mı? Yoksa ekle.
+5. Talimat defterini tamamla: yazılmamış talimat varsa `talimat add`; yanlış anlaşılıp düzeltilen varsa `talimat duzelt <T-…> --understood "<doğrusu>"` (ilk anlayış silinmez).
+6. Kalıcı kararları yerine taşı: `karar add` ya da ADR. Özet tarihçedir, kuralın kaynağı değildir.
+7. Doğrula: `node scripts/kit.mjs sohbet check` ve `verify`. Sonra özeti commitle (`checkpoint-commit`).
+<!-- @end -->
+
+## 4. Çıktılar
+<!-- @id:OUTPUTS @required:true -->
+- `docs/sohbet/` altında `<tarih>-<konu>-ozet.md` (git'te)
+- `.agentwork/sohbet/` altında `<tarih>-<konu>-dokum.md` (yalnız bu bilgisayarda; `agent.config.json` → `sohbet.dokum: "git"` ise özetin yanında)
+<!-- @end -->
+
+## 5. Kontrol listesi
+<!-- @id:CHECKLIST @required:true -->
+- [ ] Komut eksik mesaj bildirmedi
+- [ ] Kararlar ile öneriler ayrı; onaysız öneri karar gibi yazılmadı
+- [ ] `sohbet check` temiz
+- [ ] Döküm git'e gidecekse baştan sona okundu; sır ve kişisel bilgi yok
+<!-- @end -->
+
+## 6. Yapma
+<!-- @id:ANTI @required:false -->
+- Ham kayıt dosyasını (`.jsonl`) projeye kopyalamak: komut çıktıları ve okunan dosyalar sır taşıyabilir
+- Maskeye güvenip dökümü okumadan git'e almak: yalnız bilinen kalıpları gizler, düz kelimeden oluşan parolayı tanımaz
+<!-- @end -->

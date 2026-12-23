@@ -2,8 +2,8 @@
 name: session-close
 description: "Oturum kapanışında çalışır: doğrulamayı yeşile alır, canlı durumu, changelog'u ve devir notunu yazar, oturum kaydını kapatır; bir sonraki oturumun sıfırdan başlamasını engeller. İş bittiğinde, oturum kapanırken veya başka ajana devretmeden önce kullanılır."
 metadata:
-  version: 0.7.0
-  updated: 2026-12-22
+  version: 0.8.0
+  updated: 2026-12-23
   based_on: kit-akis
 ---
 
@@ -33,17 +33,18 @@ metadata:
 4. `docs/handoff.md` (en fazla 30 satır): biten, yarım kalan, sıradaki komut, tuzaklar. İş sırası: biten iş `node scripts/kit.mjs queue done`, yarım iş aktif kalır; devre aktif işi ve sıradaki ilk işi yaz (`odak-sira`).
 4a. Araç taraması: `node scripts/kit.mjs toolbox scan`. Bu oturumda yazılan ve tekrar kullanılacak betiği kaydet (`toolbox add` / `toolbox new`), tek seferliği sil (`arac-disiplini`).
 5. Talimat defteri: biten her talimatı kapat: `node scripts/kit.mjs talimat done <T-…> --result "<ne yapıldı>" --evidence "<commit, CI, test>"`; yapılmayacaksa `talimat drop <T-…> --note "<neden>"`. `node scripts/kit.mjs talimat check` 0 bulgu olmalı. Oturuma bağlı açık talimat varken `session end` reddedilir (yarım iş devrediliyorsa `--allow-open "<neden>"`).
-6. Oturum kaydı açtıysan kapat: `node scripts/kit.mjs session end --id <kimlik> --summary "<biten ve kalan>" --next "<komut>"`; başka ajana devrediyorsan `--to-agent "<ad>" --verification "<komut ve sonuç>"` ekle ve kimliği ilet. Oturumun kendi çalışma ağacı ve dalı varsa (izole oturum) iş bittiğinde `--merge` ekle: iş dalındaki yenileri dalına alır, `verify --strict` koşar, iş dalına `--no-ff` birleştirir, ağacı ve dalı siler. Çakışırsa durur ve oturum açık kalır: ağaçta `git merge <iş dalı>` ile çöz, commit et, yeniden dene. Devrederken `--merge` verme; devralan `session start --from-handoff <kimlik>` ile aynı ağaçta sürer (ADR 0025). Projede uzak dal modu açıksa (`agent.config.json` → `sessionRemote`, ayrı klonlar ve bulut ajanları) `--merge` dalı uzağa **teslim eder**; iş dalına birleştirme iş dalının bulunduğu klonda `session merge --id <kimlik>` (ya da `--all`) ile yapılır ve iş dalını uzağa göndermek kullanıcının adımıdır (ADR 0026).
-7. Kapanış denetimi: `node scripts/kit.mjs context close --compact` (çıkış kodu sorun sayısıdır; 0 olmalı).
-8. Son durumu `checkpoint-commit` ile commitle (yalnız durum ve devir dosyaları).
-9. Push: `git fetch --all` + her remote için ayrışma ölçümü (R11), sonra tüm remote'lara push. Kapanış "oturumu kapat" demek handoff + commit + push demektir; push'suz kapanış tamamlanmamıştır.
+5a. Oturumda kararlar konuşularak alındıysa sohbeti kaydet: `skills/sohbet-kaydi/SKILL.md` (`node scripts/kit.mjs sohbet kaydet --ad <konu>`).
+6. Zinciri çalıştır: `node scripts/kit.mjs kapat --ozet "<biten ve kalan>" --sonraki "<komut>"`. Sıra sabittir: denetim → talimat → iş commit'i → birleştir ve oturum kaydı → sohbet → durum dosyaları → durum commit'i → gönder. `[DUR]` satırında yazan eksiği gider, aynı komutu yeniden çalıştır; kaldığı yerden sürer. Halkaları elle tek tek koşma.
+7. Geçiş seçenekleri gerekçe ister ve kayıtta görünür: yarım iş `--devret "<neden>"`, konuşulan karar yoksa `--sohbet-yok "<neden>"`, gönderilmeyecekse `--push-yok "<neden>"`. Gerekçeyi kullanıcı adına uydurma.
+8. Gönderme yalnız yerel ağdaki depoya kendiliğinden yapılır. İnternetteki depoya göndermek (`--push <ad>`), sürüm dalına birleştirmek ve etiketlemek "oturumu kapat" isteğinin kapsamında değildir; kullanıcı açıkça isterse yapılır.
+9. İzole oturumda zincir dalı iş dalına birleştirir; çakışırsa durur: ağaçta `git merge <iş dalı>` ile çöz, commit et, `kapat`ı yeniden çalıştır. Başka ajana devrederken zincir yerine `node scripts/kit.mjs session end --id <kimlik> --to-agent "<ad>" --verification "<komut ve sonuç>" --next "<komut>"` kullan, `--merge` verme; devralan `session start --from-handoff <kimlik>` ile sürer (ADR 0025). Uzak dal modunda (`sessionRemote`) birleştirme dalı teslim eder; iş dalına alma `session merge` ile yapılır (ADR 0026).
 10. İsteğe bağlı: tekrar eden tuzaklar için `node scripts/kit.mjs session-retro --last 5`.
 <!-- @end -->
 
 ## 4. Çıktılar
 <!-- @id:OUTPUTS @required:true -->
 - Güncel `CONTEXT.md`, `CHANGELOG.md`, `docs/handoff.md`; kapalı oturum kaydı (izole oturumda iş dalına birleşmiş dal)
-- Kapanış commit'i ve push'lanmış remote'lar
+- `KAPAT: TAMAM` çıktısı: kapanış commit'i atılmış, iş dalı yerel depoya gönderilmiş
 <!-- @end -->
 
 ## 5. Kontrol listesi
@@ -51,8 +52,8 @@ metadata:
 - [ ] `verify` 0 FAIL, `doc-check` temiz
 - [ ] `CONTEXT.md` "Sıradaki adım" tek komut içeriyor
 - [ ] `docs/handoff.md` 30 satırı geçmiyor
-- [ ] Oturum kaydı kapandı, `context close` 0
-- [ ] Kapanış commit'i atıldı ve remote'lara push'landı
+- [ ] `kapat` zinciri `KAPAT: TAMAM` dedi
+- [ ] Kullanıcıya söylendi: ne gönderildi, ne gönderilmedi
 <!-- @end -->
 
 ## 6. Yapma

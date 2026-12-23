@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initProject } from '../scripts/lib/init.mjs';
+import { writeStamp } from '../scripts/lib/adim.mjs';
 import { enableSdlc, sdlcFindings, sdlcSettings } from '../scripts/lib/sdlc.mjs';
 
 const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -21,6 +22,7 @@ function withProject(fn) {
     for (const [k, v] of [['user.name', 't'], ['user.email', 't@local'], ['core.autocrlf', 'false']]) git(root, 'config', k, v);
     git(root, 'add', '-A');
     git(root, 'commit', '-q', '-m', 'init');
+    writeStamp(root, { acilis: new Date().toISOString() });
     const run = (...args) => spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'checkpoint', ...args], { cwd: root, encoding: 'utf8' });
     return fn({ root, run });
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
@@ -39,12 +41,12 @@ test('yeni projede kapılar açık; kullanıcının kapattığına dokunulmaz', 
 
 test('develop-master: master üzerinde günlük commit reddedilir, develop geçer, milestone geçer', () => withProject(({ root, run }) => {
   writeFileSync(path.join(root, 'a.txt'), 'a\n');
-  const onMaster = run('--message=docs: a', '--files=a.txt', '--skip-gates');
+  const onMaster = run('--message=docs: a', '--files=a.txt', '--skip-gates', '--trivial=deneme');
   assert.equal(onMaster.status, 1, onMaster.stdout);
   assert.match(onMaster.stdout, /SDLC kapısı kırmızı[\s\S]*git switch develop/);
   assert.equal(sdlcFindings(root, { message: 'docs: a', milestone: 'M1' }).length, 0, 'sürüm kapanışı master\'da serbest');
   git(root, 'switch', '-q', '-c', 'develop');
-  const onDevelop = run('--message=docs: a', '--files=a.txt', '--skip-gates');
+  const onDevelop = run('--message=docs: a', '--files=a.txt', '--skip-gates', '--trivial=deneme');
   assert.equal(onDevelop.status, 0, onDevelop.stdout + onDevelop.stderr);
 }));
 
@@ -54,7 +56,8 @@ test('feat/fix talimatsız reddedilir; --talimat ya da --trivial ile geçer, gö
   const bare = run('--message=feat: b', '--files=b.txt', '--skip-gates');
   assert.equal(bare.status, 1);
   assert.match(bare.stdout, /talimat: "feat"/);
-  assert.equal(sdlcFindings(root, { message: 'chore: b' }).length, 0, 'bakım commit\'i talimatsız geçer');
+  assert.equal(sdlcFindings(root, { message: 'chore: b' }).length, 1, 'bakım commit\'i de talimat ister');
+  assert.equal(sdlcFindings(root, { message: 'chore(kit): b' }).length, 0, 'kit yükseltmesi geçer');
   const trivial = run('--message=feat: b', '--files=b.txt', '--skip-gates', '--trivial=tek satır metin');
   assert.equal(trivial.status, 0, trivial.stdout + trivial.stderr);
   assert.match(git(root, 'log', '-1', '--format=%B').stdout, /Trivial: tek satır metin/);

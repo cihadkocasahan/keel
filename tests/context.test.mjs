@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +30,7 @@ test('lite projede open temiz döner; ekip, skill ve git satırları yazılır',
 
 test('close: eksik dosya sayısı çıkış kodudur; lite projede verify ile birlikte temiz', () => withTemp((tmp) => {
   const empty = path.join(tmp, 'bos');
-  initProject(kit, { name: 'Bos', target: empty, stack: 'generic', log: () => {} });
+  initProject(kit, { name: 'Bos', target: empty, stack: 'generic', sdlc: false, log: () => {} });
   rmSync(path.join(empty, 'CHANGELOG.md'));
   rmSync(path.join(empty, 'docs/handoff.md'));
   const r = cli(empty, 'context', 'close', '--compact', '--skip-verify');
@@ -40,6 +40,11 @@ test('close: eksik dosya sayısı çıkış kodudur; lite projede verify ile bir
 
   const root = path.join(tmp, 'p');
   initProject(kit, { name: 'Context Deneme', target: root, stack: 'generic', log: () => {} });
+  const gated = cli(root, 'context', 'close', '--skip-verify');
+  assert.notEqual(gated.status, 0, 'kapılar açıkken kayıtsız seçimle kapanmaz');
+  assert.match(gated.stdout, /\[ADIM\] kurulum: \d+ alan karara bağlanmamış/);
+  const card = path.join(root, 'agent.config.json');
+  writeFileSync(card, readFileSync(card, 'utf8').replace(/("enforce":\s*)true/, '$1false'));
   const ok = cli(root, 'context', 'close');
   assert.equal(ok.status, 0, ok.stdout + ok.stderr);
   assert.match(ok.stdout, /Tum kontroller gecti\./);
@@ -47,7 +52,7 @@ test('close: eksik dosya sayısı çıkış kodudur; lite projede verify ile bir
 
 test('open --handoff-id devri gösterir; bilinmeyen kimlik 1 döner', () => withTemp((tmp) => {
   const root = path.join(tmp, 'p');
-  initProject(kit, { name: 'Context Deneme', target: root, stack: 'generic', log: () => {} });
+  initProject(kit, { name: 'Context Deneme', target: root, stack: 'generic', sdlc: false, log: () => {} });
   const start = cli(root, 'session', 'start', '--agent=a', '--scope=src', `--path=${root}`);
   const id = start.stdout.trim().split(/\r?\n/).at(-1);
   assert.equal(cli(root, 'session', 'end', `--id=${id}`, '--summary=bitti', '--next=sonraki', `--path=${root}`).status, 0);

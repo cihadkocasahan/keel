@@ -102,7 +102,7 @@ test('lite proje: queue komutu ve odak-sira skill gelir, open İş sırası sat�
   assert.match(read(path.join(root, 'AGENTS.md')), /odak-sira/);
   assert.match(read(path.join(root, '.agents/user-profile.md')), /\.agents\/queue\.md/);
   const bin = path.join(root, '.agents/bin/kit.mjs');
-  const run = (args) => spawnSync(process.execPath, [bin, ...args], { cwd: root, encoding: 'utf8' });
+  const run = (args) => spawnSync(process.execPath, [bin, ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, CLAUDECODE: '' } });
   assert.match(run(['open']).stdout, /İş sırası: boş — yeni istek gelince node \.agents\/bin\/kit\.mjs queue add/);
   assert.equal(run(['queue', 'add', 'Giriş sayfası', '--p', 'P0']).status, 0);
   assert.equal(run(['queue', 'start']).status, 0);

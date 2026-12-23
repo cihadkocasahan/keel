@@ -1,0 +1,68 @@
+// kapat.test.mjs — "oturumu kapat" zinciri gerçek bir lite projede baştan sona (ADR 0038).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { choices } from '../scripts/lib/adim.mjs';
+import { initProject } from '../scripts/lib/init.mjs';
+import { AREAS, decide } from '../scripts/lib/yetenek.mjs';
+
+const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const git = (cwd, ...args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
+const ENV = { ...process.env, KEEL_SOHBET: '0', KEEL_KIT_DIR: kit, CLAUDE_CODE_SESSION_ID: 'test-a' };
+const put = (root, f, t) => { mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); writeFileSync(path.join(root, f), t); };
+
+function withProject(fn) {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-adim-'));
+  const root = path.join(tmp, 'p');
+  try {
+    initProject(kit, { name: 'Adım Deneme', target: root, stack: 'generic', log: () => {} });
+    git(root, 'init', '-q', '-b', 'master');
+    for (const [k, v] of [['user.name', 'Deneme Kisi'], ['user.email', 'kisi@ornek.com'], ['core.autocrlf', 'false']]) git(root, 'config', k, v);
+    git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'init');
+    git(root, 'switch', '-q', '-c', 'develop');
+    git(root, 'config', 'core.hooksPath', '.githooks');
+    const run = (...args) => { const r = spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), ...args], { cwd: root, encoding: 'utf8', env: ENV }); return { rc: r.status, out: r.stdout + r.stderr }; };
+    return fn({ root, run, tmp });
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+}
+const talimat = (run) => run('talimat', 'add', '--said', 's', '--understood', 'u', '--plan', 'p', '--done-when', 'd').out.match(/T-\d{8}-\d{2}/)[0];
+const cp = (run, msg, files, ...x) => run('checkpoint', `--message=${msg}`, `--files=${files}`, '--skip-gates', ...x);
+
+test('kapat: eksikte durur, düzelince kaldığı yerden sürer, yalnız yerel depoya gönderir', () => withProject(({ root, run, tmp }) => {
+  spawnSync('git', ['init', '-q', '--bare', path.join(tmp, 'yerel.git')]);
+  git(root, 'remote', 'add', 'yerel', path.join(tmp, 'yerel.git'));
+  git(root, 'remote', 'add', 'internet', 'https://example.com/x/y.git');
+  run('open', '--task', 'k');
+  let r = run('kapat', '--sohbet-yok', 'deneme');
+  assert.equal(r.rc, 2); assert.match(r.out, /\[DUR\] denetim/);
+  // Kapanışın istediği seçimler
+  const f = path.join(root, 'agent.config.json'); const c = JSON.parse(readFileSync(f, 'utf8'));
+  c.brief = { goal: 'deneme', done: ['x'] }; writeFileSync(f, JSON.stringify(c, null, 2));
+  decide(root, Object.keys(AREAS).join(','), { deger: 'yok', why: 'deneme', by: 'agent' });
+  run('adim', 'uygula'); run('adim', 'onayla', 'hepsi', '--by', 'agent');
+  put(root, '.agentwork/cevap.json', JSON.stringify({ decidedBy: 'agent', answers: { 'first-release': 'core' } }));
+  run('discover', '--answers', '.agentwork/cevap.json');
+  assert.deepEqual(choices(root).filter((x) => ['onaysiz', 'degismis', 'uygulanmamis', 'gecersiz'].includes(x.durum)).map((x) => `${x.id}: ${x.not}`), []);
+  const id = talimat(run);
+  r = run('kapat', '--sohbet-yok', 'deneme');
+  assert.match(r.out, /\[DUR\] talimat/, r.out);
+  run('talimat', 'done', id, '--result', 'r', '--evidence', 'e');
+  r = run('kapat', '--sohbet-yok', 'deneme');
+  assert.match(r.out, /\[DUR\] is-commit/, r.out);
+  const kirli = git(root, 'ls-files', '-mo', '--exclude-standard').stdout.trim().split('\n').join(',');
+  r = cp(run, 'chore: record choices', kirli, '--trivial=kurulum');
+  assert.equal(r.rc, 0, r.out);
+  r = run('kapat', '--sohbet-yok', 'deneme');
+  assert.match(r.out, /\[DUR\] durum: .*CONTEXT\.md/, r.out);
+  assert.ok(existsSync(path.join(root, '.agentwork/kapat.json')), 'yarım kapanış kayıtlı');
+  for (const d of ['CONTEXT.md', 'docs/handoff.md']) if (existsSync(path.join(root, d))) put(root, d, readFileSync(path.join(root, d), 'utf8').trimEnd() + '\n\nKapanış notu.\n');
+  r = run('kapat');
+  assert.equal(r.rc, 0, r.out); assert.match(r.out, /sürüyor/); assert.match(r.out, /KAPAT: TAMAM/); assert.match(r.out, /gönderilmedi.*internet/);
+  assert.equal(git(path.join(tmp, 'yerel.git'), 'rev-parse', 'develop').stdout, git(root, 'rev-parse', 'HEAD').stdout);
+  assert.ok(!existsSync(path.join(root, '.agentwork/kapat.json')));
+  assert.equal(git(root, 'status', '--porcelain').stdout, '');
+}));

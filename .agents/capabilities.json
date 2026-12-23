@@ -2,5 +2,157 @@
   "schema": 1,
   "kitVersion": "0.47.0",
   "scannedAt": "2026-12-22T18:54:13",
+  "kurulum": {
+    "skill": {
+      "deger": "kit skill'leri",
+      "why": "kit kendi skill'lerini üretir; JS, shell ve PowerShell için paket skill'leri depoda",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": [
+        "teknoloji:js",
+        "teknoloji:shell",
+        "teknoloji:powershell"
+      ]
+    },
+    "mcp": {
+      "deger": "mcp/ sunucusu",
+      "why": "kit komutlarını MCP ile sunar (mcp.json); dış MCP bağımlılığı yok",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": []
+    },
+    "ekip": {
+      "deger": "kit-gelistirme",
+      "why": "kit değişiklikleri için ekip teams/ altında tanımlı",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": [
+        "üç ve üstü teknoloji"
+      ]
+    },
+    "persona": {
+      "deger": "analyst, architect, builder, reviewer",
+      "why": "genel roller .agents/personas altında",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": []
+    },
+    "hook": {
+      "deger": "git hook'ları ve oturum açılış hook'u",
+      "why": "kimlik, talimat, belge ve paylaşım kapıları hook ister",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": []
+    },
+    "talimat": {
+      "deger": "AGENTS.md ve adaptörler",
+      "why": "araçtan bağımsız tek sözleşme (ADR 0001)",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": []
+    },
+    "bellek": {
+      "deger": "yerel .agentwork/memory, varsa mem0",
+      "why": "zorunlu dış hizmet yok",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": []
+    },
+    "ci": {
+      "deger": "verify iş akışı",
+      "why": "CI deterministik testleri koşar; CI içinde ajan çalışmaz",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": [
+        "CI iş akışı"
+      ]
+    },
+    "tedarik": {
+      "deger": "NOTICE ve LICENSE kaydı, sabit sürüm kuralı",
+      "why": "topluluktan uyarlanan skill'ler kaynak ve lisansla tutulur",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": []
+    },
+    "a2a": {
+      "deger": "session posta kutusu ve devir kaydı",
+      "why": "ajanlar arası iletişim dosya tabanlı; protokol bağımlılığı gerekmiyor",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": []
+    },
+    "altajan": {
+      "deger": "yok",
+      "why": "kit depo düzeyinde alt ajan tanımı taşımaz; araç kendi alt ajanını kullanır",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": [
+        "üç ve üstü teknoloji"
+      ]
+    },
+    "plugin": {
+      "deger": "yok",
+      "why": "kit LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": []
+    },
+    "komut": {
+      "deger": "yok",
+      "why": "kit LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": []
+    },
+    "bilgi": {
+      "deger": "yok",
+      "why": "kit LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": []
+    },
+    "model": {
+      "deger": "yok",
+      "why": "kit LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": []
+    },
+    "izin": {
+      "deger": "yok",
+      "why": "kit LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": []
+    },
+    "zamanli": {
+      "deger": "yok",
+      "why": "kit LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": []
+    },
+    "eval": {
+      "deger": "yok",
+      "why": "kit LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": []
+    },
+    "butce": {
+      "deger": "yok",
+      "why": "kit LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": []
+    },
+    "gozlem": {
+      "deger": "yok",
+      "why": "kit LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
+      "by": "agent",
+      "at": "2026-12-23",
+      "kanit": []
+    }
+  },
   "entries": []
 }

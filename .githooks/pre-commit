@@ -52,7 +52,8 @@ fi
 #    --check gerekiyorsa makine kaydiyla duzeltir; cozulemezse commit durur.
 #    Acil gecis: KEEL_ALLOW_AGENT_COMMITTER=1. Node yoksa ya da eski kit kopyasinda komut yoksa atlanir.
 if [ -n "$BIN" ] && command -v node >/dev/null 2>&1 && [ -f "$BIN/kit.mjs" ] && grep -q 'committer' "$BIN/kit.mjs"; then
-    node "$BIN/kit.mjs" committer --check --root "$ROOT" || exit 1
+    if [ -f "$BIN/lib/adim.mjs" ]; then node "$BIN/kit.mjs" adim commit-oncesi --root "$ROOT" || exit 1
+    else node "$BIN/kit.mjs" committer --check --root "$ROOT" || exit 1; fi
 fi
 
 # 5. Uyari-only kontrol (kod degisip CONTEXT/CHANGELOG staged degilse)

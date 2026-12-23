@@ -32,7 +32,8 @@
 //   node scripts/kit.mjs queue [list|add|start|done|prio|move|drop|link|import] ... (queue.mjs, ADR 0023)
 //   node scripts/kit.mjs encoding [--baseline] [--fix-bom] [--files a,b] [--json]   (encoding.mjs, ADR 0030)
 //   node scripts/kit.mjs graph [check] [--format json|toon] [--focus <kimlik>] [--depth <n>]   (graph.mjs, ADR 0029)
-//   node scripts/kit.mjs talimat [list|add|done|drop|check] ... (talimat.mjs; talimat defteri)
+//   node scripts/kit.mjs talimat [list|add|duzelt|done|drop|check] ... (talimat.mjs; talimat defteri)
+//   node scripts/kit.mjs sohbet [kaydet|list|check] ... (sohbet.mjs; sohbet dökümü ve özeti)
 //   node scripts/kit.mjs committer [--root <klasör>] [--name <ad> --email <eposta>] [--apply] [--check] [--clear] [--json]
 //   node scripts/kit.mjs toolbox [list|new|add|remove|run|scan] ... (toolbox.mjs, ADR 0023)
 //   node scripts/kit.mjs help
@@ -159,6 +160,10 @@ const COMMANDS = {
   committer: (o) => lazy('./lib/committer.mjs', 'runCommitterCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, name: o.name === true ? '' : String(o.name ?? ''), email: o.email === true ? '' : String(o.email ?? ''), apply: !!o.apply, check: !!o.check, clear: !!o.clear, asJson: !!o.json }),
   karar: (o) => lazy('./lib/karar.mjs', 'runKararCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, what: o.what === true ? '' : String(o.what ?? ''), why: o.why === true ? '' : String(o.why ?? ''), kapsam: o.kapsam === true ? '' : String(o.kapsam ?? ''), cls: o.class === true ? '' : String(o.class ?? o.cls ?? ''), approvedBy: o['approved-by'] === true ? '' : String(o['approved-by'] ?? ''), son: o.son === true ? 5 : Number(o.son ?? 5), asJson: !!o.json }),
   talimat: (o) => lazy('./lib/talimat.mjs', 'runTalimatCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, said: o.said, understood: o.understood, plan: o.plan, doneWhen: o['done-when'], session: o.session, result: o.result, evidence: o.evidence, note: o.note, open: !!o.open, json: !!o.json }),
+  sohbet: (o) => lazy('./lib/sohbet.mjs', 'runSohbetCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, ad: o.ad === true ? '' : String(o.ad ?? ''), kaynak: o.kaynak === true ? '' : String(o.kaynak ?? ''), tz: o.tz === true ? '' : String(o.tz ?? ''), json: !!o.json }),
+  yetenek: (o) => { const s = (k) => (o[k] === undefined || o[k] === true ? '' : String(o[k])); return lazy('./lib/yetenek.mjs', 'runYetenekCli')({ root: path.resolve(String(o.path ?? o.root ?? defaultRoot)), _: o._ ?? [], json: !!o.json, deger: s('deger'), why: s('why'), by: s('by'), kaynak: s('kaynak'), kaynaklar: s('kaynaklar'), ne: s('ne'), adres: s('adres'), surum: s('surum'), lisans: s('lisans') }); },
+  kapat: (o) => { const s = (k) => (o[k] === undefined || o[k] === true ? '' : String(o[k])); return lazy('./lib/kapat.mjs', 'runKapatCli')({ root: path.resolve(String(o.path ?? o.root ?? defaultRoot)), id: s('id'), ozet: s('ozet'), sonraki: s('sonraki'), devret: s('devret'), sohbetYok: s('sohbet-yok'), push: s('push'), pushYok: s('push-yok'), dryRun: !!o['dry-run'] }); },
+  adim: (o) => lazy('./lib/adim.mjs', 'runAdimCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, by: o.by === true ? '' : String(o.by ?? ''), note: o.note === true ? '' : String(o.note ?? ''), json: !!o.json }),
   queue: (o) => lazy('./lib/queue.mjs', 'runQueueCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, p: o.p ?? o.prio, later: !!o.later, note: o.note, refs: o.refs, clear: !!o.clear, force: !!o.force, json: !!o.json, dryRun: !!o['dry-run'] }),
   encoding: (o) => lazy('./lib/encoding.mjs', 'runEncodingCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, baseline: !!o.baseline, fixBom: !!o['fix-bom'], files: o.files, json: !!o.json }),
   graph: (o) => lazy('./lib/graph.mjs', 'runGraphCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, format: o.format, focus: o.focus, depth: o.depth, json: !!o.json }),
@@ -185,7 +190,7 @@ komutlar:
            ayrı klonlar: remote on [--remote origin]|off|status (uzak dal modu); merge --id <kimlik>|--all (teslim edilen dalları birleştirir)
   checkpoint kapıları koşar ve seçilen dosyaları commit eder  (--message --files a,b|--files-from|--all
            --project --session-id --dry-run --milestone --evidence|--acknowledge-critical
-           --no-docs "<neden>": doküman kapısını gerekçeyle geçer)
+           --no-docs "<neden>": doküman kapısını, --no-tests "<neden>": test kanıtını gerekçeyle geçer)
   sprint   sprint aç/kapat: kapanışta kapılar, milestone checkpoint, dal stratejisine göre merge + tag  (open <NNN> | close <NNN>
            --dry-run --no-release --tag <ad> --message | status --root)
   context  oturum açılış/kapanış kontrolü; çıkış sorun sayısı  (open|close --root --compact --handoff-id --skip-verify)
@@ -232,9 +237,18 @@ komutlar:
            (--root <klasör> --name <ad> --email <eposta> | --apply depoya yazar | --check hook/kapı: 0 temiz, 1 ajan/eksik | --clear | --json;
            acil geçiş: KEEL_ALLOW_AGENT_COMMITTER=1)
   talimat  talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/talimatlar.md
+           (list --open | add --said --understood --plan --done-when [--session] | duzelt <T-…> --understood | done <T-…> --result --evidence | drop <T-…> --note | check: 0 temiz, 2 bulgu)
+  kapat    "oturumu kapat" zinciri (ADR 0038): denetim → talimat → iş commit'i → birleştir → sohbet → durum → durum commit'i → gönder
+           (--id <oturum> --ozet --sonraki --devret "<neden>" --sohbet-yok "<neden>" --push <remote> --push-yok "<neden>" --dry-run); durursa aynı komut kaldığı yerden sürer
+  adim     adım ve seçim denetimi (ADR 0037): hangi adım kapıyla zorlanıyor, hangi seçim onaysız ya da uygulanmamış
+           (list | check: 0 temiz, 2 eksik | onayla <seçim|hepsi> --by user|agent | devral --note | uygula | kos -- <test komutu> | gizli [gecmis])
+  yetenek  yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json
+           (list | karar <alan[,alan]> --deger "<ad | yok>" --why --by agent|user | ekle <alan> <ad> --kaynak proje|kit|makine|uretim|resmi|topluluk --why --by [--adres --surum --lisans]
+           | alan <yeni başlık> --ne --why | ekosistem --kaynaklar <url,…> --why: kit sürümü öncesi tarama kaydı | check)
+  sohbet   sohbet kaydı (ADR 0036): özet docs/sohbet/ (git), tam döküm .agentwork/sohbet/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır
+           (kaydet --ad <kisa-ad> --kaynak <kayit.jsonl> --tz | list | check: 0 temiz, 2 bulgu)
   kesif    repo taraması (Q-011): eksik ekip/alt-ajan/pack önerilerini kanıtla kuyruğa ve capabilities.json'a yazar  (scan | list [--dry-run] [--json])
   agent    runtime alt ajan tanımı üretir (.claude/agents/<ad>.md) ve yetenek kaydına girer  (new "<ad>" --desc --scope --verify --runtime)
-           (list --open | add --said --understood --plan --done-when [--session] | done <T-…> --result --evidence | drop <T-…> --note | check: 0 temiz, 2 bulgu)
   toolbox  araç disiplini: araç sırası, projenin kayıtlı araçları (.agents/toolbox.json), tekrar eden betiği kalıcı araca çevirme
            (list | new <ad> --desc | add <ad> --run|--file --desc | remove <ad> | run <ad> [arg] | scan: 0 temiz, 2 bulgu)
   conform  kit standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack paketi; 0 uyumlu, 2 bulgu  (--root <proje> --fix --json)

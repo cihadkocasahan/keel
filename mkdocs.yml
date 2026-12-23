@@ -3,6 +3,7 @@ docs_dir: docs
 site_dir: site
 nav:
   - Ana Sayfa: index.md
+  - Çalışma Düzeni: calisma-duzeni.md
   - Nasıl Güncellenir: nasil-guncellenir.md
   - Proje Ekibi ve Kabul: project-workflow.md
   - Son Devir: handoff.md

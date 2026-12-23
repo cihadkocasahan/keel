@@ -31,6 +31,26 @@ export const KIT_OLD = '.kit-old';
 // "dokunulmamış" sayılabilsin diye hash kümesine ek varyant olarak girer.
 const eolNorm = (buf) => Buffer.from(buf.toString('utf8').replace(/\r\n/g, '\n'), 'utf8');
 
+// Bir dosyanın geçmişteki bütün sürümleri tek git süreciyle okunur; sürüm başına süreç açmak adopt'u dakikalara çıkarıyordu.
+export function gitVersions(root, src) {
+  const log = spawnSync('git', ['-C', root, 'log', '--format=%H', '--', src], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const shas = log.status === 0 ? log.stdout.split('\n').filter(Boolean) : [];
+  if (!shas.length) return [];
+  const batch = spawnSync('git', ['-C', root, 'cat-file', '--batch'], { input: shas.map((s) => `${s}:${src}`).join('\n') + '\n', maxBuffer: 512 * 1024 * 1024 });
+  if (batch.status !== 0) return [];
+  const buf = batch.stdout;
+  const out = [];
+  for (let i = 0; i < buf.length;) {
+    const end = buf.indexOf(10, i);
+    const m = /^[0-9a-f]+ blob (\d+)$/.exec(buf.toString('utf8', i, end));
+    i = end + 1;
+    if (!m) continue; // "… missing": dosyanın silindiği commit
+    out.push(buf.subarray(i, i + Number(m[1])));
+    i += Number(m[1]) + 1;
+  }
+  return out;
+}
+
 // Kitin bir kaynak dosyasının Git geçmişindeki ve çalışma ağacındaki tüm sürümlerinden, projeye
 // yazılmış olabilecek baytların hash kümesi (ham; lite .md için profil bölümü çıkarılmış, yol çevrilmiş;
 // her varyant için EOL-normalize hali de eklenir).
@@ -40,13 +60,7 @@ function historyHashes(kitRoot, src, { lite, rewrites, cache }) {
   const versions = [];
   const cur = path.join(kitRoot, src);
   if (existsSync(cur)) versions.push(readFileSync(cur));
-  const log = spawnSync('git', ['-C', kitRoot, 'log', '--format=%H', '--', src], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  if (log.status === 0) {
-    for (const sha of log.stdout.split('\n').filter(Boolean)) {
-      const show = spawnSync('git', ['-C', kitRoot, 'show', `${sha}:${src}`], { encoding: 'buffer', maxBuffer: 64 * 1024 * 1024 });
-      if (show.status === 0) versions.push(show.stdout);
-    }
-  }
+  versions.push(...gitVersions(kitRoot, src));
   const hashes = new Set();
   const add = (buf) => { hashes.add(sha256(buf)); hashes.add(sha256(eolNorm(buf))); };
   for (const buf of versions) {
@@ -128,14 +142,7 @@ function kitHistoryHas(kitRoot, rel) {
 // Yönetilen blok şablonunun Git geçmişindeki tüm sürümleri.
 function blockHistory(kitRoot) {
   const src = 'payload/lite/agents-block.md.tpl';
-  const out = [];
-  const log = spawnSync('git', ['-C', kitRoot, 'log', '--format=%H', '--', src], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  if (log.status !== 0) return out;
-  for (const sha of log.stdout.split('\n').filter(Boolean)) {
-    const show = spawnSync('git', ['-C', kitRoot, 'show', `${sha}:${src}`], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
-    if (show.status === 0) out.push(show.stdout);
-  }
-  return out;
+  return gitVersions(kitRoot, src).map((b) => b.toString('utf8'));
 }
 
 const HEADING = /^## /;

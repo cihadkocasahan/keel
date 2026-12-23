@@ -29,7 +29,7 @@ export function after({ target, dryRun, lock }) {
   return changed;
 }
 
-export function extendR33(target, { dryRun = false } = {}) {
+export function extendR33(target, { dryRun = false, paths = RUNTIME } = {}) {
   const file = path.join(target, '.agents/rules/audit.rules');
   if (!existsSync(file)) return [];
   const text = readFileSync(file, 'utf8');
@@ -39,7 +39,7 @@ export function extendR33(target, { dryRun = false } = {}) {
     const c = l.split('\t');
     if (c[0] !== 'R33' || c[2] !== 'path-refs' || c.length < 5) return l;
     const have = c[4].split(',').map((s) => s.trim());
-    const add = RUNTIME.filter((p) => !have.includes(p));
+    const add = paths.filter((p) => !have.includes(p));
     if (!add.length) return l;
     hit = true;
     c[4] = [...have.filter(Boolean), ...add].join(',');
