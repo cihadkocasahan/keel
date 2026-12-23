@@ -263,3 +263,13 @@
 - **Sohbet:** 37954230 · 2026-12-23 09:50
 - **Sonuç:** Başlık Keel Kit; giriş sadeleşti, iki dilde
 - **Kanıt:** README.md, README.en.md
+
+## T-20261223-18 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** tüm eksikleri tamamlarsın iş planına göre
+- **Anlaşılan:** Sıradaki Q-017: milestone notu INDEX'i bayat bırakmasın
+- **Plan:** checkpoint notun ardından INDEX'i tazeler, dry-run söyler, test
+- **Bitti ölçütü:** Yeni test yeşil, milestone commit'i INDEX kapısında durmuyor
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 09:57

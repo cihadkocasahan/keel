@@ -370,8 +370,16 @@ export async function checkpoint(kitRoot, o, log = console.log) {
           const mh = writeMilestoneHandoff(target, o.milestone, message);
           selected.push('docs/handoffs/' + path.basename(mh));
           log(`  milestone handoff: ${mh}`);
+          // Not, dizinde bir satırdır: tazelenmezse az sonraki INDEX kapısı bu commit'i durdurur (Q-017).
+          if (existsSync(path.join(target, 'INDEX.md'))) {
+            const r = spawnSync(process.execPath, [path.join(target, toolRel(target, 'kit.mjs') ?? 'scripts/kit.mjs'), 'index', '--root', target], { cwd: target, encoding: 'utf8' });
+            if (r.status !== 0) throw fail(`INDEX.md tazelenemedi: ${(r.stderr || r.stdout || '').trim().split('\n').at(-1)}`);
+            if (git(target, ['status', '--porcelain', '--', 'INDEX.md']).stdout.trim() && !selected.includes('INDEX.md')) { selected.push('INDEX.md'); log('  INDEX.md tazelendi'); }
+          }
         }
       }
+
+      if (o.dryRun && o.milestone && !o.noHandoff) log(`  DRY-RUN: gerçek koşu docs/handoffs altına milestone notu yazar${existsSync(path.join(target, 'INDEX.md')) ? ' ve INDEX.md dosyasını tazeler' : ''}`);
 
       // Bağ haritası (ADR 0029) varsa commit'ten önce tazelenir ve değiştiyse commit'e girer (oturum commit'i hariç:
       // ortak üretilen dosya, kapsam dışı olabilir). Elle düzenlenen ADR/REFS haritayı bayat bırakmasın.

@@ -179,6 +179,20 @@ test('--all devri eşitler, DONE satırı ekler; milestone arşiv devri yazar', 
   assert.equal(git(root, 'status', '--porcelain').stdout.trim(), '');
 }));
 
+test('milestone notu INDEX.md dosyasını bayat bırakmaz; dry-run yalnız söyler (Q-017)', () => withProject(({ root, run }) => {
+  const index = (...a) => spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'index', ...a], { cwd: root, encoding: 'utf8' });
+  assert.equal(index().status, 0);
+  git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'index');
+  writeFileSync(path.join(root, 'yeni.txt'), 'x\n');
+  const dry = run('--message=Ship', '--all', '--milestone=Dilim', '--dry-run');
+  assert.match(dry.stdout, /milestone notu yazar ve INDEX\.md dosyasını tazeler/, dry.stdout + dry.stderr);
+  assert.equal(git(root, 'status', '--porcelain').stdout.trim(), '?? yeni.txt');
+  const r = run('--message=Ship', '--all', '--milestone=Dilim');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(index('--check').status, 0, 'commit sonrası dizin güncel');
+  assert.equal(git(root, 'status', '--porcelain').stdout.trim(), '');
+}));
+
 test('doküman kapısı: feat/fix CHANGELOG ister, seçilen dokümanda kırık yol durdurur, test kodu kod sayılmaz', () => withProject(({ root, run }) => {
   mkdirSync(path.join(root, 'src'));
   writeFileSync(path.join(root, 'src/app.go'), 'package main\n');
