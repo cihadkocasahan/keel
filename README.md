@@ -96,7 +96,7 @@ Detaylar: [Kurulum](#bilgisayara-kurulum) · [Komutlar](#komutlar)
 | Testi kanıt bırakarak koş, kapılı commit at | `kit.mjs adim kos -- <test>` · `kit.mjs checkpoint` |
 | Skill, plugin, MCP, ekip, hook, izin, eval gibi ihtiyaçlara karar ver; ihtiyaç değişince yeniden sor | `kit.mjs yetenek list` · `karar` · `ekle` |
 | Kararları ve iş sırasını tut | `kit.mjs karar` · `queue` · `adr` |
-| Sohbetin özetini ve dökümünü sakla | `kit.mjs sohbet kaydet --ad <konu>` |
+| Sohbetin özetini ve dökümünü sakla; Claude Code ve Codex'te döküm kendiliğinden yazılır | `kit.mjs sohbet kaydet --ad <konu>` |
 | Yayımlanmamış işi, önerilen sürümü ve eksik şartları gör | `kit.mjs surum` |
 | Aynı anda birden çok ajan | `kit.mjs session start` (kapsam kilidi, ayrı çalışma ağacı) |
 

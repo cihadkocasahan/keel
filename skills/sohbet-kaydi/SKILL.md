@@ -2,9 +2,9 @@
 name: sohbet-kaydi
 description: "Bir sohbeti projeye kalıcı kaydeder: kayıpsız özet (karar, öneri, vazgeçilen, açık soru ayrı) ve tam döküm. Plan ya da beyin fırtınası oturumu kapanırken, bağlam dolmadan önce, 'sohbeti kaydet', 'özetini çıkar', 'ne konuştuk, ne anladın' dendiğinde kullanılır."
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   updated: 2026-12-23
-  based_on: session-close, ADR 0027, ADR 0036
+  based_on: session-close, ADR 0027, ADR 0036, ADR 0042
 ---
 
 # Sohbet Kaydı — ne dendi, ne anlaşıldı
@@ -20,7 +20,7 @@ metadata:
 
 ## 2. Girdiler
 <!-- @id:INPUTS @required:true -->
-- Aracın ham sohbet kaydı (Claude Code'da kendiliğinden bulunur; başka araçta döküm çıkmaz, yalnız özet yazılır)
+- Aracın ham sohbet kaydı (Claude Code ve Codex'te hook her yanıtta dökümü yazar; diğer araçlarda döküm çıkmaz, yalnız özet yazılır; düzey açılış raporunda)
 - `.agents/talimatlar.md`, `docs/decisions.md`, varsa önceki özet (`docs/sohbet/`)
 <!-- @end -->
 
@@ -36,7 +36,8 @@ metadata:
 4. Her kullanıcı mesajı için sor: özette karşılığı var mı? Yoksa ekle.
 5. Talimat defterini tamamla: yazılmamış talimat varsa `talimat add`; yanlış anlaşılıp düzeltilen varsa `talimat duzelt <T-…> --understood "<doğrusu>"` (ilk anlayış silinmez).
 6. Kalıcı kararları yerine taşı: `karar add` ya da ADR. Özet tarihçedir, kuralın kaynağı değildir.
-7. Doğrula: `node scripts/kit.mjs sohbet check` ve `verify`. Sonra özeti commitle (`checkpoint-commit`).
+7. Özet hazırsa `node scripts/kit.mjs sohbet islendi`. Sonradan mesaj gelirse yalnız yenileri oku: `sohbet yeni`, özeti güncelle, yeniden `sohbet islendi`. Güncellemeden işaretleme; yeni mesajda karar yoksa `--neden "<neden>"`.
+8. Doğrula: `node scripts/kit.mjs sohbet check` ve `verify`. Sonra özeti commitle (`checkpoint-commit`).
 <!-- @end -->
 
 ## 4. Çıktılar

@@ -4,18 +4,21 @@
 //     (sembolik bağ, Windows'ta junction; git dışı, makineye özel)
 //   - oturum açılış hook'u: Claude Code `.claude/settings.json`, Codex `.codex/hooks.json` → SessionStart
 //     `node <bin>/kit.mjs open --hook` (açılış raporu ve kit hizası bağlama girer; çıkış hep 0)
+//   - sohbet kaydı hook'ları: Stop, PreCompact, SessionEnd → `kit.mjs sohbet hook` (yalnız kayıt yolunu veren araçlar)
 //   - Kiro ve Antigravity AGENTS.md'yi kendisi okur; hook biçimleri araştırmada doğrulanmadı, dosya üretilmez.
 // Proje `agent.config.json` → `agentTools` (ör. ["claude-code","codex"]) verirse yalnız onlar kurulur.
 // Fonksiyonlar tekrar çalıştırılabilir; dryRun yazmaz. Dönen dizi { path, reason } (değişen / değişecek).
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
+// chat: sohbet kaydı düzeyi. otomatik = hook her yanıtta yazar; hatırlatmalı = araç kayıt yolunu vermez, checkpoint ve
+// kapat hatırlatır; yok = kayıt tutulamaz. Adaptör dosyası aynı düzeyi yazar (tests/tools.test.mjs karşılaştırır).
 export const TOOLS = {
-  'claude-code': { skills: '.claude/skills', hook: '.claude/settings.json' },
-  codex: { skills: '.agents/skills', hook: '.codex/hooks.json' },
-  kiro: { skills: '.kiro/skills' },
-  antigravity: { skills: '.agents/skills' },
-  devin: { skills: '.agents/skills' },
+  'claude-code': { skills: '.claude/skills', hook: '.claude/settings.json', chat: 'otomatik' },
+  codex: { skills: '.agents/skills', hook: '.codex/hooks.json', chat: 'otomatik' },
+  kiro: { skills: '.kiro/skills', chat: 'hatırlatmalı' },
+  antigravity: { skills: '.agents/skills', chat: 'hatırlatmalı' },
+  devin: { skills: '.agents/skills', chat: 'hatırlatmalı' },
 };
 export const BRIDGES = [...new Set(Object.values(TOOLS).map((t) => t.skills))];
 const HOOK_MARK = /kit\.mjs["']?\s+open\b/;
@@ -83,6 +86,44 @@ export function ensureSessionHook(root, rel, { dryRun = false } = {}) {
   return { path: rel, reason: 'oturum açılış hook\'u (SessionStart → kit.mjs open --hook)' };
 }
 
+// Sohbet kaydı hook'ları (ADR 0042). Çalışma klasörü oturumda değişebilir: Claude Code proje kökünü kendisi verir.
+const CHAT_MARK = /kit\.mjs["']?\s+sohbet\s+hook\b/;
+const CHAT_HOOKS = {
+  '.claude/settings.json': { cmd: (bin) => `node "\${CLAUDE_PROJECT_DIR}/${bin}/kit.mjs" sohbet hook`, end: 10 },
+  '.codex/hooks.json': { cmd: (bin) => `node ${bin}/kit.mjs sohbet hook`, end: 3 }, // Codex SessionEnd üst sınırı 3 sn
+};
+export function ensureChatHooks(root, rel, { dryRun = false } = {}) {
+  const spec = CHAT_HOOKS[rel];
+  const file = path.join(root, rel);
+  if (!spec) return null;
+  let data = {};
+  if (existsSync(file)) { try { data = readJson(file); } catch { return null; } } // bozuk JSON'u ensureSessionHook bildirir
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const command = spec.cmd(existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts');
+  const hooks = (data.hooks ??= {});
+  let changed = false;
+  for (const event of ['Stop', 'PreCompact', 'SessionEnd']) {
+    const groups = Array.isArray(hooks[event]) ? hooks[event] : (hooks[event] = []);
+    const mine = groups.flatMap((g) => (Array.isArray(g?.hooks) ? g.hooks : [])).find((h) => CHAT_MARK.test(String(h?.command ?? '')));
+    if (mine) { if (mine.command !== command) { mine.command = command; changed = true; } continue; }
+    groups.push({ hooks: [event === 'SessionEnd' ? { type: 'command', command, timeout: spec.end } : { type: 'command', command, async: true, timeout: 60 }] });
+    changed = true;
+  }
+  if (!changed) return null;
+  if (!dryRun) { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(data, null, 2) + '\n'); }
+  return { path: rel, reason: 'sohbet kaydı hook\'ları (Stop, PreCompact, SessionEnd → kit.mjs sohbet hook)' };
+}
+
+// Açılış raporu: bu araçta sohbet nasıl kaydediliyor?
+export function chatLevel(root, tool) {
+  const t = TOOLS[tool];
+  if (!t) return '';
+  if (t.chat !== 'otomatik') return t.chat;
+  let text = '';
+  try { text = readFileSync(path.join(root, t.hook), 'utf8'); } catch { /* yok */ }
+  return CHAT_MARK.test(text.replace(/\\"/g, '"')) ? t.chat : 'hook kurulu değil';
+}
+
 export function toolSurfaces(root, { dryRun = false } = {}) {
   const ids = selectedTools(root);
   const out = [];
@@ -92,8 +133,8 @@ export function toolSurfaces(root, { dryRun = false } = {}) {
   }
   for (const t of ids) {
     if (!TOOLS[t].hook) continue;
-    const c = ensureSessionHook(root, TOOLS[t].hook, { dryRun });
-    if (c) out.push(c);
+    const found = [ensureSessionHook(root, TOOLS[t].hook, { dryRun }), ensureChatHooks(root, TOOLS[t].hook, { dryRun })].filter(Boolean);
+    if (found.length) out.push({ ...found[0], reason: found.map((c) => c.reason).join('; ') });
   }
   return out;
 }

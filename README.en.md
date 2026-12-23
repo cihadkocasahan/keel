@@ -96,7 +96,7 @@ Details: [Installation](#installation) · [Commands](#commands)
 | Run tests with evidence, commit through the gates | `kit.mjs adim kos -- <test>` · `kit.mjs checkpoint` |
 | Decide on skills, plugins, MCP servers, teams, hooks, permissions, evals and more; reopened when the project changes | `kit.mjs yetenek list` · `karar` · `ekle` |
 | Keep decisions and the work queue | `kit.mjs karar` · `queue` · `adr` |
-| Save a chat summary and transcript | `kit.mjs sohbet kaydet --ad <topic>` |
+| Save a chat summary and transcript; in Claude Code and Codex the transcript is written automatically | `kit.mjs sohbet kaydet --ad <topic>` |
 | See unreleased work, the proposed version and missing conditions | `kit.mjs surum` |
 | Several agents at once | `kit.mjs session start` (scope lock, separate worktree) |
 

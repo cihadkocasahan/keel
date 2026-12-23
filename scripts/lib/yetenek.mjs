@@ -109,7 +109,7 @@ export function detected(root) {
   }
   for (const f of ['.claude/settings.json', '.codex/hooks.json']) {
     for (const [event, list] of Object.entries(json(path.join(root, f))?.hooks ?? {})) {
-      const own = (Array.isArray(list) ? list : []).flatMap((x) => x?.hooks ?? [x]).filter((h) => h?.command && !/kit\.mjs["']?\s+(open|session)/.test(h.command));
+      const own = (Array.isArray(list) ? list : []).flatMap((x) => x?.hooks ?? [x]).filter((h) => h?.command && !/kit\.mjs["']?\s+(open|session|sohbet)\b/.test(h.command));
       if (own.length) add('hook', event, f);
     }
   }

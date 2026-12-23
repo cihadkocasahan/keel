@@ -8,6 +8,7 @@
 - **Kök yönlendirme dosyası:** `AGENTS.md` / `AGENT.md` / `AGENTS.local.md` (her dizinde); Devin kodlamaya başlamadan önce arar. Yalnız **ilk 16 KiB** otomatik enjekte edilir. Ek kurallar: `.devin/rules/*.md`, `.devin/global_rules.md`.
 - **Yetenek keşfi:** `.agents/skills/` (önerilen); ayrıca `.devin/skills/`, `.github/skills/`, `.claude/skills/`, `.cognition/skills/`, `.windsurf/skills/`. Kit için: `node scripts/link-skills.mjs --targets agents`.
 - **Otomatik Hook / Steering:** Rules, Skills, Playbooks, Knowledge; Devin Local'de kurallarda `trigger` frontmatter'ı. Mekanizma dosyası yok (adaptör işaretçisi gerekmez).
+- **Sohbet kaydı:** `hatırlatmalı` — hook dosyası bu araştırmada kayıtlı değil; kararları özete ajan yazar, `kapat` boş özeti geçirmez.
 
 ## 2. Bu Runtime'a Özel İhtiyaçlar ve Kısıtlar
 

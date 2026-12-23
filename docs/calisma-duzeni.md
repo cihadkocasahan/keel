@@ -90,7 +90,7 @@ Projede bulunan ama kaydı olmayan MCP sunucusu, plugin, hook ve alt ajan kapan�
 2. **talimat** — açık kayıt kalmaz; iş yarımsa `--devret "<neden>"`
 3. **iş commit'i** — commit edilmemiş iş dosyası kalmaz
 4. **birleştir** — paralel oturumun dalı iş dalına birleşir, oturum kaydı kapanır
-5. **sohbet** — döküm yenilenir, özet yazılmış olmalıdır; gerekmiyorsa `--sohbet-yok "<neden>"`
+5. **sohbet** — döküm yenilenir, özet yazılmış ve son mesaja kadar güncel olmalıdır; gerekmiyorsa `--sohbet-yok "<neden>"`
 6. **durum** — `CONTEXT.md` ve `docs/handoff.md` bu oturumda güncellenmiş olmalıdır
 7. **durum commit'i**
 8. **gönder** — iş dalı yalnız yerel ağdaki depoya gider; internetteki depo için `--push <ad>`, göndermeden kapatmak için `--push-yok "<neden>"`
@@ -99,7 +99,19 @@ Sürüm dalına birleştirme ve etiket bu zincirde yoktur; onlar `kit.mjs sprint
 
 ## Sohbet kaydı
 
-`kit.mjs sohbet kaydet --ad <konu>` tam dökümü `.agentwork/sohbet/` altına (git dışı) yazar ve `docs/sohbet/` altında özet iskeleti açar. Döküm her checkpoint'te yenilenir, böylece kapatılmadan biten oturum da izlenebilir. Ham kayıt şimdilik yalnız Claude Code'dan okunur; diğer araçlarda özet elle yazılır. Okumayı kapatmak için `KEEL_SOHBET=0`.
+`kit.mjs sohbet kaydet --ad <konu>` tam dökümü `.agentwork/sohbet/` altına (git dışı) yazar ve `docs/sohbet/` altında özet iskeleti açar. Kapatılmadan biten oturum da kayıtlı kalır, çünkü dökümü araç kendisi yazdırır (ADR 0042):
+
+| Araç | Düzey | Ne olur |
+|---|---|---|
+| Claude Code | otomatik | Her yanıttan sonra, bağlam sıkıştırılmadan önce ve oturum biterken yazılır |
+| Codex | otomatik | Aynısı; proje güvenilir işaretli olmalı, yeni hook'u bir kez onaylamalısın |
+| Kiro, Devin, Antigravity | hatırlatmalı | Döküm alınamaz; özeti ajan yazar, `kapat` boş özeti geçirmez |
+
+Bu yazım model çağırmaz, sohbete bir şey eklemez, token harcamaz. Düzeyi açılış raporu söyler.
+
+Özeti yalnız ajan yazabilir. Özetten sonra yeni mesaj geldiyse `kapat` ve sürüm durur: `kit.mjs sohbet yeni` işlenmemiş mesajları gösterir, özet güncellenir, `kit.mjs sohbet islendi` işaretler.
+
+Okumayı kapatmak için `KEEL_SOHBET=0`.
 
 Bilinen sır kalıpları, e-posta ve IP maskelenir; düz kelimeden oluşan parola tanınmaz. Dökümü git'e almadan önce oku.
 

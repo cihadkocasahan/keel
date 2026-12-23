@@ -5,6 +5,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Sohbet kaydı kendiliğinden (ADR 0042):** Claude Code ve Codex'te hook her yanıtta dökümü yazar (yerel, maskeli, token harcamaz); özet son kullanıcı mesajının gerisindeyse `kapat` ve sürüm durur. Her adaptör kayıt düzeyini yazar. Alt ajan raporu artık kullanıcı mesajı sayılmaz. (T-20261223-10)
 - **Kayıtlı kimlikten farklı adla commit yok (ADR 0034):** makine kaydından farklı bir insan adı (genel git ayarı, ortam değişkeni, `--author`) commit'i durdurur; geçiş yalnız o depo ve o kimlik için `committer --onayla --by <kullanıcı>`. (T-20261223-11)
 
 ## [0.49.0] - 2026-12-23

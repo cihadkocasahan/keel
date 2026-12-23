@@ -46,4 +46,5 @@ Kilitli kararlar bu klasörde numaralı olarak tutulur. Yeni karar: `node script
 - [ADR 0039 — Belge ve paylaşım kapısı](0039-belge-ve-paylasim-kapisi.md) · Kabul edildi
 - [ADR 0040 — Yetenek kurulumu: önce ajan karar verir, dış kaynak kullanıcıya sorulur](0040-yetenek-kurulumu.md) · Kabul edildi
 - [ADR 0041 — İş birimi ve sürüm kapıları: kayıtsız iş ve onaysız sürüm geçmez](0041-is-birimi-ve-surum-kapilari.md) · Kabul edildi
+- [ADR 0042 — Sohbet kaydı: hook ile döküm, eski özet denetimi, araca göre düzey](0042-sohbet-kaydi-hook-ile-dokum-eski-ozet-denetimi-araca-gore-duzey.md) · Kabul edildi
 <!-- adr:list:end -->

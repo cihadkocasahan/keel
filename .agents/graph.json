@@ -291,6 +291,13 @@
       "path": "docs/adr/0041-is-birimi-ve-surum-kapilari.md"
     },
     {
+      "id": "ADR-0042",
+      "type": "adr",
+      "title": "Sohbet kaydı: hook ile döküm, eski özet denetimi, araca göre düzey",
+      "status": "accepted",
+      "path": "docs/adr/0042-sohbet-kaydi-hook-ile-dokum-eski-ozet-denetimi-araca-gore-duzey.md"
+    },
+    {
       "id": "Q-001",
       "type": "queue",
       "title": "adopt/upgrade: agent-conventions biçimli AGENTS.md tanima + eski scripts/*.ps1 normalizasyonu",
@@ -782,6 +789,41 @@
     {
       "from": "ADR-0041",
       "to": "SPR-005",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0042",
+      "to": "ADR-0018",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0042",
+      "to": "ADR-0018",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0042",
+      "to": "ADR-0036",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0042",
+      "to": "ADR-0036",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0042",
+      "to": "ADR-0038",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0042",
+      "to": "ADR-0038",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0042",
+      "to": "Q-027",
       "kind": "refs"
     },
     {

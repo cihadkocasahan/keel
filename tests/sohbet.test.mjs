@@ -1,10 +1,10 @@
 // sohbet.test.mjs — sohbet kaydı: ayrıştırma, maske, kayıpsızlık, yeniden çalıştırma.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { chatProblems, maskChat, saveChat } from '../scripts/lib/sohbet.mjs';
+import { chatHook, chatHookError, chatProblems, maskChat, pendingMessages, runSohbetCli, saveChat, staleSummary } from '../scripts/lib/sohbet.mjs';
 
 // Parçalı yazılır: paylaşım taraması test verisini gerçek adres sanmasın.
 const MAIL = ['kisi', 'firma.com.tr'].join('@');
@@ -60,3 +60,73 @@ test('maske: anahtar ve e-posta gizlenir, düz cümle kalır', () => {
   assert.ok(!t.includes('Abcd1234Xyz') && !t.includes(MAIL));
   assert.ok(t.includes('parolası açık bırakılmış'));
 });
+
+const say = (src, text, at) => appendFileSync(src, line({ type: 'user', timestamp: at, sessionId: 's-1', message: { role: 'user', content: text } }) + '\n');
+
+test('hook dökümü yazar, çıktı vermez; alt ajan raporu kullanıcı sayılmaz; hata konuşmayı durdurmaz', () => withChat(({ root, src }) => {
+  say(src, '<agent-message from="x">ALT_RAPOR</agent-message>', '2026-12-23T01:01:00.000Z');
+  const out = [];
+  const hook = (input, env = {}) => runSohbetCli({ root, _: ['hook'], input, env, log: (x) => out.push(x), err: (x) => out.push(x) });
+  const dir = path.join(root, '.agentwork/sohbet');
+  assert.equal(hook({ transcript_path: src, hook_event_name: 'Stop' }, { KEEL_SOHBET: '0' }), 0);
+  assert.ok(!existsSync(dir), 'kapalıyken yazmaz');
+  assert.equal(hook({ transcript_path: src, hook_event_name: 'Stop' }), 0);
+  const dump = readdirSync(dir).find((f) => f.endsWith('-dokum.md'));
+  const text = readFileSync(path.join(dir, dump), 'utf8');
+  assert.match(text, /## Alt ajan · [^\n]*\n\nALT_RAPOR/);
+  assert.ok(!existsSync(path.join(root, 'docs/sohbet')), 'hook özet açmaz');
+  assert.equal(hook({ transcript_path: src + '.yok', hook_event_name: 'Stop' }), 0);
+  assert.match(chatHookError(root), /ham kayıt yok/);
+  hook({ transcript_path: src, hook_event_name: 'SessionEnd' });
+  assert.equal(chatHookError(root), '', 'başarılı yazım hatayı siler');
+  assert.equal(hook(null), 0);
+  assert.deepEqual(out, []);
+  // Kimliğini ortama yazmayan araçta sohbet, hook'un bıraktığı izden bulunur.
+  assert.equal(saveChat(root, { env: { CLAUDE_CONFIG_DIR: path.join(root, 'yok') }, summary: false }).id, 's-1');
+}));
+
+test('dökümü git\'e alan projede hook yalnız yerele yazar', () => withChat(({ root, src }) => {
+  writeFileSync(path.join(root, 'agent.config.json'), '{"sohbet":{"dokum":"git"}}\n');
+  chatHook(root, { transcript_path: src, hook_event_name: 'Stop' }, {});
+  assert.ok(!existsSync(path.join(root, 'docs/sohbet')));
+  assert.ok(readdirSync(path.join(root, '.agentwork/sohbet')).some((f) => f.endsWith('-dokum.md')));
+}));
+
+test('özet geride kalınca bulgu verir; değişmeyen özet işlendi sayılmaz', () => withChat(({ root, src }) => {
+  const cli = (...a) => runSohbetCli({ root, _: a, kaynak: src, env: {}, log: () => {}, err: () => {} });
+  const file = path.join(root, saveChat(root, { source: src, env: {} }).summary);
+  assert.equal(cli('islendi'), 2, 'boş özet işlenmiş sayılmaz');
+  writeFileSync(file, readFileSync(file, 'utf8').replaceAll('(doldurulacak)', 'yazıldı'));
+  assert.equal(staleSummary(root, { source: src }).length, 1, 'işaretsiz özet geridedir');
+  assert.equal(cli('islendi'), 0);
+  assert.deepEqual(staleSummary(root, { source: src }), []);
+  say(src, 'Sonradan gelen istek', '2026-12-23T02:00:00.000Z');
+  assert.deepEqual(pendingMessages(root, { source: src }).pending.map((x) => x.text), ['Sonradan gelen istek']);
+  assert.match(staleSummary(root, { source: src })[0], /1 kullanıcı mesajı/);
+  assert.equal(cli('islendi'), 2, 'özet değişmeden işlendi denmez');
+  assert.equal(runSohbetCli({ root, _: ['islendi'], kaynak: src, neden: 'yalnız teşekkür', env: {}, log: () => {} }), 0);
+  say(src, 'Bir istek daha', '2026-12-23T03:00:00.000Z');
+  writeFileSync(file, readFileSync(file, 'utf8') + '\nek karar\n');
+  assert.equal(cli('islendi'), 0);
+  assert.deepEqual(staleSummary(root, { source: src }), []);
+  assert.equal(readFileSync(file, 'utf8').match(/islendi:/g).length, 1);
+}));
+
+test('Codex kaydı: kullanıcı ve ajan mesajları; aracın eklediği bağlam kullanıcı sayılmaz', () => withChat(({ root, src }) => {
+  const at = '2026-12-23T01:00:00.000Z';
+  const msg = (role, kinds, ...texts) => line({ timestamp: at, type: 'response_item', payload: { type: 'message', role, content: texts.map((text) => ({ type: 'input_text', text })), internal_chat_message_metadata_passthrough: { content_item_kinds: kinds } } });
+  writeFileSync(src, [
+    line({ timestamp: at, type: 'session_meta', payload: { session_id: 'c-1' } }),
+    msg('developer', [], 'GELISTIRICI'),
+    msg('user', ['agents_md.instructions'], '# AGENTS.md BAGLAM'),
+    msg('user', undefined, '<environment_context>ORTAM'),
+    msg('user', ['user.text'], 'Codex isteği'),
+    line({ timestamp: at, type: 'response_item', payload: { type: 'custom_tool_call', name: 'shell', input: 'GIZLI_KOMUT' } }),
+    msg('assistant', ['unknown'], 'Codex yanıtı'),
+  ].join('\n') + '\n');
+  const r = saveChat(root, { source: src, env: {}, summary: false });
+  assert.deepEqual([r.id, r.users, r.agents, r.missing], ['c-1', 1, 1, 0]);
+  const text = readFileSync(path.join(root, r.dump), 'utf8');
+  assert.match(text, /Codex isteği[\s\S]*Yapılan işlemler \(1\)[\s\S]*Codex yanıtı/);
+  assert.doesNotMatch(text, /GELISTIRICI|BAGLAM|ORTAM|GIZLI_KOMUT/);
+}));
