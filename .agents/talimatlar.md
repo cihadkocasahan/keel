@@ -251,3 +251,15 @@
 - **Bitti ölçütü:** Testler yeşil, linux komutu gerçek Docker'da denendi
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 09:48
+
+## T-20261223-17 · bitti
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** Keelin readme sinde keel kit gibi mi yazsak, anlaşılıyor mu ne iş yaptığı
+- **Anlaşılan:** README başlığı ve ilk bölümü ne işe yaradığını ilk okuyuşta anlatsın
+- **Plan:** Başlık, ilk cümle, Keel nedir bölümü, yeni komutlar; tr ve en
+- **Bitti ölçütü:** verify ve doc-check temiz, iki dil aynı içerikte
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 09:50
+- **Sonuç:** Başlık Keel Kit; giriş sadeleşti, iki dilde
+- **Kanıt:** README.md, README.en.md

@@ -2,11 +2,11 @@
   <img src="assets/logo.svg" alt="Keel" width="160">
 </p>
 
-<h1 align="center">Keel</h1>
+<h1 align="center">Keel Kit</h1>
 
 <p align="center">
-  <b>A shared working kit and factory for projects developed with agentic AI.</b><br>
-  A structure where any agent knows where to start, which template to fill, and when work is "done".
+  <b>A ready-made way of working for projects built with AI agents.</b><br>
+  The agent knows where it left off, skips no step and finishes with proof; decisions stay with you.
 </p>
 
 <p align="center">
@@ -19,12 +19,11 @@
 
 ## What is Keel?
 
-Keel is a **kit** and **factory** designed so that **any agent** entering a folder (Claude Code, Codex, Copilot, Gemini CLI, Cursor, Devin…) can work without extra explanation:
+Keel is a **kit** you install into a project: rules, templates, checklists and the commands that enforce them. Whichever agent you use (Claude Code, Codex, Kiro, Devin, Cursor), it reads the same setup, so work does not have to be explained again when a project moves from one agent to another.
 
-- **Kit** — hosts the working order: agent contract (`AGENTS.md`), rules, personas, templates, skills, teams, verification scripts.
-- **Factory** — projects are derived from this kit and live outside it; a single command can clone the kit itself into a new "sub-kit".
+You say what you want. Keel shows the agent where things stand, what to do next and what is missing, and it stops the commit when a test, a document or an approval is missing.
 
-Core idea: *documents are never written by hand — they are produced via template + Q&A + machine verification.* The `@id` anchors in templates are checked by `kit.mjs verify`, so a "filled-looking but empty" document cannot be produced.
+Every project you create inherits this setup, adapts it to its own needs and is updated with one command when the kit improves. Keel itself is developed under the same rules.
 
 ## Why does it exist?
 
@@ -97,6 +96,9 @@ Details: [Installation](#installation) · [Commands](#commands)
 | Decide on skills, plugins, MCP servers, teams, hooks, permissions, evals and more; reopened when the project changes | `kit.mjs yetenek list` · `karar` · `ekle` |
 | Keep decisions and the work queue | `kit.mjs karar` · `queue` · `adr` |
 | Save a chat summary and transcript; in Claude Code and Codex the transcript is written automatically | `kit.mjs sohbet kaydet --ad <topic>` |
+| Is this the kit or a product, in which situation, upgraded when | `kit.mjs kimlik` |
+| Record a lesson together with its fix | `kit.mjs ders add` · `ders check` |
+| Try the tests in a local Linux container (Docker optional) | `kit.mjs linux -- "<test>"` |
 | See unreleased work, the proposed version and missing conditions | `kit.mjs surum` |
 | Several agents at once | `kit.mjs session start` (scope lock, separate worktree) |
 
