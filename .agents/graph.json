@@ -441,7 +441,7 @@
       "id": "Q-022",
       "type": "queue",
       "title": "0.49.0 adayını doğrula: tüm testler, denetimler, altı durum denemesi, bağımsız inceleme",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {

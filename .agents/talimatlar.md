@@ -147,7 +147,7 @@
 - **Sonuç:** Altı terim ve adlandırma kuralları; kimlik ve durum denetiminin kodu Q-020'de
 - **Kanıt:** c95de3c
 
-## T-20261223-08 · açık
+## T-20261223-08 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** epey ekleme yaptık, işler bitince Keel'i doğrulamalıyız
@@ -156,3 +156,5 @@
 - **Bitti ölçütü:** Testler ve denetimler yeşil, altı durum denendi, inceleme bulguları düzeltildi ya da sıraya yazıldı
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 07:00
+- **Sonuç:** 292/292 test, denetimler temiz, altı durum denendi, on inceleme bulgusunun dokuzu kodda düzeltildi, biri belgede sınır olarak yazıldı; new-kit eksiği giderildi
+- **Kanıt:** 94355dd

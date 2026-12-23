@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-23
-- **Son iş:** [milestone sprint-005] chore: close sprint 005
+- **Son iş:** iş birimi ve sürüm kapıları, bağımsız inceleme düzeltmeleri (ADR 0041, sprint 005)
 - **Durum:** develop 0.49.0 hazır, sürüm çıkmadı; master ve GitHub `v0.48.3`'te. Kitin kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
