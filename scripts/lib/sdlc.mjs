@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { readStrategy, STRATEGIES } from './branch.mjs';
-import { baseFor, talimatFindings, workFindings, workIds } from './is-birimi.mjs';
+import { baseFor, closingRecordFindings, talimatFindings, workFindings, workIds } from './is-birimi.mjs';
 
 export const WORK_TYPES = ['feat', 'fix', 'refactor', 'perf'];
 
@@ -49,7 +49,8 @@ export function commitMessageFindings(text, { root = '', hook = false } = {}) {
     if (['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'REBASE_HEAD'].some(ref) || !ref('HEAD')) return [];
     const base = baseFor(root, body);
     const line = (key) => [...body.matchAll(new RegExp(`^${key}: (.+)$`, 'gm'))].map((m) => m[1]).join(' ');
-    out.push(...talimatFindings(root, line('Talimat').match(/T-\d{8}-\d{2,3}/g) ?? [], { base }));
+    const linked = line('Talimat').match(/T-\d{8}-\d{2,3}/g) ?? [];
+    out.push(...talimatFindings(root, linked, { base }), ...closingRecordFindings(root, linked, { base }));
     if (WORK_TYPES.includes(commitType(body)) && !/^(Trivial|Milestone): \S/m.test(body)) out.push(...workFindings(root, workIds(line('Work')), { base }).map((x) => `${x} (gövdeye "Work: <kimlik>" ya da "Trivial: <neden>"; checkpoint kendisi yazar)`));
   }
   if (AUTOMATIC.test(body)) return out;

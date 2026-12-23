@@ -9,6 +9,9 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 - **Kapalı talimata commit yok (ADR 0041):** kapanmış ya da defterde olmayan kayda bağlanan commit durur; `talimat ac` aynı işi yeniden açar. Kaydı kapatan commit, birleştirme, geri alma ve `--amend` geçer. (T-20261223-05)
 - **Sürüm kuralı ve kapısı (ADR 0041):** `kit.mjs surum` numarayı commit türünden önerir (düzeltme yama, özellik ara, yalnız belge sürüm yok). `sprint close` kullanıcının kayıtlı onayı, CHANGELOG, yeşil test, CI ve yükseltme beyanı olmadan sürüm çıkarmaz; elle atılan onaysız etiket kapanışta yakalanır. (T-20261223-05)
 - **Açılışta yayımlanmamış iş:** sürüm dalına gitmemiş özellik ve düzeltmeler sayısıyla görünür. 0.49.0 göçü denetimin başlangıç anını yazar, eski commit'leri sormaz. (T-20261223-05)
+- **Bağımsız inceleme düzeltmeleri:** kapalı sprintten sürüm çıkarken kapılar yeniden koşar; yarım kalan kapanış commit'i tamamlanır; konusu değişen `--amend` ve rebase edilmiş eski iş yanlış durdurulmaz; kapanan kayda defter dosyası olmadan commit bağlanmaz. (T-20261223-08)
+- **Türeyen kit kapıları kaybediyordu:** `new-kit` hook, göç, mod ve ayar dosyalarını da taşır; türeyen kitin ürünü denetimden geçer. (T-20261223-08)
+- **README:** neden var ve nerede durur bölümleri, şemasıyla (Türkçe ve İngilizce). (T-20261223-08)
 - **Terminoloji:** ürün, künye, miras, uyarlama ve iş birimi sözlükte; dil modelinin yanlış okumasını önleyen adlandırma kuralları eklendi. (T-20261223-07)
 - **0.48.x için geriye dönük kayıt:** o sürümlerde atlanan planlama adımları ve nedenleri tek kayıtta. (T-20261223-06)
 

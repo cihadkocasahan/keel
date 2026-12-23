@@ -26,6 +26,37 @@ Keel, klasöre giren **herhangi bir ajanın** (Claude Code, Codex, Copilot, Gemi
 
 Temel fikir: *doküman elle yazılmaz, şablon + soru-cevap + makine doğrulaması ile üretilir.* Şablonlardaki `@id` anchor'ları `kit.mjs verify` tarafından denetlenir; "doldurulmuş görünen ama boş" doküman üretilemez.
 
+## Neden var?
+
+Yapay zekâ ajanları hızlı kod yazar ama unutur, atlar ve "bitti" demeyi sever. Keel bunları önlemek için var:
+
+| Yaşanan sorun | Keel ne yapar? |
+|---|---|
+| Yeni sohbet, dün ne yapıldığını bilmez | Durumu ve sıradaki işi projede saklar, başlarken gösterir |
+| Ajan isteği yanlış anlar, sonradan fark edilir | Ne istediğini ve ne anladığını baştan yazdırır |
+| Test koşmadan "bitti" der | Başarılı test sonucu yoksa kodu kaydettirmez |
+| Kod değişir, belge eski kalır | Yeni özelliği belgesi olmadan geçirmez |
+| Sormadan sürüm çıkarır | Sürüm için senin onayını ister |
+| Her projede düzen baştan kurulur | Aynı düzeni tek komutla kurar ve günceller |
+
+## Nerede durur?
+
+Sen istersin, ajan yapar, Keel yol gösterir ve sonucu denetler:
+
+```mermaid
+flowchart LR
+    U["Sen<br>istersin"] --> A["Ajan<br>yapar"]
+    A --> G{"Denetim<br>test, belge, onay"}
+    G -->|"geçti"| C["Kayıt<br>commit, sürüm"]
+    G -->|"kaldı: neden ve çözüm"| A
+    K["Keel<br>kurallar ve hafıza"] -.-> A
+    K -.-> G
+```
+
+Keel bir ajan ya da yapay zekâ modeli değildir. Claude Code, Codex, Kiro gibi zaten kullandığın aracın yanında, projenin içinde duran dosya ve komutlardır.
+
+Her şeyi de bilemez: ajanın seni doğru anladığını ya da testin yeterli olduğunu ölçemez. Sınırlar [Çalışma düzeni](docs/calisma-duzeni.md) sayfasında yazılı.
+
 ## Hızlı başlangıç
 
 ```bash

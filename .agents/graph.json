@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 21,
+  "queueLastId": 25,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -419,7 +419,7 @@
     {
       "id": "Q-019",
       "type": "queue",
-      "title": "Komut çıktılarını kısalt: yeşilde tek satır, kırmızıda yalnız hatalar, tam log dosyada; önce hangi komutun ne kadar çıktı bastığını ve oturum başı token maliyetini ölç",
+      "title": "Tüm Keel'in token ekonomisi: oturum başı toplam yükü ölç (açılış raporu, AGENTS.md, skill açıklamaları, ürüne giden temel paket, komut çıktıları), pahalı olanı küçült, bütçe koy. Komut çıktıları: yeşilde tek satır, kırmızıda yalnız hatalar, tam log dosyada; önce hangi komutun ne kadar çıktı bastığını ve oturum başı token maliyetini ölç",
       "status": "later",
       "path": ".agents/queue.md"
     },
@@ -434,6 +434,34 @@
       "id": "Q-021",
       "type": "queue",
       "title": "MCP 2026-07-28 uyumu: yeni sürüm initialize el sıkışmasını ve oturumu kaldırdı; mcp/kit-server.mjs yeni ve eski istemciyle denensin",
+      "status": "later",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-022",
+      "type": "queue",
+      "title": "0.49.0 adayını doğrula: tüm testler, denetimler, altı durum denemesi, bağımsız inceleme",
+      "status": "active",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-023",
+      "type": "queue",
+      "title": "Hazır çözüm değerlendirmesi: Keel'in her ihtiyacı (token ekonomisi, depo haritalama, bellek, ölü kod, belge sitesi, iş sırası…) için kendi kodumuz mu, hazır araç mı; ölçüt: lisans, bağımlılık, platform, güvenlik, bakım, token kazancı. Q-019 ve Q-020 bu sonucu kullansın. Kısıt (kullanıcı): dış araç isteğe bağlı; seçenekler önerilen araç, kendi aracı, alternatif, hiçbiri; hiçbiri seçilince Keel eksiksiz çalışır; kendiliğinden kurulmaz; sürüm takibi ve hizalama yükü değerlendirmeye girer",
+      "status": "later",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-024",
+      "type": "queue",
+      "title": "Yeni Keel sürümü uyarısı: açılış uzak depodaki sürüm etiketlerine günde en çok bir kez, kısa zaman aşımıyla baksın, tek satır uyarsın; internet yoksa sessiz, durdurmaz, kendiliğinden güncellemez, kapatılabilir; proje bilgisi göndermez",
+      "status": "later",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-025",
+      "type": "queue",
+      "title": "Kayıt arşivi: sürüm çıkınca o sürümde kapanan sprint, iş ve talimat sürüm klasörüne taşınsın; açık işler tek yerde; kimlikler değişmesin, kapılar ve bağ haritası arşive de baksın",
       "status": "later",
       "path": ".agents/queue.md"
     },
@@ -822,6 +850,11 @@
     {
       "from": "Q-020",
       "to": "ADR-0040",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-022",
+      "to": "ADR-0041",
       "kind": "refs"
     },
     {

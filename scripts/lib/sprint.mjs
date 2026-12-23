@@ -199,14 +199,18 @@ export async function closeSprint(kitRoot, root, value, { dryRun = false, noRele
   const gated = repo && !noRelease && sdlcSettings(root).enforce;
   const tagName = tag || entry.tag || (gated && unreleased(root)?.oneri) || `sprint-${no}`;
   const heading = tagName.replace(/^v(?=\d)/, '');
+  const statement = kanit || entry.kanit || '';
   const releaseBlocked = () => {
-    const p = gated ? releaseProblems(root, { tag: tagName, kanit }) : [];
+    const p = gated ? releaseProblems(root, { tag: tagName, kanit: statement }) : [];
     if (p.length) { log(`sürüm şartları eksik (${tagName}; sürüm istenmiyorsa --no-release):`); for (const x of p) log(`  - ${x}`); }
     return p.length > 0;
   };
   // Sürüm adımı dal değiştirir: paralel oturum varken ortak ağacın altından dal çekilmez (ADR 0025).
   if (repo && !dryRun && !noRelease) assertNoActiveSessions(root, 'sprint kapanışı');
 
+  const dirtyFiles = () => git(root, ['status', '--porcelain', '--', '.']).stdout.split(/\r?\n/).filter(Boolean);
+  const own = (l) => [STATE, 'CHANGELOG.md'].find((f) => l.slice(3).replace(/"/g, '').endsWith(f));
+  const refuseDirty = (list) => { if (list.length) throw fail(`commit edilmemiş değişiklik var (${list.length}); önce checkpoint ile kaydet:\n  ${list.slice(0, 5).join('\n  ')}`); };
   const commitClose = async ({ rolled, message: text }) => {
     const { checkpoint } = await import('./checkpoint.mjs');
     const cp = await checkpoint(kitRoot, { project: root, cwd: root, files: rolled ? [STATE, 'CHANGELOG.md'] : [STATE], milestone: `sprint-${no}`, skipGates: true, internal: true, message: text }, log);
@@ -216,15 +220,24 @@ export async function closeSprint(kitRoot, root, value, { dryRun = false, noRele
 
   if (entry.status === 'closed') {
     // Önceki kapanışta sürüm adımı kaldıysa yalnız onu yeniden dener.
+    // Yarım kalan kapanış: kayıt yazılmış, commit'i atılamamış. Önce o tamamlanır.
+    if (repo && !dryRun && dirtyFiles().some((l) => own(l) === STATE)) {
+      log(`sprint ${no}: önceki kapanışın commit'i eksik, tamamlanıyor`);
+      if (await commitClose({ rolled: dirtyFiles().some((l) => own(l) === 'CHANGELOG.md'), message: message || `chore: close sprint ${no}` }) !== 0) return 1;
+    }
     const tagged = entry.tag && ok(git(root, ['rev-parse', '--verify', '--quiet', `refs/tags/${entry.tag}`]));
     if (!repo || noRelease || tagged) { log(`sprint ${no} zaten kapalı (${entry.closedAt}).`); return 0; }
     log(`sprint ${no} kapalı; ${entry.tag ? 'sürüm adımı yeniden deneniyor' : 'sürüm hazırlanıyor'}`);
     if (currentBranch(root) !== s.work) throw fail(`sürüm iş dalından yapılır: ${s.work} (şu an ${currentBranch(root)})`);
     if (releaseBlocked()) { log(`SPRINT ${no}: sürüm çıkmadı.`); return 1; }
+    // Kapanıştan sonra yeni iş girmiş olabilir: ağaç temiz, kapılar yeniden yeşil olmalı.
+    refuseDirty(dirtyFiles());
+    log('kapılar:');
+    if ((await runGates(root, no, { log, runner })).some((g) => !g.ok)) { log(`SPRINT ${no}: kapılar kırmızı — sürüm çıkmadı.`); return 1; }
     if (dryRun) { log(`DRY-RUN: ${tagName} çıkabilir; bir şey yazılmadı.`); return 0; }
     // Sürümsüz kapanışta [Unreleased] yerinde kalır; sürüm çıkarken numarasını alır.
     if (entry.tag !== tagName) {
-      Object.assign(entry, { tag: tagName, ...(kanit ? { kanit } : {}) });
+      Object.assign(entry, { tag: tagName, ...(statement ? { kanit: statement } : {}) });
       writeState(root, state);
       const cp = await commitClose({ rolled: rollChangelog(root, heading), message: message || `chore(release): ${heading}` });
       if (cp !== 0) return 1;
@@ -239,7 +252,7 @@ export async function closeSprint(kitRoot, root, value, { dryRun = false, noRele
     if (branch !== s.work) throw fail(`sprint kapanışı iş dalında yapılır: ${s.work} (şu an ${branch || 'ayrık HEAD'})`);
     const dirty = git(root, ['status', '--porcelain']).stdout.split(/\r?\n/).filter(Boolean)
       .filter((l) => !l.slice(3).replace(/"/g, '').startsWith(STATE));
-    if (dirty.length) throw fail(`commit edilmemiş değişiklik var (${dirty.length}); önce checkpoint ile kaydet:\n  ${dirty.slice(0, 5).join('\n  ')}`);
+    refuseDirty(dirty);
   }
   log('kapılar:');
   const gates = await runGates(root, no, { log, runner });

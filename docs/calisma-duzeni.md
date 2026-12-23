@@ -38,7 +38,7 @@ Gerekçeler commit gövdesine yazılır, sonradan bulunabilir. Kod şunları öl
 
 ## İş birimi
 
-Checkpoint aktif işi ve açık sprint'i commit gövdesine kendisi yazar (`Work: Q-007, SPR-002`); başka işe bağlamak için `--work Q-NNN`. Düz `git commit` atarken bu satırı sen yazarsın. Küçük düzeltme sprint istemez, sıradaki bir kayıt yeter. Kaydı kapatan commit, birleştirme, geri alma ve `--amend` durmaz.
+Checkpoint aktif işi ve açık sprint'i commit gövdesine kendisi yazar (`Work: Q-007, SPR-002`); başka işe bağlamak için `--work Q-NNN`. Düz `git commit` atarken bu satırı sen yazarsın. Küçük düzeltme sprint istemez, sıradaki bir kayıt yeter. Kaydı kapatan commit (defter dosyası içindeyse), birleştirme, geri alma ve `--amend` durmaz.
 
 ## Sürüm
 
@@ -58,7 +58,7 @@ kit.mjs karar add --class kullanici --what "v1.5.0 sürümü" --kapsam surum/v1.
 kit.mjs sprint close 004 --kanit "CI: <koşu>; yükseltme: <deneme>" --dry-run
 ```
 
-Onay yoksa sprint `--no-release` ile kapanır ve `CHANGELOG.md` girdileri `[Unreleased]` altında kalır. Onay gelince aynı sprint `--tag v1.5.0` ile sürüme çevrilir.
+Onay yoksa sprint `--no-release` ile kapanır ve `CHANGELOG.md` girdileri `[Unreleased]` altında kalır. Onay gelince aynı sprint `--tag v1.5.0` ile sürüme çevrilir; temiz ağaç istenir ve sprint kapıları yeniden koşar. `git merge` ile elle birleştirilen iş durdurulmaz, açılışta etiketsiz iş olarak görünür.
 
 ## Seçimler
 

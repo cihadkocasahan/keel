@@ -35,7 +35,7 @@ Geçmiş denetimi `sdlc.isBirimi` anından başlar; 0.49.0 göçü bu anı yazar
 <!-- @id:CONSEQUENCES @required:true -->
 - Olumlu: iş, istek ve sürüm birbirine geri izlenir; yayımlanmamış iş her açılışta görünür.
 - Olumsuz: iş kodu yazmadan önce sıraya kayıt gerekir; `sprint close` artık sürüm için ek onay ve kanıt ister.
-- Sınır: kod, onayı kullanıcının gerçekten verdiğini, ayrı isteğin yeni kayıt gerektirdiğini, commit türünün doğru seçildiğini, CI ve yükseltme beyanının doğruluğunu ölçemez. `--trivial` kötüye kullanılabilir ama iz bırakır. Elle `git merge` ve `git tag` atılırken durdurulmaz, kapanışta yakalanır.
+- Sınır: kod, onayı kullanıcının gerçekten verdiğini, ayrı isteğin yeni kayıt gerektirdiğini, commit türünün doğru seçildiğini, CI ve yükseltme beyanının doğruluğunu ölçemez. `--trivial` kötüye kullanılabilir ama iz bırakır. Elle `git tag` atılırken durdurulmaz, onaysızsa kapanışta yakalanır; elle `git merge` hiçbir yerde durdurulmaz, yalnız etiketsiz iş olarak açılışta görünür. Aynı depoda birden çok proje varsa etiketler ortaktır: alt klasördeki projede etiket denetimi yapılmaz, numara önerisi kardeş projenin etiketine bakabilir.
 <!-- @end -->
 
 ## 5. Bağlar

@@ -139,9 +139,20 @@
 - **Tarih:** 2026-12-23
 - **Söylenen:** AI/LLM gözünden kendi açından terminolojiyi ele alıp kaydedebilirsin
 - **Anlaşılan:** Miras kurgusunda ajanın Keel ile ürünü karıştırmaması için terimler sözlüğe yazılsın; kind değeri kit/project kalsın
+- **Düzeltme:** 2026-12-23: yeniden açıldı — aynı sözlük işine durum kartı eklendi (önceki durum: bitti, Beş terim ve adlandırma kuralları eklendi; kart/künye çelişkisi sözlükte giderildi. Kimlik kurallarının kodu Q-020'de; kanıt: .agents/rules/terminology.md)
 - **Plan:** terminology.md'ye ürün, künye, miras, uyarlama, iş birimi kartları ve ajan için adlandırma kuralları
 - **Bitti ölçütü:** sözlük güncel, verify --strict temiz
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 06:57
-- **Sonuç:** Beş terim ve adlandırma kuralları eklendi; kart/künye çelişkisi sözlükte giderildi. Kimlik kurallarının kodu Q-020'de
-- **Kanıt:** .agents/rules/terminology.md
+- **Sonuç:** Altı terim ve adlandırma kuralları; kimlik ve durum denetiminin kodu Q-020'de
+- **Kanıt:** c95de3c
+
+## T-20261223-08 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** epey ekleme yaptık, işler bitince Keel'i doğrulamalıyız
+- **Anlaşılan:** 0.49.0 adayı uçtan uca doğrulansın; bulunan hatalar düzeltilsin
+- **Plan:** Tüm testler, denetimler, altı durum denemesi, bağımsız inceleme
+- **Bitti ölçütü:** Testler ve denetimler yeşil, altı durum denendi, inceleme bulguları düzeltildi ya da sıraya yazıldı
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 07:00

@@ -27,7 +27,7 @@ import { chatProblems } from './sohbet.mjs';
 import { isCodePath, isUserDoc, userDocGap } from './doc-check.mjs';
 import { runGizliCli, scanRepo, scanStaged, isShared } from './gizli.mjs';
 import { abilityRows, ecosystemRow } from './yetenek.mjs';
-import { commitMessageFindings, commitType, sdlcSettings, WORK_TYPES } from './sdlc.mjs';
+import { commitMessageFindings, commitType, enableSdlc, sdlcSettings, startWorkUnits, WORK_TYPES } from './sdlc.mjs';
 import { unapprovedTags } from './surum.mjs';
 import { loadLedger, openEntries, unrecordedWork } from './talimat.mjs';
 import { binRel, findKit, isKitRoot, isoLocal } from './util.mjs';
@@ -218,7 +218,7 @@ export function steps(root) {
   add('duzeltme', 'plan', 'Yanlış anlaşılan söz düzeltme olarak yazılır', 'beyan', 'talimat duzelt');
   const unit = json(cardFile(root))?.sdlc?.isBirimi ?? '';
   const loose = enforce ? looseCommits(root, unit, ledger) : [];
-  add('sira', 'plan', 'Kod işi sıradaki bir işe (Q) ya da açık sprint\'e (SPR) bağlanır', 'kapi', 'checkpoint, commit-msg, kapanış', loose.length ? `iş birimine bağlanmamış commit: ${loose.slice(0, 5).join(', ')}${loose.length > 5 ? ` … (${loose.length})` : ''}` : '', `${bin} talimat done <T-…> --evidence "<sha>" ile defterde an`);
+  add('sira', 'plan', 'Kod işi sıradaki bir işe (Q) ya da açık sprint\'e (SPR) bağlanır', 'kapi', 'checkpoint, commit-msg, kapanış', loose.length ? `iş birimine bağlanmamış commit: ${loose.slice(0, 5).join(', ')}${loose.length > 5 ? ` … (${loose.length})` : ''}` : enforce && !unit ? 'denetimin başlangıç anı yazılmamış; geçmiş commit ve etiketler denetlenmiyor' : '', unit ? `${bin} talimat done <T-…> --evidence "<sha>" ile defterde an` : `${bin} adim uygula`);
   add('odak', 'plan', 'Tek aktif iş; araya giren istek sıraya girer', 'beyan', 'queue start (ikinci aktif işi reddeder)');
   add('secim', 'plan', 'Mod, profil, dal, paket, yetenek kurulumu ve keşif seçimleri kayıtlı ve uygulanmış', 'kapi', 'kapanış, sürüm');
   add('karar', 'plan', 'Geri alınamaz ya da kapsam değiştiren karar kullanıcıya sorulur', 'beyan', 'karar add; kritik yüzeyde kapı');
@@ -264,11 +264,13 @@ const looseCommits = (root, since, ledger) => commitsMissing(root, since, ledger
 
 function commitsMissing(root, since, ledger, missing) {
   if (!since) return [];
-  const raw = git(root, 'log', '--no-merges', '--min-parents=1', `--since=${since}`, '-n', '500', '--format=%h%x1f%B%x1e', '--', '.');
+  const raw = git(root, 'log', '--no-merges', '--min-parents=1', `--since=${since}`, '-n', '500', '--format=%h%x1f%aI%x1f%B%x1e', '--', '.');
   if (!raw) return [];
   const evidence = ledger.map((e) => `${e.evidence ?? ''} ${e.result ?? ''}`).join(' ');
   return raw.split('\x1e').map((x) => x.trim()).filter(Boolean).flatMap((x) => {
-    const [sha, msg = ''] = x.split('\x1f');
+    const [sha, written, msg = ''] = x.split('\x1f');
+    // Rebase ve cherry-pick commit tarihini yeniler; ölçü işin yazıldığı andır.
+    if (Date.parse(written) < Date.parse(since) || /^\(cherry picked from commit /m.test(msg)) return [];
     return missing(msg) && !evidence.includes(sha) ? [sha] : [];
   });
 }
@@ -365,6 +367,7 @@ export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', j
   }
   if (cmd === 'gizli') return runGizliCli({ root, _: _.slice(1), json: asJson, log });
   if (cmd === 'uygula') {
+    if (sdlcSettings(root).enforce && (enableSdlc(root) || startWorkUnits(root))) log('adim: denetimin başlangıç anı künyeye yazıldı (sdlc.isBirimi)');
     const r = applyMode(root);
     if (r.error) { err(`adim uygula: ${r.error}`); return 2; }
     log(r.changed ? `${WORKFLOW} modla eşitlendi` : 'değişiklik yok');

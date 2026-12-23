@@ -85,6 +85,22 @@ test('team kapıları sırayla: önceki geçmeden sonraki geçmez, kırmızı ko
   assert.deepEqual(ledger().steps.slice(0, 3).map((s) => s.status), ['passed', 'passed', 'pending']);
 }));
 
+test('üçüncü kuşak: türeyen kitin ürünü kapılarıyla kurulur, denetimden geçer ve kendini ürün bilir', () => {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-kusak-'));
+  try {
+    const sub = path.join(tmp, 'alt-kit'), child = path.join(tmp, 'torun');
+    let r = run(['new-kit', 'Alt Kit', '--destination', tmp, '--non-interactive']);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    const files = JSON.parse(readFileSync(path.join(sub, 'payload/payload.json'), 'utf8')).lite.files;
+    assert.deepEqual(Object.values(files).filter((f) => existsSync(path.join(kit, f)) && !existsSync(path.join(sub, f))), [], 'ürüne giden her kaynak türeyen kitte var');
+    r = spawnSync(process.execPath, [path.join(sub, 'scripts/kit.mjs'), 'init', 'Torun', '--path', child, '--stack', 'ts', '--non-interactive'], { encoding: 'utf8', cwd: sub });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.ok(existsSync(path.join(child, '.githooks/commit-msg')));
+    const card = (d) => JSON.parse(readFileSync(path.join(d, 'agent.config.json'), 'utf8'));
+    assert.deepEqual([card(sub).kind, card(child).kind, card(child).sdlc.enforce], ['kit', 'project', true]);
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+});
+
 test('new-kit fabrika kopyası üretir (kind=kit)', () => withProject((root, tmp) => {
   const r = run(['new-kit', 'Veri Kiti', '--destination', path.join(tmp, 'kits'), '--non-interactive', '--root', root]);
   assert.equal(r.status, 0, r.stdout + r.stderr);

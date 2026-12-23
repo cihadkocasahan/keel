@@ -3,23 +3,27 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/kit.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 21 -->
+<!-- queue:last-id 25 -->
 
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
+- [P0] Q-022 0.49.0 adayını doğrula: tüm testler, denetimler, altı durum denemesi, bağımsız inceleme · eklendi 2026-12-23 · başladı 2026-12-23 · refs ADR-0041
 
 ## Sırada
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
-- [P1] Q-020 Eksik denetimi (kit ve ürün): her yetenek alanı için karar, üretici, denetim, deneme, ürüne taşınma ve araç desteği var mı tablosu; boş hücre gerekçesizse uyarı. İlk bilinen boşluklar: plugin/MCP/hook/persona üreticisi, agent new yalnız Claude Code, skill tetiklenme denemesi, temel paketin her projeye gitmesi, AGENTS.md payı · ürün: kural miras, burada yalnız uyarlama), miras ve yerel ayrımını göstersin, tek komut kalsın; kimlik kuralları: tür yalnız künyedeki `kind`tan okunur (`kit`/`project` kalır), kimlik miras alınmaz, köken `parent` alanında durur, üründe miras dosya değişince uyarı, aynı komut Keel ve üründe kendini doğru tanıyor testi; sır, commit kimliği ve kullanıcı onayı hiçbir kuşakta gevşetilemez · eklendi 2026-12-23 · refs ADR-0040 · not: kullanıcı onayladı (2026-12-23), Q-019 öncesi. Özyineli kurgu: tek tanım kitte; Keel aynı tabloyla kendini denetler; ürün miras alır, yerelde ekler ya da gerekçeyle ezer; ürünün ezdiği upgrade ile silinmez; üründen türeyen de aynı kuralla devralır; açılış raporu nerede olduğunu kendisi yazsın (Keel: burada değişen kural ürünlere gider
+- [P1] Q-020 Eksik denetimi (kit ve ürün): her yetenek alanı için karar, üretici, denetim, deneme, ürüne taşınma ve araç desteği var mı tablosu; boş hücre gerekçesizse uyarı. İlk bilinen boşluklar: plugin/MCP/hook/persona üreticisi, agent new yalnız Claude Code, skill tetiklenme denemesi, temel paketin her projeye gitmesi, AGENTS.md payı · ürün: kural miras, burada yalnız uyarlama), miras ve yerel ayrımını göstersin, tek komut kalsın; kimlik kuralları: tür yalnız künyedeki `kind`tan okunur (`kit`/`project` kalır), kimlik miras alınmaz, köken `parent` alanında durur, üründe miras dosya değişince uyarı, aynı komut Keel ve üründe kendini doğru tanıyor testi; sır, commit kimliği ve kullanıcı onayı hiçbir kuşakta gevşetilemez; açılış altı durumu da tanısın (sözlük: Durum), her durumun denemesi olsun; oturum kaydı kimlik, durum ve Keel sürümünü taşısın; bu bilgiler tek zaman çizgisinde birleşsin (kilit, init geçmişi, kapı başlangıç anları), upgrade, denetim ve hizalama kararını o ana göre versin · eklendi 2026-12-23 · refs ADR-0040 · not: kullanıcı onayladı (2026-12-23), Q-019 öncesi. Özyineli kurgu: tek tanım kitte; Keel aynı tabloyla kendini denetler; ürün miras alır, yerelde ekler ya da gerekçeyle ezer; ürünün ezdiği upgrade ile silinmez; üründen türeyen de aynı kuralla devralır; açılış raporu nerede olduğunu kendisi yazsın (Keel: burada değişen kural ürünlere gider
 - [P2] Q-017 checkpoint --milestone doğrudan çağrılınca INDEX kapısında kalıyor: rastgele adlı milestone notu INDEX'i bayatlatıyor; not yazıldıktan sonra INDEX tazelensin, dry-run bunu göstersin · eklendi 2026-12-23
 
 ## Değerlendirilecek
 
 <!-- arada söylenenler: zamanı gelince sıraya al ya da gerekçeyle bırak -->
-- [?] Q-019 Komut çıktılarını kısalt: yeşilde tek satır, kırmızıda yalnız hatalar, tam log dosyada; önce hangi komutun ne kadar çıktı bastığını ve oturum başı token maliyetini ölç · eklendi 2026-12-23
+- [?] Q-019 Tüm Keel'in token ekonomisi: oturum başı toplam yükü ölç (açılış raporu, AGENTS.md, skill açıklamaları, ürüne giden temel paket, komut çıktıları), pahalı olanı küçült, bütçe koy. Komut çıktıları: yeşilde tek satır, kırmızıda yalnız hatalar, tam log dosyada; önce hangi komutun ne kadar çıktı bastığını ve oturum başı token maliyetini ölç · eklendi 2026-12-23
 - [?] Q-021 MCP 2026-07-28 uyumu: yeni sürüm initialize el sıkışmasını ve oturumu kaldırdı; mcp/kit-server.mjs yeni ve eski istemciyle denensin · eklendi 2026-12-23
+- [?] Q-023 Hazır çözüm değerlendirmesi: Keel'in her ihtiyacı (token ekonomisi, depo haritalama, bellek, ölü kod, belge sitesi, iş sırası…) için kendi kodumuz mu, hazır araç mı; ölçüt: lisans, bağımlılık, platform, güvenlik, bakım, token kazancı. Q-019 ve Q-020 bu sonucu kullansın. Kısıt (kullanıcı): dış araç isteğe bağlı; seçenekler önerilen araç, kendi aracı, alternatif, hiçbiri; hiçbiri seçilince Keel eksiksiz çalışır; kendiliğinden kurulmaz; sürüm takibi ve hizalama yükü değerlendirmeye girer · eklendi 2026-12-23
+- [?] Q-024 Yeni Keel sürümü uyarısı: açılış uzak depodaki sürüm etiketlerine günde en çok bir kez, kısa zaman aşımıyla baksın, tek satır uyarsın; internet yoksa sessiz, durdurmaz, kendiliğinden güncellemez, kapatılabilir; proje bilgisi göndermez · eklendi 2026-12-23
+- [?] Q-025 Kayıt arşivi: sürüm çıkınca o sürümde kapanan sprint, iş ve talimat sürüm klasörüne taşınsın; açık işler tek yerde; kimlikler değişmesin, kapılar ve bağ haritası arşive de baksın · eklendi 2026-12-23
 
 ## Bitti
 

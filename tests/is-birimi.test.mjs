@@ -34,7 +34,7 @@ function withProject(fn) {
     const cp = (msg, f, ...x) => { put(f); const extra = x.find((a) => typeof a === 'object')?.files ?? []; return run('checkpoint', `--message=${msg}`, `--files=${[f, ...extra].join(',')}`, '--skip-gates', '--no-docs=deneme', ...x.filter((a) => typeof a === 'string')); };
     const commit = (msg, f) => { put(f); git(root, 'add', '-A'); const r = git(root, 'commit', '-m', msg); return { rc: r.status, out: r.stdout + r.stderr }; };
     const gates = (on) => { const f = path.join(root, 'agent.config.json'); const c = JSON.parse(readFileSync(f, 'utf8')); c.sdlc.enforce = on; writeFileSync(f, JSON.stringify(c, null, 2) + '\n'); };
-    return fn({ root, run, queue, active, talimat, done, cp, commit, gates });
+    return fn({ root, run, put, queue, active, talimat, done, cp, commit, gates });
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 const body = (root) => git(root, 'log', '-1', '--format=%B').stdout;
@@ -74,12 +74,13 @@ test('checkpoint: kapanmış işe bağlanmaz; işi kapatan commit ve küçük i�
   assert.match(body(root), /Trivial: yazım/);
 }));
 
-test('talimat: kapalı ve olmayan kayda bağlanan commit iki kapıda da durur; kapatan, düzelten ve yeniden açılan geçer', () => withProject(({ root, run, talimat, done, cp, commit, gates }) => {
+test('talimat: kapalı ve olmayan kayda bağlanan commit iki kapıda da durur; kapatan, düzelten ve yeniden açılan geçer', () => withProject(({ root, run, put, talimat, done, cp, commit, gates }) => {
   const t = talimat();
   const files = { files: ['.agents/talimatlar.md'] };
   assert.equal(cp('docs: ilk', 'a.txt', files, `--talimat=${t}`).rc, 0);
   done(t);
   assert.equal(commit(`docs: kapatan\n\nTalimat: ${t}`, 'b.txt').rc, 0, 'kaydı aynı commit\'te kapatan geçer');
+  assert.equal(git(root, 'commit', '--amend', '-m', `docs: düzeltilmiş konu\n\nTalimat: ${t}`).status, 0, 'konusu değişen amend geçer');
   const amend = git(root, 'commit', '--amend', '--no-edit');
   assert.equal(amend.status, 0, amend.stderr);
   let r = commit(`docs: geç kalan\n\nTalimat: ${t}`, 'c.txt');
@@ -96,6 +97,15 @@ test('talimat: kapalı ve olmayan kayda bağlanan commit iki kapıda da durur; k
   assert.equal(run('talimat', 'ac', t, '--note', 'eksik kaldı').rc, 0);
   assert.match(readFileSync(path.join(root, '.agents/talimatlar.md'), 'utf8'), /yeniden açıldı — eksik kaldı \(önceki durum: bitti, r; kanıt: e\)/);
   assert.equal(commit(`docs: sürüyor\n\nTalimat: ${t}`, 'd.txt').rc, 0);
+  done(t);
+  assert.equal(commit(`docs: yine kapatan\n\nTalimat: ${t}`, 'e.txt').rc, 0);
+  assert.notEqual(commit(`docs: yine kapatan\n\nTalimat: ${t}`, 'e2.txt').rc, 0, 'aynı konu amend sayılmaz');
+  run('talimat', 'ac', t, '--note', 'son ek'); done(t);
+  put('yan.txt'); git(root, 'add', 'yan.txt');
+  const bare = git(root, 'commit', '-m', `docs: defter dışarıda\n\nTalimat: ${t}`);
+  assert.notEqual(bare.status, 0); assert.match(bare.stderr, /talimatlar\.md bu commit'te yok/);
+  assert.equal(commit(`docs: aynı commit'te açıp kapatan\n\nTalimat: ${t}`, 'f.txt').rc, 0);
+  assert.notEqual(commit(`docs: yine geç kalan\n\nTalimat: ${t}`, 'g.txt').rc, 0);
 }));
 
 test('düz git commit: iş birimi ister; birleştirme, geri alma ve cherry-pick durmaz; atlanan commit kapanışta yakalanır', () => withProject(({ root, run, active, talimat, done, commit }) => {
@@ -123,8 +133,14 @@ test('0.49.0 göçü: başlangıç anını bir kez yazar, öncesini sormaz, kapa
   const f = path.join(root, 'agent.config.json');
   const c = JSON.parse(readFileSync(f, 'utf8')); delete c.sdlc.isBirimi; writeFileSync(f, JSON.stringify(c, null, 2) + '\n');
   git(root, 'add', '-A'); git(root, 'commit', '-q', '--no-verify', '-m', 'fix: eski\n\nTalimat: T-20200101-01');
-  assert.doesNotMatch(closeProblems(root).join('\n'), /sira:/);
+  assert.match(closeProblems(root).join('\n'), /sira: denetimin başlangıç anı yazılmamış/);
   gates(false); assert.equal(startWorkUnits(root), false);
   gates(true); assert.equal(startWorkUnits(root), true); assert.equal(startWorkUnits(root), false);
   assert.ok(Date.parse(JSON.parse(readFileSync(f, 'utf8')).sdlc.isBirimi));
+  assert.doesNotMatch(closeProblems(root).join('\n'), /sira:/);
+  // Rebase eski işin commit tarihini yeniler; yazıldığı an ölçülür.
+  git(root, 'commit', '-q', '--no-verify', '--allow-empty', '-m', 'x');
+  writeFileSync(path.join(root, 'eski.txt'), 'x'); git(root, 'add', '-A');
+  git(root, 'commit', '-q', '--no-verify', '--date=2020-01-01T00:00:00Z', '-m', 'fix: rebase edilmiş\n\nTalimat: T-20200101-01');
+  assert.doesNotMatch(closeProblems(root).join('\n'), /sira:/);
 }));

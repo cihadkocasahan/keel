@@ -2,7 +2,7 @@
 // İkinci bir kayıt düzeni kurmaz: iş sırası (.agents/queue.md), sprint (.agents/sprints.json) ve talimat defteri okunur.
 //   iş birimi : feat, fix, refactor, perf commit'i `Work: Q-NNN` ya da `Work: SPR-NNN` taşır; küçük iş `Trivial: <neden>`.
 //   talimat   : commit kapalı ya da defterde olmayan kayda bağlanamaz.
-// Kapalı sayılma ölçütü: kayıt hem çalışma ağacında hem son commit'te kapalı. Böylece kaydı kapatan commit durmaz.
+// Kapalı sayılma ölçütü: kayıt hem çalışma ağacında hem son commit'te kapalı ve arada yeniden açılmamış. Böylece kaydı kapatan commit durmaz.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -21,7 +21,7 @@ const roots = (root) => [...new Set([root, coordRoot(root)])];
 
 // Metin → Map(kimlik → 'acik' | 'bekleyen' | 'kapali')
 const READERS = {
-  T: [LEDGER_PATH, (t) => parseLedger(t).map((e) => [e.id, e.state === 'açık' ? 'acik' : 'kapali'])],
+  T: [LEDGER_PATH, (t) => parseLedger(t).map((e) => [e.id, e.state === 'açık' ? 'acik' : `kapali${(e.correction?.match(/yeniden açıldı/g) ?? []).length || ''}`])],
   Q: [QUEUE_PATH, (t) => Object.entries(parseQueue(t).sections).flatMap(([sec, s]) => s.items.filter((it) => it.id).map((it) => [it.id, sec === 'Bitti' ? 'kapali' : sec === 'Değerlendirilecek' ? 'bekleyen' : 'acik']))],
   S: [SPRINTS, (t) => { try { return (JSON.parse(t).sprints ?? []).map((s) => [`SPR-${s.no}`, s.status === 'open' ? 'acik' : 'kapali']); } catch { return []; } }],
 };
@@ -35,13 +35,30 @@ export function recordState(root, id, { base = 'HEAD' } = {}) {
   if (live.includes('acik')) return 'acik';
   const before = roots(root).map((r) => states(kind, atRef(r, rel, base)).get(id)).filter(Boolean);
   if (live.includes('bekleyen')) return 'bekleyen';
-  if (before.includes('kapali')) return 'kapali';
-  // Önce açıktı ya da hiç commit'lenmemişti: bu commit kapatıyor.
+  // `kapaliN`: N kez yeniden açılıp kapanmış talimat; sayı değiştiyse bu commit yeniden açıp kapatıyor.
+  const closed = before.filter((s) => s.startsWith('kapali'));
+  if (closed.length && live.every((s) => closed.includes(s))) return 'kapali';
+  // Önce açıktı, yeniden açıldı ya da hiç commit'lenmemişti: bu commit kapatıyor.
   return before.length || live.length ? 'acik' : 'yok';
 }
 
+// Kayıt bu değişiklikte kapanıyorsa dosyası da commit'te olmalı; yoksa kapanmış kayda sınırsız commit bağlanır.
+export function closingRecordFindings(root, ids, { base = 'HEAD' } = {}) {
+  if (roots(root).length > 1) return []; // izole oturumun kaydı ana ağaçta commit'lenir
+  const staged = (git(root, '-c', 'core.quotePath=false', 'diff', '--cached', '--name-only', '--relative', base) ?? '').split('\n');
+  return ids.flatMap((id) => {
+    const [rel] = READERS[id[0]];
+    const s = states(id[0], onDisk(root, rel)).get(id) ?? '';
+    return s.startsWith('kapali') && recordState(root, id, { base }) === 'acik' && !staged.includes(rel)
+      ? [`${id} kapatılmış ama ${rel} bu commit'te yok — dosyayı commit'e ekle ya da kaydı yeniden aç`] : [];
+  });
+}
+
 // `git commit --amend` son commit'i yeniden yazar: karşılaştırma onun öncesiyle yapılır.
+// Git hook'a yazar tarihini verir; amend'de bu, son commit'in yazar tarihidir.
 export function baseFor(root, text) {
+  const stamp = /^@?(\d+) /.exec(process.env.GIT_AUTHOR_DATE ?? '')?.[1];
+  if (stamp) return stamp === git(root, 'log', '-1', '--format=%at')?.trim() && git(root, 'rev-parse', '--verify', '--quiet', 'HEAD^') !== null ? 'HEAD^' : 'HEAD';
   const subject = String(text).split('\n').find((l) => l.trim() && !l.startsWith('#'))?.trim() ?? '';
   const last = git(root, 'log', '-1', '--format=%s')?.trim();
   return subject && subject === last && git(root, 'rev-parse', '--verify', '--quiet', 'HEAD^') !== null ? 'HEAD^' : 'HEAD';

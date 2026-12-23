@@ -15,14 +15,16 @@ import { readStrategy, STRATEGIES } from './branch.mjs';
 import { isAgentIdentity } from './committer.mjs';
 import { loadEntries } from './karar.mjs';
 import { binRel, isKitRoot } from './util.mjs';
+import { coordRoot } from './worktree.mjs';
 
 const git = (root, ...a) => { const r = spawnSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); return r.status === 0 ? r.stdout.trim() : null; };
 const SEMVER = /^v?(\d+)\.(\d+)\.(\d+)$/;
 export const parseVersion = (t) => { const m = SEMVER.exec(String(t ?? '').trim()); return m ? m.slice(1).map(Number) : null; };
 export const compareVersions = (a, b) => { const x = parseVersion(a), y = parseVersion(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
 
-const versionTags = (root) => (git(root, 'for-each-ref', '--format=%(refname:short) %(creatordate:iso-strict)', 'refs/tags') ?? '')
-  .split('\n').map((l) => l.trim().split(' ')).filter(([t]) => parseVersion(t)).map(([tag, date]) => ({ tag, date }))
+const allTags = (root) => (git(root, 'for-each-ref', '--format=%(refname:short) %(creatordate:iso-strict)', 'refs/tags') ?? '')
+  .split('\n').map((l) => l.trim().split(' ')).map(([tag, date]) => ({ tag, date }));
+const versionTags = (root) => allTags(root).filter((t) => parseVersion(t.tag))
   .sort((a, b) => compareVersions(a.tag, b.tag));
 
 // Commit mesajının sürüme etkisi: 'bozan' · 'feat' · 'fix' · 'kod' · '' (belge, bakım, test, birleştirme)
@@ -61,18 +63,21 @@ export function unreleased(root) {
 export const describeCounts = (n) => [`${n.feat} özellik`, `${n.fix} düzeltme`, ...(n.kod ? [`${n.kod} diğer kod işi`] : []), ...(n.bozan ? [`${n.bozan} bozan değişiklik`] : [])].join(', ');
 
 export function formatUnreleased(u, bin = 'scripts') {
-  if (!u || !Object.values(u.bekleyen).some(Boolean)) return '';
+  if (!u) return '';
+  // Sürüm dalına elle birleştirilmiş ama etiketlenmemiş iş de görünür kalır.
+  if (!Object.values(u.bekleyen).some(Boolean)) return u.oneri ? `Etiketsiz: ${describeCounts(u.toplam)} ${u.release} dalında ama sürüm etiketi yok → öneri ${u.oneri}; kararı kullanıcı verir (node ${bin}/kit.mjs surum)` : '';
   return `Yayımlanmamış: ${describeCounts(u.bekleyen)} (${u.tag ? `${u.tag} sonrası` : 'sürüm etiketi yok'}) → öneri ${u.oneri}; kararı kullanıcı verir (node ${bin}/kit.mjs surum)`;
 }
 
 // Kullanıcı onayı her sürüm için ayrıdır; geri alınmış ya da ajan adıyla yazılmış onay sayılmaz.
-export const releaseApproval = (root, tag) => loadEntries(root).find((e) => e.kind === 'onay' && !e.reversed && e.kapsam.includes(`surum/${tag}`) && e.by && !/^(ajan|agent)$/i.test(e.by) && !isAgentIdentity(e.by, '')) ?? null;
+export const releaseApproval = (root, tag) => [...new Set([root, coordRoot(root)])].flatMap((r) => loadEntries(r)).find((e) => e.kind === 'onay' && !e.reversed && e.kapsam.includes(`surum/${tag}`) && e.by && !/^(ajan|agent)$/i.test(e.by) && !isAgentIdentity(e.by, '')) ?? null;
 const approvalHint = (root, tag) => `kullanıcıya sor; onaylarsa node ${binRel(root)}/kit.mjs karar add --class kullanici --what "${tag} sürümü" --kapsam surum/${tag} --approved-by "<ad>"`;
 
-// Kapı açıldıktan sonra atılmış onaysız sürüm etiketleri (elle git tag dahil).
+// Kapı açıldıktan sonra atılmış onaysız sürüm etiketleri (elle git tag ve ön sürümler dahil).
+// Etiketler bütün deponundur: alt klasördeki proje kardeşinin etiketinden sorumlu tutulmaz.
 export function unapprovedTags(root, since) {
   const from = Date.parse(since ?? '');
-  return Number.isNaN(from) ? [] : versionTags(root).filter((t) => Date.parse(t.date) > from && !releaseApproval(root, t.tag)).map((t) => t.tag);
+  return Number.isNaN(from) || git(root, 'rev-parse', '--show-prefix') ? [] : allTags(root).filter((t) => /^v?\d+\.\d+\.\d+(-|$)/.test(t.tag) && Date.parse(t.date) > from && !releaseApproval(root, t.tag)).map((t) => t.tag);
 }
 
 function changelogReady(root, tag) {
@@ -87,11 +92,12 @@ function changelogReady(root, tag) {
 // Sürümün şartları; boş liste = çıkabilir.
 export function releaseProblems(root, { tag = '', kanit = '' } = {}) {
   const u = unreleased(root);
-  if (!u?.oneri) return ['sürüm: son etiketten beri düzeltme ya da özellik yok; belge ve kayıt değişikliği sürüm çıkarmaz (sprint close --no-release)'];
+  // Etiketsiz projede ilk sürüm: iş daha önce birleşmiş olabilir, açıkça verilen numara kabul edilir.
+  if (!u || (!u.oneri && !(parseVersion(tag) && !u.tag))) return ['sürüm: son etiketten beri düzeltme ya da özellik yok; belge ve kayıt değişikliği sürüm çıkarmaz (sprint close --no-release)'];
   const t = tag || u.oneri;
   if (!parseVersion(t)) return [`numara: ${t} sürüm numarası değil — öneri ${u.oneri}`];
   const out = [];
-  if (compareVersions(t, u.oneri) < 0) out.push(`numara: ${t} küçük; ${describeCounts(u.toplam)} için en az ${u.oneri}`);
+  if (u.oneri && compareVersions(t, u.oneri) < 0) out.push(`numara: ${t} küçük; ${describeCounts(u.toplam)} için en az ${u.oneri}`);
   if (!releaseApproval(root, t)) out.push(`onay: ${t} için kullanıcı onayı yok${u.toplam.bozan ? ' (bozan değişiklik var, kullanıcıya açıkça söyle)' : ''} — ${approvalHint(root, t)}`);
   if (!changelogReady(root, t)) out.push('belge: CHANGELOG [Unreleased] boş');
   const k = readStamp(root).kanit;

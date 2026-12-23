@@ -55,6 +55,7 @@ test('açılış: son etiketten beri sürüm dalına gitmemiş işi sayar; belge
   commit('fix: a'); commit('fix: b'); commit('feat: c');
   assert.match(run('open', '--task', 'x').out, /Yayımlanmamış: 1 özellik, 2 düzeltme \(v0\.1\.0 sonrası\) → öneri v0\.2\.0; kararı kullanıcı verir/);
   git(root, 'switch', '-q', 'master'); git(root, 'merge', '-q', '--no-ff', 'develop', '-m', 'birleşti'); git(root, 'switch', '-q', 'develop');
+  assert.match(formatUnreleased(unreleased(root)), /^Etiketsiz: 1 özellik, 2 düzeltme master dalında/);
   const u = unreleased(root);
   assert.equal(u.bekleyen.feat, 0, 'sürüm dalına gitti'); assert.equal(u.oneri, 'v0.2.0', 'etiketlenmediği için numara önerisi durur');
 }));
@@ -73,6 +74,13 @@ test('onay: yalnız o sürüm için, kullanıcı adına ve geri alınmamış kay
   assert.match(releaseProblems(root, { tag: 'sprint-001' }).join(), /sürüm numarası değil/);
 }));
 
+test('ilk sürüm: iş önceden birleşmişse açık numara kabul edilir', () => withProject(({ root, commit }) => {
+  git(root, 'tag', '-d', 'v0.1.0'); commit('feat: a');
+  git(root, 'switch', '-q', 'master'); git(root, 'merge', '-q', '--no-ff', 'develop', '-m', 'birleşti'); git(root, 'switch', '-q', 'develop');
+  assert.match(releaseProblems(root).join(), /sürüm çıkarmaz/);
+  assert.match(releaseProblems(root, { tag: 'v0.1.0' }).join(), /onay: v0\.1\.0/);
+}));
+
 test('sprint close: onaysız sürüm durur, --no-release geçer; onay ve kanıtla birleşir, etiketlenir', () => withProject(({ root, run, commit }) => {
   mkdirSync(path.join(root, 'docs'), { recursive: true });
   writeFileSync(path.join(root, 'docs/sprint-001.md'), '# Sprint\n\n<!-- @id:GATES @required:true -->\n- `node --version` → sürüm\n<!-- @end -->\n');
@@ -85,8 +93,15 @@ test('sprint close: onaysız sürüm durur, --no-release geçer; onay ve kanıtl
   for (const x of [/onay: v0\.2\.0 için kullanıcı onayı yok/, /test: koşulmuş test kanıtı yok/, /kanıt: CI sonucu/]) assert.match(r.out, x);
   assert.deepEqual(tags(root), ['v0.1.0']);
   assert.match(readFileSync(path.join(root, '.agents/sprints.json'), 'utf8'), /"open"/, 'sprint açık kaldı');
+  const bad = path.join(root, '..', 'bozuk-hook'); mkdirSync(bad);
+  writeFileSync(path.join(bad, 'pre-commit'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  const hooks = git(root, 'config', 'core.hooksPath').stdout.trim();
+  git(root, 'config', 'core.hooksPath', bad);
+  assert.equal(run('sprint', 'close', '001', '--no-release').rc, 1, 'kapanış commit\'i atılamadı');
+  if (hooks) git(root, 'config', 'core.hooksPath', hooks); else git(root, 'config', '--unset', 'core.hooksPath');
   r = run('sprint', 'close', '001', '--no-release');
-  assert.equal(r.rc, 0, r.out);
+  assert.equal(r.rc, 0, r.out); assert.match(r.out, /önceki kapanışın commit'i eksik, tamamlanıyor/);
+  assert.equal(git(root, 'status', '--porcelain', '--', '.agents/sprints.json').stdout, '');
   const log = () => readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
   assert.doesNotMatch(log(), /\[0\.2\.0\]|\[sprint-001\]/, 'sürümsüz kapanış [Unreleased] girdilerini yerinde bırakır');
 
@@ -101,6 +116,14 @@ test('sprint close: onaysız sürüm durur, --no-release geçer; onay ve kanıtl
   const left = closeProblems(root).filter((x) => !/^(kapat|surum|onceki|acilis):/.test(x));
   if (left.length) satisfy(root, run, left);
   commit('docs: seçimler\n\nTrivial: deneme');
+  writeFileSync(path.join(root, 'kirli.txt'), 'x');
+  assert.match(run(...close).out, /commit edilmemiş değişiklik/, 'kapalı sprintten sürüm de temiz ağaç ister');
+  rmSync(path.join(root, 'kirli.txt'));
+  const plan = path.join(root, 'docs/sprint-001.md'), planText = readFileSync(plan, 'utf8');
+  writeFileSync(plan, planText.replace('node --version', 'node -e "process.exit(1)"')); commit('docs: kırmızı kapı\n\nTrivial: deneme');
+  r = run(...close);
+  assert.equal(r.rc, 1); assert.match(r.out, /kapılar kırmızı/); assert.deepEqual(tags(root), ['v0.1.0']);
+  writeFileSync(plan, planText); commit('docs: yeşil kapı\n\nTrivial: deneme');
   r = run(...close, '--dry-run');
   assert.equal(r.rc, 0, r.out); assert.deepEqual(tags(root), ['v0.1.0'], 'dry-run yazmaz');
   r = run(...close);
@@ -129,8 +152,8 @@ test('elle atılan onaysız etiket kapanışta yakalanır; kapı öncesi etiket 
   commit('feat: a');
   recordOnay(root, { what: 'x', kapsam: 'surum/v0.1.0', by: 'Kisi' });
   assert.doesNotMatch(closeProblems(root).join('\n'), /surum:/);
-  git(root, 'tag', '-a', 'v0.2.0', '-m', 'elle');
-  assert.match(closeProblems(root).join('\n'), /surum: onaysız sürüm etiketi: v0\.2\.0/);
+  git(root, 'tag', '-a', 'v0.2.0', '-m', 'elle'); git(root, 'tag', '-a', 'v0.3.0-rc.1', '-m', 'elle');
+  assert.match(closeProblems(root).join('\n'), /surum: onaysız sürüm etiketi: v0\.2\.0, v0\.3\.0-rc\.1/);
   setCard(root, (c) => { c.sdlc.isBirimi = new Date(Date.now() + 60000).toISOString(); });
   assert.doesNotMatch(closeProblems(root).join('\n'), /surum:/);
 }));

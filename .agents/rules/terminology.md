@@ -17,7 +17,8 @@
 ### Kit
 - **Resmî:** kit (Keel)
 - **Tanım:** Ajanların çalışma düzenini tanımlayan dosya bütünü; projelere kopyalanır.
-- **Kullanılmaz:** framework, şablon seti, iskelet (tek başına)
+- **Kullanılmaz:** framework, şablon seti, iskelet (tek başına); ajan, harness
+- **Ayrım:** ajan işi yapar, harness (Claude Code, Codex, Kiro…) ajanı çalıştırır, Keel işin nasıl yapılacağını belirler ve denetler; kendisi LLM çağırmaz.
 - **Nerede:** `AGENTS.md`, `README.md`
 
 ### Ürün
@@ -43,6 +44,12 @@
 - **Tanım:** Ürünün miras aldığına bilerek, gerekçesiyle eklediği ya da değiştirdiği yerel kural. Gerekçesiz fark sapmadır.
 - **Kullanılmaz:** özelleştirme, override (metinde)
 - **Nerede:** ürünün `AGENTS.md` proje bölümü, `skills/`
+
+### Durum
+- **Resmî:** durum
+- **Tanım:** Klasörde o an yapılan işin türü: Keel'i geliştirme, sıfırdan ürün kurma (`init`), üründe günlük iş, ürünü yükseltme (`upgrade`), Keel'siz projeye ekleme (`adopt`), yeni kit türetme (`new-kit`). Kimlik değildir; kimlik yalnız kit ya da üründür.
+- **Kullanılmaz:** mod (mod proje türüdür: web, mobil, masaüstü)
+- **Nerede:** `BOOTSTRAP.md`, `skills/kit-akis/SKILL.md`
 
 ### İş birimi
 - **Resmî:** iş birimi
