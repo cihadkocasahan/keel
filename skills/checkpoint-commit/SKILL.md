@@ -52,6 +52,7 @@ metadata:
 - [ ] `checkpoint` kapıları geçti (verify 0 FAIL)
 - [ ] Yalnız bu adımın dosyaları committe
 - [ ] `CHANGELOG.md` güncel
+- [ ] Neyi atladım: bu değişiklik neyi bozabilir, belge ve test dışında ne eksik?
 <!-- @end -->
 
 ## 6. Yapma

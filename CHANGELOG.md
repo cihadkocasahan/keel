@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Ders döngüsü (ADR 0045):** düzeltilen ya da yeniden açılan talimat ve geri alınan commit, ders ya da "ders değil, çünkü…" cevabı ister; cevapsız iz kapanışı ve sürümü durdurur. Genel dersi kullanıcı onaylar, ürünün önerisi `ders al` ile Keel'e gelir. Aynı komut üst üste üçüncü kez kırılınca uyarı çıkar. (T-20261223-15)
+- **Geçici kit kopyası:** yükseltme, geçici klasördeki kitin yolunu geçerli kayıtlı yolun üstüne yazmaz. (T-20261223-15)
 - **Kimlik ve durum (ADR 0044):** açılış raporu burasının kit mi ürün mü olduğunu, kökenini ve altı durumdan hangisinde çalışıldığını yazar; `kit.mjs kimlik` zaman çizgisini gösterir. Köken künyede `parent` alanındadır, oturum kaydı durumu ve Keel sürümünü taşır. (T-20261223-14)
 - **Eksik denetimi (ADR 0044):** `kit.mjs yetenek bosluk` Keel'in her yetenek alanında ne ürettiğini, denetlediğini, denediğini, taşıdığını ve hangi aracı desteklediğini gösterir; boşluk gerekçesiz kalamaz. (T-20261223-14)
 - **Komut bağları (ADR 0043):** her komut, ilgili skill'in kısa kontrol listesini oturumda bir kez gösterir ve sonraki adımı söyler; komut, skill ve kapı eşleşmesi tek tabloda ve testle denetlenir. `KEEL_BAG=0` yazıyı kapatır. (T-20261223-13)

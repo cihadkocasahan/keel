@@ -26,6 +26,7 @@ export const BAGLAR = {
   kimlik: { skill: 'session-openup', kapi: ['acilis'], sessiz: true },
   talimat: { skill: 'session-openup', kapi: ['talimat', 'duzeltme'], sessiz: true },
   'talimat add': { skill: 'session-openup', kapi: ['talimat'], sessiz: true, sonra: 'kod işiyse sıraya bağla: queue add, queue start' },
+  ders: { skill: 'session-close', kapi: ['ders'], sessiz: true },
   queue: { skill: 'odak-sira', kapi: ['sira', 'odak'] },
   karar: { skill: 'kit-akis', kapi: ['karar', 'kritik'], sessiz: true },
   adim: { skill: 'checkpoint-commit', kapi: ['test', 'secim', 'gizli', 'hook'], sessiz: true },
@@ -116,7 +117,11 @@ export function bind(root, cmd, o = {}, { env = process.env, err = console.error
     return (rc) => {
       try {
         if (rc === 0 && bag.sonra && once(`${cmd} ${sub}:sonra`)) err(`[bağ] sonraki: ${bag.sonra}`);
-        if (cmd !== 'help' && sub !== 'hook') st.iz = [...st.iz, { at: now(), komut: BAGLAR[`${cmd} ${sub}`] || bag.skill ? `${cmd} ${sub}`.trim() : cmd, rc }].slice(-KEEP);
+        // Aynı komut üst üste kırılıyorsa yeniden denemek yerine nedenini arat (kapat eksikte durarak ilerler, sayılmaz).
+        const komut = `${cmd} ${sub}`.trim();
+        const fails = rc && cmd !== 'kapat' ? st.iz.slice(-2).filter((x) => x.komut === komut && x.rc).length : 0;
+        if (fails === 2 && !quiet) err(`[bağ] ${komut} art arda 3. kez başarısız: yeniden deneme, nedenini bul (skills/sistematik-hata-ayiklama/SKILL.md); çözünce ders add`);
+        if (cmd !== 'help' && sub !== 'hook') st.iz = [...st.iz, { at: now(), komut, rc }].slice(-KEEP);
         mkdirSync(path.dirname(file(root)), { recursive: true });
         writeAtomic(file(root), JSON.stringify(st, null, 1) + '\n');
       } catch { /* salt okunur klasör: komutun sonucu değişmez */ }

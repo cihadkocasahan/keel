@@ -28,7 +28,8 @@
 //
 // Çıkış: 0 tamam (manual satırı olabilir), 1 kilit bozuk, 2 ret veya hata, 3 uygulandı ama denetimde FAIL kaldı. CLI'da kilitsiz projede adopt çalışır.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync, realpathSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { buildManifest, liteBytes, loadPayload, pathRewrites, sameContent, sha256 } from './manifest.mjs';
@@ -356,7 +357,9 @@ export async function applyUpgrade(kitRoot, plan, { allowDirty = false } = {}) {
     // makinede yoksa başka makineye aittir, ezilmez (o makinede bozulurdu). Bu makinenin yolu `sourceKits`
     // listesine eklenir; findKit ve verify R25 listedeki, bu makinede var olan yolu kullanır.
     const prev = String(card.sourceKit ?? '').trim();
-    if (!prev || prev.startsWith('$') || existsSync(prev)) card.sourceKit = kitRoot;
+    // Geçici klasördeki kit kopyası silinecektir: geçerli kayıtlı yolun üstüne yazılmaz.
+    if (keepSource(prev, kitRoot)) { /* kayıtlı yol durur */ }
+    else if (!prev || prev.startsWith('$') || existsSync(prev)) card.sourceKit = kitRoot;
     else {
       const list = (Array.isArray(card.sourceKits) ? card.sourceKits : []).map(String).filter((d) => d && d !== prev && d !== kitRoot);
       card.sourceKits = [kitRoot, ...list].slice(0, 5);
@@ -517,4 +520,11 @@ export async function runUpgradeCli({ kitRoot, target, dryRun, asJson, allowDirt
   if (asJson) process.stdout.write(JSON.stringify({ ...publicPlan(plan), dryRun: !!dryRun }, null, 2) + '\n');
   else { printPlan(plan, { dryRun }); printCheck(plan.check); }
   return plan.check?.fail ? 3 : 0;
+}
+
+const real = (p) => { try { return realpathSync(p); } catch { return path.resolve(p); } };
+export function keepSource(prev, kitRoot, tmp = os.tmpdir()) {
+  if (!prev || prev.startsWith('$') || !existsSync(prev) || real(prev) === real(kitRoot)) return false;
+  const inTmp = (p) => { const r = path.relative(real(tmp), real(p)); return r !== '' && !r.startsWith('..') && !path.isAbsolute(r); };
+  return inTmp(kitRoot) && !inTmp(prev);
 }

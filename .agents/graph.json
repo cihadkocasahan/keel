@@ -312,6 +312,13 @@
       "path": "docs/adr/0044-kimlik-durum-ve-eksik-denetimi-ayni-kurgu-kitte-ve-urunde.md"
     },
     {
+      "id": "ADR-0045",
+      "type": "adr",
+      "title": "Ders döngüsü: hata iz bırakır, ders çözümüyle yazılır",
+      "status": "accepted",
+      "path": "docs/adr/0045-ders-dongusu-hata-iz-birakir-ders-cozumuyle-yazilir.md"
+    },
+    {
       "id": "Q-003",
       "type": "queue",
       "title": "Kodlama butunlugu denetimi: gecersiz UTF-8, U+FFFD, cift kodlanmis Turkce karakter, BOM kurali; verify kurali + pre-commit + lite gocu",
@@ -903,6 +910,41 @@
     {
       "from": "ADR-0044",
       "to": "Q-020",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0045",
+      "to": "ADR-0036",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0045",
+      "to": "ADR-0036",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0045",
+      "to": "ADR-0037",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0045",
+      "to": "ADR-0037",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0045",
+      "to": "ADR-0043",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0045",
+      "to": "ADR-0043",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0045",
+      "to": "Q-029",
       "kind": "refs"
     },
     {

@@ -64,7 +64,7 @@ test('kontrol listesi oturumda bir kez, kısa çıkar; json, hook ve iç çağr�
 
 test('kit.mjs girişi bağı uygular; komutun stdout çıktısı değişmez', () => withRoot(({ root }) => {
   const env = { ...process.env, CLAUDE_CODE_SESSION_ID: 'z' };
-  delete env.KEEL_BAG_IC;
+  delete env.KEEL_BAG_IC; delete env.KEEL_BAG;
   const run = () => spawnSync(process.execPath, [path.join(kit, 'scripts/kit.mjs'), 'queue', '--root', root], { encoding: 'utf8', env, input: '' });
   const r1 = run(), r2 = run();
   assert.match(r1.stderr, /\[bağ\] queue/);

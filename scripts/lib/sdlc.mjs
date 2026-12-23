@@ -86,26 +86,28 @@ export function enableSdlc(root, { dryRun = false, value = true } = {}) {
   try { card = JSON.parse(raw.replace(/^﻿/, '')); } catch { return false; }
   // Kapı açık ama başlangıç anı yazılmamış (kit < 0.48): iz denetimi bu andan başlar.
   if (card.sdlc?.enforce === true && !card.sdlc.since && value === true) {
-    if (!dryRun) { card.sdlc.since = new Date().toISOString(); card.sdlc.isBirimi = card.sdlc.since; writeFileSync(file, JSON.stringify(card, null, 2) + (raw.includes('\r\n') ? '\r\n' : '\n')); }
+    if (!dryRun) { card.sdlc.since = new Date().toISOString(); card.sdlc.isBirimi = card.sdlc.since; card.sdlc.ders ??= card.sdlc.since; writeFileSync(file, JSON.stringify(card, null, 2) + (raw.includes('\r\n') ? '\r\n' : '\n')); }
     return true;
   }
   if (card.kind === 'kit' || (value === true && card.sdlc && typeof card.sdlc.enforce === 'boolean')) return false;
   if (!dryRun) {
     const now = new Date().toISOString();
-    card.sdlc = { ...(card.sdlc ?? {}), enforce: value, ...(value ? { since: now, isBirimi: now } : {}) };
+    card.sdlc = { ...(card.sdlc ?? {}), enforce: value, ...(value ? { since: now, isBirimi: now, ders: now } : {}) };
     writeFileSync(file, JSON.stringify(card, null, 2) + (raw.includes('\r\n') ? '\r\n' : '\n'));
   }
   return true;
 }
 
 // İş birimi ve sürüm denetiminin geçmişe bakmaya başladığı an (0.49.0 göçü): önceki commit ve etiketler sorulmaz.
-export function startWorkUnits(root, { dryRun = false } = {}) {
+export const startWorkUnits = (root, o) => startGate(root, 'isBirimi', o);
+export const startLessons = (root, o) => startGate(root, 'ders', o);
+function startGate(root, key, { dryRun = false } = {}) {
   const file = path.join(root, 'agent.config.json');
   if (!existsSync(file)) return false;
   const raw = readFileSync(file, 'utf8');
   let card;
   try { card = JSON.parse(raw.replace(/^﻿/, '')); } catch { return false; }
-  if (card.sdlc?.enforce !== true || card.sdlc.isBirimi) return false;
-  if (!dryRun) { card.sdlc.isBirimi = new Date().toISOString(); writeFileSync(file, JSON.stringify(card, null, 2) + (raw.includes('\r\n') ? '\r\n' : '\n')); }
+  if (card.sdlc?.enforce !== true || card.sdlc[key]) return false;
+  if (!dryRun) { card.sdlc[key] = new Date().toISOString(); writeFileSync(file, JSON.stringify(card, null, 2) + (raw.includes('\r\n') ? '\r\n' : '\n')); }
   return true;
 }

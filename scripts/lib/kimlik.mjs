@@ -56,6 +56,7 @@ export function timeline(root) {
   const out = (Array.isArray(c.history) ? c.history : []).filter((h) => h?.at).map((h) => ({ at: String(h.at), ne: `${h.action}${h.from ? ` ${h.from} →` : ''} ${h.kitVersion ?? ''}`.trim() }));
   if (c.sdlc?.since) out.push({ at: String(c.sdlc.since), ne: 'adım kapıları başladı' });
   if (c.sdlc?.isBirimi) out.push({ at: String(c.sdlc.isBirimi), ne: 'iş birimi ve sürüm denetimi başladı' });
+  if (c.sdlc?.ders) out.push({ at: String(c.sdlc.ders), ne: 'ders denetimi başladı' });
   return out.sort((a, b) => new Date(a.at) - new Date(b.at));
 }
 

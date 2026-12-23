@@ -107,6 +107,7 @@ Rules do not live only in prose. New projects start with these gates on:
 - Every commit links to a written, open request, and code work also links to a queued item or an open sprint; small work passes with a stated reason.
 - Code changes need passing test evidence, and a new feature needs a README or guide update.
 - Daily work stays off the release branch, and agent names stay out of the commit identity.
+- Corrected requests and reverted changes go into a lesson log together with the fix that prevents a repeat.
 - Running a command shows the short checklist of the matching skill once, so the agent does not have to look for the right rule.
 - Choices such as mode, branch strategy and packs record who made them; a release stops while one is missing.
 - The version number is proposed from the kind of change (fix: patch, feature: minor), and a release needs the user's recorded approval. The opening report counts unreleased work.

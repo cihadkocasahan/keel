@@ -120,6 +120,14 @@ Doğru skill'i hatırlamak ajana bırakılmaz. Bir Keel komutu oturumda ilk kez 
 
 Listeyi görmek uygulandığını göstermez; atlanan adımı yine kapılar durdurur.
 
+## Ders defteri
+
+Aynı hata iki kez yapılmasın diye her ders çözümüyle birlikte yazılır (ADR 0045): ne oldu, neden yakalanmadı, ne değişti, kanıtı ne. Çözümün en güçlüsü seçilir: **otomatik** (kod kendisi yapar), **kapı** (yapılmadan geçilmez), **uyarı**, en son **yazılı kural**.
+
+- Bir talimat düzeltilir ya da yeniden açılırsa, bir commit geri alınırsa Keel bunu görür ve kapanışta dersini sorar. "Ders değil, çünkü…" da geçerli cevaptır: `kit.mjs ders yok --iz <iz> --why "<neden>"`.
+- Herkesi ilgilendiren ders `--keel` ile öneri olarak yazılır. Keel'de `kit.mjs ders al <ürün klasörü>` önerileri alır; kurala dönüşmesini yalnız sen onaylarsın.
+- Ajanın fark etmediği, senin de söylemediğin hatayı kod göremez. Büyük değişiklikte bağımsız inceleme bu yüzden gerekir.
+
 ## Sohbet kaydı
 
 `kit.mjs sohbet kaydet --ad <konu>` tam dökümü `.agentwork/sohbet/` altına (git dışı) yazar ve `docs/sohbet/` altında özet iskeleti açar. Kapatılmadan biten oturum da kayıtlı kalır, çünkü dökümü araç kendisi yazdırır (ADR 0042):

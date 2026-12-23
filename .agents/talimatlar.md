@@ -229,3 +229,13 @@
 - **Bitti ölçütü:** Üç kuşak kendini doğru tanıyor, altı durum denendi, boş hücre testte kırmızı
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 09:31
+
+## T-20261223-15 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** hatadan ders çıkarıp çözüm üretmek; onlar da öyle yapmalı; kendiliğinden fark etmen için neler olmalı
+- **Anlaşılan:** Hata iz bırakınca ajan dersi ve çözümünü yazmadan kapatamasın; genel ders Keel'e öneri olsun, kullanıcı onaylasın
+- **Plan:** ders.mjs, kapı, tekrar uyarısı, skill soruları, ADR, belge
+- **Bitti ölçütü:** Cevapsız iz kapanışı durduruyor, bugünkü dersler defterde
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 09:44

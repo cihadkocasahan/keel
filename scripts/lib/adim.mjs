@@ -27,8 +27,9 @@ import { chatProblems } from './sohbet.mjs';
 import { isCodePath, isUserDoc, userDocGap } from './doc-check.mjs';
 import { runGizliCli, scanRepo, scanStaged, isShared } from './gizli.mjs';
 import { abilityRows, ecosystemRow } from './yetenek.mjs';
-import { commitMessageFindings, commitType, enableSdlc, sdlcSettings, startWorkUnits, WORK_TYPES } from './sdlc.mjs';
+import { commitMessageFindings, commitType, enableSdlc, sdlcSettings, startLessons, startWorkUnits, WORK_TYPES } from './sdlc.mjs';
 import { unapprovedTags } from './surum.mjs';
+import { openTraces } from './ders.mjs';
 import { loadLedger, openEntries, unrecordedWork } from './talimat.mjs';
 import { binRel, findKit, isKitRoot, isoLocal } from './util.mjs';
 import { workPath } from './workspace.mjs';
@@ -242,6 +243,8 @@ export function steps(root) {
   add('kapat', 'kapanış', 'Biten talimat sonuç ve kanıtla kapatılır', 'kapi', 'session end', open.length ? `açık talimat: ${open.map((e) => e.id).join(', ')}` : '', `${bin} talimat done | drop`);
   const chat = chatProblems(root);
   add('sohbet', 'kapanış', 'Sohbet özeti yazılır', chat.length ? 'kapi' : 'uyari', 'kapanış (iskelet açıldıysa)', chat.join('; '), 'skills/sohbet-kaydi/SKILL.md');
+  const iz = enforce ? openTraces(root) : [];
+  add('ders', 'kapanış', 'Düzeltilen istek ve geri alınan commit derse bağlanır', 'kapi', 'kapanış, sürüm', iz.length ? `cevapsız iz: ${iz.slice(0, 5).map((t) => `${t.iz} (${t.ne})`).join('; ')}` : '', `${bin} ders add … --iz <iz> ya da ders yok --iz <iz> --why "<neden>"`);
   add('arac', 'kapanış', 'Tekrar eden betik araca çevrilir', 'uyari', 'toolbox scan');
   const ahead = git(root, 'rev-list', '--count', '@{upstream}..HEAD');
   add('push', 'kapanış', 'Commit\'ler uzak depoya gider', 'uyari', 'kullanıcı izni gerekir', Number(ahead) > 0 ? `${ahead} commit gönderilmemiş` : '');
@@ -367,7 +370,7 @@ export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', j
   }
   if (cmd === 'gizli') return runGizliCli({ root, _: _.slice(1), json: asJson, log });
   if (cmd === 'uygula') {
-    if (sdlcSettings(root).enforce && (enableSdlc(root) || startWorkUnits(root))) log('adim: denetimin başlangıç anı künyeye yazıldı (sdlc.isBirimi)');
+    if (sdlcSettings(root).enforce && ([enableSdlc(root), startWorkUnits(root), startLessons(root)].some(Boolean))) log('adim: denetimin başlangıç anı künyeye yazıldı (sdlc.isBirimi, sdlc.ders)');
     const r = applyMode(root);
     if (r.error) { err(`adim uygula: ${r.error}`); return 2; }
     log(r.changed ? `${WORKFLOW} modla eşitlendi` : 'değişiklik yok');

@@ -16,6 +16,7 @@ import { activeLinks } from './graph.mjs';
 import { chatHookError, latestSummary } from './sohbet.mjs';
 import { chatLevel } from './tools.mjs';
 import { identityLine } from './kimlik.mjs';
+import { openTraces, pendingLessons } from './ders.mjs';
 import { adimSummary, noteOpening, unfinishedProblem } from './adim.mjs';
 import { readClosing } from './kapat.mjs';
 import { formatUnreleased, unreleased } from './surum.mjs';
@@ -211,6 +212,7 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     talimat: talimatSummary(root),
     sohbet: latestSummary(root),
     kimlik: identityLine(root),
+    ders: { iz: openTraces(root).length, oneri: pendingLessons(root).length },
     kayit: { level: env.KEEL_SOHBET === '0' ? 'kapalı (KEEL_SOHBET=0)' : chatLevel(root, plat?.id ?? plat?.name ?? plat), error: chatHookError(root) },
     adim: adimSummary(root),
     yayim: unreleased(root),
@@ -332,6 +334,7 @@ export function formatOpen(r) {
   if (r.adim?.open.length) lines.push(`Seçimler: ${r.adim.open.length} eksik / ${r.adim.choices} — ${r.adim.open.slice(0, 6).join(', ')}${r.adim.open.length > 6 ? ' …' : ''}. Kullanıcıya sor, kaydet (kit.mjs adim list); kapanış ve sürüm bunlarla kapanmaz`);
   if (r.adim?.agent.length) lines.push(`Ajanın seçtiği, kullanıcıya sunulacak: ${r.adim.agent.join(', ')} (onay: kit.mjs adim onayla <ad> --by user)`);
   if (r.adim && !r.adim.enforce) lines.push('UYARI: zorunlu kapılar kapalı (agent.config.json → sdlc.enforce)');
+  if (r.ders?.iz || r.ders?.oneri) lines.push(`Ders defteri: ${r.ders.iz} cevap bekleyen iz, ${r.ders.oneri} kullanıcı onayı bekleyen öneri (kit.mjs ders)`);
   if (r.kayit?.level) {
     const hint = { otomatik: ' — her yanıtta, yerel ve maskeli', hatırlatmalı: ' — bu araç kayıt yolunu vermiyor; kararları özete kendin yaz, kapat denetler', 'hook kurulu değil': ' — kit.mjs upgrade kurar' }[r.kayit.level] ?? '';
     lines.push(`Sohbet kaydı: ${r.kayit.level}${hint}${r.kayit.error ? ` · [UYARI] son yazım başarısız: ${r.kayit.error}` : ''}`);

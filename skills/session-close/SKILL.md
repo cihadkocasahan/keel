@@ -33,6 +33,7 @@ metadata:
 4. `docs/handoff.md` (en fazla 30 satır): biten, yarım kalan, sıradaki komut, tuzaklar. İş sırası: biten iş `node scripts/kit.mjs queue done`, yarım iş aktif kalır; devre aktif işi ve sıradaki ilk işi yaz (`odak-sira`).
 4a. Araç taraması: `node scripts/kit.mjs toolbox scan`. Bu oturumda yazılan ve tekrar kullanılacak betiği kaydet (`toolbox add` / `toolbox new`), tek seferliği sil (`arac-disiplini`).
 5. Talimat defteri: biten her talimatı kapat: `node scripts/kit.mjs talimat done <T-…> --result "<ne yapıldı>" --evidence "<commit, CI, test>"`; yapılmayacaksa `talimat drop <T-…> --note "<neden>"`. `node scripts/kit.mjs talimat check` 0 bulgu olmalı. Oturuma bağlı açık talimat varken `session end` reddedilir (yarım iş devrediliyorsa `--allow-open "<neden>"`).
+5b. Dersler: `node scripts/kit.mjs ders check`. Cevapsız iz (düzeltilen talimat, geri alınan commit) kapanışı durdurur. Çözümde en güçlü düzeyi seç: otomatik, kapı, uyarı, en son yazılı kural. Herkesi ilgilendiren ders için `--keel`; onayı kullanıcı verir.
 5a. Oturumda kararlar konuşularak alındıysa sohbeti kaydet: `skills/sohbet-kaydi/SKILL.md` (`node scripts/kit.mjs sohbet kaydet --ad <konu>`).
 6. Zinciri çalıştır: `node scripts/kit.mjs kapat --ozet "<biten ve kalan>" --sonraki "<komut>"`. Sıra sabittir: denetim → talimat → iş commit'i → birleştir ve oturum kaydı → sohbet → durum dosyaları → durum commit'i → gönder. `[DUR]` satırında yazan eksiği gider, aynı komutu yeniden çalıştır; kaldığı yerden sürer. Halkaları elle tek tek koşma.
 7. Geçiş seçenekleri gerekçe ister ve kayıtta görünür: yarım iş `--devret "<neden>"`, konuşulan karar yoksa `--sohbet-yok "<neden>"`, gönderilmeyecekse `--push-yok "<neden>"`. Gerekçeyi kullanıcı adına uydurma.
@@ -54,6 +55,7 @@ metadata:
 - [ ] `docs/handoff.md` 30 satırı geçmiyor
 - [ ] `kapat` zinciri `KAPAT: TAMAM` dedi
 - [ ] Kullanıcıya söylendi: ne gönderildi, ne gönderilmedi
+- [ ] Neyi atladım: kullanıcı neyi düzeltti ya da iki kez söyledi? Dersi `ders add` ile çözümüne bağla
 <!-- @end -->
 
 ## 6. Yapma
