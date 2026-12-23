@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 16,
+  "queueLastId": 17,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -393,6 +393,13 @@
       "type": "queue",
       "title": "Olu/sahipsiz yer taramasi: kit + urunlerde kirik ref, olu dosya, kullanilmayan script/skill, sahipsiz dokuman (codedna dead-code + knip/vulture)",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-017",
+      "type": "queue",
+      "title": "checkpoint --milestone doğrudan çağrılınca INDEX kapısında kalıyor: rastgele adlı milestone notu INDEX'i bayatlatıyor; not yazıldıktan sonra INDEX tazelensin, dry-run bunu göstersin",
+      "status": "queued",
       "path": ".agents/queue.md"
     },
     {

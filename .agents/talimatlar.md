@@ -98,7 +98,7 @@
 - **Sonuç:** kapat zinciri, yarım oturum kapısı, belge ve paylaşım kapısı, yetenek kararları; dosyalar temizlendi, geçmiş temizliği ayrı adımda
 - **Kanıt:** ADR 0038-0040, tests/adim.test.mjs, tests/kapat.test.mjs
 
-## T-20261223-04 · açık
+## T-20261223-04 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** develop master'a birleştirilip v0.48.3 etiketiyle GitHub'a ve Gitea'ya gönderilsin; önce Keel'de oturum açılıp Keel'in kendi denetimleri yapılsın
@@ -107,3 +107,5 @@
 - **Bitti ölçütü:** develop, master ve v0.48.3 iki uzakta yerelle aynı; develop CI yeşil; çalışma ağacı temiz
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 05:50
+- **Sonuç:** 0.48.3 çıktı: develop master'a birleşti (f09ff4c), v0.48.3 etiketi iki uzakta; bayat bir oturum kaydı bırakıldı
+- **Kanıt:** sürüm commit'i 0371986; 280/280 test; verify, doc-check, index, gizli temiz; develop CI 51233780214 yeşil
