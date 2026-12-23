@@ -469,7 +469,7 @@
       "id": "SPR-005",
       "type": "sprint",
       "title": "SPR-005 · Kayıtsız iş, kapalı talimata bağlanan commit ve onaysız sürüm kapıda durur; açılış yayımlanmamış işi gösterir.",
-      "status": "open",
+      "status": "closed",
       "path": "docs/sprint-005.md"
     }
   ],

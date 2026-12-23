@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-23
-- **Son iş:** docs: record work-unit and release gates, prepare 0.49.0 (ADR 0041, SPR-005)
+- **Son iş:** [milestone sprint-005] chore: close sprint 005
 - **Durum:** develop 0.49.0 hazır, sürüm çıkmadı; master ve GitHub `v0.48.3`'te. Kitin kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -57,6 +57,7 @@
 - 2026-12-23 — chore(release): 0.48.3
 - 2026-12-23 — feat: gate work units, closed requests and releases (ADR 0041)
 - 2026-12-23 — docs: record work-unit and release gates, prepare 0.49.0 (ADR 0041, SPR-005)
+- 2026-12-23 — [milestone sprint-005] chore: close sprint 005
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
