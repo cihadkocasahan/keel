@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "sprints": [
+    {
+      "no": "005",
+      "file": "docs/sprint-005.md",
+      "status": "closed",
+      "openedAt": "2026-12-23T06:15:48",
+      "strategy": "develop-master",
+      "closedAt": "2026-12-23T06:57:07",
+      "gates": [
+        {
+          "gate": "node --test tests/is-birimi.test.mjs tests/surum.test.mjs tests/sprint.test.mjs tests/sdlc.test.mjs tests/adim.test.mjs",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/kit.mjs doc-check --strict",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/kit.mjs alignment-test",
+          "ok": true
+        },
+        {
+          "gate": "verify --strict",
+          "ok": true
+        }
+      ],
+      "tag": "v0.49.0",
+      "kanit": "CI: 51254248119 yeşil (fa9f24f); yükseltme: 0.47.0 ve 0.48.3 lite projelerden denendi"
+    }
+  ]
+}

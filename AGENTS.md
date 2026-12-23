@@ -44,7 +44,7 @@ Okumadan dosya yazma. `CONTEXT.md` yoksa veya bayatsa ilk iş onu güncellemek. 
 - **R12 — Kodlama bütünlüğü.** Metin dosyaları UTF-8 (BOM'suz), ASCII dışı `.ps1` BOM'lu yazılır; dosyayı yeniden yazmadan önce oku, Türkçe karakteri bozma. Bozulma (UTF-8 olmayan, U+FFFD, çift kodlanmış metin) `verify` R36'da durur; `node scripts/kit.mjs encoding` gösterir, `--fix-bom` BOM'u düzeltir (ADR 0030).
 - **R13 — Commit kimliği.** Commit'ler kullanıcı adına atılır; ajan kendi adıyla ya da ajan imzasıyla/trailer'ıyla commit atmaz. Kimlik `kit.mjs committer` ile makine geneline bir kez kaydedilir; kapılar checkpoint + `.githooks/pre-commit` (ADR 0034).
 - **R14 — Oturum önce.** Oturum kapalıyken ilk dosya yazımından önce `keel session open` + `session start` koşulur; "oturumu kapat" isteği `kit.mjs kapat` zinciridir (denetim, talimat, commit, birleştirme, sohbet, handoff, yerel depoya push; ADR 0038). Aktif oturum varken checkpoint `--session-id` ister; oturumsuz checkpoint'e kapı hatırlatması düşer.
-- **R15 — Adım atlanmaz.** Her commit talimat defterine bağlanır, kod değişikliği `kit.mjs adim kos -- <test>` kanıtı, yeni özellik README ya da kılavuz güncellemesi taşır, seçimler kimin seçtiğiyle kayıtlıdır. Eksikler: `kit.mjs adim check`; kapanış ve sürüm eksikle kapanmaz (ADR 0037, 0039). Kit herkese açıktır: proje adı, kişisel bilgi, yerel yol yazılmaz (`adim gizli`).
+- **R15 — Adım atlanmaz.** Her commit açık bir talimata, kod işi ayrıca sıradaki işe ya da açık sprint'e bağlanır (`--trivial` küçük iş), kod değişikliği `kit.mjs adim kos -- <test>` kanıtı, yeni özellik README ya da kılavuz güncellemesi taşır, seçimler kimin seçtiğiyle kayıtlıdır. Eksikler: `kit.mjs adim check`; kapanış ve sürüm eksikle kapanmaz. Sürümü ajan önerir, kullanıcı onaylar (`kit.mjs surum`; ADR 0037, 0039, 0041). Kit herkese açıktır: proje adı, kişisel bilgi, yerel yol yazılmaz (`adim gizli`).
 - **R11 — Push öncesi remote kontrolü.** `git push` (ve `fetch`/`pull` dışı remote yazma) öncesi `git fetch --all` koş, her remote için `git rev-list --count <dal>..<remote>/<dal>` ile ayrışmayı ölç. Remote'ta olup bizde olmayan commit varsa önce birleştir (`merge`/`rebase`), sonra push'la; sessizce üzerine yazma, `--force` kullanma. Birden çok remote tanımlıysa (ör. `origin` + `github`) hepsini ayrı ayrı denetle.
 
 ## 3. Komutlar
@@ -68,7 +68,7 @@ Skill dizini (orkestratör `kit-akis`; ayrıntı skill'de, burada yalnız ne zam
 | Dile/teknolojiye özgü kod (Rust, Python, TS/JS, React, HTML/CSS, Go, SQL, shell, PowerShell, Docker, JSON/YAML, Markdown) | stack paketi skill'i (`skills/README.md` → Stack paketleri; seçim `kit.mjs packs`) |
 | Kod/kontrat değişti, doküman, ADR | `docs-sync` |
 | Hedefi dilimlere bölme, spec, alt dilim, sprint | `coding-work-plan` → `plan-to-spec` → `spec-to-slices` → `sprint-plan` |
-| Dal, birleştirme, sürüm | `dal-stratejisi` |
+| Dal, birleştirme, sürüm | `dal-stratejisi` (`kit.mjs surum`) |
 | `verify` kırmızısı, kalite denetimi, araştırma | `audit-triage` · `quality-review` · `repo-research` |
 | Platform yüzeyi, yeni şablon, yerel mağaza | `platform-adapter` · `template-designer` · `local-skill-scout` |
 | Yeni proje kurma / eski projeyi hizalama | `project-bootstrap` (BOOTSTRAP.md) |

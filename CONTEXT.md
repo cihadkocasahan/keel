@@ -1,10 +1,11 @@
 # CONTEXT — keel
 
 > Canlı durum dosyası. Her oturum açılışında okunur, her dilim kapanışında güncellenir.
-> Son güncelleme: 2026-12-23 · Sürüm: 0.48.3
+> Son güncelleme: 2026-12-23 · Sürüm: 0.49.0
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **Plan ve sürüm kapıları (2026-12-23, ADR 0041, sprint 005):** kod commit'i açık bir işe ya da sprint'e, her commit açık talimata bağlanır; sürüm numarası `kit.mjs surum` ile önerilir, kullanıcı onayı olmadan çıkmaz. Altı durum denendi, bağımsız inceleme yapıldı. 0.49.0 kullanıcı onayıyla yayımlandı.
 - **Sürüm 0.48.3 (2026-12-23):** develop master'a birleşti ve `v0.48.3` etiketlendi; 0.34.0 sonrası birikmiş değişiklikler CHANGELOG'da bu başlık altında. 0.48.1–0.48.3 düzeltmeleri: yükseltmede kaybolan kapı ayarı, full projede paylaşım kapısı, `install --list` ve Node denetimi.
 - **Oturum kapanışı, belge, paylaşım ve yetenek (2026-12-23, ADR 0038–0040):** `kit.mjs kapat` tek zincir; yeni özellik kullanıcı belgesi ister; `adim gizli` proje adı ve kişisel bilgiyi durdurur; `kit.mjs yetenek` 20 alanın kararını tutar, yeni kanıtta yeniden açar.
 - **Adım denetimi ve sohbet kaydı (2026-12-23, ADR 0036, 0037, 0.48.0):** `kit.mjs adim` her adım ve seçimin zorlanıp zorlanmadığını gösterir; checkpoint, commit-msg, kapanış ve sürüm eksikte durur. `kit.mjs sohbet` ve `sohbet-kaydi` skill'i dökümü yerelde, özeti git'te tutar. 0.48.0 göçü kapısı yazılı olmayan projelerde kapıları açar.
@@ -55,7 +56,6 @@
 - **Aşama Checkpointer, Telemetri ve Trace→Kural Taslağı (2026-12-09):** `session.ps1` içine `-Stage` (`plan`/`build`/`verify`/`review`/`release`) ve kapanış telemetrisi (`durationSec`, `changedFilesCount`), `session-retro.ps1` içine `avgDurationSec`, `stageCounts` ve tekrarlayan anomaliler için `ruleDrafts` (AGENTS.md/TEAM.md kural taslağı) eklendi.
 - **Kit Kökü MkDocs + Zorunlu Doküman Seçimi (2026-12-09):** Kit kökünde `mkdocs.yml`, `docs/index.md`, `docs/nasil-guncellenir.md` kuruldu; `BOOTSTRAP.md`, `orchestration.md`, `init-project.ps1` ve `project-agents.md` içine hedefte dokümantasyon düzenini mutlaka seçme kuralı (varsayılan `mkdocs`) eklendi.
 - **Eval Seti + Kritik Yüzey Interrupt (2026-12-09):** `tests/evals.ps1` (`5/5` davranışsal regresyon eval) ve `checkpoint.ps1` kritik yüzey `interrupt` kilidi (`-Evidence` / `-AcknowledgeCritical`) tamamlandı.
-
 <!-- @end -->
 
 ## Son kararlar (ADR)
@@ -116,5 +116,5 @@
 
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
-Ürünleri 0.48.3'e tek tek yükselt: `node scripts/kit.mjs upgrade <proje> --dry-run`, planı oku, uygula, `adim list` eksiklerini kullanıcıya sor. Değerlendirilecek: `sourceKit` yolu makinede yoksa upgrade bulunan kitin yolunu yazsın.
+Q-020: eksik denetimi (kit ve ürün, miras kurgusu) — `node scripts/kit.mjs queue start`. Ürünler 0.49.0'a tek tek yükselir: `node scripts/kit.mjs upgrade <proje> --dry-run`, planı oku, uygula.
 <!-- @end -->

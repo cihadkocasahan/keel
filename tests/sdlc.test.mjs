@@ -66,6 +66,7 @@ test('feat/fix talimatsız reddedilir; --talimat ya da --trivial ile geçer, gö
   const id = (add.stdout.match(/T-\d{8}-\d{2}/) ?? [])[0];
   assert.ok(id, add.stdout);
   writeFileSync(path.join(root, 'c.txt'), 'c\n');
+  for (const q of [['add', 'iş'], ['start']]) spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'queue', ...q], { cwd: root });
   const linked = run('--message=fix: c', '--files=c.txt', '--skip-gates', `--talimat=${id}`);
   assert.equal(linked.status, 0, linked.stdout + linked.stderr);
 }));

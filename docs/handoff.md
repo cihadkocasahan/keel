@@ -2,8 +2,8 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-23
-- **Son iş:** chore(release): 0.48.3
-- **Durum:** develop ve master 0.48.3, etiket `v0.48.3`; kitin kendi kapıları açık (`sdlc.enforce`). Git geçmişinden proje adları ve kişisel bilgiler temizlenince commit kimlikleri değişti: eski klonlar yeniden klonlanır.
+- **Son iş:** [milestone sprint-005] chore(release): 0.49.0
+- **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; kitin kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
 - `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `kit.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.
@@ -55,6 +55,11 @@
 - 2026-12-22 — feat(session): inter-session mailbox — send/ask/inbox/reply over .agents/sessions/mail.jsonl, heartbeat/start/checkpoint surface, release --to handover (Q-009, ADR 0033 SPR-004 stage 1)
 - 2026-12-23 — feat: enforce steps, choices, docs and session closing (ADR 0036-0040)
 - 2026-12-23 — chore(release): 0.48.3
+- 2026-12-23 — feat: gate work units, closed requests and releases (ADR 0041)
+- 2026-12-23 — docs: record work-unit and release gates, prepare 0.49.0 (ADR 0041, SPR-005)
+- 2026-12-23 — [milestone sprint-005] chore: close sprint 005
+- 2026-12-23 — docs: record user approval for v0.49.0 (ADR 0041)
+- 2026-12-23 — [milestone sprint-005] chore(release): 0.49.0
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
@@ -65,7 +70,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-Ürünleri 0.48.3'e tek tek yükselt: `node scripts/kit.mjs upgrade <proje> --dry-run`, planı oku, uygula, `adim list` eksiklerini kullanıcıya sor. Değerlendirilecek: `sourceKit` yolu makinede yoksa upgrade bulunan kitin yolunu yazsın.
+Q-020: eksik denetimi (kit ve ürün, miras kurgusu) — `node scripts/kit.mjs queue start`. Ürünler 0.49.0'a tek tek yükselir: `node scripts/kit.mjs upgrade <proje> --dry-run`, planı oku, uygula.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->

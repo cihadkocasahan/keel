@@ -317,7 +317,9 @@ export async function extendSkill(root, from, name, { project = '', context = ''
 }
 
 // ── new-kit: bu kitten yeni bir fabrika kopyası (kits/<slug>/) ───────────────────────────────
-const KIT_DIRS = ['scripts', 'payload', 'templates', '.agents', 'designer', 'skills', 'teams', 'docs'];
+const KIT_DIRS = ['scripts', 'payload', 'templates', '.agents', 'designer', 'skills', 'teams', 'docs', 'migrations', 'modes'];
+// Ürüne giden kapı ve ayar dosyaları: eksik kalırsa türeyen kitin ürünleri kapısız kurulur. Kimlik dosyaları (package.json, plugin.json, README) taşınmaz.
+const KIT_FILES = ['.gitignore', '.gitattributes', '.editorconfig', '.githooks', '.claude/settings.json', '.codex/hooks.json', 'BOOTSTRAP.md', 'LICENSE'];
 export async function newKit(root, name, { destination = '', answers = '', nonInteractive = false, force = false, prompt, log = console.log } = {}) {
   const { copyKitItem } = await import('./init-full.mjs');
   const { loadPayload } = await import('./manifest.mjs');
@@ -329,7 +331,7 @@ export async function newKit(root, name, { destination = '', answers = '', nonIn
   if (existsSync(target)) rmSync(target, { recursive: true, force: true });
   mkdirSync(target, { recursive: true });
   const local = new RegExp(loadPayload(root).local);
-  for (const dir of [...KIT_DIRS, '.gitignore']) copyKitItem(root, target, dir, local);
+  for (const dir of [...KIT_DIRS, ...KIT_FILES]) copyKitItem(root, target, dir, local);
   for (const dir of ['projects', 'kits', 'docs/adr', 'docs/stories', 'specs']) mkdirSync(path.join(target, dir), { recursive: true });
   const version = kitVersionOf(root);
   const d = today();

@@ -98,7 +98,7 @@
 - **Sonuç:** kapat zinciri, yarım oturum kapısı, belge ve paylaşım kapısı, yetenek kararları; dosyalar temizlendi, geçmiş temizliği ayrı adımda
 - **Kanıt:** ADR 0038-0040, tests/adim.test.mjs, tests/kapat.test.mjs
 
-## T-20261223-04 · açık
+## T-20261223-04 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** develop master'a birleştirilip v0.48.3 etiketiyle GitHub'a ve Gitea'ya gönderilsin; önce Keel'de oturum açılıp Keel'in kendi denetimleri yapılsın
@@ -107,3 +107,67 @@
 - **Bitti ölçütü:** develop, master ve v0.48.3 iki uzakta yerelle aynı; develop CI yeşil; çalışma ağacı temiz
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 05:50
+- **Sonuç:** 0.48.3 çıktı: develop master'a birleşti (f09ff4c), v0.48.3 etiketi iki uzakta; bayat bir oturum kaydı bırakıldı
+- **Kanıt:** sürüm commit'i 0371986; 280/280 test; verify, doc-check, index, gizli temiz; develop CI 51233780214 yeşil
+
+## T-20261223-05 · bitti
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** eksikleri tamamlayalım ok; ama az önce yapılan iş neden sprint dışı ve Keel'in yapısından ayrı oldu, açık mı var
+- **Anlaşılan:** Plan ve sürüm açıkları kapıyla kapansın: iş birimi zorunlu, kapalı talimata commit yok, sürüm kuralı yazılı, açılış yayımlanmamış işi gösterir; bu iş de baştan sona Keel akışıyla yürür
+- **Plan:** kuyruk ve sprint kaydı, ADR 0041, kapılar ve testleri, lite yük ve göç, skill ve kılavuz, 0.48.x için geriye dönük kayıt, sprint kapanışı sürümsüz
+- **Bitti ölçütü:** her kapının kapısız kırmızı testi var; tüm testler ve verify --strict yeşil; commit'ler develop'ta ve yerel depoda; master, etiket ve GitHub'a gönderme yok
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 06:14
+- **Sonuç:** İş birimi, kapalı talimat ve sürüm kapıları; açılışta yayımlanmamış iş; 0.49.0 göçü. Sürüm kullanıcı onayı bekliyor
+- **Kanıt:** 0fdad65, 290/290 test, her kapı kapısız kopyada kırmızı
+
+## T-20261223-06 · bitti
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** Az önceki yapılanlar neden sprint dışı, neden Keel'in yapısından ayrı; açık mı var
+- **Anlaşılan:** 0.48.0-0.48.3 sürümleri Keel'in kendi planlama düzeni dışında çıktı; atlananlar geçmiş yeniden yazılmadan tek kayıtta dursun
+- **Plan:** Atlanan adımları ve nedenlerini bu kayda yaz, commit geçmişine dokunma
+- **Bitti ölçütü:** Atlananlar ve nedenleri tek kayıtta
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 06:30
+- **Sonuç:** Geriye dönük tek kayıt. Atlananlar: 0.48.0, 0.48.1, 0.48.2 ve 0.48.3 için iş sırası kaydı ve sprint açılmadı; ba63acd ve e6474e5 kapanmış T-20261223-02 kaydına bağlandı; install --list ve Node denetimi gibi ayrı istekler aynı kayda yazıldı; sürüm numaraları yazılı kural olmadan seçildi. Neden: iş sırası adımı yalnız uyarıydı, commit-msg yalnız kimliğin biçimine bakıyordu, sürüm kuralı yoktu. Kapılar 0.49.0'da eklendi, geçmiş değiştirilmedi
+- **Kanıt:** ba63acd, e6474e5, ADR 0041
+
+## T-20261223-07 · bitti
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** AI/LLM gözünden kendi açından terminolojiyi ele alıp kaydedebilirsin
+- **Anlaşılan:** Miras kurgusunda ajanın Keel ile ürünü karıştırmaması için terimler sözlüğe yazılsın; kind değeri kit/project kalsın
+- **Düzeltme:** 2026-12-23: yeniden açıldı — aynı sözlük işine durum kartı eklendi (önceki durum: bitti, Beş terim ve adlandırma kuralları eklendi; kart/künye çelişkisi sözlükte giderildi. Kimlik kurallarının kodu Q-020'de; kanıt: .agents/rules/terminology.md)
+- **Plan:** terminology.md'ye ürün, künye, miras, uyarlama, iş birimi kartları ve ajan için adlandırma kuralları
+- **Bitti ölçütü:** sözlük güncel, verify --strict temiz
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 06:57
+- **Sonuç:** Altı terim ve adlandırma kuralları; kimlik ve durum denetiminin kodu Q-020'de
+- **Kanıt:** c95de3c
+
+## T-20261223-08 · bitti
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** epey ekleme yaptık, işler bitince Keel'i doğrulamalıyız
+- **Anlaşılan:** 0.49.0 adayı uçtan uca doğrulansın; bulunan hatalar düzeltilsin
+- **Plan:** Tüm testler, denetimler, altı durum denemesi, bağımsız inceleme
+- **Bitti ölçütü:** Testler ve denetimler yeşil, altı durum denendi, inceleme bulguları düzeltildi ya da sıraya yazıldı
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 07:00
+- **Sonuç:** 292/292 test, denetimler temiz, altı durum denendi, on inceleme bulgusunun dokuzu kodda düzeltildi, biri belgede sınır olarak yazıldı; new-kit eksiği giderildi
+- **Kanıt:** 94355dd
+
+## T-20261223-09 · bitti
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** Evet, sürümü çıkar
+- **Anlaşılan:** v0.49.0 master'a birleşsin, etiketlensin, GitHub'a ve yerel depoya normal push ile gitsin
+- **Düzeltme:** 2026-12-23: yeniden açıldı — CI Linux'ta kırmızı: aynı saniyede atılan commit amend sanılıyor; düzeltme bu sürüme girer (önceki durum: bitti, Kullanıcı v0.49.0'ı onayladı; onay karar günlüğünde, sürüm sprint close 005 ile çıkar; kanıt: docs/decisions.md, surum/v0.49.0)
+- **Plan:** Onayı kaydet, develop'ı gönder, CI yeşilse sprint close 005 --tag v0.49.0, push
+- **Bitti ölçütü:** Etiket ve master iki uzak depoda, CI yeşil
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 07:48
+- **Sonuç:** Kullanıcı v0.49.0'ı onayladı; CI'da çıkan aynı saniye hatası düzeltildi
+- **Kanıt:** docs/decisions.md, surum/v0.49.0; Windows ve Linux testleri

@@ -16,9 +16,10 @@
 - **Orkestrasyon (Ekip / Subagent / Loop):** [.agents/workflows/orchestration.md](.agents/workflows/orchestration.md) ve `teams/project-delivery/TEAM.md`: 2+ bağımsız modülde alt ajan (derinlik max 2), `Review`/`Release` için bağımsız inceleyici (`implementer != reviewer`), hatada 2 tekrar kilitli doğrulama döngüsü.
 - **Kullanıcı Profili ve İsterler:** `.agents/user-profile.md` içindeki tarz ve öncelikleri (`P0`/`P1`) işe başlarken oku; yeni tercih veya ister gelince güncelle.
 - **Kesintisiz Bitir, Kısa Yaz:** Teknik adımda onay isteme; uçtan uca bitir, doğrula, kısa raporla. Yalnız geri alınamaz işlem, kapsam değişikliği ya da iş kararında tek soru sor.
-- **Talimat Defteri:** Talimatı işe başlamadan `kit.mjs talimat add` ile yaz; her commit `T-…` anar. Yanlış anladıysan `talimat duzelt`.
+- **Talimat Defteri:** Talimatı işe başlamadan `kit.mjs talimat add` ile yaz; her commit açık bir `T-…` anar (`duzelt`, `ac`).
 - **Adım Atlanmaz:** Kod `kit.mjs adim kos -- <test>` kanıtı, yeni özellik README/kılavuz ister; seçimleri `adim onayla` ile kaydet. Eksikler: `adim check`.
-- **Odak Kilidi ve İş Sırası:** Tek aktif iş; bitmeden başka konuya geçme ("elindekini durdur" denmedikçe). Araya giren istek `kit.mjs queue add "<iş>" --p P0|P1|P2` (belirsizse `--later`); iş bitince sırayı yeniden düzenle (`odak-sira`).
+- **Odak Kilidi ve İş Sırası:** Tek aktif iş; bitmeden başka konuya geçme ("elindekini durdur" denmedikçe). Araya giren istek `kit.mjs queue add "<iş>" --p P0|P1|P2` (belirsizse `--later`); iş bitince sırayı yeniden düzenle (`odak-sira`). Kod commit'i `Q-…` ya da `SPR-…` anar.
+- **Sürüm:** Sen öner (`kit.mjs surum`), kullanıcı onaylar.
 - **Kodlama:** UTF-8; ASCII dışı `.ps1` BOM'lu. Bozulmayı R36 durdurur (`kit.mjs encoding`).
 - **Araç Disiplini:** Betik yazmadan önce: MCP aracı → kit komutu → projenin kayıtlı aracı (`kit.mjs toolbox`) → stack aracı → yeni araç Node'da. İhtiyaç ikinci kez gelirse `kit.mjs toolbox new` ile kalıcı araca çevir (`arac-disiplini`).
 - **Kendi Kendini Genişletme:** Tekrar eden iş, kural ya da rol için SKILL.md'yi `skill-uretici` ile üret; runtime ihtiyacında `.agents/adapters/<runtime>.md` ekle, `.agents/adapters/README.md` tablosuna işle.
@@ -39,7 +40,7 @@ Skill dizini (orkestratör `kit-akis`; her skill `skills/<ad>/SKILL.md`):
 | `open` "Kit hizası" geride, yükseltme isteği | `kit-upgrade` | `kit.mjs upgrade --dry-run` |
 | Kod/kontrat değişti, doküman, ADR | `docs-sync` | `kit.mjs doc-check` · `kit.mjs adr new --title` · `kit.mjs docs-site build` |
 | Sprint planı, açma, kapama | `sprint-plan` | `kit.mjs fill sprint` · `kit.mjs sprint close <NNN> --dry-run` |
-| Dal açma, birleştirme, sürüm | `dal-stratejisi` | `keel session open` (Dal stratejisi satırı) |
+| Dal açma, birleştirme, sürüm | `dal-stratejisi` | `kit.mjs surum` · `kit.mjs sprint close <NNN> --dry-run` |
 | Tekrar eden iş, yeni skill/ekip | `skill-uretici` | `kit.mjs new-skill` · `kit.mjs new-team` · `kit.mjs team` |
 | Tarif eksik; ürün kararları, alternatifler, mod | `proje-tarifi` → `kesif-gorusmesi` | `keel session open` · `kit.mjs discover` |
 | Yükseltme sonrası `Denetim` FAIL/WARN, `[manual]`, kırılan | `upgrade-onarim` | `kit.mjs conform --fix` · `kit.mjs verify` |

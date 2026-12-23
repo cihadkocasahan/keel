@@ -2,6 +2,17 @@
   "schema": 1,
   "taramalar": [
     {
+      "surum": "0.49.0",
+      "tarih": "2026-12-23",
+      "sonuc": "Arama sonuçlarından okundu, sayfalar tek tek açılmadı. MCP kararlı sürümü 2026-07-28: oturum ve initialize el sıkışması kalktı; kit sunucusunun uyumu ertelendi, iş sırasına yazıldı. AGENTS.md ve Agent Skills için yeni alan bulunmadı. Yeni yetenek başlığı eklenmedi",
+      "kaynaklar": [
+        "https://modelcontextprotocol.io/specification/2026-07-28/changelog",
+        "https://blog.modelcontextprotocol.io/posts/2026-07-28/",
+        "https://agentskills.io/specification.md",
+        "https://morphllm.com/agents-md-guide"
+      ]
+    },
+    {
       "surum": "0.48.0",
       "tarih": "2026-12-23",
       "sonuc": "AGENTS.md, Agent Skills, MCP ve plugin paketleri ortak standart olarak yerleşiyor; mevcut başlıklar karşılıyor. Eklendi: tedarik (dış skill, plugin ve MCP güvenlik incelemesi). Ertelendi: MCP ve A2A'nın güncel sürüm numaraları resmî kaynaktan doğrulanmadı.",

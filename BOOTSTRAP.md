@@ -8,7 +8,7 @@ Gerçek projeler `<kit>\projects\` içine değil, kullanıcının seçtiği **d�
 
 1. **Proje adı ve amacı:** Kısa ad + 1 cümlelik hedef nedir?
 2. **Hedef klasör:** Yeni klasör nerede açılsın (`<calisma-koku>\<slug>`) veya mevcut hangi proje klasörüne kurulsun?
-3. **Profil:** `lite` *(önerilen — hafif operasyonel harness)* mı, `full` *(PRD/spec/story/team şablonlarıyla)* mı?
+3. **Profil:** `lite` *(önerilen — hafif çalışma düzeni)* mı, `full` *(PRD/spec/story/team şablonlarıyla)* mı?
 4. **Stack & Git:** Dil/stack (`rust` / `ts` / `py` / `generic`) nedir ve yeni `git init` yapılsın mı? *(Varsayılan branch standardı: `develop` = günlük iş, `master` = milestone; `main` dalı açılmaz.)*
 5. **Dokümantasyon (zorunlu seçim):** Varsayılan standart **MkDocs** (`--docs` veya `node scripts/kit.mjs docs-site init`) mı kurulsun, yoksa projenin kendi doküman düzeni mi kullanılacak? *(Ajan mutlaka birini seçip `AGENTS.md`'ye işler; dokümansız bırakmaz.)*
 

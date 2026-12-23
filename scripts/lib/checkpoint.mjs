@@ -27,7 +27,7 @@ import { docGate, isCodePath } from './doc-check.mjs';
 import { GRAPH_PATH, refreshGraph } from './graph.mjs';
 import { loadLedger, openEntries } from './talimat.mjs';
 import { hasTool, detectAgent, readText, slugify, today, toolRel, withProjectLock } from './util.mjs';
-import { queueSummary } from './queue.mjs';
+import { currentWork, workIds } from './is-birimi.mjs';
 import { guardCommitter } from './committer.mjs';
 import { verify } from './verify.mjs';
 import { onayKapsar } from './karar.mjs';
@@ -271,7 +271,9 @@ export async function checkpoint(kitRoot, o, log = console.log) {
   const top = git(target, ['rev-parse', '--show-toplevel']);
   if (top.status !== 0 || !top.stdout.trim()) { log('  git deposu yok — önce `git init` (ya da depo içinde çalış).'); return 2; }
   log(`  depo   : ${top.stdout.trim()}`);
-  const ledger = loadLedger(target);
+  // İzole oturumun talimatı ana ağaçtaki defterde yazılmış olabilir.
+  const own = loadLedger(target);
+  const ledger = [...own, ...loadLedger(sessionFiles(target).root).filter((e) => !own.some((x) => x.id === e.id))];
   const talimat = String(o.talimat ?? '').split(',').map((t) => t.trim()).filter(Boolean);
   const unknown = talimat.filter((t) => !ledger.some((e) => e.id === t));
   if (unknown.length) { log(`  talimat defterde yok: ${unknown.join(', ')} — node <bin>/kit.mjs talimat list`); return 2; }
@@ -282,7 +284,10 @@ export async function checkpoint(kitRoot, o, log = console.log) {
     const only = own.length ? own : openEntries(ledger);
     if (only.length === 1) { talimat.push(only[0].id); log(`  talimat: ${only[0].id} (tek açık kayıt, kendiliğinden bağlandı)`); }
   }
-  const sdlc = sdlcFindings(target, { message, talimat, trivial: o.trivial, milestone: o.milestone });
+  // İş birimi (ADR 0041): --work verilmediyse aktif iş ve açık sprint yazılır.
+  const workRefs = o.work ? workIds(o.work) : currentWork(target);
+  if (o.work && !workRefs.length) { log(`  --work Q-NNN ya da SPR-NNN olmalı: ${o.work}`); return 2; }
+  const sdlc = sdlcFindings(target, { message, talimat, work: workRefs, trivial: o.trivial, milestone: o.milestone });
   if (enforce && !o.internal) {
     const p = openingProblem(target);
     if (p) sdlc.push(p);
@@ -427,12 +432,11 @@ export async function checkpoint(kitRoot, o, log = console.log) {
       const msgFile = path.join(os.tmpdir(), `checkpoint-msg-${randomUUID().replace(/-/g, '')}.txt`);
       // İzlenebilirlik trailer'ları (ADR 0033, Q-007): git log --grep "Session: <kimlik>" oturumun commit'lerini verir.
       const agent = own?.agent || detectAgent();
-      const workId = queueSummary(target).active?.id ?? '';
       const trailers = [
         ...(o.noDocs ? [`Docs: not needed (${o.noDocs})`] : []),
         `Session: ${o.sessionId || 'none'}`,
         agent ? `Agent: ${agent}` : '',
-        workId ? `Work: ${workId}` : '',
+        workRefs.length ? `Work: ${workRefs.join(', ')}` : '',
         talimat.length ? `Talimat: ${talimat.join(', ')}` : '',
         o.trivial ? `Trivial: ${o.trivial}` : '',
         o.noDocs ? `Docs: not updated (${o.noDocs})` : '',
@@ -492,7 +496,7 @@ export async function runCheckpointCli(o) {
       message: str(o.message), project: str(o.project), files, filesFrom: str(o['files-from']), all: !!o.all,
       sessionId: str(o['session-id']), dryRun: !!o['dry-run'], skipGates: !!o['skip-gates'], noHandoff: !!o['no-handoff'],
       includeProjectCode: !!o['include-project-code'], milestone: str(o.milestone), evidence: str(o.evidence),
-      acknowledgeCritical: !!o['acknowledge-critical'], noDocs: str(o['no-docs']) ?? '', talimat: str(o.talimat) ?? '', trivial: str(o.trivial) ?? '', noTests: str(o['no-tests']) ?? '',
+      acknowledgeCritical: !!o['acknowledge-critical'], noDocs: str(o['no-docs']) ?? '', talimat: str(o.talimat) ?? '', trivial: str(o.trivial) ?? '', work: str(o.work) ?? '', noTests: str(o['no-tests']) ?? '',
     });
   } catch (e) {
     console.error(`checkpoint: ${e.message}`);
