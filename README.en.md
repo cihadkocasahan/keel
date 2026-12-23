@@ -113,6 +113,7 @@ Rules do not live only in prose. New projects start with these gates on:
 - Daily work stays off the release branch, and agent names stay out of the commit identity.
 - Corrected requests and reverted changes go into a lesson log together with the fix that prevents a repeat.
 - When a new Keel version is out, the opening report says so in one line; you decide whether to update (`KEEL_SURUM_KONTROL=0` turns it off).
+- When a version is released, closed requests and finished work move to that version's archive folder; open work stays in one place.
 - Running a command shows the short checklist of the matching skill once, so the agent does not have to look for the right rule.
 - Choices such as mode, branch strategy and packs record who made them; a release stops while one is missing.
 - The version number is proposed from the kind of change (fix: patch, feature: minor), and a release needs the user's recorded approval. The opening report counts unreleased work.

@@ -12,6 +12,7 @@
 // Ajan önce kendi karar verir; kullanıcıya yalnız dış kaynak, yetki, ücret ve geri alınması zor kurulum sorulur.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { loadLedger } from './talimat.mjs';
 import { loadCapabilities, saveCapabilities } from './capabilities.mjs';
 import { detectPacks } from './packs.mjs';
 import { binRel, today, writeAtomic } from './util.mjs';
@@ -77,7 +78,7 @@ export function signals(root) {
   if (LLM.test(deps)) for (const k of ['model', 'eval', 'butce', 'gozlem']) out[k].push('LLM kullanan ürün');
   if (VECTOR.test(deps)) out.bilgi.push('vektör veritabanı');
   if (/(a2a-sdk|@a2a-js|agent2agent|modelcontextprotocol|fastmcp)/i.test(deps)) { out.a2a.push('ajan protokolü bağımlılığı'); out.mcp.push('MCP geliştirme'); }
-  const said = (read(path.join(root, '.agents/talimatlar.md')).match(/^## T-/gm) ?? []).length;
+  const said = loadLedger(root).length;
   if (said >= 20) for (const k of ['komut', 'bellek']) out[k].push('yirmi ve üstü talimat');
   return out;
 }

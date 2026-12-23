@@ -16,6 +16,7 @@ import path from 'node:path';
 
 export const GRAPH_PATH = '.agents/graph.json';
 const QUEUE = '.agents/queue.md';
+const ARCHIVE = '.agents/arsiv';
 const SPRINTS = '.agents/sprints.json';
 
 const readText = (p) => readFileSync(p, 'utf8').replace(/^﻿/, '');
@@ -107,16 +108,20 @@ function queueNodes(root) {
   const map = { aktif: 'active', sırada: 'queued', değerlendirilecek: 'later', bitti: 'done' };
   const nodes = [];
   let sec = null;
-  for (const line of text.split(/\r?\n/)) {
+  // Arşivlenen işler de bağ hedefi kalır (ADR 0050); aynı kimlik canlıdaysa o geçerlidir.
+  const dir = path.join(root, ARCHIVE);
+  const old = existsSync(dir) ? readdirSync(dir).map((d) => path.join(dir, d, 'isler.md')).filter((x) => existsSync(x)) : [];
+  const lines = [...text.split(/\r?\n/).map((l) => [QUEUE, l]), ...old.flatMap((x) => readText(x).split(/\r?\n/).map((l) => [path.relative(root, x).split(path.sep).join('/'), l]))];
+  for (const [src, line] of lines) {
     const h = /^##\s+(.+?)\s*$/.exec(line);
     if (h) { sec = map[h[1].toLocaleLowerCase('tr-TR')] ?? null; continue; }
     const m = /^\s*[-*]\s+\[(P[0-2]|\?|x|X|-)\]\s+(Q-\d+)\s+(.*\S)\s*$/.exec(line);
-    if (!m || !sec) continue;
+    if (!m || !sec || (src !== QUEUE && nodes.some((n) => n.id === normRef(m[2])))) continue;
     const segs = m[3].split(' · ');
     const refs = segs.map((s) => /^refs[: ]\s*(.+)$/.exec(s.trim())?.[1]).find(Boolean) ?? '';
     const tag = m[1].toUpperCase();
     const status = tag === 'X' ? 'done' : tag === '-' ? 'dropped' : sec === 'done' ? 'queued' : sec;
-    nodes.push({ id: normRef(m[2]), type: 'queue', title: segs[0].trim(), status, path: QUEUE, refs: parseRefs(refs) });
+    nodes.push({ id: normRef(m[2]), type: 'queue', title: segs[0].trim(), status, path: src, refs: parseRefs(refs) });
   }
   return { nodes, lastId };
 }

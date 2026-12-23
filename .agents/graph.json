@@ -347,6 +347,13 @@
       "path": "docs/adr/0049-yetenek-denemeleri-skill-secimi-mcp-baglantisi-dis-skill-taramasi.md"
     },
     {
+      "id": "ADR-0050",
+      "type": "adr",
+      "title": "Kapanan kayıtlar sürüme göre arşivlenir",
+      "status": "accepted",
+      "path": "docs/adr/0050-kapanan-kayitlar-surume-gore-arsivlenir.md"
+    },
+    {
       "id": "Q-008",
       "type": "queue",
       "title": "Onay politikası: ajan kapsam ve etkiye göre kararı kendisi verir (geri alınabilir/yerel/kapsam içi: karar ajan, kayda yazılır) ya da kullanıcıya sorar (geri alınamaz, dış yazma, kapsam değişikliği - AGENTS §7); kullanıcı onayı kayda girer (onay: kullanıcı, tarih) ve kit kapıları onaylı kararı tekrar sormadan geçirir; open ajan kararlarını listeler, kullanıcı geri çevirebilir",
@@ -364,13 +371,6 @@
       "id": "Q-011",
       "type": "queue",
       "title": "Kendi kendini geliştiren proje yapılandırması: ilk kurulumdan sonraki ilk oturumda ve her upgrade'den sonra kit repoyu tarar (stack, modüller, tekrar eden iş, Q-010 mod kararı) ve eksik skill/ekip/subagent tanımlarını gerekçeli olarak iş sırasına koyar; sırası gelince üretir (skill-uretici, new-team, runtime subagent tanımı: .claude/agents vb.); üretilenler kayda girer (ne için, hangi kanıt, ne zaman) ve sonraki oturum/ajanlar onu kullanır, repo değiştikçe günceller. open 'Ekip: yok' yerine adım önerir",
-      "status": "done",
-      "path": ".agents/queue.md"
-    },
-    {
-      "id": "Q-012",
-      "type": "queue",
-      "title": "upgrade commit'lenmemiş dosyaya yazmadan önce dursun: yazacağı/göç edeceği dosyalardan git'te kirli olanları listeleyip reddetsin (--allow-dirty ile geçilir) ve geçilirse önceki hallerini arşive alsın; 2026-12-17'de iki projede başka işin kirli AGENTS.md/CONTEXT.md/SKILL.md dosyaları yedeksiz değişti",
       "status": "done",
       "path": ".agents/queue.md"
     },
@@ -448,7 +448,7 @@
       "id": "Q-025",
       "type": "queue",
       "title": "Kayıt arşivi: sürüm çıkınca o sürümde kapanan sprint, iş ve talimat sürüm klasörüne taşınsın; açık işler tek yerde; kimlikler değişmesin, kapılar ve bağ haritası arşive de baksın",
-      "status": "later",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {
@@ -504,7 +504,7 @@
       "id": "Q-033",
       "type": "queue",
       "title": "Bilinen boşluklardan değerli olanlar: skill'in doğru anda seçildiğini ölçen deneme, ürün MCP sunucusu için bağlantı denemesi, dış skill içerik taraması, hook ve persona üreticisi",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
@@ -1030,6 +1030,41 @@
       "kind": "refs"
     },
     {
+      "from": "ADR-0050",
+      "to": "ADR-0029",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0050",
+      "to": "ADR-0029",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0050",
+      "to": "ADR-0041",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0050",
+      "to": "ADR-0041",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0050",
+      "to": "ADR-0048",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0050",
+      "to": "ADR-0048",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0050",
+      "to": "Q-025",
+      "kind": "refs"
+    },
+    {
       "from": "Q-008",
       "to": "ADR-0033",
       "kind": "refs"
@@ -1072,11 +1107,6 @@
     {
       "from": "Q-011",
       "to": "SPR-003",
-      "kind": "refs"
-    },
-    {
-      "from": "Q-012",
-      "to": "ADR-0035",
       "kind": "refs"
     },
     {

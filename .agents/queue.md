@@ -8,7 +8,7 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P2] Q-033 Bilinen boşluklardan değerli olanlar: skill'in doğru anda seçildiğini ölçen deneme, ürün MCP sunucusu için bağlantı denemesi, dış skill içerik taraması, hook ve persona üreticisi · eklendi 2026-12-23 · başladı 2026-12-23 · refs ADR-0044
+- [P2] Q-025 Kayıt arşivi: sürüm çıkınca o sürümde kapanan sprint, iş ve talimat sürüm klasörüne taşınsın; açık işler tek yerde; kimlikler değişmesin, kapılar ve bağ haritası arşive de baksın · eklendi 2026-12-23 · başladı 2026-12-23
 
 ## Sırada
 
@@ -18,11 +18,11 @@
 
 <!-- arada söylenenler: zamanı gelince sıraya al ya da gerekçeyle bırak -->
 - [?] Q-023 Hazır çözüm değerlendirmesi: Keel'in her ihtiyacı (token ekonomisi, depo haritalama, bellek, ölü kod, belge sitesi, iş sırası…) için kendi kodumuz mu, hazır araç mı; ölçüt: lisans, bağımlılık, platform, güvenlik, bakım, token kazancı. Q-019 ve Q-020 bu sonucu kullansın. Kısıt (kullanıcı): dış araç isteğe bağlı; seçenekler önerilen araç, kendi aracı, alternatif, hiçbiri; hiçbiri seçilince Keel eksiksiz çalışır; kendiliğinden kurulmaz; sürüm takibi ve hizalama yükü değerlendirmeye girer · eklendi 2026-12-23
-- [?] Q-025 Kayıt arşivi: sürüm çıkınca o sürümde kapanan sprint, iş ve talimat sürüm klasörüne taşınsın; açık işler tek yerde; kimlikler değişmesin, kapılar ve bağ haritası arşive de baksın · eklendi 2026-12-23
 
 ## Bitti
 
 <!-- son 20 -->
+- [x] Q-033 Bilinen boşluklardan değerli olanlar: skill'in doğru anda seçildiğini ölçen deneme, ürün MCP sunucusu için bağlantı denemesi, dış skill içerik taraması, hook ve persona üreticisi · eklendi 2026-12-23 · bitti 2026-12-23 · refs ADR-0044 · not: ADR 0049; 20/20 doğru seçim
 - [x] Q-019 Tüm Keel'in token ekonomisi: oturum başı toplam yükü ölç (açılış raporu, AGENTS.md, skill açıklamaları, ürüne giden temel paket, komut çıktıları), pahalı olanı küçült, bütçe koy. Komut çıktıları: yeşilde tek satır, kırmızıda yalnız hatalar, tam log dosyada; önce hangi komutun ne kadar çıktı bastığını ve oturum başı token maliyetini ölç · eklendi 2026-12-23 · bitti 2026-12-23 · not: ADR 0048; db42599
 - [x] Q-021 MCP 2026-07-28 uyumu: yeni sürüm initialize el sıkışmasını ve oturumu kaldırdı; mcp/kit-server.mjs yeni ve eski istemciyle denensin · eklendi 2026-12-23 · bitti 2026-12-23 · not: 8544973
 - [x] Q-024 Yeni Keel sürümü uyarısı: açılış uzak depodaki sürüm etiketlerine günde en çok bir kez, kısa zaman aşımıyla baksın, tek satır uyarsın; internet yoksa sessiz, durdurmaz, kendiliğinden güncellemez, kapatılabilir; proje bilgisi göndermez · eklendi 2026-12-23 · bitti 2026-12-23 · not: ADR 0047; 3d6c073
@@ -42,4 +42,3 @@
 - [x] Q-009 Eşzamanlı oturumlar arası haberleşme: ACP (Agent Client Protocol / Agent Communication Protocol, A2A birleşmesi) ya da yerel röle ile oturumlar birbirine kapsam, kilit, devir ve soru iletsin; önce araştır (repo-research; yerel ajan rölesi projesine bak), dosya tabanlı oturum kaydına ek mi yerine mi karar ver. Örnek (2026-12-17): Devin kitte Claude'un commit'lenmemiş işini görüp dokunmadı; haberleşme olsa 'commit atıyorum, seninkileri de atayım mı' diye sorabilir, sahibi 'hayır, testim koşuyor' ya da 'şu dosyalar benim' diye cevaplardı. Kayıtsız (oturumsuz) değişikliğin sahibi de bilinmeli · eklendi 2026-12-17 · bitti 2026-12-22 · refs Q-007, SPR-004, ADR-0033
 - [x] Q-011 Kendi kendini geliştiren proje yapılandırması: ilk kurulumdan sonraki ilk oturumda ve her upgrade'den sonra kit repoyu tarar (stack, modüller, tekrar eden iş, Q-010 mod kararı) ve eksik skill/ekip/subagent tanımlarını gerekçeli olarak iş sırasına koyar; sırası gelince üretir (skill-uretici, new-team, runtime subagent tanımı: .claude/agents vb.); üretilenler kayda girer (ne için, hangi kanıt, ne zaman) ve sonraki oturum/ajanlar onu kullanır, repo değiştikçe günceller. open 'Ekip: yok' yerine adım önerir · eklendi 2026-12-17 · bitti 2026-12-22 · refs Q-010, SPR-003, ADR-0033 · not: capabilities.json + kesif + agent new + open/upgrade tetikleyici; retro entegrasyonu manuel (session-retro)
 - [x] Q-008 Onay politikası: ajan kapsam ve etkiye göre kararı kendisi verir (geri alınabilir/yerel/kapsam içi: karar ajan, kayda yazılır) ya da kullanıcıya sorar (geri alınamaz, dış yazma, kapsam değişikliği - AGENTS §7); kullanıcı onayı kayda girer (onay: kullanıcı, tarih) ve kit kapıları onaylı kararı tekrar sormadan geçirir; open ajan kararlarını listeler, kullanıcı geri çevirebilir · eklendi 2026-12-17 · bitti 2026-12-22 · refs Q-007, SPR-002, ADR-0033 · not: karar.mjs + kit.mjs karar + checkpoint onayKapsar + open Kararlar; 3e10380
-- [x] Q-012 upgrade commit'lenmemiş dosyaya yazmadan önce dursun: yazacağı/göç edeceği dosyalardan git'te kirli olanları listeleyip reddetsin (--allow-dirty ile geçilir) ve geçilirse önceki hallerini arşive alsın; 2026-12-17'de iki projede başka işin kirli AGENTS.md/CONTEXT.md/SKILL.md dosyaları yedeksiz değişti · eklendi 2026-12-17 Ayrıca checkpoint kapısı (verify --strict, devir kontrolü) seçilmeyen kirli dosyaya bakıp seçici commit'i durduruyor (iki projede --skip-gates gerekti); kapı yalnız seçilen dosyaları ölçsün. · bitti 2026-12-22 · refs ADR-0035 · not: dirtyWrite bekçisi + --allow-dirty/oncesi arşivi + checkpoint scopeFindings; 75aa744

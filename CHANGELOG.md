@@ -5,6 +5,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Kayıt arşivi (ADR 0050):** sürüm çıkınca kapanmış talimatlar ve biten işler `.agents/arsiv/<sürüm>/` altına taşınır; açık olanlar yerinde kalır, kapılar arşivi de okur. (T-20261223-24)
 - **Yetenek denemeleri (ADR 0049):** `yetenek dene skill` doğru skill'in seçilip seçilmediğini, `yetenek dene mcp` projedeki MCP sunucusunun cevap verip vermediğini ölçer; `yetenek tara <klasör>` dışarıdan gelen skill'de şüpheli içeriği gösterir. (T-20261223-23)
 - **Oturum başı yük (ADR 0048):** `kit.mjs yuk` ajanın başlarken okuduğu metni ölçer; sınır aşılırsa açılış çözümüyle söyler. `help` artık kısa liste verir (11 KB yerine 4 KB); ayrıntı `help <kelime>`, hepsi `help --tam`. (T-20261223-22)
 - **MCP 2026-07-28 uyumu:** kitin MCP sunucusu yeni istemciye `server/discover` ile, eski istemciye `initialize` ile aynı süreçte cevap verir. (T-20261223-21)

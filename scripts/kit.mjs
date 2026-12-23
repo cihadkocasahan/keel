@@ -171,6 +171,7 @@ const COMMANDS = {
   ders: (o) => lazy('./lib/ders.mjs', 'runDersCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, ne: o.ne, neden: o.neden, duzey: o.duzey, cozum: o.cozum, kanit: o.kanit, iz: o.iz, keel: !!o.keel, by: o.by === true ? '' : String(o.by ?? ''), why: o.why === true ? '' : String(o.why ?? ''), note: o.note === true ? '' : String(o.note ?? ''), json: !!o.json }),
   linux: (o) => lazy('./lib/guvence.mjs', 'runLinuxCli')({ root: o.root && !o.__raw.slice(o.__raw.indexOf('--')).includes('--root') ? path.resolve(String(o.root)) : defaultRoot, raw: o.__raw, imaj: o.imaj === true ? '' : String(o.imaj ?? '') }),
   yuk: (o) => lazy('./lib/yuk.mjs', 'runYukCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, json: !!o.json }),
+  arsiv: (o) => lazy('./lib/arsiv.mjs', 'runArsivCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, dryRun: !!o['dry-run'] }),
   encoding: (o) => lazy('./lib/encoding.mjs', 'runEncodingCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, baseline: !!o.baseline, fixBom: !!o['fix-bom'], files: o.files, json: !!o.json }),
   graph: (o) => lazy('./lib/graph.mjs', 'runGraphCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, format: o.format, focus: o.focus, depth: o.depth, json: !!o.json }),
   toolbox: (o) => lazy('./lib/toolbox.mjs', 'runToolboxCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, desc: o.desc, run: o.run, file: o.file, force: !!o.force, json: !!o.json }),
@@ -253,6 +254,7 @@ komutlar:
            dene skill [--cevap <json>] · dene mcp [<ad>]: deneme · tara <klasör>: dışarıdan gelen skill'de şüpheli içerik (ADR 0049)
            (list | karar <alan[,alan]> --deger "<ad | yok>" --why --by agent|user | ekle <alan> <ad> --kaynak proje|kit|makine|uretim|resmi|topluluk --why --by [--adres --surum --lisans]
            | alan <yeni başlık> --ne --why | ekosistem --kaynaklar <url,…> --why: kit sürümü öncesi tarama kaydı | check)
+  arsiv    kapanmış talimat ve işleri sürüm klasörüne taşır; sprint close kendisi çağırır (ADR 0050)  (<sürüm> --dry-run --root)
   yuk      oturum başında okunan metnin boyu ve sınırı (ADR 0048)  (--root --json; aşıldıysa 2)
   linux    testleri yerel Linux konteynerinde koşar (ADR 0046): linux [--imaj <ad>] -- "<test>"; Docker isteğe bağlı, imaj indirmez
   ders     hatadan çıkan ders ve çözümü (ADR 0045): add --ne --neden --duzey --cozum --kanit --iz | yok --iz --why | onayla <D-…> --by user | al <ürün> | list | check

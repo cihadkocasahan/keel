@@ -331,3 +331,13 @@
 - **Bitti ölçütü:** Gerçek denemeler yapıldı, testler yeşil
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 10:26
+
+## T-20261223-24 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** sprintler queue'ler versiyon bazlı klasörlense mi
+- **Anlaşılan:** Sürüm çıkınca kapanan kayıtlar sürüm klasörüne geçsin, açık olanlar tek yerde kalsın
+- **Plan:** arsiv.mjs, defter ve graph arşivi okur, sprint close çağırır
+- **Bitti ölçütü:** Sürümlü kapanış testinde arşiv commit'e giriyor
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 10:28

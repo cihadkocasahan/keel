@@ -133,6 +133,10 @@ Listeyi görmek uygulandığını göstermez; atlanan adımı yine kapılar durd
 - **Zayıflayan test:** test silinir, azalır ya da atlanırsa checkpoint uyarır ve bunu commit gövdesine yazar. Durdurmaz, ama saklanmaz da.
 - **Linux:** `kit.mjs linux -- "<test komutu>"` commit edilmiş hâli yerel bir Linux konteynerinde dener. Docker isteğe bağlıdır; Keel onu kurmaz, imaj indirmez. Yoksa CI sonucuna bakılır. Bu koşuyu yalnız Keel'in kendi sürümü zorunlu tutar.
 
+## Kayıt arşivi
+
+Sürüm çıkınca kapanmış talimatlar ve biten işler `.agents/arsiv/` altında o sürümün klasörüne taşınır. Açık işler yerinde kalır, kimlikler değişmez. Eski bir kaydı `kit.mjs talimat show <T-…>` ile bulursun.
+
 ## Ders defteri
 
 Aynı hata iki kez yapılmasın diye her ders çözümüyle birlikte yazılır (ADR 0045): ne oldu, neden yakalanmadı, ne değişti, kanıtı ne. Çözümün en güçlüsü seçilir: **otomatik** (kod kendisi yapar), **kapı** (yapılmadan geçilmez), **uyarı**, en son **yazılı kural**.

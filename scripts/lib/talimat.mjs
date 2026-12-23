@@ -25,7 +25,7 @@
 //   - **Sohbet:** <kimlik> · <saat>  (araç oturum kimliğini veriyorsa; dökümdeki başlığın saati)
 //   - **Sonuç:** …                (bitti/bırakıldı)
 //   - **Kanıt:** …                (bitti)
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { decideMode } from './modplan.mjs';
@@ -71,8 +71,10 @@ export function parseLedger(text) {
   return entries;
 }
 
-function render(entries) {
-  const out = [header()];
+// Dosya tek satır sonuyla biter: kayıt kalmayınca da boş satır artmaz (commit boşluk denetimi durdurur).
+const render = (entries) => `${[header(), renderEntries(entries)].join('\n').trimEnd()}\n`;
+export function renderEntries(entries) {
+  const out = [];
   for (const e of entries) {
     out.push(`## ${e.id} · ${e.state}`, '');
     for (const [k, l] of FIELDS) if (e[k]) out.push(`- **${l}:** ${e[k]}`);
@@ -81,15 +83,23 @@ function render(entries) {
   return out.join('\n');
 }
 
+export const ARCHIVE_DIR = '.agents/arsiv';
 export function loadLedger(root) {
   const f = path.join(root, LEDGER_PATH);
-  return existsSync(f) ? parseLedger(read(f)) : [];
+  const live = existsSync(f) ? parseLedger(read(f)) : [];
+  // Sürümle arşivlenen kayıtlar (ADR 0050) da okunur; aynı kimlik canlı dosyadaysa o geçerlidir.
+  const dir = path.join(root, ARCHIVE_DIR);
+  if (!existsSync(dir)) return live;
+  const ids = new Set(live.map((e) => e.id));
+  const old = readdirSync(dir).flatMap((d) => { const a = path.join(dir, d, 'talimatlar.md'); return existsSync(a) ? parseLedger(read(a)).map((e) => ({ ...e, arsiv: d })) : []; });
+  return [...old.filter((e) => !ids.has(e.id)), ...live];
 }
 
-function saveLedger(root, entries) {
+// Arşivdeki kayıt canlı dosyaya yazılmaz; komut onu değiştirirse (find) canlıya döner.
+export function saveLedger(root, entries) {
   const f = path.join(root, LEDGER_PATH);
   mkdirSync(path.dirname(f), { recursive: true });
-  writeFileSync(f, render(entries));
+  writeFileSync(f, render(entries.filter((e) => !e.arsiv)));
 }
 
 export function nextId(entries, date = today()) {
@@ -189,13 +199,15 @@ export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, 
   const [cmd = 'list', id] = _.map(String);
   const entries = loadLedger(root);
   const str = (v) => (v === undefined || v === true ? '' : String(v));
-  const find = () => entries.find((e) => e.id === id);
+  const find = () => { const e = entries.find((x) => x.id === id); if (e) delete e.arsiv; return e; };
   switch (cmd) {
     case 'list': case 'show': {
       const list = open ? openEntries(entries) : entries;
       if (json) { log(JSON.stringify({ path: LEDGER_PATH, entries: list }, null, 2)); return 0; }
       log(`Talimat defteri (${LEDGER_PATH}${existsSync(path.join(root, LEDGER_PATH)) ? '' : ', henüz yok'})`);
-      show(list, log);
+      const shown = list.filter((e) => !e.arsiv || e.id === id);
+      show(shown, log);
+      if (shown.length < list.length) log(`  arşivde ${list.length - shown.length} kayıt (${ARCHIVE_DIR}/<sürüm>/; tek kayıt: talimat show <T-…>)`);
       return 0;
     }
     case 'add': {

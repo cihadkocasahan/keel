@@ -104,6 +104,7 @@ agent.config.json      kimlik kartı: kind, kitVersion, şablonlar, init geçmi�
   user-profile.md      kullanıcı tarzı, kırmızı çizgiler, P0/P1 isterler (`.template.md` şablonundan)
   queue.md             iş sırası: tek aktif iş, öncelikli sıra, değerlendirilecekler (`kit.mjs queue`; yoksa ilk `add` yazar)
   dersler.md           ders defteri: hata, neden yakalanmadı, çözüm, kanıt (`kit.mjs ders`; ADR 0045)
+  arsiv/<sürüm>/       o sürümde kapanan talimat ve işler (`sprint close` taşır; ADR 0050)
   toolbox.json         projenin kayıtlı araçları (`kit.mjs toolbox`; projede, yoksa ilk `new`/`add` yazar)
   graph.json           bağ haritası: iş sırası, sprint, ADR, spec, plan, hikâye (`kit.mjs graph`; üretilir, elle yazılmaz; ADR 0029)
   adapters/            platform runtime eşlemeleri (`README.md` kayıt tablosu, `_template.md`; Claude Code · Codex · Kiro · Devin · Antigravity)

@@ -23,6 +23,7 @@ export const BAGLAR = {
   kapat: { skill: 'session-close', kapi: ['kapat', 'sohbet', 'iz'] },
   context: { skill: 'session-close', kapi: ['kapat'] },
   yuk: { skill: 'session-openup', kapi: ['acilis'], sessiz: true },
+  arsiv: { skill: 'dal-stratejisi', kapi: ['surum'], sessiz: true },
   linux: { skill: 'dal-stratejisi', kapi: ['surum'], sessiz: true },
   sohbet: { skill: 'sohbet-kaydi', kapi: ['sohbet'] },
   kimlik: { skill: 'session-openup', kapi: ['acilis'], sessiz: true },

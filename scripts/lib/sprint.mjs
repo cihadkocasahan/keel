@@ -21,6 +21,7 @@ import { verify } from './verify.mjs';
 import { isoLocal } from './util.mjs';
 import { localSession, readSessions } from './session.mjs';
 import { refreshGraph } from './graph.mjs';
+import { archiveRecords } from './arsiv.mjs';
 import { sdlcSettings } from './sdlc.mjs';
 import { releaseProblems, unreleased } from './surum.mjs';
 
@@ -208,12 +209,19 @@ export async function closeSprint(kitRoot, root, value, { dryRun = false, noRele
   // Sürüm adımı dal değiştirir: paralel oturum varken ortak ağacın altından dal çekilmez (ADR 0025).
   if (repo && !dryRun && !noRelease) assertNoActiveSessions(root, 'sprint kapanışı');
 
-  const dirtyFiles = () => git(root, ['status', '--porcelain', '--', '.']).stdout.split(/\r?\n/).filter(Boolean);
+  const dirtyFiles = () => git(root, ['status', '--porcelain', '-uall', '--', '.']).stdout.split(/\r?\n/).filter(Boolean);
+  // Sürümde kapanan talimat ve işler arşive geçer (ADR 0050); kapanış commit'ine girer.
+  const archived = () => dirtyFiles().map((l) => l.slice(3).replace(/"/g, '')).map((f) => /(\.agents\/(?:arsiv\/.+|talimatlar\.md|queue\.md))$/.exec(f)?.[1]).filter(Boolean);
+  const archive = () => {
+    const a = archiveRecords(root, tagName);
+    if (a.error) log(`  arşiv: atlandı (${a.error})`);
+    else if (a.talimat || a.is) log(`  arşiv: ${a.talimat} talimat, ${a.is} iş → ${a.klasor}`);
+  };
   const own = (l) => [STATE, 'CHANGELOG.md'].find((f) => l.slice(3).replace(/"/g, '').endsWith(f));
   const refuseDirty = (list) => { if (list.length) throw fail(`commit edilmemiş değişiklik var (${list.length}); önce checkpoint ile kaydet:\n  ${list.slice(0, 5).join('\n  ')}`); };
   const commitClose = async ({ rolled, message: text }) => {
     const { checkpoint } = await import('./checkpoint.mjs');
-    const cp = await checkpoint(kitRoot, { project: root, cwd: root, files: rolled ? [STATE, 'CHANGELOG.md'] : [STATE], milestone: `sprint-${no}`, skipGates: true, internal: true, message: text }, log);
+    const cp = await checkpoint(kitRoot, { project: root, cwd: root, files: [STATE, ...(rolled ? ['CHANGELOG.md'] : []), ...archived()], milestone: `sprint-${no}`, skipGates: true, internal: true, message: text }, log);
     if (cp !== 0) log(`SPRINT ${no}: kapanış commit'i atılamadı (checkpoint ${cp}).`);
     return cp;
   };
@@ -239,6 +247,7 @@ export async function closeSprint(kitRoot, root, value, { dryRun = false, noRele
     if (entry.tag !== tagName) {
       Object.assign(entry, { tag: tagName, ...(statement ? { kanit: statement } : {}) });
       writeState(root, state);
+      archive();
       const cp = await commitClose({ rolled: rollChangelog(root, heading), message: message || `chore(release): ${heading}` });
       if (cp !== 0) return 1;
     }
@@ -270,6 +279,7 @@ export async function closeSprint(kitRoot, root, value, { dryRun = false, noRele
   // Sürüm notu: Unreleased girdileri sürüm bölümüne geçer ve kapanış commit'ine girer; sürümsüz kapanışta yerinde kalır.
   const rolled = noRelease ? 0 : rollChangelog(root, heading);
   if (rolled) log(`  CHANGELOG: ${rolled} satır [${heading}] bölümüne taşındı`);
+  if (!noRelease) archive();
   if (!repo) { log(`sprint ${no} kapandı (git yok: commit ve sürüm atlandı).`); return 0; }
 
   if (await commitClose({ rolled, message: message || `chore: close sprint ${no}` }) !== 0) return 1;
