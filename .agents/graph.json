@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 31,
+  "queueLastId": 32,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -298,11 +298,11 @@
       "path": "docs/adr/0042-sohbet-kaydi-hook-ile-dokum-eski-ozet-denetimi-araca-gore-duzey.md"
     },
     {
-      "id": "Q-001",
-      "type": "queue",
-      "title": "adopt/upgrade: agent-conventions biçimli AGENTS.md tanima + eski scripts/*.ps1 normalizasyonu",
-      "status": "done",
-      "path": ".agents/queue.md"
+      "id": "ADR-0043",
+      "type": "adr",
+      "title": "Komut bağları: komut, skill, kapı ve sonraki adım tek tabloda",
+      "status": "accepted",
+      "path": "docs/adr/0043-komut-baglari-komut-skill-kapi-ve-sonraki-adim-tek-tabloda.md"
     },
     {
       "id": "Q-002",
@@ -483,7 +483,7 @@
       "id": "Q-027",
       "type": "queue",
       "title": "Sohbet kaydı otomatik: döküm hook ile (Stop, PreCompact, SessionEnd), işlenmemiş mesaj varsa kapat ve sürüm durur, her adaptör seviyesini yazar (otomatik, hatırlatmalı, yok), alt ajan iletisi kullanıcı sayılmaz",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
@@ -512,6 +512,13 @@
       "type": "queue",
       "title": "README'yi yeni gelen gözüyle toparla: başlık ne olduğunu söylesin (Keel Kit gibi), ilk cümle ne iş yaptığını anlatsın; tr ve en",
       "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-032",
+      "type": "queue",
+      "title": "Komut bağları: her komut → skill → kapı → sonraki adım tek tabloda; kit.mjs girişinde uygulanır, ilk kullanımda kısa kontrol listesi basar, iz yazar",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {
@@ -827,6 +834,36 @@
       "kind": "refs"
     },
     {
+      "from": "ADR-0043",
+      "to": "ADR-0037",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0043",
+      "to": "ADR-0037",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0043",
+      "to": "ADR-0040",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0043",
+      "to": "ADR-0040",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0043",
+      "to": "Q-020",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0043",
+      "to": "Q-032",
+      "kind": "refs"
+    },
+    {
       "from": "Q-002",
       "to": "ADR-0029",
       "kind": "refs"
@@ -959,6 +996,16 @@
     {
       "from": "Q-028",
       "to": "ADR-0034",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-032",
+      "to": "ADR-0040",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-032",
+      "to": "Q-020",
       "kind": "refs"
     },
     {

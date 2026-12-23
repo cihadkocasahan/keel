@@ -50,6 +50,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runVerifyCli } from './lib/verify.mjs';
 import { runOpenCli } from './lib/open.mjs';
+import { bind } from './lib/baglar.mjs';
 import { findKit, isKitRoot, rootFromBin } from './lib/util.mjs';
 
 // Kit kökünde çalışan komutlar (manifest, lock) projeye kopyalanmayan modülleri kullanır;
@@ -274,4 +275,9 @@ if (b64) argv = JSON.parse(Buffer.from(b64.slice('--powershell-args='.length), '
 const [cmd = 'help', ...rest] = argv;
 const fn = COMMANDS[cmd.toLowerCase()];
 if (!fn) { console.error(`bilinmeyen komut: ${cmd}  (node ${self} help)`); process.exit(2); }
-process.exit(await fn(parseArgs(rest)));
+const opts = parseArgs(rest);
+const at = opts.root ?? opts.path;
+const done = bind(typeof at === 'string' ? path.resolve(at) : defaultRoot, cmd.toLowerCase(), opts);
+const rc = await fn(opts);
+done(rc);
+process.exit(rc);

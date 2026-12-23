@@ -50,6 +50,7 @@
       ".agents/bin/lib/kapat.mjs": "scripts/lib/kapat.mjs",
       ".agents/bin/lib/adim.mjs": "scripts/lib/adim.mjs",
       ".agents/bin/lib/sohbet.mjs": "scripts/lib/sohbet.mjs",
+      ".agents/bin/lib/baglar.mjs": "scripts/lib/baglar.mjs",
       ".agents/bin/lib/committer.mjs": "scripts/lib/committer.mjs",
       ".agents/bin/lib/toolbox.mjs": "scripts/lib/toolbox.mjs",
       ".agents/bin/verify.ps1": "scripts/verify.ps1",

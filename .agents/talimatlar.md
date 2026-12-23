@@ -172,7 +172,7 @@
 - **Sonuç:** Kullanıcı v0.49.0'ı onayladı; CI'da çıkan aynı saniye hatası düzeltildi
 - **Kanıt:** docs/decisions.md, surum/v0.49.0; Windows ve Linux testleri
 
-## T-20261223-10 · açık
+## T-20261223-10 · bitti
 
 - **Tarih:** 2026-12-23
 - **Söylenen:** tüm eksikleri tamamlarsın iş planına göre; hook ile basabilir miyiz transkripte; farklılarsa onlar da ona göre davransın
@@ -181,6 +181,8 @@
 - **Bitti ölçütü:** Döküm hook ile yazılıyor, işlenmemiş mesaj kapanışı durduruyor, her adaptörde sohbet seviyesi var, testler iki sistemde yeşil
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 08:28
+- **Sonuç:** Döküm hook ile yazılıyor, eski özet kapanış ve sürümü durduruyor, her adaptörde düzey yazılı; kalan eksikler iş sırasında
+- **Kanıt:** ADR 0042; 299/299 Windows ve Linux; kapı sökülünce kırmızı
 
 ## T-20261223-11 · bitti
 
@@ -205,3 +207,13 @@
 - **Sohbet:** 37954230 · 2026-12-23 09:02
 - **Sonuç:** Ad belgeden çıkarıldı
 - **Kanıt:** kit.mjs adim gizli: temiz
+
+## T-20261223-13 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** js leri koşarken bağlamaları da yaptıramaz mısın
+- **Anlaşılan:** Komut çalışınca ilgili skill'in kontrol listesi, kapısı ve sonraki adımı kendiliğinden bağlansın; ajan skill'i okumayı atlayamasın
+- **Plan:** Tek bağ tablosu, kit.mjs girişinde uygulama, iz kaydı, test, belge
+- **Bitti ölçütü:** Her komutun satırı var, ilk kullanımda kısa liste çıkıyor, bağ kopunca test kırmızı
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 09:10

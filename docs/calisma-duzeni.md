@@ -97,6 +97,12 @@ Projede bulunan ama kaydı olmayan MCP sunucusu, plugin, hook ve alt ajan kapan�
 
 Sürüm dalına birleştirme ve etiket bu zincirde yoktur; onlar `kit.mjs sprint close` işidir.
 
+## Komut bağları
+
+Doğru skill'i hatırlamak ajana bırakılmaz. Bir Keel komutu oturumda ilk kez çalışınca, o işin skill'indeki kısa kontrol listesi kendiliğinden görünür; iş bitince sonraki adım söylenir (ADR 0043). İkinci kullanımda susar, komutun asıl çıktısını değiştirmez. Kapatmak için `KEEL_BAG=0`.
+
+Listeyi görmek uygulandığını göstermez; atlanan adımı yine kapılar durdurur.
+
 ## Sohbet kaydı
 
 `kit.mjs sohbet kaydet --ad <konu>` tam dökümü `.agentwork/sohbet/` altına (git dışı) yazar ve `docs/sohbet/` altında özet iskeleti açar. Kapatılmadan biten oturum da kayıtlı kalır, çünkü dökümü araç kendisi yazdırır (ADR 0042):

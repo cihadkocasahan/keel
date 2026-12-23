@@ -226,6 +226,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0040-yetenek-kurulumu.md` | ADR 0040 — Yetenek kurulumu: önce ajan karar verir, dış kaynak kullanıcıya sorulur |
 | `docs/adr/0041-is-birimi-ve-surum-kapilari.md` | ADR 0041 — İş birimi ve sürüm kapıları: kayıtsız iş ve onaysız sürüm geçmez |
 | `docs/adr/0042-sohbet-kaydi-hook-ile-dokum-eski-ozet-denetimi-araca-gore-duzey.md` | ADR 0042 — Sohbet kaydı: hook ile döküm, eski özet denetimi, araca göre düzey |
+| `docs/adr/0043-komut-baglari-komut-skill-kapi-ve-sonraki-adim-tek-tabloda.md` | ADR 0043 — Komut bağları: komut, skill, kapı ve sonraki adım tek tabloda |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/calisma-duzeni.md` | Çalışma Düzeni — oturumun açılışından kapanışına |
 | `docs/decisions.md` | Karar günlüğü |
@@ -285,4 +286,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 56 · Doküman: 67
+- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 56 · Doküman: 68

@@ -107,6 +107,7 @@ Kurallar yalnız metinde kalmaz; yeni projelerde şu kapılar açık gelir:
 - Her commit yazılı ve açık bir isteğe, kod işi ayrıca iş sırasındaki bir kayda ya da açık sprint'e bağlanır; küçük iş gerekçeyle geçer.
 - Kod değişikliği başarılı test kanıtı, yeni özellik README ya da kılavuz güncellemesi ister.
 - Günlük iş sürüm dalına, ajan adı commit kimliğine girmez.
+- Komut çalışınca ilgili skill'in kısa kontrol listesi bir kez görünür; ajan doğru kuralı aramak zorunda kalmaz.
 - Mod, dal stratejisi ve paket gibi seçimler kimin verdiğiyle kayıtlıdır; eksik seçimle sürüm çıkmaz.
 - Sürüm numarası değişikliğin türünden önerilir (düzeltme yama, özellik ara numara); çıkması kullanıcının kayıtlı onayını ister. Açılış raporu yayımlanmamış işi sayar.
 - `kit.mjs kapat` denetimden göndermeye kadar sabit sırayla ilerler, kırmızıda durur, kaldığı yerden sürer.
