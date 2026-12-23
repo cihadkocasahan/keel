@@ -152,16 +152,31 @@ export function makeHooksExecutable(root, { dryRun = false } = {}) {
   return fixed;
 }
 
-// Oturum kaydı olmayan commit'lerde ajan adayı: AI_AGENT (örn. devin_3000-17-27_agent) bilinen öneke indirgenir,
-// yoksa platform env'lerine bakılır. Hiçbiri yoksa '' (Agent trailer'ı yazılmaz).
+// Oturum kaydı olmayan commit'lerde ajan adayı: generic env'ler (AI_AGENT, AGENT_NAME, AGENT,
+// AI_CODING_AGENT) ham değeriyle okunur — değer bilinen öneke indirgenir, öneksizse olduğu gibi yazılır
+// (ajan herşey olabilir; bilinenler listesi kapatıcı değildir). Sonra platform işaret env'leri.
+// Hiçbiri yoksa '' (Agent trailer'ı yazılmaz).
 const AGENT_PREFIX = /^(devin|claude|codex|kiro|gemini|copilot|cursor|windsurf|antigravity|qoder|trae|codebuddy|autoclaw|opencode|aider|cline|cody|junie|amp)(?![a-z])/i;
+const AGENT_ENV_VALUE = ['AI_AGENT', 'AGENT_NAME', 'AGENT', 'AI_CODING_AGENT'];
+const AGENT_ENV_MARK = [
+  ['CLAUDECODE', 'claude-code'], ['CURSOR_TRACE_ID', 'cursor'], ['CURSOR_AGENT', 'cursor'],
+  ['WINDSURF_CSRF_TOKEN', 'windsurf'], ['GEMINI_CLI', 'gemini'], ['CODEX_CI', 'codex'],
+  ['CODEX_THREAD_ID', 'codex'], ['COPILOT_AGENT', 'copilot'], ['AIDER', 'aider'],
+  ['OPENCODE', 'opencode'], ['KIRO_AGENT', 'kiro'], ['ANTIGRAVITY_AGENT', 'antigravity'],
+];
+const agentName = (raw) => {
+  const m = String(raw).trim().match(AGENT_PREFIX);
+  if (m) return m[1].toLowerCase() === 'claude' ? 'claude-code' : m[1].toLowerCase();
+  return String(raw).trim();
+};
 export function detectAgent(env = process.env) {
-  const raw = String(env.AI_AGENT ?? '').trim();
-  if (raw) {
-    const m = raw.match(AGENT_PREFIX);
-    if (m) return m[1].toLowerCase() === 'claude' ? 'claude-code' : m[1].toLowerCase();
-    return raw;
+  for (const k of AGENT_ENV_VALUE) {
+    const raw = String(env[k] ?? '').trim();
+    if (raw) return agentName(raw);
   }
-  if (env.CLAUDECODE === '1') return 'claude-code';
+  for (const [k, name] of AGENT_ENV_MARK) {
+    const v = String(env[k] ?? '').trim();
+    if (v && v !== '0' && v.toLowerCase() !== 'false') return name;
+  }
   return '';
 }

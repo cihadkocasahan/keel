@@ -7,12 +7,12 @@ Birden çok oturumda ilerleyecek bir iş için proje kökünde `node scripts/wor
 
 ## 0. Başlamadan karar ver: stack → yetenek → ekip → alt ajan → eksik
 
-Kodlamaya veya doküman yazmaya geçmeden `node scripts/kit.mjs open` çalıştır: 1–3. adımları ve ölçümü makine yapar, tek satırlık raporu (`Stack / Skill / Ekip / Mod / Eksik`) yazar. Raporu ilk cevabına aynen koy; komut çalışmazsa aşağıdaki adımları elle uygula.
+Kodlamaya veya doküman yazmaya geçmeden `keel session open` çalıştır: 1–3. adımları ve ölçümü makine yapar, tek satırlık raporu (`Stack / Skill / Ekip / Mod / Eksik`) yazar. Raporu ilk cevabına aynen koy; komut çalışmazsa aşağıdaki adımları elle uygula.
 
 1. **Stack:** `AGENTS.md` §4 ve `agent.config.json` içindeki stack/tür bilgisini oku. Belirsizse uydurma; `[?]` yaz ve `CONTEXT.md` → Açık sorular'a ekle.
 2. **Yetenek:** `skills/`, `.agents/skills/` ve `teams/*/members/` altındaki `SKILL.md` dosyalarının yalnız `description` satırlarını listele (PowerShell gerekmez: dizini listele, frontmatter'ı oku). Stack ve görev türüyle eşleşeni seç, tamamını oku; eşleşmeyenleri açma. Seçimi `Skill: <ad> — neden` diye yaz.
 3. **Ekip:** `.agents/project-workflow.json` ve `teams/*/TEAM.md` oku. Görev bir ekibin kapılarına uyuyorsa kapıları sırayla yürüt; `node scripts/kit.mjs team` çalışmıyorsa TEAM.md'deki "→ beklenen" satırlarını elle sırala. Önceki kapı geçmeden sonrakini açma.
-4. **Mod:** Karar `kit.mjs open` çıktısındaki `Mod:` satırıdır — kit deterministik kuralıyla verir (plandaki bağımsız kapsam sayısı, dosya çakışması, alt ajan araç kaydı; kitin modplan modülü); ajanın kendi tahmini geçersizdir. `subagent` önerisi ve parçaları `kit.mjs talimat add` kaydına da yazılır. Araç kaydı "alt ajan yok" ise fiilî mod `tek ajan`dır; yapılmamış paralel işi yapılmış gibi anlatma.
+4. **Mod:** Karar `keel session open` çıktısındaki `Mod:` satırıdır — kit deterministik kuralıyla verir (plandaki bağımsız kapsam sayısı, dosya çakışması, alt ajan araç kaydı; kitin modplan modülü); ajanın kendi tahmini geçersizdir. `subagent` önerisi ve parçaları `kit.mjs talimat add` kaydına da yazılır. Araç kaydı "alt ajan yok" ise fiilî mod `tek ajan`dır; yapılmamış paralel işi yapılmış gibi anlatma.
 5. **Eksik:** Uyan skill veya ekip yoksa uydurma. Tekrarlayan iş ise projeye `skills/<ad>/SKILL.md` ekle (iskelet ve kurallar: `skills/README.md`; `name` + `description` frontmatter'ı zorunlu; en fazla 2–4 proje skill'i). Tek seferlik eksik bilgi ise `[?]` ile işaretle ve Açık sorular'a yaz.
 6. **Ölçüm:** `node scripts/kit.mjs verify` çalıştır (`node scripts/kit.mjs verify` ile aynı denetim; PowerShell gerekmez). Node yoksa ölçülemediğini **risk** olarak yaz, "doğrulandı" deme.
 
@@ -55,7 +55,7 @@ Kodlamaya veya doküman yazmaya geçmeden `node scripts/kit.mjs open` çalışt�
 2. Yeni komut gerekiyorsa tek seferlik basit işte mevcut kabuğu kullan. Projenin mevcut otomasyon dili ve çalışma ortamı önceliklidir. PowerShell tabanlı işte `.ps1`, Python zaten sağlanıyorsa taşınabilir veri işlemede `.py` kullan. Hedef sistemde yorumlayıcıyı doğrula.
 3. Aynı yardımcıya tekrar ihtiyaç duyulduğunda veya devirde yeniden çalıştırılacaksa betiği doğrula ve proje araç dizinine kaydet. Var olan düzeni izle. Düzen yoksa `tools/<amaç>/` altında anlamlı bir ad seç. Geçici çıktı ve sırları repoya ekleme.
 4. Kalıcı betiğin amacı, yolu, gereksinimleri ve örnek komutunu `tools/README.md` içinde kaydet. Açılışta ve betik yazmadan önce bu dizini kontrol et. Mevcut işin sıradaki komutuysa ilgili oturum devrine de yaz.
-5. Proje yeteneklerini `node scripts/kit.mjs open` ile keşfet. Liste `skills/` ve `.agents/skills/` altındaki `SKILL.md` dosyalarını kapsar. Aynı klasör adı iki yerde varsa `skills/` altındaki yolu kullan. İşe uyan yeteneğin önce açıklamasını, ardından gereken talimat ve ek kaynakları oku.
+5. Proje yeteneklerini `keel session open` ile keşfet. Liste `skills/` ve `.agents/skills/` altındaki `SKILL.md` dosyalarını kapsar. Aynı klasör adı iki yerde varsa `skills/` altındaki yolu kullan. İşe uyan yeteneğin önce açıklamasını, ardından gereken talimat ve ek kaynakları oku.
 
 ## 6. İşe özel devir
 

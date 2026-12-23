@@ -344,11 +344,22 @@ export async function newKit(root, name, { destination = '', answers = '', nonIn
   const context = [`# CONTEXT — ${name}`, '', '> Canlı durum dosyası. Her oturum açılışında okunur, kapanışta güncellenir.', `> Son güncelleme: ${d} · Sürüm: ${version}`, '',
     '## Şu an neredeyiz', '', '- **Aşama:** fabrika kopyası kuruldu (kaynak: Keel).', '- **Aktif iş:** bu kite özel şablon ve yetenekleri tanımlamak.',
     '- **Hazır olan:** `scripts/`, `templates/`, `.agents/`, `designer/` — hepsi bu kopyada çalışır.', '- **Hazır olmayan:** domaine özel skill/ekip, ilk proje.', '',
-    '## Son kararlar (ADR)', '', '| No | Karar | Tarih |', '|---|---|---|', `| — | Kaynak kitin kararları \`docs/adr/\` altında taşındı | ${d} |`, '',
+    '## Son kararlar (ADR)', '', '| No | Karar | Tarih |', '|---|---|---|', `| — | Bu kitin kararları sıfırdan \`docs/adr/\` altında birikir (kaynak kitin ADR'leri taşınmaz) | ${d} |`, '',
     '## Açık sorular', '', '- [?] Bu kite hangi doküman şablonları eklenecek?', '', '## Sıradaki adım', '',
     '1. `node scripts/kit.mjs new-template designer/briefs/<yeni>.json`', '2. `node scripts/kit.mjs new-team "..."`', '3. `node scripts/kit.mjs init "..."`', '',
     '---', '', '## Projeler', '', '| Proje | Yol | Durum |', '|---|---|---|', '| (henüz yok) | `projects/<slug>` | — |'].join('\n');
   writeFileSync(path.join(target, 'CONTEXT.md'), context);
+  // docs/handoff.md de yeni kitin malıdır: workflows/orchestration.md ona atıf yapar, yoksa R33 düşer (Q-016).
+  const handoff = [
+    `# Handoff — ${name}`, '', `- **Tarih:** ${d}`, '- **Son iş:** new-kit ile fabrika kopyası kuruldu.',
+    '- **Durum:** kaynak kitin yapısı taşındı; proje dokümanları şema hattıyla üretilecek.', '## 1. Biten',
+    '<!-- @id:DONE @required:true -->', '- (henüz iş yok)', '<!-- @end -->', '## 2. Yarım kalan',
+    '<!-- @id:WIP @required:true -->', '- (henüz yok)', '<!-- @end -->', '## 3. Sıradaki komut',
+    '<!-- @id:NEXT @required:true -->', '1. `node scripts/kit.mjs new-template designer/briefs/<yeni>.json`',
+    '<!-- @end -->', '## 4. Tuzaklar', '<!-- @id:TRAPS @required:false -->', '- (henüz yok)', '<!-- @end -->',
+    '## 5. Dosya işaretleri', '<!-- @id:ANCHORS @required:false -->', '- [Canlı durum](../CONTEXT.md).', '<!-- @end -->', '',
+  ].join('\n');
+  writeFileSync(path.join(target, 'docs/handoff.md'), handoff);
   const tplDir = path.join(target, 'templates');
   const templates = existsSync(tplDir) ? readdirSync(tplDir, { withFileTypes: true }).filter((e) => e.isFile() && e.name.endsWith('.md'))
     .map((e) => e.name.slice(0, -3)).sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })) : [];

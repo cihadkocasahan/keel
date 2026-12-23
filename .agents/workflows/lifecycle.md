@@ -11,7 +11,7 @@ openup ──▶ plan ──▶ build ──▶ verify ──▶ close
 ## 1. openup — açılış (her oturum)
 
 **Girdi:** yok
-**Yap:** `AGENTS.md` → `CONTEXT.md` oku. `node scripts/kit.mjs open` çalıştır: tek satırlık açılış raporu (`Stack / Skill / Ekip / Mod / Eksik`) ve denetim sonucu verir. Mevcut durumun yeşil olduğunu gör.
+**Yap:** `AGENTS.md` → `CONTEXT.md` oku. `keel session open` çalıştır: tek satırlık açılış raporu (`Stack / Skill / Ekip / Mod / Eksik`) ve denetim sonucu verir. Mevcut durumun yeşil olduğunu gör.
 **Çıktı:** tek cümlelik "bugün ne yapıyoruz" + etkilenecek dosya listesi.
 **Kapı:** `CONTEXT.md` bayatsa (son güncelleme > 14 gün veya aktif iş uyuşmuyor) önce onu düzelt.
 <!-- @profile:full -->

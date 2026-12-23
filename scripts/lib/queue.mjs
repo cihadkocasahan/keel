@@ -129,7 +129,7 @@ export function ensureIds(q) {
   return q;
 }
 
-function saveQueue(root, q) {
+export function saveQueue(root, q) {
   ensureIds(q);
   const p = path.join(root, QUEUE_PATH);
   mkdirSync(path.dirname(p), { recursive: true });

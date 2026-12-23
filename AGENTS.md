@@ -43,7 +43,7 @@ Okumadan dosya yazma. `CONTEXT.md` yoksa veya bayatsa ilk iş onu güncellemek. 
 - **R10 — Araç disiplini.** Betik yazmadan önce sırayla: oturumdaki MCP aracı → kit komutu (`kit.mjs help`) → projenin kayıtlı aracı (`kit.mjs toolbox`) → stack'in kendi aracı → yeni araç Node'da. Aynı ihtiyaç ikinci kez geliyorsa geçici betik yazma, `kit.mjs toolbox new` ile kalıcı araca çevir (`arac-disiplini`).
 - **R12 — Kodlama bütünlüğü.** Metin dosyaları UTF-8 (BOM'suz), ASCII dışı `.ps1` BOM'lu yazılır; dosyayı yeniden yazmadan önce oku, Türkçe karakteri bozma. Bozulma (UTF-8 olmayan, U+FFFD, çift kodlanmış metin) `verify` R36'da durur; `node scripts/kit.mjs encoding` gösterir, `--fix-bom` BOM'u düzeltir (ADR 0030).
 - **R13 — Commit kimliği.** Commit'ler kullanıcı adına atılır; ajan kendi adıyla ya da ajan imzasıyla/trailer'ıyla commit atmaz. Kimlik `kit.mjs committer` ile makine geneline bir kez kaydedilir; kapılar checkpoint + `.githooks/pre-commit` (ADR 0034).
-- **R14 — Oturum önce.** Oturum kapalıyken ilk dosya yazımından önce `kit.mjs open` + `session start` koşulur; "oturumu kapat" isteği handoff + commit + push demektir (session-close §3). Aktif oturum varken checkpoint `--session-id` ister; oturumsuz checkpoint'e kapı hatırlatması düşer.
+- **R14 — Oturum önce.** Oturum kapalıyken ilk dosya yazımından önce `keel session open` + `session start` koşulur; "oturumu kapat" isteği handoff + commit + push demektir (session-close §3). Aktif oturum varken checkpoint `--session-id` ister; oturumsuz checkpoint'e kapı hatırlatması düşer.
 - **R11 — Push öncesi remote kontrolü.** `git push` (ve `fetch`/`pull` dışı remote yazma) öncesi `git fetch --all` koş, her remote için `git rev-list --count <dal>..<remote>/<dal>` ile ayrışmayı ölç. Remote'ta olup bizde olmayan commit varsa önce birleştir (`merge`/`rebase`), sonra push'la; sessizce üzerine yazma, `--force` kullanma. Birden çok remote tanımlıysa (ör. `origin` + `github`) hepsini ayrı ayrı denetle.
 
 ## 3. Komutlar
@@ -72,7 +72,7 @@ Skill dizini (orkestratör `kit-akis`; ayrıntı skill'de, burada yalnız ne zam
 | Kiti bilgisayara kurma, araç ekleme, kaldırma | `kit-kurulum` (`kit.mjs install`) |
 
 ```bash
-node scripts/kit.mjs open --task "<istek>"      # açılış raporu + denetim
+keel session open --task "<istek>"      # açılış raporu + denetim
 node scripts/kit.mjs verify --strict             # tam denetim (node scripts/kit.mjs verify ile eşdeğer)
 node scripts/kit.mjs init "<Ad>" --path <klasör> --stack auto --git   # yeni proje (lite; full: --profile full)
 node scripts/kit.mjs upgrade <proje> --dry-run   # dış projeyi kitle hizala

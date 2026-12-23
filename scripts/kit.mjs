@@ -10,7 +10,7 @@
 //   node scripts/kit.mjs init "<Ad>" [--path <klasör> | --destination <üst>] [--stack ...] [--packs auto|a,b] [--git] [--align] [--replace]
 //   node scripts/kit.mjs packs [--root <proje>] [--add a,b] [--remove a] [--set auto|a,b] [--json]
 //   node scripts/kit.mjs workflow-init --root <proje> [--stack generic]
-//   node scripts/kit.mjs session <start|heartbeat|resume|end|release|list|show|redact|merge|remote> [--path <proje>] ...
+//   node scripts/kit.mjs session <start|heartbeat|resume|end|release|list|show|redact|merge|remote|send|inbox|reply|ask|open> [--path <proje>] ...
 //   node scripts/kit.mjs checkpoint --message "<özet>" (--files a,b | --files-from <dosya> | --all) [--project <klasör>]
 //   node scripts/kit.mjs context <open|close> [--root <proje>] [--compact] [--handoff-id <kimlik>] [--skip-verify]
 //   node scripts/kit.mjs doc-check [--root <proje>] [--strict]
@@ -113,7 +113,10 @@ const COMMANDS = {
   lock: (o) => lazy('./lib/lock.mjs', 'runLockCli')({ kitRoot: defaultRoot, project: o.project ? path.resolve(String(o.project)) : '', profile: o.profile }),
   init: async (o) => (await import('./lib/init.mjs')).runInitCommand(defaultRoot, o),
   'workflow-init': (o) => lazy('./lib/init.mjs', 'runWorkflowInitCli')({ kitRoot: defaultRoot, root: o.root ? path.resolve(String(o.root)) : '', stack: o.stack ? String(o.stack) : 'generic' }),
-  session: (o) => lazy('./lib/session.mjs', 'runSessionCli')(o),
+  session: (o) => (String(o._?.[0] ?? '').toLowerCase() === 'open'
+    // `session open` = açılış raporu; diğer session komutları gibi cwd/--path projesine bakar (keel session open ürün içinde de doğru çalışır).
+    ? runOpenCli({ root: path.resolve(String(o.path ?? o.root ?? '.')), task: o.task ? String(o.task) : '', asJson: !!o.json, hook: !!o.hook })
+    : lazy('./lib/session.mjs', 'runSessionCli')(o)),
   checkpoint: (o) => lazy('./lib/checkpoint.mjs', 'runCheckpointCli')({ ...o, kitRoot: defaultRoot }),
   sprint: (o) => lazy('./lib/sprint.mjs', 'runSprintCli')({ ...o, kitRoot: defaultRoot, root: o.root && o.root !== true ? path.resolve(String(o.root)) : defaultRoot }),
   context: (o) => lazy('./lib/context.mjs', 'runContextCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, mode: o._[0] ?? 'close', compact: !!o.compact, skipVerify: !!o['skip-verify'], handoffId: o['handoff-id'] && o['handoff-id'] !== true ? String(o['handoff-id']) : '' }),
@@ -160,6 +163,8 @@ const COMMANDS = {
   encoding: (o) => lazy('./lib/encoding.mjs', 'runEncodingCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, baseline: !!o.baseline, fixBom: !!o['fix-bom'], files: o.files, json: !!o.json }),
   graph: (o) => lazy('./lib/graph.mjs', 'runGraphCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, format: o.format, focus: o.focus, depth: o.depth, json: !!o.json }),
   toolbox: (o) => lazy('./lib/toolbox.mjs', 'runToolboxCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, desc: o.desc, run: o.run, file: o.file, force: !!o.force, json: !!o.json }),
+  agent: (o) => lazy('./lib/agent.mjs', 'runAgentCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, env: process.env }),
+  kesif: (o) => lazy('./lib/kesif.mjs', 'runKesifCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, write: !o['dry-run'], asJson: !!o.json, env: process.env }),
   conform: (o) => lazy('./lib/conform.mjs', 'runConformCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, fix: !!o.fix, asJson: !!o.json }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
   help: () => {
@@ -173,7 +178,9 @@ komutlar:
            --align: mevcut projeyi kayıpsız hizalar (proje malı korunur, .agents/kit-alignment.json)
            full: project şemasını sorar (--non-interactive varsayılanlar, --answers <json>)
   workflow-init [kit] projeye ekip ve kapı profilini yazar, varsa korur  (--root <proje> --stack generic)
-  session  oturum kaydı, kapsam kilidi, devir; paralelde worktree + dal  (start|heartbeat|resume|end|release|list|show|redact --path <proje>
+  session  oturum kaydı, kapsam kilidi, devir; paralelde worktree + dal; posta kutusu  (start|heartbeat|resume|end|release|list|show|redact|merge|remote
+           | send --to <kimlik|ajan|*> <metin> | inbox --id <kimlik> [--all] [--ack <m-id>] | reply --to-msg <m-id> <cevap> | ask --to <kime> --wait <sn> <soru> --path <proje>
+           | open: açılış raporu (open komutunun aynısı; --path/--root/--task/--json/--hook) — 'keel session open'
            --agent --scope a,b --scope-from <dosya> --from-handoff --to-agent --stage --summary --next --force --isolate --no-isolate --merge --skip-gates --allow-open "<neden>")
            ayrı klonlar: remote on [--remote origin]|off|status (uzak dal modu); merge --id <kimlik>|--all (teslim edilen dalları birleştirir)
   checkpoint kapıları koşar ve seçilen dosyaları commit eder  (--message --files a,b|--files-from|--all
@@ -225,6 +232,8 @@ komutlar:
            (--root <klasör> --name <ad> --email <eposta> | --apply depoya yazar | --check hook/kapı: 0 temiz, 1 ajan/eksik | --clear | --json;
            acil geçiş: KEEL_ALLOW_AGENT_COMMITTER=1)
   talimat  talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/talimatlar.md
+  kesif    repo taraması (Q-011): eksik ekip/alt-ajan/pack önerilerini kanıtla kuyruğa ve capabilities.json'a yazar  (scan | list [--dry-run] [--json])
+  agent    runtime alt ajan tanımı üretir (.claude/agents/<ad>.md) ve yetenek kaydına girer  (new "<ad>" --desc --scope --verify --runtime)
            (list --open | add --said --understood --plan --done-when [--session] | done <T-…> --result --evidence | drop <T-…> --note | check: 0 temiz, 2 bulgu)
   toolbox  araç disiplini: araç sırası, projenin kayıtlı araçları (.agents/toolbox.json), tekrar eden betiği kalıcı araca çevirme
            (list | new <ad> --desc | add <ad> --run|--file --desc | remove <ad> | run <ad> [arg] | scan: 0 temiz, 2 bulgu)

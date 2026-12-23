@@ -1,6 +1,6 @@
 ## 1. Oturum Açılışı (Session Openup)
 
-1. **İlk komut:** `node .agents/bin/kit.mjs open --task "<kullanıcının isteği>"`. Çıktıdaki `Stack / Skill / Ekip / Mod / Eksik` satırını ilk cevabına **aynen** koy; `Denetim` BAŞARISIZ ise yeni işe başlamadan onu düzelt.
+1. **İlk komut:** `keel session open --task "<kullanıcının isteği>"`. Çıktıdaki `Stack / Skill / Ekip / Mod / Eksik` satırını ilk cevabına **aynen** koy; `Denetim` BAŞARISIZ ise yeni işe başlamadan onu düzelt.
 2. Sonra orkestratörü izle: [skills/kit-akis/SKILL.md](skills/kit-akis/SKILL.md). Duruma uyan skill'i §3 dizininden seç ve onun adımlarını uygula. Bu dosya yalnız kurallar ve dizindir; ayrıntı skill'lerdedir.
 3. Aracın skill'leri kendiliğinden yüklemiyorsa (ya da emin değilsen) seçtiğin `skills/<ad>/SKILL.md` dosyasını açıp oku; skill'i okumadan adımını tahminle yapma.
 4. Eksik bilgiyi uydurma: `[?]` ile işaretle ve `CONTEXT.md` → Açık sorular'a yaz.
@@ -28,7 +28,7 @@ Skill dizini (orkestratör `kit-akis`; her skill `skills/<ad>/SKILL.md`):
 
 | Ne zaman | Skill | Ana komut (`node .agents/bin/` önekiyle) |
 |---|---|---|
-| Oturum başı, devir alındı, "nerede kaldık" | `session-openup` | `kit.mjs open --task "<istek>"` · `kit.mjs session start` |
+| Oturum başı, devir alındı, "nerede kaldık" | `session-openup` | `keel session open --task "<istek>"` · `kit.mjs session start` |
 | Yeni istek, araya giren söz, "sıradaki ne" | `odak-sira` | `kit.mjs queue` · `queue add` · `queue done` |
 | Betik yazmadan önce, tekrar eden iş | `arac-disiplini` | `kit.mjs toolbox` · `toolbox new` · `toolbox scan` |
 | Bir adım bitti, commit, milestone | `checkpoint-commit` | `kit.mjs checkpoint --message "<özet>" --files <a,b>` |
@@ -36,9 +36,9 @@ Skill dizini (orkestratör `kit-akis`; her skill `skills/<ad>/SKILL.md`):
 | `open` "Kit hizası" geride, yükseltme isteği | `kit-upgrade` | `kit.mjs upgrade --dry-run` |
 | Kod/kontrat değişti, doküman, ADR | `docs-sync` | `kit.mjs doc-check` · `kit.mjs adr new --title` · `kit.mjs docs-site build` |
 | Sprint planı, açma, kapama | `sprint-plan` | `kit.mjs fill sprint` · `kit.mjs sprint close <NNN> --dry-run` |
-| Dal açma, birleştirme, sürüm | `dal-stratejisi` | `kit.mjs open` (Dal stratejisi satırı) |
+| Dal açma, birleştirme, sürüm | `dal-stratejisi` | `keel session open` (Dal stratejisi satırı) |
 | Tekrar eden iş, yeni skill/ekip | `skill-uretici` | `kit.mjs new-skill` · `kit.mjs new-team` · `kit.mjs team` |
-| Tarif eksik; ürün kararları, alternatifler, mod | `proje-tarifi` → `kesif-gorusmesi` | `kit.mjs open` · `kit.mjs discover` |
+| Tarif eksik; ürün kararları, alternatifler, mod | `proje-tarifi` → `kesif-gorusmesi` | `keel session open` · `kit.mjs discover` |
 | Yükseltme sonrası `Denetim` FAIL/WARN, `[manual]`, kırılan | `upgrade-onarim` | `kit.mjs conform --fix` · `kit.mjs verify` |
 | Kit standardına / tek dile uyum | `uyum-denetimi` | `kit.mjs conform` |
 | Dile/teknolojiye özgü kod | stack paketi skill'i (open → Skill: satırı) | `kit.mjs packs` |
@@ -47,7 +47,7 @@ Skill dizini (orkestratör `kit-akis`; her skill `skills/<ad>/SKILL.md`):
 `open` raporundaki `Skill:` satırı işe uyan stack ve proje skill'lerini ayrıca verir. Tüm komutlar: `node .agents/bin/kit.mjs help`. Windows'ta aynı komutlar `.agents\bin\*.ps1` sarmalayıcılarıyla da çalışır.
 
 ```bash
-node .agents/bin/kit.mjs open --task "<istek>"
+keel session open --task "<istek>"
 node .agents/bin/kit.mjs verify
 
 # Stack doğrulaması: bu dosyanın proje bölümünde

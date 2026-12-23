@@ -28,6 +28,7 @@ import { queueSummary } from './queue.mjs';
 import { guardCommitter } from './committer.mjs';
 import { verify } from './verify.mjs';
 import { onayKapsar } from './karar.mjs';
+import { unreadMail } from './mail.mjs';
 
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 class Exit { constructor(code) { this.code = code; } }
@@ -301,7 +302,12 @@ export async function checkpoint(kitRoot, o, log = console.log) {
       if (own?.worktree && !samePath(own.worktree, target)) throw fail(`Bu oturumun checkpoint'i kendi çalışma ağacında atılır: ${own.worktree}`);
       if (active.some((s) => samePath(sessionTree(s, target), target)) && !own) throw fail('Aktif oturum var. --session-id ve --files zorunludur.');
       // R14: oturum kapalıyken yazım — hatırlat (bloklamaz; zorunluluk kullanıcı kararı).
-      if (!own && active.length === 0) log('  not: aktif oturum yok — R14: yazımdan önce open + session start önerilir');
+      if (!own && active.length === 0) log('  not: aktif oturum yok — R14: yazımdan önce session open + session start önerilir (keel session open)');
+      // Q-009: oturumun okunmamış postası commit çıktısında görünür (bloklamaz).
+      if (own) {
+        const un = unreadMail(coord, { id: own.id, agent: own.agent });
+        if (un.length) log(`  [mail] ${un.length} okunmamis mesaj — session inbox --id ${o.sessionId}`);
+      }
       if (o.sessionId && o.milestone) throw fail('Milestone kapanışı için önce aktif oturumları kapatın.');
 
       const cached = git(target, ['-c', 'core.quotePath=false', 'diff', '--cached', '--no-renames', '--name-only', '--relative', '--', '.']);

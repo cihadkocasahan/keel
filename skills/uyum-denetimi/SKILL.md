@@ -21,7 +21,7 @@ metadata:
 ## 2. Girdiler
 <!-- @id:INPUTS @required:true -->
 - `node scripts/kit.mjs conform` çıktısı (`--json` makine için)
-- `node scripts/kit.mjs open` raporundaki `Stack` satırı
+- `keel session open` raporundaki `Stack` satırı
 <!-- @end -->
 
 ## 3. Adımlar
