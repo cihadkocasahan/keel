@@ -14,7 +14,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { loadLedger } from './talimat.mjs';
-import { binRel, today, writeAtomic } from './util.mjs';
+import { beforeSince, binRel, today, writeAtomic } from './util.mjs';
 
 export const LESSONS = '.agents/dersler.md';
 export const DUZEYLER = { otomatik: 'kod kendisi yapar', kapi: 'yapılmadan geçilmez', uyari: 'doğru anda hatırlatır', kural: 'yalnız yazılı kural' };
@@ -54,7 +54,7 @@ export function traces(root) {
     hits.forEach((d, i) => { if (d > day) out.push({ iz: `${e.id}#${i + 1}`, ne: 'talimat düzeltildi ya da yeniden açıldı' }); });
   }
   const r = spawnSync('git', ['-C', root, 'log', `--since=${since}`, '-n', '200', '--grep=^This reverts commit', '--format=%h%x1f%s%x1f%aI', '--', '.'], { encoding: 'utf8' });
-  if (r.status === 0) for (const l of r.stdout.split('\n').filter(Boolean)) { const [h, s, at] = l.split('\x1f'); /* rebase tarihi yeniler */ if (Date.parse(at) >= Date.parse(since)) out.push({ iz: h, ne: `geri alınan commit: ${s}` }); }
+  if (r.status === 0) for (const l of r.stdout.split('\n').filter(Boolean)) { const [h, s, at] = l.split('\x1f'); /* rebase tarihi yeniler */ if (!beforeSince(at, since)) out.push({ iz: h, ne: `geri alınan commit: ${s}` }); }
   return out;
 }
 const answered = (ids, iz) => ids.some((x) => x === iz || (/^[0-9a-f]{7,40}$/.test(x) && (iz.startsWith(x) || x.startsWith(iz))));

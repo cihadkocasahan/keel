@@ -260,5 +260,5 @@
       ".gitignore": ".gitignore"
     }
   },
-  "local": "^\\.agents/(sessions\\.json(\\..*\\.tmp)?|sessions/.*|claims\\.md(\\..*\\.tmp)?|logs/sessions\\.jsonl|kit-alignment\\.json(\\..*\\.tmp)?|kit\\.lock\\.json|tasks/.+|queue\\.md|toolbox\\.json|graph\\.json|capabilities\\.json|talimatlar\\.md|user-profile\\.md|encoding-baseline\\.json)$"
+  "local": "^\\.agents/(sessions\\.json(\\..*\\.tmp)?|sessions/.*|claims\\.md(\\..*\\.tmp)?|logs/sessions\\.jsonl|kit-alignment\\.json(\\..*\\.tmp)?|kit\\.lock\\.json|tasks/.+|queue\\.md|toolbox\\.json|graph\\.json|capabilities\\.json|talimatlar\\.md|arsiv/.+|dersler\\.md|sprints\\.json|ekosistem\\.json|skill-tetik\\.json|user-profile\\.md|encoding-baseline\\.json)$"
 }

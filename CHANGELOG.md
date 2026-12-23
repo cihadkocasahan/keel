@@ -5,6 +5,13 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.50.1] - 2026-12-23
+
+- **Full kurulum README'si:** yeni projeye Keel'in README'si değil, projenin adını taşıyan kısa bir README ve boş karar listesi yazılır. Eski kurulumda yükseltme bunu söyler, metne dokunmaz. `init --align` de kitin el değmemiş kayıtlarını arşive kaldırır. (T-20261223-32)
+- **README:** şema GitHub düğmeleriyle üst üste binmez; açılış raporu ve duran commit'in gerçek çıktısı eklendi. (T-20261223-31)
+- **Düzeltme — full profil:** Keel'in kendi arşiv, ders, sprint ve ekosistem kayıtları yeni projeye kopyalanmaz. Yükseltme bunları eski projeden arşive kaldırır; projenin kendi yazdığı kayıt yerinde kalır. (T-20261223-30)
+- **Düzeltme:** kapıların açıldığı saniyede atılan commit artık talimat, kimlik ve ders denetiminden kaçmaz. Kapılar açılmadan hemen önceki commit ise sorulmaz. (T-20261223-29)
+
 ## [0.50.0] - 2026-12-23
 
 - **Maskeleme:** parola kalıpları düz sözcükleri silmez, kısa ve yalnız rakamlı parolayı da gizler; uzun ve boşluksuz satırda süre patlamaz. (T-20261223-28)

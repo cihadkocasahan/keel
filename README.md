@@ -42,19 +42,21 @@ Yapay zekâ ajanları hızlı kod yazar ama unutur, atlar ve "bitti" demeyi seve
 
 Sen istersin, ajan yapar, Keel yol gösterir ve sonucu denetler:
 
-```mermaid
-flowchart LR
-    U["Sen<br>istersin"] --> A["Ajan<br>yapar"]
-    A --> G{"Denetim<br>test, belge, onay"}
-    G -->|"geçti"| C["Kayıt<br>commit, sürüm"]
-    G -->|"kaldı: neden ve çözüm"| A
-    K["Keel<br>kurallar ve hafıza"] -.-> A
-    K -.-> G
-```
+![Sen istersin, ajan yapar, Keel yol gösterir ve sonucu denetler](assets/akis.svg)
 
 Keel bir ajan ya da yapay zekâ modeli değildir. Claude Code, Codex, Kiro gibi zaten kullandığın aracın yanında, projenin içinde duran dosya ve komutlardır.
 
 Her şeyi de bilemez: ajanın seni doğru anladığını ya da testin yeterli olduğunu ölçemez. Sınırlar [Çalışma düzeni](docs/calisma-duzeni.md) sayfasında yazılı.
+
+## Nasıl görünür?
+
+Ajan işe başlarken durumu ve sıradaki adımı okur. Görüntüler bir deneme projesinin gerçek çıktısıdır, bazı satırlar çıkarıldı:
+
+![Açılış raporu](assets/ornek-acilis.svg)
+
+Belge eksikse commit durur ve ne yapılacağı yazılır:
+
+![Belgesi eksik commit duruyor](assets/ornek-kapi.svg)
 
 ## Hızlı başlangıç
 

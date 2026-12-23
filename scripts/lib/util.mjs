@@ -5,6 +5,8 @@ import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync
 import os from 'node:os';
 import path from 'node:path';
 
+// Git commit tarihi saniyeye yuvarlıdır, kayıtlı an milisaniyelidir: aynı saniyede atılan commit önce sayılmaz.
+export const beforeSince = (at, since) => Date.parse(at) < Math.floor(Date.parse(since) / 1000) * 1000;
 export const readText = (p) => readFileSync(p, 'utf8').replace(/^﻿/, '');
 const pad = (n, w = 2) => String(n).padStart(w, '0');
 // Yerel saat: PowerShell (Get-Date).ToString('yyyy-MM-dd') ve ToString('s') ile aynı biçim.

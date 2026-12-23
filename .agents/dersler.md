@@ -66,3 +66,28 @@
 - **Çözüm düzeyi:** kapi
 - **Çözüm:** Kimlik çakışınca arşiv durur ve kayıt yerinde kalır; talimat check çakışmayı söyler
 - **Kanıt:** tests/arsiv.test.mjs
+
+## D-20261223-09 · kapalı
+
+- **Ne oldu:** Kapıların açıldığı saniyede atılan commit denetimden kaçıyordu; GitHub'da bir test ara sıra düşüyordu
+- **Neden yakalanmadı:** Git tarihi saniyeye yuvarlı, kayıtlı an milisaniyeli; yerel makinede iki an hiç aynı saniyeye düşmedi
+- **Çözüm düzeyi:** kapi
+- **Çözüm:** Karşılaştırma tek işlevde ve saniye düzeyinde (beforeSince); test o anı bilerek kurar
+- **Kanıt:** tests/adim.test.mjs
+
+## D-20261223-10 · kapalı
+
+- **Ne oldu:** Aynı saniye düzeltmesi ilk hâliyle eski commit'i de sorguya soktu
+- **Neden yakalanmadı:** Commit, yalnız ilgili üç testle atıldı; sınırın öbür yanını tutan test başka dosyadaydı
+- **Çözüm düzeyi:** otomatik
+- **Çözüm:** Sınır anı değişince iki yön birlikte sınanır: önceki sorulmaz, sonraki kaçmaz; tam test gönderimden önce koşar
+- **Kanıt:** tests/is-birimi.test.mjs, tests/adim.test.mjs
+- **İz:** T-20261223-29#1
+
+## D-20261223-11 · kapalı
+
+- **Ne oldu:** v0.50.0, full profille kurulan projeye Keel'in kendi arşiv, ders, sprint ve ekosistem kaydını kopyalıyordu
+- **Neden yakalanmadı:** Arşiv klasörü ilk kez sürüm commit'inde oluştu; sürümden sonraki tam Windows testi koşulana kadar o hâl denenmedi
+- **Çözüm düzeyi:** otomatik
+- **Çözüm:** Kitin kayıt dosyaları local listesinde; full kurulum testi her birinin kopyalanmadığını ölçer
+- **Kanıt:** tests/init-full.test.mjs

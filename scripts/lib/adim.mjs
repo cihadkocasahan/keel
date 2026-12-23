@@ -31,7 +31,7 @@ import { commitMessageFindings, commitType, enableSdlc, sdlcSettings, startLesso
 import { unapprovedTags } from './surum.mjs';
 import { openTraces } from './ders.mjs';
 import { loadLedger, openEntries, unrecordedWork } from './talimat.mjs';
-import { binRel, findKit, isKitRoot, isoLocal } from './util.mjs';
+import { beforeSince, binRel, findKit, isKitRoot, isoLocal } from './util.mjs';
 import { workPath } from './workspace.mjs';
 
 const OPEN_HOURS = 24;
@@ -274,7 +274,7 @@ function commitsMissing(root, since, ledger, missing) {
   return raw.split('\x1e').map((x) => x.trim()).filter(Boolean).flatMap((x) => {
     const [sha, written, msg = ''] = x.split('\x1f');
     // Rebase ve cherry-pick commit tarihini yeniler; ölçü işin yazıldığı andır.
-    if (Date.parse(written) < Date.parse(since) || /^\(cherry picked from commit /m.test(msg)) return [];
+    if (beforeSince(written, since) || /^\(cherry picked from commit /m.test(msg)) return [];
     return missing(msg) && !evidence.includes(sha) ? [sha] : [];
   });
 }

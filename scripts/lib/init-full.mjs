@@ -12,12 +12,13 @@
 // dokümanlar yalnız eksikse veya kitin baytıyla aynıysa yazılır (ezmek için --force).
 import { enableSdlc } from './sdlc.mjs';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { loadPayload } from './manifest.mjs';
-import { initCoordination, initWorkflow } from './init.mjs';
-import { lockProject } from './lock.mjs';
+import { docVars, initCoordination, initWorkflow, missingProjectDocs, renderTemplate } from './init.mjs';
+import { lockProject, readLock } from './lock.mjs';
+import { archiveDirFor, sameOnDisk } from './upgrade.mjs';
 import { buildIndex } from './index.mjs';
 import { projectProfile } from './profile.mjs';
 import { docsInit } from './docs-site.mjs';
@@ -33,7 +34,7 @@ import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './br
 import { parentOf } from './kimlik.mjs';
 import { committerForBootstrap } from './committer.mjs';
 
-const PROJECT_OWNED = ['AGENTS.md', 'CONTEXT.md', 'README.md', '.gitignore', '.editorconfig', 'docs'];
+const PROJECT_OWNED = ['AGENTS.md', 'CONTEXT.md', '.gitignore', '.editorconfig', 'docs'];
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 const git = (cwd, args, opts = {}) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...opts });
 
@@ -108,6 +109,17 @@ export function writeFullCard(target, { name, stack, kitRoot, templates, outputs
     templates, outputs, answers, action, profile: 'full', stack, sourceKit: kitRoot, parent: parentOf(kitRoot) });
 }
 
+// Eski kilit, kitin yanlışlıkla kopyalanmış kendi kayıtlarını sayıyorsa el değmemiş olanı arşive kalkar; kilit yenilenince iz kaybolur.
+function retireKitRecords(target, local, log) {
+  let lock;
+  try { lock = readLock(target); } catch { return; }
+  const rels = Object.entries(lock?.files ?? {}).filter(([rel, e]) => e.owner === 'kit' && local.test(rel) && existsSync(path.join(target, rel)) && sameOnDisk(path.join(target, rel), e)).map(([rel]) => rel);
+  if (!rels.length) return;
+  const dir = archiveDirFor(target, lock.kit?.version ?? 'eski', 'align');
+  for (const rel of rels) { const to = path.join(target, dir, rel); mkdirSync(path.dirname(to), { recursive: true }); renameSync(path.join(target, rel), to); }
+  log(`[arşiv]  kitin kendi kayıtları kaldırıldı (${rels.length}) → ${dir}`);
+}
+
 export async function initFullProject(kitRoot, { name, target, stack = 'auto', initGit = false, force = false, docs = false, align = false,
   answers = '', branchStrategy = '', sdlc = true, nonInteractive = true, prompt, log = console.log } = {}) {
   const slug = slugify(name ?? '');
@@ -143,6 +155,11 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
     for (const dir of ['docs', 'docs/adr', 'docs/stories', 'specs', 'research']) mkdirSync(path.join(target, dir), { recursive: true });
   }
   writeSeeds(kitRoot, target, payload.full.seed ?? {});
+  // Projenin kendi kısa README'si: kitin README'si kiti anlatır, görselleri projede yoktur.
+  if (!existsSync(path.join(target, 'README.md'))) {
+    writeFileSync(path.join(target, 'README.md'), renderTemplate(kitRoot, 'README.md.tpl', docVars(name, stack, prof)));
+    log('[eklendi] README.md');
+  }
   if (!existsSync(path.join(target, 'PROJE.md'))) {
     writeFileSync(path.join(target, 'PROJE.md'), projectNote(name, isNew ? slug : path.basename(target)));
     log('[eklendi] PROJE.md');
@@ -180,6 +197,8 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
     log('[korundu] AGENTS.md · CONTEXT.md · CHANGELOG.md · docs/handoff.md — üzerine yazılmadı (ezmek için --force)');
   }
 
+  // ADR listesi baştan yazılır; eskiden ilk yükseltmeye kalıyordu.
+  for (const [rel, text] of missingProjectDocs(kitRoot, target, { profile: 'full' })) { mkdirSync(path.dirname(path.join(target, rel)), { recursive: true }); writeFileSync(path.join(target, rel), text); }
   initCoordination(kitRoot, target);
   initWorkflow(kitRoot, target, stack, prof, log);
   if (docs || prof.hasMkDocs) docsInit(target, log);
@@ -202,6 +221,7 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
   enableSdlc(target, { value: sdlc !== false });
   log(`[dal]    strateji: ${strategy} (ADR 0017)`);
   log(`[bellek] ${memoryLine(findMem0({ root: target }))}`);
+  retireKitRecords(target, local, log);
   const locked = lockProject(kitRoot, target, { profile: 'full' });
   log(locked.ok ? '[kilit]  .agents/kit.lock.json yazıldı' : `[kilit]  yazılmadı: ${locked.mismatches.length} kit dosyası farklı`);
 

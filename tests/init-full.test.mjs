@@ -38,6 +38,9 @@ test('yeni full proje: kit dosyaları birebir, kilit full, künye full, denetim 
   assert.ok(existsSync(path.join(target, '.answers/project.json')));
   assert.match(readFileSync(path.join(target, 'PROJE.md'), 'utf8'), /proje: siparis-servisi/);
   assert.ok(!existsSync(path.join(target, '.agents/sessions.json')), 'yerel dosya kopyalanmaz');
+  for (const f of ['arsiv', 'dersler.md', 'sprints.json', 'ekosistem.json', 'skill-tetik.json', 'talimatlar.md', 'graph.json']) assert.ok(!existsSync(path.join(target, '.agents', f)), `kitin kendi kaydı projeye taşınmaz: ${f}`);
+  const readme = readFileSync(path.join(target, 'README.md'), 'utf8');
+  assert.match(readme, /^# Sipariş Servisi/); assert.doesNotMatch(readme, /Keel Kit|assets\//, 'kitin README\'si projeye gitmez');
   assert.ok(!existsSync(path.join(target, 'docs/sprint-001.md')), 'kitin kendi sprintleri projeye taşınmaz');
   const wf = JSON.parse(readFileSync(path.join(target, '.agents/project-workflow.json'), 'utf8'));
   assert.notEqual(wf.projectKind, 'mcp-server', 'kitin mcp/ klasörü projeyi MCP sunucusu yapmaz');
@@ -64,6 +67,22 @@ test('yeniden full kurulum proje malını korur, kit dosyasını tazeler; sonra 
   assert.equal(up.status, 0, up.stdout + up.stderr);
   const plan = JSON.parse(up.stdout);
   assert.equal((plan.manual ?? []).length, 0);
+
+  // 0.50.0 kitin kendi kayıtlarını kilitle birlikte kopyalamıştı: el değmemişi arşive kalkar, projenin yazdığı kalır.
+  const lockFile = path.join(target, '.agents/kit.lock.json');
+  const lock = JSON.parse(readFileSync(lockFile, 'utf8'));
+  for (const [f, disk] of [['dersler.md', 'kit'], ['sprints.json', 'kit + proje']]) {
+    writeFileSync(path.join(target, '.agents', f), disk);
+    lock.files[`.agents/${f}`] = { ...lock.files['templates/adr.md'], sha256: sha256(Buffer.from('kit')), owner: 'kit' };
+  }
+  writeFileSync(lockFile, JSON.stringify(lock, null, 2));
+  const again2 = JSON.parse(run(['upgrade', target, '--dry-run', '--json']).stdout);
+  const retired = again2.actions.filter((x) => x.action === 'retire').map((x) => x.path);
+  assert.deepEqual(retired, ['.agents/dersler.md']);
+  assert.ok(again2.manual.some((x) => x.path === '.agents/sprints.json'), 'kalan kayıt söylenir');
+  assert.equal(run(['init', 'P', '--profile', 'full', '--path', target, '--non-interactive', '--align']).status, 0);
+  assert.ok(!existsSync(path.join(target, '.agents/dersler.md')), 'align de el değmemişi kaldırır');
+  assert.equal(readFileSync(path.join(target, '.agents/sprints.json'), 'utf8'), 'kit + proje');
 }));
 
 test('full kurulum cevap dosyasını okur', () => withTmp((tmp) => {

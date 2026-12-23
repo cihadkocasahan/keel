@@ -14,7 +14,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { configPath, legacyConfigPath, readText, writeAtomic } from './util.mjs';
+import { beforeSince, configPath, legacyConfigPath, readText, writeAtomic } from './util.mjs';
 
 // Ajan/araç kimlikleri: commit author ya da committer bunlardan biriyse "ajan kimliği" sayılır.
 // Liste kasıtlı olarak dardır; gerçek kişi adlarıyla çakışma riskine karşı eşleşme sözcük başında aranır.
@@ -133,7 +133,7 @@ export function foreignCommits(root, { since = '', env = process.env } = {}) {
   const seen = new Map();
   for (const l of gitOut(root, ['log', '-g', '--all', '-n', '2000', '--format=%H%x1f%cn%x1f%ce%x1f%cI%x1f%gs%x1f%an%x1f%ae', '--']).split('\n')) {
     const [sha, name, email, at, op, an, ae] = l.split('\x1f');
-    if (!sha || !LOCAL_OP.test(op ?? '') || PASS_OP.test(op) || Date.parse(at) < Date.parse(since)) continue;
+    if (!sha || !LOCAL_OP.test(op ?? '') || PASS_OP.test(op) || beforeSince(at, since)) continue;
     // Yazar yalnız burada yazılan commit'te ölçülür: amend, cherry-pick ve rebase başkasının yazarlığını korur.
     const who = [{ name, email }, ...(/^(commit( \((initial|merge)\))?|revert)\b(?! \((?:amend|cherry-pick|rebase)\))/.test(op) ? [{ name: an, email: ae }] : [])].find((w) => !same(w, m) && !ok.includes(show(w)));
     if (who) seen.set(sha, who);
