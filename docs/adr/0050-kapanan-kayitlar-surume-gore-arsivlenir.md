@@ -36,3 +36,9 @@ Sürüm çıkarken (`sprint close`) kapanmış talimatlar ve biten işler `.agen
 <!-- @id:REFS @required:false -->
 - Q-025, ADR-0029, ADR-0041, ADR-0048
 <!-- @end -->
+
+## Ek (2026-12-23): inceleme sonrası
+
+- Aynı kimlik iki ayrı kayıttaysa (iki dal aynı numarayı üretmişse) arşiv durur; sürüm sürer, kayıt canlı defterde kalır.
+- Sürüm beklerken elli işi aşan bitenler `.agents/arsiv/surumsuz/` altına geçer.
+- Commit kapısı arşivdeki kapalı kaydı da kapalı sayar.

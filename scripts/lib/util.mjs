@@ -180,3 +180,12 @@ export function detectAgent(env = process.env) {
   }
   return '';
 }
+
+// SKILL.md açıklaması: tek satır, tırnaklı ya da katlanmış (`>`, `|`) YAML. Yoksa ''.
+export function skillDescription(text) {
+  const head = /^---\n([\s\S]*?)\n---/.exec(String(text).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n'))?.[1] ?? '';
+  const m = /^description:[ \t]*(.*)((?:\n(?:[ \t]+.*|(?=\n)))*)/m.exec(head);
+  if (!m) return '';
+  const first = /^[>|][+-]?\d*$/.test(m[1].trim()) ? '' : m[1].trim();
+  return [first, ...m[2].split('\n').map((l) => l.trim())].filter(Boolean).join(' ').replace(/^(["'])([\s\S]*)\1$/, '$2');
+}

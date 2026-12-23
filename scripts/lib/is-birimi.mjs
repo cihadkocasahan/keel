@@ -4,7 +4,7 @@
 //   talimat   : commit kapalı ya da defterde olmayan kayda bağlanamaz.
 // Kapalı sayılma ölçütü: kayıt hem çalışma ağacında hem son commit'te kapalı ve arada yeniden açılmamış. Böylece kaydı kapatan commit durmaz.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseQueue, QUEUE_PATH } from './queue.mjs';
 import { LEDGER_PATH, parseLedger } from './talimat.mjs';
@@ -25,15 +25,25 @@ const READERS = {
   Q: [QUEUE_PATH, (t) => Object.entries(parseQueue(t).sections).flatMap(([sec, s]) => s.items.filter((it) => it.id).map((it) => [it.id, sec === 'Bitti' ? 'kapali' : sec === 'Değerlendirilecek' ? 'bekleyen' : 'acik']))],
   S: [SPRINTS, (t) => { try { return (JSON.parse(t).sprints ?? []).map((s) => [`SPR-${s.no}`, s.status === 'open' ? 'acik' : 'kapali']); } catch { return []; } }],
 };
+const ARCHIVE = '.agents/arsiv', ARCHIVED = { T: 'talimatlar.md', Q: 'isler.md' };
+// Arşivdeki durum (ADR 0050): canlı dosyada yoksa bakılır. ref boşsa diskteki, doluysa o commit'teki arşiv.
+function archivedState(root, id, ref = '') {
+  const name = ARCHIVED[id[0]];
+  if (!name) return undefined;
+  const dirs = ref ? (git(root, 'ls-tree', '--name-only', ref, `${ARCHIVE}/`) ?? '').split('\n').filter(Boolean).map((x) => x.split('/').at(-1))
+    : existsSync(path.join(root, ARCHIVE)) ? readdirSync(path.join(root, ARCHIVE)) : [];
+  for (const d of dirs) { const rel = `${ARCHIVE}/${d}/${name}`; const s = states(id[0], ref ? atRef(root, rel, ref) : onDisk(root, rel)).get(id); if (s) return s; }
+  return undefined;
+}
 const states = (kind, text) => new Map(text === null ? [] : READERS[kind][1](text));
 
 // 'acik' · 'bekleyen' (sıraya alınmamış) · 'kapali' · 'yok'
 export function recordState(root, id, { base = 'HEAD' } = {}) {
   const kind = id[0];
   const [rel] = READERS[kind];
-  const live = roots(root).map((r) => states(kind, onDisk(r, rel)).get(id)).filter(Boolean);
+  const live = roots(root).map((r) => states(kind, onDisk(r, rel)).get(id) ?? archivedState(r, id)).filter(Boolean);
   if (live.includes('acik')) return 'acik';
-  const before = roots(root).map((r) => states(kind, atRef(r, rel, base)).get(id)).filter(Boolean);
+  const before = roots(root).map((r) => states(kind, atRef(r, rel, base)).get(id) ?? archivedState(r, id, base)).filter(Boolean);
   if (live.includes('bekleyen')) return 'bekleyen';
   // `kapaliN`: N kez yeniden açılıp kapanmış talimat; sayı değiştiyse bu commit yeniden açıp kapatıyor.
   const closed = before.filter((s) => s.startsWith('kapali'));

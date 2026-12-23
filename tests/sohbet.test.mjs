@@ -153,3 +153,11 @@ test('sırası karışık kayıt ve araç bildirimleri özet kapısını kilitle
   user('2026-12-23T11:00:00.000Z', '<command-name>/compact</command-name>'); user('2026-12-23T11:01:00.000Z', '[Request interrupted by user]');
   assert.deepEqual(staleSummary(root, { source: src }), []);
 }));
+
+test('maske: boş kullanıcı adlı adres, iç içe JSON, komut satırı parolası', () => {
+  for (const x of ['REDIS_URL=redis://:hunter2@host:6379', 'postgres://u:hun@ter2@h/db', '{\\"password\\": \\"hunter2 correct horse\\"}', 'mysql --password hunter2', 'SECRET_KEY_BASE=hunter2', 'DATABASE_PASS=hunter2', 'curl -s -u admin:hunter2 https://ornek.com']) {
+    const y = maskChat(x);
+    assert.ok(!/hunter2|ter2|correct horse/.test(y), `${x} → ${y}`);
+  }
+  for (const x of ['http://localhost:3000/a', 'bypass: true', 'git log --oneline -5', '--no-secret']) assert.equal(maskChat(x), x);
+});

@@ -4,8 +4,8 @@
 // Kimlik değişmez. Defteri okuyan kapılar arşivi de okur (talimat.mjs loadLedger, graph.mjs).
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { formatItem, loadQueue, saveQueue } from './queue.mjs';
-import { ARCHIVE_DIR, loadLedger, parseLedger, renderEntries, saveLedger } from './talimat.mjs';
+import { appendDone, loadQueue, saveQueue } from './queue.mjs';
+import { ARCHIVE_DIR, archivedEntries, loadLedger, parseLedger, renderEntries, sameRecord, saveLedger } from './talimat.mjs';
 
 const read = (f) => (existsSync(f) ? readFileSync(f, 'utf8').replace(/\r\n/g, '\n') : '');
 
@@ -13,6 +13,10 @@ export function archiveRecords(root, version, { dryRun = false } = {}) {
   const tag = String(version).trim();
   if (!/^[A-Za-z0-9][\w.-]*$/.test(tag) || tag.includes('..')) return { error: `sürüm adı geçersiz: ${tag}` };
   const all = loadLedger(root);
+  // Kimliği çakışan kayıt taşınmaz: hangisinin kalacağına araç karar veremez, biri kaybolur.
+  const live = all.filter((e) => !e.arsiv), old = archivedEntries(root);
+  const clash = live.filter((e, i) => live.findIndex((x) => x.id === e.id) !== i || old.some((x) => x.id === e.id && !sameRecord(x, e))).map((e) => e.id);
+  if (clash.length) return { error: `aynı kimlik iki ayrı kayıtta: ${[...new Set(clash)].join(', ')} — birinin numarasını değiştir (talimat check)` };
   const closed = all.filter((e) => !e.arsiv && e.state !== 'açık');
   const q = loadQueue(root);
   const done = q.sections['Bitti'].items;
@@ -35,9 +39,7 @@ export function archiveRecords(root, version, { dryRun = false } = {}) {
     saveLedger(root, all.filter((e) => !ids.has(e.id)));
   }
   if (done.length) {
-    const f = path.join(dir, 'isler.md');
-    const old = read(f).split('\n').filter((l) => /^- \[/.test(l));
-    writeFileSync(f, `# İş arşivi — ${tag}\n\n## Bitti\n\n${[...new Set([...done.map(formatItem), ...old])].join('\n')}\n`);
+    appendDone(root, tag, done);
     q.sections['Bitti'].items = [];
     saveQueue(root, q);
   }

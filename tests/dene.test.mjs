@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { skillDescription } from '../scripts/lib/util.mjs';
 import { CASES, gradeSkills, mcpServers, runDene, scanSkill, tryMcp } from '../scripts/lib/dene.mjs';
 
 const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -56,4 +57,12 @@ test('dış skill taraması şüpheli satırı gösterir, temiz klasörde susar'
   assert.deepEqual(f.map((x) => x.satir).sort(), [0, 2, 3, 4, 5]);
   assert.equal(await cli(['tara', path.join(root, 'x')]), 2);
   put('y/SKILL.md', 'temiz'); assert.equal(await cli(['tara', path.join(root, 'y')]), 0);
+}));
+
+test('katlanmış YAML açıklaması okunur; nesne olmayan satır yazan sunucu çökertmez', () => withRoot(async ({ root, put }) => {
+  assert.equal(skillDescription('---\nname: a\ndescription: >-\n  bir iki\n  üç\nother: x\n---\n'), 'bir iki üç');
+  assert.equal(skillDescription('---\r\ndescription: "tek: satır"\r\n---\r\n'), 'tek: satır');
+  assert.equal(skillDescription('---\nname: a\n---\ndescription: gövde'), '');
+  put('n.js', "console.log('null');setInterval(()=>{},1000)");
+  assert.match((await tryMcp(root, { command: 'node', args: ['n.js'] })).hata, /protokol dışı/);
 }));

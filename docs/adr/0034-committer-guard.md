@@ -65,3 +65,5 @@ ADR-0015, ADR-0016, ADR-0021, ADR-0027
 Bağımsız inceleme iki açık buldu: `git merge` pre-commit'i, `git revert` hiçbir kimlik hook'unu çalıştırmıyor. Birleştirmede kimlik `commit-msg` içinde de ölçülür. Geri alma ve `--no-verify` kapanışta yakalanır: bu makinede atılmış (reflog) ve kayıtlı kimliği taşımayan commit kapanışı durdurur; çekilen ekip commit'leri sayılmaz. Var olan makine kaydını değiştirmek ya da silmek `--by <kullanıcı>` ister.
 
 Sınır: `--by` adını kimin yazdığını kod bilemez; reflog'u silinen depoda geçmiş işlem görülmez.
+
+**Ek 3 (2026-12-23):** Denetim bütün dalların reflog'una ve yazar adına da bakar. `--onayla`, kapanışın durdurduğu atılmış commit'lerin kimliğini de kapsar. Silinen dalın reflog'u kalmaz; orada atılan commit görülmeyebilir.

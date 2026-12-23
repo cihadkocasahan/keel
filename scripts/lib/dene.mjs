@@ -5,7 +5,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { kitVersionAt, today, writeAtomic } from './util.mjs';
+import { kitVersionAt, skillDescription, today, writeAtomic } from './util.mjs';
 
 const read = (f) => { try { return readFileSync(f, 'utf8').replace(/^\uFEFF/, ''); } catch { return ''; } };
 const json = (f) => { try { return JSON.parse(read(f)); } catch { return null; } };
@@ -18,8 +18,8 @@ export function skillList(root) {
     const abs = path.join(root, dir);
     if (!existsSync(abs)) continue;
     for (const n of readdirSync(abs)) {
-      const m = /^description:\s*(.+)$/m.exec(read(path.join(abs, n, 'SKILL.md')).slice(0, 4000));
-      if (m && !out.has(n)) out.set(n, m[1].replace(/^["']|["']$/g, ''));
+      const d = skillDescription(read(path.join(abs, n, 'SKILL.md')));
+      if (d && !out.has(n)) out.set(n, d);
     }
   }
   return out;
@@ -92,6 +92,7 @@ export function tryMcp(root, s, { timeout = 20000 } = {}) {
         if (!line) continue;
         let m;
         try { m = JSON.parse(line); } catch { end({ hata: 'stdout\'a protokol dışı metin yazıyor' }); return; }
+        if (!m || typeof m !== 'object') { end({ hata: 'stdout\'a protokol dışı metin yazıyor' }); return; }
         if (m.id === 1 && m.result?.supportedVersions) { protokol = m.result.supportedVersions[0]; send({ id: 3, method: 'tools/list', params: meta }); }
         else if (m.id === 1) send({ id: 2, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'keel-dene', version: '1' } } });
         else if (m.id === 2 && m.result) { protokol = m.result.protocolVersion; send({ method: 'notifications/initialized' }); send({ id: 3, method: 'tools/list', params: {} }); }

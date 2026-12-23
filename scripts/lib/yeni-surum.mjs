@@ -3,7 +3,7 @@
 // Yalnız etiket listesini okur; proje bilgisi göndermez, indirmez, güncellemez. İnternet yoksa sessizdir.
 // Kapatma: KEEL_SURUM_KONTROL=0. CI ve testlerde kendiliğinden kapalıdır (=1 açar).
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { configPath, kitVersionAt, versionNewer, writeAtomic } from './util.mjs';
 
@@ -14,6 +14,10 @@ function latestTag(kit, env, timeout) {
   // Parola ya da anahtar soran pencere açılmaz; soracaksa başarısız olur.
   const quiet = { ...env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never', GIT_SSH_COMMAND: env.GIT_SSH_COMMAND ?? 'ssh -o BatchMode=yes -o ConnectTimeout=3' };
   const run = (...a) => { const r = spawnSync('git', ['-C', kit, ...a], { encoding: 'utf8', env: quiet, timeout, windowsHide: true }); return r.status === 0 ? r.stdout : ''; };
+  // Kit başka bir deponun içine .git'siz kopyalanmışsa etiketler o projenindir.
+  const top = run('rev-parse', '--show-toplevel').trim();
+  const real = (p) => { try { return realpathSync.native(p); } catch { return ''; } };
+  if (!top || real(top) !== real(kit)) return '';
   let best = '';
   for (const remote of run('remote').split(/\r?\n/).filter(Boolean).slice(0, 3)) {
     for (const m of run('ls-remote', '--tags', '--refs', remote, 'v*').matchAll(/refs\/tags\/v(\d+\.\d+\.\d+)$/gm)) if (!best || versionNewer(m[1], best)) best = m[1];

@@ -223,6 +223,17 @@ test('birleştirme ve geri alma da yabancı kimlikle sessiz geçmez; kaydı yaln
     git(s.repo, ['revert', '--no-edit', '--allow-empty', 'HEAD']);
     if (git(s.repo, ['log', '-1', '--format=%cn']).stdout.trim() !== 'Baska Biri') git(s.repo, ['commit', '-q', '--allow-empty', '--no-verify', '-m', 'atla']);
     assert.equal(localForeignCommits(s.repo, { since, env: s.env }).length, 1);
+    // Yazarı başka olan ve başka dalda atılıp ileri sarılan commit de görülür; onay hepsini kapsar.
+    id('Ada Test', 'ada@ornek.com');
+    git(s.repo, ['checkout', '-q', '-b', 'yan']);
+    git(s.repo, ['commit', '-q', '--allow-empty', '--no-verify', '--author=Ucuncu Kisi <ucuncu@ornek.com>', '-m', 'yazar']);
+    git(s.repo, ['checkout', '-q', '-']); git(s.repo, ['merge', '-q', '--ff-only', 'yan']);
+    assert.equal(localForeignCommits(s.repo, { since, env: s.env }).length, 2);
+    writeFileSync(path.join(s.repo, 'agent.config.json'), JSON.stringify({ sdlc: { since } }));
+    assert.equal(await runCommitterCli({ root: s.repo, env: s.env, log: () => {}, onayla: true, by: 'Ada Test' }), 0);
+    assert.deepEqual(localForeignCommits(s.repo, { since, env: s.env }), []);
+    git(s.repo, ['config', '--unset-all', 'keel.committerApproved']);
+    id('Baska Biri', 'baska@ornek.com');
     // Birleştirme sürerken commit-msg kimliği ölçer.
     writeFileSync(path.join(s.repo, '.git/MERGE_HEAD'), git(s.repo, ['rev-parse', 'HEAD~1']).stdout);
     writeFileSync(path.join(s.tmp, 'msg'), 'Merge');

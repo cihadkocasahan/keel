@@ -64,14 +64,18 @@ const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exit
 // ── Gizli bilgi temizliği: özet, sıradaki adım ve doğrulama metninde parola / anahtar kalmaz ──
 // .NET \b Unicode harflerini tanır; JS \b tanımaz, bu yüzden sınır elle yazılır.
 const B = '(?<![\\p{L}\\p{N}_])';
-const VALUE = '(?<value>"[^"\\r\\n]+"|\'[^\'\\r\\n]+\'|[^\\s,;()]+)';
+const VALUE = '(?<value>\\\\"(?:(?!\\\\").)+\\\\"|"[^"\\r\\n]+"|\'[^\'\\r\\n]+\'|[^\\s,;()]+)';
 const SECRET_PATTERNS = [
   // Ön ek (DB_PASSWORD, clientSecret), son ek (secret_key) ve tırnaklı JSON anahtarı da tanınır.
-  B + '[a-z0-9_.-]{0,40}(?:password|passwd|passphrase|pwd|secret|token|api[ _-]?key|access[_-]?key|private[_-]?key|parola|şifre|sifre|parolası|şifresi|sifresi)(?:[_-]?key)?\\\\?["\']?\\s*[:=]\\s*' + VALUE,
+  B + '[a-z0-9_.-]{0,40}(?:password|passwd|passphrase|pwd|secret|token|api[ _-]?key|access[_-]?key|private[_-]?key|parola|şifre|sifre|parolası|şifresi|sifresi)(?:[_-]?key)?(?:_base)?\\\\?["\']?\\s*[:=]\\s*' + VALUE,
   B + '(?:parolası|şifresi|sifresi)\\s+' + VALUE,
   B + 'Authorization\\s*:\\s*(?:Bearer|Basic)\\s+' + VALUE,
   B + 'Bearer\\s+(?=\\S*\\d)(?<value>[a-z0-9._~+/=-]{16,})',
-  B + '[a-z][a-z0-9+.-]*://[^\\s:/@]+:(?<value>[^\\s/@]+)@',
+  B + '[a-z][a-z0-9+.-]*://[^\\s:/@]*:(?<value>[^\\s/]+)@',
+  B + '[a-z0-9_]{1,40}_pass\\s*[:=]\\s*' + VALUE,
+  // Komut satırı: --password X, curl -u ad:parola
+  '--[a-z0-9-]{0,30}(?:password|passwd|token|secret|api-?key)(?:\\s+|=)(?!-)' + VALUE,
+  B + 'curl\\s[^\\r\\n]*?(?:-u|--user)\\s*["\']?[^\\s:"\']*:(?<value>[^\\s"\']+)',
   B + 'WIFI:[^\\r\\n]*?;P:(?<value>[^;\\r\\n]+);',
 ].map((p) => new RegExp(p, 'giu'));
 const PLACEHOLDER = /^(?:\[gizlendi\]|\*+|\$env:\w+|\$\{\w+\}|<[^>]*>)$/i;

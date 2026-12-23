@@ -123,18 +123,20 @@ export function foreignIdentity(root, { env = process.env, home } = {}) {
 // Bu makinede atılmış ama kayıtlı kimliği taşımayan commit'ler (HEAD'de olanlar). `git revert` ve --no-verify kimlik
 // hook'unu çalıştırmaz; reflog yalnız yereldeki işlemi tutar, ekipten çekilen commit'ler sayılmaz.
 const LOCAL_OP = /^(commit|revert|cherry-pick|rebase|(merge|pull)\b.*: Merge made)/;
-export function localForeignCommits(root, { since = '', env = process.env } = {}) {
+export const localForeignCommits = (root, o) => foreignCommits(root, o).map((x) => x.sha.slice(0, 7));
+function foreignCommits(root, { since = '', env = process.env } = {}) {
   const m = machineCommitter({ env });
   if (!m || !since) return [];
   const ok = approvals(root);
-  const seen = new Set();
-  for (const l of gitOut(root, ['log', '-g', '-n', '500', '--format=%H%x1f%cn%x1f%ce%x1f%cI%x1f%gs', 'HEAD', '--']).split('\n')) {
-    const [sha, name, email, at, op] = l.split('\x1f');
+  const seen = new Map();
+  for (const l of gitOut(root, ['log', '-g', '--all', '-n', '2000', '--format=%H%x1f%cn%x1f%ce%x1f%cI%x1f%gs%x1f%an%x1f%ae', '--']).split('\n')) {
+    const [sha, name, email, at, op, an, ae] = l.split('\x1f');
     if (!sha || !LOCAL_OP.test(op ?? '') || Date.parse(at) < Date.parse(since)) continue;
-    const w = { name, email };
-    if (!same(w, m) && !ok.includes(show(w))) seen.add(sha);
+    // Yazar yalnız burada yazılan commit'te ölçülür: amend, cherry-pick ve rebase başkasının yazarlığını korur.
+    const who = [{ name, email }, ...(/^(commit( \((initial|merge)\))?|revert)\b(?! \(amend\))/.test(op) ? [{ name: an, email: ae }] : [])].find((w) => !same(w, m) && !ok.includes(show(w)));
+    if (who) seen.set(sha, who);
   }
-  return [...seen].filter((sha) => git(root, ['merge-base', '--is-ancestor', sha, 'HEAD']).status === 0).map((s) => s.slice(0, 7));
+  return [...seen].filter(([sha]) => git(root, ['merge-base', '--is-ancestor', sha, 'HEAD']).status === 0).map(([sha, who]) => ({ sha, who }));
 }
 
 const foreignProblem = ({ who, expected }) => `commit kimliği ${show(who)}, bu makinedeki kayıtlı kimlik ${show(expected)}. Commit durdu, kullanıcıya sor. `
@@ -242,10 +244,16 @@ export async function runCommitterCli({ root = process.cwd(), name = '', email =
     const who = String(by ?? '').trim();
     if (!who || isAgentIdentity(who)) { console.error('committer: --onayla kullanıcı kararıdır; --by <kullanıcı> gerekli, ajan onaylayamaz.'); return 2; }
     const f = inRepo ? foreignIdentity(root, { env }) : null;
-    if (!f) { log('committer: onaylanacak farklı kimlik yok'); return 0; }
-    if (isAgentIdentity(f.who.name, f.who.email)) { console.error('committer: ajan kimliği onaylanamaz.'); return 2; }
-    git(root, ['config', '--local', '--add', APPROVED, `${show(f.who)} | ${who} | ${new Date().toISOString().slice(0, 10)}`]);
-    log(`committer: ${show(f.who)} yalnız bu depoda onaylandı (${who})`);
+    // Kapanışın durdurduğu atılmış commit'lerin kimliği de aynı kararla onaylanır.
+    let since = '';
+    try { since = JSON.parse(readText(path.join(root, 'agent.config.json'))).sdlc?.since ?? ''; } catch { /* künyesiz */ }
+    const list = new Map([...(f ? [f.who] : []), ...(inRepo ? foreignCommits(root, { since, env }).map((x) => x.who) : [])].map((w) => [show(w), w]));
+    if (!list.size) { log('committer: onaylanacak farklı kimlik yok'); return 0; }
+    if ([...list.values()].some((w) => isAgentIdentity(w.name, w.email))) { console.error('committer: ajan kimliği onaylanamaz.'); return 2; }
+    for (const k of list.keys()) {
+      git(root, ['config', '--local', '--add', APPROVED, `${k} | ${who} | ${new Date().toISOString().slice(0, 10)}`]);
+      log(`committer: ${k} yalnız bu depoda onaylandı (${who})`);
+    }
     return 0;
   }
 

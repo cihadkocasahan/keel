@@ -361,3 +361,13 @@
 - **Bitti ölçütü:** Tablo ve test hazır, kaynaklar raporda
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 10:34
+
+## T-20261223-26 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** ok bitirene kadar devam edersin işleri
+- **Anlaşılan:** İnceleme bulguları düzeltilsin, sonra sürüm onayı istensin
+- **Plan:** sekiz düzeltme, her birine test
+- **Bitti ölçütü:** İki sistemde tüm testler yeşil
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 10:55

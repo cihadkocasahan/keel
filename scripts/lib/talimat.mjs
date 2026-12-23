@@ -84,14 +84,21 @@ export function renderEntries(entries) {
 }
 
 export const ARCHIVE_DIR = '.agents/arsiv';
+// Arşivdeki kayıtlar, sürüm klasörü adıyla.
+export function archivedEntries(root) {
+  const dir = path.join(root, ARCHIVE_DIR);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).flatMap((d) => { const a = path.join(dir, d, 'talimatlar.md'); return existsSync(a) ? parseLedger(read(a)).map((e) => ({ ...e, arsiv: d })) : []; });
+}
+// Aynı kimlik iki dalda ayrı ayrı üretilmiş olabilir: metni farklıysa ayrı kayıttır.
+export const sameRecord = (a, b) => a.id === b.id && a.date === b.date && a.said === b.said;
 export function loadLedger(root) {
   const f = path.join(root, LEDGER_PATH);
   const live = existsSync(f) ? parseLedger(read(f)) : [];
   // Sürümle arşivlenen kayıtlar (ADR 0050) da okunur; aynı kimlik canlı dosyadaysa o geçerlidir.
-  const dir = path.join(root, ARCHIVE_DIR);
-  if (!existsSync(dir)) return live;
+  const old = archivedEntries(root);
+  if (!old.length) return live;
   const ids = new Set(live.map((e) => e.id));
-  const old = readdirSync(dir).flatMap((d) => { const a = path.join(dir, d, 'talimatlar.md'); return existsSync(a) ? parseLedger(read(a)).map((e) => ({ ...e, arsiv: d })) : []; });
   return [...old.filter((e) => !ids.has(e.id)), ...live];
 }
 
@@ -170,6 +177,7 @@ export function ledgerProblems(root, entries = loadLedger(root)) {
   const cl = path.join(root, 'CHANGELOG.md');
   if (existsSync(cl)) for (const id of new Set([...read(cl).matchAll(ID_RE)].map((m) => m[0]))) if (!ids.has(id)) problems.push(`CHANGELOG.md ${id} anıyor ama defterde yok`);
   for (const e of entries) if (e.state === 'bitti' && !refs.has(e.id)) problems.push(`${e.id}: bitti ama hiçbir commit ya da CHANGELOG satırı anmıyor (karşılıksız)`);
+  for (const x of archivedEntries(root)) for (const e of entries) if (!e.arsiv && e.id === x.id && !sameRecord(e, x)) problems.push(`${e.id}: aynı kimlik arşivde başka bir kayıtta (${x.arsiv}); canlı kaydın numarasını değiştir`);
   return problems;
 }
 

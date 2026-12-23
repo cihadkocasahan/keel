@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 33,
+  "queueLastId": 34,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -441,7 +441,7 @@
       "id": "Q-023",
       "type": "queue",
       "title": "Hazır çözüm değerlendirmesi: Keel'in her ihtiyacı (token ekonomisi, depo haritalama, bellek, ölü kod, belge sitesi, iş sırası…) için kendi kodumuz mu, hazır araç mı; ölçüt: lisans, bağımlılık, platform, güvenlik, bakım, token kazancı. Q-019 ve Q-020 bu sonucu kullansın. Kısıt (kullanıcı): dış araç isteğe bağlı; seçenekler önerilen araç, kendi aracı, alternatif, hiçbiri; hiçbiri seçilince Keel eksiksiz çalışır; kendiliğinden kurulmaz; sürüm takibi ve hizalama yükü değerlendirmeye girer",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
@@ -512,6 +512,13 @@
       "type": "queue",
       "title": "Bilinen boşluklardan değerli olanlar: skill'in doğru anda seçildiğini ölçen deneme, ürün MCP sunucusu için bağlantı denemesi, dış skill içerik taraması, hook ve persona üreticisi",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-034",
+      "type": "queue",
+      "title": "İkinci bağımsız incelemenin sekiz bulgusunu düzelt",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {

@@ -2,13 +2,15 @@
 import './yalit.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { archiveRecords } from '../scripts/lib/arsiv.mjs';
 import { buildGraph } from '../scripts/lib/graph.mjs';
 import { runQueueCli } from '../scripts/lib/queue.mjs';
-import { loadLedger, runTalimatCli } from '../scripts/lib/talimat.mjs';
+import { recordState } from '../scripts/lib/is-birimi.mjs';
+import { ledgerProblems, loadLedger, runTalimatCli } from '../scripts/lib/talimat.mjs';
 
 test('kapanan talimat ve iş sürüm klasörüne geçer; kimlik, sayaç ve yeniden açma sürer', () => {
   const root = mkdtempSync(path.join(os.tmpdir(), 'kit-arsiv-'));
@@ -42,5 +44,43 @@ test('kapanan talimat ve iş sürüm klasörüne geçer; kimlik, sayaç ve yenid
     assert.ok(!text('.agents/arsiv/v1.0.0/talimatlar.md').includes(a));
     assert.equal(loadLedger(root).filter((e) => e.id === a).length, 1);
     assert.equal(loadLedger(root).find((e) => e.id === a).result, 'r2');
+  } finally { rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+});
+
+test('kimliği çakışan kayıt taşınmaz ve kaybolmaz; elli işten fazlası düşmez', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'kit-arsiv-'));
+  const rec = (id, state, said) => `## ${id} · ${state}\n\n- **Tarih:** 2026-01-01\n- **Söylenen:** ${said}\n- **Anlaşılan:** u\n- **Plan:** p\n- **Bitti ölçütü:** d\n${state === 'bitti' ? '- **Sonuç:** r\n- **Kanıt:** k\n' : ''}\n`;
+  const ledger = (...r) => writeFileSync(path.join(root, '.agents/talimatlar.md'), `# Talimat defteri\n\n${r.join('')}`);
+  try {
+    mkdirSync(path.join(root, '.agents'));
+    ledger(rec('T-20260101-01', 'bitti', 'BIR'), rec('T-20260101-01', 'açık', 'IKI'));
+    assert.match(archiveRecords(root, 'v1').error, /aynı kimlik/);
+    assert.match(readFileSync(path.join(root, '.agents/talimatlar.md'), 'utf8'), /BIR[\s\S]*IKI/);
+    ledger(rec('T-20260101-01', 'bitti', 'BIR'));
+    assert.equal(archiveRecords(root, 'v1').talimat, 1);
+    ledger(rec('T-20260101-01', 'bitti', 'BASKA DAL'));
+    assert.match(archiveRecords(root, 'v2').error, /T-20260101-01/);
+    assert.match(readFileSync(path.join(root, '.agents/arsiv/v1/talimatlar.md'), 'utf8'), /BIR/);
+    assert.ok(ledgerProblems(root).some((x) => /arşivde başka bir kayıtta/.test(x)));
+    for (let i = 0; i < 60; i++) { runQueueCli({ root, _: ['add', `iş ${i}`], log: () => {}, err: () => {} }); runQueueCli({ root, _: ['done', '1'], log: () => {}, err: () => {} }); }
+    const all = ['.agents/queue.md', '.agents/arsiv/surumsuz/isler.md'].map((f) => readFileSync(path.join(root, f), 'utf8')).join('\n');
+    for (let i = 0; i < 60; i++) assert.match(all, new RegExp(`iş ${i} ·`));
+  } finally { rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+});
+
+test('arşivdeki kapalı talimat commit kapısında da kapalıdır', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'kit-arsiv-'));
+  const git = (...a) => { const r = spawnSync('git', ['-C', root, '-c', 'user.name=Deneme Kisi', '-c', 'user.email=kisi@ornek.com', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); };
+  const t = (_, o = {}) => runTalimatCli({ root, _, log: () => {}, err: () => {}, ...o });
+  try {
+    t(['add'], { said: 'bir', understood: 'u', plan: 'p', doneWhen: 'd' });
+    const id = loadLedger(root)[0].id;
+    t(['done', id], { result: 'r', evidence: 'k' });
+    archiveRecords(root, 'v1'); git('init', '-q'); git('add', '-A'); git('commit', '-q', '-m', 'arsiv');
+    assert.equal(recordState(root, id), 'kapali');
+    t(['duzelt', id], { understood: 'daha' });
+    assert.equal(recordState(root, id), 'kapali', 'düzeltme kaydı açmaz');
+    t(['ac', id], { note: 'eksik' });
+    assert.equal(recordState(root, id), 'acik');
   } finally { rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });

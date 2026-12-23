@@ -58,3 +58,11 @@
 - **Çözüm düzeyi:** kapi
 - **Çözüm:** Yüksek riskli değişiklik sürümden önce yazan dışında birinin incelemesini ister (ADR 0046)
 - **Kanıt:** tests/guvence.test.mjs
+
+## D-20261223-08 · kapalı
+
+- **Ne oldu:** Arşiv, kimliği çakışan kaydı sessizce silebiliyordu; 340 test yeşildi, inceleme buldu
+- **Neden yakalanmadı:** Testler tek dalda üretilen kayıtla yazılmıştı; paralel dal düşünülmemişti
+- **Çözüm düzeyi:** kapi
+- **Çözüm:** Kimlik çakışınca arşiv durur ve kayıt yerinde kalır; talimat check çakışmayı söyler
+- **Kanıt:** tests/arsiv.test.mjs

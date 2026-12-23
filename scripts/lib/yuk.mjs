@@ -3,6 +3,7 @@
 // Bayt ölçülür: kesin ve araçtan bağımsızdır. Türkçe metinde yaklaşık 3 bayt bir token eder (tahmin, sayaç değil).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { skillDescription } from './util.mjs';
 
 export const LIMITS = { 'AGENTS.md': 16384, 'CONTEXT.md': 16384, 'skill açıklamaları': 24576 };
 const FIX = {
@@ -19,8 +20,8 @@ export function startLoad(root) {
     if (!existsSync(abs)) continue;
     for (const n of readdirSync(abs)) {
       if (seen.has(n)) continue; // köprü aynı skill'i gösterir, bir kez sayılır
-      const m = /^description:\s*(.+)$/m.exec(read(path.join(abs, n, 'SKILL.md')).slice(0, 4000));
-      if (m) seen.set(n, Buffer.byteLength(`${n}: ${m[1]}`));
+      const d = skillDescription(read(path.join(abs, n, 'SKILL.md')));
+      if (d) seen.set(n, Buffer.byteLength(`${n}: ${d}`));
     }
   }
   const rows = [

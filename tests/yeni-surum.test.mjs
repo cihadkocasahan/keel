@@ -25,6 +25,8 @@ test('yeni etiket uyarı verir; ikinci bakış uzak depoya gitmez; ulaşılamaya
     git(far, 'tag', 'v0.12.0');
     assert.equal(newRelease(kit, { env, now: now + 1000 }).to, '0.10.0', 'aynı gün yeniden bakmaz');
     assert.equal(newRelease(kit, { env, now: now + 25 * 3600e3 }).to, '0.12.0');
+    const ic = path.join(kit, 'ic'); mkdirSync(path.join(ic, '.agents'), { recursive: true }); writeFileSync(path.join(ic, '.agents/VERSION'), '0.1.0\n');
+    assert.equal(newRelease(ic, { env: { ...env, KEEL_KIT_CONFIG: path.join(tmp, 'cfg2/config.json') }, now }), null, 'başka deponun içindeki kopya o deponun etiketini almaz');
     git(kit, 'remote', 'set-url', 'origin', path.join(tmp, 'yok'));
     assert.equal(newRelease(kit, { env, now: now + 60 * 3600e3 }).to, '0.12.0', 'ulaşılamazsa bilinen sürüm kalır');
     writeFileSync(path.join(kit, '.agents/VERSION'), '0.12.0\n');
