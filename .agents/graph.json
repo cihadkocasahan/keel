@@ -333,6 +333,13 @@
       "path": "docs/adr/0047-yeni-keel-surumu-uyarisi-acilis-gunde-bir-kez-etiketlere-bakar.md"
     },
     {
+      "id": "ADR-0048",
+      "type": "adr",
+      "title": "Oturum başı yük ölçülür ve sınırlanır",
+      "status": "accepted",
+      "path": "docs/adr/0048-oturum-basi-yuk-olculur-ve-sinirlanir.md"
+    },
+    {
       "id": "Q-008",
       "type": "queue",
       "title": "Onay politikası: ajan kapsam ve etkiye göre kararı kendisi verir (geri alınabilir/yerel/kapsam içi: karar ajan, kayda yazılır) ya da kullanıcıya sorar (geri alınamaz, dış yazma, kapsam değişikliği - AGENTS §7); kullanıcı onayı kayda girer (onay: kullanıcı, tarih) ve kit kapıları onaylı kararı tekrar sormadan geçirir; open ajan kararlarını listeler, kullanıcı geri çevirebilir",
@@ -375,13 +382,6 @@
       "path": ".agents/queue.md"
     },
     {
-      "id": "Q-015",
-      "type": "queue",
-      "title": "i18n hardcoded-string WARN kurallari: stack basina regex cikar (kit projeleri + PC kodu), audit.rules'a WARN olarak ekle; once stack envanteri cikarildi (rust, ts, py, generic)",
-      "status": "done",
-      "path": ".agents/queue.md"
-    },
-    {
       "id": "Q-016",
       "type": "queue",
       "title": "Olu/sahipsiz yer taramasi: kit + urunlerde kirik ref, olu dosya, kullanilmayan script/skill, sahipsiz dokuman (codedna dead-code + knip/vulture)",
@@ -406,7 +406,7 @@
       "id": "Q-019",
       "type": "queue",
       "title": "Tüm Keel'in token ekonomisi: oturum başı toplam yükü ölç (açılış raporu, AGENTS.md, skill açıklamaları, ürüne giden temel paket, komut çıktıları), pahalı olanı küçült, bütçe koy. Komut çıktıları: yeşilde tek satır, kırmızıda yalnız hatalar, tam log dosyada; önce hangi komutun ne kadar çıktı bastığını ve oturum başı token maliyetini ölç",
-      "status": "later",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {
@@ -420,7 +420,7 @@
       "id": "Q-021",
       "type": "queue",
       "title": "MCP 2026-07-28 uyumu: yeni sürüm initialize el sıkışmasını ve oturumu kaldırdı; mcp/kit-server.mjs yeni ve eski istemciyle denensin",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
@@ -980,6 +980,31 @@
       "kind": "refs"
     },
     {
+      "from": "ADR-0048",
+      "to": "ADR-0019",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0048",
+      "to": "ADR-0019",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0048",
+      "to": "ADR-0026",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0048",
+      "to": "ADR-0026",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0048",
+      "to": "Q-019",
+      "kind": "refs"
+    },
+    {
       "from": "Q-008",
       "to": "ADR-0033",
       "kind": "refs"
@@ -1042,11 +1067,6 @@
     {
       "from": "Q-012",
       "to": "ADR-0035",
-      "kind": "refs"
-    },
-    {
-      "from": "Q-015",
-      "to": "Q-007",
       "kind": "refs"
     },
     {

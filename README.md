@@ -99,6 +99,7 @@ Detaylar: [Kurulum](#bilgisayara-kurulum) · [Komutlar](#komutlar)
 | Burası kit mi ürün mü, hangi durumda, ne zaman yükseltildi | `kit.mjs kimlik` |
 | Hatadan çıkan dersi çözümüyle yaz | `kit.mjs ders add` · `ders check` |
 | Testleri yerel Linux konteynerinde dene (Docker isteğe bağlı) | `kit.mjs linux -- "<test>"` |
+| Ajanın başlarken okuduğu metin ne kadar, sınırı aştı mı | `kit.mjs yuk` |
 | Yayımlanmamış işi, önerilen sürümü ve eksik şartları gör | `kit.mjs surum` |
 | Aynı anda birden çok ajan | `kit.mjs session start` (kapsam kilidi, ayrı çalışma ağacı) |
 
@@ -199,7 +200,7 @@ Node 18 altındaysa kit çalışmaz. Kapıları açık projede Node bulunamazsa 
 ## Komutlar
 
 ```bash
-node scripts/kit.mjs help                 # tüm komutlar
+node scripts/kit.mjs help                 # komut listesi (ayrıntı: help <komut>)
 node scripts/kit.mjs verify --strict      # tam denetim
 node scripts/kit.mjs packs                # stack paketleri
 node --test "tests/*.test.mjs"            # kit testleri

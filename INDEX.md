@@ -182,6 +182,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `node scripts/kit.mjs verify` | audit.rules kurallarını uygular |
 | `node scripts/kit.mjs workflow-init` | [kit] projeye ekip ve kapı profilini yazar, varsa korur |
 | `node scripts/kit.mjs yetenek` | yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json |
+| `node scripts/kit.mjs yuk` | oturum başında okunan metnin boyu ve sınırı |
 
 ## 6. Dokümanlar
 
@@ -234,11 +235,13 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0045-ders-dongusu-hata-iz-birakir-ders-cozumuyle-yazilir.md` | ADR 0045 — Ders döngüsü: hata iz bırakır, ders çözümüyle yazılır |
 | `docs/adr/0046-gonderim-ve-inceleme-guvencesi-linux-kosusu-risk-ve-zayiflayan-test.md` | ADR 0046 — Gönderim ve inceleme güvencesi: Linux koşusu, risk ve zayıflayan test |
 | `docs/adr/0047-yeni-keel-surumu-uyarisi-acilis-gunde-bir-kez-etiketlere-bakar.md` | ADR 0047 — Yeni Keel sürümü uyarısı: açılış günde bir kez etiketlere bakar |
+| `docs/adr/0048-oturum-basi-yuk-olculur-ve-sinirlanir.md` | ADR 0048 — Oturum başı yük ölçülür ve sınırlanır |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/calisma-duzeni.md` | Çalışma Düzeni — oturumun açılışından kapanışına |
 | `docs/decisions.md` | Karar günlüğü |
 | `docs/handoff.md` | Handoff — Keel |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
+| `docs/handoffs/2026-12-23-context-arsivi.md` | CONTEXT arşivi (2026-12-23) |
 | `docs/handoffs/2026-12-23-sprint-005-065707827-d22a79bd.md` | Milestone Handoff — sprint-005 |
 | `docs/handoffs/2026-12-23-sprint-005-082608035-50f7ae6b.md` | Milestone Handoff — sprint-005 |
 | `docs/handoffs/2026-12-23-v0-48-3-060126659-4a1d3a04.md` | Milestone Handoff — v0.48.3 |
@@ -293,4 +296,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 59 · Doküman: 72
+- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 60 · Doküman: 74

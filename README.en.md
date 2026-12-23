@@ -99,6 +99,7 @@ Details: [Installation](#installation) · [Commands](#commands)
 | Is this the kit or a product, in which situation, upgraded when | `kit.mjs kimlik` |
 | Record a lesson together with its fix | `kit.mjs ders add` · `ders check` |
 | Try the tests in a local Linux container (Docker optional) | `kit.mjs linux -- "<test>"` |
+| How much text the agent reads at the start, and is it over the limit | `kit.mjs yuk` |
 | See unreleased work, the proposed version and missing conditions | `kit.mjs surum` |
 | Several agents at once | `kit.mjs session start` (scope lock, separate worktree) |
 
@@ -197,7 +198,7 @@ The kit refuses to run below Node 18. In projects with gates enabled, commits st
 ## Commands
 
 ```bash
-node scripts/kit.mjs help                 # all commands
+node scripts/kit.mjs help                 # command list (details: help <command>)
 node scripts/kit.mjs verify --strict      # full audit
 node scripts/kit.mjs packs                # stack packs
 node --test "tests/*.test.mjs"            # kit tests

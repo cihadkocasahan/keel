@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-23
-- **Son iş:** docs: record the finished work plan and the next step
+- **Son iş:** feat: measure the start-up load and shorten help (ADR 0048)
 - **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; kitin kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -62,6 +62,7 @@
 - 2026-12-23 — [milestone sprint-005] chore(release): 0.49.0
 - 2026-12-23 — fix: refresh INDEX.md after writing the milestone note
 - 2026-12-23 — docs: record the finished work plan and the next step
+- 2026-12-23 — feat: measure the start-up load and shorten help (ADR 0048)
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->

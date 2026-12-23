@@ -170,6 +170,7 @@ const COMMANDS = {
   kimlik: (o) => lazy('./lib/kimlik.mjs', 'runKimlikCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, json: !!o.json }),
   ders: (o) => lazy('./lib/ders.mjs', 'runDersCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, ne: o.ne, neden: o.neden, duzey: o.duzey, cozum: o.cozum, kanit: o.kanit, iz: o.iz, keel: !!o.keel, by: o.by === true ? '' : String(o.by ?? ''), why: o.why === true ? '' : String(o.why ?? ''), note: o.note === true ? '' : String(o.note ?? ''), json: !!o.json }),
   linux: (o) => lazy('./lib/guvence.mjs', 'runLinuxCli')({ root: o.root && !o.__raw.slice(o.__raw.indexOf('--')).includes('--root') ? path.resolve(String(o.root)) : defaultRoot, raw: o.__raw, imaj: o.imaj === true ? '' : String(o.imaj ?? '') }),
+  yuk: (o) => lazy('./lib/yuk.mjs', 'runYukCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, json: !!o.json }),
   encoding: (o) => lazy('./lib/encoding.mjs', 'runEncodingCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, baseline: !!o.baseline, fixBom: !!o['fix-bom'], files: o.files, json: !!o.json }),
   graph: (o) => lazy('./lib/graph.mjs', 'runGraphCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, format: o.format, focus: o.focus, depth: o.depth, json: !!o.json }),
   toolbox: (o) => lazy('./lib/toolbox.mjs', 'runToolboxCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, desc: o.desc, run: o.run, file: o.file, force: !!o.force, json: !!o.json }),
@@ -177,8 +178,8 @@ const COMMANDS = {
   kesif: (o) => lazy('./lib/kesif.mjs', 'runKesifCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, write: !o['dry-run'], asJson: !!o.json, env: process.env }),
   conform: (o) => lazy('./lib/conform.mjs', 'runConformCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, fix: !!o.fix, asJson: !!o.json }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
-  help: () => {
-    console.log(`kullanım: node ${self} <komut> [seçenekler]
+  help: (o) => {
+    const all = (`kullanım: node ${self} <komut> [seçenekler]
 
 komutlar:
   open     oturum açılış raporu: Stack / Skill / Ekip / Mod / Eksik + denetim + kit hizası  (--root --task "<görev>" --json --hook: araç hook'u, çıkış 0)
@@ -251,6 +252,7 @@ komutlar:
   yetenek  yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json
            (list | karar <alan[,alan]> --deger "<ad | yok>" --why --by agent|user | ekle <alan> <ad> --kaynak proje|kit|makine|uretim|resmi|topluluk --why --by [--adres --surum --lisans]
            | alan <yeni başlık> --ne --why | ekosistem --kaynaklar <url,…> --why: kit sürümü öncesi tarama kaydı | check)
+  yuk      oturum başında okunan metnin boyu ve sınırı (ADR 0048)  (--root --json; aşıldıysa 2)
   linux    testleri yerel Linux konteynerinde koşar (ADR 0046): linux [--imaj <ad>] -- "<test>"; Docker isteğe bağlı, imaj indirmez
   ders     hatadan çıkan ders ve çözümü (ADR 0045): add --ne --neden --duzey --cozum --kanit --iz | yok --iz --why | onayla <D-…> --by user | al <ürün> | list | check
   kimlik   burası kit mi ürün mü, kökeni, o anki durum ve zaman çizgisi (ADR 0044; --json)
@@ -264,9 +266,25 @@ komutlar:
   status   projenin kit kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
   manifest [kit] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)
   lock     [kit] projeye .agents/kit.lock.json yazar; kit dosyaları birebir aynı değilse yazmaz  (--project <klasör>)
-  help     bu metin
+  help     kısa liste; help <komut ya da kelime>: ayrıntı; help --tam: hepsi
 
 Aynı adlı .ps1 betikleri bu komutlara devreder; kitin kendi PowerShell araçları için bkz. skills/kit-yonetimi/SKILL.md §9.`);
+    // Tam metin her soruda 11 KB okutur: varsayılan yalnız ad ve ilk söz, ayrıntı istenince (ADR 0048).
+    if (o.tam) { console.log(all); return 0; }
+    const items = all.split('\n').slice(3).join('\n').split(/\n(?=  \S)/).map((x) => x.replace(/^\n+/, '')).filter((x) => /^  \S/.test(x));
+    const word = String(o._[0] ?? '').toLowerCase();
+    if (word) {
+      const exact = items.filter((x) => x.trim().split(/\s+/)[0] === word);
+      const hits = exact.length ? exact : items.filter((x) => x.toLowerCase().includes(word));
+      console.log(hits.length ? hits.join('\n') : `"${word}" geçen komut yok (help --tam)`);
+      return hits.length ? 0 : 2;
+    }
+    console.log(`kullanım: node ${self} <komut> [seçenekler]   ayrıntı: help <komut ya da kelime> · hepsi: help --tam`);
+    for (const x of items) {
+      const [, name, rest] = /^  (\S+)\s+([^\n]*)/.exec(x) ?? [, x.trim(), ''];
+      const first = rest.split(/(?:: |; |  \(|\. | — )/)[0].trim();
+      console.log(`  ${name.padEnd(14)} ${first.length > 72 ? `${first.slice(0, 70)}…` : first}`);
+    }
     return 0;
   },
 };

@@ -311,3 +311,13 @@
 - **Bitti ölçütü:** İki istemci türü testte geçiyor
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 37954230 · 2026-12-23 10:21
+
+## T-20261223-22 · açık
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** bunu düşünmeliyiz; tüm keeldeki token ekonomisi değerlendirmelere eklendi değil mi
+- **Anlaşılan:** Keel'in token yükü ölçülsün, pahalı olan küçülsün, aşınca haber versin
+- **Plan:** yuk.mjs, kısa help, CONTEXT arşivi, sınır testi
+- **Bitti ölçütü:** Ölçüm komutu ve sınır testi yeşil
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 10:23

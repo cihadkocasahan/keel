@@ -17,6 +17,7 @@ import { chatHookError, latestSummary } from './sohbet.mjs';
 import { chatLevel } from './tools.mjs';
 import { identityLine } from './kimlik.mjs';
 import { openTraces, pendingLessons } from './ders.mjs';
+import { loadLine, startLoad } from './yuk.mjs';
 import { newRelease } from './yeni-surum.mjs';
 import { adimSummary, noteOpening, unfinishedProblem } from './adim.mjs';
 import { readClosing } from './kapat.mjs';
@@ -204,6 +205,7 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     verify: { fail: v.fail, warn: v.warn, findings: v.findings },
     lock,
     kitUpdate,
+    yuk: loadLine(startLoad(root)),
     yeniSurum: newRelease(isKitRoot(root) ? root : findKit(root, env), { env, home }),
     memory: findMem0({ root, env, home: home ?? env.USERPROFILE ?? env.HOME }),
     branch: { strategy: readStrategy(root).name ?? 'geçersiz', notes: checkBranches(root).filter((f) => f.severity === 'INFO').map((f) => f.message) },
@@ -302,6 +304,7 @@ export function formatOpen(r) {
     const bin = existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts';
     lines.push(`Kit güncellemesi: ${r.kitUpdate.from || '?'} → ${r.kitUpdate.to} — node ${bin}/kit.mjs upgrade --dry-run, sonra --dry-run olmadan; manual / .kit-new satırlarını çöz`);
   }
+  if (r.yuk) lines.push(r.yuk);
   if (r.yeniSurum) lines.push(`Yeni Keel sürümü: ${r.yeniSurum.from} → ${r.yeniSurum.to} — kullanıcıya söyle; isterse kit klasöründe git pull, sonra projede upgrade --dry-run (kapat: KEEL_SURUM_KONTROL=0)`);
   if (r.memory) lines.push(memoryLine(r.memory));
   if (r.branch) lines.push(`Dal stratejisi: ${r.branch.strategy}${r.branch.notes.length ? ' — ' + r.branch.notes.join('; ') + ' (align --apply --normalize-branches)' : ''}`);

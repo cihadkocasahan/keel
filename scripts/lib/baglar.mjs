@@ -22,6 +22,7 @@ export const BAGLAR = {
   surum: { skill: 'dal-stratejisi', kapi: ['surum'], sonra: 'kararı kullanıcı verir; onayı karar add ile yaz' },
   kapat: { skill: 'session-close', kapi: ['kapat', 'sohbet', 'iz'] },
   context: { skill: 'session-close', kapi: ['kapat'] },
+  yuk: { skill: 'session-openup', kapi: ['acilis'], sessiz: true },
   linux: { skill: 'dal-stratejisi', kapi: ['surum'], sessiz: true },
   sohbet: { skill: 'sohbet-kaydi', kapi: ['sohbet'] },
   kimlik: { skill: 'session-openup', kapi: ['acilis'], sessiz: true },
