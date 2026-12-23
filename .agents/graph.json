@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 35,
+  "queueLastId": 36,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -526,6 +526,13 @@
       "type": "queue",
       "title": "v0.50.0 sürümünü çıkar",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-036",
+      "type": "queue",
+      "title": "GitHub Linux koşusundaki kararsız adim testi: aynı saniyedeki commit kapıdan kaçıyor",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {

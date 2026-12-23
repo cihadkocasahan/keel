@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Düzeltme:** kapıların açıldığı saniyede atılan commit artık talimat, kimlik ve ders denetiminden kaçmaz. (T-20261223-29)
+
 ## [0.50.0] - 2026-12-23
 
 - **Maskeleme:** parola kalıpları düz sözcükleri silmez, kısa ve yalnız rakamlı parolayı da gizler; uzun ve boşluksuz satırda süre patlamaz. (T-20261223-28)

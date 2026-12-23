@@ -3,11 +3,12 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/kit.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 35 -->
+<!-- queue:last-id 36 -->
 
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
+- [P1] Q-036 GitHub Linux koşusundaki kararsız adim testi: aynı saniyedeki commit kapıdan kaçıyor · eklendi 2026-12-23 · başladı 2026-12-23
 
 ## Sırada
 

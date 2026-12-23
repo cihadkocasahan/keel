@@ -67,6 +67,9 @@ test('commit-msg: düz git commit talimatsız ve belgesiz özellikle geçmez; --
   r = git(root, 'commit', '-m', 'feat: b\n\nTrivial: deneme');
   assert.notEqual(r.status, 0); assert.match(r.stderr, /belge/);
   assert.equal(git(root, 'commit', '--no-verify', '-m', 'feat: b').status, 0);
+  // Kapılar commit'le aynı saniyede açılmış olabilir; commit tarihi saniyeye yuvarlıdır, yine de görülmeli.
+  const f = path.join(root, 'agent.config.json'); const c = JSON.parse(readFileSync(f, 'utf8'));
+  c.sdlc.since = git(root, 'log', '-1', '--format=%aI').stdout.trim().replace(/([+-]\d\d:\d\d|Z)$/, '.900$1'); writeFileSync(f, JSON.stringify(c, null, 2));
   const p = closeProblems(root).join('\n');
   assert.match(p, /iz: talimata bağlanmamış commit/); assert.match(p, /belge: kullanıcı belgesine/);
 }));

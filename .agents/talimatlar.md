@@ -15,3 +15,15 @@
 - **Sohbet:** 37954230 · 2026-12-23 13:10
 - **Sonuç:** v0.50.0 çıktı: master ve etiket iki uzak depoda
 - **Kanıt:** sprint 006; CI 51307586646, 51310596589; f0b4b7b
+
+## T-20261223-29 · bitti
+
+- **Tarih:** 2026-12-23
+- **Söylenen:** niye giriş yapmıyorsun apimiz de olmsı gerek; ok mi
+- **Anlaşılan:** Düşen GitHub testinin günlüğünü oku, nedenini bul ve düzelt
+- **Plan:** gh ile günlük, beforeSince, sınır anı testi
+- **Bitti ölçütü:** Test eski kodda kırmızı, yenide yeşil
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 37954230 · 2026-12-23 14:09
+- **Sonuç:** Neden bulundu ve düzeltildi
+- **Kanıt:** tests/adim.test.mjs; GitHub iş 158492608561

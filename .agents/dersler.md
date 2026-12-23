@@ -66,3 +66,11 @@
 - **Çözüm düzeyi:** kapi
 - **Çözüm:** Kimlik çakışınca arşiv durur ve kayıt yerinde kalır; talimat check çakışmayı söyler
 - **Kanıt:** tests/arsiv.test.mjs
+
+## D-20261223-09 · kapalı
+
+- **Ne oldu:** Kapıların açıldığı saniyede atılan commit denetimden kaçıyordu; GitHub'da bir test ara sıra düşüyordu
+- **Neden yakalanmadı:** Git tarihi saniyeye yuvarlı, kayıtlı an milisaniyeli; yerel makinede iki an hiç aynı saniyeye düşmedi
+- **Çözüm düzeyi:** kapi
+- **Çözüm:** Karşılaştırma tek işlevde ve saniye düzeyinde (beforeSince); test o anı bilerek kurar
+- **Kanıt:** tests/adim.test.mjs

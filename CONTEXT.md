@@ -78,5 +78,5 @@
 
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
-İş sırası boş; sıradaki işi kullanıcı seçer. GitHub Linux koşusu bir kez nedensiz kırmızı çıktı (`d84dd52`); yeniden olursa günlüğüne bak.
+İş sırası boş; sıradaki işi kullanıcı seçer. GitHub Linux koşusunu bir kez kırmızı yapan hata düzeltildi, sonraki sürüme girer.
 <!-- @end -->
