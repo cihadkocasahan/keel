@@ -88,7 +88,7 @@
 - **Sonuç:** Q-048 bırakıldı; sızıntı düzeltilmiş kodda tekrarlamıyor
 - **Kanıt:** tests/install.test.mjs 19/19, kuyruk değişmedi
 
-## T-20261224-07 · açık
+## T-20261224-07 · bitti
 
 - **Tarih:** 2026-12-24
 - **Söylenen:** Kalan kırıklar: Trivial istisnası, push kontrolü, merge taraması; push yapma
@@ -97,3 +97,5 @@
 - **Bitti ölçütü:** Üç kapı gerçek git ile sınandı, Windows ve Linux testleri yeşil
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** fbf5fa9a · 2026-12-24 07:01
+- **Sonuç:** Trivial sınırı, push kapısı, merge taraması ve hook izni; push yok
+- **Kanıt:** e192799, d2d3351; Linux 373/373; Windows 372/373, düşen hız testi yükten, işlemci süresine çevrilip yeniden geçti; 20 gerçek gönderimde yanlış alarm yok

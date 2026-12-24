@@ -52,9 +52,10 @@ test('sağlayıcıların diğer biçimleri ve bitişik yazım da bulunur', () =>
 });
 
 test('uzun ve tekrarlı satırda tarama kilitlenmez', () => {
-  const t0 = performance.now();
+  const t0 = process.cpuUsage(); // işlemci süresi: yüklü makinede duvar saati yanıltır
   for (const x of [`${['ey', 'J'].join('')}${'a'.repeat(30)}-`.repeat(12000), 'sk-'.repeat(100000), 'xoxb-'.repeat(60000), 'a'.repeat(1e6)]) findSecrets(x);
-  assert.ok(performance.now() - t0 < 3000, `${Math.round(performance.now() - t0)} ms`);
+  const ms = process.cpuUsage(t0).user / 1000;
+  assert.ok(ms < 3000, `${Math.round(ms)} ms`);
 });
 
 test('örnek değer, CSS sınıfı ve işaretli satır sır sayılmaz', () => {
