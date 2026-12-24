@@ -13,7 +13,7 @@
 <!-- @id:DECISION @required:true -->
 Üç kapı eklenir; kod `scripts/lib/guvence.mjs` ve `scripts/lib/gizli.mjs` içindedir.
 
-- **Trivial:** en çok 100 kod satırı (eklenen + silinen). Test, belge, CSS, HTML ve kitin kendi dosyaları sayılmaz; ad değişikliği satır saymaz, ölçülemeyen değişiklik geçmez. checkpoint ve commit-msg ölçer. Sınırın dayanağı: istisnanın Keel ile çalışan projelerdeki 31 kullanımının hepsi 100 satırın altında.
+- **Trivial:** en çok 100 kod satırı (eklenen + silinen). Test, belge ve kitin kendi dosyaları sayılmaz; CSS ve HTML yalnız kod klasöründe sayılır. Kod dosyasının ad değişikliği satır saymaz. Talimatsız geçen kit bakım commit'lerinde de aynı sınır eklenen satırlara uygulanır; ölçülemeyen değişiklik geçmez. checkpoint ve commit-msg ölçer. Sınırın dayanağı: istisnanın Keel ile çalışan projelerdeki 31 kullanımının hepsi 100 satırın altında.
 - **Push:** `.githooks/pre-push` uzakta bizde olmayan commit varken ortak dalı göndermez, silmez. Ortak dal: stratejinin dalları ve `main`. Kişisel dalda force serbesttir.
 - **Sır:** birleştirmede commit-msg, gönderimde pre-push tarar. Pre-push o uzak depoda olmayan her commit'in kendi farkını okur; başka uzak depoya gitmiş olması sayılmaz. Yerel izleme kaydına güvenmez (adres değişmiş olabilir): yeni dalda ve bulgu çıkınca `git ls-remote` ile deponun kendisine sorar. Commit göstermeyen etiket geçmez.
 - Projenin kendi push adımı `.githooks/pre-push.local` dosyasında çalışır; kit ona dokunmaz.

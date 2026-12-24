@@ -26,7 +26,7 @@ import { workflowProfile } from './project-workflow.mjs';
 import { chatProblems } from './sohbet.mjs';
 import { isCodePath, isUserDoc, userDocGap } from './doc-check.mjs';
 import { baseFor } from './is-birimi.mjs';
-import { pushProblems, TRIVIAL_MAX, trivialProblem } from './guvence.mjs';
+import { needsSizeCheck, pushProblems, TRIVIAL_MAX, trivialProblem } from './guvence.mjs';
 import { runGizliCli, scanRepo, scanStaged, isShared, stagedSecrets } from './gizli.mjs';
 import { abilityRows, ecosystemRow } from './yetenek.mjs';
 import { commitMessageFindings, commitType, enableSdlc, sdlcSettings, startLessons, startWorkUnits, WORK_TYPES } from './sdlc.mjs';
@@ -368,8 +368,8 @@ export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', j
       if (gap) p.push(`belge: ${gap}, ya da gövdeye "Docs: not needed (<neden>)"`);
     }
     const merging = git(root, 'rev-parse', '--verify', '--quiet', 'MERGE_HEAD') !== null;
-    if (!merging && sdlcSettings(root).enforce && /^Trivial: \S/m.test(text)) {
-      const big = trivialProblem(root, { base: baseFor(root, text) });
+    if (!merging && sdlcSettings(root).enforce && needsSizeCheck(text)) {
+      const big = trivialProblem(root, { base: baseFor(root, text), upkeep: !/^Trivial: /m.test(text) });
       if (big) p.push(big);
     }
     // git merge pre-commit'i çalıştırmaz: kimlik ve sır burada da ölçülür. Düzeltilen ayar süren birleştirmeye yetişmez.

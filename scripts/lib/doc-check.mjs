@@ -22,7 +22,7 @@ const lines = (s) => String(s).split(/\r\n|\n|\r/);
 
 // Kod sayılan yollar: kitin klasörleri, dil uzantıları ve manifestler. Test, doküman ve oturum durumu kod değildir.
 const CODE_DIR = /^(src|scripts|templates|webui|frontend|src-tauri|lib|app|cmd|internal|pkg|crates|packages|\.agents\/(bin|schemas|templates|rules|workflows))\//;
-const CODE_EXT = /\.(rs|go|py|pyi|ts|tsx|js|jsx|mjs|cjs|vue|svelte|pas|pp|inc|dpr|dpk|dfm|fmx|lpr|lfm|cs|fs|vb|java|kt|kts|swift|c|h|cc|cpp|hpp|m|rb|php|sql|sh|bash|ps1|psm1|lua|dart|zig|ex|exs)$/i;
+export const CODE_EXT = /\.(rs|go|py|pyi|ts|tsx|js|jsx|mjs|cjs|vue|svelte|pas|pp|inc|dpr|dpk|dfm|fmx|lpr|lfm|cs|fs|vb|java|kt|kts|swift|c|h|cc|cpp|hpp|m|rb|php|sql|sh|bash|ps1|psm1|lua|dart|zig|ex|exs)$/i;
 const CODE_FILE = /(^|\/)(Cargo\.toml|package\.json|pyproject\.toml|setup\.py|requirements\.txt|go\.mod|Gemfile|composer\.json|pubspec\.yaml|build\.gradle(\.kts)?|pom\.xml|CMakeLists\.txt|Makefile|Dockerfile)$|\.(dproj|groupproj|lpi|lpk|csproj|fsproj|vbproj|sln)$/i;
 const NOT_CODE = /(^|\/)(tests?|__tests__|testdata|fixtures|docs|specs|research|node_modules|target|dist|build|\.agentwork|\.zwork)\/|(\.|_)(test|spec)\.[a-z]+$|_test\.(go|py)$|(^|\/)test_[^/]*\.py$|\.md$/i;
 const DOCS = /^(README\.md|CONTEXT\.md|CHANGELOG\.md|AGENTS\.md|docs\/|specs\/)|(^|\/)README\.md$/;

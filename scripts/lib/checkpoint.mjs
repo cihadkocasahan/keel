@@ -32,7 +32,7 @@ import { guardCommitter } from './committer.mjs';
 import { verify } from './verify.mjs';
 import { onayKapsar } from './karar.mjs';
 import { unreadMail } from './mail.mjs';
-import { describeLoss, ownFiles, riskOf, testLoss, trivialProblem } from './guvence.mjs';
+import { describeLoss, ownFiles, riskOf, testLoss, trivialProblem, knownPaths, needsSizeCheck } from './guvence.mjs';
 
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 class Exit { constructor(code) { this.code = code; } }
@@ -275,7 +275,8 @@ function commitWithModes(target, staged, msgFile, hasHead) {
   const step = (args) => { const r = git(target, ['--literal-pathspecs', ...args], { env }); if (r.status !== 0) throw fail(`Geçici dizin kurulamadı: ${String(r.stderr).trim()}`); };
   try {
     step(['read-tree', 'HEAD']);
-    step(['add', '-A', '-f', '--', ...staged]); // -f: elle sahnelenmiş yok sayılan dosya da seçilmiş olabilir
+    const there = knownPaths(target, staged, (a) => git(target, ['--literal-pathspecs', ...a], { env }).stdout ?? '');
+    step(['add', '-A', '-f', '--', ...there]); // -f: elle sahnelenmiş yok sayılan dosya da seçilmiş olabilir
     step(['update-index', '--chmod=+x', '--', ...gained]);
     const r = git(target, ['commit', '-q', '-F', msgFile], { env, stdio: 'inherit' });
     if (r.status === 0) {
@@ -446,8 +447,8 @@ export async function checkpoint(kitRoot, o, log = console.log) {
 
       // Committer guard (ADR 0034): ajan kimliği/eksik kimlik makine kaydıyla düzeltilir; çözülemezse commit yok.
       const type = (/^([a-z]+)(\([^)]*\))?!?:/.exec(message) ?? [])[1] ?? '';
-      if (enforce && o.trivial && !o.internal) {
-        const big = trivialProblem(target, { files: staged });
+      if (enforce && !o.internal && (o.trivial || (!talimat.length && !o.milestone && needsSizeCheck(message)))) {
+        const big = trivialProblem(target, { files: staged, upkeep: !o.trivial });
         if (big) { log(`  ${big}`); log('CHECKPOINT: FAIL — iş küçük değil, commit atılmadı.'); throw new Exit(1); }
       }
       if (enforce && WORK_TYPES.includes(type) && !o.trivial) {

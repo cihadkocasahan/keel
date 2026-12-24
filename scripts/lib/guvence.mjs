@@ -7,11 +7,11 @@
 // linux komutu commit edilmiş hâli konteynerin içine kopyalar; proje klasörü salt okunur bağlanır, imaj indirilmez.
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { rmSync } from 'node:fs';
+import { lstatSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { readStrategy, STRATEGIES } from './branch.mjs';
-import { isCodePath } from './doc-check.mjs';
+import { CODE_EXT, isCodePath } from './doc-check.mjs';
 import { commitSecrets } from './gizli.mjs';
 import { lockStatus, readLock } from './lock.mjs';
 
@@ -44,36 +44,60 @@ export function riskOf(files) {
 
 // Küçük iş istisnasının sınırı. Ölçü: kullanıldığı 31 commit'in hepsi 100 kod satırının altındaydı.
 export const TRIVIAL_MAX = 100;
-// files: checkpoint'in seçtiği dosyalar, geçici git dizininde ölçülür; yoksa sahne ölçülür (commit-msg). Ad değişikliği sayılmaz.
-export function trivialProblem(root, { files = null, base = 'HEAD' } = {}) {
+// Talimatsız geçen kit bakım commit'leri (sdlc.mjs AUTOMATIC) konuya bakılarak tanınır: aynı sınır onlarda da ölçülür.
+export const needsSizeCheck = (text) => /^Trivial: \S/m.test(text) || (/^(chore\(kit\)|chore\(release\)|chore: align project with agent kit)/.test(text) && !/^(Talimat|Milestone): \S/m.test(text));
+// files: checkpoint'in seçtiği dosyalar, geçici git dizininde ölçülür; yoksa sahne ölçülür (commit-msg).
+// upkeep: kit bakımı; yalnız eklenen satır sayılır, kitten kalkan dosya yükseltmeyi durdurmaz.
+export function trivialProblem(root, { files = null, base = 'HEAD', upkeep = false } = {}) {
   if (git(root, 'rev-parse', '--verify', '--quiet', base).status !== 0) return ''; // ilk commit
   const index = files ? path.join(os.tmpdir(), `keel-olcum-${randomUUID()}`) : '';
   const env = index ? { ...process.env, GIT_INDEX_FILE: index } : process.env;
-  const at = (...a) => spawnSync('git', ['-C', root, '--literal-pathspecs', ...a], { encoding: 'utf8', maxBuffer: 1024 ** 3, env });
-  const DIFF = ['diff', '--cached', ...PLAIN, '--no-textconv', '--text', '-M', '--relative'];
-  const rows = [];
-  let r;
+  const at = (...a) => {
+    const r = spawnSync('git', ['-C', root, '--literal-pathspecs', '-c', 'core.quotePath=false', ...a], { encoding: 'utf8', maxBuffer: 1024 ** 3, env });
+    if (r.status !== 0) throw new Error(String(r.stderr || r.error?.message).trim().split('\n')[0]);
+    return r.stdout;
+  };
+  const DIFF = ['diff', '--cached', ...PLAIN, '--no-textconv', '--text', '--relative'];
+  const isCode = (f) => isCodePath(f) && !TEST.test(f);
+  const size = (a, d) => Number(a) + (upkeep ? 0 : Number(d));
+  let n = 0;
   try {
-    if (index) { r = at('read-tree', base); if (r.status === 0) r = at('add', '-A', '-f', '--', ...files); }
-    if (!index || r.status === 0) r = at(...DIFF, '--numstat', '-z', base);
-    const f = r.status === 0 ? r.stdout.split('\0') : [];
+    if (index) {
+      at('read-tree', base);
+      const there = knownPaths(root, files, (a) => at(...a));
+      if (there.length) at('add', '-A', '-f', '--', ...there);
+    }
+    const rows = [], patch = [], f = at(...DIFF, '-M', '--numstat', '-z', base).split('\0');
     for (let i = 0; f[i]; i++) {
       const [a, d, same] = f[i].split('\t');
-      const names = same ? [same] : [f[i + 1], f[i + 2]]; // ad değişikliğinde yol ayrı alanlardadır: eski, yeni
+      const [from, to] = same ? [same, same] : [f[i + 1], f[i + 2]]; // ad değişikliğinde yol ayrı alanlardadır: eski, yeni
       if (!same) i += 2;
-      if (!isCodePath(names.at(-1))) continue;
-      if (a !== '-') { rows.push([names.at(-1), Number(a) + Number(d)]); continue; }
-      // git'in ikili saydığı kod (UTF-16, -diff özniteliği) sayısız gelir: farkın kendisi sayılır.
-      const p = at(...DIFF, '-U0', base, '--', ...names);
-      if (p.status !== 0) { r = p; break; }
-      rows.push([names.at(-1), p.stdout.slice(p.stdout.indexOf('\n@@')).split('\n').filter((l) => /^[+-]/.test(l)).length]);
+      if (!isCode(to)) continue;
+      if (!isCode(from)) patch.push(to); // test ya da belgeyken sayılmamıştı: bütünü yeni koddur
+      else if (a !== '-') rows.push([to, size(a, d)]);
+      else if (CODE_EXT.test(to)) patch.push(to); // git'in ikili saydığı kod (UTF-16, -diff özniteliği); resim değil
     }
-  } finally { if (index) rmSync(index, { force: true }); }
-  if (r.status !== 0) return `küçük iş: değişikliğin boyutu ölçülemedi (${String(r.stderr || r.error?.message).trim().split('\n')[0]})`;
-  const code = rows.filter(([x]) => !TEST.test(x));
-  const own = new Set(ownFiles(root, code.map(([x]) => x)));
-  const n = code.reduce((t, [x, c]) => t + (own.has(x) ? c : 0), 0);
-  return n > TRIVIAL_MAX ? `küçük iş: Trivial istisnası ${n} kod satırında geçmez (en çok ${TRIVIAL_MAX}; test ve belge sayılmaz) — talimata ve işe bağla (talimat add, queue add, queue start) ya da commit'i böl` : '';
+    const own = new Set(ownFiles(root, [...rows.map(([x]) => x), ...patch]));
+    n = rows.reduce((t, [x, c]) => t + (own.has(x) ? c : 0), 0);
+    const rest = patch.filter((x) => own.has(x));
+    // Sayısı gelmeyenler farkın kendisinden sayılır; komut satırı sınırlı olduğundan parça parça.
+    for (let i = 0; i < rest.length && n <= TRIVIAL_MAX; i += 200) {
+      let body = false;
+      for (const l of at(...DIFF, '--no-renames', '-U0', base, '--', ...rest.slice(i, i + 200)).split('\n')) {
+        if (l.startsWith('diff --git ')) body = false;
+        else if (l.startsWith('@@')) body = true;
+        else if (body && (l[0] === '+' || (l[0] === '-' && !upkeep))) n++;
+      }
+    }
+  } catch (e) { return `küçük iş: değişikliğin boyutu ölçülemedi (${e.message})`; }
+  finally { if (index) rmSync(index, { force: true }); }
+  return n > TRIVIAL_MAX ? `küçük iş: ${upkeep ? 'kit bakımı' : 'Trivial istisnası'} ${n} kod satırında geçmez (en çok ${TRIVIAL_MAX}; test ve belge sayılmaz) — talimata ve işe bağla (talimat add, queue add, queue start) ya da commit'i böl` : '';
+}
+
+// Diskte ya da dizinde olan yollar: sahnelenip sonra silinmiş dosya `git add`i bütünüyle düşürür.
+export function knownPaths(root, files, read) {
+  const known = new Set(read(['ls-files', '-z', '--', ...files]).split('\0'));
+  return files.filter((f) => known.has(f.replace(/\\/g, '/')) || lstatSync(path.join(root, f), { throwIfNoEntry: false }));
 }
 
 const ZERO = /^0+$/;
@@ -82,7 +106,7 @@ const ZERO = /^0+$/;
 export function pushProblems(root, remote, refs, { enforce = true, url = '' } = {}) {
   const st = readStrategy(root);
   const shared = new Set(['main', ...(STRATEGIES[st.name]?.branches ?? ['master', 'develop'])]);
-  const name = String(remote).replace(/\/\/[^@/]*@/, '//'); // adresteki parola yazılmaz
+  const name = String(remote).replace(/\/\/[^/]*@/, '//'); // adresteki parola yazılmaz
   const env = { ...process.env, GIT_NO_REPLACE_OBJECTS: '1' };
   const feed = (args, input, x = {}) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 1024 ** 3, env, input, ...x });
   // Verilenlerden bu depoda bulunan commit'ler (etiket gösterdiği commit'e iner). Liste stdin'den gider: komut satırı sınırlıdır.
@@ -114,7 +138,10 @@ export function pushProblems(root, remote, refs, { enforce = true, url = '' } = 
   // Bu depoda henüz olmayan commit'ler taranır. Yerel izleme kaydına (refs/remotes) güvenilmez: adres değişmiş ya da ikinci
   // adres eklenmiş olabilir. Yeni dalda ve bulgu çıkınca deponun kendisine sorulur; cevap yoksa bütün geçmiş taranır.
   const ask = () => {
-    const r = feed(['ls-remote', url || String(remote)], '', { timeout: 20000, env: { ...env, GIT_TERMINAL_PROMPT: '0' } });
+    const to = url || String(remote);
+    // url zaten insteadOf ile çevrilmiş gelir; bir kez daha çevriliyorsa cevap başka depodandır.
+    if (url && feed(['ls-remote', '--get-url', to], '').stdout?.trim() !== to) return false;
+    const r = feed(['ls-remote', to], '', { timeout: 20000, env: { ...env, GIT_TERMINAL_PROMPT: '0' } });
     const shas = r.status === 0 ? [...new Set(r.stdout.split('\n').map((l) => l.split('\t')[0]).filter(Boolean))] : [];
     const before = known.size;
     for (const v of commits(shas).values()) known.add(v);

@@ -156,10 +156,10 @@ export const stagedSecrets = (root) => addedLines(root, STAGED, true, secretsIn)
 // Birleşik fark (--cc) ikili sayılan dosyayı --text ile bile göstermez: her ebeveyne göre ayrı okunur.
 // Yalnız bütün ebeveynlerde yeni olan satır birleştirmenindir; öbürü kendi commit'inde okunur.
 function mergeSecrets(root, sha) {
-  const parents = git(root, 'rev-list', '--parents', '-n', '1', sha).trim().split(' ').length - 1;
-  const n = new Map();
-  for (const x of addedLines(root, ['show', sha, '-m', '--format=%x1e%h'], true, secretsIn)) n.set(x, (n.get(x) ?? 0) + 1);
-  return [...n].filter(([, c]) => c >= parents).map(([x]) => x);
+  const parents = git(root, 'rev-list', '--parents', '-n', '1', sha).trim().split(' ').slice(1);
+  if (!parents.length) throw new Error(`commit içeriği taranamadı: ${sha} ebeveynleri okunamadı`);
+  const sets = parents.map((p) => new Set(addedLines(root, ['diff', p, sha], true, secretsIn)));
+  return [...sets[0]].filter((x) => sets.every((s) => s.has(x))).map((x) => `${sha} ${x}`);
 }
 
 // Commit'lerin kendi farkları; sonradan silinen anahtar da geçmişte kalır. Komut satırı ve bellek için parça parça okunur.

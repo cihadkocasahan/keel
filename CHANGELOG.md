@@ -10,7 +10,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 - **Düzeltme — hook izni:** Keel deposundaki `commit-msg` ve yükseltmeyle gelen yeni hook çalıştırma izniyle yazılır, `checkpoint` bu izni Windows'ta da commit'e taşır; izinsiz hook Linux ve macOS klonunda atlanıyordu. (T-20261224-07)
 - **Düzeltme — bellek:** testlerdeki deneme commit'leri geliştiricinin gerçek mem0 belleğine not yazmaz; `KEEL_MEM0=0` mem0'ı kapatır. (T-20261224-08)
 - **Düzeltme — kapanış:** `kapat` push durduğunda hook'un nedenini gösterir. (T-20261224-08)
-- **Trivial sınırı:** küçük iş istisnası 100 kod satırını aşan commit'te geçmez; test ve belge sayılmaz. (T-20261224-07)
+- **Trivial sınırı:** küçük iş istisnası 100 kod satırını aşan commit'te geçmez; test ve belge sayılmaz. Talimatsız geçen kit bakım commit'i (`chore(kit)`) de aynı sınıra tabidir, kitin kendi dosyaları sayılmaz. (T-20261224-08) (T-20261224-07)
 - **Güvenlik — bağımsız inceleme düzeltmeleri:** sır taraması UTF-16 ve git'in ikili saydığı dosyayı, yeniden adlandırılan örnek dosyayı ve daha çok anahtar biçimini de okur; git okunamazsa commit geçmez, durur. Anahtarı silen commit artık engellenmez. (T-20261224-04)
 - **`keel` komutu:** verilen yolun projesini hedefler, alt klasörde ikinci oturum kaydı açmaz. Kurulum hiçbir sistemde başka programın `kit` ya da `keel` dosyasını ezmez, kaldırma silmez; Türkçe harfli kit klasöründe de çalışır; bozuk makine kaydının kopyasını saklar. (T-20261224-04)
 - **Bağ haritası:** aynı kimliği taşıyan iki spec söylenir ve gerçek kopuk bağı gizlemez. (T-20261224-04)

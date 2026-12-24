@@ -20,7 +20,8 @@ const TRACK_REF = 'refs/kit/sessions-remote';
 const KEEP_CLOSED = 50;
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 const out = (r) => (r.status === 0 ? r.stdout.trim() : '');
-const why = (r) => (r.stderr || r.stdout || '').trim().split(/\r?\n/).slice(-2).join(' ');
+// Hook durdurduysa neden, son satırdaki genel git hatası değil [BLOCKED] satırlarıdır.
+const why = (r) => { const l = (r.stderr || r.stdout || '').trim().split(/\r?\n/), b = l.filter((x) => x.includes('[BLOCKED]')); return (b.length ? b.slice(0, 3) : l.slice(-2)).join(' '); };
 
 // Künyedeki uzak ad ('' = kapalı).
 export function readRemoteSetting(root) {

@@ -49,7 +49,7 @@ test('push: birleştirmede git\'in ikili saydığı dosya da okunur; yandan gele
   git(root, 'push', '-q', 'origin', 'develop');
   git(root, 'switch', '-q', 'yan'); raw(root, 'y.txt', 'y2\n'); git(root, 'switch', '-q', 'develop'); raw(root, 'a.txt', 'a2\n');
   git(root, 'merge', '-q', '--no-commit', 'yan'); writeFileSync(path.join(root, 'g16.txt'), utf16(`a\nk=${KEY}\n`)); git(root, 'add', 'g16.txt'); git(root, 'commit', '-q', '--no-verify', '-m', 'Merge');
-  blocked(run(root, 'push', 'origin', 'develop'), /sır: [0-9a-f]{7,} g16\.txt:2 ghp_…/);
+  for (const v of ['separate', 'first-parent', 'off']) { git(root, 'config', 'log.diffMerges', v); blocked(run(root, 'push', 'origin', 'develop'), /sır: [0-9a-f]{7,} g16\.txt:2 ghp_…/, v); }
 }));
 
 test('push: uzak deponun adresi değiştiyse ya da ikinci adres varsa eski kayda güvenilmez', () => withRemote(({ tmp, root }) => {
@@ -80,6 +80,7 @@ test('push: boşluklu kaynak adı doğru okunur, adresteki parola yazılmaz', ()
   raw(root, 'a.txt', 'a\n');
   git(root, 'push', '-q', 'origin', 'HEAD@{0 seconds ago}:refs/heads/develop');
   const p = pushProblems(root, 'https://u:cokgizli@ornek.com/x.git', `refs/heads/develop ${'0'.repeat(40)} refs/heads/develop ${git(root, 'rev-parse', 'HEAD')}\n`);
+  assert.ok(!pushProblems(root, 'https://u:cok@gizli@ornek.com/x.git', `refs/heads/develop ${'0'.repeat(40)} refs/heads/develop ${git(root, 'rev-parse', 'HEAD')}\n`)[0].includes('gizli'));
   assert.equal(p.length, 1); assert.ok(!p[0].includes('cokgizli') && p[0].includes('ornek.com'), p[0]);
 }));
 
@@ -104,6 +105,27 @@ test('Trivial: konu, öznitelik ya da UTF-16 ile atlatılmaz; ad değiştirme sa
   assert.equal(git(root, 'diff', '--cached', '--name-only'), '', 'ölçüm gerçek dizine dokunmaz');
   git(root, 'config', 'diff.algorithm', 'boyle-yok');
   assert.match(trivialProblem(root), /ölçülemedi/);
+}));
+
+test('Trivial: ad değiştirerek ya da chore(kit) konusuyla kod kaçırılmaz; resim ve silinmiş sahne yanlış alarm vermez', () => withRemote(({ root }) => {
+  const n = (files) => trivialProblem(root, { files });
+  raw(root, 'tests/buyuk.test.js', lines(300)); raw(root, 'notlar.txt', lines(300, 'b'));
+  mkdirSync(path.join(root, 'src'), { recursive: true });
+  git(root, 'mv', 'tests/buyuk.test.js', 'src/buyuk.js'); assert.match(trivialProblem(root), /300 kod satırı/);
+  git(root, 'reset', '-q', '--hard'); mkdirSync(path.join(root, 'src'), { recursive: true });
+  git(root, 'mv', 'notlar.txt', 'src/notlar.js'); assert.match(trivialProblem(root), /300 kod satırı/);
+  git(root, 'reset', '-q', '--hard');
+  put(root, 'src/k.js', lines(300)); git(root, 'add', 'src');
+  blocked(run(root, 'commit', '-m', 'chore(kit): benim işim'), /300 kod satırı/);
+  git(root, 'reset', '-q', '--hard');
+  // Kitin kendi dosyaları ve silinenler yükseltme commit'ini durdurmaz.
+  raw(root, '.agents/bin/lib/eski.mjs', lines(300)); git(root, 'rm', '-q', '.agents/bin/lib/eski.mjs');
+  const up = run(root, 'commit', '-m', 'chore(kit): upgrade'); assert.equal(up.status, 0, up.stderr);
+  put(root, 'src/logo.png', Buffer.from(Array.from({ length: 60000 }, (_, i) => (i * 7919) % 256))); assert.equal(n(['src/logo.png']), '');
+  put(root, 'gitti.txt', 'x\n'); git(root, 'add', 'gitti.txt'); rmSync(path.join(root, 'gitti.txt')); assert.equal(n(['gitti.txt', 'src/logo.png']), '');
+  put(root, '.git/info/attributes', '*.js -diff\n');
+  for (let i = 0; i < 150; i++) put(root, `src/c/${i}.js`, 'x\n');
+  const t0 = Date.now(); assert.match(n(Array.from({ length: 150 }, (_, i) => `src/c/${i}.js`)), /150 kod satırı/); assert.ok(Date.now() - t0 < 10000, `${Date.now() - t0} ms`);
 }));
 
 test('hook izni: projenin kendi dosyaları sahnelenmez', { skip: process.platform !== 'win32' }, () => withRemote(({ root }) => {
