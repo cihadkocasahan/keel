@@ -196,7 +196,7 @@ test('milestone notu INDEX.md dosyasını bayat bırakmaz; dry-run yalnız söyl
 test('doküman kapısı: feat/fix CHANGELOG ister, seçilen dokümanda kırık yol durdurur, test kodu kod sayılmaz', () => withProject(({ root, run }) => {
   mkdirSync(path.join(root, 'src'));
   writeFileSync(path.join(root, 'src/app.go'), 'package main\n');
-  writeFileSync(path.join(root, 'README.md'), '# P\n\nUygulama `src/app.go` içinde.\n');
+  writeFileSync(path.join(root, 'README.md'), '# P\n\n## Getting Started\n\nUygulama `src/app.go` içinde.\n\n## Documentation\n\n- docs/\n');
   const noLog = run('--message=feat: add app', '--files=src/app.go,README.md', '--dry-run');
   assert.equal(noLog.status, 1, noLog.stdout);
   assert.match(noLog.stdout, /CHANGELOG\.md \[Unreleased\] satırı eklenmedi/);

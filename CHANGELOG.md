@@ -5,6 +5,10 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Düzeltme — test hijyeni:** test takımının açtığı `kit.mjs` süreçleri artık `KEEL_BAG_IC=1` ile iç çağrı sayılıyor; kökün gerçek `.agentwork/bag.json` komut izine test koşusu yazmıyor. `npm test` ve CI verify akışı `tests/yalit.mjs`'i `--import` ile tüm test dosyalarına yüklüyor. (T-20261224-15, Q-047)
+- **Düzeltme — iç içe depo:** büyük deponun alt klasörüne kurulan projede `core.hooksPath` artık üst depoya yazılmıyor; projenin kendi `.git`'i yoksa açık uyarı veriliyor, `--git` ile kurulum kendi deposunu açıp hook yolunu ona yazıyor. Worktree/gitfile durumunda mutlak hook yolu kullanılıyor. (Q-050)
+- **Karar matrisi:** Keel README'sine üçüncü bakış açısı eklendi — "durum → karar → komut" tablosu; topoloji ve iş akışıyla birlikte üç eksen tamamlandı (TR `README.md` + EN `README.en.md`). (T-20261224-13)
+- **README standardı:** projelere `readme` (İngilizce, kanonik `README.md`) ve `readme-tr` (opsiyonel `README.tr.md`) şema/şablon çifti eklendi; 4 zorunlu + 7 opsiyonel başlık, ajan opsiyonelleri kendisi doldurur ve ek dili kullanıcıya yalnız kitle belirsizse sorar. Lite projelere `.agents/templates/` + `.agents/schemas/` altında taşınır; bootstrap `README.md.tpl` standart başlıklara hizalandı; lite audit'e R39/R40 WARN başlık denetimi kondu. (T-20261224-12)
 - **README iki eksende:** Keel artık hiyerarşik topoloji (kit → bilgisayar → proje → oturum → iş) ve işlem akışı (açılıştan sürüme) üzerinden anlatılır; ikisinin birleştiği tablo her adımın basamağını, izini ve kapısını gösterir. Türkçe ve İngilizce şemalar yeniden çizildi. (T-20261224-11)
 
 ## [0.51.0] - 2026-12-24

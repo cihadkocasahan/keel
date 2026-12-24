@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-24
-- **Son iş:** docs: rebuild the README around topology and process flow
+- **Son iş:** test: keep kit.mjs subprocesses from writing the real bag trace (Q-047)
 - **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; kitin kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -85,6 +85,7 @@
 - 2026-12-24 — [milestone sprint-008] chore: close sprint 008
 - 2026-12-24 — docs: record the 0.51.0 release
 - 2026-12-24 — docs: rebuild the README around topology and process flow
+- 2026-12-24 — test: keep kit.mjs subprocesses from writing the real bag trace (Q-047)
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
@@ -95,7 +96,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-İş sırası boş; sıradaki işi kullanıcı seçer.
+Q-050 commit'i sonrası Q-047: testler keel komut izine (.agentwork/bag.json) yazıyor — test izolasyonu.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->

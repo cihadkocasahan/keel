@@ -50,11 +50,22 @@
 - **Sonuç:** README.md + README.en.md'ye Karar Matrisi bölümü eklendi (durum→karar→komut, 11 satır); üç eksen tamam
 - **Kanıt:** commit 405509c; verify 0 FAIL
 
-## T-20261224-14 · açık
+## T-20261224-14 · bitti
 
 - **Tarih:** 2026-12-24
 - **Söylenen:** büyük deponun alt klasöründeki projede git hook'ları bağlı değil
 - **Anlaşılan:** core.hooksPath üst depoya yazılıyordu/hiç yazılmıyordu; git hook'ları depo bazlı
 - **Plan:** setupGitHooks yardımcısı: kendi .git yoksa+üst repo içindeyse uyar, varsa hooksPath yaz (gerekirse mutlak)
 - **Bitti ölçütü:** init/init-full aynı davranır; init.test.mjs alt-klasör vakaları yeşil; verify temiz
+- **Mod:** tek ajan — tek kapsam
+- **Sonuç:** setupGitHooks helper init.mjs+init-full.mjs'de; ic ice depo icin WARN, kendi .git varsa hooksPath (gerekirse mutlak)
+- **Kanıt:** commit db18996; tests/init.test.mjs 10/10 yesil; verify 0 FAIL
+
+## T-20261224-15 · açık
+
+- **Tarih:** 2026-12-24
+- **Söylenen:** Testler Keel'in kendi .agentwork/bag.json dosyasına yazıyor (Q-047)
+- **Anlaşılan:** kit.mjs'i kök=keel olan test süreçleri bağ izini gerçek dosyaya yazıyor; test ortamında KEEL_BAG_IC=1 ile iç çağrı sayılmalı
+- **Plan:** yalit.mjs'e KEEL_BAG_IC=1 ekle; npm test ve CI verify.yml'e --import ./tests/yalit.mjs ver; R39/R40 WARN'ına takılan checkpoint.test fikstürünü düzelt
+- **Bitti ölçütü:** npm test 0 fail; verify 0 FAIL; kök .agentwork/bag.json testte kirlenmiyor
 - **Mod:** tek ajan — tek kapsam

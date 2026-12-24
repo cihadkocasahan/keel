@@ -41,7 +41,7 @@ jobs:
         run: .\scripts\project-workflow-test.ps1
 
       - name: Node tests (workflow, open, handoff-check, init, manifest)
-        run: node --test "tests/*.test.mjs"
+        run: node --test --import ./tests/yalit.mjs "tests/*.test.mjs"
 
       - name: PowerShell here-string lint and MCP smoke
         run: |
@@ -77,5 +77,5 @@ jobs:
         run: node scripts/kit.mjs open --task "smoke"
       - name: Node tests
         run: |
-          node --test "tests/*.test.mjs"
+          node --test --import ./tests/yalit.mjs "tests/*.test.mjs"
           node tests/lint-ps-strings.mjs

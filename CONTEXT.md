@@ -30,6 +30,7 @@
 
 - ADR 0034: commit kimliği makine geneline bir kez kaydedilir (`kit.mjs committer`); checkpoint + pre-commit kapısı ajan/eksik kimliği kullanıcı kimliğiyle düzeltir ya da durdurur; bootstrap commit'i de kullanıcı kimliğini kullanır, `agent-kit` yalnız son çare.
 - ADR 0032: kitin adı Keel; eski adlar (AGENT_KIT_DIR, agent-env-setup/config.json, ~/.agent-env-setup) geçişte okunur ve yazılır, mem0 user_id eski adla kalır.
+- README standardı: `readme` (İngilizce kanonik `README.md`) ve `readme-tr` (opsiyonel `README.tr.md`) şema/şablon çiftleri `new-template` ile üretildi; 4 zorunlu + 7 opsiyonel başlık; ajan opsiyonel bölüm ve ek dili kendisi seçer, kullanıcıya yalnız kitle/dil belirsizse sorar. Lite projelere `.agents/templates|schemas/` altında gider (payload lite.files), bootstrap `README.md.tpl` aynı başlıklara hizalandı, lite audit'e R39/R40 WARN eklendi. (T-20261224-12)
 - README yeniden yazıldı (TR `README.md` + EN `README.en.md`, `assets/logo.svg`, MIT `LICENSE`); AGENTS.md §4 haritasına assets/ + README.en.md işlendi. Commit konusu standardı Conventional Commits + ADR/sprint/talimat referansları (checkpoint-commit + checkpoint.mjs UYARI); git geçmişi tek kimliğe normalize edildi.
 - ADR 0031: release/boyut standardı tek skill'de; bedelli ayarlar bedeliyle sunulur, varsayılan değil; conform tavsiyesi, verify değil.
 - ADR 0030: kodlama bütünlüğü talimatla değil kapıyla korunur (R36); var olan bozulma temel çizgide, yalnız yenisi durur.
@@ -83,5 +84,5 @@
 
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
-İş sırası boş; sıradaki işi kullanıcı seçer.
+Q-050 commit'i sonrası Q-047: testler keel komut izine (.agentwork/bag.json) yazıyor — test izolasyonu.
 <!-- @end -->
