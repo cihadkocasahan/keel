@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 53,
+  "queueLastId": 56,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -659,6 +659,27 @@
       "type": "queue",
       "title": "README'yi iki eksende kur: hiyerarşik topoloji ve işlem akışı",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-054",
+      "type": "queue",
+      "title": "README standardı: readme şablonu+şema, lite.files, init adımı, audit kuralı",
+      "status": "active",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-055",
+      "type": "queue",
+      "title": "kit→keel markalaşma: iç tanım 'kit' kalır, major sürümde alias'lı geçiş (kit.mjs, kit.lock.json, payload metinleri)",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-056",
+      "type": "queue",
+      "title": "Keel README'sine karar matrisi ekle: topoloji + iş akışı + komut/karar matrisi (keel'e özel, zorunlu)",
+      "status": "queued",
       "path": ".agents/queue.md"
     },
     {

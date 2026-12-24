@@ -3,16 +3,9 @@
   "kind": "kit",
   "name": "Keel",
   "slug": "keel",
-  "branchStrategy": "develop-master",
-  "sdlc": {
-    "enforce": true,
-    "since": "2026-12-23T01:00:00.000Z",
-    "isBirimi": "2026-12-23T03:15:00.000Z",
-    "ders": "2026-12-23T06:43:20.475Z"
-  },
   "kitVersion": "0.51.0",
   "initializedAt": "2026-11-15T18:27:08",
-  "updatedAt": "2026-12-05T04:35:00",
+  "updatedAt": "2026-12-24T18:23:37",
   "answers": "",
   "templates": [
     "adr",
@@ -29,40 +22,12 @@
     "story",
     "team",
     "tasks",
-    "sprint"
+    "sprint",
+    "readme",
+    "readme-tr"
   ],
   "outputs": [],
   "history": [
-    {
-      "at": "2026-11-16T05:20:00",
-      "action": "version-bump",
-      "kitVersion": "0.25.0"
-    },
-    {
-      "at": "2026-11-16T06:05:00",
-      "action": "version-bump",
-      "kitVersion": "0.26.0"
-    },
-    {
-      "at": "2026-11-16T06:20:00",
-      "action": "version-bump",
-      "kitVersion": "0.26.1"
-    },
-    {
-      "at": "2026-11-16T06:45:00",
-      "action": "version-bump",
-      "kitVersion": "0.27.0"
-    },
-    {
-      "at": "2026-11-16T07:05:00",
-      "action": "version-bump",
-      "kitVersion": "0.28.0"
-    },
-    {
-      "at": "2026-11-16T07:30:00",
-      "action": "version-bump",
-      "kitVersion": "0.29.0"
-    },
     {
       "at": "2026-11-16T07:55:00",
       "action": "version-bump",
@@ -132,18 +97,37 @@
       "at": "2026-11-16T10:55:01",
       "action": "init",
       "kitVersion": "0.33.2"
+    },
+    {
+      "at": "2026-12-24T18:19:59",
+      "action": "new-template",
+      "kitVersion": "0.51.0"
+    },
+    {
+      "at": "2026-12-24T18:21:19",
+      "action": "new-template",
+      "kitVersion": "0.51.0"
+    },
+    {
+      "at": "2026-12-24T18:22:34",
+      "action": "new-template",
+      "kitVersion": "0.51.0"
+    },
+    {
+      "at": "2026-12-24T18:22:34",
+      "action": "new-template",
+      "kitVersion": "0.51.0"
+    },
+    {
+      "at": "2026-12-24T18:23:37",
+      "action": "new-template",
+      "kitVersion": "0.51.0"
+    },
+    {
+      "at": "2026-12-24T18:23:37",
+      "action": "new-template",
+      "kitVersion": "0.51.0"
     }
   ],
-  "secimler": {
-    "kapilar": {
-      "deger": "açık",
-      "by": "agent",
-      "at": "2026-12-23"
-    },
-    "dal-stratejisi": {
-      "deger": "develop-master",
-      "by": "agent",
-      "at": "2026-12-23"
-    }
-  }
+  "branchStrategy": "develop-master"
 }

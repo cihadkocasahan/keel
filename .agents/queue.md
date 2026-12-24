@@ -3,15 +3,18 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/kit.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 53 -->
+<!-- queue:last-id 56 -->
 
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
+- [P1] Q-054 README standardı: readme şablonu+şema, lite.files, init adımı, audit kuralı · eklendi 2026-12-24 · başladı 2026-12-24
 
 ## Sırada
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
+- [P1] Q-056 Keel README'sine karar matrisi ekle: topoloji + iş akışı + komut/karar matrisi (keel'e özel, zorunlu) · eklendi 2026-12-24
+- [P2] Q-055 kit→keel markalaşma: iç tanım 'kit' kalır, major sürümde alias'lı geçiş (kit.mjs, kit.lock.json, payload metinleri) · eklendi 2026-12-24
 
 ## Değerlendirilecek
 

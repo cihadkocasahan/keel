@@ -22,3 +22,5 @@ R34	WARN	branch-strategy			Dal stratejisi (agent.config.json -> branchStrategy) 
 R35	FAIL	link-graph	.		Bag haritasi: olmayan kimlige bag var (ADR 0029); kaynagi (queue refs, @id:REFS, SCOPE) duzelt, sonra node .agents/bin/kit.mjs graph.
 R36	FAIL	encoding	.		Kodlama bozuk (ADR 0030): dosyayi UTF-8 olarak yeniden yaz, cift kodlanmis metni dogrusuyla degistir; .ps1 icin node .agents/bin/kit.mjs encoding --fix-bom.
 R38	WARN	i18n	.		i18n altyapisi varken UI kaynaklarinda sabit metin var; ceviri anahtarina tasi.
+R39	WARN	heading-exists	README.md	Getting Started	README'de standart 'Getting Started' bölümü yok; readme şemasıyla üret (node .agents/bin/kit.mjs ask readme).
+R40	WARN	heading-exists	README.md	Documentation	README'de standart 'Documentation' bölümü yok; readme şemasıyla üret (node .agents/bin/kit.mjs ask readme).

@@ -82,5 +82,7 @@ node scripts/kit.mjs verify
 | `research.md` | `research.json` | `docs/research.md` |
 | `kit-agents.md` | `kit-agents.json` | `AGENTS.md` (yeni kitin sözleşmesi) |
 | `tasks.md` | `tasks.json` | `docs/tasks.md` (çoklu spec: `specs/NNN-<slug>/tasks.md`) |
+| `readme.md` | `readme.json` | `README.md` (İngilizce kanonik) |
+| `readme-tr.md` | `readme-tr.json` | `README.tr.md` (opsiyonel Türkçe) |
 
 Yeni şablon eklerken bu tabloya satır ekle (R14 parite denetimi dosya düzeyinde çalışır, tablo insan içindir).

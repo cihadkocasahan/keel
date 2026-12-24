@@ -31,6 +31,7 @@ metadata:
 4. Bağlantılar göreli ve çalışır olsun; bağlantı metni anlamlı ("buraya tıkla" değil).
 5. Adımlar numaralı liste, seçenekler madde; geniş tabloyu yalnız gerçekten karşılaştırma varsa kullan.
 6. Kontrol: projenin doküman denetimi (`kit.mjs doc-check`), varsa `markdownlint`; bağlantıları ve kod örneklerini dene.
+7. Proje README'si serbest yazılmaz: kanonik `README.md` İngilizcedir (`kit.mjs ask readme` → `fill readme`); ek dil opsiyoneldir — ajan kitleden dili kendisi seçer (TR için `ask readme-tr` → `fill readme-tr`), kullanıcıya yalnız hedef kitle/dil belirsizse sorar. Zorunlu başlıklar şablonda sabittir, opsiyonel bölümler içerik varsa ajan doldurur.
 <!-- @end -->
 
 ## 4. Çıktılar

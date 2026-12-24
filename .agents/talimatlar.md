@@ -27,3 +27,12 @@
 - **Sohbet:** fbf5fa9a · 2026-12-24 12:01
 - **Sonuç:** README.md ve README.en.md iki eksende yeniden kuruldu; şemalar TR ve EN çizildi; bir ürün projesi 0.51.0'a yükseltildi
 - **Kanıt:** tests/adim.test.mjs 9/9; doc-check ve verify temiz; şemalar tarayıcıda görüldü
+
+## T-20261224-12 · açık
+
+- **Tarih:** 2026-12-24
+- **Söylenen:** keel yönettiği projelerde README başlık önerileri ve içerik zorunlulukları eklensin; Nova tarzı yapı ama isim geçmeyecek
+- **Anlaşılan:** 5 zorunlu başlık + opsiyonel set; readme şablonu/şeması new-template ile; lite.files + init + audit.rules
+- **Plan:** brief → new-template → payload lite.files → init README adımı → audit kuralı + skill referansları → verify + checkpoint
+- **Bitti ölçütü:** verify 0 FAIL; readme şablonu ve şeması üretilmiş; lite projeye taşınıyor; README.md init çıktıları arasında
+- **Mod:** tek ajan — tek kapsam

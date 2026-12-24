@@ -1,0 +1,107 @@
+{
+  "id": "readme-tr",
+  "title": "Proje README'si (Türkçe)",
+  "template": "templates/readme-tr.md",
+  "output": "README.tr.md",
+  "purpose": "İsteğe bağlı Türkçe README. Ana README İngilizcedir (readme şeması); bu şema aynı içeriğin Türkçe karşılığını üretir. Ajan TR kitlesi varsa kendisi önerir/üretir; kullanıcıya yalnız dil/hedef kitle belirsizse sorar.",
+  "questions": [
+    {
+      "id": "PROJECT_NAME",
+      "prompt": "Ürün/proje adı",
+      "type": "text",
+      "required": true,
+      "default": ""
+    },
+    {
+      "id": "TAGLINE",
+      "prompt": "Tek satır tanım (ne işe yaradığı)",
+      "type": "text",
+      "required": true,
+      "default": ""
+    },
+    {
+      "id": "DATE",
+      "prompt": "Son güncelleme tarihi",
+      "type": "date",
+      "required": true,
+      "default": ""
+    },
+    {
+      "id": "ABOUT",
+      "prompt": "1 paragraf: ne, kimin için, hangi problem; 'neden bu stack' tek cümle",
+      "type": "multiline",
+      "required": true,
+      "default": ""
+    },
+    {
+      "id": "FEATURES",
+      "prompt": "Madde listesi: her satır bir özellik; ölçülebilir iddia ('tam responsive' değil)",
+      "type": "multiline",
+      "required": false,
+      "default": ""
+    },
+    {
+      "id": "STACK",
+      "prompt": "Markdown tablosu: | Kategori | Teknoloji | — kategori adları sabit: Frontend, Language, Styling, Routing, State, Data fetching, Forms, i18n, Animation, Realtime, Maps, Other",
+      "type": "multiline",
+      "required": true,
+      "default": ""
+    },
+    {
+      "id": "ARCH",
+      "prompt": "Tek diyagram (mermaid veya ASCII akış) ya da bileşen→veri akışı listesi",
+      "type": "multiline",
+      "required": false,
+      "default": ""
+    },
+    {
+      "id": "SHOTS",
+      "prompt": "Görsel satırları: ![ad](assets/screenshots/<konu>-<sıra>.png) + altına **kalın ad** ve tek cümle açıklama",
+      "type": "multiline",
+      "required": false,
+      "default": ""
+    },
+    {
+      "id": "SETUP",
+      "prompt": "Numaralı adımlar: ön koşullar (sürümler) → clone → bağımlılık → env (yalnız değişken ADLARI) → çalıştırma → prod build",
+      "type": "multiline",
+      "required": true,
+      "default": ""
+    },
+    {
+      "id": "USAGE",
+      "prompt": "Kopyala-çalıştır örnekler: her blok dil etiketli kod (bash/sh/ps1) + tek satır açıklama",
+      "type": "multiline",
+      "required": false,
+      "default": ""
+    },
+    {
+      "id": "STRUCTURE",
+      "prompt": "src/ ağacı kod bloğunda + her klasöre tek satır açıklama",
+      "type": "multiline",
+      "required": false,
+      "default": ""
+    },
+    {
+      "id": "FAQ",
+      "prompt": "Sık karşılaşılan 2-4 sorun ve tek satır çözüm; SSS biçiminde de olur",
+      "type": "multiline",
+      "required": false,
+      "default": ""
+    },
+    {
+      "id": "DOCS",
+      "prompt": "Link listesi: docs/, AGENTS.md, CONTEXT.md, ADR, handoff — okuyucuyu doğru sıraya sokan sırayla",
+      "type": "multiline",
+      "required": true,
+      "default": ""
+    },
+    {
+      "id": "TEAM",
+      "prompt": "Ekip üyeleri (varsa team/ profil linkleri) + LICENSE dosyasına link",
+      "type": "multiline",
+      "required": false,
+      "default": ""
+    }
+  ]
+}

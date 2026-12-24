@@ -1,0 +1,107 @@
+{
+  "id": "readme",
+  "title": "Project README (English)",
+  "template": "templates/readme.md",
+  "output": "README.md",
+  "purpose": "Answer what, why, which stack and how to run for anyone opening the project (human or agent). Short, measurable, secret-free. Canonical README is English; other languages are optional extra files (e.g. README.tr.md via the readme-tr schema). The agent decides optional sections and extra languages itself — it asks the user only when the audience or language is genuinely unknown.",
+  "questions": [
+    {
+      "id": "PROJECT_NAME",
+      "prompt": "Product/project name",
+      "type": "text",
+      "required": true,
+      "default": ""
+    },
+    {
+      "id": "TAGLINE",
+      "prompt": "One-line description (what it does)",
+      "type": "text",
+      "required": true,
+      "default": ""
+    },
+    {
+      "id": "DATE",
+      "prompt": "Last updated date",
+      "type": "date",
+      "required": true,
+      "default": ""
+    },
+    {
+      "id": "ABOUT",
+      "prompt": "1 paragraph: what, for whom, which problem; 'why this stack' in one sentence",
+      "type": "multiline",
+      "required": true,
+      "default": ""
+    },
+    {
+      "id": "FEATURES",
+      "prompt": "Bullet list: one feature per line; measurable claims (not 'fully responsive')",
+      "type": "multiline",
+      "required": false,
+      "default": ""
+    },
+    {
+      "id": "STACK",
+      "prompt": "Markdown table: | Category | Technology | — fixed category names: Frontend, Language, Styling, Routing, State, Data fetching, Forms, i18n, Animation, Realtime, Maps, Other",
+      "type": "multiline",
+      "required": true,
+      "default": ""
+    },
+    {
+      "id": "ARCH",
+      "prompt": "One diagram (mermaid or ASCII flow) or a component→data-flow list",
+      "type": "multiline",
+      "required": false,
+      "default": ""
+    },
+    {
+      "id": "SHOTS",
+      "prompt": "Image lines: ![name](assets/screenshots/<topic>-<n>.png) + bold name and one-sentence description below",
+      "type": "multiline",
+      "required": false,
+      "default": ""
+    },
+    {
+      "id": "SETUP",
+      "prompt": "Numbered steps: prerequisites (versions) → clone → dependencies → env (variable NAMES only) → run → production build",
+      "type": "multiline",
+      "required": true,
+      "default": ""
+    },
+    {
+      "id": "USAGE",
+      "prompt": "Copy-paste examples: each block language-tagged code (bash/sh/ps1) + one-line explanation",
+      "type": "multiline",
+      "required": false,
+      "default": ""
+    },
+    {
+      "id": "STRUCTURE",
+      "prompt": "src/ tree in a code block + one-line description per folder",
+      "type": "multiline",
+      "required": false,
+      "default": ""
+    },
+    {
+      "id": "FAQ",
+      "prompt": "2-4 real problems and one-line fixes; FAQ form is fine",
+      "type": "multiline",
+      "required": false,
+      "default": ""
+    },
+    {
+      "id": "DOCS",
+      "prompt": "Link list: docs/, AGENTS.md, CONTEXT.md, ADR, handoff — in the order a reader should follow",
+      "type": "multiline",
+      "required": true,
+      "default": ""
+    },
+    {
+      "id": "TEAM",
+      "prompt": "Team members (team/ profile links if any) + link to LICENSE file",
+      "type": "multiline",
+      "required": false,
+      "default": ""
+    }
+  ]
+}
