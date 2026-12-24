@@ -16,7 +16,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameS
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { loadPayload } from './manifest.mjs';
-import { docVars, initCoordination, initWorkflow, missingProjectDocs, renderTemplate } from './init.mjs';
+import { docVars, initCoordination, initWorkflow, missingProjectDocs, renderTemplate, setupGitHooks } from './init.mjs';
 import { lockProject, readLock } from './lock.mjs';
 import { archiveDirFor, sameOnDisk } from './upgrade.mjs';
 import { buildIndex } from './index.mjs';
@@ -203,15 +203,7 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
   initWorkflow(kitRoot, target, stack, prof, log);
   if (docs || prof.hasMkDocs) docsInit(target, log);
 
-  if (initGit && !existsSync(path.join(target, '.git'))) {
-    git(target, ['init', '-b', 'master', '-q']);
-    log('[git]    git init -b master yapildi');
-  }
-  if (existsSync(path.join(target, '.git'))) {
-    const hooks = git(target, ['config', '--get', 'core.hooksPath']);
-    if (hooks.status === 0 && hooks.stdout.trim()) log('[git]    mevcut core.hooksPath korundu');
-    else { git(target, ['config', 'core.hooksPath', '.githooks']); log('[git]    core.hooksPath = .githooks ayarlandı'); }
-  }
+  setupGitHooks(target, { initGit, log });
 
   if (outputs.length) {
     writeFullCard(target, { name, stack, kitRoot, templates, outputs, answers: '.answers/project.json' });

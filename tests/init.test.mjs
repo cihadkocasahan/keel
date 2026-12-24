@@ -106,6 +106,29 @@ test('--align (brownfield, Git): işaretçi eklenir, hook yolu korunur, hizalama
   assert.equal(note.files.find((f) => f.path === 'AGENTS.md').reviewRequired, false);
 }));
 
+test('alt klasör deposu: hook yolu üst depoya yazılmaz, uyarı verilir (Q-050)', () => withTemp((tmp) => {
+  const parent = path.join(tmp, 'buyuk-depo');
+  mkdirSync(parent);
+  assert.equal(git(parent, 'init', '-q', '-b', 'master').status, 0);
+  const target = path.join(parent, 'proje');
+  const lines = [];
+  const r = initProject(kit, { name: 'Alt', target, stack: 'generic', log: (s) => lines.push(s) });
+  assert.equal(r.fail, 0);
+  assert.equal(git(parent, 'config', '--get', 'core.hooksPath').status, 1, 'üst depo hooksPath yazılmamalı');
+  assert.ok(!existsSync(path.join(target, '.git')), 'kendi deposu açılmamalı');
+  assert.ok(lines.some((l) => /hook'ları bağlanamadı/.test(l)), lines.join('\n'));
+}));
+
+test('alt klasörde --git: kendi deposu açılır, hook yolu ona yazılır', () => withTemp((tmp) => {
+  const parent = path.join(tmp, 'buyuk-depo');
+  mkdirSync(parent);
+  assert.equal(git(parent, 'init', '-q', '-b', 'master').status, 0);
+  const target = path.join(parent, 'proje');
+  initProject(kit, { name: 'Alt', target, stack: 'generic', initGit: true, log: quiet });
+  assert.equal(git(target, 'config', '--get', 'core.hooksPath').stdout.trim(), '.githooks');
+  assert.equal(git(parent, 'config', '--get', 'core.hooksPath').status, 1, 'üst depo hooksPath yazılmamalı');
+}));
+
 test('workflow-init: ekip ve profil yazılır, ikinci çalıştırmada korunur', () => withTemp((tmp) => {
   mkdirSync(path.join(tmp, 'installer'));
   const cli = (...a) => spawnSync(process.execPath, [path.join(kit, 'scripts/kit.mjs'), 'workflow-init', '--root', tmp, ...a], { encoding: 'utf8' });

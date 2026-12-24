@@ -39,11 +39,22 @@
 - **Sonuç:** readme (EN kanonik) + readme-tr (opsiyonel TR) şablon/şema çifti üretildi; payload lite.files'a eklendi; bootstrap README.md.tpl standart başlıklara hizalandı; lite audit R39/R40 WARN; DESIGNER tablosu ve markdown-docs skill referansı işlendi
 - **Kanıt:** commit 4dd7a81; verify 0 FAIL/0 WARN
 
-## T-20261224-13 · açık
+## T-20261224-13 · bitti
 
 - **Tarih:** 2026-12-24
 - **Söylenen:** keel'e özel topoloji + iş akışı + karar matrisi zorunlu olsun
 - **Anlaşılan:** README'ye üçüncü eksen olarak Karar Matrisi bölümü (TR+EN)
 - **Plan:** README.md ve README.en.md'ye 'İki açı' bölümünden sonra karar matrisi tablosu ekle
 - **Bitti ölçütü:** iki README'de de durum→karar→komut tablosu var; verify temiz; checkpoint
+- **Mod:** tek ajan — tek kapsam
+- **Sonuç:** README.md + README.en.md'ye Karar Matrisi bölümü eklendi (durum→karar→komut, 11 satır); üç eksen tamam
+- **Kanıt:** commit 405509c; verify 0 FAIL
+
+## T-20261224-14 · açık
+
+- **Tarih:** 2026-12-24
+- **Söylenen:** büyük deponun alt klasöründeki projede git hook'ları bağlı değil
+- **Anlaşılan:** core.hooksPath üst depoya yazılıyordu/hiç yazılmıyordu; git hook'ları depo bazlı
+- **Plan:** setupGitHooks yardımcısı: kendi .git yoksa+üst repo içindeyse uyar, varsa hooksPath yaz (gerekirse mutlak)
+- **Bitti ölçütü:** init/init-full aynı davranır; init.test.mjs alt-klasör vakaları yeşil; verify temiz
 - **Mod:** tek ajan — tek kapsam

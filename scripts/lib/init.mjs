@@ -178,6 +178,32 @@ function writeCard(target, { name, stack, kitRoot, packs }) {
   writeFileSync(file, JSON.stringify(card, null, 2));
 }
 
+// Git hook'ları depo bazlıdır (Q-050): projenin kendi .git'i yoksa ve üst bir deponun içindeyse
+// core.hooksPath üst depoya yazılamaz — uyar ve geç. Kendi deposu varsa hook yolu ona yazılır;
+// worktree/gitfile gibi toplevel hedeften farklıysa mutlak yol kullanılır.
+export function setupGitHooks(target, { initGit = false, log = console.log } = {}) {
+  const dotgit = path.join(target, '.git');
+  if (initGit && !existsSync(dotgit)) {
+    git(target, ['init', '-b', 'master', '-q']);
+    log('[git]    git init -b master yapildi');
+  }
+  if (!existsSync(dotgit)) {
+    const inside = git(target, ['rev-parse', '--is-inside-work-tree']);
+    if (inside.status === 0 && inside.stdout.trim() === 'true') {
+      log('[git][WARN] Proje, kendi .git deposu olmayan bir klasörün içinde bir deponun alt klasörü; git hook\'ları depo bazlı olduğundan Keel hook\'ları bağlanamadı. Çözüm: projeye ayrı repo aç (git init) ya da init --git.');
+    }
+    return;
+  }
+  const top = git(target, ['rev-parse', '--show-toplevel']);
+  const hooksPath = top.status === 0 && path.resolve(top.stdout.trim()) !== path.resolve(target)
+    ? path.join(target, '.githooks')
+    : '.githooks';
+  const hooks = git(target, ['config', '--get', 'core.hooksPath']);
+  if (hooks.status === 0 && hooks.stdout.trim()) { log('[git]    mevcut core.hooksPath korundu'); return; }
+  git(target, ['config', 'core.hooksPath', hooksPath]);
+  log(`[git]    core.hooksPath = ${hooksPath} ayarlandı`);
+}
+
 export function initProject(kitRoot, { name, target, stack = 'auto', packs: packsIn = '', initGit = false, force = false, docs = false, align = false, branchStrategy = '', sdlc = true, log = console.log }) {
   if (!name || !slugify(name)) throw new Error(`Proje adı boş olamaz: '${name ?? ''}'`);
   if (!STACKS.includes(stack)) throw new Error(`stack şunlardan biri olmalı: ${STACKS.join(', ')}`);
@@ -254,16 +280,7 @@ export function initProject(kitRoot, { name, target, stack = 'auto', packs: pack
     docsInit(target, log);
   }
 
-  // Git: istenirse init; varsa hook yolu (mevcut core.hooksPath korunur).
-  if (initGit && !existsSync(path.join(target, '.git'))) {
-    git(target, ['init', '-b', 'master', '-q']);
-    log('[git]    git init -b master yapildi');
-  }
-  if (existsSync(path.join(target, '.git'))) {
-    const hooks = git(target, ['config', '--get', 'core.hooksPath']);
-    if (hooks.status === 0 && hooks.stdout.trim()) log('[git]    mevcut core.hooksPath korundu');
-    else { git(target, ['config', 'core.hooksPath', '.githooks']); log('[git]    core.hooksPath = .githooks ayarlandı'); }
-  }
+  setupGitHooks(target, { initGit, log });
 
   writeCard(target, { name, stack, kitRoot, packs });
   const strategy = writeStrategy(target, strategyIn);
