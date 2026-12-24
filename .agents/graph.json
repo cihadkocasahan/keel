@@ -737,6 +737,13 @@
       "title": "SPR-008 · v0.51.0 sürümü kullanıcı onayıyla ve iki sistemde yeşil testle çıkar.",
       "status": "closed",
       "path": "docs/sprint-008.md"
+    },
+    {
+      "id": "SPR-009",
+      "type": "sprint",
+      "title": "SPR-009 · v0.52.0 kit→keel tam geçişi kullanıcı onayıyla ve iki sistemde yeşil testle çıkar.",
+      "status": "open",
+      "path": "docs/sprint-009.md"
     }
   ],
   "edges": [
@@ -1763,6 +1770,21 @@
     {
       "from": "SPR-008",
       "to": "Q-051",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-009",
+      "to": "ADR-0032",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-009",
+      "to": "Q-055",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-009",
+      "to": "Q-055",
       "kind": "scope"
     }
   ]
