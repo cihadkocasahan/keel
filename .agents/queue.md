@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-052 v0.51.0 sürümünü çıkar · eklendi 2026-12-24 · başladı 2026-12-24
 
 ## Sırada
 
@@ -23,3 +22,4 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-052 v0.51.0 sürümünü çıkar · eklendi 2026-12-24 · bitti 2026-12-24 · not: v0.51.0, f6d4f73
