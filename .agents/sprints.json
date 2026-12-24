@@ -116,9 +116,30 @@
     {
       "no": "009",
       "file": "docs/sprint-009.md",
-      "status": "open",
+      "status": "closed",
       "openedAt": "2026-12-25T02:00:45",
-      "strategy": "develop-master"
+      "strategy": "develop-master",
+      "closedAt": "2026-12-25T02:49:47",
+      "gates": [
+        {
+          "gate": "npm test",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs verify --strict",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs linux -- \"npm test\"",
+          "ok": true
+        },
+        {
+          "gate": "verify --strict",
+          "ok": true
+        }
+      ],
+      "tag": "v0.52.0",
+      "kanit": "linux npm test yesil (385/0/1) @75f2524; verify --strict 0 FAIL; ~20 proje 0.52.0'a yukseltildi"
     }
   ]
 }

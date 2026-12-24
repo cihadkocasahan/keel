@@ -1,8 +1,8 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — Keel
 
-- **Tarih:** 2026-12-24
-- **Son iş:** test: keep keel.mjs subprocesses from writing the real bag trace (Q-047)
+- **Tarih:** 2026-12-25
+- **Son iş:** [milestone sprint-009] chore: close sprint 009
 - **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; Keel'in kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -86,6 +86,7 @@
 - 2026-12-24 — docs: record the 0.51.0 release
 - 2026-12-24 — docs: rebuild the README around topology and process flow
 - 2026-12-24 — test: keep keel.mjs subprocesses from writing the real bag trace (Q-047)
+- 2026-12-25 — [milestone sprint-009] chore: close sprint 009
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->

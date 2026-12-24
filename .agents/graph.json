@@ -617,7 +617,7 @@
       "type": "queue",
       "title": "Testler Keel'in kendi komut izine (.agentwork/bag.json) yazıyor",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.52.0/isler.md"
     },
     {
       "id": "Q-048",
@@ -638,7 +638,7 @@
       "type": "queue",
       "title": "Büyük deponun alt klasöründeki projede git hook'ları bağlı değil",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.52.0/isler.md"
     },
     {
       "id": "Q-051",
@@ -652,35 +652,35 @@
       "type": "queue",
       "title": "v0.51.0 sürümünü çıkar",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.52.0/isler.md"
     },
     {
       "id": "Q-053",
       "type": "queue",
       "title": "README'yi iki eksende kur: hiyerarşik topoloji ve işlem akışı",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.52.0/isler.md"
     },
     {
       "id": "Q-054",
       "type": "queue",
       "title": "README standardı: readme şablonu+şema, lite.files, init adımı, audit kuralı",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.52.0/isler.md"
     },
     {
       "id": "Q-055",
       "type": "queue",
       "title": "Keel→keel markalaşma: iç tanım 'Keel' kalır, major sürümde alias'lı geçiş (keel.mjs, keel.lock.json, payload metinleri)",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.52.0/isler.md"
     },
     {
       "id": "Q-056",
       "type": "queue",
       "title": "Keel README'sine karar matrisi ekle: topoloji + iş akışı + komut/karar matrisi (keel'e özel, zorunlu)",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.52.0/isler.md"
     },
     {
       "id": "SPR-001",
@@ -742,7 +742,7 @@
       "id": "SPR-009",
       "type": "sprint",
       "title": "SPR-009 · v0.52.0 kit→keel tam geçişi kullanıcı onayıyla ve iki sistemde yeşil testle çıkar.",
-      "status": "open",
+      "status": "closed",
       "path": "docs/sprint-009.md"
     }
   ],
