@@ -1,6 +1,6 @@
 # İş sırası
 
-> Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/kit.mjs queue`.
+> Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/keel.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
 <!-- queue:last-id 56 -->
@@ -8,6 +8,7 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
+- [P1] Q-055 Keel→keel markalaşma: iç tanım 'Keel' kalır, major sürümde alias'lı geçiş (keel.mjs, keel.lock.json, payload metinleri) · eklendi 2026-12-24 · başladı 2026-12-24
 
 ## Sırada
 
@@ -16,7 +17,6 @@
 ## Değerlendirilecek
 
 <!-- arada söylenenler: zamanı gelince sıraya al ya da gerekçeyle bırak -->
-- [?] Q-055 kit→keel markalaşma: iç tanım 'kit' kalır, major sürümde alias'lı geçiş (kit.mjs, kit.lock.json, payload metinleri) · eklendi 2026-12-24
 
 ## Bitti
 

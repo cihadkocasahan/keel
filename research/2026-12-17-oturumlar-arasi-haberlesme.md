@@ -48,9 +48,9 @@ Eş oturumlar için standart **A2A**'dır. Agent Client Protocol bu iş için ya
 
 ## 4. Keel'in bugünkü zemini
 
-- `scripts/lib/session.mjs`: kayıt `.agents/sessions.json` (uzak dal modunda `refs/kit/sessions`), olay günlüğü `.agents/logs/sessions.jsonl`, yazma `transact()` ile proje kilidi altında (uzak modda iyimser yeniden deneme). Alanlar: `id, agent, scope, branch, stage, worktree, clone, heartbeatAt, status, summary, next, toAgent`.
+- `scripts/lib/session.mjs`: kayıt `.agents/sessions.json` (uzak dal modunda `refs/Keel/sessions`), olay günlüğü `.agents/logs/sessions.jsonl`, yazma `transact()` ile proje kilidi altında (uzak modda iyimser yeniden deneme). Alanlar: `id, agent, scope, branch, stage, worktree, clone, heartbeatAt, status, summary, next, toAgent`.
 - Bayatlık: `session list --stale-hours 4` → `[BAYAT]`. Yani kesilen oturum zaten **heartbeat yaşı** ile tespit edilebiliyor; eksik olan, bunun bir devir/soru akışına bağlanması.
-- `mcp/kit-server.mjs`: salt-okunur MCP sunucusu (`kit_status`, `kit_verify`…); yazma aracı yok.
+- `mcp/keel-server.mjs`: salt-okunur MCP sunucusu (`keel_status`, `keel_verify`…); yazma aracı yok.
 
 ## 5. Seçeneklerin karşılaştırması
 
@@ -59,7 +59,7 @@ Eş oturumlar için standart **A2A**'dır. Agent Client Protocol bu iş için ya
 | Ağ/daemon gerektirmez | Evet | Evet (stdio; her oturum kendi sunucu sürecini açar) | Hayır (HTTP sunucu + röle daemon'u) |
 | Bir oturum kapalı/kesik iken | Mesaj dosyada kalır; dönünce ya da devralan okur | (a) üstüne kurulursa aynı; bellek içi olursa kaybolur | Alıcı kapalıysa teslim yok; röle kuyruk tutmazsa kayıp |
 | Senkron soru-cevap | Yarı: soran `--wait` ile süreli bekler; cevap alıcının bir sonraki heartbeat/checkpoint'ine bağlı | Aynı sınır: MCP sunucusu ajanı uyandıramaz (push yok), ajan aracı çağırınca görür | Protokolde var (`input-required`), ama ajan çalışırken araya girmek yine köprüye bağlı |
-| Çapraz klon (Gitea uzak dal modu) | `refs/kit/sessions` gibi `refs/kit/mail` ile genişletilebilir | (a) ile aynı | Ağ gerektirir |
+| Çapraz klon (Gitea uzak dal modu) | `refs/Keel/sessions` gibi `refs/Keel/mail` ile genişletilebilir | (a) ile aynı | Ağ gerektirir |
 | Çaba | S–M | S (a hazırsa) | L |
 | Risk | Yarış/bozuk JSON (kilitle çözülür), sırrın mesaja yazılması, depo şişmesi | Salt-okunur sözleşmenin bozulması (yazma aracı); araç adlarının platformlarda farklı görünmesi | Bağımlılık, güvenlik (yerel port), olgunlaşmamış köprüler, Windows'ta süreç yönetimi |
 
@@ -71,13 +71,13 @@ Kritik gözlem: **Hiçbir seçenek çalışan bir ajanı uyandıramaz.** Ajan ya
 
 1. **Aşama 1 (S) — dosya posta kutusu, oturum kaydına bağlı.**
    - Depo: `.agents/sessions/mail.jsonl` (tek dosya, ekle-yaz; `transact` ile aynı proje kilidi). Kayıt: `{id, from, to, kind: note|ask|answer|claim|handover, ref, paths[], body, at, ttl, status}`. `to` bir oturum kimliği, `agent:<ad>` ya da `*`. Sır yazımı R7 ile yasak; gövde 2 KiB sınırlı, `protectRecord` ile aynı maskeleme.
-   - Komutlar: `kit.mjs session send --id <ben> --to <o> --kind ask --paths a,b "commit atıyorum, bunları da ekleyeyim mi?"`, `session inbox --id <ben> [--ack <mesaj>]`, `session reply --id <ben> --to-msg <m> "hayır, testim koşuyor"`, `session ask ... --wait 120` (süreli bekleme, zaman aşımında "cevap yok" ile döner; varsayılan davranış: **dokunma**).
+   - Komutlar: `keel.mjs session send --id <ben> --to <o> --kind ask --paths a,b "commit atıyorum, bunları da ekleyeyim mi?"`, `session inbox --id <ben> [--ack <mesaj>]`, `session reply --id <ben> --to-msg <m> "hayır, testim koşuyor"`, `session ask ... --wait 120` (süreli bekleme, zaman aşımında "cevap yok" ile döner; varsayılan davranış: **dokunma**).
    - Bağlantılar: `session heartbeat` ve `checkpoint` çıktısının sonunda okunmamış mesaj sayısı + ilk satırlar; `session start` açılışta gelen kutusunu gösterir; `session end` okunmamış `ask` varsa uyarır.
    - Sahiplik sorusu: commit öncesi (checkpoint-commit) değişen dosyalar aktif oturumların `scope`'una göre eşlenir; başka oturuma düşen dosya varsa otomatik `ask` önerilir, cevap yoksa o dosyalar commit'e girmez (bugünkü "sessizce atla" davranışı, ama artık kayıtlı ve sahibine bildirilmiş). Hiçbir oturuma düşmeyen dosya "sahipsiz" diye raporlanır (Q-009 notu).
    - Kesik oturum: heartbeat yaşı eşiği aşan oturuma `session list` `[BAYAT]` yanında "devralınabilir" der; `session release --id <eski> --to <yeni>` okunmamış mesajları ve kapsamı yeni oturuma devreder, eskisine `handover` kaydı bırakır.
    - Testler: iki sahte oturumla send/inbox/reply, eşzamanlı ekleme (kilit), bayat oturum devri, `--wait` zaman aşımı.
-2. **Aşama 2 (S) — MCP yüzeyi.** `kit-server.mjs`'e `session_inbox` (salt-okunur) ve ayrı bayrakla açılan `session_send`/`session_reply` ekle; hepsi Aşama 1 fonksiyonlarını çağırır, kendi deposu yok. Salt-okunur sözleşmeyi değiştirdiği için kısa bir ADR gerekir.
-3. **Aşama 3 (koşullu, L).** Makine dışı ajanlar ya da bulut oturumları gerekirse: posta kutusunu A2A Task'larına eşleyen ince bir yerel köprü (yalnız `127.0.0.1`, yerel röledeki port sahiplenmeme deseniyle). Çapraz klon için önce daha ucuz yol: `refs/kit/mail` (mevcut `refs/kit/sessions` mekanizmasının kopyası).
+2. **Aşama 2 (S) — MCP yüzeyi.** `keel-server.mjs`'e `session_inbox` (salt-okunur) ve ayrı bayrakla açılan `session_send`/`session_reply` ekle; hepsi Aşama 1 fonksiyonlarını çağırır, kendi deposu yok. Salt-okunur sözleşmeyi değiştirdiği için kısa bir ADR gerekir.
+3. **Aşama 3 (koşullu, L).** Makine dışı ajanlar ya da bulut oturumları gerekirse: posta kutusunu A2A Task'larına eşleyen ince bir yerel köprü (yalnız `127.0.0.1`, yerel röledeki port sahiplenmeme deseniyle). Çapraz klon için önce daha ucuz yol: `refs/Keel/mail` (mevcut `refs/Keel/sessions` mekanizmasının kopyası).
 
 Neden (a) çekirdek: daemon yok, kapalı oturumda mesaj kaybolmaz, oturum kaydıyla aynı kilit ve aynı devir akışı, beş platformun hepsi CLI çalıştırabiliyor; Claude Code'un kendi takım mesajlaşması da aynı deseni kullanıyor.
 
@@ -110,4 +110,4 @@ Neden (a) çekirdek: daemon yok, kapalı oturumda mesaj kaybolmaz, oturum kaydı
 - Claude Code — Agent teams: https://code.claude.com/docs/en/agent-teams
 - Agent teams mimari incelemesi (dosya posta kutusu): https://dev.to/nwyin/reverse-engineering-claude-code-agent-teams-architecture-and-protocol-o49
 - Topluluk köprüleri: https://pypi.org/project/a2acode/ · https://pypi.org/project/synapse-a2a/ · https://pypi.org/project/codex-a2a-server/0.2.0/ · https://pkg.go.dev/github.com/vbcherepanov/a2abridge
-- Yerel: ajan rölesi projesi (README.md, HANDOFF.md, package.json, src/), kit deposu `scripts/lib/session.mjs`, `mcp/kit-server.mjs`
+- Yerel: ajan rölesi projesi (README.md, HANDOFF.md, package.json, src/), Keel deposu `scripts/lib/session.mjs`, `mcp/keel-server.mjs`

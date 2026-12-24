@@ -9,7 +9,7 @@ metadata:
 
 # Kodlama İş Planı — dilim, bağımlılık, doğrulama
 
-> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/keel.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -27,21 +27,21 @@ metadata:
 - `CONTEXT.md` (aşama, açık sorular) ve `docs/handoff.md`
 - Repo haritası: `AGENTS.md` §4, mevcut `scripts/`, test düzeni
 - Kısıtlar: süre, ekip boyu, dış servis, veri göçü, geriye uyumluluk
-- Başlangıç ölçümü: `node scripts/kit.mjs verify` ve test çıktısı
+- Başlangıç ölçümü: `node scripts/keel.mjs verify` ve test çıktısı
 <!-- @end -->
 
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
 1. Hedefi tek cümleye indir; **kapsam dışı** listesini ayrı yaz. İkisi çelişiyorsa `[?]` ile işaretle ve `CONTEXT.md` → Açık sorular'a ekle.
-2. Her kabul kriterini çalıştırılabilir doğrulama komutuna çevir (`cargo test <ad>`, `node scripts/kit.mjs verify`, HTTP isteği). Komut yazılamıyorsa kriter doğrulanamaz: kriteri yeniden yaz.
+2. Her kabul kriterini çalıştırılabilir doğrulama komutuna çevir (`cargo test <ad>`, `node scripts/keel.mjs verify`, HTTP isteği). Komut yazılamıyorsa kriter doğrulanamaz: kriteri yeniden yaz.
 3. Dilimleri **dikey** kes: her dilim veri → mantık → arayüz → test hattını uçtan uca çalıştırsın. Katman katman yatay kesme.
 4. Bağımlılık grafiğini çıkar: her dilim için "önce bitmesi gerekenler"; kritik yolu ve paralel koşabilecek dilimleri işaretle.
 5. Her dilimde beş alanı doldur: dokunulacak dosyalar, çıktı artefaktı, doğrulama komutu, risk, boyut (S ≤ yarım gün, M ≤ 2 gün, L = bölünecek).
 6. L boyutundaki dilimi böl; bölünemiyorsa neden bölünemediğini ve riskini yaz.
 7. İlk dilimi **yürüyen iskelet** yap: uçtan uca en ince çalışan yol; sonraki dilimler onu kalınlaştırsın.
 8. Riskleri sırala (teknik bilinmez > dış servis > veri göçü > arayüz); en yüksek riski en erken dilime al veya ayrı spike olarak çıkar.
-9. Kapıları yaz: her dilim sonunda `node scripts/kit.mjs verify` + test + commit; kırmızıysa sonraki dilime geçilmez.
-10. Planı kalıcılaştır: her dilim için `node scripts/kit.mjs ask story` → `node scripts/kit.mjs fill story --out docs/stories/STORY-00N.md`; sıra `CONTEXT.md` → "Sıradaki adım".
+9. Kapıları yaz: her dilim sonunda `node scripts/keel.mjs verify` + test + commit; kırmızıysa sonraki dilime geçilmez.
+10. Planı kalıcılaştır: her dilim için `node scripts/keel.mjs ask story` → `node scripts/keel.mjs fill story --out docs/stories/STORY-00N.md`; sıra `CONTEXT.md` → "Sıradaki adım".
 11. Planı devret: `docs/handoff.md`'ye ilk dilim + doğrulama komutu; açık sorular `CONTEXT.md` → Açık sorular.
 <!-- @end -->
 
@@ -64,7 +64,7 @@ metadata:
 - [ ] En yüksek risk en erken dilimde veya ayrı spike
 - [ ] Dilim başına story dosyası üretildi
 - [ ] `CONTEXT.md` ve `docs/handoff.md` güncel
-- [ ] `node scripts/kit.mjs verify` → 0 FAIL (plan sonrası repo durumu)
+- [ ] `node scripts/keel.mjs verify` → 0 FAIL (plan sonrası repo durumu)
 <!-- @end -->
 
 ## 6. Yapma
@@ -80,8 +80,8 @@ metadata:
 
 ## 7. Kaynaklar (mix)
 <!-- @id:SOURCES @required:false -->
-1. Kitin kendi akışı — `.agents/workflows/lifecycle.md` §2 plan + `.agents/rules/terminology.md` ("dilim" resmî terimi) — dilim tanımı ve kapılar
-2. github/spec-kit — https://github.com/github/spec-kit — bağımlılık sıralı iş şablonu ve aşamalı akış
+1. Keel'in kendi akışı — `.agents/workflows/lifecycle.md` §2 plan + `.agents/rules/terminology.md` ("dilim" resmî terimi) — dilim tanımı ve kapılar
+2. github/spec-Keel — https://github.com/github/spec-Keel — bağımlılık sıralı iş şablonu ve aşamalı akış
 3. OpenSpec — https://github.com/Fission-AI/OpenSpec — proposal/tasks ayrımı ve değişiklik yaşam döngüsü
 4. Shape Up (Basecamp) — https://basecamp.com/shapeup — iştah (appetite), kapsam budama, dikey kesit
 5. BMAD-METHOD — https://github.com/bmad-code-org/BMAD-METHOD — planlama/analiz persona akışı

@@ -10,7 +10,7 @@ param(
     [switch]$Force
 )
 
-# Uygulama: node scripts/kit.mjs new-template (scripts/lib/make.mjs). Bu betik yalnız argümanları aktarır.
+# Uygulama: node scripts/keel.mjs new-template (scripts/lib/make.mjs). Bu betik yalnız argümanları aktarır.
 $arguments = @('new-template', $Brief)
 if ($Force) { $arguments += '--force' }
 
@@ -19,7 +19,7 @@ if (-not $node) {
     Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
     exit 2
 }
-$cli = Join-Path $PSScriptRoot 'kit.mjs'
+$cli = Join-Path $PSScriptRoot 'keel.mjs'
 
 # Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
 [Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath

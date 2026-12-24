@@ -1,24 +1,24 @@
 ---
-name: kit-gelistirme
-description: "Kitin kendisini geliştiren ekip: keşif → plan → spec → alt dilim → tasarım/üretim → denetim → kapanış. Paralel dallar, altı alanlı devir sözleşmesi ve komuta bağlı kapılarla çalışır; “kit için şu özellik lazım”, “şablon/skill ekle”, “verify kırmızı” dendiğinde çağrılır."
+name: keel-gelistirme
+description: "Keel'in kendisini geliştiren ekip: keşif → plan → spec → alt dilim → tasarım/üretim → denetim → kapanış. Paralel dallar, altı alanlı devir sözleşmesi ve komuta bağlı kapılarla çalışır; “Keel için şu özellik lazım”, “şablon/skill ekle”, “verify kırmızı” dendiğinde çağrılır."
 version: 0.1.0
 updated: 2026-11-16
 ---
 
-# Kit Geliştirme — kitin kendi organizasyonu
+# Keel Geliştirme — Keel'in kendi organizasyonu
 
-> Şablon: `templates/team.md` · Üretim: `node scripts/kit.mjs new-team` · Üyeler: `node scripts/kit.mjs new-skill --team <bu-team>`
+> Şablon: `templates/team.md` · Üretim: `node scripts/keel.mjs new-team` · Üyeler: `node scripts/keel.mjs new-skill --team <bu-team>`
 
 ## 1. Misyon
 <!-- @id:MISSION @required:true -->
-Kitin kendisini uçtan uca geliştirmek: yeni şablon/skill/ekip üretmek, denetimi yeşile almak, sürümü ve dizini güncellemek.
-Her iş **önce kit kökünde** yapılır, sonra `sync-kit` ile kopyalara taşınır; kopyada düzeltme yapılmaz.
+Keel'in kendisini uçtan uca geliştirmek: yeni şablon/skill/ekip üretmek, denetimi yeşile almak, sürümü ve dizini güncellemek.
+Her iş **önce Keel kökünde** yapılır, sonra `sync-keel` ile kopyalara taşınır; kopyada düzeltme yapılmaz.
 Bütçe sınıfı işin başında yazılır: S = ≤3 tur / ≤2 dosya, M = ≤6 tur / ≤5 dosya, L = gerekçeli. Sınıf sessizce büyümez; yükseltme tek satır gerekçeyle `CONTEXT.md`ye yazılır.
 <!-- @end -->
 
 ## 2. Ne zaman çağrılır
 <!-- @id:WHEN @required:true -->
-- "Kit için şu özellik/şablon/skill lazım" dendiğinde
+- "Keel için şu özellik/şablon/skill lazım" dendiğinde
 - `verify` kırmızı olduğunda veya CI kırıldığında
 - Sürüm çıkışı / kapanış gerektiğinde
 - Araştırma sonrası kararın yapıya bağlanması istendiğinde
@@ -30,7 +30,7 @@ Bütçe sınıfı işin başında yazılır: S = ≤3 tur / ≤2 dosya, M = ≤6
 | Üye | Skill yolu | Çıktısı |
 |---|---|---|
 <!-- @id:MEMBERS @required:true -->
-| Konduktör (`kit-yonetimi`) | `skills/kit-yonetimi/SKILL.md`, `skills/session-bootstrap/SKILL.md` | yürütme sırası, künye hizası, INDEX |
+| Konduktör (`keel-yonetimi`) | `skills/keel-yonetimi/SKILL.md`, `skills/session-bootstrap/SKILL.md` | yürütme sırası, künye hizası, INDEX |
 | Kâşif (`repo-research`) | `skills/repo-research/SKILL.md`, `skills/local-skill-scout/SKILL.md` | `research/<tarih>-<konu>.md` (LOCAL dolu) |
 | Planlayıcı (`coding-work-plan`) | `skills/coding-work-plan/SKILL.md` | dilim tablosu + `docs/stories/STORY-00N.md` |
 | Sözleşmeci (`plan-to-spec`) | `skills/plan-to-spec/SKILL.md` | `specs/NNN-<slug>/spec.md` |
@@ -55,7 +55,7 @@ Bütçe sınıfı işin başında yazılır: S = ≤3 tur / ≤2 dosya, M = ≤6
 **Devir sözleşmesi — altı alan, eksikse devir kabul edilmez:**
 1. Girdi dosyaları (yol listesi)
 2. Çıktı yolu + şablon id
-3. Kabul komutu + beklenen (ör. `node scripts/kit.mjs verify` → 0 FAIL); alıcı komutu **kendi çalıştırır**
+3. Kabul komutu + beklenen (ör. `node scripts/keel.mjs verify` → 0 FAIL); alıcı komutu **kendi çalıştırır**
 4. Dokunulmayacak yollar
 5. Bütçe sınıfı (S/M/L)
 6. Dönüş biçimi: tek satır özet + dosya yolu (sohbet dökümü değil)
@@ -63,12 +63,12 @@ Bütçe sınıfı işin başında yazılır: S = ≤3 tur / ≤2 dosya, M = ≤6
 
 ## 5. Kalite kapıları
 <!-- @id:GATES @required:true -->
-1. Kök denetim: `node scripts/kit.mjs verify --strict` → 0 FAIL / 0 WARN
-2. Kopya hizası: `node scripts/kit.mjs sync --dry-run` → exit 0 (fark varsa 2)
-3. Dizin: `node scripts/kit.mjs index --check` → exit 0
-4. Devir kabulü: alıcı `node scripts/kit.mjs verify` çalıştırır → exit 0
+1. Kök denetim: `node scripts/keel.mjs verify --strict` → 0 FAIL / 0 WARN
+2. Kopya hizası: `node scripts/keel.mjs sync --dry-run` → exit 0 (fark varsa 2)
+3. Dizin: `node scripts/keel.mjs index --check` → exit 0
+4. Devir kabulü: alıcı `node scripts/keel.mjs verify` çalıştırır → exit 0
 5. Kapsam: `git status --porcelain` → yalnız devredilen yollar
-6. Şablon paritesi: `node scripts/kit.mjs verify` → R14 FAIL yok (yeni şablon eklendiyse)
+6. Şablon paritesi: `node scripts/keel.mjs verify` → R14 FAIL yok (yeni şablon eklendiyse)
 <!-- @end -->
 
 ## 6. Eskalasyon

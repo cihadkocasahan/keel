@@ -1,4 +1,4 @@
-<!-- template: tasks | schema: tasks | üretim: node scripts/kit.mjs new-template -->
+<!-- template: tasks | schema: tasks | üretim: node scripts/keel.mjs new-template -->
 # Uygulama Planı — {{ANS:FEATURE}}
 
 - **Proje adı:** {{ANS:PROJECT_NAME}}

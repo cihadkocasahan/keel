@@ -1,9 +1,9 @@
 // packs.mjs — stack skill paketleri (ADR 0022).
-// Kit, dil ve teknoloji skill'lerini paket olarak taşır (rust, ts, py, web, sql ...). Lite proje yalnız seçili
-// paketlerin skill'lerini alır; seçim künyede `skillPacks` dizisidir. Paket → skill eşlemesi kitte
+// Keel, dil ve teknoloji skill'lerini paket olarak taşır (rust, ts, py, web, sql ...). Lite proje yalnız seçili
+// paketlerin skill'lerini alır; seçim künyede `skillPacks` dizisidir. Paket → skill eşlemesi Keel’de
 // payload/payload.json → lite.packs içindedir; bu dosya yalnız paket adlarını ve tespit kuralını bilir,
 // böylece projedeki kopya (.agents/bin/lib/packs.mjs) da hangi paketin eksik olduğunu söyleyebilir.
-//   node scripts/kit.mjs packs [<proje>] [--add a,b] [--remove a] [--set auto|a,b] [--json]
+//   node scripts/keel.mjs packs [<proje>] [--add a,b] [--remove a] [--set auto|a,b] [--json]
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { projectProfile } from './profile.mjs';
@@ -55,7 +55,7 @@ export function detectPacks(root, { stack = '', profile } = {}) {
     found.add(ts ? 'ts' : 'js');
     if (/"(react|react-dom|next|preact)"\s*:/.test(pkgText)) found.add('react');
   } else if (ext(/\.(m|c)?js$/)) found.add('js');
-  if (ext(/\.(html?|css|scss|sass|less|vue|svelte)$/) || /"(vite|next|astro|@sveltejs\/kit|vue)"\s*:/.test(pkgText)) found.add('web');
+  if (ext(/\.(html?|css|scss|sass|less|vue|svelte)$/) || /"(vite|next|astro|@sveltejs\/keel|vue)"\s*:/.test(pkgText)) found.add('web');
 
   // Mobil: Flutter (pubspec), Android Kotlin (Gradle kts ya da .kt), iOS Swift.
   if (names.includes('pubspec.yaml')) found.add('flutter');
@@ -112,7 +112,7 @@ export function writeCardPacks(root, packs, skip = null) {
   return card.skillPacks;
 }
 
-// Kitte: paket → skill klasörleri (payload.lite.packs). Paket sırası korunur, tekrar eden skill bir kez.
+// Keel’de: paket → skill klasörleri (payload.lite.packs). Paket sırası korunur, tekrar eden skill bir kez.
 export function packSkills(payload, packs) {
   const map = payload?.lite?.packs ?? {};
   const out = [];
@@ -120,7 +120,7 @@ export function packSkills(payload, packs) {
   return out;
 }
 
-// node kit.mjs packs — künyedeki seçimi gösterir ya da değiştirir. Dosyaları yükseltme yazar.
+// node keel.mjs packs — künyedeki seçimi gösterir ya da değiştirir. Dosyaları yükseltme yazar.
 export function runPacksCli({ root, add = '', remove = '', set = '', asJson = false, log = console.log }) {
   if (!existsSync(path.join(root, 'agent.config.json'))) { console.error(`packs: künye yok (agent.config.json): ${root}`); return 2; }
   const detected = detectPacks(root, { stack: (() => { try { return JSON.parse(read(path.join(root, 'agent.config.json'))).stack ?? ''; } catch { return ''; } })() });
@@ -148,7 +148,7 @@ export function runPacksCli({ root, add = '', remove = '', set = '', asJson = fa
   log(`Paketler: ${next.join(', ')}${current ? '' : ' (künyede yok; algılanan)'}`);
   log(`Algılanan: ${detected.join(', ')}`);
   if (skip.length) log(`İstenmeyen: ${skip.join(', ')} (önerilmez)`);
-  if (missing.length) log(`Eksik: ${missing.join(', ')} — eklemek için: kit.mjs packs --add ${missing.join(',')} · istemiyorsan: --remove`);
-  if (changed) log('Künye güncellendi. Skill dosyalarını yazmak için: kit.mjs upgrade (aynı sürümde de çalışır).');
+  if (missing.length) log(`Eksik: ${missing.join(', ')} — eklemek için: keel.mjs packs --add ${missing.join(',')} · istemiyorsan: --remove`);
+  if (changed) log('Künye güncellendi. Skill dosyalarını yazmak için: keel.mjs upgrade (aynı sürümde de çalışır).');
   return 0;
 }

@@ -1,5 +1,5 @@
 {
-  "not": "Skill seçim denemesinin soruları (kit.mjs yetenek dene skill). İstek kullanıcının ağzındandır; skill adı geçmez.",
+  "not": "Skill seçim denemesinin soruları (keel.mjs yetenek dene skill). İstek kullanıcının ağzındandır; skill adı geçmez.",
   "sorular": [
     {
       "istek": "Dün kaldığımız yerden devam edelim, durum ne?",
@@ -22,7 +22,7 @@
     },
     {
       "istek": "Keel'in yeni sürümü çıkmış, bu projeyi ona geçir.",
-      "skill": "kit-upgrade"
+      "skill": "keel-upgrade"
     },
     {
       "istek": "Yükseltmeden sonra manual satırları kaldı, komutlar bozuk.",
@@ -61,8 +61,8 @@
       "skill": "audit-triage"
     },
     {
-      "istek": "Bu yeni bilgisayara kiti kurar mısın?",
-      "skill": "kit-kurulum"
+      "istek": "Bu yeni bilgisayara Keel'i kurar mısın?",
+      "skill": "keel-kurulum"
     },
     {
       "istek": "Şu iş için projeye özel bir yetenek tanımla, hep aynı şekilde yapılsın.",

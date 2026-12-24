@@ -1,15 +1,15 @@
 ---
 name: quality-review
-description: "Üretilen artefaktın türüne (skill, ekip, şablon+şema, spec, alt dilim, PRD, ADR, araştırma, proje/kit) göre kalite profilini seçer; makine kapılarını çalıştırır ve lens'li bulgu raporuyla geçti/koşullu/red kararı verir; devir öncesi kullanılır."
+description: "Üretilen artefaktın türüne (skill, ekip, şablon+şema, spec, alt dilim, PRD, ADR, araştırma, proje/Keel) göre kalite profilini seçer; makine kapılarını çalıştırır ve lens'li bulgu raporuyla geçti/koşullu/red kararı verir; devir öncesi kullanılır."
 metadata:
   version: 0.2.0
   updated: 2026-12-12
-  based_on: audit-triage, kit-akis
+  based_on: audit-triage, keel-akis
 ---
 
 # Kalite Kontrol — türe göre denetim
 
-> Orkestratör: `skills/kit-akis/SKILL.md`. Komutlar tek dilde: `node scripts/kit.mjs …`.
+> Orkestratör: `skills/keel-akis/SKILL.md`. Komutlar tek dilde: `node scripts/keel.mjs …`.
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -29,17 +29,17 @@ metadata:
 
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
-1. Türü belirle (hangisi varsa): `skills/*/SKILL.md` → skill, `teams/*/TEAM.md` → ekip, şablon `.md` + şema `.json` → şablon, `specs/*/spec.md` → spec, `specs/*/tasks.md` → alt dilim, `docs/prd.md` → PRD, `docs/adr/*.md` → ADR, `research/*.md` → araştırma, `agent.config.json` → proje/kit.
+1. Türü belirle (hangisi varsa): `skills/*/SKILL.md` → skill, `teams/*/TEAM.md` → ekip, şablon `.md` + şema `.json` → şablon, `specs/*/spec.md` → spec, `specs/*/tasks.md` → alt dilim, `docs/prd.md` → PRD, `docs/adr/*.md` → ADR, `research/*.md` → araştırma, `agent.config.json` → proje/Keel.
 2. Tür profilini seç ve zorunlu alan listesini yaz.
-3. Makine kapılarını çalıştır: `node scripts/kit.mjs verify --strict` (0 FAIL/0 WARN), `node scripts/kit.mjs index --check` (0), `node scripts/kit.mjs doc-check --strict` (0).
+3. Makine kapılarını çalıştır: `node scripts/keel.mjs verify --strict` (0 FAIL/0 WARN), `node scripts/keel.mjs index --check` (0), `node scripts/keel.mjs doc-check --strict` (0).
 4. Tür-özel makine kontrolü: skill → frontmatter (`name`, `description` 30–500 karakter) + zorunlu bloklar dolu; şablon → şablon/şema paritesi; ekip → kapı komutları; spec → her AC'de komut; tasks → her AC bir alt dilimde.
-5. Ürün davranışı değiştiyse `.agents/workflows/lifecycle.md` içindeki Ürün kabulü ölçütünü uygula. Repo denetimi, derleme ve ürün kabulü kanıtlarını ayrı değerlendir. Çalıştırılmayan zorunlu senaryoyu açık bırak. Proje profili varsa aynı revizyonun Review veya Release kaydını `node scripts/kit.mjs project-workflow verify` ile denetle.
+5. Ürün davranışı değiştiyse `.agents/workflows/lifecycle.md` içindeki Ürün kabulü ölçütünü uygula. Repo denetimi, derleme ve ürün kabulü kanıtlarını ayrı değerlendir. Çalıştırılmayan zorunlu senaryoyu açık bırak. Proje profili varsa aynı revizyonun Review veya Release kaydını `node scripts/keel.mjs project-workflow verify` ile denetle.
 6. Bulguyu biçimde yaz: `[FAIL|WARN|OK] <lens> — <dosya:satır> — tek cümle kanıt`. Lens: eksiksizlik, ölçülebilirlik, çelişki, kapsam, izlenebilirlik. Lens'siz satır geçersiz.
 7. Karar ver: geçti (FAIL 0) / koşullu (yalnız WARN, gerekçeli) / red (FAIL var, tek cümle neden).
 8. Sonucu devret: bulgular + karar; FAIL varsa `audit-triage`a yönlendir, yoksa devir sözleşmesine yaz.
 9. Tekrarlanan sapmada kanıtı ve etkilenen giriş yolunu bul; düzeltmenin kural, skill veya doğrulama adımı olarak nereye ait olduğunu gerekçelendir (gerekiyorsa `skill-uretici`).
 <!-- @profile:full -->
-10. Kit kökünde, kopya işiyse: `node scripts/kit.mjs sync --dry-run` (0). Hat düzeyinde olgunlaşma: `node scripts/kit.mjs flow-converge --runs 3 --require-green 2` → exit 0 olmadan hat olgun deme; exit 2 (aynı hata tekrarı) ise kaynağı düzelt, tur sayısını artırma.
+10. Keel kökünde, kopya işiyse: `node scripts/keel.mjs sync --dry-run` (0). Hat düzeyinde olgunlaşma: `node scripts/keel.mjs flow-converge --runs 3 --require-green 2` → exit 0 olmadan hat olgun deme; exit 2 (aynı hata tekrarı) ise kaynağı düzelt, tur sayısını artırma.
 <!-- @end-profile -->
 <!-- @end -->
 
@@ -77,6 +77,6 @@ metadata:
 - `skills/audit-triage/SKILL.md`
 <!-- @profile:full -->
 - `docs/adr/0010-ekip-tasarimi.md` — bulgu biçimi, son durum kanıtı
-- `teams/kit-gelistirme/TEAM.md` — kapılar ve devir sözleşmesi
+- `teams/keel-gelistirme/TEAM.md` — kapılar ve devir sözleşmesi
 <!-- @end-profile -->
 <!-- @end -->

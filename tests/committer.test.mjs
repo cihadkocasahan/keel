@@ -13,17 +13,17 @@ import {
 } from '../scripts/lib/committer.mjs';
 import { runAdimCli } from '../scripts/lib/adim.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const git = (cwd, args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
 
-// Makine yapılandırması ve genel git config'i teste yalıt: KEEL_KIT_CONFIG geçici dosya,
+// Makine yapılandırması ve genel git config'i teste yalıt: KEEL_CONFIG geçici dosya,
 // GIT_CONFIG_GLOBAL boş dosya (gerçek ~/.gitconfig'e dokunulmaz).
 function sandbox() {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-committer-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-committer-'));
   const cfg = path.join(tmp, 'config.json');
   const gcfg = path.join(tmp, 'gitconfig');
   writeFileSync(gcfg, '');
-  const env = { ...process.env, KEEL_KIT_CONFIG: cfg, GIT_CONFIG_GLOBAL: gcfg, GIT_CONFIG_NOSYSTEM: '1' };
+  const env = { ...process.env, KEEL_CONFIG: cfg, GIT_CONFIG_GLOBAL: gcfg, GIT_CONFIG_NOSYSTEM: '1' };
   delete env.GIT_AUTHOR_NAME; delete env.GIT_AUTHOR_EMAIL;
   delete env.GIT_COMMITTER_NAME; delete env.GIT_COMMITTER_EMAIL;
   delete env.KEEL_ALLOW_AGENT_COMMITTER;
@@ -44,7 +44,7 @@ function sandbox() {
 
 test('isAgentIdentity: bilinen ajan adlarını yakalar, insan adlarını geçirir', () => {
   const agents = [
-    ['Devin', 'devin@example.com'], ['agent-kit', 'agent@local'], ['devin-ai-integration[bot]', 'x@users.noreply.github.com'],
+    ['Devin', 'devin@example.com'], ['agent-keel', 'agent@local'], ['devin-ai-integration[bot]', 'x@users.noreply.github.com'],
     ['Claude', 'noreply@anthropic.com'], ['GitHub Copilot', 'copilot@github.com'], ['cursoragent', 'a@b.c'],
     ['claude-bot', 'bot@localhost'],
   ];
@@ -124,7 +124,7 @@ test('guardCommitter: KEEL_ALLOW_AGENT_COMMITTER acil geçişi', () => {
   } finally { s.done(); }
 });
 
-test('committerForBootstrap: insan kimliği varsa agent-kit kullanmaz', () => {
+test('committerForBootstrap: insan kimliği varsa agent-keel kullanmaz', () => {
   const s = sandbox();
   try {
     saveMachineCommitter({ name: 'Cihan Örnek', email: 'cihan@ornek.com' }, { env: s.env });
@@ -132,11 +132,11 @@ test('committerForBootstrap: insan kimliği varsa agent-kit kullanmaz', () => {
     assert.deepEqual(b.args, []);
     const st = committerStatus(s.repo, { env: s.env });
     assert.equal(st.name, 'Cihan Örnek');
-    // Hiç kimlik yoksa agent-kit son çare + hook izni.
+    // Hiç kimlik yoksa agent-keel son çare + hook izni.
     const s2 = sandbox();
     try {
       const b2 = committerForBootstrap(s2.repo, { env: s2.env });
-      assert.ok(b2.args.includes('user.name=agent-kit'));
+      assert.ok(b2.args.includes('user.name=agent-keel'));
       assert.equal(b2.env.KEEL_ALLOW_AGENT_COMMITTER, '1');
     } finally { s2.done(); }
   } finally { s.done(); }
@@ -164,16 +164,16 @@ test('runCommitterCli --check: ajan/eksik 1, temiz 0; --name/--email kaydeder', 
   } finally { s.done(); }
 });
 
-test('kit.mjs committer uçtan uca: open Committer satırı ve checkpoint kapısı', () => {
+test('keel.mjs committer uçtan uca: open Committer satırı ve checkpoint kapısı', () => {
   const s = sandbox();
   try {
-    const cli = path.join(kit, 'scripts/kit.mjs');
+    const cli = path.join(keel, 'scripts/kit.mjs');
     const open = spawnSync(process.execPath, [cli, 'open', '--root', s.repo, '--json'], { encoding: 'utf8', env: s.env });
     assert.ok(open.status === 0 || open.status === 1, open.stderr); // verify FAIL de 1 döner; JSON yine basılır
     const r = JSON.parse(open.stdout);
     assert.ok(r.committer && r.committer.status, 'open raporu committer durumunu taşımalı');
     // Ajan kimliği olan depoda --check 1 döner.
-    applyCommitter(s.repo, { name: 'agent-kit', email: 'agent@local' });
+    applyCommitter(s.repo, { name: 'agent-keel', email: 'agent@local' });
     const chk = spawnSync(process.execPath, [cli, 'committer', '--check', '--root', s.repo], { encoding: 'utf8', env: s.env });
     assert.equal(chk.status, 1);
   } finally { s.done(); }
@@ -210,9 +210,9 @@ test('kayıtlı kimlikten farklı insan adı durur; yalnız kullanıcı onayı o
 
 test('birleştirme ve geri alma da yabancı kimlikle sessiz geçmez; kaydı yalnız kullanıcı değiştirir', async () => {
   const s = sandbox();
-  const old = process.env.KEEL_KIT_CONFIG;
+  const old = process.env.KEEL_CONFIG;
   try {
-    process.env.KEEL_KIT_CONFIG = s.cfg;
+    process.env.KEEL_CONFIG = s.cfg;
     const id = (n, e) => { git(s.repo, ['config', 'user.name', n]); git(s.repo, ['config', 'user.email', e]); };
     saveMachineCommitter({ name: 'Ada Test', email: 'ada@ornek.com' }, { env: s.env });
     id('Ada Test', 'ada@ornek.com');
@@ -257,7 +257,7 @@ test('birleştirme ve geri alma da yabancı kimlikle sessiz geçmez; kaydı yaln
     assert.equal(await cli({ name: 'Baska Biri', email: 'baska@ornek.com', by: 'claude' }), 2);
     assert.equal(machineCommitter({ env: s.env }).name, 'Ada Test');
     assert.equal(await cli({ name: 'Baska Biri', email: 'baska@ornek.com', by: 'Ada Test' }), 0);
-  } finally { if (old === undefined) delete process.env.KEEL_KIT_CONFIG; else process.env.KEEL_KIT_CONFIG = old; s.done(); }
+  } finally { if (old === undefined) delete process.env.KEEL_CONFIG; else process.env.KEEL_CONFIG = old; s.done(); }
 });
 
 test('ekip arkadaşının commit\'i rebase, ileri sarma ve çakışmalı cherry-pick ile yabancı sayılmaz', () => {

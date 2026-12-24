@@ -13,8 +13,8 @@ import { openQuestions, recordDecisions } from '../scripts/lib/discover.mjs';
 import { recordKarar, recordOnay, revertKarar } from '../scripts/lib/karar.mjs';
 import { changeKind, formatUnreleased, nextVersion, releaseProblems, unreleased } from '../scripts/lib/surum.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ENV = { ...process.env, KEEL_SOHBET: '0', KEEL_KIT_DIR: kit };
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ENV = { ...process.env, KEEL_SOHBET: '0', KEEL_HOME: keel };
 const git = (cwd, ...args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
 const n = (x) => ({ bozan: 0, feat: 0, fix: 0, kod: 0, ...x });
 
@@ -30,10 +30,10 @@ test('numara kuralı: düzeltme yama, özellik ara, bozan 0.x\'te ara 1.0 sonras
 });
 
 function withProject(fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-surum-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-surum-'));
   const root = path.join(tmp, 'p');
   try {
-    initProject(kit, { name: 'Sürüm Deneme', target: root, stack: 'generic', log: () => {} });
+    initProject(keel, { name: 'Sürüm Deneme', target: root, stack: 'generic', log: () => {} });
     git(root, 'init', '-q', '-b', 'master');
     for (const [k, v] of [['user.name', 'Deneme Kisi'], ['user.email', 'kisi@ornek.com'], ['core.autocrlf', 'false']]) git(root, 'config', k, v);
     let n = 0;
@@ -41,7 +41,7 @@ function withProject(fn) {
     commit('init');
     git(root, 'tag', '-a', 'v0.1.0', '-m', 'ilk');
     git(root, 'switch', '-q', '-c', 'develop');
-    const run = (...args) => { const r = spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), ...args], { cwd: root, encoding: 'utf8', env: ENV }); return { rc: r.status, out: r.stdout + r.stderr }; };
+    const run = (...args) => { const r = spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), ...args], { cwd: root, encoding: 'utf8', env: ENV }); return { rc: r.status, out: r.stdout + r.stderr }; };
     return fn({ root, run, commit });
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }

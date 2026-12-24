@@ -8,7 +8,7 @@ metadata:
 
 # Spec Yazımı
 
-> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/keel.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -30,7 +30,7 @@ metadata:
 2. Davranışı girdi → işlem → çıktı olarak yaz; her adım tek fiil.
 3. Her FR için en az bir `AC-NN` üret; her AC tek cümle ve ölçülebilir olsun.
 4. Her AC'ye tek doğrulama yolu bağla (test, komut çıktısı veya örnek).
-5. `node scripts/kit.mjs ask spec` ile cevapla, `node scripts/kit.mjs fill spec` ile üret.
+5. `node scripts/keel.mjs ask spec` ile cevapla, `node scripts/keel.mjs fill spec` ile üret.
 <!-- @end -->
 
 ## 4. Çıktılar
@@ -44,7 +44,7 @@ metadata:
 - [ ] Her FR en az bir AC'ye bağlı
 - [ ] Her AC'nin tek bir doğrulama yolu var
 - [ ] Spec'te PRD dışı gereksinim yok
-- [ ] `node scripts/kit.mjs verify` → 0 FAIL
+- [ ] `node scripts/keel.mjs verify` → 0 FAIL
 <!-- @end -->
 
 ## 6. Yapma

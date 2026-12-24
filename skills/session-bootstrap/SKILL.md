@@ -1,31 +1,31 @@
 ---
 name: session-bootstrap
-description: "Her oturum başında hangi AI platformunda (Claude Code, Codex, Copilot, Gemini, Kiro, Cursor, Windsurf, Zed, Trae, Qoder, Antigravity, CodeBuddy, Devin, AutoClaw) çalıştığını klasör/env imzalarıyla tespit eder, evrensel kit yapısının yerinde olup olmadığını denetler, eksikse kurar ve oturumu hizalı başlatır; “nerede çalışıyorum”, “yapı hazır mı”, oturum açılışı dendiğinde kullanılır."
+description: "Her oturum başında hangi AI platformunda (Claude Code, Codex, Copilot, Gemini, Kiro, Cursor, Windsurf, Zed, Trae, Qoder, Antigravity, CodeBuddy, Devin, AutoClaw) çalıştığını klasör/env imzalarıyla tespit eder, evrensel Keel yapısının yerinde olup olmadığını denetler, eksikse kurar ve oturumu hizalı başlatır; “nerede çalışıyorum”, “yapı hazır mı”, oturum açılışı dendiğinde kullanılır."
 metadata:
   version: 0.1.0
   updated: 2026-11-16
-  based_on: session-openup, kit-yonetimi
+  based_on: session-openup, keel-yonetimi
 ---
 
 # Session Bootstrap — platform tespiti ve yapı hizası
 
-> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/keel.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
 - Her oturumun ilk eyleminde, `session-openup`'tan önce
-- Kit başka bir makineye veya başka bir ajana taşındığında
+- Keel başka bir makineye veya başka bir ajana taşındığında
 - Yeni bir editör/ajan kurulduğunda ("bu platform beni görüyor mu")
 - `AGENTS.md`/`CONTEXT.md` eksik ya da bayat göründüğünde
-- Kopya (proje/kit) ile ana kit sürümü ayrıştığında
+- Kopya (proje/Keel) ile ana Keel sürümü ayrıştığında
 <!-- @end -->
 
 ## 2. Girdiler
 <!-- @id:INPUTS @required:true -->
-- Çalışma dizini ve `agent.config.json` (kind: kit/project)
+- Çalışma dizini ve `agent.config.json` (kind: Keel/project)
 - Ortam değişkenleri: `ZWORK_SKILL_*` (AutoClaw), `CLAUDECODE`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `COPILOT_HOME`, `GEMINI_*`, `AMP_*`
 - Kullanıcı profili ve proje kökündeki platform izleri (`.codex/config.toml`, `.gemini/settings.json`, `.kiro/steering`, `.cursor/rules`, `.windsurf/rules`, `.trae/rules`, `.qoder/rules`, `.codebuddy/rules`, `.devin/rules`, `.antigravity`, `.agents/skills`)
-- Yapı ölçütü: `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `.agents/VERSION`, `.agents/rules/audit.rules`, `templates/`, `node scripts/kit.mjs verify`, `skills/`, `teams/`
+- Yapı ölçütü: `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `.agents/VERSION`, `.agents/rules/audit.rules`, `templates/`, `node scripts/keel.mjs verify`, `skills/`, `teams/`
 <!-- @end -->
 
 ## 3. Adımlar
@@ -33,10 +33,10 @@ metadata:
 1. İmza topla: (a) env değişkenleri, (b) `$env:USERPROFILE` altındaki platform klasörleri, (c) çalışma dizinindeki talimat dosyaları. En az iki bağımsız imza eşleşmeden platform adı yazma.
 2. Platformu yaz: tek platform ya da "çoklu" (ör. AutoClaw + Codex). Her satırda kanıt: env adı veya klasör yolu.
 3. Talimat dosyası desteğini kontrol et: platform `AGENTS.md` okuyor mu? Claude Code yalnız `CLAUDE.md` yoksa; Gemini varsayılan olarak `GEMINI.md` (ayarla `AGENTS.md`); Trae yalnız elle import. Okumuyorsa **kopya dosya üretme**, ayar önerisi yaz (ADR 0001: shim yok); adaptör tasarımı için `skills/platform-adapter/SKILL.md`.
-4. Yapıyı denetle: `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `.agents/VERSION`, `.agents/rules/audit.rules`, `templates/`, `node scripts/kit.mjs verify`, `skills/`, `teams/`, `agent.config.json`. Eksikleri listele; var olanı okumadan ezme.
-5. Eksikse kur: klasör boşsa `node scripts/kit.mjs init`; kitle kurulmuş projeyse `node .agents/bin/kit.mjs upgrade --dry-run` (ayrıntı: `skills/project-bootstrap/SKILL.md` Mod D); yalnız tek dosya eksikse şablonundan üret (`node scripts/kit.mjs fill`).
-6. Hizala: `keel session open` "Kit hizası" satırı bekleyen değişiklik ya da "Kit güncellemesi" gösteriyorsa ya da künyedeki `kitVersion` kitin `.agents/VERSION` değerinden geriyse `kit.mjs upgrade` ile yükselt (önce `--dry-run`, kilitsizse adopt yapar; `[manual]` satırlarını çöz). "Kit hizası: kit klasörü bilinmiyor" ise kullanıcıya kit klasörünü sor ve `KEEL_KIT_DIR=<kit>` ile tekrarla. `node scripts/kit.mjs verify` 0 FAIL olmalı.
-7. Skill keşfi: platformların ortak skill kökü `.agents/skills`; kit `skills/` kullanıyor. `Test-Path .agents/skills` sonucunu raporla; istenirse tek kaynak korunarak junction öner (`New-Item -ItemType Junction -Path .agents\skills -Target ..\skills`), kopyalama yapma.
+4. Yapıyı denetle: `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `.agents/VERSION`, `.agents/rules/audit.rules`, `templates/`, `node scripts/keel.mjs verify`, `skills/`, `teams/`, `agent.config.json`. Eksikleri listele; var olanı okumadan ezme.
+5. Eksikse kur: klasör boşsa `node scripts/keel.mjs init`; Keel'le kurulmuş projeyse `node .agents/bin/keel.mjs upgrade --dry-run` (ayrıntı: `skills/project-bootstrap/SKILL.md` Mod D); yalnız tek dosya eksikse şablonundan üret (`node scripts/keel.mjs fill`).
+6. Hizala: `keel session open` "Keel hizası" satırı bekleyen değişiklik ya da "Keel güncellemesi" gösteriyorsa ya da künyedeki `keelVersion` Keel'in `.agents/VERSION` değerinden geriyse `keel.mjs upgrade` ile yükselt (önce `--dry-run`, kilitsizse adopt yapar; `[manual]` satırlarını çöz). "Keel hizası: Keel klasörü bilinmiyor" ise kullanıcıya Keel klasörünü sor ve `KEEL_HOME=<Keel>` ile tekrarla. `node scripts/keel.mjs verify` 0 FAIL olmalı.
+7. Skill keşfi: platformların ortak skill kökü `.agents/skills`; Keel `skills/` kullanıyor. `Test-Path .agents/skills` sonucunu raporla; istenirse tek kaynak korunarak junction öner (`New-Item -ItemType Junction -Path .agents\skills -Target ..\skills`), kopyalama yapma.
 8. Raporu yaz (dört satır): `Platform:` kanıt · `Yapı:` tam/eksik · `Kurulan:` dosya yok · `Sonraki:` `session-openup`.
 9. Oturum açılışına devret: `skills/session-openup/SKILL.md` (dört satırlık açılış raporu + başlangıç verify).
 10. Bir sonraki oturumda 1–7'yi tekrar çalıştır; adım idempotenttir, var olan dosyayı değiştirmez.
@@ -57,7 +57,7 @@ metadata:
 - [ ] Yapı ölçütlerinin tamamı denetlendi
 - [ ] Eksik varsa hattan kuruldu; var olan dosya ezilmedi
 - [ ] Künye sürümü = `.agents/VERSION`
-- [ ] `node scripts/kit.mjs verify` → 0 FAIL
+- [ ] `node scripts/keel.mjs verify` → 0 FAIL
 - [ ] Dört satırlık rapor yazıldı ve `session-openup`a devredildi
 - [ ] `.agents/skills` durumu raporlandı (kopya değil, junction önerisi)
 <!-- @end -->
@@ -68,7 +68,7 @@ metadata:
 - Platforma özel kopya talimat dosyası üretmek (`GEMINI.md`, `.cursor/rules` vb.) — ADR 0001 ihlali
 - Var olan `AGENTS.md`/`CONTEXT.md` üzerine yazmak
 - `skills/` içeriğini `.agents/skills`e kopyalamak (tek kaynak bozulur)
-- Sürüm farkını görüp `kit.mjs upgrade` çalıştırmamak
+- Sürüm farkını görüp `keel.mjs upgrade` çalıştırmamak
 - Yapı denetimini atlayıp doğrudan açılış raporuna geçmek
 <!-- @end -->
 

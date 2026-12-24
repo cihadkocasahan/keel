@@ -1,14 +1,14 @@
 // committer.mjs — commit kimliği bekçisi (ADR 0034). Ajanlar kendi adlarıyla commit atmaz:
-// kullanıcının git kimliği makine yapılandırmasında (kit.mjs install config.json → committer)
+// kullanıcının git kimliği makine yapılandırmasında (keel.mjs install config.json → committer)
 // bir kez saklanır, her depoda yerel git config'e yazılır. Kapılar:
 //   checkpoint        commit öncesi guardCommitter: ajan/eksik kimliği makine kimliğiyle düzeltir,
 //                     çözülemezse commit durur
-//   .githooks/pre-commit  `kit.mjs committer --check` (düz git commit dahil her yolu kapsar)
+//   .githooks/pre-commit  `keel.mjs committer --check` (düz git commit dahil her yolu kapsar)
 //   kayıtlı kimlikten farklı insan adı da durur (düzeltilmez: hangisinin doğru olduğunu kullanıcı bilir);
 //   geçiş yalnız o depo ve o kimlik için: committer --onayla --by <kullanıcı>
 //   open / verify     durumu raporlar (yalnız okur, yazmaz)
 //
-//   node scripts/kit.mjs committer [--root <klasör>] [--name <ad>] [--email <eposta>]
+//   node scripts/keel.mjs committer [--root <klasör>] [--name <ad>] [--email <eposta>]
 //                                  [--apply] [--check] [--onayla --by <kullanıcı>] [--clear] [--json]
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,7 +19,7 @@ import { beforeSince, configPath, legacyConfigPath, readText, writeAtomic } from
 // Ajan/araç kimlikleri: commit author ya da committer bunlardan biriyse "ajan kimliği" sayılır.
 // Liste kasıtlı olarak dardır; gerçek kişi adlarıyla çakışma riskine karşı eşleşme sözcük başında aranır.
 const AGENT_TOKENS = [
-  'agent-kit', 'agent@local', 'devin', 'devin-ai-integration', 'claude', 'anthropic', 'codex', 'openai',
+  'agent-keel', 'agent@local', 'devin', 'devin-ai-integration', 'claude', 'anthropic', 'codex', 'openai',
   'copilot', 'github-copilot', 'cursor', 'cursoragent', 'kiro', 'gemini', 'antigravity', 'windsurf',
   'codeium', 'trae', 'qoder', 'codebuddy', 'autoclaw', 'cline', 'roo code', 'aider', 'openhands',
   'swe-agent', 'swe agent', 'replit', 'jules', 'opencode', 'goose', 'droid', 'tabnine', 'supermaven',
@@ -64,7 +64,7 @@ export function committerStatus(root, { env = process.env } = {}) {
   };
 }
 
-// Makine düzeyi kayıt: kit kurulum yapılandırması (configPath) → committer {name,email}.
+// Makine düzeyi kayıt: keel kurulum yapılandırması (configPath) → committer {name,email}.
 export function machineCommitter({ env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = {}) {
   for (const f of [configPath({ env, home, platform }), legacyConfigPath({ env, home, platform })]) {
     if (!f || !existsSync(f)) continue;
@@ -142,8 +142,8 @@ export function foreignCommits(root, { since = '', env = process.env } = {}) {
 }
 
 const foreignProblem = ({ who, expected }) => `commit kimliği ${show(who)}, bu makinedeki kayıtlı kimlik ${show(expected)}. Commit durdu, kullanıcıya sor. `
-  + 'Kayıtlı kimlikle at: kit.mjs committer --apply (GIT_AUTHOR_*/GIT_COMMITTER_* ya da --author verildiyse kaldır). '
-  + 'Kullanıcı bu depoda bu kimliği onaylarsa: kit.mjs committer --onayla --by <kullanıcı>.';
+  + 'Kayıtlı kimlikle at: keel.mjs committer --apply (GIT_AUTHOR_*/GIT_COMMITTER_* ya da --author verildiyse kaldır). '
+  + 'Kullanıcı bu depoda bu kimliği onaylarsa: keel.mjs committer --onayla --by <kullanıcı>.';
 
 // Kimliği deponun yerel config'ine yazar (git config user.name/user.email — --local örtük).
 export function applyCommitter(root, who) {
@@ -171,12 +171,12 @@ export function guardCommitter(root, { env = process.env, log = () => {} } = {})
   }
   return {
     ok: false,
-    problem: `commit kimliği ajan adı ya da tanımsız (${st.agent ? `${st.name} <${st.email}>` : 'user.name/user.email yok'}). Kaydet: node <bin>/kit.mjs committer --name "<ad>" --email "<eposta>" (makine geneli, tüm depolarda geçerli) ya da bu depoda git config user.name/user.email. Acil geçiş: KEEL_ALLOW_AGENT_COMMITTER=1.`,
+    problem: `commit kimliği ajan adı ya da tanımsız (${st.agent ? `${st.name} <${st.email}>` : 'user.name/user.email yok'}). Kaydet: node <bin>/keel.mjs committer --name "<ad>" --email "<eposta>" (makine geneli, tüm depolarda geçerli) ya da bu depoda git config user.name/user.email. Acil geçiş: KEEL_ALLOW_AGENT_COMMITTER=1.`,
   };
 }
 
 // init/bootstrap commit'i: etkin kimlik uygunsa dokunma; değilse makine/genel kimliği depoya yaz;
-// hiçbiri yoksa agent-kit son çare — pre-commit guard'a KEEL_ALLOW_AGENT_COMMITTER ile izin verir.
+// hiçbiri yoksa agent-keel son çare — pre-commit guard'a KEEL_ALLOW_AGENT_COMMITTER ile izin verir.
 // Dönüş: { args, env } — git commit'e eklenecek -c argümanları ve ek ortam değişkenleri.
 export function committerForBootstrap(root, { env = process.env, log = () => {} } = {}) {
   const st = committerStatus(root, { env });
@@ -190,7 +190,7 @@ export function committerForBootstrap(root, { env = process.env, log = () => {} 
       return { args: [], env: {} };
     }
   }
-  return { args: ['-c', 'user.name=agent-kit', '-c', 'user.email=agent@local'], env: { KEEL_ALLOW_AGENT_COMMITTER: '1' } };
+  return { args: ['-c', 'user.name=agent-keel', '-c', 'user.email=agent@local'], env: { KEEL_ALLOW_AGENT_COMMITTER: '1' } };
 }
 
 // Makine yapılandırmasına committer yazar (mevcut alanlar korunur); configPath + legacyConfigPath ikisine de.
@@ -308,7 +308,7 @@ export async function runCommitterCli({ root = process.cwd(), name = '', email =
   log(`committer: ${root}`);
   log(`  etkin : ${formatStatus(st, machine)}`);
   const who = resolveCommitter(root, opts);
-  log(`  kayıt : ${who ? `${who.name} <${who.email}> (${who.source})` : 'yok — node <bin>/kit.mjs committer --name "<ad>" --email "<eposta>"'}`);
+  log(`  kayıt : ${who ? `${who.name} <${who.email}> (${who.source})` : 'yok — node <bin>/keel.mjs committer --name "<ad>" --email "<eposta>"'}`);
   const foreign = st.ok && inRepo ? foreignIdentity(root, { env }) : null;
   if (foreign) { console.error(`committer: ${foreignProblem(foreign)}`); return 1; }
   if (st.ok) return 0;

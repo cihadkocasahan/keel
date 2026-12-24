@@ -3,7 +3,7 @@
   "title": "Proje README'si (Türkçe)",
   "template": "templates/readme-tr.md",
   "output": "README.tr.md",
-  "purpose": "İsteğe bağlı Türkçe README. Ana README İngilizcedir (readme şeması); bu şema aynı içeriğin Türkçe karşılığını üretir. Ajan TR kitlesi varsa kendisi önerir/üretir; kullanıcıya yalnız dil/hedef kitle belirsizse sorar.",
+  "purpose": "İsteğe bağlı Türkçe README. Ana README İngilizcedir (readme şeması); bu şema aynı içeriğin Türkçe karşılığını üretir. Ajan TR kitlesi varsa kendisi önerir/üretir; kullanıcıya yalnız dil/hedef Keel'le belirsizse sorar.",
   "questions": [
     {
       "id": "PROJECT_NAME",

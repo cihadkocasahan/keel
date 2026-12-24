@@ -30,7 +30,7 @@ openup ──▶ plan ──▶ build ──▶ verify ──▶ close
 **Girdi:** plan dilimi
 **Yap:** Kod işi ise önce `AGENTS.md`'deki komutlarla mevcut testleri yeşile al, sonra değiştir. Bilmediğin bilgiyi uydurma: `[?]` ile işaretle ve `CONTEXT.md` → Açık sorular'a yaz.
 <!-- @profile:full -->
-Doküman işi ise `node scripts/kit.mjs ask` → `node scripts/kit.mjs fill` hattını kullan; **şablonu atlamak yasak** (`AGENTS.md` R1).
+Doküman işi ise `node scripts/keel.mjs ask` → `node scripts/keel.mjs fill` hattını kullan; **şablonu atlamak yasak** (`AGENTS.md` R1).
 <!-- @end-profile -->
 **Çıktı:** üretilmiş dosyalar + `docs/` altında iz.
 **Kapı:** Anchor'lar korunmuş, `@required:true` blokları dolu.
@@ -38,13 +38,13 @@ Doküman işi ise `node scripts/kit.mjs ask` → `node scripts/kit.mjs fill` hat
 ## 4. verify — denetim
 
 **Girdi:** üretilen dosyalar
-**Yap:** `node scripts/kit.mjs verify` çalıştır. FAIL varsa düzelt, tekrar çalıştır.
+**Yap:** `node scripts/keel.mjs verify` çalıştır. FAIL varsa düzelt, tekrar çalıştır.
 **Çıktı:** 0 FAIL + WARN'ların gerekçesi.
 **Kapı:** FAIL varken iş kapatılmaz. `--strict` ile WARN da kapatır.
 
 ### Ekip ve kanıt kaydı
 
-`.agents/project-workflow.json` varsa işe başlamadan ekip yolunu ve etkilenen kabul adımlarını oku. Plan ve görev listesini proje içinde ilişkilendir. Review veya Release sırasında `node scripts/kit.mjs project-workflow verify` ile ilgili revizyona ait kapsam, doğrulama ve gerektiğinde bağımsız inceleme kaydını denetle. Desteklenen editör, ekip rollerini kendi çalışma zamanına bağlayabilir. Ürün kabulünün çalıştırılması ayrı bir adımdır.
+`.agents/project-workflow.json` varsa işe başlamadan ekip yolunu ve etkilenen kabul adımlarını oku. Plan ve görev listesini proje içinde ilişkilendir. Review veya Release sırasında `node scripts/keel.mjs project-workflow verify` ile ilgili revizyona ait kapsam, doğrulama ve gerektiğinde bağımsız inceleme kaydını denetle. Desteklenen editör, ekip rollerini kendi çalışma zamanına bağlayabilir. Ürün kabulünün çalıştırılması ayrı bir adımdır.
 
 ### Ürün kabulü
 

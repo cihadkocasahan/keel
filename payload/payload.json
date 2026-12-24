@@ -1,12 +1,13 @@
 {
   "schema": 2,
-  "description": "Kitin projeye yazdığı dosyaların tek kaynağı (ADR 0016). lite.files: proje yolu -> kit kaynağı; kit dosyaları projede .agents/ altında, betikler .agents/bin/. kit: her yükseltmede kitle aynı tutulur; seed: yalnız yoksa yazılır, sonra projenin malıdır. retired: eski düzende projeye yazılmış yol -> yeni yeri (yoksa null); hizalama değişmemiş eski kopyayı kaldırır. packs: stack paketi -> skill klasörleri (ADR 0022); lite proje künyedeki skillPacks paketlerinin skills/<ad>/ klasörlerini kit malı olarak alır.",
+  "description": "Keel’in projeye yazdığı dosyaların tek kaynağı (ADR 0016). lite.files: proje yolu -> Keel kaynağı; Keel dosyaları projede .agents/ altında, betikler .agents/bin/. keel: her yükseltmede keel ile aynı tutulur; seed: yalnız yoksa yazılır, sonra projenin malıdır. retired: eski düzende projeye yazılmış yol -> yeni yeri (yoksa null); hizalama değişmemiş eski kopyayı kaldırır. packs: stack paketi -> skill klasörleri (ADR 0022); lite proje künyedeki skillPacks paketlerinin skills/<ad>/ klasörlerini Keel malı olarak alır.",
   "lite": {
     "files": {
       ".githooks/pre-commit": ".githooks/pre-commit",
       ".githooks/commit-msg": ".githooks/commit-msg",
       ".githooks/pre-push": ".githooks/pre-push",
       ".agents/bin/kit.mjs": "scripts/kit.mjs",
+      ".agents/bin/keel.mjs": "scripts/keel.mjs",
       ".agents/bin/lib/verify.mjs": "scripts/lib/verify.mjs",
       ".agents/bin/lib/skill-frontmatter.mjs": "scripts/lib/skill-frontmatter.mjs",
       ".agents/bin/lib/workspace.mjs": "scripts/lib/workspace.mjs",
@@ -91,12 +92,12 @@
       ".agents/schemas/sprint.json": ".agents/schemas/sprint.json",
       ".agents/templates/sprint.md": "templates/sprint.md",
       "skills/sprint-plan/SKILL.md": "skills/sprint-plan/SKILL.md",
-      "skills/kit-akis/SKILL.md": "skills/kit-akis/SKILL.md",
+      "skills/keel-akis/SKILL.md": "skills/keel-akis/SKILL.md",
       "skills/session-openup/SKILL.md": "skills/session-openup/SKILL.md",
       "skills/checkpoint-commit/SKILL.md": "skills/checkpoint-commit/SKILL.md",
       "skills/session-close/SKILL.md": "skills/session-close/SKILL.md",
       "skills/sohbet-kaydi/SKILL.md": "skills/sohbet-kaydi/SKILL.md",
-      "skills/kit-upgrade/SKILL.md": "skills/kit-upgrade/SKILL.md",
+      "skills/keel-upgrade/SKILL.md": "skills/keel-upgrade/SKILL.md",
       "skills/docs-sync/SKILL.md": "skills/docs-sync/SKILL.md",
       "skills/dal-stratejisi/SKILL.md": "skills/dal-stratejisi/SKILL.md",
       "skills/upgrade-onarim/SKILL.md": "skills/upgrade-onarim/SKILL.md",
@@ -265,5 +266,5 @@
       ".gitignore": ".gitignore"
     }
   },
-  "local": "^\\.agents/(sessions\\.json(\\..*\\.tmp)?|sessions/.*|claims\\.md(\\..*\\.tmp)?|logs/sessions\\.jsonl|kit-alignment\\.json(\\..*\\.tmp)?|kit\\.lock\\.json|tasks/.+|queue\\.md|toolbox\\.json|graph\\.json|capabilities\\.json|talimatlar\\.md|arsiv/.+|dersler\\.md|sprints\\.json|ekosistem\\.json|skill-tetik\\.json|user-profile\\.md|encoding-baseline\\.json)$"
+  "local": "^\\.agents/(sessions\\.json(\\..*\\.tmp)?|sessions/.*|claims\\.md(\\..*\\.tmp)?|logs/sessions\\.jsonl|(keel|kit)-alignment\\.json(\\..*\\.tmp)?|(keel|kit)\\.lock\\.json|tasks/.+|queue\\.md|toolbox\\.json|graph\\.json|capabilities\\.json|talimatlar\\.md|arsiv/.+|dersler\\.md|sprints\\.json|ekosistem\\.json|skill-tetik\\.json|user-profile\\.md|encoding-baseline\\.json)$"
 }

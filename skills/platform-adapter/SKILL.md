@@ -4,16 +4,16 @@ description: "Her platformun okuduğu talimat/hook/steering yüzeyini tespit ede
 metadata:
   version: 0.1.0
   updated: 2026-11-16
-  based_on: session-bootstrap, kit-yonetimi
+  based_on: session-bootstrap, keel-yonetimi
 ---
 
 # Platform Adaptörü — hook, steering ve talimat tasarımı
 
-> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/keel.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
-- Yeni bir editör/ajan kurulduğunda ve kiti görmediği düşünüldüğünde
+- Yeni bir editör/ajan kurulduğunda ve Keel'i görmediği düşünüldüğünde
 - Oturum açılışında talimat okunmuyorsa (platform AGENTS.md tüketmiyor)
 - Hook ile oturum başında otomatik kontrol isteniyorsa
 - Kullanıcı bazlı (global) kural gerektiğinde
@@ -25,8 +25,8 @@ metadata:
 - `session-bootstrap` platform çıktısı (platform adı + kanıt)
 - Platform talimat yüzeyi: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.kiro/steering`, `.cursor/rules`, `.github/copilot-instructions.md`
 - Kapsam bilgisi: kural projeye mi (repo içi, ekipçe paylaşılır) kullanıcıya mı (profil) ait
-- `docs/adr/0001-kit-ve-projects-birlikte.md` (shim yok kuralı)
-- Hook hedefi: `node scripts/kit.mjs verify`, `node scripts/kit.mjs index --check`, `scripts/session-bootstrap` çıktısı
+- `docs/adr/0001-Keel-ve-projects-birlikte.md` (shim yok kuralı)
+- Hook hedefi: `node scripts/keel.mjs verify`, `node scripts/keel.mjs index --check`, `scripts/session-bootstrap` çıktısı
 <!-- @end -->
 
 ## 3. Adımlar
@@ -38,7 +38,7 @@ metadata:
 5. İşaretçi kuralı: **içerik kopyalanmaz**; en fazla 5 satır ve tek kaynağa işaret (ADR 0001).
 6. Hook tasarımı: tetikleyici + komut + kısa stdout; hook hatası oturumu **bloklamaz** (exit 0), yalnız uyarı basar.
 7. Kullanıcı bazlıysa profil yoluna, proje bazlıysa repoya yaz; ikisini karıştırma, sır yazma (R7).
-8. Doğrula: dosya platformun beklediği yolda mı, `node scripts/kit.mjs verify` 0 FAIL, `node scripts/kit.mjs index --check` 0.
+8. Doğrula: dosya platformun beklediği yolda mı, `node scripts/keel.mjs verify` 0 FAIL, `node scripts/keel.mjs index --check` 0.
 9. Kaydet: `CHANGELOG.md` satırı; kapsam kararı karar niteliğindeyse ADR.
 <!-- @end -->
 
@@ -56,7 +56,7 @@ metadata:
 - [ ] İşaretçi ≤5 satır ve tek kaynağa işaret ediyor (kopya yok)
 - [ ] Hook stdout kısa; hata oturumu bloklamıyor
 - [ ] Sır yok (R7)
-- [ ] `node scripts/kit.mjs verify` → 0 FAIL, `node scripts/kit.mjs index --check` → 0
+- [ ] `node scripts/keel.mjs verify` → 0 FAIL, `node scripts/keel.mjs index --check` → 0
 - [ ] `CHANGELOG.md` satırı var
 <!-- @end -->
 
@@ -85,6 +85,6 @@ metadata:
 ## 8. Referanslar
 <!-- @id:REFS @required:false -->
 - `skills/session-bootstrap/SKILL.md`
-- `docs/adr/0001-kit-ve-projects-birlikte.md`
+- `docs/adr/0001-Keel-ve-projects-birlikte.md`
 - `research/2026-11-16-platform-*.md`
 <!-- @end -->

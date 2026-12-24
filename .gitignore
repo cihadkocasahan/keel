@@ -35,16 +35,17 @@ site/
 .agents/sessions.json.*.tmp
 .agents/sessions/
 .agents/logs/sessions.jsonl
+.agents/keel-alignment.json.*.tmp
 .agents/kit-alignment.json.*.tmp
 
 # Yerel gelistirici profili
 /.devin/developer.local.json
 /.devin/developer.local.json.*.tmp
 
-# Eski düzen: kit içindeki yerel proje/kit kopyaları depoya girmez (ADR 0016 dilim 5).
-# Projeler kit deposunun dışında yaşar; tazeleme: node scripts/kit.mjs upgrade|adopt <proje>.
+# Eski düzen: Keel içindeki yerel proje/Keel kopyaları depoya girmez (ADR 0016 dilim 5).
+# Projeler kit deposunun dışında yaşar; tazeleme: node scripts/keel.mjs upgrade|adopt <proje>.
 /projects/
-/kits/
+/keels/
 
 /.claude/skills
 /.kiro/skills

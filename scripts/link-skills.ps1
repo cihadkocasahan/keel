@@ -1,8 +1,8 @@
 ﻿# link-skills.ps1 — Zed/Cursor/Antigravity gibi `.agents/skills` okuyan platformlar için köprü kurar.
-# Neden: kit yetenekleri `skills/` altında; bu platformlar `<worktree>/.agents/skills` arıyor.
+# Neden: Keel yetenekleri `skills/` altında; bu platformlar `<worktree>/.agents/skills` arıyor.
 # Kopya değil köprü (Windows'ta junction): tek kaynak korunur.
 # Kullanım:
-#   .\scripts\link-skills.ps1                      # kit kökü + yerel projects/* ve kits/*
+#   .\scripts\link-skills.ps1                      # Keel kökü + yerel projects/* ve keels/*
 #   .\scripts\link-skills.ps1 -Project projects/<proje>
 # Uygulama: node scripts/link-skills.mjs --project <klasör> --targets agents (her hedef için).
 [CmdletBinding()]
@@ -27,7 +27,7 @@ if ($Project) {
 }
 else {
     $targets += $root
-    foreach ($group in @('projects', 'kits')) {
+    foreach ($group in @('projects', 'keels')) {
         $g = Join-Path $root $group
         if (Test-Path -LiteralPath $g) { $targets += (Get-ChildItem -LiteralPath $g -Directory | ForEach-Object { $_.FullName }) }
     }

@@ -57,14 +57,14 @@ export function before({ target, dryRun }) {
   return changes;
 }
 
-// Eski hizalama kaydı (.agents/kit-alignment.json, kilit öncesi düzen): proje kilitliyse ve incelenecek satır
+// Eski hizalama kaydı (.agents/keel-alignment.json, kilit öncesi düzen): proje kilitliyse ve incelenecek satır
 // kalmadıysa kayıt bayattır; silinmez, bu yükseltmenin arşivine taşınır. İncelenecek satır varsa dokunulmaz.
 export function after(ctx) {
   const sdlc = enableSdlc(ctx.target, { dryRun: ctx.dryRun }) ? ['agent.config.json → sdlc.enforce: true (dal ve talimat kapıları)'] : [];
   return [...standardSkills(ctx), ...retireAlignment(ctx), ...sdlc, ...extendKnownPaths(ctx)];
 }
 
-// Projenin kendi skill'leri: üst düzey version/updated/based_on → metadata: (kitin skill'leri yükseltmeyle zaten gelir).
+// Projenin kendi skill'leri: üst düzey version/updated/based_on → metadata: (Keel’in skill'leri yükseltmeyle zaten gelir).
 function standardSkills({ target, dryRun }) {
   const changed = [];
   const bases = ['skills', '.agents/skills'];
@@ -89,7 +89,7 @@ function standardSkills({ target, dryRun }) {
 }
 
 function retireAlignment({ target, dryRun, lock, archive, recordArchive }) {
-  const rel = '.agents/kit-alignment.json';
+  const rel = '.agents/keel-alignment.json';
   const file = path.join(target, rel);
   if (!lock || !archive || !existsSync(file)) return [];
   let rec;
@@ -99,9 +99,9 @@ function retireAlignment({ target, dryRun, lock, archive, recordArchive }) {
     const dst = path.join(target, archive, rel);
     mkdirSync(path.dirname(dst), { recursive: true });
     renameSync(file, dst);
-    recordArchive?.(rel, `bayat hizalama kaydı (kit ${rec.kitVersion ?? '?'}); kilit artık tek kaynak`);
+    recordArchive?.(rel, `bayat hizalama kaydı (keel ${rec.keelVersion ?? '?'}); kilit artık tek kaynak`);
   }
-  return [`${rel} → ${archive}/ (bayat hizalama kaydı, kit ${rec.kitVersion ?? '?'})`];
+  return [`${rel} → ${archive}/ (bayat hizalama kaydı, keel ${rec.keelVersion ?? '?'})`];
 }
 
 // Yeni çalışma yolları (karar günlüğü, çalışma alanı) R33 yol denetiminde bilinen yol sayılır; lite audit.rules

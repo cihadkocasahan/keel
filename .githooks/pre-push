@@ -2,7 +2,7 @@
 # Keel pre-push hook: uzaktaki commit'i ezen gonderim ve anahtar iceren commit durur (ADR 0052).
 # git merge (ileri sarma), cherry-pick ve rebase commit hook'larini calistirmaz; son bakis buradadir.
 # Kural tek yerdedir: scripts/lib/guvence.mjs (adim push-oncesi). Git, dal listesini stdin'den verir.
-# Projenin kendi push adimi (or. Git LFS) .githooks/pre-push.local dosyasina yazilir; kit ona dokunmaz.
+# Projenin kendi push adimi (or. Git LFS) .githooks/pre-push.local dosyasina yazilir; Keel ona dokunmaz.
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$ROOT" || exit 1
@@ -25,7 +25,8 @@ fi
 
 for d in .agents/bin scripts; do
     if [ -f "$d/lib/adim.mjs" ]; then
-        refs | node "$d/kit.mjs" adim push-oncesi "$1" "$2" --root "$ROOT" || exit 1
+        CLI="$d/keel.mjs"; [ -f "$CLI" ] || CLI="$d/kit.mjs"
+        refs | node "$CLI" adim push-oncesi "$1" "$2" --root "$ROOT" || exit 1
         break
     fi
 done

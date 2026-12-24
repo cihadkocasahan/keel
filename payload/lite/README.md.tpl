@@ -2,12 +2,12 @@
 
 ## About
 
-> Purpose: not written yet. In the first session the agent asks for the project's purpose, audience and done-criteria via the `proje-tarifi` skill and fills this section. Optional Turkish version: `kit.mjs ask readme-tr` → `kit.mjs fill readme-tr`.
+> Purpose: not written yet. In the first session the agent asks for the project's purpose, audience and done-criteria via the `proje-tarifi` skill and fills this section. Optional Turkish version: `keel.mjs ask readme-tr` → `keel.mjs fill readme-tr`.
 
 ## Tech Stack
 
 - **Stack:** {{STACK_DISPLAY}}
-- Category | Technology table can be expanded via `kit.mjs ask readme` + `kit.mjs fill readme`.
+- Category | Technology table can be expanded via `keel.mjs ask readme` + `keel.mjs fill readme`.
 
 ## Getting Started
 
@@ -24,4 +24,4 @@
 - Change log: [CHANGELOG.md](CHANGELOG.md)
 - Decisions (ADR): [docs/adr/README.md](docs/adr/README.md)
 - Last handoff: [docs/handoff.md](docs/handoff.md)
-- Rich README (features, screenshots, usage examples): `kit.mjs ask readme` → `kit.mjs fill readme`
+- Rich README (features, screenshots, usage examples): `keel.mjs ask readme` → `keel.mjs fill readme`

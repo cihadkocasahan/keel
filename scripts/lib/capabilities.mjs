@@ -12,12 +12,12 @@ export const STATUSES = ['onerildi', 'uretimde', 'kullanildi', 'kaldirildi'];
 
 export function loadCapabilities(root) {
   const p = path.join(root, CAP_PATH);
-  if (!existsSync(p)) return { schema: 1, kitVersion: '', scannedAt: '', entries: [] };
+  if (!existsSync(p)) return { schema: 1, keelVersion: '', scannedAt: '', entries: [] };
   try {
     const j = JSON.parse(readText(p));
     return {
       schema: 1,
-      kitVersion: String(j.kitVersion ?? ''),
+      keelVersion: String(j.keelVersion ?? ''),
       scannedAt: String(j.scannedAt ?? ''),
       ...(j.kurulum && typeof j.kurulum === 'object' ? { kurulum: j.kurulum } : {}),
       ...(j.ekAlanlar && typeof j.ekAlanlar === 'object' ? { ekAlanlar: j.ekAlanlar } : {}),
@@ -25,7 +25,7 @@ export function loadCapabilities(root) {
       ...(j.araclar && typeof j.araclar === 'object' ? { araclar: j.araclar } : {}),
       entries: Array.isArray(j.entries) ? j.entries.filter((e) => e && typeof e === 'object') : [],
     };
-  } catch { return { schema: 1, kitVersion: '', scannedAt: '', entries: [] }; }
+  } catch { return { schema: 1, keelVersion: '', scannedAt: '', entries: [] }; }
 }
 
 export function saveCapabilities(root, cap) {
@@ -38,7 +38,7 @@ export function saveCapabilities(root, cap) {
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'x';
 
 // Aynı kind+name için açık kayıt varsa onu döndürür (duplicate: true); yoksa 'onerildi' ekler.
-export function addCapability(root, { kind, name, why = '', evidence = '', source = 'kesif', status = 'onerildi' }, { kitVersion = '' } = {}) {
+export function addCapability(root, { kind, name, why = '', evidence = '', source = 'kesif', status = 'onerildi' }, { keelVersion = '' } = {}) {
   if (!KINDS.includes(kind)) throw new Error(`capabilities: bilinmeyen kind '${kind}' (${KINDS.join(', ')})`);
   const cap = loadCapabilities(root);
   const dup = cap.entries.find((e) => e.kind === kind && e.name === name && e.status !== 'kaldirildi');
@@ -49,7 +49,7 @@ export function addCapability(root, { kind, name, why = '', evidence = '', sourc
     created: today(), lastUsed: '',
   };
   cap.entries.push(entry);
-  if (kitVersion) cap.kitVersion = kitVersion;
+  if (keelVersion) cap.keelVersion = keelVersion;
   saveCapabilities(root, cap);
   return { entry, duplicate: false };
 }
@@ -76,10 +76,10 @@ export function touchCapability(root, name, { kind } = {}) {
   return e;
 }
 
-export function markScanned(root, { kitVersion = '' } = {}) {
+export function markScanned(root, { keelVersion = '' } = {}) {
   const cap = loadCapabilities(root);
   cap.scannedAt = isoLocal();
-  if (kitVersion) cap.kitVersion = kitVersion;
+  if (keelVersion) cap.keelVersion = keelVersion;
   saveCapabilities(root, cap);
   return cap;
 }

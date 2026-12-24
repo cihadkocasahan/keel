@@ -1,6 +1,6 @@
 # Talimat defteri
 
-> Kullanıcı talimatlarının niyet kaydı. Ajan işe başlamadan önce her talimatı buraya yazar: söylenen, anlaşılan, plan ve bitti ölçütü (`kit.mjs talimat add`).
+> Kullanıcı talimatlarının niyet kaydı. Ajan işe başlamadan önce her talimatı buraya yazar: söylenen, anlaşılan, plan ve bitti ölçütü (`keel.mjs talimat add`).
 > İş bitince kayda sonuç ve kanıt eklenir (`talimat done`). Commit ve CHANGELOG satırı kimliği (`T-YYYYMMDD-NN`) taşır.
 > Söylenen alanı kullanıcının sözünün niyet aktarımıdır (kelime kelime alıntı değil); sır, token, parola ve kişisel yol yazılmaz.
 
@@ -20,7 +20,7 @@
 
 - **Tarih:** 2026-12-24
 - **Söylenen:** README'de belgenin ana ekseni: sistemi iki açıdan birlikte düşünüyoruz, hiyerarşik topoloji ve işlem akışı; ikisini çıkarıp Keel'i anlat
-- **Anlaşılan:** README iki eksende yeniden kurulur: kit, proje ve katmanların hiyerarşisi; istekten sürüme işlem akışı ve kapılar. İkisi de koddan doğrulanır; TR ve EN birlikte
+- **Anlaşılan:** README iki eksende yeniden kurulur: Keel, proje ve katmanların hiyerarşisi; istekten sürüme işlem akışı ve kapılar. İkisi de koddan doğrulanır; TR ve EN birlikte
 - **Plan:** Koddan çıkar, README.md ve README.en.md, şemaları görüntüde denetle
 - **Bitti ölçütü:** İki README iki eksenli, şemalar GitHub'da okunur, belge denetimi temiz
 - **Mod:** tek ajan — tek kapsam
@@ -65,9 +65,18 @@
 
 - **Tarih:** 2026-12-24
 - **Söylenen:** Testler Keel'in kendi .agentwork/bag.json dosyasına yazıyor (Q-047)
-- **Anlaşılan:** kit.mjs'i kök=keel olan test süreçleri bağ izini gerçek dosyaya yazıyor; test ortamında KEEL_BAG_IC=1 ile iç çağrı sayılmalı
+- **Anlaşılan:** keel.mjs'i kök=keel olan test süreçleri bağ izini gerçek dosyaya yazıyor; test ortamında KEEL_BAG_IC=1 ile iç çağrı sayılmalı
 - **Plan:** yalit.mjs'e KEEL_BAG_IC=1 ekle; npm test ve CI verify.yml'e --import ./tests/yalit.mjs ver; R39/R40 WARN'ına takılan checkpoint.test fikstürünü düzelt
 - **Bitti ölçütü:** npm test 0 fail; verify 0 FAIL; kök .agentwork/bag.json testte kirlenmiyor
 - **Mod:** tek ajan — tek kapsam
 - **Sonuç:** yalit.mjs'e KEEL_BAG_IC=1; npm test ve CI verify.yml'e --import ./tests/yalit.mjs; checkpoint.test fikstürüne R39/R40 başlıkları
 - **Kanıt:** commit 3e80f2c; npm test 386/386; verify 0 FAIL
+
+## T-20261224-16 · açık
+
+- **Tarih:** 2026-12-24
+- **Söylenen:** Q-055: Keel→keel komple markalaşma, ayrı branch rebrand/keel
+- **Anlaşılan:** Kullanıcı tam geçiş istedi; tüm projeler bizim, ama upgrade/adopt eski düzeni okuyabilmeli
+- **Plan:** 1) isim haritası: keel.mjs tek giriş (CLI+makine sarmalayıcı), .agents/bin/keel.mjs + keel.mjs shim, keel.lock.json (eski keel.lock.json okunur), keel:begin/end (eski işaretler tanınır), KEEL_HOME/KEEL_CONFIG (eski env fallback), keelVersion/sourceKeel, owner keel, skill adları keel-*, package keel. 2) çekirdek kod + payload + install. 3) mekanik metin/identifier geçişi. 4) testler + verify
+- **Bitti ölçütü:** rebrand/keel branch'inde npm test 0 fail, verify 0 FAIL; eski keel.lock.json'lu proje upgrade ile keel.lock.json'a göçüyor
+- **Mod:** tek ajan — tek kapsam

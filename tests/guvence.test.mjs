@@ -10,7 +10,7 @@ import path from 'node:path';
 import { assuranceProblems, describeLoss, ownFiles, riskOf, runLinux, testLoss } from '../scripts/lib/guvence.mjs';
 
 function withRepo(fn) {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'kit-guvence-'));
+  const root = mkdtempSync(path.join(os.tmpdir(), 'keel-guvence-'));
   const put = (f, t) => { mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); writeFileSync(path.join(root, f), t); };
   const git = (...a) => { const r = spawnSync('git', ['-C', root, '-c', 'user.name=Deneme Kisi', '-c', 'user.email=kisi@ornek.com', '-c', 'core.autocrlf=false', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
   const commit = (m) => { git('add', '-A'); git('commit', '-q', '-m', m); return git('rev-parse', 'HEAD'); };
@@ -39,19 +39,19 @@ test('zayıflayan test görülür; taşınan ve çoğalan test uyarı vermez', (
   assert.equal(testLoss(root, ['src/a.js']), null);
 }));
 
-test('sürüm: yüksek risk inceleme, kit Linux koşusu ister; koşudan sonra kod değişirse yeniden ister', () => withRepo(({ root, put, git, commit }) => {
+test('sürüm: yüksek risk inceleme, keel Linux koşusu ister; koşudan sonra kod değişirse yeniden ister', () => withRepo(({ root, put, git, commit }) => {
   put('src/a.js', '1'); commit('ilk'); git('tag', 'v1');
   const p = (o) => assuranceProblems(root, { since: 'v1', ...o }).map((x) => x.split(':')[0]);
   put('src/a.js', '2'); let sha = commit('normal');
   assert.deepEqual(p(), []);
-  assert.deepEqual(p({ kit: true }), ['linux']);
-  assert.deepEqual(p({ kit: true, linux: { cikis: 0, sha } }), []);
-  assert.deepEqual(p({ kit: true, linux: { cikis: 1, sha } }), ['linux']);
-  assert.deepEqual(p({ kit: true, kanit: 'linux: CI 12' }), []);
+  assert.deepEqual(p({ keel: true }), ['linux']);
+  assert.deepEqual(p({ keel: true, linux: { cikis: 0, sha } }), []);
+  assert.deepEqual(p({ keel: true, linux: { cikis: 1, sha } }), ['linux']);
+  assert.deepEqual(p({ keel: true, kanit: 'linux: CI 12' }), []);
   put('docs/a.md', 'x'); commit('belge');
-  assert.deepEqual(p({ kit: true, linux: { cikis: 0, sha } }), [], 'belge değişikliği koşuyu bayatlatmaz');
+  assert.deepEqual(p({ keel: true, linux: { cikis: 0, sha } }), [], 'belge değişikliği koşuyu bayatlatmaz');
   put('src/login.js', 'x'); commit('riskli');
-  assert.deepEqual(p({ kit: true, linux: { cikis: 0, sha } }), ['inceleme', 'linux']);
+  assert.deepEqual(p({ keel: true, linux: { cikis: 0, sha } }), ['inceleme', 'linux']);
   assert.deepEqual(p({ kanit: 'inceleme: bağımsız ajan, bulgu yok' }), []);
 }));
 
@@ -74,7 +74,7 @@ test('linux: Docker ya da imaj yoksa kurmaz ve indirmez; klasör salt okunur ba�
 test('ilk sürüm de incelenir; bilinmeyen commit ve hook değişikliği Linux kanıtını eskitir', () => withRepo(({ root, put, commit }) => {
   put('src/login.js', '1'); const sha = commit('ilk');
   assert.match(assuranceProblems(root, { since: '' }).join(), /^inceleme/);
-  const linux = (s) => assuranceProblems(root, { since: '', kanit: 'inceleme: x', kit: true, linux: { cikis: 0, sha: s } });
+  const linux = (s) => assuranceProblems(root, { since: '', kanit: 'inceleme: x', keel: true, linux: { cikis: 0, sha: s } });
   assert.deepEqual(linux(sha), []);
   assert.equal(linux('0123456789012345678901234567890123456789').length, 1);
   put('.githooks/pre-commit', 'x'); commit('hook');
@@ -89,10 +89,10 @@ test('tanınmayan dilde silinen test ve renkli git ayarı kaçmaz', () => withRe
   assert.deepEqual(testLoss(root, ['tests/a.test.mjs']).silinen, ['tests/a.test.mjs']);
 }));
 
-test('kitin yazdığı ve değişmemiş dosya ürünün riski sayılmaz; elle değişen sayılır', () => withRepo(({ root, put, commit }) => {
+test('Keel’in yazdığı ve değişmemiş dosya ürünün riski sayılmaz; elle değişen sayılır', () => withRepo(({ root, put, commit }) => {
   const f = '.agents/bin/lib/checkpoint.mjs';
-  put(f, 'kit\n'); put('src/a.ts', '1');
-  put('.agents/kit.lock.json', JSON.stringify({ schema: 1, files: { [f]: { sha256: createHash('sha256').update('kit\n').digest('hex'), owner: 'kit' } } }));
+  put(f, 'keel\n'); put('src/a.ts', '1');
+  put('.agents/keel.lock.json', JSON.stringify({ schema: 1, files: { [f]: { sha256: createHash('sha256').update('keel\n').digest('hex'), owner: 'keel' } } }));
   commit('ilk');
   assert.deepEqual(ownFiles(root, [f, 'src/a.ts']), ['src/a.ts']);
   assert.deepEqual(assuranceProblems(root, { since: '' }), []);

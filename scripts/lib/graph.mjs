@@ -1,10 +1,10 @@
 // graph.mjs — bağ haritası (ADR 0029): iş sırası, sprint, ADR, spec, plan ve hikâye arasındaki bağları
 // kaynak Markdown dosyalarından üretir. Harita elle yazılmaz; gerçek kaynak Markdown'dır.
 //
-//   node <bin>/kit.mjs graph                     haritayı üretir, .agents/graph.json yazar, sorunları listeler
-//   node <bin>/kit.mjs graph --format toon|json   haritayı ekrana basar (TOON: ajana bağlam görünümü, yazılmaz)
+//   node <bin>/keel.mjs graph                     haritayı üretir, .agents/graph.json yazar, sorunları listeler
+//   node <bin>/keel.mjs graph --format toon|json   haritayı ekrana basar (TOON: ajana bağlam görünümü, yazılmaz)
 //        [--focus <kimlik>] [--depth <n>]         yalnız bir öğe ve n adım komşuları (varsayılan 1)
-//   node <bin>/kit.mjs graph check                yalnız denetim (yazmaz): 0 temiz · 1 kopuk bağ ya da bayat harita
+//   node <bin>/keel.mjs graph check                yalnız denetim (yazmaz): 0 temiz · 1 kopuk bağ ya da bayat harita
 //
 // Kimlikler: Q-NNN (iş sırası) · SPR-NNN (docs/sprint-NNN.md) · ADR-NNNN (docs/adr/NNNN-*.md) ·
 // SPEC-<ad> (docs/spec.md → SPEC-main, docs/spec-<ad>.md, specs/<ad>.md, specs/<ad>/spec.md) · PLAN-<ad>
@@ -171,7 +171,7 @@ export function buildGraph(root) {
   }
   nodes.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   edges.sort((a, b) => `${a.from} ${a.to} ${a.kind}`.localeCompare(`${b.from} ${b.to} ${b.kind}`));
-  return { schema: 1, source: 'node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown', queueLastId: lastId, nodes, edges };
+  return { schema: 1, source: 'node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown', queueLastId: lastId, nodes, edges };
 }
 
 // Türkçe harfi atan önceki kimlik üretimi ("giriş" → giri): yazılmış bağlar kırmızıya dönmesin diye tanınır.
@@ -197,7 +197,7 @@ export function checkGraph(g) {
   for (const e of g.edges) {
     if (byId.has(e.to)) continue;
     if (archivedQ(e.to)) continue; // bitti listesinden düşmüş eski iş: kimliği geçerli, kaydı arşivde
-    // Metindeki "ADR NNNN" anışı açık bağ değildir: projede kitin kendi kararlarına da anılır; hedef yoksa yok sayılır.
+    // Metindeki "ADR NNNN" anışı açık bağ değildir: projede Keel’in kendi kararlarına da anılır; hedef yoksa yok sayılır.
     if (e.kind === 'mentions') continue;
     const renamed = g.nodes.find((n) => (n.type === 'spec' || n.type === 'plan') && oldId(n) === e.to);
     if (renamed) { warns.push(`${e.from} → ${e.to} eski kimlik; yenisi ${renamed.id}`); continue; }
@@ -285,13 +285,13 @@ export function activeLinks(root) {
 
 export function runGraphCli({ root, _ = [], format, focus, depth, json = false, log = console.log, err = console.error } = {}) {
   const [cmd = 'build'] = _.map(String);
-  const bin = existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts';
+  const bin = existsSync(path.join(root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts';
   if (cmd === 'check') {
     const st = graphState(root);
     const { fails, warns } = checkGraph(st.graph);
     for (const f of fails) log(`FAIL ${f}`);
     for (const w of warns) log(`WARN ${w}`);
-    if (st.stale) log(`WARN ${GRAPH_PATH} bayat — node ${bin}/kit.mjs graph`);
+    if (st.stale) log(`WARN ${GRAPH_PATH} bayat — node ${bin}/keel.mjs graph`);
     log(`graph check: ${st.graph.nodes.length} öğe, ${st.graph.edges.length} bağ · FAIL ${fails.length} · WARN ${warns.length + (st.stale ? 1 : 0)}`);
     return fails.length || st.stale ? 1 : 0;
   }

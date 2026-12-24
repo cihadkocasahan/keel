@@ -1,4 +1,4 @@
-<!-- template: readme | schema: readme | üretim: scripts/kit.mjs new-template -->
+<!-- template: readme | schema: readme | üretim: scripts/keel.mjs new-template -->
 # {{ANS:PROJECT_NAME}}
 
 - **Product/project name:** {{ANS:PROJECT_NAME}}

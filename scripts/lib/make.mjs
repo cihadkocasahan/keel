@@ -1,13 +1,13 @@
-// make.mjs — kitin ve projenin üreticileri (eski new-template, new-skill, new-skills, new-team,
-// extend-skill, new-kit .ps1 betikleri). Hepsi kökü (kit veya proje) hedef alır: aynı komut kitte
-// kit skill'i, projede proje skill'i üretir.
+// make.mjs — Keel’in ve projenin üreticileri (eski new-template, new-skill, new-skills, new-team,
+// extend-skill, new-keel .ps1 betikleri). Hepsi kökü (keel veya proje) hedef alır: aynı komut Keel’de
+// keel skill'i, projede proje skill'i üretir.
 //
-//   node scripts/kit.mjs new-template <brif> [--force]
-//   node scripts/kit.mjs new-skill "<Ad>" [--team <ekip>] [--answers <json>] [--non-interactive] [--force]
-//   node scripts/kit.mjs new-skills <paket> [--destination <klasör>] [--non-interactive] [--force]
-//   node scripts/kit.mjs new-team "<Ad>" [--members a,b] [--answers <json>] [--non-interactive] [--force]
-//   node scripts/kit.mjs extend-skill <temel> "<Ad>" [--project <proje>] [--context ..] [--delta ..] [--non-interactive] [--force]
-//   node scripts/kit.mjs new-kit "<Ad>" [--destination <klasör>] [--answers <json>] [--non-interactive] [--force]
+//   node scripts/keel.mjs new-template <brif> [--force]
+//   node scripts/keel.mjs new-skill "<Ad>" [--team <ekip>] [--answers <json>] [--non-interactive] [--force]
+//   node scripts/keel.mjs new-skills <paket> [--destination <klasör>] [--non-interactive] [--force]
+//   node scripts/keel.mjs new-team "<Ad>" [--members a,b] [--answers <json>] [--non-interactive] [--force]
+//   node scripts/keel.mjs extend-skill <temel> "<Ad>" [--project <proje>] [--context ..] [--delta ..] [--non-interactive] [--force]
+//   node scripts/keel.mjs new-keel "<Ad>" [--destination <klasör>] [--answers <json>] [--non-interactive] [--force]
 import { parentOf } from './kimlik.mjs';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
@@ -16,7 +16,7 @@ import { ask } from './ask.mjs';
 import { fill } from './fill.mjs';
 import { writeManifest } from './card.mjs';
 import { loadPayload, pathRewrites, rewritePaths } from './manifest.mjs';
-import { binRel, findKit, readText, slugify, today } from './util.mjs';
+import { binRel, findKeel, readText, slugify, today } from './util.mjs';
 
 const fail = (msg, exitCode = 1) => Object.assign(new Error(msg), { exitCode });
 const isFile = (p) => { try { return statSync(p).isFile(); } catch { return false; } };
@@ -26,13 +26,13 @@ const posixRel = (root, p) => {
   return (rel.startsWith('..') || path.isAbsolute(rel) ? path.resolve(p) : rel).split(path.sep).join('/');
 };
 const writeJson = (file, obj) => { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(obj, null, 2)); };
-const kitVersionOf = (root) => { const f = path.join(root, '.agents/VERSION'); return existsSync(f) ? readText(f).trim() : '0.0.0'; };
-// Projede (künye kind=project) üretilen skill'in türü proje kaydına yazılır; kitte yazar karar verir (R24).
+const keelVersionOf = (root) => { const f = path.join(root, '.agents/VERSION'); return existsSync(f) ? readText(f).trim() : '0.0.0'; };
+// Projede (künye kind=project) üretilen skill'in türü proje kaydına yazılır; Keel’de yazar karar verir (R24).
 const isProject = (root) => {
   const card = path.join(root, 'agent.config.json');
   try { return existsSync(card) && JSON.parse(readText(card)).kind === 'project'; } catch { return false; }
 };
-const cli = (root) => `node ${binRel(root)}/kit.mjs`;
+const cli = (root) => `node ${binRel(root)}/keel.mjs`;
 function registerKind(rulesFile, slug, note, log) {
   if (!existsSync(path.dirname(rulesFile))) return;
   let existing = existsSync(rulesFile) ? readText(rulesFile) : '';
@@ -42,15 +42,15 @@ function registerKind(rulesFile, slug, note, log) {
   writeFileSync(rulesFile, existing);
   log(`Tür kaydı : ${rulesFile}`);
 }
-const KIT_ROOTS = /^(scripts|skills|teams|templates|docs|tools|specs|\.agents|\.githooks|mcp|designer|research|projects|kits)\//;
-function kitPathsForProject(text, root, kit) {
-  if (binRel(root) === '.agents/bin') text = rewritePaths(text, pathRewrites(loadPayload(kit)));
+const KEEL_ROOTS = /^(scripts|skills|teams|templates|docs|tools|specs|\.agents|\.githooks|mcp|designer|research|projects|keels)\//;
+function keelPathsForProject(text, root, keel) {
+  if (binRel(root) === '.agents/bin') text = rewritePaths(text, pathRewrites(loadPayload(keel)));
   const missing = (tok) => {
     const clean = tok.replace(/\\/g, '/').replace(/^\.\//, '').replace(/[#?].*$/, '').replace(/[),.;:'"]+$/, '');
-    return KIT_ROOTS.test(clean) && !/[<>*{}$|]/.test(clean) && !existsSync(path.join(root, clean));
+    return KEEL_ROOTS.test(clean) && !/[<>*{}$|]/.test(clean) && !existsSync(path.join(root, clean));
   };
-  text = text.replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, (m, label, href) => (missing(href) ? `${label} (\`<kit>/${href}\`)` : m));
-  return text.replace(/`([^`\r\n]+)`/g, (m, inner) => '`' + inner.split(/(\s+)/).map((t) => (missing(t) ? `<kit>/${t}` : t)).join('') + '`');
+  text = text.replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, (m, label, href) => (missing(href) ? `${label} (\`<keel>/${href}\`)` : m));
+  return text.replace(/`([^`\r\n]+)`/g, (m, inner) => '`' + inner.split(/(\s+)/).map((t) => (missing(t) ? `<keel>/${t}` : t)).join('') + '`');
 }
 const list = (v) => (Array.isArray(v) ? v : v ? [v] : []).flatMap((x) => String(x).split(/[,;]/)).map((s) => s.trim()).filter(Boolean);
 
@@ -105,7 +105,7 @@ export function newTemplate(root, brief, { force = false, log = console.log } = 
 
   // Eski betik AppendLine ile yazıyordu: satır sonu işletim sisteminin (Windows'ta CRLF).
   const nl = os.EOL;
-  let tpl = `<!-- template: ${id} | schema: ${id} | üretim: scripts/kit.mjs new-template -->${nl}`;
+  let tpl = `<!-- template: ${id} | schema: ${id} | üretim: scripts/keel.mjs new-template -->${nl}`;
   tpl += (b.docTitle ? String(b.docTitle) : `# ${b.title}`) + nl + nl;
   if (meta.length) {
     for (const m of meta) tpl += `- **${m.label ? m.label : m.prompt}:** {{ANS:${m.id}}}${nl}`;
@@ -133,14 +133,14 @@ export function newTemplate(root, brief, { force = false, log = console.log } = 
     const c = JSON.parse(readText(cardFile));
     const templates = [...(c.templates ?? [])];
     if (!templates.includes(id)) templates.push(id);
-    writeManifest(cardFile, { kind: String(c.kind), name: String(c.name), slug: String(c.slug), kitVersion: String(c.kitVersion),
+    writeManifest(cardFile, { kind: String(c.kind), name: String(c.name), slug: String(c.slug), keelVersion: String(c.keelVersion),
       templates, answers: String(c.answers ?? ''), outputs: c.outputs ?? [], action: 'new-template' });
     log('Kimlik kartı güncellendi: agent.config.json');
   }
   log('');
   log('Sonraki adım:');
-  log(`  node scripts/kit.mjs ask ${id}`);
-  log(`  node scripts/kit.mjs fill ${id}`);
+  log(`  node scripts/keel.mjs ask ${id}`);
+  log(`  node scripts/keel.mjs fill ${id}`);
   return { id, template: tplPath, schema: schemaPath };
 }
 
@@ -252,7 +252,7 @@ export async function newTeam(root, name, { members = [], answers = '', nonInter
 export async function extendSkill(root, from, name, { project = '', context = '', delta = '', nonInteractive = false, force = false, prompt, log = console.log } = {}) {
   const slug = slugify(name ?? ''), fromSlug = slugify(from ?? '');
   if (!slug) throw fail(`Skill adı boş olamaz: '${name ?? ''}'`);
-  // Proje kökünden çağrıldıysa türev projenin kendisine yazılır; temel skill projede yoksa kitte aranır.
+  // Proje kökünden çağrıldıysa türev projenin kendisine yazılır; temel skill projede yoksa Keel’de aranır.
   const projPath = project ? abs(root, project) : isProject(root) ? root : '';
   const candidates = [path.join(root, 'skills', fromSlug, 'SKILL.md')];
   const teamsDir = path.join(root, 'teams');
@@ -260,8 +260,8 @@ export async function extendSkill(root, from, name, { project = '', context = ''
     for (const e of readdirSync(teamsDir, { withFileTypes: true })) if (e.isDirectory()) candidates.push(path.join(teamsDir, e.name, 'members', fromSlug, 'SKILL.md'));
   }
   if (projPath) candidates.push(path.join(projPath, 'skills', fromSlug, 'SKILL.md'));
-  const kit = isProject(root) ? findKit(root) : '';
-  if (kit) candidates.push(path.join(kit, 'skills', fromSlug, 'SKILL.md'));
+  const keel = isProject(root) ? findKeel(root) : '';
+  if (keel) candidates.push(path.join(keel, 'skills', fromSlug, 'SKILL.md'));
   const basePath = candidates.find(existsSync);
   if (!basePath) throw fail(`Temel skill bulunamadı: '${from}'\nBeklenen: skills/${fromSlug}/SKILL.md veya teams/*/members/${fromSlug}/SKILL.md`);
 
@@ -270,13 +270,13 @@ export async function extendSkill(root, from, name, { project = '', context = ''
   const baseFm = fm ? fm[1] : '';
   let body = fm ? baseText.slice(fm[0].length) : baseText;
   body = body.replace(/^#\s+.*\r?\n/m, '');
-  // Temel kitten geldiyse metindeki kit yolları projede yoktur: lite'ta önce proje yollarına çevrilir,
-  // projede hâlâ bulunmayan yol `<kit>/...` olarak işaretlenir (R33 kırık yol saymaz, okuyan kit deposunu anlar).
-  const fromKit = Boolean(kit) && !path.resolve(basePath).startsWith(path.resolve(root) + path.sep);
-  if (fromKit) body = kitPathsForProject(body, root, kit);
+  // Temel Keel’den geldiyse metindeki keel yolları projede yoktur: lite'ta önce proje yollarına çevrilir,
+  // projede hâlâ bulunmayan yol `<keel>/...` olarak işaretlenir (R33 kırık yol saymaz, okuyan keel deposunu anlar).
+  const fromKeel = Boolean(keel) && !path.resolve(basePath).startsWith(path.resolve(root) + path.sep);
+  if (fromKeel) body = keelPathsForProject(body, root, keel);
   const baseTitle = baseText.match(/^#\s+(.+)$/m)?.[1].trim() ?? '';
   const baseDesc = baseFm.match(/^description:\s*"?([^"\r\n]*)"?\s*$/m)?.[1].trim() ?? '';
-  const projectLabel = projPath ? path.basename(projPath) : '(kit)';
+  const projectLabel = projPath ? path.basename(projPath) : '(keel)';
   const projectRel = projPath ? (posixRel(root, projPath) || '.') : '';
 
   if (!context && !nonInteractive && prompt) {
@@ -298,17 +298,17 @@ export async function extendSkill(root, from, name, { project = '', context = ''
   if (existsSync(skillFile) && !force) throw fail(`Türev skill zaten var: ${skillFile}\nÜzerine yazmak için --force kullan.`);
   mkdirSync(skillDir, { recursive: true });
   const d = today();
-  const relBase = fromKit ? `<kit>/${posixRel(kit, basePath)}` : posixRel(root, basePath);
+  const relBase = fromKeel ? `<keel>/${posixRel(keel, basePath)}` : posixRel(root, basePath);
   const desc = baseDesc.replace(/"/g, "'").replace(/[., ]+$/, '');
   const nl = os.EOL;
   const out = ['---', `name: ${slug}`, `description: "${desc} — ${projectLabel} projesine özel"`, 'metadata:', '  version: 0.1.0', `  updated: ${d}`, `  based_on: ${fromSlug}`, '---', '',
-    `# ${name}`, '', `> Türetilmiş skill. Temel: \`${relBase}\` · Proje: \`${projectRel}\` · Üretim: \`${binRel(projPath || root)}/kit.mjs extend-skill\``, '',
+    `# ${name}`, '', `> Türetilmiş skill. Temel: \`${relBase}\` · Proje: \`${projectRel}\` · Üretim: \`${binRel(projPath || root)}/keel.mjs extend-skill\``, '',
     '## 0. Türetim', '<!-- @id:DERIVATION @required:true -->', `- **Temel skill:** \`${relBase}\` (${baseTitle})`, `- **Proje:** \`${projectRel}\``,
     `- **Tarih:** ${d}`, `- **Neden türetildi:** ${context}`, '<!-- @end -->', ''].join(nl) + nl +
     body.trimEnd() + nl + nl + ['## 9. Bu projede geçerli olanlar', '<!-- @id:PROJECT_RULES @required:true -->', delta, '<!-- @end -->', ''].join(nl);
   writeFileSync(skillFile, out);
 
-  // R24: türev skill'in türü kaydedilmezse verify kırmızı yanar. Kit skill'i → skills.rules; proje türevi → skills.local.rules.
+  // R24: türev skill'in türü kaydedilmezse verify kırmızı yanar. Keel skill'i → skills.rules; proje türevi → skills.local.rules.
   const rulesFile = projPath ? path.join(projPath, '.agents/rules/skills.local.rules') : path.join(root, '.agents/rules/skills.rules');
   registerKind(rulesFile, slug, projectRel && projectRel !== '.' ? projectRel : 'turev skill', log);
   log('');
@@ -317,48 +317,48 @@ export async function extendSkill(root, from, name, { project = '', context = ''
   return { slug, file: skillFile };
 }
 
-// ── new-kit: bu kitten yeni bir fabrika kopyası (kits/<slug>/) ───────────────────────────────
-const KIT_DIRS = ['scripts', 'payload', 'templates', '.agents', 'designer', 'skills', 'teams', 'docs', 'migrations', 'modes'];
-// Ürüne giden kapı ve ayar dosyaları: eksik kalırsa türeyen kitin ürünleri kapısız kurulur. Kimlik dosyaları (package.json, plugin.json, README) taşınmaz.
-const KIT_FILES = ['.gitignore', '.gitattributes', '.editorconfig', '.githooks', '.claude/settings.json', '.codex/hooks.json', 'BOOTSTRAP.md', 'LICENSE'];
-export async function newKit(root, name, { destination = '', answers = '', nonInteractive = false, force = false, prompt, log = console.log } = {}) {
-  const { copyKitItem } = await import('./init-full.mjs');
+// ── new-keel: bu Keel’den yeni bir fabrika kopyası (keels/<slug>/) ───────────────────────────────
+const KEEL_DIRS = ['scripts', 'payload', 'templates', '.agents', 'designer', 'skills', 'teams', 'docs', 'migrations', 'modes'];
+// Ürüne giden kapı ve ayar dosyaları: eksik kalırsa türeyen Keel’in ürünleri kapısız kurulur. Kimlik dosyaları (package.json, plugin.json, README) taşınmaz.
+const KEEL_FILES = ['.gitignore', '.gitattributes', '.editorconfig', '.githooks', '.claude/settings.json', '.codex/hooks.json', 'BOOTSTRAP.md', 'LICENSE'];
+export async function newKeel(root, name, { destination = '', answers = '', nonInteractive = false, force = false, prompt, log = console.log } = {}) {
+  const { copyKeelItem } = await import('./init-full.mjs');
   const { loadPayload } = await import('./manifest.mjs');
   const { buildIndex } = await import('./index.mjs');
   const slug = slugify(name ?? '');
-  if (!slug) throw fail(`Kit adı boş olamaz: '${name ?? ''}'`);
-  const target = path.join(destination ? abs(root, destination) : path.join(root, 'kits'), slug);
-  if (existsSync(target) && !force) throw fail(`Kit zaten var: ${target}\nÜzerine yazmak için --force kullan.`);
+  if (!slug) throw fail(`Keel adı boş olamaz: '${name ?? ''}'`);
+  const target = path.join(destination ? abs(root, destination) : path.join(root, 'keels'), slug);
+  if (existsSync(target) && !force) throw fail(`Keel zaten var: ${target}\nÜzerine yazmak için --force kullan.`);
   if (existsSync(target)) rmSync(target, { recursive: true, force: true });
   mkdirSync(target, { recursive: true });
   const local = new RegExp(loadPayload(root).local);
-  for (const dir of [...KIT_DIRS, ...KIT_FILES]) copyKitItem(root, target, dir, local);
-  for (const dir of ['projects', 'kits', 'docs/adr', 'docs/stories', 'specs']) mkdirSync(path.join(target, dir), { recursive: true });
-  const version = kitVersionOf(root);
+  for (const dir of [...KEEL_DIRS, ...KEEL_FILES]) copyKeelItem(root, target, dir, local);
+  for (const dir of ['projects', 'keels', 'docs/adr', 'docs/stories', 'specs']) mkdirSync(path.join(target, dir), { recursive: true });
+  const version = keelVersionOf(root);
   const d = today();
-  const answersFile = answers ? abs(root, answers) : path.join(target, '.answers/kit-agents.json');
-  if (!existsSync(answersFile)) writeJson(answersFile, { KIT_NAME: name, DATE: d, VERSION: version });
+  const answersFile = answers ? abs(root, answers) : path.join(target, '.answers/keel-agents.json');
+  if (!existsSync(answersFile)) writeJson(answersFile, { KEEL_NAME: name, DATE: d, VERSION: version });
   log('');
-  log(`Kit: ${name}  →  ${target}`);
-  await ask(target, 'kit-agents', { answers: answersFile, nonInteractive, prompt, log });
-  fill(target, 'kit-agents', { answers: answersFile, log });
+  log(`Keel: ${name}  →  ${target}`);
+  await ask(target, 'keel-agents', { answers: answersFile, nonInteractive, prompt, log });
+  fill(target, 'keel-agents', { answers: answersFile, log });
 
   // Eski betiğin here-string'i LF yazıyordu; aynı kalır.
   const context = [`# CONTEXT — ${name}`, '', '> Canlı durum dosyası. Her oturum açılışında okunur, kapanışta güncellenir.', `> Son güncelleme: ${d} · Sürüm: ${version}`, '',
-    '## Şu an neredeyiz', '', '- **Aşama:** fabrika kopyası kuruldu (kaynak: Keel).', '- **Aktif iş:** bu kite özel şablon ve yetenekleri tanımlamak.',
+    '## Şu an neredeyiz', '', '- **Aşama:** fabrika kopyası kuruldu (kaynak: Keel).', '- **Aktif iş:** bu Keel’e özel şablon ve yetenekleri tanımlamak.',
     '- **Hazır olan:** `scripts/`, `templates/`, `.agents/`, `designer/` — hepsi bu kopyada çalışır.', '- **Hazır olmayan:** domaine özel skill/ekip, ilk proje.', '',
-    '## Son kararlar (ADR)', '', '| No | Karar | Tarih |', '|---|---|---|', `| — | Bu kitin kararları sıfırdan \`docs/adr/\` altında birikir (kaynak kitin ADR'leri taşınmaz) | ${d} |`, '',
-    '## Açık sorular', '', '- [?] Bu kite hangi doküman şablonları eklenecek?', '', '## Sıradaki adım', '',
-    '1. `node scripts/kit.mjs new-template designer/briefs/<yeni>.json`', '2. `node scripts/kit.mjs new-team "..."`', '3. `node scripts/kit.mjs init "..."`', '',
+    '## Son kararlar (ADR)', '', '| No | Karar | Tarih |', '|---|---|---|', `| — | Bu Keel’in kararları sıfırdan \`docs/adr/\` altında birikir (kaynak Keel’in ADR'leri taşınmaz) | ${d} |`, '',
+    '## Açık sorular', '', '- [?] Bu Keel’e hangi doküman şablonları eklenecek?', '', '## Sıradaki adım', '',
+    '1. `node scripts/keel.mjs new-template designer/briefs/<yeni>.json`', '2. `node scripts/keel.mjs new-team "..."`', '3. `node scripts/keel.mjs init "..."`', '',
     '---', '', '## Projeler', '', '| Proje | Yol | Durum |', '|---|---|---|', '| (henüz yok) | `projects/<slug>` | — |'].join('\n');
   writeFileSync(path.join(target, 'CONTEXT.md'), context);
-  // docs/handoff.md de yeni kitin malıdır: workflows/orchestration.md ona atıf yapar, yoksa R33 düşer (Q-016).
+  // docs/handoff.md de yeni Keel’in malıdır: workflows/orchestration.md ona atıf yapar, yoksa R33 düşer (Q-016).
   const handoff = [
-    `# Handoff — ${name}`, '', `- **Tarih:** ${d}`, '- **Son iş:** new-kit ile fabrika kopyası kuruldu.',
-    '- **Durum:** kaynak kitin yapısı taşındı; proje dokümanları şema hattıyla üretilecek.', '## 1. Biten',
+    `# Handoff — ${name}`, '', `- **Tarih:** ${d}`, '- **Son iş:** new-keel ile fabrika kopyası kuruldu.',
+    '- **Durum:** kaynak Keel’in yapısı taşındı; proje dokümanları şema hattıyla üretilecek.', '## 1. Biten',
     '<!-- @id:DONE @required:true -->', '- (henüz iş yok)', '<!-- @end -->', '## 2. Yarım kalan',
     '<!-- @id:WIP @required:true -->', '- (henüz yok)', '<!-- @end -->', '## 3. Sıradaki komut',
-    '<!-- @id:NEXT @required:true -->', '1. `node scripts/kit.mjs new-template designer/briefs/<yeni>.json`',
+    '<!-- @id:NEXT @required:true -->', '1. `node scripts/keel.mjs new-template designer/briefs/<yeni>.json`',
     '<!-- @end -->', '## 4. Tuzaklar', '<!-- @id:TRAPS @required:false -->', '- (henüz yok)', '<!-- @end -->',
     '## 5. Dosya işaretleri', '<!-- @id:ANCHORS @required:false -->', '- [Canlı durum](../CONTEXT.md).', '<!-- @end -->', '',
   ].join('\n');
@@ -366,7 +366,7 @@ export async function newKit(root, name, { destination = '', answers = '', nonIn
   const tplDir = path.join(target, 'templates');
   const templates = existsSync(tplDir) ? readdirSync(tplDir, { withFileTypes: true }).filter((e) => e.isFile() && e.name.endsWith('.md'))
     .map((e) => e.name.slice(0, -3)).sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })) : [];
-  writeManifest(path.join(target, 'agent.config.json'), { kind: 'kit', name, slug, kitVersion: version, templates, answers: '.answers/kit-agents.json', action: 'new-kit', parent: parentOf(root) });
+  writeManifest(path.join(target, 'agent.config.json'), { kind: 'keel', name, slug, keelVersion: version, templates, answers: '.answers/keel-agents.json', action: 'new-keel', parent: parentOf(root) });
   log('');
   log(`Kimlik kartı yazıldı: ${path.join(target, 'agent.config.json')}`);
   log(`Şablon sayısı: ${templates.length}`);
@@ -374,7 +374,7 @@ export async function newKit(root, name, { destination = '', answers = '', nonIn
   return { slug, target };
 }
 
-// CLI: kit.mjs <komut> — etkileşimli sorular yalnız terminalde ve --non-interactive yoksa.
+// CLI: keel.mjs <komut> — etkileşimli sorular yalnız terminalde ve --non-interactive yoksa.
 const str = (v) => (v === undefined || v === true ? '' : String(v));
 export async function runMakeCli(cmd, o, root) {
   const nonInteractive = !!(o['non-interactive'] || o.noninteractive) || !process.stdin.isTTY;
@@ -388,10 +388,10 @@ export async function runMakeCli(cmd, o, root) {
     'new-skills': 'new-skills <paket> [--destination <klasör>] [--non-interactive] [--force]',
     'new-team': 'new-team "<Ad>" [--members a,b] [--answers <json>] [--non-interactive] [--force]',
     'extend-skill': 'extend-skill <temel> "<Ad>" [--project <proje>] [--context ..] [--delta ..] [--non-interactive] [--force]',
-    'new-kit': 'new-kit "<Ad>" [--destination <klasör>] [--answers <json>] [--non-interactive] [--force]',
+    'new-keel': 'new-keel "<Ad>" [--destination <klasör>] [--answers <json>] [--non-interactive] [--force]',
   }[cmd];
   const a0 = o._[0] ?? str(o[{ 'new-template': 'brief', 'new-skills': 'pack', 'extend-skill': 'from' }[cmd] ?? 'name']);
-  if (!a0 || (cmd === 'extend-skill' && !(o._[1] ?? str(o.name)))) { console.error(`${cmd}: kullanım — node scripts/kit.mjs ${usage}`); rl?.close(); return 2; }
+  if (!a0 || (cmd === 'extend-skill' && !(o._[1] ?? str(o.name)))) { console.error(`${cmd}: kullanım — node scripts/keel.mjs ${usage}`); rl?.close(); return 2; }
   try {
     if (cmd === 'new-template') newTemplate(root, a0, { force });
     else if (cmd === 'new-skill') await newSkill(root, a0, { team: str(o.team), answers: str(o.answers), nonInteractive, force, prompt });
@@ -400,7 +400,7 @@ export async function runMakeCli(cmd, o, root) {
     else if (cmd === 'extend-skill') {
       const name = o._[0] !== undefined ? (o._[1] ?? str(o.name)) : str(o.name);
       await extendSkill(root, a0, name, { project: str(o.project), context: str(o.context), delta: str(o.delta), nonInteractive, force, prompt });
-    } else if (cmd === 'new-kit') await newKit(root, a0, { destination: str(o.destination), answers: str(o.answers), nonInteractive, force, prompt });
+    } else if (cmd === 'new-keel') await newKeel(root, a0, { destination: str(o.destination), answers: str(o.answers), nonInteractive, force, prompt });
     return 0;
   } catch (e) { console.error(`${cmd}: ${e.message}`); return e.exitCode ?? 1; }
   finally { rl?.close(); }

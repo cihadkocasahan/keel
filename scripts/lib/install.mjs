@@ -1,36 +1,36 @@
-// install.mjs — makine kurulumu (ADR 0021): kit klasörünü kullanıcı düzeyinde kaydeder, seçilen ajan araçlarına
+// install.mjs — makine kurulumu (ADR 0021): keel klasörünü kullanıcı düzeyinde kaydeder, seçilen ajan araçlarına
 // global skill'leri kurar; uninstall hepsini geri alır. Proje dosyasına dokunmaz, sır yazmaz, ağa çıkmaz.
 //
-//   node scripts/kit.mjs install [--claude --codex --kiro --antigravity --agents] [--all] [--kit-dir <klasör>]
+//   node scripts/keel.mjs install [--claude --codex --kiro --antigravity --agents] [--all] [--keel-dir <klasör>]
 //                                [--no-env] [--no-shim] [--dry-run] [--json]
-//   node scripts/kit.mjs install --list [--json]
-//   node scripts/kit.mjs uninstall [--dry-run]
+//   node scripts/keel.mjs install --list [--json]
+//   node scripts/keel.mjs uninstall [--dry-run]
 //
 // Kaydedilenler:
 //   yapılandırma  Windows %APPDATA%\keel\config.json · diğerleri $XDG_CONFIG_HOME (~/.config)/keel/config.json
-//                 (KEEL_KIT_CONFIG ile değişir): kitDir, araçlar, kurulan dosyalar. Eski ad (agent-env-setup/config.json)
-//                 aynı içerikle yazılır: eski kit kopyasını taşıyan projeler onu okur (ADR 0032)
-//   ortam         KEEL_KIT_DIR ve eski AGENT_KIT_DIR — Windows kullanıcı ortamı (HKCU\Environment, setx); diğerleri
+//                 (KEEL_CONFIG ile değişir): keelDir, araçlar, kurulan dosyalar. Eski ad (agent-env-setup/config.json)
+//                 aynı içerikle yazılır: eski keel kopyasını taşıyan projeler onu okur (ADR 0032)
+//   ortam         KEEL_HOME ve eski AGENT_KIT_DIR — Windows kullanıcı ortamı (HKCU\Environment, setx); diğerleri
 //                 ~/.profile, varsa ~/.bashrc ve ~/.zshrc içinde işaretli blok
-//   komut         ~/.local/bin/keel ve kit → <kit>/scripts/keel.mjs (bulunulan projeyi hedefler). Windows'ta PowerShell ve cmd için .cmd, Git Bash
+//   komut         ~/.local/bin/keel ve keel → <keel>/scripts/keel.mjs (bulunulan projeyi hedefler). Windows'ta PowerShell ve cmd için .cmd, Git Bash
 //                 için uzantısız dosya; ~/.local/bin PATH'te değil ama npm klasörü PATH'teyse oraya yazılır
-//   skill         araç başına global skill klasörü: project-bootstrap, kit-kurulum (kit yolu içine yazılır)
+//   skill         araç başına global skill klasörü: project-bootstrap, keel-kurulum (keel yolu içine yazılır)
 // Araç bayrağı yoksa makinede bulunan araçlar seçilir (kullanıcı dizini ya da PATH'te komutu); ~/.agents/skills her zaman.
 import { spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { KIT_ENV_VARS, KIT_NAME, LEGACY_KIT_NAME, configPath, isKitRoot, kitVersionAt, legacyConfigPath, readConfig, versionNewer } from './util.mjs';
+import { KEEL_ENV_WRITE, KEEL_ENV_CLEAR, KEEL_NAME, LEGACY_KEEL_NAME, configPath, isKeelRoot, keelVersionAt, legacyConfigPath, readConfig, versionNewer } from './util.mjs';
 
 export { configPath, readConfig };
 
-export const GLOBAL_SKILLS = ['project-bootstrap', 'kit-kurulum'];
-const BEGIN = `# >>> ${KIT_NAME} >>>`;
-const END = `# <<< ${KIT_NAME} <<<`;
+export const GLOBAL_SKILLS = ['project-bootstrap', 'keel-kurulum'];
+const BEGIN = `# >>> ${KEEL_NAME} >>>`;
+const END = `# <<< ${KEEL_NAME} <<<`;
 // Eski adla yazılmış blok da tanınır ve yenisiyle değişir.
-const MARKERS = [[BEGIN, END], [`# >>> ${LEGACY_KIT_NAME} >>>`, `# <<< ${LEGACY_KIT_NAME} <<<`]];
-const SHIMS = [KIT_NAME, 'kit'];
+const MARKERS = [[BEGIN, END], [`# >>> ${LEGACY_KEEL_NAME} >>>`, `# <<< ${LEGACY_KEEL_NAME} <<<`]];
+const SHIMS = [KEEL_NAME, 'kit'];
 
 // Araç → kullanıcı düzeyindeki skill klasörü ve algılama ipuçları (open.mjs skillDirs ile aynı yerler).
 export const TOOLS = {
@@ -53,24 +53,24 @@ export function detectTools({ home = os.homedir(), env = process.env } = {}) {
   return Object.entries(TOOLS).filter(([, t]) => t.always || t.detect.some((d) => existsSync(path.join(home, d))) || (t.bin && onPath(t.bin, env))).map(([k]) => k);
 }
 
-// Global skill metni: kit içi göreli komutlar kurulu kitin mutlak yoluna çevrilir; skill her klasörden çalışır.
-export function globalSkillText(srcKit, name, kitDir = srcKit) {
-  const kit = kitDir.split(path.sep).join('/');
-  const src = readFileSync(path.join(srcKit, 'skills', name, 'SKILL.md'), 'utf8');
+// Global skill metni: keel içi göreli komutlar kurulu Keel’in mutlak yoluna çevrilir; skill her klasörden çalışır.
+export function globalSkillText(srcKeel, name, keelDir = srcKeel) {
+  const keel = keelDir.split(path.sep).join('/');
+  const src = readFileSync(path.join(srcKeel, 'skills', name, 'SKILL.md'), 'utf8');
   return src
-    .replace(/node scripts\/kit\.mjs/g, `node "${kit}/scripts/kit.mjs"`)
-    .replace(/<kit>\//g, `${kit}/`)
-    .replace(/`BOOTSTRAP\.md`/g, `\`${kit}/BOOTSTRAP.md\``);
+    .replace(/node scripts\/keel\.mjs/g, `node "${keel}/scripts/keel.mjs"`)
+    .replace(/<keel>\//g, `${keel}/`)
+    .replace(/`BOOTSTRAP\.md`/g, `\`${keel}/BOOTSTRAP.md\``);
 }
 
-// npx önbelleğinden çalışan kit geçicidir: kalıcı klasöre kopyalanır (git klonu varsa ona dokunulmaz).
-function stableKit(kitRoot, { home, kitDir }) {
-  const target = path.resolve(kitDir || path.join(home, `.${KIT_NAME}`));
-  if (path.resolve(kitRoot) === target) return { dir: target, copied: false };
-  if (!kitDir && !/[\\/]_npx[\\/]/.test(kitRoot)) return { dir: path.resolve(kitRoot), copied: false };
+// npx önbelleğinden çalışan keel geçicidir: kalıcı klasöre kopyalanır (git klonu varsa ona dokunulmaz).
+function stableKeel(keelRoot, { home, keelDir }) {
+  const target = path.resolve(keelDir || path.join(home, `.${KEEL_NAME}`));
+  if (path.resolve(keelRoot) === target) return { dir: target, copied: false };
+  if (!keelDir && !/[\\/]_npx[\\/]/.test(keelRoot)) return { dir: path.resolve(keelRoot), copied: false };
   // Git klonuna dokunulmaz; önceki npx kopyası daha eskiyse yenisiyle değişir (npx keel-kit@latest install).
-  if (isKitRoot(target) && (existsSync(path.join(target, '.git')) || !versionNewer(kitVersionAt(kitRoot), kitVersionAt(target)))) return { dir: target, copied: false };
-  return { dir: target, copied: true, from: kitRoot, replace: isKitRoot(target) };
+  if (isKeelRoot(target) && (existsSync(path.join(target, '.git')) || !versionNewer(keelVersionAt(keelRoot), keelVersionAt(target)))) return { dir: target, copied: false };
+  return { dir: target, copied: true, from: keelRoot, replace: isKeelRoot(target) };
 }
 
 function profileFiles(home) {
@@ -87,8 +87,8 @@ function stripBlock(text) {
 }
 const hasBlock = (text) => MARKERS.some(([b]) => text.includes(b));
 
-function shellBlock(kitDir, shimDir) {
-  const lines = [BEGIN, ...KIT_ENV_VARS.map((k) => `export ${k}="${kitDir}"`)];
+function shellBlock(keelDir, shimDir) {
+  const lines = [BEGIN, ...KEEL_ENV_WRITE.map((k) => `export ${k}="${keelDir}"`)];
   if (shimDir) lines.push(`case ":$PATH:" in *":${shimDir}:"*) ;; *) export PATH="${shimDir}:$PATH" ;; esac`);
   lines.push(END);
   return lines.join('\n') + '\n';
@@ -103,27 +103,27 @@ function winShimDir(home, env) {
   return { dir: found ?? local, onPath: !!found };
 }
 
-// Komut dosyaları: [yol, içerik]. cmd dosyayı OEM kod sayfasıyla okur; ASCII dışı kit yolu bu yüzden .cmd içine
+// Komut dosyaları: [yol, içerik]. cmd dosyayı OEM kod sayfasıyla okur; ASCII dışı keel yolu bu yüzden .cmd içine
 // değil, yanındaki başlatıcıya yüzde kodlu adres olarak yazılır.
 // keel.ps1 bilerek yazılmaz: betik izni kapalı PowerShell (Windows varsayılanı) onu seçip reddeder, komut hiç çalışmaz.
-function shimFiles(dir, kitDir, platform) {
-  const abs = path.join(kitDir, 'scripts', 'keel.mjs');
+function shimFiles(dir, keelDir, platform) {
+  const abs = path.join(keelDir, 'scripts', 'keel.mjs');
   const sh = (platform === 'win32' ? abs.replace(/\\/g, '/') : abs).replace(/'/g, "'\\''");
-  const shBody = `#!/bin/sh\n# ${KIT_NAME}: kit komutu. Kaldırmak: ${KIT_NAME} uninstall\nexec node '${sh}' "$@"\n`;
+  const shBody = `#!/bin/sh\n# ${KEEL_NAME}: keel komutu. Kaldırmak: ${KEEL_NAME} uninstall\nexec node '${sh}' "$@"\n`;
   const out = [];
   let target = abs.replace(/%/g, '%%');
   if (platform === 'win32' && /[^\x20-\x7e]/.test(abs)) {
-    out.push([path.join(dir, `${KIT_NAME}-baslat.mjs`), `// ${KIT_NAME}: kit komutu. Kaldırmak: ${KIT_NAME} uninstall\nimport '${pathToFileURL(abs).href.replace(/'/g, '%27')}';\n`]);
-    target = `%~dp0${KIT_NAME}-baslat.mjs`;
+    out.push([path.join(dir, `${KEEL_NAME}-baslat.mjs`), `// ${KEEL_NAME}: keel komutu. Kaldırmak: ${KEEL_NAME} uninstall\nimport '${pathToFileURL(abs).href.replace(/'/g, '%27')}';\n`]);
+    target = `%~dp0${KEEL_NAME}-baslat.mjs`;
   }
   for (const name of SHIMS) {
-    if (platform === 'win32') out.push([path.join(dir, `${name}.cmd`), `@echo off\r\nrem ${KIT_NAME}: kit komutu. Kaldirmak: ${KIT_NAME} uninstall\r\nnode "${target}" %*\r\n`]);
+    if (platform === 'win32') out.push([path.join(dir, `${name}.cmd`), `@echo off\r\nrem ${KEEL_NAME}: keel komutu. Kaldirmak: ${KEEL_NAME} uninstall\r\nnode "${target}" %*\r\n`]);
     out.push([path.join(dir, name), shBody]);
   }
   return out;
 }
 // Yalnız bizim yazdığımız dosya ezilir ve silinir; npm ya da başka bir program aynı adı kullanabilir.
-const OURS = /^(?:#|rem|\/\/) (?:keel|agent-env-setup): kit komutu/m;
+const OURS = /^(?:#|rem|\/\/) (?:keel|agent-env-setup): (?:keel|kit) komutu/m;
 const isOurs = (p) => { try { return OURS.test(readFileSync(p, 'utf8')); } catch { return false; } };
 
 function winEnv(name, value) {
@@ -135,17 +135,17 @@ function winEnv(name, value) {
 
 const validJson = (f) => { try { JSON.parse(readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); return true; } catch { return false; } };
 
-export function install(kitRoot, {
-  tools = [], all = false, kitDir = '', env = process.env, home = os.homedir(), platform = process.platform,
+export function install(keelRoot, {
+  tools = [], all = false, keelDir = '', env = process.env, home = os.homedir(), platform = process.platform,
   noEnv = false, noShim = false, dryRun = false, setWinEnv = winEnv,
 } = {}) {
   const actions = [];
-  const kit = stableKit(kitRoot, { home, kitDir });
-  if (kit.copied) {
-    actions.push({ kind: 'kit', path: kit.dir, note: `kit kalıcı klasöre ${kit.replace ? 'yeni sürümüyle yeniden ' : ''}kopyalandı (${kit.from})` });
+  const keel = stableKeel(keelRoot, { home, keelDir });
+  if (keel.copied) {
+    actions.push({ kind: 'keel', path: keel.dir, note: `keel kalıcı klasöre ${keel.replace ? 'yeni sürümüyle yeniden ' : ''}kopyalandı (${keel.from})` });
     if (!dryRun) {
-      if (kit.replace) rmSync(kit.dir, { recursive: true, force: true });
-      cpSync(kit.from, kit.dir, { recursive: true, filter: (src) => !/[\\/](node_modules|\.git)$/.test(src) });
+      if (keel.replace) rmSync(keel.dir, { recursive: true, force: true });
+      cpSync(keel.from, keel.dir, { recursive: true, filter: (src) => !/[\\/](node_modules|\.git)$/.test(src) });
     }
   }
   const chosen = all ? Object.keys(TOOLS) : tools.length ? ['agents', ...tools.filter((t) => t !== 'agents')] : detectTools({ home, env });
@@ -163,7 +163,7 @@ export function install(kitRoot, {
     for (const s of GLOBAL_SKILLS) {
       const rel = path.join(TOOLS[t].skills, s, 'SKILL.md');
       const abs = path.join(home, rel);
-      const text = globalSkillText(kit.copied ? kitRoot : kit.dir, s, kit.dir);
+      const text = globalSkillText(keel.copied ? keelRoot : keel.dir, s, keel.dir);
       const same = existsSync(abs) && nl(readFileSync(abs, 'utf8')) === nl(text);
       actions.push({ kind: 'skill', tool: t, path: abs, note: same ? 'güncel' : existsSync(abs) ? 'güncellendi' : 'kuruldu' });
       if (!dryRun && !same) { mkdirSync(path.dirname(abs), { recursive: true }); writeFileSync(abs, text); }
@@ -174,30 +174,30 @@ export function install(kitRoot, {
   const shims = [];
   if (!noShim) {
     const { dir, onPath: visible } = platform === 'win32' ? winShimDir(home, env) : { dir: path.join(home, '.local/bin'), onPath: true };
-    for (const [p, body] of shimFiles(dir, kit.dir, platform)) {
+    for (const [p, body] of shimFiles(dir, keel.dir, platform)) {
       const old = existsSync(p) ? readFileSync(p, 'utf8') : null;
       if (old !== null && !OURS.test(old)) { actions.push({ kind: 'komut', path: p, note: 'başka bir programın dosyası, dokunulmadı' }); continue; }
       actions.push({ kind: 'komut', path: p, note: old === body ? 'güncel' : old === null ? 'kuruldu' : 'güncellendi' });
       if (!dryRun && old !== body) { mkdirSync(dir, { recursive: true }); writeFileSync(p, body); if (platform !== 'win32') chmodSync(p, 0o755); }
       shims.push(p);
     }
-    if (!visible) actions.push({ kind: 'uyarı', path: dir, note: `PATH üzerinde değil; ekleyene kadar ${KIT_NAME} yerine node scripts/kit.mjs kullan` });
+    if (!visible) actions.push({ kind: 'uyarı', path: dir, note: `PATH üzerinde değil; ekleyene kadar ${KEEL_NAME} yerine node scripts/keel.mjs kullan` });
   }
   const shim = shims[0] ?? '';
 
   if (!noEnv) {
     if (platform === 'win32') {
-      for (const k of KIT_ENV_VARS) {
-        actions.push({ kind: 'ortam', path: `HKCU\\Environment ${k}`, note: kit.dir });
-        if (!dryRun && !setWinEnv(k, kit.dir)) actions.push({ kind: 'uyarı', path: 'setx', note: `${k} yazılamadı; yapılandırma dosyası yine de kiti gösterir` });
+      for (const k of KEEL_ENV_WRITE) {
+        actions.push({ kind: 'ortam', path: `HKCU\\Environment ${k}`, note: keel.dir });
+        if (!dryRun && !setWinEnv(k, keel.dir)) actions.push({ kind: 'uyarı', path: 'setx', note: `${k} yazılamadı; yapılandırma dosyası yine de Keel’i gösterir` });
       }
     } else {
-      const block = shellBlock(kit.dir, shim ? path.dirname(shim) : '');
+      const block = shellBlock(keel.dir, shim ? path.dirname(shim) : '');
       for (const f of profileFiles(home)) {
         const old = existsSync(f) ? readFileSync(f, 'utf8') : '';
         const next = stripBlock(old).replace(/\n*$/, old.trim() ? '\n\n' : '') + block;
         const same = old.includes(block);
-        actions.push({ kind: 'ortam', path: f, note: same ? 'güncel' : 'KEEL_KIT_DIR bloğu yazıldı' });
+        actions.push({ kind: 'ortam', path: f, note: same ? 'güncel' : 'KEEL_HOME bloğu yazıldı' });
         if (!dryRun && !same) writeFileSync(f, next);
       }
     }
@@ -207,14 +207,14 @@ export function install(kitRoot, {
   // Makine kaydının öbür alanları (committer, gizli) kalır; --no-shim önceki komutun kaydını silmez.
   const allShims = [...new Set([...(previous?.shims ?? []).filter(isOurs), ...shims])];
   const config = {
-    ...previous, schema: 1, kitDir: kit.dir, tools: chosen, skills: GLOBAL_SKILLS, files: [...new Set([...(previous?.files ?? []), ...files])],
+    ...previous, schema: 1, keelDir: keel.dir, tools: chosen, skills: GLOBAL_SKILLS, files: [...new Set([...(previous?.files ?? []), ...files])],
     shim: allShims[0], shims: allShims.length ? allShims : undefined, env: !noEnv, installedAt: previous?.installedAt ?? new Date().toISOString(), updatedAt: new Date().toISOString(),
   };
   actions.push({ kind: 'yapılandırma', path: cfgFile, note: previous ? 'güncellendi' : 'yazıldı' });
   const legacy = legacyConfigPath({ env, home, platform });
-  if (legacy) actions.push({ kind: 'yapılandırma', path: legacy, note: 'eski ad, eski kit kopyalı projeler için' });
+  if (legacy) actions.push({ kind: 'yapılandırma', path: legacy, note: 'eski ad, eski keel kopyalı projeler için' });
   if (!dryRun) for (const f of [cfgFile, legacy].filter(Boolean)) { mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, JSON.stringify(config, null, 2) + '\n'); }
-  return { kitDir: kit.dir, tools: chosen, config: cfgFile, actions };
+  return { keelDir: keel.dir, tools: chosen, config: cfgFile, actions };
 }
 
 export function uninstall({ env = process.env, home = os.homedir(), platform = process.platform, dryRun = false, setWinEnv = winEnv } = {}) {
@@ -237,7 +237,7 @@ export function uninstall({ env = process.env, home = os.homedir(), platform = p
   }
   if (platform === 'win32') {
     if (config?.env !== false) {
-      for (const k of KIT_ENV_VARS) {
+      for (const k of KEEL_ENV_CLEAR) {
         actions.push({ kind: 'ortam', path: `HKCU\\Environment ${k}`, note: 'silindi' });
         if (!dryRun) setWinEnv(k, null);
       }
@@ -247,7 +247,7 @@ export function uninstall({ env = process.env, home = os.homedir(), platform = p
       if (!existsSync(f)) continue;
       const old = readFileSync(f, 'utf8');
       if (!hasBlock(old)) continue;
-      actions.push({ kind: 'ortam', path: f, note: 'KEEL_KIT_DIR bloğu silindi' });
+      actions.push({ kind: 'ortam', path: f, note: 'KEEL_HOME bloğu silindi' });
       const rest = stripBlock(old).replace(/\n+$/, '\n');
       if (!dryRun) { if (rest.trim()) writeFileSync(f, rest); else rmSync(f, { force: true }); }
     }
@@ -257,31 +257,31 @@ export function uninstall({ env = process.env, home = os.homedir(), platform = p
     actions.push({ kind: 'yapılandırma', path: f, note: 'silindi' });
     if (!dryRun) rmSync(f, { force: true });
   }
-  return { kitDir: config?.kitDir ?? '', actions };
+  return { keelDir: config?.keelDir ?? config?.kitDir ?? '', actions };
 }
 
-// Kurulu araçlar: makinede var mı, global skill'ler kurulu ve bu kitle aynı mı. Hiçbir şey yazmaz.
-export function installed(kitRoot, { env = process.env, home = os.homedir(), platform = process.platform } = {}) {
+// Kurulu araçlar: makinede var mı, global skill'ler kurulu ve bu Keel’le aynı mı. Hiçbir şey yazmaz.
+export function installed(keelRoot, { env = process.env, home = os.homedir(), platform = process.platform } = {}) {
   const config = readConfig({ env, home, platform });
   const found = detectTools({ home, env });
-  const kitDir = config?.kitDir || kitRoot;
+  const keelDir = config?.keelDir || config?.kitDir || keelRoot;
   const tools = Object.entries(TOOLS).map(([id, t]) => {
     const state = GLOBAL_SKILLS.map((s) => {
       const f = path.join(home, t.skills, s, 'SKILL.md');
-      return !existsSync(f) ? 'yok' : nl(readFileSync(f, 'utf8')) === nl(globalSkillText(kitRoot, s, kitDir)) ? 'güncel' : 'eski';
+      return !existsSync(f) ? 'yok' : nl(readFileSync(f, 'utf8')) === nl(globalSkillText(keelRoot, s, keelDir)) ? 'güncel' : 'eski';
     });
     const skills = state.every((x) => x === 'güncel') ? 'güncel' : state.every((x) => x === 'yok') ? 'yok' : state.includes('yok') ? 'eksik' : 'eski';
     return { id, name: t.name, found: found.includes(id), skills, dir: path.join(home, t.skills) };
   });
-  return { kitDir: config?.kitDir ?? '', node: process.versions.node, tools };
+  return { keelDir: config?.keelDir ?? config?.kitDir ?? '', node: process.versions.node, tools };
 }
 
-export function runInstallListCli({ kitRoot, asJson = false, log = console.log }) {
-  const r = installed(kitRoot);
+export function runInstallListCli({ keelRoot, asJson = false, log = console.log }) {
+  const r = installed(keelRoot);
   if (asJson) { process.stdout.write(JSON.stringify(r, null, 2) + '\n'); return 0; }
-  log(`kit: ${r.kitDir || 'kayıtlı kurulum yok'} · Node ${r.node}`);
+  log(`keel: ${r.keelDir || 'kayıtlı kurulum yok'} · Node ${r.node}`);
   for (const t of r.tools) log(`  ${t.id.padEnd(12)} ${t.found ? 'makinede var' : 'bulunamadı  '} · skill ${t.skills} · ${t.dir}`);
-  if (r.tools.some((t) => t.found && t.skills !== 'güncel')) log('Tazelemek için: node scripts/kit.mjs install');
+  if (r.tools.some((t) => t.found && t.skills !== 'güncel')) log('Tazelemek için: node scripts/keel.mjs install');
   return 0;
 }
 
@@ -289,15 +289,15 @@ function print(r, log) {
   for (const a of r.actions) log(`  [${a.kind}] ${a.path}${a.note ? ' — ' + a.note : ''}`);
 }
 
-export function runInstallCli({ kitRoot, tools = [], all = false, kitDir = '', noEnv = false, noShim = false, dryRun = false, asJson = false, log = console.log }) {
+export function runInstallCli({ keelRoot, tools = [], all = false, keelDir = '', noEnv = false, noShim = false, dryRun = false, asJson = false, log = console.log }) {
   let r;
-  try { r = install(kitRoot, { tools, all, kitDir, noEnv, noShim, dryRun }); }
+  try { r = install(keelRoot, { tools, all, keelDir, noEnv, noShim, dryRun }); }
   catch (e) { console.error(`install: ${e.message}`); return e.exitCode ?? 1; }
   if (asJson) { process.stdout.write(JSON.stringify(r, null, 2) + '\n'); return 0; }
-  log(`install${dryRun ? ' (kuru)' : ''}: kit ${r.kitDir} · araçlar: ${r.tools.join(', ')}`);
+  log(`install${dryRun ? ' (kuru)' : ''}: keel ${r.keelDir} · araçlar: ${r.tools.join(', ')}`);
   print(r, log);
-  const where = noEnv ? 'Projeler kiti yapılandırma dosyasından bulur' : 'Yeni açılan terminal KEEL_KIT_DIR değerini görür';
-  log(dryRun ? 'Kuru çalıştırma: hiçbir şey yazılmadı.' : `Kurulum tamam. ${where}; geri almak için: node "${r.kitDir}/scripts/kit.mjs" uninstall`);
+  const where = noEnv ? 'Projeler Keel’i yapılandırma dosyasından bulur' : 'Yeni açılan terminal KEEL_HOME değerini görür';
+  log(dryRun ? 'Kuru çalıştırma: hiçbir şey yazılmadı.' : `Kurulum tamam. ${where}; geri almak için: node "${r.keelDir}/scripts/keel.mjs" uninstall`);
   return 0;
 }
 
@@ -305,8 +305,8 @@ export function runUninstallCli({ dryRun = false, asJson = false, log = console.
   const r = uninstall({ dryRun });
   if (asJson) { process.stdout.write(JSON.stringify(r, null, 2) + '\n'); return 0; }
   if (!r.actions.length) { log('uninstall: kayıtlı kurulum yok'); return 0; }
-  log(`uninstall${dryRun ? ' (kuru)' : ''}: ${r.kitDir || '?'}`);
+  log(`uninstall${dryRun ? ' (kuru)' : ''}: ${r.keelDir || '?'}`);
   print(r, log);
-  log('Kit klasörüne dokunulmadı; istersen elle sil.');
+  log('Keel klasörüne dokunulmadı; istersen elle sil.');
   return 0;
 }

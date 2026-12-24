@@ -17,7 +17,7 @@ param(
     [switch]$DryRun
 )
 
-# Uygulama: node scripts/kit.mjs rebuild (scripts/lib/rebuild.mjs). Bu betik yalnız argümanları aktarır.
+# Uygulama: node scripts/keel.mjs rebuild (scripts/lib/rebuild.mjs). Bu betik yalnız argümanları aktarır.
 $arguments = @('rebuild', ('--project=' + $Project))
 if ($Target) { $arguments += ('--target=' + $Target) }
 if ($Force) { $arguments += '--force' }
@@ -28,7 +28,7 @@ if (-not $node) {
     Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
     exit 2
 }
-$cli = Join-Path $PSScriptRoot 'kit.mjs'
+$cli = Join-Path $PSScriptRoot 'keel.mjs'
 
 # Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
 [Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath

@@ -1,8 +1,8 @@
-// 0.44.0 — bağ haritası (ADR 0029): iş sırası kimlikleri (Q-NNN), `refs` bağları, `kit.mjs graph`, R35 denetimi.
+// 0.44.0 — bağ haritası (ADR 0029): iş sırası kimlikleri (Q-NNN), `refs` bağları, `keel.mjs graph`, R35 denetimi.
 // - Lite `.agents/rules/audit.rules` tohum dosyasıdır; yükseltme yazmaz. R35 satırı burada eklenir, R33 bilinen
 //   yollarına `.agents/graph.json` girer (skill metinleri haritaya yol olarak anabilir, dosya henüz yokken FAIL olmasın).
 // - Kuyruk satırlarına kimlik bir sonraki `queue` komutunda kendiliğinden verilir; burada dokunulmaz.
-// - `.agents/graph.json` oluşturulmaz: proje ancak `kit.mjs graph` çalıştırınca yazılır.
+// - `.agents/graph.json` oluşturulmaz: proje ancak `keel.mjs graph` çalıştırınca yazılır.
 // - Tekrar çalıştırılabilir: satırlar zaten varsa hiçbir şey yapmaz.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -11,10 +11,10 @@ import { addMissingRules } from './0.35.0.mjs';
 export const description = 'bağ haritası: lite audit.rules R35 (kopuk refs) alır, R33 bilinen yollarına .agents/graph.json eklenir';
 
 export function after(ctx) {
-  const { target, dryRun, kitRoot, lock } = ctx;
+  const { target, dryRun, keelRoot, lock } = ctx;
   if (lock?.profile && lock.profile !== 'lite') return [];
   const changed = [];
-  if (addMissingRules(kitRoot, target, { dryRun }).length) changed.push('.agents/rules/audit.rules (R35 bağ haritası)');
+  if (addMissingRules(keelRoot, target, { dryRun }).length) changed.push('.agents/rules/audit.rules (R35 bağ haritası)');
   changed.push(...extendKnownPaths({ target, dryRun }));
   return changed;
 }

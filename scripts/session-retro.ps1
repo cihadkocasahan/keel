@@ -13,8 +13,8 @@ param(
     [switch]$Json
 )
 
-# Uygulama: node scripts/kit.mjs session-retro (scripts/lib/session-retro.mjs). Bu betik yalnız argümanları aktarır.
-# Kök verilmezse kit.mjs kendi yerinden bulur (scripts/ veya .agents/bin/).
+# Uygulama: node scripts/keel.mjs session-retro (scripts/lib/session-retro.mjs). Bu betik yalnız argümanları aktarır.
+# Kök verilmezse keel.mjs kendi yerinden bulur (scripts/ veya .agents/bin/).
 $rootArg = $Path
 $arguments = @('session-retro', "--root=$rootArg", "--last=$Last", "--stale-hours=$StaleHours")
 if ($RunChecks) { $arguments += '--run-checks' }
@@ -26,7 +26,7 @@ if (-not $node) {
     Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
     exit 2
 }
-$cli = Join-Path $PSScriptRoot 'kit.mjs'
+$cli = Join-Path $PSScriptRoot 'keel.mjs'
 
 # Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
 [Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath

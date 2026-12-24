@@ -1,5 +1,5 @@
 ﻿# project-workflow.ps1 - Inspect project roles and verify delivery evidence.
-# Ekip ve kapı profilini yazmak Node'un işidir: node scripts/kit.mjs init (lite) veya workflow-init (full).
+# Ekip ve kapı profilini yazmak Node'un işidir: node scripts/keel.mjs init (lite) veya workflow-init (full).
 [CmdletBinding()]
 param(
     [ValidateSet('Inspect', 'Verify')][string]$Mode = 'Inspect',
@@ -12,7 +12,7 @@ param(
     [string[]]$Area
 )
 
-# Uygulama: node scripts/kit.mjs project-workflow (scripts/lib/project-workflow.mjs). Bu betik yalnız argümanları aktarır.
+# Uygulama: node scripts/keel.mjs project-workflow (scripts/lib/project-workflow.mjs). Bu betik yalnız argümanları aktarır.
 $arguments = @('project-workflow', $Mode.ToLowerInvariant(), "--path=$Path", "--stack=$Stack")
 $options = [ordered]@{ Stage = 'stage'; Revision = 'revision'; Evidence = 'evidence'; Candidate = 'candidate' }
 foreach ($key in $options.Keys) {
@@ -25,7 +25,7 @@ if (-not $node) {
     Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
     exit 2
 }
-$cli = Join-Path $PSScriptRoot 'kit.mjs'
+$cli = Join-Path $PSScriptRoot 'keel.mjs'
 
 # Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
 [Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath

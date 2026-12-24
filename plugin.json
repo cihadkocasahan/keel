@@ -1,14 +1,14 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "keel",
-  "version": "0.51.0",
-  "description": "Keel — agent kit factory and workspace manager. Provides a convention-driven scaffold for agent skills, teams, templates, and project lifecycle tooling via MCP/CLI. Skills cover session management, coding workflows, Rust development, spec authoring, and kit operations.",
+  "version": "0.52.0",
+  "description": "Keel — agent keel factory and workspace manager. Provides a convention-driven scaffold for agent skills, teams, templates, and project lifecycle tooling via MCP/CLI. Skills cover session management, coding workflows, Rust development, spec authoring, and keel operations.",
   "author": {
     "name": "Keel contributors"
   },
   "license": "MIT",
   "keywords": [
-    "agent-kit",
+    "agent-keel",
     "mcp",
     "skills",
     "project-scaffold",

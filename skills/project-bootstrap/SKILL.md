@@ -18,18 +18,18 @@ metadata:
 
 ## 2. Girdiler
 <!-- @id:INPUTS @required:true -->
-- Kit kökü: `BOOTSTRAP.md` (kit klasörü `KEEL_KIT_DIR` ya da `kit.mjs install` yapılandırmasında kayıtlı; yoksa `kit-kurulum`)
+- Keel kökü: `BOOTSTRAP.md` (Keel klasörü `KEEL_HOME` ya da `keel.mjs install` yapılandırmasında kayıtlı; yoksa `keel-kurulum`)
 - Hedef klasör yolu ve (varsa) mevcut `Cargo.toml` / `package.json` / `AGENTS.md` / `CONTEXT.md`
 <!-- @end -->
 
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
 1. Yalnız kurulumun gerektirdiğini sor (cevaplandıysa tekrarlama): proje adı, hedef dış klasör, profil (`lite` önerilen / `full`), `git init`. Stack manifestlerden algılanır; boş klasörde algılanamazsa sor. Amaç, alan, bitiş ölçütü ve kısıtlar kurulumdan sonra projede `proje-tarifi` ile sorulur.
-2. **Yeni veya boş dış klasör (Mod A/B):** `node scripts/kit.mjs init "<Ad>" --path "<Klasor>" --profile lite --stack <stack> [--git] --non-interactive` çalıştır. Kit reposu içine gerçek proje açma.
-3. **Kitle kurulmuş proje (Mod D — Yükseltme, `agent.config.json` var):** Projede `node .agents/bin/kit.mjs upgrade --dry-run` (eski düzende bu komut yoksa kit kökünden `node <kit>/scripts/kit.mjs upgrade "<Klasor>" --dry-run`); kilit yoksa komut kendisi `adopt` yapar. Planı oku, sonra `--dry-run` olmadan uygula. Her `[manual]` satırını çöz: dosyanın eski hali `.agentwork/archive/` altındadır (`ARCHIVE.md`), projeye özel kısmı projeye ait yere taşı; `AGENTS.md.kit-old` varsa projeye özgü satırları proje bölümüne taşı ve sil. `verify` ile bitir, yükseltmeyi ayrı commit at. Kullanıcıya komut çalıştırtma; sonucu (sürüm, değişiklik ve manual sayısı) kısa raporla.
-4. **Kitle kurulmamış mevcut proje (Mod C — Hizalama):** Önce `node scripts/kit.mjs align "<Klasor>" --dry-run` ile salt-okunur rapor çıkar, sonra `--apply` (gerekirse `--normalize-branches` ile `main` → `master` + `develop`) ile kayıpsız kurulum yap. Eski `CONTEXT.md` >60 satırsa tarihçeyi `docs/handoffs/`'a arşivle; eski `CLAUDE.md`/`.cursorrules` kurallarını kopyalamadan `AGENTS.md` + `.agents/adapters/`'a taşı.
+2. **Yeni veya boş dış klasör (Mod A/B):** `node scripts/keel.mjs init "<Ad>" --path "<Klasor>" --profile lite --stack <stack> [--git] --non-interactive` çalıştır. Keel reposu içine gerçek proje açma.
+3. **Keel'le kurulmuş proje (Mod D — Yükseltme, `agent.config.json` var):** Projede `node .agents/bin/keel.mjs upgrade --dry-run` (eski düzende bu komut yoksa Keel kökünden `node <Keel>/scripts/keel.mjs upgrade "<Klasor>" --dry-run`); kilit yoksa komut kendisi `adopt` yapar. Planı oku, sonra `--dry-run` olmadan uygula. Her `[manual]` satırını çöz: dosyanın eski hali `.agentwork/archive/` altındadır (`ARCHIVE.md`), projeye özel kısmı projeye ait yere taşı; `AGENTS.md.Keel-old` varsa projeye özgü satırları proje bölümüne taşı ve sil. `verify` ile bitir, yükseltmeyi ayrı commit at. Kullanıcıya komut çalıştırtma; sonucu (sürüm, değişiklik ve manual sayısı) kısa raporla.
+4. **Keel'le kurulmamış mevcut proje (Mod C — Hizalama):** Önce `node scripts/keel.mjs align "<Klasor>" --dry-run` ile salt-okunur rapor çıkar, sonra `--apply` (gerekirse `--normalize-branches` ile `main` → `master` + `develop`) ile kayıpsız kurulum yap. Eski `CONTEXT.md` >60 satırsa tarihçeyi `docs/handoffs/`'a arşivle; eski `CLAUDE.md`/`.cursorrules` kurallarını kopyalamadan `AGENTS.md` + `.agents/adapters/`'a taşı.
 5. Makinedeki global dil/stack skill'lerini kopyalamadan `AGENTS.md` tetikleme tablosuna bağla; kendi runtime adaptörünü `.agents/adapters/<runtime>.md`'ye kaydet.
-6. Projede `node .agents/bin/kit.mjs context open --compact` ve `node .agents/bin/kit.mjs verify --compact` (`0 FAIL`; full profilde `scripts/kit.mjs`) çalıştır, sonra `proje-tarifi` ile tarifi al; gerekirse yeni workspace'e devir talimatını ver.
+6. Projede `node .agents/bin/keel.mjs context open --compact` ve `node .agents/bin/keel.mjs verify --compact` (`0 FAIL`; full profilde `scripts/keel.mjs`) çalıştır, sonra `proje-tarifi` ile tarifi al; gerekirse yeni workspace'e devir talimatını ver.
 <!-- @end -->
 
 ## 4. Çıktılar
@@ -40,7 +40,7 @@ metadata:
 
 ## 5. Kontrol listesi
 <!-- @id:CHECKLIST @required:true -->
-- [ ] Önce 4 soru soruldu ve kit dışına kuruldu
+- [ ] Önce 4 soru soruldu ve Keel dışına kuruldu
 - [ ] Mevcut kod, `CONTEXT.md` tarihçesi veya özel `core.hooksPath` ezilmedi
 - [ ] `CONTEXT.md` <= 60 satır, `AGENTS.md` <= 160 satır
 - [ ] Projede `verify --compact` `0 FAIL` döndü
@@ -48,7 +48,7 @@ metadata:
 
 ## 6. Yapma
 <!-- @id:ANTI @required:false -->
-- `<kit>\projects\` içine gerçek proje açmak
+- `<Keel>\projects\` içine gerçek proje açmak
 - Eski `CONTEXT.md`/`AGENTS.md`/özel hook'ları silip ezmek
 - Global dil/stack skill'lerini proje içine kopyalamak
 <!-- @end -->

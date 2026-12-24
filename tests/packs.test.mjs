@@ -13,34 +13,34 @@ import { upgradeProject } from '../scripts/lib/upgrade.mjs';
 import { conform } from '../scripts/lib/conform.mjs';
 import { lockStatus, readLock } from '../scripts/lib/lock.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const card = (root) => JSON.parse(readFileSync(path.join(root, 'agent.config.json'), 'utf8'));
 
 function withTmp(fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-packs-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-packs-'));
   return Promise.resolve(fn(tmp)).finally(() => rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 }
 function touch(root, rel, text = '') {
   mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
   writeFileSync(path.join(root, rel), text);
 }
-function kitCli(args, cwd = kit) {
-  return spawnSync(process.execPath, [path.join(kit, 'scripts/kit.mjs'), ...args], { cwd, encoding: 'utf8' });
+function keelCli(args, cwd = keel) {
+  return spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), ...args], { cwd, encoding: 'utf8' });
 }
 function init(root, extra = []) {
-  const r = kitCli(['init', 'Paket', '--path', root, '--non-interactive', ...extra]);
+  const r = keelCli(['init', 'Paket', '--path', root, '--non-interactive', ...extra]);
   assert.equal(r.status, 0, r.stdout + r.stderr);
   return r;
 }
 
-test('paket listesi: payload ile kod aynı, her skill kitte var ve skills.rules satırı var', () => {
-  const payload = loadPayload(kit);
+test('paket listesi: payload ile kod aynı, her skill Keel’de var ve skills.rules satırı var', () => {
+  const payload = loadPayload(keel);
   assert.deepEqual(Object.keys(payload.lite.packs), PACKS);
-  const rules = readFileSync(path.join(kit, '.agents/rules/skills.rules'), 'utf8');
+  const rules = readFileSync(path.join(keel, '.agents/rules/skills.rules'), 'utf8');
   for (const [pack, skills] of Object.entries(payload.lite.packs)) {
     assert.ok(skills.length, `boş paket: ${pack}`);
     for (const s of skills) {
-      assert.ok(existsSync(path.join(kit, 'skills', s, 'SKILL.md')), `kitte yok: skills/${s}`);
+      assert.ok(existsSync(path.join(keel, 'skills', s, 'SKILL.md')), `Keel’de yok: skills/${s}`);
       assert.match(rules, new RegExp(`^${s}\\tcapability\\t`, 'm'), `skills.rules satırı yok: ${s}`);
     }
   }
@@ -86,24 +86,24 @@ test('lite init --packs: yalnız seçili paketlerin skill\'leri gelir, kilitte, 
     assert.ok(existsSync(path.join(root, 'skills', s, 'SKILL.md')), `yok: ${s}`);
   }
   for (const s of ['python-core', 'delphi-core', 'webapp-testing']) assert.ok(!existsSync(path.join(root, 'skills', s)), `olmamalı: ${s}`);
-  // Kit içi başvurular (şablon, persona) lite kopyada çıkar.
+  // Keel içi başvurular (şablon, persona) lite kopyada çıkar.
   assert.doesNotMatch(readFileSync(path.join(root, 'skills/rust-core/SKILL.md'), 'utf8'), /templates\/skill\.md|personas/);
   const lock = readLock(root);
-  assert.equal(lock.files['skills/sql-core/SKILL.md']?.owner, 'kit');
+  assert.equal(lock.files['skills/sql-core/SKILL.md']?.owner, 'keel');
   assert.ok(lockStatus(root, lock).every((e) => e.state === 'clean'));
-  const v = kitCli(['verify', '--root', root, '--strict']);
+  const v = keelCli(['verify', '--root', root, '--strict']);
   assert.equal(v.status, 0, v.stdout);
 }));
 
 test('Anthropic\'ten alınan skill dosyaları lite kopyada bayt bayt aynı', () => {
-  const payload = loadPayload(kit);
+  const payload = loadPayload(keel);
   const rewrites = pathRewrites(payload);
   for (const rel of ['skills/webapp-testing/SKILL.md', 'skills/webapp-testing/LICENSE.txt', 'skills/webapp-testing/scripts/with_server.py',
     'skills/frontend-design/SKILL.md', 'skills/frontend-design/LICENSE.txt']) {
-    const abs = path.join(kit, rel);
+    const abs = path.join(keel, rel);
     assert.ok(liteBytes(abs, rewrites).equals(readFileSync(abs)), rel);
   }
-  const files = buildManifest(kit, { profile: 'lite', git: false, packs: ['base', 'webtest'] }).files;
+  const files = buildManifest(keel, { profile: 'lite', git: false, packs: ['base', 'webtest'] }).files;
   assert.ok(files['skills/webapp-testing/examples/console_logging.py']);
   assert.ok(files['skills/webapp-testing/NOTICE.md']);
 });
@@ -116,17 +116,17 @@ test('packs --add / --remove + upgrade: skill gelir, gider; istenmeyen önerilme
   let c = conform(root);
   assert.ok(c.findings.some((f) => f.kind === 'paket' && /"py"/.test(f.message)), JSON.stringify(c.findings));
 
-  let r = kitCli(['packs', '--root', root, '--add', 'py']);
+  let r = keelCli(['packs', '--root', root, '--add', 'py']);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(readCardPacks(root), ['base', 'py']);
-  await upgradeProject(kit, root, { git: false, check: false });
+  await upgradeProject(keel, root, { git: false, check: false });
   assert.ok(existsSync(path.join(root, 'skills/python-core/SKILL.md')));
   assert.ok(readLock(root).files['skills/python-core/SKILL.md']);
 
-  r = kitCli(['packs', '--root', root, '--remove', 'py']);
+  r = keelCli(['packs', '--root', root, '--remove', 'py']);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(card(root).skillPacksSkip, ['py']);
-  await upgradeProject(kit, root, { git: false, check: false });
+  await upgradeProject(keel, root, { git: false, check: false });
   assert.ok(!existsSync(path.join(root, 'skills/python-core')));
   c = conform(root);
   assert.ok(!c.findings.some((f) => f.kind === 'paket'), JSON.stringify(c.findings));
@@ -141,7 +141,7 @@ test('upgrade: künyede paket yoksa algılayıp yazar; projenin aynı adlı kend
   touch(root, 'Cargo.toml', '[package]\nname = "p"\n');
   const own = '---\nname: rust-core\ndescription: "Projenin kendi Rust kuralları: hata tipleri ve modül düzeni için yerel kural seti."\n---\n\n# Yerel\n';
   touch(root, 'skills/rust-core/SKILL.md', own);
-  const plan = await upgradeProject(kit, root, { git: false, check: false });
+  const plan = await upgradeProject(keel, root, { git: false, check: false });
   assert.deepEqual(plan.packs, { list: ['base', 'rust'], record: true });
   assert.ok(plan.manual.some((m) => m.path === 'skills/rust-core/'), JSON.stringify(plan.manual));
   assert.equal(readFileSync(path.join(root, 'skills/rust-core/SKILL.md'), 'utf8'), own);

@@ -1,7 +1,7 @@
 // team.mjs — ekip kapılarını sıraya bağlar (eski team.ps1): bir adım, öncekiler geçmeden "geçti" sayılmaz.
-//   node scripts/kit.mjs team <ekip>                     # durum + sıradaki adım
-//   node scripts/kit.mjs team <ekip> --pass 1 [--run]    # 1. kapıyı geçti işaretle (--run: komutu koş, 0 ise geç)
-//   node scripts/kit.mjs team <ekip> --fail 2 --note "test kırmızı"
+//   node scripts/keel.mjs team <ekip>                     # durum + sıradaki adım
+//   node scripts/keel.mjs team <ekip> --pass 1 [--run]    # 1. kapıyı geçti işaretle (--run: komutu koş, 0 ise geç)
+//   node scripts/keel.mjs team <ekip> --fail 2 --note "test kırmızı"
 // Kütük: docs/team/<ekip>.json. Kapılar TEAM.md → GATES bloğundaki satırlardan okunur:
 // satırdaki ilk `komut` kapı komutudur, "→" sonrası beklenen sonuçtur.
 import { spawnSync } from 'node:child_process';
@@ -115,12 +115,12 @@ export function team(root, name, { pass = 0, fail = 0, run = false, note = '', l
   log('');
   if (!next) { log('Tüm kapılar geçti — ekip işi kapanabilir.'); return 0; }
   log(`Sıradaki: adım ${next.step} — ${next.label}`);
-  log(`  node ${binRel(root)}/kit.mjs team ${slug} --pass ${next.step} --run`);
+  log(`  node ${binRel(root)}/keel.mjs team ${slug} --pass ${next.step} --run`);
   return 0;
 }
 
 export function runTeamCli({ root, team: name, pass, fail, run, note }) {
-  if (!name) { console.error(`team: ekip adı gerekli — node ${binRel(root)}/kit.mjs team <ekip> [--pass N [--run]] [--fail N --note ".."]`); return 2; }
+  if (!name) { console.error(`team: ekip adı gerekli — node ${binRel(root)}/keel.mjs team <ekip> [--pass N [--run]] [--fail N --note ".."]`); return 2; }
   try { return team(root, name, { pass: Number(pass) || 0, fail: Number(fail) || 0, run: !!run, note: note ? String(note) : '' }); }
   catch (e) { console.error(`team: ${e.message}`); return e.exitCode ?? 1; }
 }

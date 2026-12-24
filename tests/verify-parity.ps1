@@ -1,16 +1,16 @@
-﻿# verify-parity.ps1 — scripts/verify.ps1 ile `node scripts/kit.mjs verify` aynı bulguyu ve çıkış kodunu veriyor mu.
-# Kullanım: .\tests\verify-parity.ps1 -Roots <klasör>,<klasör>   (varsayılan: kit kökü)
+﻿# verify-parity.ps1 — scripts/verify.ps1 ile `node scripts/keel.mjs verify` aynı bulguyu ve çıkış kodunu veriyor mu.
+# Kullanım: .\tests\verify-parity.ps1 -Roots <klasör>,<klasör>   (varsayılan: Keel kökü)
 # Çıkış: 0 hepsi eşit, 1 fark var.
 param([string[]]$Roots)
 $ErrorActionPreference = 'Stop'
-$kit = Split-Path -Parent $PSScriptRoot
-if (-not $Roots) { $Roots = @($kit) }
+$Keel = Split-Path -Parent $PSScriptRoot
+if (-not $Roots) { $Roots = @($Keel) }
 $env:NO_COLOR = '1'
 $bad = 0
 foreach ($r in $Roots) {
-    $psOut = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $kit 'scripts/verify.ps1') -Root $r -Legacy 2>&1 | ForEach-Object { "$_" }
+    $psOut = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Keel 'scripts/verify.ps1') -Root $r -Legacy 2>&1 | ForEach-Object { "$_" }
     $psExit = $LASTEXITCODE
-    $nodeOut = & node (Join-Path $kit 'scripts/kit.mjs') verify --root $r 2>&1 | ForEach-Object { "$_" }
+    $nodeOut = & node (Join-Path $Keel 'scripts/keel.mjs') verify --root $r 2>&1 | ForEach-Object { "$_" }
     $nodeExit = $LASTEXITCODE
     # Yalnız Node'da olan kural türleri (yedek PowerShell "Bilinmeyen kural türü" der) karşılaştırma dışıdır.
     $nodeOnly = @($psOut | ForEach-Object { if ($_ -match '^\[WARN\] (R\d+) Bilinmeyen kural türü') { $Matches[1] } })

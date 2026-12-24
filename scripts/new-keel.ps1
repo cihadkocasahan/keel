@@ -1,8 +1,8 @@
-﻿# new-kit.ps1 — Bu kittten yeni bir fabrika kopyası üretir (kits/<slug>/).
+﻿# new-keel.ps1 — Bu Keel’den yeni bir fabrika kopyası üretir (keels/<slug>/).
 # "Makineyi üreten makine": kopya, kendi şablonlarını ve projelerini üretebilir.
 # Kullanım:
-#   .\scripts\new-kit.ps1 -Name "Mobil Uygulama Kiti"
-#   .\scripts\new-kit.ps1 -Name "Veri Kiti" -NonInteractive
+#   .\scripts\new-keel.ps1 -Name "Mobil Uygulama Keel’i"
+#   .\scripts\new-keel.ps1 -Name "Veri Keel’i" -NonInteractive
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true, Position = 0)]
@@ -17,8 +17,8 @@ param(
     [switch]$Force
 )
 
-# Uygulama: node scripts/kit.mjs new-kit (scripts/lib/make.mjs). Bu betik yalnız argümanları aktarır.
-$arguments = @('new-kit', $Name)
+# Uygulama: node scripts/keel.mjs new-keel (scripts/lib/make.mjs). Bu betik yalnız argümanları aktarır.
+$arguments = @('new-keel', $Name)
 if (-not [string]::IsNullOrWhiteSpace($Destination)) { $arguments += "--destination=$Destination" }
 if (-not [string]::IsNullOrWhiteSpace($Answers)) { $arguments += "--answers=$Answers" }
 if ($NonInteractive) { $arguments += '--non-interactive' }
@@ -29,7 +29,7 @@ if (-not $node) {
     Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
     exit 2
 }
-$cli = Join-Path $PSScriptRoot 'kit.mjs'
+$cli = Join-Path $PSScriptRoot 'keel.mjs'
 
 # Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
 [Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath

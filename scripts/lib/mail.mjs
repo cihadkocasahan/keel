@@ -1,8 +1,8 @@
 // mail.mjs — Q-009 (ADR 0033 SPR-004 aşama 1): dosya tabanlı oturum posta kutusu.
 // Depo: <koordinat>/.agents/sessions/mail.jsonl — ekle-yaz, git dışı. Oturum kaydıyla aynı
 // proje kilidi altında yazılır (çağıran transact/withProjectLock tutar); okuma kilitsiz.
-// Uzak dal modunda kayıt refs/kit/sessions'a gider ama posta kutusu şimdilik yereldir
-// (refs/kit/mail aşama 3 konusu). Çalışan ajanı uyandıramaz: mesaj ajanın bir sonraki
+// Uzak dal modunda kayıt refs/keel/sessions'a gider ama posta kutusu şimdilik yereldir
+// (refs/keel/mail aşama 3 konusu). Çalışan ajanı uyandıramaz: mesaj ajanın bir sonraki
 // komutunda (heartbeat, checkpoint, session start/inbox) görünür. Gövde veridir,
 // onay sınıfındaki işi tetiklemez.
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';

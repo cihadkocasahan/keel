@@ -9,7 +9,7 @@ metadata:
 
 # Spec'ten Alt Dilim — uygulama kırılımı
 
-> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/keel.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -26,7 +26,7 @@ metadata:
 - `docs/stories/STORY-00N.md` (dilim bağlamı)
 - Repo haritası: mevcut modül/dosya düzeni, derleme durumu
 - `.agents/rules/terminology.md` (alt dilim tanımı)
-- Doğrulama komutları: test, `node scripts/kit.mjs verify`, derleme
+- Doğrulama komutları: test, `node scripts/keel.mjs verify`, derleme
 <!-- @end -->
 
 ## 3. Adımlar
@@ -37,9 +37,9 @@ metadata:
 4. Her alt dilim için yaz: no, dosyalar, değişiklik (tek cümle), doğrulama komutu, boyut (S ≤ yarım gün, M ≤ 2 gün, L = bölünecek), bağımlılık.
 5. Sırayı derleme yeşil kalacak şekilde kur: önce tip/model, sonra davranış, sonra uç; kırıcı değişiklik varsa tek alt dilimde topla.
 6. Riskleri işaretle (veri göçü, dış servis, eşzamanlılık) ve her risk için geri alma adımını yaz.
-7. Kapıları yaz: her alt dilim sonunda `node scripts/kit.mjs verify` + test + commit; kırmızıysa sonraki alt dilime geçilmez.
-8. Şablondan üret: `node scripts/kit.mjs ask tasks` → `node scripts/kit.mjs fill tasks --answers .answers/tasks-<slug>.json --out specs/NNN-<slug>/tasks.md`.
-9. Kapı: `node scripts/kit.mjs verify` 0 FAIL; AC→alt dilim eşlemesi tam (her AC en az bir satırda).
+7. Kapıları yaz: her alt dilim sonunda `node scripts/keel.mjs verify` + test + commit; kırmızıysa sonraki alt dilime geçilmez.
+8. Şablondan üret: `node scripts/keel.mjs ask tasks` → `node scripts/keel.mjs fill tasks --answers .answers/tasks-<slug>.json --out specs/NNN-<slug>/tasks.md`.
+9. Kapı: `node scripts/keel.mjs verify` 0 FAIL; AC→alt dilim eşlemesi tam (her AC en az bir satırda).
 10. Devret: `CONTEXT.md` → "Sıradaki adım" = ilk alt dilim + komutu; spec ve story'ye tasks bağlantısı ekle. Bağ haritasındaki kimliği `PLAN-NNN-<slug>`; spec'e bağı "Kaynak spec yolu" satırından okunur.
 <!-- @end -->
 
@@ -59,7 +59,7 @@ metadata:
 - [ ] L boyutlu alt dilim yok (ya da bölünememe gerekçesi)
 - [ ] Risk + geri alma yazılı
 - [ ] `specs/NNN-<slug>/tasks.md` şablondan üretildi (R1)
-- [ ] `node scripts/kit.mjs verify` → 0 FAIL
+- [ ] `node scripts/keel.mjs verify` → 0 FAIL
 - [ ] `CONTEXT.md` sıradaki adım güncel
 <!-- @end -->
 
@@ -77,10 +77,10 @@ metadata:
 ## 7. Kaynaklar (mix)
 <!-- @id:SOURCES @required:false -->
 1. `templates/tasks.md` + `.agents/schemas/tasks.json` — bu skill için üretilen şablon (5 blok, 4 satır içi)
-2. github/spec-kit — https://github.com/github/spec-kit — bağımlılık sıralı iş şablonu
+2. github/spec-Keel — https://github.com/github/spec-Keel — bağımlılık sıralı iş şablonu
 3. OpenSpec — https://github.com/Fission-AI/OpenSpec — tasks/proposal ayrımı
 4. Shape Up (Basecamp) — https://basecamp.com/shapeup — küçük partiler, kapsam budama
-5. Kitin `plan-to-spec` ve `coding-work-plan` skilleri — dilim → spec → alt dilim zinciri
+5. Keel'in `plan-to-spec` ve `coding-work-plan` skilleri — dilim → spec → alt dilim zinciri
 
 <!-- @end -->
 

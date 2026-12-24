@@ -11,15 +11,15 @@ import { initProject } from '../scripts/lib/init.mjs';
 import { brokenRefs, docCheck } from '../scripts/lib/doc-check.mjs';
 import { docsInit } from '../scripts/lib/docs-site.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = (root, ...args) => spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), ...args], { encoding: 'utf8' });
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const cli = (root, ...args) => spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), ...args], { encoding: 'utf8' });
 const capture = () => { const out = []; const log = (l) => out.push(String(l)); log.text = () => out.join('\n'); return log; };
 
 function withProject(fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-docs-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-docs-'));
   const root = path.join(tmp, 'p');
   try {
-    initProject(kit, { name: 'Doküman Deneme', target: root, stack: 'generic', log: () => {} });
+    initProject(keel, { name: 'Doküman Deneme', target: root, stack: 'generic', log: () => {} });
     return fn(root);
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }

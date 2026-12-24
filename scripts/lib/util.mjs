@@ -41,7 +41,7 @@ export function withProjectLock(root, fn, { timeoutMs = 30000, staleMs = 120000 
   let key = path.resolve(root);
   if (path.sep === '\\') key = key.toUpperCase();
   if (heldLocks.has(key)) return fn();
-  const dir = path.join(os.tmpdir(), 'agent-kit-' + createHash('sha256').update(key).digest('hex').slice(0, 32) + '.lock');
+  const dir = path.join(os.tmpdir(), 'agent-keel-' + createHash('sha256').update(key).digest('hex').slice(0, 32) + '.lock');
   const deadline = Date.now() + timeoutMs;
   for (;;) {
     try { mkdirSync(dir); break; }
@@ -57,7 +57,7 @@ export function withProjectLock(root, fn, { timeoutMs = 30000, staleMs = 120000 
 }
 
 
-// Kit araçlarının yeri: üretilen projede .agents/bin (ADR 0016), kit deposunda ve eski düzendeki projede scripts.
+// Keel araçlarının yeri: üretilen projede .agents/bin (ADR 0016), keel deposunda ve eski düzendeki projede scripts.
 export const BIN_DIRS = ['.agents/bin', 'scripts'];
 export function toolRel(root, name) {
   for (const dir of BIN_DIRS) if (existsSync(path.join(root, dir, name))) return `${dir}/${name}`;
@@ -65,32 +65,48 @@ export function toolRel(root, name) {
 }
 export const hasTool = (root, ...names) => names.some((n) => toolRel(root, n) !== null);
 // Komut örneklerinde gösterilecek klasör: projede .agents/bin varsa o, yoksa scripts.
-export const binRel = (root) => (existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts');
-// kit.mjs'in bulunduğu klasörden kök: <kök>/.agents/bin veya <kök>/scripts.
-// Projeyi yükseltecek kiti bulur (ADR 0016, 0021): aşağıdaki findKit.
-// Kit = scripts/kit.mjs ve payload/payload.json taşıyan klasör; bulunamazsa null.
-export const isKitRoot = (dir) => Boolean(dir) && existsSync(path.join(dir, 'scripts/kit.mjs')) && existsSync(path.join(dir, 'payload/payload.json'));
-// Kitin adı Keel (ADR 0032); eski ad agent-env-setup kayıtlarda geriye uyum için okunur ve yazılır.
-export const KIT_NAME = 'keel';
-export const LEGACY_KIT_NAME = 'agent-env-setup';
-// Kit klasörünü gösteren ortam değişkenleri: önce yeni, sonra eski (eski kit kopyalı projeler eskisini okur).
-export const KIT_ENV_VARS = ['KEEL_KIT_DIR', 'AGENT_KIT_DIR'];
-export const envKitDir = (env = process.env) => KIT_ENV_VARS.map((k) => String(env[k] ?? '').trim()).find(Boolean) ?? '';
+export const binRel = (root) => (existsSync(path.join(root, '.agents/bin/keel.mjs')) || existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts');
+// keel.mjs'in bulunduğu klasörden kök: <kök>/.agents/bin veya <kök>/scripts.
+// Projeyi yükseltecek Keel’i bulur (ADR 0016, 0021): aşağıdaki findKeel.
+// Keel = scripts/keel.mjs ve payload/payload.json taşıyan klasör; bulunamazsa null.
+export const isKeelRoot = (dir) => Boolean(dir) && existsSync(path.join(dir, 'scripts/keel.mjs')) && existsSync(path.join(dir, 'payload/payload.json'));
 
-// Makine kurulumunun yapılandırması (ADR 0021, kit.mjs install): kitDir burada kayıtlıdır.
+// Eski ad alanları: kit dönemi künyeleri kind:'kit', kitVersion, sourceKit/sourceKits taşır; okunurken keel'e çevrilir.
+export function normalizeCard(c) {
+  if (!c || typeof c !== 'object') return c;
+  const out = { ...c };
+  if (out.kind === 'kit') out.kind = 'keel';
+  if (out.keelVersion === undefined && out.kitVersion !== undefined) out.keelVersion = out.kitVersion;
+  if (out.sourceKeel === undefined && out.sourceKit !== undefined) out.sourceKeel = out.sourceKit;
+  if (out.sourceKeels === undefined && out.sourceKits !== undefined) out.sourceKeels = out.sourceKits;
+  // Eski alanlar kopyada tutulmaz: künyeyi yeniden yazan her yol (upgrade, init) temiz hâli yazar.
+  delete out.kitVersion; delete out.sourceKit; delete out.sourceKits;
+  return out;
+}
+// Keel’in adı Keel (ADR 0032); eski ad agent-env-setup kayıtlarda geriye uyum için okunur ve yazılır.
+export const KEEL_NAME = 'keel';
+export const LEGACY_KEEL_NAME = 'agent-env-setup';
+// Keel klasörünü gösteren ortam değişkenleri: önce yeni, sonra eski (eski keel kopyalı projeler eskisini okur).
+export const KEEL_ENV_VARS = ['KEEL_HOME', 'KEEL_KIT_DIR', 'AGENT_KIT_DIR'];
+// Kurulumun yazdığı/sildiği değişkenler: ara ad KEEL_KIT_DIR (0.47-0.50) artık yalnız okunur.
+export const KEEL_ENV_WRITE = ['KEEL_HOME', 'AGENT_KIT_DIR'];
+export const KEEL_ENV_CLEAR = ['KEEL_KIT_DIR', ...KEEL_ENV_WRITE];
+export const envKeelDir = (env = process.env) => KEEL_ENV_VARS.map((k) => String(env[k] ?? '').trim()).find(Boolean) ?? '';
+
+// Makine kurulumunun yapılandırması (ADR 0021, keel.mjs install): keelDir burada kayıtlıdır.
 function configIn(name, { env, home, platform }) {
   if (platform === 'win32') return path.join(env.APPDATA || path.join(home, 'AppData/Roaming'), name, 'config.json');
   return path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), name, 'config.json');
 }
 export function configPath({ env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = {}) {
-  const override = env.KEEL_KIT_CONFIG || env.AGENT_KIT_CONFIG;
+  const override = env.KEEL_CONFIG || env.KEEL_KIT_CONFIG || env.AGENT_KIT_CONFIG;
   if (override) return path.resolve(override);
-  return configIn(KIT_NAME, { env, home, platform });
+  return configIn(KEEL_NAME, { env, home, platform });
 }
-// Eski ad altındaki yapılandırma; açık bir yol verildiyse (KEEL_KIT_CONFIG/AGENT_KIT_CONFIG) yoktur.
+// Eski ad altındaki yapılandırma; açık bir yol verildiyse (KEEL_CONFIG/AGENT_KIT_CONFIG) yoktur.
 export function legacyConfigPath({ env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = {}) {
-  if (env.KEEL_KIT_CONFIG || env.AGENT_KIT_CONFIG) return '';
-  return configIn(LEGACY_KIT_NAME, { env, home, platform });
+  if (env.KEEL_CONFIG || env.KEEL_KIT_CONFIG || env.AGENT_KIT_CONFIG) return '';
+  return configIn(LEGACY_KEEL_NAME, { env, home, platform });
 }
 export function readConfig(opts = {}) {
   for (const f of [configPath(opts), legacyConfigPath(opts)]) {
@@ -100,20 +116,20 @@ export function readConfig(opts = {}) {
   return null;
 }
 
-// Kit klasörü sırası: künyedeki sourceKit, sourceKits (diğer makinelerin yolları), KEEL_KIT_DIR/AGENT_KIT_DIR, makine kurulumunun yapılandırması, ~/.keel, ~/.agent-env-setup.
-export function findKit(root, env = process.env) {
+// Keel klasörü sırası: künyedeki sourceKeel, sourceKeels (diğer makinelerin yolları), KEEL_HOME/AGENT_KIT_DIR, makine kurulumunun yapılandırması, ~/.keel, ~/.agent-env-setup.
+export function findKeel(root, env = process.env) {
   let card = {};
-  try { card = JSON.parse(readText(path.join(root, 'agent.config.json'))) ?? {}; } catch { /* künyesiz */ }
+  try { card = normalizeCard(JSON.parse(readText(path.join(root, 'agent.config.json')))) ?? {}; } catch { /* künyesiz */ }
   const home = env.USERPROFILE || env.HOME;
   const cfg = readConfig({ env, ...(home ? { home } : {}) });
-  const known = Array.isArray(card.sourceKits) ? card.sourceKits : [];
-  for (const c of [card.sourceKit, ...known, ...KIT_ENV_VARS.map((k) => env[k]), cfg?.kitDir, ...(home ? [path.join(home, `.${KIT_NAME}`), path.join(home, `.${LEGACY_KIT_NAME}`)] : [])]) {
+  const known = Array.isArray(card.sourceKeels) ? card.sourceKeels : [];
+  for (const c of [card.sourceKeel, ...known, ...KEEL_ENV_VARS.map((k) => env[k]), cfg?.keelDir ?? cfg?.kitDir, ...(home ? [path.join(home, `.${KEEL_NAME}`), path.join(home, `.${LEGACY_KEEL_NAME}`)] : [])]) {
     const d = String(c ?? '').trim();
-    if (d && !d.startsWith('$') && isKitRoot(path.resolve(d))) return path.resolve(d);
+    if (d && !d.startsWith('$') && isKeelRoot(path.resolve(d))) return path.resolve(d);
   }
   return null;
 }
-export function kitVersionAt(dir) {
+export function keelVersionAt(dir) {
   try { return readText(path.join(dir, '.agents/VERSION')).trim(); } catch { return ''; }
 }
 // a, b'den yeni mi (SemVer çekirdeği; ön sürüm eki yok sayılır).
@@ -136,8 +152,8 @@ export function makeHooksExecutable(root, { dryRun = false } = {}) {
   if (!existsSync(dir)) return [];
   const fixed = [];
   // Öbür hook'lar izleniyorsa yeni gelen de izinle sahnelenir; Windows'ta düz `git add` onu izinsiz yazardı.
-  // Yalnız kitin hook'ları: klasördeki öbür dosyalar projenindir.
-  const KIT_HOOKS = ['pre-commit', 'commit-msg', 'pre-push'];
+  // Yalnız Keel’in hook'ları: klasördeki öbür dosyalar projenindir.
+  const KEEL_HOOKS = ['pre-commit', 'commit-msg', 'pre-push'];
   const anyTracked = !!spawnSync('git', ['-C', root, 'ls-files', '--', '.githooks'], { encoding: 'utf8' }).stdout?.trim();
   for (const name of readdirSync(dir)) {
     const p = path.join(dir, name);
@@ -153,7 +169,7 @@ export function makeHooksExecutable(root, { dryRun = false } = {}) {
       need = true;
       if (!dryRun) spawnSync('git', ['-C', root, 'update-index', '--chmod=+x', '--', rel]);
     }
-    else if (anyTracked && KIT_HOOKS.includes(name) && ls.status === 0 && !ls.stdout && process.platform === 'win32'
+    else if (anyTracked && KEEL_HOOKS.includes(name) && ls.status === 0 && !ls.stdout && process.platform === 'win32'
       && spawnSync('git', ['-C', root, 'check-ignore', '-q', '--', rel]).status !== 0) {
       need = true;
       if (!dryRun) spawnSync('git', ['-C', root, 'add', '--chmod=+x', '--', rel]);

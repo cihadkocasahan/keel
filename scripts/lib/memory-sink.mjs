@@ -1,6 +1,6 @@
 // memory-sink.mjs — tur notunu belleğe yazar: her zaman yerel JSONL (.agentwork/memory), mem0 bulunursa oraya da.
 //
-//   node scripts/kit.mjs memory-sink --message "<özet>" [--project <ad>] [--sha <kısa>] [--next "<sıradaki>"] [--state TAMAM]
+//   node scripts/keel.mjs memory-sink --message "<özet>" [--project <ad>] [--sha <kısa>] [--next "<sıradaki>"] [--state TAMAM]
 //
 // mem0 kurulmaz, yalnız bulunursa kullanılır (findMem0). Aranan yerler: ajan araçlarının MCP ayarları (Claude Code
 // `.mcp.json` ve `~/.claude.json`, Kiro `.kiro/settings/mcp.json`, Antigravity/Gemini `~/.gemini/settings.json`,
@@ -51,7 +51,7 @@ export function findMem0({ root = process.cwd(), env = process.env, home = env.U
 export function memoryLine(m) {
   return m.found
     ? `Bellek: mem0 (${m.sources.join(', ')}) + yerel .agentwork/memory`
-    : 'Bellek: yerel (.agentwork/memory). mem0 bulunamadı — öneri: mem0 MCP sunucusunu ajan aracının MCP ayarına ekle ya da MEM0_API_KEY tanımla (https://docs.mem0.ai); kit kurmaz';
+    : 'Bellek: yerel (.agentwork/memory). mem0 bulunamadı — öneri: mem0 MCP sunucusunu ajan aracının MCP ayarına ekle ya da MEM0_API_KEY tanımla (https://docs.mem0.ai); keel kurmaz';
 }
 
 // stdio mem0 sunucusuna initialize + add_memory gönderir; başarıda true. settings: eski Zed biçimi

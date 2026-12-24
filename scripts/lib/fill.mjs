@@ -1,5 +1,5 @@
 // fill.mjs — şema cevaplarını şablondaki anchor'lara basar, anchor'lı markdown üretir (eski fill.ps1).
-//   node scripts/kit.mjs fill <şema> [--answers <dosya>] [--out <yol>] [--only a.md,b.md] [--root <kök>]
+//   node scripts/keel.mjs fill <şema> [--answers <dosya>] [--out <yol>] [--only a.md,b.md] [--root <kök>]
 // Satır içi alan: {{ANS:KEY}} her geçtiği yerde. Blok: <!-- @id:KEY ... --> ... <!-- @end --> arası
 // (ilk eşleşen blok); işaretler korunur, gövde cevapla değişir.
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -69,7 +69,7 @@ export function fill(root, schemaName, { answers, out, only = [], log = console.
   const schemaFile = resolveSchema(root, schemaName);
   const schema = loadSchema(schemaFile);
   const answersFile = answers ? (path.isAbsolute(answers) ? answers : path.join(root, answers)) : path.join(root, '.answers', schema.id + '.json');
-  if (!existsSync(answersFile)) throw Object.assign(new Error(`Cevap dosyası yok: ${answersFile}\nÖnce çalıştır: node scripts/kit.mjs ask ${schema.id}`), { exitCode: 2 });
+  if (!existsSync(answersFile)) throw Object.assign(new Error(`Cevap dosyası yok: ${answersFile}\nÖnce çalıştır: node scripts/keel.mjs ask ${schema.id}`), { exitCode: 2 });
   const ans = JSON.parse(readText(answersFile));
   const targets = fillTargets(schema, { out, only });
   if (!targets.length) throw Object.assign(new Error('Seçilen çıktı bulunamadı. --only: ' + only.join(', ')), { exitCode: 2 });
@@ -78,7 +78,7 @@ export function fill(root, schemaName, { answers, out, only = [], log = console.
   const remaining = new Set();
   const written = [];
   for (const t of targets) {
-    // Lite projede kit şablonları .agents/ altında durur (ADR 0016): templates/x.md → .agents/templates/x.md.
+    // Lite projede keel şablonları .agents/ altında durur (ADR 0016): templates/x.md → .agents/templates/x.md.
     const tpl = path.isAbsolute(t.template) ? t.template
       : [path.join(root, t.template), path.join(root, '.agents', t.template)].find((p) => existsSync(p)) ?? path.join(root, t.template);
     if (!existsSync(tpl)) throw Object.assign(new Error(`Şablon bulunamadı: ${tpl}`), { exitCode: 2 });
@@ -103,7 +103,7 @@ export function fill(root, schemaName, { answers, out, only = [], log = console.
 }
 
 export function runFillCli({ root, schema, answers, out, only }) {
-  if (!schema) { console.error('fill: şema gerekli — node scripts/kit.mjs fill <şema> [--answers] [--out] [--only a,b]'); return 2; }
+  if (!schema) { console.error('fill: şema gerekli — node scripts/keel.mjs fill <şema> [--answers] [--out] [--only a,b]'); return 2; }
   try {
     fill(root, schema, { answers, out, only: only ? String(only).split(',').map((s) => s.trim()).filter(Boolean) : [] });
     return 0;

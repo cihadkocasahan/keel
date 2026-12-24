@@ -10,9 +10,9 @@ import { BASELINE_PATH, blocking, checkBuffer, fixBom, scanEncoding, writeBaseli
 import { verify } from '../scripts/lib/verify.mjs';
 import { after as migrate } from '../migrations/0.45.0.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 function withTmp(fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-enc-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-enc-'));
   return Promise.resolve(fn(tmp)).finally(() => rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 }
 const put = (root, rel, data) => { const f = path.join(root, rel); mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, data); };
@@ -90,10 +90,10 @@ test('verify R36: yeni bozulma FAIL, BOM bilgisi ve eski borç verify dışında
 test('0.45.0 göçü: lite R36 + R33 yolu, var olan borç bir kez temel çizgiye; tekrar çalıştırılabilir', () => withTmp((root) => {
   const rules = path.join(root, '.agents/rules/audit.rules');
   mkdirSync(path.dirname(rules), { recursive: true });
-  copyFileSync(path.join(kit, 'payload/lite/audit.rules.tpl'), rules);
+  copyFileSync(path.join(keel, 'payload/lite/audit.rules.tpl'), rules);
   writeFileSync(rules, readFileSync(rules, 'utf8').split(/\r?\n/).filter((l) => !l.startsWith('R36\t')).map((l) => (l.startsWith('R33\t') ? l.replace(',.agents/encoding-baseline.json', '') : l)).join('\n'));
   put(root, 'docs/eski.md', doubleEncode('eski çalışma'));
-  const ctx = { kitRoot: kit, target: root, dryRun: false, lock: { profile: 'lite' } };
+  const ctx = { keelRoot: keel, target: root, dryRun: false, lock: { profile: 'lite' } };
   const dry = migrate({ ...ctx, dryRun: true });
   assert.equal(dry.length, 3);
   assert.equal(existsSync(path.join(root, BASELINE_PATH)), false, 'dry-run yazmaz');
@@ -106,10 +106,10 @@ test('0.45.0 göçü: lite R36 + R33 yolu, var olan borç bir kez temel çizgiye
   assert.deepEqual(migrate(ctx), [], 'ikinci çalıştırma değişiklik yapmaz');
 }));
 
-test('kit: kök temiz, R36 kuralı ve lite yük listesi', () => {
-  assert.deepEqual(blocking(scanEncoding(kit).findings).map((f) => f.path), []);
-  assert.match(readFileSync(path.join(kit, '.agents/rules/audit.rules'), 'utf8'), /^R36\tFAIL\tencoding\t/m);
-  assert.match(readFileSync(path.join(kit, 'payload/lite/audit.rules.tpl'), 'utf8'), /^R36\tFAIL\tencoding\t/m);
-  const payload = JSON.parse(readFileSync(path.join(kit, 'payload/payload.json'), 'utf8'));
+test('keel: kök temiz, R36 kuralı ve lite yük listesi', () => {
+  assert.deepEqual(blocking(scanEncoding(keel).findings).map((f) => f.path), []);
+  assert.match(readFileSync(path.join(keel, '.agents/rules/audit.rules'), 'utf8'), /^R36\tFAIL\tencoding\t/m);
+  assert.match(readFileSync(path.join(keel, 'payload/lite/audit.rules.tpl'), 'utf8'), /^R36\tFAIL\tencoding\t/m);
+  const payload = JSON.parse(readFileSync(path.join(keel, 'payload/payload.json'), 'utf8'));
   assert.equal(payload.lite.files['.agents/bin/lib/encoding.mjs'], 'scripts/lib/encoding.mjs');
 });

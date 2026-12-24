@@ -1,5 +1,5 @@
 // kesif.mjs — Q-011 (ADR 0033 SPR-003): repo taraması.
-// Kurulumdan sonraki ilk oturumda ve her kit sürümü değişiminde (upgrade) çalışır:
+// Kurulumdan sonraki ilk oturumda ve her keel sürümü değişiminde (upgrade) çalışır:
 // stack, modüller, takım/alt-ajan/pack eksiklerini KANITLA bulur, .agents/capabilities.json'a
 // 'onerildi' kaydı düşer ve her biri için gerekçeli iş sırası önerisi yazar (metin başı `[kesif]`).
 // Üretim ajan işidir: new-team, packs --add, agent new. Tarama yalnız önerir, dosya üretmez.
@@ -28,7 +28,7 @@ export function scanProject(root, { env = process.env } = {}) {
       kind: 'team', name: path.basename(root),
       why: 'workflow ekip tanımıyor ama Review/Release bağımsız inceleme istiyor',
       evidence: `.agents/project-workflow.json: team yok, bağımsız aşama: ${indep.join('/') || (wf.roles || []).join('/')}`,
-      cmd: `node <bin>/kit.mjs new-team "${path.basename(root)}"`,
+      cmd: `node <bin>/keel.mjs new-team "${path.basename(root)}"`,
     });
   }
 
@@ -45,7 +45,7 @@ export function scanProject(root, { env = process.env } = {}) {
       kind: 'agent', name: 'genel-uygulayici',
       why: 'mod kararı subagent önerdiğinde runtime tanımı yok; .claude/agents boş',
       evidence: 'CLAUDECODE env ya da .claude/agents dizini var + *.md tanım yok + capabilities agent kaydı yok',
-      cmd: 'node <bin>/kit.mjs agent new "<ad>" --desc "<ne yapar>"',
+      cmd: 'node <bin>/keel.mjs agent new "<ad>" --desc "<ne yapar>"',
     });
   }
 
@@ -59,7 +59,7 @@ export function scanProject(root, { env = process.env } = {}) {
       kind: 'arac', name: `packs:${missing.join(',')}`,
       why: `repoda ${missing.join('/')} izi var ama skillPacks'te yok`,
       evidence: `detectPacks → ${detected.join(', ')}; agent.config.json skillPacks → ${(selected || []).join(', ') || 'yok'}`,
-      cmd: `node <bin>/kit.mjs packs --add ${missing.join(',')}`,
+      cmd: `node <bin>/keel.mjs packs --add ${missing.join(',')}`,
     });
   }
 
@@ -70,7 +70,7 @@ export function scanProject(root, { env = process.env } = {}) {
 
 // Bekleyen kaydı güncel sinyallere göre kapatır: kanıt ortadan kalktıysa 'kullanildi' (işe yaradı),
 // üretilmiş karşılığı varsa 'uretimde'.
-function resolvePending(root, signals, kitVersion) {
+function resolvePending(root, signals, keelVersion) {
   const cap = loadCapabilities(root);
   let changed = false;
   for (const e of cap.entries) {
@@ -84,7 +84,7 @@ function resolvePending(root, signals, kitVersion) {
     }
     if (done) { e.status = done; e.lastUsed = new Date().toISOString().slice(0, 10); changed = true; }
   }
-  if (changed) { if (kitVersion) cap.kitVersion = kitVersion; saveCapabilities(root, cap); }
+  if (changed) { if (keelVersion) cap.keelVersion = keelVersion; saveCapabilities(root, cap); }
 }
 
 // Tek satır işaret: aynı öneri iki kez kuyruğa düşmez (metin deterministik + addItem dup kontrolü).
@@ -92,11 +92,11 @@ const queueText = (s) => `[kesif] ${s.kind}: ${s.name} — ${s.why} (kanıt: ${s
 
 // Taramayı çalıştırır: capabilities.json'u günceller, yeni önerileri kuyruğa 'kaynak: keşif' notuyla ekler.
 // Dönen: { scanned, added: [...], pending: [...] }. write=false ise yalnız raporlar.
-export function runKesif(root, { write = true, kitVersion = '', env = process.env, log = () => {} } = {}) {
+export function runKesif(root, { write = true, keelVersion = '', env = process.env, log = () => {} } = {}) {
   const { suggestions, signals } = scanProject(root, { env });
   const fresh = [];
   for (const s of suggestions) {
-    const r = addCapability(root, { kind: s.kind, name: s.name, why: s.why, evidence: s.evidence, source: 'kesif' }, { kitVersion });
+    const r = addCapability(root, { kind: s.kind, name: s.name, why: s.why, evidence: s.evidence, source: 'kesif' }, { keelVersion });
     if (!r.duplicate) fresh.push({ ...s, id: r.entry.id });
   }
   if (write && fresh.length) {
@@ -109,33 +109,33 @@ export function runKesif(root, { write = true, kitVersion = '', env = process.en
     saveQueue(root, q);
   }
   if (write) {
-    resolvePending(root, signals, kitVersion);
-    markScanned(root, { kitVersion });
+    resolvePending(root, signals, keelVersion);
+    markScanned(root, { keelVersion });
   }
   return { scanned: true, added: fresh.map((s) => s.kind + ':' + s.name), pending: pendingSuggestions(root) };
 }
 
-// open/upgrade çağıranı: kit sürümü değiştiyse ya da hiç taranmadıysa tarar.
-export function kesifIfStale(root, { kitVersion = '', env = process.env, log = () => {} } = {}) {
+// open/upgrade çağıranı: keel sürümü değiştiyse ya da hiç taranmadıysa tarar.
+export function kesifIfStale(root, { keelVersion = '', env = process.env, log = () => {} } = {}) {
   const cap = loadCapabilities(root);
-  if (cap.scannedAt && cap.kitVersion === kitVersion) return { skipped: true, pending: pendingSuggestions(root) };
-  return runKesif(root, { kitVersion, env, log });
+  if (cap.scannedAt && cap.keelVersion === keelVersion) return { skipped: true, pending: pendingSuggestions(root) };
+  return runKesif(root, { keelVersion, env, log });
 }
 
-// CLI: node scripts/kit.mjs kesif [scan|list] [--root] [--write|--dry-run] [--json]
+// CLI: node scripts/keel.mjs kesif [scan|list] [--root] [--write|--dry-run] [--json]
 export function runKesifCli({ root, args = [], write = true, asJson = false, env = process.env, log = console.log, err = console.error } = {}) {
   const [cmd = 'scan'] = args.map(String);
   if (cmd === 'list') {
     const cap = loadCapabilities(root);
     if (asJson) { log(JSON.stringify(cap, null, 2)); return 0; }
-    log(`Yetenek kaydı (${'.agents/capabilities.json'}) — tarama: ${cap.scannedAt || 'hiç'} · kit ${cap.kitVersion || '?'}`);
+    log(`Yetenek kaydı (${'.agents/capabilities.json'}) — tarama: ${cap.scannedAt || 'hiç'} · keel ${cap.keelVersion || '?'}`);
     for (const e of cap.entries) log(`  [${e.status}] ${e.kind}:${e.name} — ${e.why}${e.lastUsed ? ` · son: ${e.lastUsed}` : ''}`);
     if (!cap.entries.length) log('  kayıt yok');
     return 0;
   }
   const card = json(path.join(root, 'agent.config.json')) || {};
-  const kitVersion = String(card.kitVersion || '');
-  const r = cmd === 'scan' ? runKesif(root, { write, kitVersion, env, log }) : (err(`kesif: bilinmeyen komut '${cmd}' (scan|list)`), null);
+  const keelVersion = String(card.keelVersion || '');
+  const r = cmd === 'scan' ? runKesif(root, { write, keelVersion, env, log }) : (err(`kesif: bilinmeyen komut '${cmd}' (scan|list)`), null);
   if (!r) return 2;
   if (asJson) { log(JSON.stringify(r, null, 2)); return 0; }
   log(`kesif: tarandı — ${r.added.length ? `${r.added.length} yeni öneri` : 'yeni öneri yok'} · bekleyen ${r.pending.length}`);

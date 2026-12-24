@@ -1,7 +1,7 @@
 // sprint.mjs — sprint yaşam döngüsü: aç, kapat (kapılar → milestone checkpoint → stratejiye göre sürüm), durum.
 //
-//   node kit.mjs sprint open <NNN>      docs/sprint-NNN.md (sprint-plan ile yazılmış) açık sprint olur; tek açık sprint
-//   node kit.mjs sprint close <NNN> [--dry-run] [--no-release] [--tag <vX.Y.Z>] [--kanit "CI: …; yükseltme: …"] [--message "<özet>"]
+//   node keel.mjs sprint open <NNN>      docs/sprint-NNN.md (sprint-plan ile yazılmış) açık sprint olur; tek açık sprint
+//   node keel.mjs sprint close <NNN> [--dry-run] [--no-release] [--tag <vX.Y.Z>] [--kanit "CI: …; yükseltme: …"] [--message "<özet>"]
 //        0) sürüm şartları (ADR 0041, kapılar açıksa): kullanıcı onayı, numara, CHANGELOG, test ve kanıt; --no-release sürüm istemez
 //        1) kapılar: sprint dosyasının GATES bloğundaki her `komut` (çıkış 0 beklenir) + verify --strict
 //        2) .agents/sprints.json kapandı yazılır; CHANGELOG [Unreleased] girdileri [<tag>] - <tarih> bölümüne taşınır;
@@ -9,7 +9,7 @@
 //        3) sürüm, dal stratejisine göre (ADR 0017):
 //           develop-master: master'a develop --no-ff merge + tag · trunk: master üzerinde tag ·
 //           gitflow: release/sprint-NNN → master merge + tag → develop geri merge
-//   node kit.mjs sprint status
+//   node keel.mjs sprint status
 //
 // Çıkış: 0 tamam · 1 kapı kırmızı / git hatası · 2 kullanım hatası (dosya yok, açık sprint var, yanlış dal).
 // Uzak depoya push yapılmaz; dal ve tag yereldir.
@@ -105,7 +105,7 @@ const hasLocal = (root, b) => ok(git(root, ['rev-parse', '--verify', '--quiet', 
 export function release(root, { no, tag, strategy, log = console.log }) {
   const s = STRATEGIES[strategy];
   if (ok(git(root, ['rev-parse', '--verify', '--quiet', `refs/tags/${tag}`]))) { log(`  sürüm  : '${tag}' zaten var; atlandı`); return 0; }
-  for (const b of s.branches) if (!hasLocal(root, b)) { log(`  [FAIL] '${b}' dalı yok (${strategy}); node <kit>/scripts/kit.mjs align <proje> --apply --normalize-branches`); return 1; }
+  for (const b of s.branches) if (!hasLocal(root, b)) { log(`  [FAIL] '${b}' dalı yok (${strategy}); node <keel>/scripts/keel.mjs align <proje> --apply --normalize-branches`); return 1; }
   const steps = [];
   const msg = `release: sprint ${no}`;
   if (strategy === 'trunk') {
@@ -149,11 +149,11 @@ export function openSprint(root, value, { log = console.log } = {}) {
   writeState(root, state);
   log(`sprint ${no} açık: ${rel}`);
   log(`  strateji: ${st.name} — iş dalı ${s.work}${branch && branch !== s.work ? ` (şu an ${branch}; ${s.work} dalına geç)` : ''}`);
-  log(`  kapanış : node ${binOf(root)}/kit.mjs sprint close ${no}`);
+  log(`  kapanış : node ${binOf(root)}/keel.mjs sprint close ${no}`);
   return 0;
 }
 
-const binOf = (root) => (existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts');
+const binOf = (root) => (existsSync(path.join(root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts');
 
 // CHANGELOG.md "## [Unreleased]" altındaki girdileri "## [<başlık>] - <tarih>" bölümüne taşır; Unreleased boş kalır.
 // Döner: taşınan satır sayısı (0: dosya yok, bölüm yok ya da boş).
@@ -186,7 +186,7 @@ export function assertNoActiveSessions(root, what) {
   throw fail(`${what} dal değiştirir; önce aktif oturumları kapatın (session end --merge ya da session end):\n  ${active.map((x) => `${x.id} (${x.agent}${x.isolated ? `, dal ${x.branch}` : ''})`).join('\n  ')}`);
 }
 
-export async function closeSprint(kitRoot, root, value, { dryRun = false, noRelease = false, tag = '', kanit = '', message = '', log = console.log, runner } = {}) {
+export async function closeSprint(keelRoot, root, value, { dryRun = false, noRelease = false, tag = '', kanit = '', message = '', log = console.log, runner } = {}) {
   const no = sprintNo(value);
   if (!no) throw fail('sprint close: sprint numarası gerekli (ör. 001)');
   const state = readState(root);
@@ -221,7 +221,7 @@ export async function closeSprint(kitRoot, root, value, { dryRun = false, noRele
   const refuseDirty = (list) => { if (list.length) throw fail(`commit edilmemiş değişiklik var (${list.length}); önce checkpoint ile kaydet:\n  ${list.slice(0, 5).join('\n  ')}`); };
   const commitClose = async ({ rolled, message: text }) => {
     const { checkpoint } = await import('./checkpoint.mjs');
-    const cp = await checkpoint(kitRoot, { project: root, cwd: root, files: [STATE, ...(rolled ? ['CHANGELOG.md'] : []), ...archived()], milestone: `sprint-${no}`, skipGates: true, internal: true, message: text }, log);
+    const cp = await checkpoint(keelRoot, { project: root, cwd: root, files: [STATE, ...(rolled ? ['CHANGELOG.md'] : []), ...archived()], milestone: `sprint-${no}`, skipGates: true, internal: true, message: text }, log);
     if (cp !== 0) log(`SPRINT ${no}: kapanış commit'i atılamadı (checkpoint ${cp}).`);
     return cp;
   };
@@ -307,7 +307,7 @@ export async function runSprintCli(o) {
   const str = (v) => (v === undefined || v === true ? '' : String(v));
   try {
     if (action === 'open') return openSprint(root, o._[1] ?? str(o.no));
-    if (action === 'close') return await closeSprint(o.kitRoot, root, o._[1] ?? str(o.no), { dryRun: !!o['dry-run'], noRelease: !!o['no-release'], tag: str(o.tag), kanit: str(o.kanit), message: str(o.message) });
+    if (action === 'close') return await closeSprint(o.keelRoot, root, o._[1] ?? str(o.no), { dryRun: !!o['dry-run'], noRelease: !!o['no-release'], tag: str(o.tag), kanit: str(o.kanit), message: str(o.message) });
     if (action === 'status') return sprintStatus(root);
     console.error('sprint: kullanım — sprint open <NNN> | close <NNN> [--dry-run] [--no-release] [--tag <ad>] [--message ..] | status');
     return 2;

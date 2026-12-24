@@ -4,12 +4,12 @@ description: "Bu makinedeki AI editör/ajan mağazalarını (codex, codebuddy, k
 metadata:
   version: 0.1.0
   updated: 2026-11-16
-  based_on: skill-creator (Anthropic, yerel mağaza), kit-yonetimi
+  based_on: skill-creator (Anthropic, yerel mağaza), keel-yonetimi
 ---
 
 # Yerel Skill Keşfedicisi — mağaza taraması ve iyileştirme
 
-> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/keel.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -35,12 +35,12 @@ metadata:
 2. Envanter: her mağazada `SKILL.md` dosyalarını topla (derinlik ≤ 7; `node_modules`, `Temp`, `site-packages`, `.cargo\registry` hariç); mağaza bazında sayı çıkar.
 3. Frontmatter ölç: `name` + `description` var mı, description uzunluğu 30–500 aralığında mı, tetikleyici ifade ("kullanılır" / "Use when") taşıyor mu.
 4. Yapı ölç: bölümler (Ne zaman, Girdiler, Adımlar, Çıktılar, Kontrol, Yapma, Kaynaklar) bizim 8 bölümlü şablonla eşleşiyor mu; mağaza bazında yüzdeleri yaz.
-5. Kopya tespiti: aynı `name` birden çok mağazada mı (plugin kopyaları); bizim kit skilleriyle aynı adlı olan var mı.
+5. Kopya tespiti: aynı `name` birden çok mağazada mı (plugin kopyaları); bizim Keel skilleriyle aynı adlı olan var mı.
 6. Katkı adayları: bizde olmayan desenleri taşıyan 5–10 skill seç (ör. `references/` ile ilerlemeli açılım, `scripts/` ile deterministik adım); her biri için "ne alınır" tek cümle yaz.
 7. Bizim skiller için boşluk analizi: her `skills/*/SKILL.md` için eksik bölüm, ölçüsüz adım, zayıf description, tekrar eden içerik.
 8. İyileştirmeyi hattan uygula: brief güncelle → `new-skills -Force`; yeni skill → `new-skills`. Elle düzenleme yok (R1).
 9. Rapor yaz: `research/YYYY-MM-DD-local-skill-envanteri.md` — sayılar, adaylar, öneriler; `CONTEXT.md`'ye tek satır.
-10. Doğrula: `node scripts/kit.mjs verify` 0 FAIL; skill sayısı ve kimlik kartı güncel.
+10. Doğrula: `node scripts/keel.mjs verify` 0 FAIL; skill sayısı ve kimlik kartı güncel.
 <!-- @end -->
 
 ## 4. Çıktılar
@@ -60,7 +60,7 @@ metadata:
 - [ ] En az 5 katkı adayı, her biri gerekçeli
 - [ ] Bizim skiller için ölçülebilir boşluk listesi
 - [ ] Uygulama hattan yapıldı (R1), elle düzenleme yok
-- [ ] Rapor yazıldı; `node scripts/kit.mjs verify` → 0 FAIL
+- [ ] Rapor yazıldı; `node scripts/keel.mjs verify` → 0 FAIL
 <!-- @end -->
 
 ## 6. Yapma
@@ -69,7 +69,7 @@ metadata:
 - Mağaza içeriğini kopyalamak (lisans riski) — yalnız desen/ilke alınır
 - Sayı raporlayıp karar vermemek
 - Bizim şablona uymayan skill'i olduğu gibi içeri almak
-- Kullanıcı onayı olmadan mevcut kit skillerini `--force` ile ezmek
+- Kullanıcı onayı olmadan mevcut Keel skillerini `--force` ile ezmek
 - `references/` eklerken R12'yi unutmak (giriş dosyası dışındaki md frontmatter istemez)
 <!-- @end -->
 
@@ -85,5 +85,5 @@ metadata:
 ## 8. Referanslar
 <!-- @id:REFS @required:false -->
 - `templates/skill.md` · `.agents/schemas/skill.json`
-- `skills/kit-yonetimi/SKILL.md`
+- `skills/keel-yonetimi/SKILL.md`
 <!-- @end -->

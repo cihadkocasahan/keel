@@ -9,31 +9,31 @@ import { fileURLToPath } from 'node:url';
 import { steps } from '../scripts/lib/adim.mjs';
 import { BAGLAR, bind, checklist, readBag } from '../scripts/lib/baglar.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const src = readFileSync(path.join(kit, 'scripts/kit.mjs'), 'utf8');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const src = readFileSync(path.join(keel, 'scripts/keel.mjs'), 'utf8');
 const commands = [...src.slice(src.indexOf('const COMMANDS = {'), src.indexOf('\n};', src.indexOf('const COMMANDS = {'))).matchAll(/^ {2}'?([a-z][\w-]*)'?(?:: |\(\) ?\{|: *\()/gm)].map((m) => m[1]);
 
 test('her komutun bağı var; bağ gerçek komutu, skill\'i, kontrol listesini ve kapıyı gösterir', () => {
   assert.ok(commands.length > 45, `komutlar okunamadı: ${commands.length}`);
   assert.deepEqual(commands.filter((c) => !BAGLAR[c]), [], 'bağı olmayan komut');
   assert.deepEqual(Object.keys(BAGLAR).map((k) => k.split(' ')[0]).filter((c) => !commands.includes(c)), [], 'olmayan komuta bağ');
-  const gates = new Set(steps(kit).map((s) => s.id));
+  const gates = new Set(steps(keel).map((s) => s.id));
   for (const [k, b] of Object.entries(BAGLAR)) {
     assert.ok(Boolean(b.skill) !== Boolean(b.neden), `${k}: skill ya da neden, ikisi birden değil`);
-    if (b.skill) assert.ok(existsSync(path.join(kit, 'skills', b.skill, 'SKILL.md')), `${k}: ${b.skill} yok`);
-    if (b.skill && !b.sessiz) assert.ok(checklist(kit, b.skill).length, `${k}: ${b.skill} kontrol listesi boş`);
+    if (b.skill) assert.ok(existsSync(path.join(keel, 'skills', b.skill, 'SKILL.md')), `${k}: ${b.skill} yok`);
+    if (b.skill && !b.sessiz) assert.ok(checklist(keel, b.skill).length, `${k}: ${b.skill} kontrol listesi boş`);
     for (const g of b.kapi ?? []) assert.ok(gates.has(g), `${k}: ${g} adımı yok`);
   }
 });
 
 test('adımların hepsi en az bir komuta bağlı', () => {
   const bound = new Set(Object.values(BAGLAR).flatMap((b) => b.kapi ?? []));
-  const free = steps(kit).map((s) => s.id).filter((id) => !bound.has(id));
+  const free = steps(keel).map((s) => s.id).filter((id) => !bound.has(id));
   assert.deepEqual(free, ['push', 'sunum'].filter((id) => free.includes(id)), 'yalnız git push ve sunum komutsuzdur');
 });
 
 function withRoot(fn) {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'kit-bag-'));
+  const root = mkdtempSync(path.join(os.tmpdir(), 'keel-bag-'));
   try {
     writeFileSync(path.join(root, 'agent.config.json'), '{}');
     mkdirSync(path.join(root, 'skills/odak-sira'), { recursive: true });
@@ -62,10 +62,10 @@ test('kontrol listesi oturumda bir kez, kısa çıkar; json, hook ve iç çağr�
   assert.deepEqual(iz.slice(0, 3).map((x) => [x.komut, x.rc]), [['queue add', 0], ['queue add', 0], ['queue done', 1]]);
 }));
 
-test('kit.mjs girişi bağı uygular; komutun stdout çıktısı değişmez', () => withRoot(({ root }) => {
+test('keel.mjs girişi bağı uygular; komutun stdout çıktısı değişmez', () => withRoot(({ root }) => {
   const env = { ...process.env, CLAUDE_CODE_SESSION_ID: 'z' };
   delete env.KEEL_BAG_IC; delete env.KEEL_BAG;
-  const run = () => spawnSync(process.execPath, [path.join(kit, 'scripts/kit.mjs'), 'queue', '--root', root], { encoding: 'utf8', env, input: '' });
+  const run = () => spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), 'queue', '--root', root], { encoding: 'utf8', env, input: '' });
   const r1 = run(), r2 = run();
   assert.match(r1.stderr, /\[bağ\] queue/);
   assert.doesNotMatch(r2.stderr, /\[bağ\]/);

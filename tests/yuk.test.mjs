@@ -10,18 +10,18 @@ import { fileURLToPath } from 'node:url';
 import { initProject } from '../scripts/lib/init.mjs';
 import { LIMITS, loadLine, startLoad } from '../scripts/lib/yuk.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('kitin kendi yükü sınır içinde', () => {
-  assert.equal(loadLine(startLoad(kit)), '');
+test('Keel’in kendi yükü sınır içinde', () => {
+  assert.equal(loadLine(startLoad(keel)), '');
 });
 
 test('taze ürün: yük küçük, denetim komutları yeşilde kısa; CONTEXT şişince açılış söyler', () => {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-yuk-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-yuk-'));
   const root = path.join(tmp, 'p');
-  const run = (...a) => { const r = spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), ...a], { cwd: root, encoding: 'utf8', input: '' }); return r.stdout + r.stderr; };
+  const run = (...a) => { const r = spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), ...a], { cwd: root, encoding: 'utf8', input: '' }); return r.stdout + r.stderr; };
   try {
-    initProject(kit, { name: 'Yuk Deneme', target: root, stack: 'generic', log: () => {} });
+    initProject(keel, { name: 'Yuk Deneme', target: root, stack: 'generic', log: () => {} });
     const l = startLoad(root);
     assert.ok(l.toplam < 24 * 1024, `oturum başı yük ${l.toplam} bayt`);
     for (const c of ['verify', 'queue', 'doc-check', 'yuk', 'status', 'kimlik']) assert.ok(Buffer.byteLength(run(c)) < 1024, `${c} çıktısı 1 KB'ı aşıyor`);

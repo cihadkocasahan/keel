@@ -1,6 +1,6 @@
 # Karar günlüğü
 
-Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif kayıtları `kit.mjs discover`, çalışma kaydı `kit.mjs karar` yazar.
+Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif kayıtları `keel.mjs discover`, çalışma kaydı `keel.mjs karar` yazar.
 
 ## 2026-12-23T07:48:44 — v0.49.0 sürümü
 

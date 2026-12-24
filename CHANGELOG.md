@@ -5,6 +5,10 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.52.0] - 2026-12-25
+
+- **Marka — kit → keel tam geçişi:** iç tanım, dosya ve komut adları keel'e çevrildi; `kit.mjs`/`kit.lock.json`/`kit:` blok işaretleri geriye uyumlu okunur, `keel.mjs` yeni kanonik giriş, npm paketi `keel-kit` kalır. Eski proje metinleri 0.52.0 göçüyle yeni adlara çevrilir; R33 bilinen yolları genişler. (Q-055)
+
 - **Düzeltme — test hijyeni:** test takımının açtığı `kit.mjs` süreçleri artık `KEEL_BAG_IC=1` ile iç çağrı sayılıyor; kökün gerçek `.agentwork/bag.json` komut izine test koşusu yazmıyor. `npm test` ve CI verify akışı `tests/yalit.mjs`'i `--import` ile tüm test dosyalarına yüklüyor. (T-20261224-15, Q-047)
 - **Düzeltme — iç içe depo:** büyük deponun alt klasörüne kurulan projede `core.hooksPath` artık üst depoya yazılmıyor; projenin kendi `.git`'i yoksa açık uyarı veriliyor, `--git` ile kurulum kendi deposunu açıp hook yolunu ona yazıyor. Worktree/gitfile durumunda mutlak hook yolu kullanılıyor. (Q-050)
 - **Karar matrisi:** Keel README'sine üçüncü bakış açısı eklendi — "durum → karar → komut" tablosu; topoloji ve iş akışıyla birlikte üç eksen tamamlandı (TR `README.md` + EN `README.en.md`). (T-20261224-13)

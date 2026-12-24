@@ -1,4 +1,4 @@
-// gizli.mjs — paylaşılan depoda (kit ya da künyede `paylasim: "public"`) dışarı sızmaması gereken içerik:
+// gizli.mjs — paylaşılan depoda (keel ya da künyede `paylasim: "public"`) dışarı sızmaması gereken içerik:
 // aynı makinedeki diğer projelerin adları, gerçek e-posta, kullanıcı klasörü ve iç ağ adresi.
 // Adlar depoya YAZILMAZ: kardeş klasörlerdeki künyeli ya da git'li projelerden okunur; ek ad ve istisna makine
 // yapılandırmasındadır (keel/config.json → gizli: { adlar: [], haric: [] }). CI'da yalnız genel kalıplar çalışır.
@@ -7,7 +7,8 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { configPath, isKitRoot } from './util.mjs';
+import { configPath, isKeelRoot } from './util.mjs';
+import { normalizeCard } from './card.mjs';
 
 const json = (p) => { try { return JSON.parse(readFileSync(p, 'utf8').replace(/^﻿/, '')); } catch { return null; } };
 const git = (root, ...a) => { const r = spawnSync('git', ['-C', root, '-c', 'core.quotePath=false', ...a], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }); return r.status === 0 ? r.stdout : ''; };
@@ -17,7 +18,7 @@ const BINARY = /\.(png|jpe?g|gif|ico|webp|pdf|zip|woff2?|ttf|lock)$/i;
 const fold = (s) => s.replace(/[ığüşöçİĞÜŞÖÇ]/g, (c) => 'igusocigusoc'['ığüşöçİĞÜŞÖÇ'.indexOf(c)]).toLowerCase();
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-export const isShared = (root) => { const c = json(path.join(root, 'agent.config.json')); return c?.paylasim === 'public' || (c?.kind ? c.kind === 'kit' : isKitRoot(root)); }; // full projede de kit dosyaları vardır; künyenin türü belirler
+export const isShared = (root) => { const c = normalizeCard(json(path.join(root, 'agent.config.json'))); return c?.paylasim === 'public' || (c?.kind ? c.kind === 'keel' : isKeelRoot(root)); }; // full projede de keel dosyaları vardır; künyenin türü belirler
 
 export function privateNames(root, { env = process.env, config } = {}) {
   const g = (config ?? json(configPath({ env })) ?? {}).gizli ?? {};
@@ -30,7 +31,7 @@ export function privateNames(root, { env = process.env, config } = {}) {
     for (const e of readdirSync(path.dirname(home), { withFileTypes: true })) {
       if (!e.isDirectory() || path.join(path.dirname(home), e.name) === path.normalize(home)) continue;
       const card = json(path.join(path.dirname(home), e.name, 'agent.config.json'));
-      if (card ? card.kind !== 'kit' : existsSync(path.join(path.dirname(home), e.name, '.git'))) names.add(e.name);
+      if (card ? normalizeCard(card).kind !== 'keel' : existsSync(path.join(path.dirname(home), e.name, '.git'))) names.add(e.name);
     }
   } catch { /* üst klasör okunamıyor */ }
   return [...names].filter((n) => n.length >= 3 && !GENERIC.has(fold(n)) && !haric.has(fold(n)));

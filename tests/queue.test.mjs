@@ -10,10 +10,10 @@ import { fileURLToPath } from 'node:url';
 import { addItem, formatQueue, importLegacy, legacyItems, loadQueue, parseQueue, runQueueCli } from '../scripts/lib/queue.mjs';
 import { after as migrate, extendR33 } from '../migrations/0.39.0.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(p, 'utf8');
 function withTmp(fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-q-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-q-'));
   return Promise.resolve(fn(tmp)).finally(() => rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 }
 const cli = (root, args, extra = {}) => {
@@ -82,13 +82,13 @@ test('eski kuyruk: user-profile satırları kayıpsız taşınır, şablon yer t
 
 test('göç 0.39.0: kırmızı çizgi yenilenir, R33 yeni yolları alır, tekrar çalıştırılabilir', () => withTmp((root) => {
   mkdirSync(path.join(root, '.agents/rules'), { recursive: true });
-  const fixture = path.join(kit, 'tests/fixtures/lite-0.34.0/.agents');
+  const fixture = path.join(keel, 'tests/fixtures/lite-0.34.0/.agents');
   writeFileSync(path.join(root, '.agents/user-profile.md'), read(path.join(fixture, 'user-profile.md')));
   writeFileSync(path.join(root, '.agents/rules/audit.rules'), 'R33\tFAIL\tpath-refs\tAGENTS.md\ttools/\tmesaj\r\nR34\tWARN\tbranch-strategy\t\t\tm\r\n');
   const planned = migrate({ target: root, dryRun: true, lock: { profile: 'lite' } });
   assert.ok(planned.includes('.agents/user-profile.md') && planned.includes('.agents/rules/audit.rules'), planned.join());
   migrate({ target: root, dryRun: false, lock: { profile: 'lite' } });
-  assert.match(read(path.join(root, '.agents/user-profile.md')), /kit\.mjs queue add/);
+  assert.match(read(path.join(root, '.agents/user-profile.md')), /keel\.mjs queue add/);
   assert.match(read(path.join(root, '.agents/rules/audit.rules')), /^R33\tFAIL\tpath-refs\tAGENTS\.md\ttools\/,\.agents\/queue\.md,\.agents\/toolbox\.json\tmesaj\r\nR34/);
   assert.deepEqual(migrate({ target: root, dryRun: true, lock: { profile: 'lite' } }), []);
   assert.deepEqual(extendR33(root), []);
@@ -96,14 +96,14 @@ test('göç 0.39.0: kırmızı çizgi yenilenir, R33 yeni yolları alır, tekrar
 
 test('lite proje: queue komutu ve odak-sira skill gelir, open İş sırası satırını verir, verify temiz', () => withTmp((tmp) => {
   const root = path.join(tmp, 'p');
-  const init = spawnSync(process.execPath, [path.join(kit, 'scripts/kit.mjs'), 'init', 'Sira', '--path', root, '--non-interactive'], { cwd: kit, encoding: 'utf8' });
+  const init = spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), 'init', 'Sira', '--path', root, '--non-interactive'], { cwd: keel, encoding: 'utf8' });
   assert.equal(init.status, 0, init.stdout + init.stderr);
   for (const f of ['skills/odak-sira/SKILL.md', 'skills/arac-disiplini/SKILL.md', '.agents/bin/lib/queue.mjs', '.agents/bin/lib/toolbox.mjs']) assert.ok(existsSync(path.join(root, f)), f);
   assert.match(read(path.join(root, 'AGENTS.md')), /odak-sira/);
   assert.match(read(path.join(root, '.agents/user-profile.md')), /\.agents\/queue\.md/);
-  const bin = path.join(root, '.agents/bin/kit.mjs');
+  const bin = path.join(root, '.agents/bin/keel.mjs');
   const run = (args) => spawnSync(process.execPath, [bin, ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, CLAUDECODE: '' } });
-  assert.match(run(['open']).stdout, /İş sırası: boş — yeni istek gelince node \.agents\/bin\/kit\.mjs queue add/);
+  assert.match(run(['open']).stdout, /İş sırası: boş — yeni istek gelince node \.agents\/bin\/keel\.mjs queue add/);
   assert.equal(run(['queue', 'add', 'Giriş sayfası', '--p', 'P0']).status, 0);
   assert.equal(run(['queue', 'start']).status, 0);
   assert.equal(run(['queue', 'add', 'Rapor', '--later']).status, 0);

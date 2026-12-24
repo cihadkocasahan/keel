@@ -1,4 +1,4 @@
-<!-- template: arch | schema: arch | üretim: node scripts/kit.mjs fill arch -->
+<!-- template: arch | schema: arch | üretim: node scripts/keel.mjs fill arch -->
 # Mimari — {{ANS:PROJECT_NAME}}
 
 - **Tarih:** {{ANS:DATE}}

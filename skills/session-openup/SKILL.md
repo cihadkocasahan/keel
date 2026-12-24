@@ -1,15 +1,15 @@
 ---
 name: session-openup
-description: "Her oturumun başında çalışır: açılış raporunu (open) alır, kit hizasını ve denetimi okur, canlı durumu ve son devri okur, gerekirse oturum kaydı açar; işi tek cümlelik plana indirir. 'Nerede kaldık', 'bugün ne yapıyoruz' sorusunda veya devir teslimden sonra kullanılır."
+description: "Her oturumun başında çalışır: açılış raporunu (open) alır, Keel hizasını ve denetimi okur, canlı durumu ve son devri okur, gerekirse oturum kaydı açar; işi tek cümlelik plana indirir. 'Nerede kaldık', 'bugün ne yapıyoruz' sorusunda veya devir teslimden sonra kullanılır."
 metadata:
   version: 0.6.1
   updated: 2026-12-22
-  based_on: kit-akis
+  based_on: keel-akis
 ---
 
 # Session Openup — oturum açılışı
 
-> Orkestratör: `skills/kit-akis/SKILL.md`. Komutlar Node ile çalışır; PowerShell gerekmez.
+> Orkestratör: `skills/keel-akis/SKILL.md`. Komutlar Node ile çalışır; PowerShell gerekmez.
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -30,18 +30,18 @@ metadata:
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
 <!-- @profile:full -->
-0. Platform ve yapı hizası: `skills/session-bootstrap/SKILL.md`. Kit kökündeysen ayrıca `skills/kit-yonetimi/SKILL.md`.
+0. Platform ve yapı hizası: `skills/session-bootstrap/SKILL.md`. Keel kökündeysen ayrıca `skills/keel-yonetimi/SKILL.md`.
 <!-- @end-profile -->
 1. **İlk komut:** `keel session open --task "<kullanıcının isteği>"`. `Stack / Skill / Ekip / Mod / Eksik` satırını ilk cevabına **aynen** koy; `Skill: yok` diyorsa skill uydurma.
-2. `Denetim` BAŞARISIZ ise yeni işe başlama; "başlangıç kırmızı" diye raporla ve önce onu düzelt. `Committer:` satırı `AJAN KİMLİĞİ` ya da `tanımsız` gösteriyorsa kullanıcıya bir kez sor ("commit'ler hangi ad/e-postayla atılsın?"); cevabı `node <bin>/kit.mjs committer --name "<ad>" --email "<eposta>"` ile makine geneline kaydet (ADR 0034, R13). Kullanıcı "öyle kalsın" derse not et; checkpoint kapısı zaten durdurur.
-3. `Kit hizası` satırı bekleyen değişiklik ya da `Kit güncellemesi` gösteriyorsa veya "kit klasörü bilinmiyor" diyorsa `skills/kit-upgrade/SKILL.md`'ye geç (kullanıcı başka iş istediyse önce onu sor).
+2. `Denetim` BAŞARISIZ ise yeni işe başlama; "başlangıç kırmızı" diye raporla ve önce onu düzelt. `Committer:` satırı `AJAN KİMLİĞİ` ya da `tanımsız` gösteriyorsa kullanıcıya bir kez sor ("commit'ler hangi ad/e-postayla atılsın?"); cevabı `node <bin>/keel.mjs committer --name "<ad>" --email "<eposta>"` ile makine geneline kaydet (ADR 0034, R13). Kullanıcı "öyle kalsın" derse not et; checkpoint kapısı zaten durdurur.
+3. `Keel hizası` satırı bekleyen değişiklik ya da `Keel güncellemesi` gösteriyorsa veya "Keel klasörü bilinmiyor" diyorsa `skills/keel-upgrade/SKILL.md`'ye geç (kullanıcı başka iş istediyse önce onu sor).
 4. `Platform` satırının gösterdiği adaptörü oku; platform belirlenmediyse `.agents/adapters/README.md` tablosundan kendininkini seç (yoksa `_template.md` ile ekle; kopya talimat dosyası üretme).
-5. `CONTEXT.md` → Şu an neredeyiz, Sıradaki adım, Açık sorular; `docs/handoff.md` → yarım kalan iş. Tek cümleye indir. Ayrıntılı kontrol: `node scripts/kit.mjs context open --compact`; işe özel devir kimliği verildiyse `--handoff-id <kimlik>`.
-6. **Talimat defteri:** kullanıcının bu oturumdaki her talimatını işe başlamadan yaz: `node scripts/kit.mjs talimat add --said "<söylediği, kısaca kendi sözüyle>" --understood "<senin anladığın>" --plan "<ne yapacaksın>" --done-when "<doğrulanabilir bitti ölçütü>" --session <oturum kimliği varsa>`. Dönen kimliği (`T-YYYYMMDD-NN`) not et; anladığın talimattan farklıysa kullanıcı defterden görür. Sır, token ve parola yazma. Açık talimatlar: `talimat list --open`. Kullanıcı "öyle demedim" derse kaydı silme: `talimat duzelt <T-…> --understood "<doğrusu>"`. Rapor `Son sohbet özeti` gösteriyorsa işe başlamadan onu oku.
-6a. **Yarım oturum:** rapor `Yarım oturum` diyorsa dökümü (`.agentwork/sohbet/`), açık talimatları ve `git log`u oku. Aynı işi sürdüreceksen `node scripts/kit.mjs adim devral --note "<ne yarım kalmış>"`, bittiyse `node scripts/kit.mjs kapat`. `Yarım kapanış` diyorsa `kapat`ı sürdür.
-6b. **Seçimler:** rapor `Seçimler: N eksik` diyorsa `node scripts/kit.mjs adim list` ile gör, kullanıcıya tek mesajda sor, cevabı `adim onayla <ad> --by user` ile yaz (keşif soruları `discover`). Kullanıcı yoksa `--by agent` yaz; sonraki açılışta sunulur.
-7. `.agents/user-profile.md` içindeki tarzı ve öncelikleri oku. `İş sırası` satırına göre: aktif iş varsa ona devam et; yoksa sırayı mevcut duruma göre gözden geçirip `node scripts/kit.mjs queue start` ile ilkine başla. Kullanıcının bu oturumdaki isteği aktif işten farklıysa **Odak Kilidi**: `skills/odak-sira/SKILL.md` (sıraya al, elindekini bitir).
-8. Başka ajan da çalışıyorsa ya da devir varsa: `node scripts/kit.mjs session list` ve `git status --short` ile kapsamı gör; kendi kapsamını `node scripts/kit.mjs session start --agent "<ad>" --scope "<kapsam>"` ile al (çakışan kapsam reddedilir). Başka aktif oturum varsa komut sana ayrı bir çalışma ağacı (`.agentwork/worktrees/<ad>`) ve dal (`feature/<ad>`, dal stratejisinin iş dalından) açar ve yolunu yazar: **bütün düzenleme, checkpoint ve kapıları o ağaçta yap**, ana ağaca dokunma (ADR 0025). Uzak dal modunda (`sessionRemote`) kayıt klonlar arasında paylaşılır, oturum her zaman kendi dalında açılır ve checkpoint dalı uzağa gönderir (ADR 0026). Kimliği not et; kapanışta `session-close` kullanır.
+5. `CONTEXT.md` → Şu an neredeyiz, Sıradaki adım, Açık sorular; `docs/handoff.md` → yarım kalan iş. Tek cümleye indir. Ayrıntılı kontrol: `node scripts/keel.mjs context open --compact`; işe özel devir kimliği verildiyse `--handoff-id <kimlik>`.
+6. **Talimat defteri:** kullanıcının bu oturumdaki her talimatını işe başlamadan yaz: `node scripts/keel.mjs talimat add --said "<söylediği, kısaca kendi sözüyle>" --understood "<senin anladığın>" --plan "<ne yapacaksın>" --done-when "<doğrulanabilir bitti ölçütü>" --session <oturum kimliği varsa>`. Dönen kimliği (`T-YYYYMMDD-NN`) not et; anladığın talimattan farklıysa kullanıcı defterden görür. Sır, token ve parola yazma. Açık talimatlar: `talimat list --open`. Kullanıcı "öyle demedim" derse kaydı silme: `talimat duzelt <T-…> --understood "<doğrusu>"`. Rapor `Son sohbet özeti` gösteriyorsa işe başlamadan onu oku.
+6a. **Yarım oturum:** rapor `Yarım oturum` diyorsa dökümü (`.agentwork/sohbet/`), açık talimatları ve `git log`u oku. Aynı işi sürdüreceksen `node scripts/keel.mjs adim devral --note "<ne yarım kalmış>"`, bittiyse `node scripts/keel.mjs kapat`. `Yarım kapanış` diyorsa `kapat`ı sürdür.
+6b. **Seçimler:** rapor `Seçimler: N eksik` diyorsa `node scripts/keel.mjs adim list` ile gör, kullanıcıya tek mesajda sor, cevabı `adim onayla <ad> --by user` ile yaz (keşif soruları `discover`). Kullanıcı yoksa `--by agent` yaz; sonraki açılışta sunulur.
+7. `.agents/user-profile.md` içindeki tarzı ve öncelikleri oku. `İş sırası` satırına göre: aktif iş varsa ona devam et; yoksa sırayı mevcut duruma göre gözden geçirip `node scripts/keel.mjs queue start` ile ilkine başla. Kullanıcının bu oturumdaki isteği aktif işten farklıysa **Odak Kilidi**: `skills/odak-sira/SKILL.md` (sıraya al, elindekini bitir).
+8. Başka ajan da çalışıyorsa ya da devir varsa: `node scripts/keel.mjs session list` ve `git status --short` ile kapsamı gör; kendi kapsamını `node scripts/keel.mjs session start --agent "<ad>" --scope "<kapsam>"` ile al (çakışan kapsam reddedilir). Başka aktif oturum varsa komut sana ayrı bir çalışma ağacı (`.agentwork/worktrees/<ad>`) ve dal (`feature/<ad>`, dal stratejisinin iş dalından) açar ve yolunu yazar: **bütün düzenleme, checkpoint ve kapıları o ağaçta yap**, ana ağaca dokunma (ADR 0025). Uzak dal modunda (`sessionRemote`) kayıt klonlar arasında paylaşılır, oturum her zaman kendi dalında açılır ve checkpoint dalı uzağa gönderir (ADR 0026). Kimliği not et; kapanışta `session-close` kullanır.
 9. `Dal stratejisi` satırında eksik dal varsa `skills/dal-stratejisi/SKILL.md`.
 10. Açılış raporunu yaz: `Bugün:` tek cümle · `Etkilenecek dosyalar:` 1–3 yol · `İlk komut:` kopyala-çalıştır · riskler (yoksa "risk yok"). Onay beklemeden işe geç.
 <!-- @end -->
@@ -56,7 +56,7 @@ metadata:
 ## 5. Kontrol listesi
 <!-- @id:CHECKLIST @required:true -->
 - [ ] `open` çalıştı, satır ilk cevapta aynen var
-- [ ] `Denetim` ve `Kit hizası` okundu, gereği yapıldı
+- [ ] `Denetim` ve `Keel hizası` okundu, gereği yapıldı
 - [ ] `CONTEXT.md` + `docs/handoff.md` okundu
 - [ ] Paralel çalışmada kapsam `session start` ile alındı; çalışma ağacı verildiyse iş orada
 <!-- @end -->

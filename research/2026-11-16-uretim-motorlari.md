@@ -16,10 +16,10 @@
 | Doldurma | `scripts/fill.ps1:36` (`Set-TemplateBlock`) | `<!-- @id:KEY -->…<!-- @end -->` gövdesini değiştirir, işareti korur |
 | Inline yer tutucu | `templates/prd.md:2` (`{{ANS:PROJECT_NAME}}`), blok anchor `templates/prd.md:9` | İki ayrı doldurma yolu |
 | Denetim | `scripts/verify.ps1:75` (anchors), `:87` (placeholders), `:131` (parity) | Kural tablosu: `.agents/rules/audit.rules` (R08 placeholder, R09 kırık link, R10 anchor, R14 parite) |
-| Güncelleme | `scripts/sync-kit.ps1:134`, `:155-160` | Kit klasörlerini **kopyala-ez**; kopyaya özel dosya silinmez, yalnız raporlanır |
+| Güncelleme | `scripts/sync-keel.ps1:134`, `:155-160` | Keel klasörlerini **kopyala-ez**; kopyaya özel dosya silinmez, yalnız raporlanır |
 
 **Kendi hatımızdaki boşluk (dürüst kayıt):** `@required:true` bloğun gövdesinin boş olması ayrı bir kural olarak denetlenmiyor. Boşluk yalnızca `(doldurulacak` metni kalırsa yakalanıyor (`scripts/fill.ps1:200` sayaç + uyarı; `scripts/verify.ps1:87` placeholder taraması). Cevap `""` olarak gelirse blok sessizce boş kalır.
-**İkinci boşluk:** `sync-kit` sürüm farkını raporluyor ama "kopya geride" durumu CI'da **FAIL** üretmiyor (yalnız `verify.ps1` manifest kuralında WARN).
+**İkinci boşluk:** `sync-keel` sürüm farkını raporluyor ama "kopya geride" durumu CI'da **FAIL** üretmiyor (yalnız `verify.ps1` manifest kuralında WARN).
 
 ---
 
@@ -65,23 +65,23 @@ Kanıt, parça parça:
 ## 4. Ödünç alınacaklar (öncelik sırası)
 
 ### 4.1 Birinci sıra — copier'in `update` modeli (en büyük kazanç)
-Bizde `sync-kit` **kopyala-ez** (`scripts/sync-kit.ps1:155-160`); proje kit dosyasını elle düzelttiyse değişiklik sessizce kaybolur, çünkü "kopyada olup kökte olmayan" korunuyor ama **kökte değişen dosyanın projedeki yerel farkı korunmuyor**.
+Bizde `sync-keel` **kopyala-ez** (`scripts/sync-keel.ps1:155-160`); proje Keel dosyasını elle düzelttiyse değişiklik sessizce kaybolur, çünkü "kopyada olup kökte olmayan" korunuyor ama **kökte değişen dosyanın projedeki yerel farkı korunmuyor**.
 copier'in akışı: eski cevaplarla **yeniden üret** → mevcut projeyle **diff al** → yeni şablonu uygula → diff'i geri uygula; çakışmada `--conflict rej` (`.rej` dosyaları) veya `--conflict inline` (git benzeri işaretler).
-**Bizde nereye oturur:** `.answers/<id>.json` zaten cevap kaydı olarak var; eksik olan (a) üretilen çıktının hangi kit sürümüyle üretildiğinin dosya bazında kaydı, (b) üç yönlü diff, (c) çakışma politikası. `sync-kit -DryRun` bu akışın iskeleti sayılabilir.
+**Bizde nereye oturur:** `.answers/<id>.json` zaten cevap kaydı olarak var; eksik olan (a) üretilen çıktının hangi Keel sürümüyle üretildiğinin dosya bazında kaydı, (b) üç yönlü diff, (c) çakışma politikası. `sync-keel -DryRun` bu akışın iskeleti sayılabilir.
 **Maliyet/risk:** PowerShell 5.1'de `git merge-file` çağırmak en pratik yol (git zaten var sayılıyor); yoksa saf PS ile diff yazmak kırılgan.
 
 ### 4.2 İkinci sıra — cruft'un `check` + `diff --exit-code` disiplini
 `cruft check` geride kalmış projede **exit 1** veriyor, CI'a giriyor; `cruft diff --exit-code` yerel sapmayı yakalıyor; `skip` listesi dosya bazında "güncelleme dışı" tutuyor.
-**Bizde nereye oturur:** `verify.ps1` manifest kuralı sürüm farkını yalnız **WARN** veriyor; `-Strict` ile FAIL'e çevrilebilir. Ayrıca `sync-kit.ps1 -DryRun` şu an fark varsa da `exit 0` dönüyor — CI kapısı olarak kullanılamıyor. Bu tek satırlık politika değişikliği en düşük maliyetli iyileştirme.
-**Bizde karşılığı olan ama eksik olan:** cruft'un `skip` listesi = bizim "AGENTS.md/CONTEXT.md taşınmaz" kuralı; ama bizde bu kural **kod içinde sabit** (`scripts/sync-kit.ps1:30`), bildirime dayalı değil.
+**Bizde nereye oturur:** `verify.ps1` manifest kuralı sürüm farkını yalnız **WARN** veriyor; `-Strict` ile FAIL'e çevrilebilir. Ayrıca `sync-keel.ps1 -DryRun` şu an fark varsa da `exit 0` dönüyor — CI kapısı olarak kullanılamıyor. Bu tek satırlık politika değişikliği en düşük maliyetli iyileştirme.
+**Bizde karşılığı olan ama eksik olan:** cruft'un `skip` listesi = bizim "AGENTS.md/CONTEXT.md taşınmaz" kuralı; ama bizde bu kural **kod içinde sabit** (`scripts/sync-keel.ps1:30`), bildirime dayalı değil.
 
 ### 4.3 Üçüncü sıra — mdschema'nın `derive` ve AST tabanlı `check`'i
 `mdschema derive README.md` mevcut dokümandan şema çıkarıyor; `check` string eşleme yerine AST kullanıyor.
-**Bizde nereye oturur:** (a) kiti sonradan benimseyen projelerde mevcut dokümandan şema taslağı üretmek = göç yolu; (b) `verify.ps1` şu an regex/`Contains` ile çalışıyor (`verify.ps1:75` anchors, `:87` placeholders, `:131` parity), kod span'i temizleme hilesi (`scripts/verify.ps1:99`, `:159`) AST'nin yokluğundan. Bu bizim "bildiğimiz tuzak" maddesinin de kökü.
+**Bizde nereye oturur:** (a) Keel'i sonradan benimseyen projelerde mevcut dokümandan şema taslağı üretmek = göç yolu; (b) `verify.ps1` şu an regex/`Contains` ile çalışıyor (`verify.ps1:75` anchors, `:87` placeholders, `:131` parity), kod span'i temizleme hilesi (`scripts/verify.ps1:99`, `:159`) AST'nin yokluğundan. Bu bizim "bildiğimiz tuzak" maddesinin de kökü.
 
 ### 4.4 Küçük ama ucuz — Yeoman Conflicter'ın dosya başına menüsü
 `dryRun`, `force`, `bail`, `ignoreWhitespace` seçenekleri ve çakışmada **dosya bazında diff/skip/force** (`Conflicter.checkForCollision` → `identical/create/skip/force`).
-**Bizde nereye oturur:** `sync-kit -DryRun` çıktısı şu an sayı veriyor ("yeni/güncel/aynı"); dosya adı + diff göstermiyor. Dry-run çıktısını dosya listesine çevirmek, 4.1'e geçmeden önceki ara adım.
+**Bizde nereye oturur:** `sync-keel -DryRun` çıktısı şu an sayı veriyor ("yeni/güncel/aynı"); dosya adı + diff göstermiyor. Dry-run çıktısını dosya listesine çevirmek, 4.1'e geçmeden önceki ara adım.
 
 ---
 

@@ -1,5 +1,5 @@
 // arsiv.mjs — sürüme göre kayıt arşivi (ADR 0050).
-//   node <bin>/kit.mjs arsiv <sürüm> [--dry-run]     sprint close sürüm çıkarırken kendisi çağırır
+//   node <bin>/keel.mjs arsiv <sürüm> [--dry-run]     sprint close sürüm çıkarırken kendisi çağırır
 // Kapanmış talimatlar ve biten işler `.agents/arsiv/<sürüm>/` altına taşınır; açık olanlar yerinde kalır.
 // Kimlik değişmez. Defteri okuyan kapılar arşivi de okur (talimat.mjs loadLedger, graph.mjs).
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';

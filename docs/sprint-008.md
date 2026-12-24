@@ -1,4 +1,4 @@
-<!-- template: sprint | schema: sprint | üretim: scripts/kit.mjs new-template -->
+<!-- template: sprint | schema: sprint | üretim: scripts/keel.mjs new-template -->
 # Sprint — SPR-008 · v0.51.0 sürümü kullanıcı onayıyla ve iki sistemde yeşil testle çıkar.
 
 - **Sprint numarası (ör. S1):** SPR-008
@@ -24,8 +24,8 @@
 ## 3. Kapılar
 <!-- @id:GATES @required:true -->
 - `node --test tests/gonderim.test.mjs tests/gonderim-kenar.test.mjs tests/sir.test.mjs tests/install.test.mjs` → yeşil
-- `node scripts/kit.mjs doc-check --strict` → TAMAM
-- `node scripts/kit.mjs alignment-test` → HİZALAMA: TAMAM
+- `node scripts/keel.mjs doc-check --strict` → TAMAM
+- `node scripts/keel.mjs alignment-test` → HİZALAMA: TAMAM
 - Tüm testler Windows ve Linux'ta ayrıca koşulur; sonuç talimat kaydına yazılır
 <!-- @end -->
 

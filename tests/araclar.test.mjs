@@ -14,7 +14,7 @@ test('her ihtiyaçta Keel yolu, her araçta lisans yazılı', () => {
 });
 
 test('ajan dış araç seçemez; kullanıcı kendi aracını, Keel yolunu ya da hiçbirini seçer', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'kit-arac-'));
+  const root = mkdtempSync(path.join(os.tmpdir(), 'keel-arac-'));
   try {
     writeFileSync(path.join(root, 'agent.config.json'), '{"kind":"project"}');
     assert.match(chooseTool(root, 'sir-tarama', { deger: 'gitleaks', why: 'x', by: 'agent' }), /kullanıcı seçer/);

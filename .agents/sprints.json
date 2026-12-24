@@ -14,11 +14,11 @@
           "ok": true
         },
         {
-          "gate": "node scripts/kit.mjs doc-check --strict",
+          "gate": "node scripts/keel.mjs doc-check --strict",
           "ok": true
         },
         {
-          "gate": "node scripts/kit.mjs alignment-test",
+          "gate": "node scripts/keel.mjs alignment-test",
           "ok": true
         },
         {
@@ -42,11 +42,11 @@
           "ok": true
         },
         {
-          "gate": "node scripts/kit.mjs doc-check --strict",
+          "gate": "node scripts/keel.mjs doc-check --strict",
           "ok": true
         },
         {
-          "gate": "node scripts/kit.mjs alignment-test",
+          "gate": "node scripts/keel.mjs alignment-test",
           "ok": true
         },
         {
@@ -70,11 +70,11 @@
           "ok": true
         },
         {
-          "gate": "node scripts/kit.mjs doc-check --strict",
+          "gate": "node scripts/keel.mjs doc-check --strict",
           "ok": true
         },
         {
-          "gate": "node scripts/kit.mjs alignment-test",
+          "gate": "node scripts/keel.mjs alignment-test",
           "ok": true
         },
         {
@@ -98,11 +98,11 @@
           "ok": true
         },
         {
-          "gate": "node scripts/kit.mjs doc-check --strict",
+          "gate": "node scripts/keel.mjs doc-check --strict",
           "ok": true
         },
         {
-          "gate": "node scripts/kit.mjs alignment-test",
+          "gate": "node scripts/keel.mjs alignment-test",
           "ok": true
         },
         {

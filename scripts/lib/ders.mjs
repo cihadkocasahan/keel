@@ -1,11 +1,11 @@
 // ders.mjs — ders defteri (ADR 0045): hatadan çıkan ders `.agents/dersler.md` dosyasına yazılır, çözüme bağlanır.
 //
-//   node <bin>/kit.mjs ders [list | check]            check: 0 temiz, 2 cevap bekleyen iz
-//   node <bin>/kit.mjs ders add --ne "<ne oldu>" --neden "<neden yakalanmadı>" --duzey <otomatik|kapi|uyari|kural>
+//   node <bin>/keel.mjs ders [list | check]            check: 0 temiz, 2 cevap bekleyen iz
+//   node <bin>/keel.mjs ders add --ne "<ne oldu>" --neden "<neden yakalanmadı>" --duzey <otomatik|kapi|uyari|kural>
 //        --cozum "<ne değişti>" --kanit "<çözüm sökülünce kırmızı olan test ya da yer>" [--iz <iz,iz>] [--keel]
-//   node <bin>/kit.mjs ders yok --iz <iz,iz> --why "<neden ders değil>"
-//   node <bin>/kit.mjs ders onayla <D-…> --by user [--note "<yer>"]   genel ders kurala dönüşür
-//   node <bin>/kit.mjs ders al <ürün klasörü>         [kit] ürünün Keel'e önerdiği dersleri öneri olarak alır
+//   node <bin>/keel.mjs ders yok --iz <iz,iz> --why "<neden ders değil>"
+//   node <bin>/keel.mjs ders onayla <D-…> --by user [--note "<yer>"]   genel ders kurala dönüşür
+//   node <bin>/keel.mjs ders al <ürün klasörü>         [keel] ürünün Keel’e önerdiği dersleri öneri olarak alır
 //
 // İz: kodun görebildiği hata belirtisi. Düzeltilen ya da yeniden açılan talimat (T-…#n) ve geri alınan commit (sha).
 // Her iz bir ders ya da "ders değil, çünkü…" cevabı ister; cevapsız iz kapanışı durdurur. Denetim künyedeki
@@ -20,7 +20,7 @@ export const LESSONS = '.agents/dersler.md';
 export const DUZEYLER = { otomatik: 'kod kendisi yapar', kapi: 'yapılmadan geçilmez', uyari: 'doğru anda hatırlatır', kural: 'yalnız yazılı kural' };
 const HEAD = `# Ders defteri
 
-> Hatadan çıkan ders ve çözümü (\`kit.mjs ders\`). Çözüm düzeyi yukarıdan seçilir: otomatik, kapı, uyarı, kural.
+> Hatadan çıkan ders ve çözümü (\`keel.mjs ders\`). Çözüm düzeyi yukarıdan seçilir: otomatik, kapı, uyarı, kural.
 > Ders çözümüyle birlikte yazılır ve kapanır; yeni kural yığını değildir. Proje adı, kişisel bilgi ve sır yazılmaz.
 `;
 const read = (p) => { try { return readFileSync(p, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n'); } catch { return ''; } };
@@ -76,7 +76,7 @@ export function addLesson(root, o) {
 
 export function runDersCli({ root, _ = [], by = '', why = '', note = '', json = false, log = console.log, err = console.error, ...o } = {}) {
   const cmd = String(_[0] ?? 'list');
-  const bin = `node ${binRel(root)}/kit.mjs`;
+  const bin = `node ${binRel(root)}/keel.mjs`;
   if (cmd === 'add') {
     const r = addLesson(root, o);
     if (r.error) { err(`ders add: ${r.error}`); return 2; }

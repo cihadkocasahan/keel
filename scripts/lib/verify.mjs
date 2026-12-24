@@ -134,9 +134,9 @@ export function verify(rootArg, { env = process.env } = {}) {
         }
       }
     },
-    // Dal stratejisi (ADR 0017): künyedeki branchStrategy geçerli mi, depo dalları ona uyuyor mu. Kit kökünde atlanır.
+    // Dal stratejisi (ADR 0017): künyedeki branchStrategy geçerli mi, depo dalları ona uyuyor mu. Keel kökünde atlanır.
     'branch-strategy'(r) {
-      try { if (JSON.parse(read(path.join(root, 'agent.config.json'))).kind === 'kit') return; } catch { /* künyesiz kök */ }
+      try { if (JSON.parse(read(path.join(root, 'agent.config.json'))).kind === 'keel') return; } catch { /* künyesiz kök */ }
       for (const f of checkBranches(root)) if (f.severity !== 'INFO') add(f.severity === 'FAIL' ? 'FAIL' : r.severity, r.id, `${r.message} — ${f.message}`, 'agent.config.json');
     },
     // Bağ haritası (ADR 0029): iş sırası, sprint, ADR, spec, plan, hikâye arasında olmayan kimliğe bağ FAIL;
@@ -242,19 +242,19 @@ export function verify(rootArg, { env = process.env } = {}) {
       const mf = path.join(root, 'agent.config.json');
       if (!existsSync(mf)) return add('WARN', r.id, r.message + ' — agent.config.json yok (init çalıştır)', 'agent.config.json');
       const m = JSON.parse(read(mf));
-      for (const fld of ['kind', 'name', 'kitVersion']) {
+      for (const fld of ['kind', 'name', 'keelVersion']) {
         if (!String(m[fld] ?? '').trim()) add(r.severity, r.id, 'Kimlik kartı alanı boş: ' + fld, 'agent.config.json');
       }
       const vf = path.join(root, '.agents/VERSION');
-      const kitVer = existsSync(vf) ? read(vf).trim() : '';
-      if (kitVer && String(m.kitVersion ?? '') !== kitVer) {
-        add('WARN', r.id, `Kit sürümü farklı: kart ${m.kitVersion ?? ''}, kit ${kitVer} → init çalıştır`, 'agent.config.json');
+      const keelVer = existsSync(vf) ? read(vf).trim() : '';
+      if (keelVer && String(m.keelVersion ?? '') !== keelVer) {
+        add('WARN', r.id, `Keel sürümü farklı: kart ${m.keelVersion ?? ''}, keel ${keelVer} → init çalıştır`, 'agent.config.json');
       }
       for (const t of [].concat(m.templates ?? [])) {
         if (!String(t ?? '').trim()) continue;
         if (!existsSync(path.join(root, 'templates', t + '.md'))) add(r.severity, r.id, 'Kartta yazan şablon yok: ' + t, 'agent.config.json');
       }
-      for (const group of ['projects', 'kits']) {
+      for (const group of ['projects', 'keels']) {
         const g = path.join(root, group);
         if (!isDir(g)) continue;
         for (const d of readdirSync(g, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort()) {
@@ -262,9 +262,9 @@ export function verify(rootArg, { env = process.env } = {}) {
           const card = path.join(g, d, 'agent.config.json');
           const where = `${group}/${d}`;
           if (!existsSync(card)) { add('WARN', r.id, 'Alt klasörde kimlik kartı yok: ' + where, where); continue; }
-          if (kitVer) {
-            const subVer = String(JSON.parse(read(card)).kitVersion ?? '');
-            if (subVer && subVer !== kitVer) add('WARN', r.id, `Kopya geride: ${where} kart ${subVer}, kök ${kitVer} → sync-kit çalıştır`, where + '/agent.config.json');
+          if (keelVer) {
+            const subVer = String(JSON.parse(read(card)).keelVersion ?? '');
+            if (subVer && subVer !== keelVer) add('WARN', r.id, `Kopya geride: ${where} kart ${subVer}, kök ${keelVer} → sync-keel çalıştır`, where + '/agent.config.json');
           }
         }
       }
@@ -304,15 +304,15 @@ export function verify(rootArg, { env = process.env } = {}) {
             if (!String(out ?? '').trim()) continue;
             if (!existsSync(path.join(root, String(out)))) add(r.severity, r.id, 'Manifest çıktısı eksik: ' + out, 'agent.config.json');
           }
-          const sk = String(card.sourceKit ?? '').trim();
+          const sk = String(card.sourceKeel ?? '').trim();
           if (sk) {
-            const kitAt = (dir) => ['scripts/kit.mjs', 'scripts/init-project.ps1'].some((s) => existsSync(path.join(dir, s)));
-            let ok = sk.startsWith('$') || existsSync(sk) || (Array.isArray(card.sourceKits) && card.sourceKits.some((d) => d && existsSync(String(d))));
-            for (const k of ['KEEL_KIT_DIR', 'AGENT_KIT_DIR']) if (!ok && env[k]) ok = kitAt(env[k]);
+            const keelAt = (dir) => ['scripts/keel.mjs', 'scripts/init-project.ps1'].some((s) => existsSync(path.join(dir, s)));
+            let ok = sk.startsWith('$') || existsSync(sk) || (Array.isArray(card.sourceKeels) && card.sourceKeels.some((d) => d && existsSync(String(d))));
+            for (const k of ['KEEL_HOME', 'AGENT_KIT_DIR']) if (!ok && env[k]) ok = keelAt(env[k]);
             const home = env.USERPROFILE || env.HOME;
-            if (!ok) { const cfg = readConfig({ env, ...(home ? { home } : {}) }); if (cfg?.kitDir) ok = kitAt(cfg.kitDir); }
-            if (!ok && home) ok = kitAt(path.join(home, '.keel')) || kitAt(path.join(home, '.agent-env-setup'));
-            if (!ok) add('WARN', r.id, 'sourceKit yolu erişilemiyor: ' + sk, 'agent.config.json');
+            if (!ok) { const cfg = readConfig({ env, ...(home ? { home } : {}) }); if (cfg?.keelDir) ok = keelAt(cfg.keelDir); }
+            if (!ok && home) ok = keelAt(path.join(home, '.keel')) || keelAt(path.join(home, '.agent-env-setup'));
+            if (!ok) add('WARN', r.id, 'sourceKeel yolu erişilemiyor: ' + sk, 'agent.config.json');
           }
         } catch (e) {
           add(r.severity, r.id, 'agent.config.json okunamadı: ' + e.message, 'agent.config.json');
@@ -338,7 +338,7 @@ export function verify(rootArg, { env = process.env } = {}) {
     // arg1: virgülle ayrık dosya/klasör (klasörde *.md taranır). Kod span'i ve link hedefi taranır.
     // Yalnız kök klasörle başlayan yollar ölçülür; <yer-tutucu>, joker ve "varsa/yoksa" geçen satırlar atlanır.
     'path-refs'(r) {
-      const ROOTS = /^(scripts|skills|teams|templates|docs|tools|specs|\.agents|\.githooks|mcp|designer|research|projects|kits)\//;
+      const ROOTS = /^(scripts|skills|teams|templates|docs|tools|specs|\.agents|\.githooks|mcp|designer|research|projects|keels)\//;
       const runtime = r.arg2.split(',').map((s) => s.trim()).filter(Boolean);
       const files = [];
       for (const item of r.arg1.split(',').map((s) => s.trim()).filter(Boolean)) {

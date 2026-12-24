@@ -10,7 +10,7 @@ metadata:
 # Rust Testing — test piramidi ve fixture'lar
 
 <!-- @profile:full -->
-> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/keel.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 <!-- @end-profile -->
 
 ## 1. Ne zaman kullanılır

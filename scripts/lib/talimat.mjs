@@ -4,13 +4,13 @@
 // satırı bu kimliğe bağlanır. Böylece bir oturum sonradan "ne istendi, ne anlaşıldı, ne yapıldı" diye
 // denetlenebilir.
 //
-//   node <bin>/kit.mjs talimat [list] [--open] [--json]
-//   node <bin>/kit.mjs talimat add --said "<söylenen>" --understood "<anlaşılan>" --plan "<plan>" --done-when "<ölçüt>" [--session <id>]
-//   node <bin>/kit.mjs talimat duzelt <T-…> --understood "<doğrusu>"   (yanlış anlaşıldıysa; ilk anlayış silinmez)
-//   node <bin>/kit.mjs talimat done <T-…> --result "<ne yapıldı>" --evidence "<commit/CI/test>"
-//   node <bin>/kit.mjs talimat ac <T-…> --note "<neden>"   (kapalı kaydı yeniden açar; önceki sonuç düzeltme satırında kalır)
-//   node <bin>/kit.mjs talimat drop <T-…> --note "<neden>"
-//   node <bin>/kit.mjs talimat check      (0 temiz, 2 bulgu)
+//   node <bin>/keel.mjs talimat [list] [--open] [--json]
+//   node <bin>/keel.mjs talimat add --said "<söylenen>" --understood "<anlaşılan>" --plan "<plan>" --done-when "<ölçüt>" [--session <id>]
+//   node <bin>/keel.mjs talimat duzelt <T-…> --understood "<doğrusu>"   (yanlış anlaşıldıysa; ilk anlayış silinmez)
+//   node <bin>/keel.mjs talimat done <T-…> --result "<ne yapıldı>" --evidence "<commit/CI/test>"
+//   node <bin>/keel.mjs talimat ac <T-…> --note "<neden>"   (kapalı kaydı yeniden açar; önceki sonuç düzeltme satırında kalır)
+//   node <bin>/keel.mjs talimat drop <T-…> --note "<neden>"
+//   node <bin>/keel.mjs talimat check      (0 temiz, 2 bulgu)
 //
 // Dosya biçimi (elle de düzenlenebilir):
 //   ## T-20261214-01 · açık
@@ -44,7 +44,7 @@ function header() {
   return [
     '# Talimat defteri',
     '',
-    '> Kullanıcı talimatlarının niyet kaydı. Ajan işe başlamadan önce her talimatı buraya yazar: söylenen, anlaşılan, plan ve bitti ölçütü (`kit.mjs talimat add`).',
+    '> Kullanıcı talimatlarının niyet kaydı. Ajan işe başlamadan önce her talimatı buraya yazar: söylenen, anlaşılan, plan ve bitti ölçütü (`keel.mjs talimat add`).',
     '> İş bitince kayda sonuç ve kanıt eklenir (`talimat done`). Commit ve CHANGELOG satırı kimliği (`T-YYYYMMDD-NN`) taşır.',
     '> Söylenen alanı kullanıcının sözünün niyet aktarımıdır (kelime kelime alıntı değil); sır, token, parola ve kişisel yol yazılmaz.',
     '',
@@ -189,7 +189,7 @@ export function talimatSummary(root) {
 }
 
 export function formatTalimatSummary(s, bin = '.agents/bin') {
-  if (!s) return `Talimat defteri: yok — işe başlamadan talimatı yaz: node ${bin}/kit.mjs talimat add --said … --understood … --plan … --done-when …`;
+  if (!s) return `Talimat defteri: yok — işe başlamadan talimatı yaz: node ${bin}/keel.mjs talimat add --said … --understood … --plan … --done-when …`;
   return `Talimat defteri: ${s.open} açık / ${s.total}${s.first ? ` (ilk: ${s.first.slice(0, 90)})` : ''}`;
 }
 

@@ -1,4 +1,4 @@
-<!-- template: handoff | şema: handoff (veya project) | üretim: node scripts/kit.mjs fill handoff -->
+<!-- template: handoff | şema: handoff (veya project) | üretim: node scripts/keel.mjs fill handoff -->
 # Handoff — {{ANS:PROJECT_NAME}}
 
 - **Tarih:** {{ANS:DATE}}

@@ -4,7 +4,7 @@
 //   karar  : ajan hazırlar ve önerir, kullanıcı onaylar; onay karar günlüğünde `surum/vX.Y.Z` kapsamıyla durur
 //   şart   : onay, doğru numara, dolu CHANGELOG, yeşil test kanıtı, eksiksiz adımlar, CI ve yükseltme beyanı
 //
-//   node <bin>/kit.mjs surum [--tag vX.Y.Z] [--kanit "<CI koşusu; yükseltme denemesi>"] [--json]
+//   node <bin>/keel.mjs surum [--tag vX.Y.Z] [--kanit "<CI koşusu; yükseltme denemesi>"] [--json]
 //
 // Salt okunur; birleştirme ve etiketi `sprint close` yapar ve aynı şartları kapı olarak uygular.
 import { spawnSync } from 'node:child_process';
@@ -16,7 +16,7 @@ import { assuranceProblems } from './guvence.mjs';
 import { readStrategy, STRATEGIES } from './branch.mjs';
 import { isAgentIdentity } from './committer.mjs';
 import { loadEntries } from './karar.mjs';
-import { binRel, isKitRoot } from './util.mjs';
+import { binRel, isKeelRoot } from './util.mjs';
 import { coordRoot } from './worktree.mjs';
 
 const git = (root, ...a) => { const r = spawnSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); return r.status === 0 ? r.stdout.trim() : null; };
@@ -67,13 +67,13 @@ export const describeCounts = (n) => [`${n.feat} özellik`, `${n.fix} düzeltme`
 export function formatUnreleased(u, bin = 'scripts') {
   if (!u) return '';
   // Sürüm dalına elle birleştirilmiş ama etiketlenmemiş iş de görünür kalır.
-  if (!Object.values(u.bekleyen).some(Boolean)) return u.oneri ? `Etiketsiz: ${describeCounts(u.toplam)} ${u.release} dalında ama sürüm etiketi yok → öneri ${u.oneri}; kararı kullanıcı verir (node ${bin}/kit.mjs surum)` : '';
-  return `Yayımlanmamış: ${describeCounts(u.bekleyen)} (${u.tag ? `${u.tag} sonrası` : 'sürüm etiketi yok'}) → öneri ${u.oneri}; kararı kullanıcı verir (node ${bin}/kit.mjs surum)`;
+  if (!Object.values(u.bekleyen).some(Boolean)) return u.oneri ? `Etiketsiz: ${describeCounts(u.toplam)} ${u.release} dalında ama sürüm etiketi yok → öneri ${u.oneri}; kararı kullanıcı verir (node ${bin}/keel.mjs surum)` : '';
+  return `Yayımlanmamış: ${describeCounts(u.bekleyen)} (${u.tag ? `${u.tag} sonrası` : 'sürüm etiketi yok'}) → öneri ${u.oneri}; kararı kullanıcı verir (node ${bin}/keel.mjs surum)`;
 }
 
 // Kullanıcı onayı her sürüm için ayrıdır; geri alınmış ya da ajan adıyla yazılmış onay sayılmaz.
 export const releaseApproval = (root, tag) => [...new Set([root, coordRoot(root)])].flatMap((r) => loadEntries(r)).find((e) => e.kind === 'onay' && !e.reversed && e.kapsam.includes(`surum/${tag}`) && e.by && !/^(ajan|agent)$/i.test(e.by) && !isAgentIdentity(e.by, '')) ?? null;
-const approvalHint = (root, tag) => `kullanıcıya sor; onaylarsa node ${binRel(root)}/kit.mjs karar add --class kullanici --what "${tag} sürümü" --kapsam surum/${tag} --approved-by "<ad>"`;
+const approvalHint = (root, tag) => `kullanıcıya sor; onaylarsa node ${binRel(root)}/keel.mjs karar add --class kullanici --what "${tag} sürümü" --kapsam surum/${tag} --approved-by "<ad>"`;
 
 // Kapı açıldıktan sonra atılmış onaysız sürüm etiketleri (elle git tag ve ön sürümler dahil).
 // Etiketler bütün deponundur: alt klasördeki proje kardeşinin etiketinden sorumlu tutulmaz.
@@ -103,15 +103,15 @@ export function releaseProblems(root, { tag = '', kanit = '' } = {}) {
   if (!releaseApproval(root, t)) out.push(`onay: ${t} için kullanıcı onayı yok${u.toplam.bozan ? ' (bozan değişiklik var, kullanıcıya açıkça söyle)' : ''} — ${approvalHint(root, t)}`);
   if (!changelogReady(root, t)) out.push('belge: CHANGELOG [Unreleased] boş');
   const k = readStamp(root).kanit;
-  if (!k || k.cikis !== 0) out.push(`test: ${k ? `son koşu kırmızı (${k.komut})` : 'koşulmuş test kanıtı yok'} — node ${binRel(root)}/kit.mjs adim kos -- <test>`);
+  if (!k || k.cikis !== 0) out.push(`test: ${k ? `son koşu kırmızı (${k.komut})` : 'koşulmuş test kanıtı yok'} — node ${binRel(root)}/keel.mjs adim kos -- <test>`);
   if (!/\bCI\b/i.test(kanit) || !/yükselt|yukselt|upgrade/i.test(kanit)) out.push('kanıt: CI sonucu ve yükseltme denemesi yazılmamış — --kanit "CI: <koşu ya da yok>; yükseltme: <deneme ya da gerekmez, neden>"');
-  if (isKitRoot(root)) {
+  if (isKeelRoot(root)) {
     const v = readFileSync(path.join(root, '.agents/VERSION'), 'utf8').trim();
     if (v !== t.replace(/^v/, '')) out.push(`numara: .agents/VERSION ${v}, sürüm ${t}`);
   }
   out.push(...closeProblems(root, { ignore: ['acilis', 'onceki', 'kapat', 'surum'] }));
   out.push(...staleSummary(root));
-  out.push(...assuranceProblems(root, { since: u.tag, kanit, kit: isKitRoot(root), linux: readStamp(root).linux }));
+  out.push(...assuranceProblems(root, { since: u.tag, kanit, keel: isKeelRoot(root), linux: readStamp(root).linux }));
   return out;
 }
 

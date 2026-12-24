@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
+  "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
   "queueLastId": 56,
   "nodes": [
     {
@@ -671,8 +671,8 @@
     {
       "id": "Q-055",
       "type": "queue",
-      "title": "kit→keel markalaşma: iç tanım 'kit' kalır, major sürümde alias'lı geçiş (kit.mjs, kit.lock.json, payload metinleri)",
-      "status": "later",
+      "title": "Keel→keel markalaşma: iç tanım 'Keel' kalır, major sürümde alias'lı geçiş (keel.mjs, keel.lock.json, payload metinleri)",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {
@@ -692,7 +692,7 @@
     {
       "id": "SPR-002",
       "type": "sprint",
-      "title": "SPR-002 · Çalışma modu ve onay gerekip gerekmediği kitte kuralla belirlenir; verilen onay kayda girer ve tekrar sorulmaz.",
+      "title": "SPR-002 · Çalışma modu ve onay gerekip gerekmediği Keel'de kuralla belirlenir; verilen onay kayda girer ve tekrar sorulmaz.",
       "status": "planned",
       "path": "docs/sprint-002.md"
     },

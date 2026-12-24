@@ -65,7 +65,7 @@ Yükleme sırası genişten özele doğru, hepsi **birleştirilir** (biri diğer
 - Ayarlanabilir: `/config` → *Project instructions*; veya `~/.claude/settings.json` içinde `pluginConfigs["cc-plugin-agents-md@builtin"].options.instructionFiles` (`claude-md-and-agents-md` her ikisini de okur).
 - **Kanıt:** <https://code.claude.com/docs/en/memory> → `## AGENTS.md`, `When Claude Code reads AGENTS.md`, `Choose which instruction files load`.
 
-> **Kit için kritik sonuç:** Repoda tek bir `CLAUDE.md` belirmesi, `AGENTS.md`'yi Claude Code için **sessizce devre dışı bırakır**. Bu, tespit edilmesi gereken bir "kayma" durumudur (shim üretmeden uyarılabilir).
+> **Keel için kritik sonuç:** Repoda tek bir `CLAUDE.md` belirmesi, `AGENTS.md`'yi Claude Code için **sessizce devre dışı bırakır**. Bu, tespit edilmesi gereken bir "kayma" durumudur (shim üretmeden uyarılabilir).
 
 ### 2.4 Skill dizini ve frontmatter
 | Konum | Yol |
@@ -201,7 +201,7 @@ Açık bir öncelik zinciri var:
 - **Doküman çelişkisi (kayda geçti):** `docs/cli/gemini-md.md` → `context.fileName` (nesne biçimi); `docs/cli/configuration.md` → üst düzey `contextFileName` (string). **Şema dosyası hakem:** `schemas/settings.schema.json` içinde `contextFileName` **0** kez, `context.fileName` **1** kez geçiyor ve `fileName` "The name of the context file or files to load into memory" olarak tanımlı. Yani kanonik anahtar `context.fileName`; `configuration.md` bu noktada eski.
 - **Kanıt:** <https://github.com/google-gemini/gemini-cli/blob/main/schemas/settings.schema.json>; <https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/configuration.md> → `contextFileName`.
 
-> **Kit için sonuç:** Gemini CLI'da `AGENTS.md`'yi okutmak **shim dosyası gerektirmiyor** — tek satır ayar (`context.fileName` dizisine ekleme). ADR 0001 ile çelişmez; ama varsayılan olarak okunmadığı için skill'in bunu **elle kurması/uyarması** gerekir.
+> **Keel için sonuç:** Gemini CLI'da `AGENTS.md`'yi okutmak **shim dosyası gerektirmiyor** — tek satır ayar (`context.fileName` dizisine ekleme). ADR 0001 ile çelişmez; ama varsayılan olarak okunmadığı için skill'in bunu **elle kurması/uyarması** gerekir.
 
 ### 5.4 Skill dizini ve frontmatter
 | Kapsam | Konum | Öncelik |
@@ -233,9 +233,9 @@ Açık bir öncelik zinciri var:
 | `.claude/skills/<ad>/SKILL.md` | ❌ | ✅ | ❌ | ✅ |
 | `.gemini/skills/<ad>/SKILL.md` | ❌ | ❌ | ✅ | ❌ |
 | `.github/skills/<ad>/SKILL.md` | ❌ | ✅ | ❌ | ❌ |
-| kitin bugünkü `skills/<ad>/SKILL.md` | ❌ | ❌ | ❌ | ❌ |
+| Keel'in bugünkü `skills/<ad>/SKILL.md` | ❌ | ❌ | ❌ | ❌ |
 
-**Okuma:** Kitin bugünkü `skills/` dizini **dört platformun hiçbiri tarafından otomatik okunmuyor** — kit oraya kendi üretim hattı olarak bakıyor (`new-skill.ps1` vb.), ajanlar ise platform dizinlerine bakıyor. Aradaki köprüyü kuran tek ortak ad `.agents/skills`.
+**Okuma:** Keel'in bugünkü `skills/` dizini **dört platformun hiçbiri tarafından otomatik okunmuyor** — Keel oraya kendi üretim hattı olarak bakıyor (`new-skill.ps1` vb.), ajanlar ise platform dizinlerine bakıyor. Aradaki köprüyü kuran tek ortak ad `.agents/skills`.
 
 **Sonuç:** ADR 0001'in "shim yok" ilkesiyle uyumlu tek çok-platformlu skill kökü `.agents/skills`. Claude Code bu kökü okumadığı için orada iki seçenek kalıyor: (a) skill'i Claude Code'da `--add-dir`/`.claude/skills` üzerinden ayrı kurmak, (b) Claude Code'da skill'in "yok" durumunu kabul edip yalnız `AGENTS.md` sözleşmesiyle çalışmak. Bu bir karar; bu rapor karar vermiyor.
 
@@ -245,8 +245,8 @@ Açık bir öncelik zinciri var:
 |---|---|---|---|
 | 1 | Codex dokümanı kullanıcı skill dizini olarak yalnız `$HOME/.agents/skills` diyor; bu makinede `~/.codex/skills` altında 500+ skill var | <https://developers.openai.com/codex/skills> vs. `$env:USERPROFILE\.codex\skills` | **Doğrulanamadı.** Yerel dizin bir marketplace/plugin artığı olabilir; Codex'in onu taradığına dair doküman yok. Skill tespiti bu yola güvenmemeli. |
 | 2 | Gemini `contextFileName` vs `context.fileName` | §5.3 | Kanonik olan `context.fileName` (şema). Doküman çelişkisi yazıldı. |
-| 3 | Kitin `skills/` dizini hiçbir platformda okunmuyor | §6 tablosu | Tasarım boşluğu; yeni skill'in gündemine girmeli. |
-| 4 | `AGENTS.override.md` üç platformda farklı anlamda | Claude Code: **okunmaz** (<https://code.claude.com/docs/en/memory>); Codex: aynı dizinde `AGENTS.md`'yi **ezer** (<https://developers.openai.com/codex/guides/agents-md>); Copilot/Gemini: dokümanda yok | Ortak ada sahip dosya, üç farklı davranış. Kit bu adı kullanmamalı. |
+| 3 | Keel'in `skills/` dizini hiçbir platformda okunmuyor | §6 tablosu | Tasarım boşluğu; yeni skill'in gündemine girmeli. |
+| 4 | `AGENTS.override.md` üç platformda farklı anlamda | Claude Code: **okunmaz** (<https://code.claude.com/docs/en/memory>); Codex: aynı dizinde `AGENTS.md`'yi **ezer** (<https://developers.openai.com/codex/guides/agents-md>); Copilot/Gemini: dokümanda yok | Ortak ada sahip dosya, üç farklı davranış. Keel bu adı kullanmamalı. |
 | 5 | Bu makinede `~/.claude` yok | `Test-Path $env:USERPROFILE\.claude` → False | Claude Code kurulu değil; §2'nin tamamı doküman kanıtına dayanıyor, yerel gözleme değil. |
 | 6 | Gemini CLI ayar dizinini değiştiren env değişkeni | 3 dokümanda 0 sonuç | Yok kabul edildi; "doğrulanamadı" değil, "dokümante değil". |
 
@@ -262,7 +262,7 @@ Açık bir öncelik zinciri var:
 | `GEMINI.md` + `~/.gemini/settings.json` | Gemini CLI | Orta (dolaylı marker) |
 | `.agents/skills` varlığı | Codex / Copilot / Gemini **ortak** | Yüksek ama **ayırt edici değil** |
 
-**Pratik sonuç:** Env tek başına platform ayrımı için yeterli değil (özellikle Gemini). Skill, klasör ağacı + marker dosyası + (varsa) env üçlüsünü birlikte değerlendirmeli; hiçbiri kesin değilse "bilinmiyor" demeli — uydurmamalı (kitin R3 kuralı).
+**Pratik sonuç:** Env tek başına platform ayrımı için yeterli değil (özellikle Gemini). Skill, klasör ağacı + marker dosyası + (varsa) env üçlüsünü birlikte değerlendirmeli; hiçbiri kesin değilse "bilinmiyor" demeli — uydurmamalı (Keel'in R3 kuralı).
 
 ## 9. Kaynaklar
 

@@ -2,4 +2,4 @@
 
 ## [Unreleased]
 
-- İlk `lite` agentic harness kurulumu (Keel kit).
+- İlk `lite` agentic harness kurulumu (Keel Keel).

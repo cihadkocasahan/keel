@@ -7,11 +7,11 @@ on:
   pull_request:
 
 jobs:
-  kit:
+  keel:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
-        # adopt, eski projelerdeki kit kopyalarını kitin Git geçmişiyle tanır (tests/adopt.test.mjs).
+        # adopt, eski projelerdeki keel kopyalarını Keel'in Git geçmişiyle tanır (tests/adopt.test.mjs).
         with:
           fetch-depth: 0
       # node --test glob deseni Node 21+ ister; runner'ın varsayılan Node 20'si dosyaları bulamaz.
@@ -19,14 +19,14 @@ jobs:
         with:
           node-version: 22
 
-      - name: Verify kit (strict)
+      - name: Verify keel (strict)
         shell: powershell
         run: .\scripts\verify.ps1 -Strict
 
       # Depo proje kopyası taşımaz (ADR 0016 dilim 5); adım sarmalayıcının kendisini sınar.
-      - name: sync-kit wrapper (dry run)
+      - name: sync-keel wrapper (dry run)
         shell: powershell
-        run: .\scripts\sync-kit.ps1 -DryRun
+        run: .\scripts\sync-keel.ps1 -DryRun
 
       - name: Index is up to date
         shell: powershell
@@ -65,16 +65,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-        # adopt, eski projelerdeki kit kopyalarını kitin Git geçmişiyle tanır (tests/adopt.test.mjs).
+        # adopt, eski projelerdeki keel kopyalarını Keel'in Git geçmişiyle tanır (tests/adopt.test.mjs).
         with:
           fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: Verify kit with Node (strict)
-        run: node scripts/kit.mjs verify --strict
+      - name: Verify keel with Node (strict)
+        run: node scripts/keel.mjs verify --strict
       - name: Opening report
-        run: node scripts/kit.mjs open --task "smoke"
+        run: node scripts/keel.mjs open --task "smoke"
       - name: Node tests
         run: |
           node --test --import ./tests/yalit.mjs "tests/*.test.mjs"

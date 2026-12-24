@@ -4,7 +4,7 @@
   "template": "templates/handoff.md",
   "output": "docs/handoff.md",
   "questions": [
-    { "id": "PROJECT_NAME", "prompt": "Proje / kit adı", "type": "text", "required": true, "default": "" },
+    { "id": "PROJECT_NAME", "prompt": "Proje / keel adı", "type": "text", "required": true, "default": "" },
     { "id": "DATE", "prompt": "Tarih", "type": "date", "required": true, "default": "" },
     { "id": "LAST_WORK", "prompt": "Son yapılan iş (tek cümle)", "type": "text", "required": true, "default": "" },
     { "id": "DONE", "prompt": "Biten işler (kanıtıyla: dosya/komut)", "type": "multiline", "required": true, "default": "" },

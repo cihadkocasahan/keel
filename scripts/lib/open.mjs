@@ -9,10 +9,11 @@ import { loadSessions, pathWithin, sessionTree } from './session.mjs';
 import { verify } from './verify.mjs';
 import { checkBranches, readStrategy } from './branch.mjs';
 import { LOCK_PATH, lockStatus, readLock, validateLock } from './lock.mjs';
-import { findKit, isKitRoot, kitVersionAt, versionNewer } from './util.mjs';
+import { findKeel, isKeelRoot, keelVersionAt, versionNewer } from './util.mjs';
 import { findMem0, memoryLine } from './memory-sink.mjs';
 import { formatSummary, queueSummary } from './queue.mjs';
 import { activeLinks } from './graph.mjs';
+import { normalizeCard } from './card.mjs';
 import { chatHookError, latestSummary } from './sohbet.mjs';
 import { chatLevel } from './tools.mjs';
 import { identityLine } from './kimlik.mjs';
@@ -144,7 +145,7 @@ function platform(env) {
 
 export function open(rootArg, { task = '', env = process.env, home } = {}) {
   const root = path.resolve(rootArg);
-  const card = json(path.join(root, 'agent.config.json')) || {};
+  const card = normalizeCard(json(path.join(root, 'agent.config.json'))) || {};
   const wf = json(path.join(root, '.agents/project-workflow.json')) || {};
   const stack = String(wf.stack || card.stack || '').trim();
   const missing = [];
@@ -164,18 +165,18 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
   const adapter = plat && existsSync(path.join(root, '.agents/adapters', plat.name + '.md')) ? `.agents/adapters/${plat.name}.md` : '';
   const v = verify(root, { env });
   const q = openQuestions(ctx);
-  const lock = kitLock(root);
-  // Projeyi kuran kit daha yeni bir sürümdeyse ajan yükseltmeyi buradan görür (ADR 0016).
-  let kitUpdate = null;
-  if (!isKitRoot(root) && card.kind !== 'kit') {
-    const kit = findKit(root, env);
-    const avail = kit ? kitVersionAt(kit) : '';
-    const have = (lock && lock.version) || card.kitVersion || '';
-    if (avail && versionNewer(avail, have)) kitUpdate = { from: have, to: avail, kit };
+  const lock = keelLock(root);
+  // Projeyi kuran keel daha yeni bir sürümdeyse ajan yükseltmeyi buradan görür (ADR 0016).
+  let keelUpdate = null;
+  if (!isKeelRoot(root) && card.kind !== 'keel') {
+    const keel = findKeel(root, env);
+    const avail = keel ? keelVersionAt(keel) : '';
+    const have = (lock && lock.version) || card.keelVersion || '';
+    if (avail && versionNewer(avail, have)) keelUpdate = { from: have, to: avail, keel };
   }
 
   // Proje tarifi (ADR 0020): lite init soru sormaz; hedef/alan/bitiş ölçütü kaydı yoksa ilk açılışta proje-tarifi.
-  const thinBrief = !isKitRoot(root) && card.kind !== 'kit' && !card.brief && !card.answers && !/^## Proje tarifi/m.test(ctx);
+  const thinBrief = !isKeelRoot(root) && card.kind !== 'keel' && !card.brief && !card.answers && !/^## Proje tarifi/m.test(ctx);
   if (!stack) missing.push('stack [?]');
   if (q === null && ctx) missing.push('CONTEXT "## Açık sorular" bölümü');
 
@@ -188,25 +189,25 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
 
   const sess = sessionReport(root);
 
-  // Q-011: ilk kurulumdan sonraki ilk oturumda ve her kit sürümü değişiminde repo taranır;
+  // Q-011: ilk kurulumdan sonraki ilk oturumda ve her keel sürümü değişiminde repo taranır;
   // eksik ekip/alt-ajan/pack önerileri capabilities.json + iş sırasına 'kaynak: keşif' ile düşer.
   let kesif = { pending: [] };
   if (card.kind === 'project') {
-    try { kesif = kesifIfStale(root, { kitVersion: card.kitVersion || '', env }); }
+    try { kesif = kesifIfStale(root, { keelVersion: card.keelVersion || '', env }); }
     catch { kesif = { pending: pendingSuggestions(root) }; }
   }
 
   return {
-    root, kitVersion: card.kitVersion || '', profile: card.profile || card.kind || '', stack,
+    root, keelVersion: card.keelVersion || '', profile: card.profile || card.kind || '', stack,
     platform: plat, adapter,
     skills: { total: skills.length, matches: matches.slice(0, 3) },
     team: teamName, independentStages: indepStages,
     openQuestions: q, next: nextStep(ctx),
     verify: { fail: v.fail, warn: v.warn, findings: v.findings },
     lock,
-    kitUpdate,
+    keelUpdate,
     yuk: loadLine(startLoad(root)),
-    yeniSurum: newRelease(isKitRoot(root) ? root : findKit(root, env), { env, home }),
+    yeniSurum: newRelease(isKeelRoot(root) ? root : findKeel(root, env), { env, home }),
     memory: findMem0({ root, env, home: home ?? env.USERPROFILE ?? env.HOME }),
     branch: { strategy: readStrategy(root).name ?? 'geçersiz', notes: checkBranches(root).filter((f) => f.severity === 'INFO').map((f) => f.message) },
     briefMissing: thinBrief,
@@ -229,8 +230,8 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
   };
 }
 
-// Kit kilidi (ADR 0016): yok | geçersiz | temiz | sapma. Kit kökünde kilit beklenmez.
-function kitLock(root) {
+// Keel kilidi (ADR 0016): yok | geçersiz | temiz | sapma. Keel kökünde kilit beklenmez.
+function keelLock(root) {
   const card = json(path.join(root, 'agent.config.json')) || {};
   if (card.kind && card.kind !== 'project') return null;
   let lock;
@@ -238,7 +239,7 @@ function kitLock(root) {
   if (!lock) return { state: 'none' };
   if (validateLock(lock).length) return { state: 'invalid' };
   const drift = lockStatus(root, lock).filter((e) => e.state !== 'clean');
-  return { state: drift.length ? 'drift' : 'clean', version: lock.kit.version, drift: drift.map((e) => e.path) };
+  return { state: drift.length ? 'drift' : 'clean', version: lock.keel.version, drift: drift.map((e) => e.path) };
 }
 
 const STALE_HOURS = 4;
@@ -283,7 +284,7 @@ export function formatOpen(r) {
   if (r.verify.fail) eksik.push(`verify ${r.verify.fail} FAIL`);
   if (r.openQuestions) eksik.push(`${r.openQuestions} açık soru`);
   const lines = [];
-  lines.push(`open: ${r.root}  (kit ${r.kitVersion || '?'} · profil ${r.profile || '?'})`);
+  lines.push(`open: ${r.root}  (keel ${r.keelVersion || '?'} · profil ${r.profile || '?'})`);
   if (r.kimlik) lines.push(r.kimlik);
   lines.push(`Platform: ${r.platform ? `${r.platform.name} (${r.platform.evidence})${r.adapter ? ' → ' + r.adapter : ''}` : 'belirlenmedi → .agents/adapters/README.md tablosundan kendi adaptörünü oku'}`);
   const d = r.modeDecide || { effective: 'tek-ajan', mod: 'tek-ajan', reason: '', parts: [] };
@@ -295,20 +296,20 @@ export function formatOpen(r) {
   lines.push(`Stack: ${r.stack || '[?]'} / Skill: ${skill} / Ekip: ${team} / Mod: ${modText}; Review/Release → ekip + bağımsız inceleme / Eksik: ${eksik.length ? eksik.join('; ') : 'yok'}`);
   if (r.lock) {
     const l = r.lock;
-    lines.push('Kit kilidi: ' + (l.state === 'none' ? `yok (${LOCK_PATH}) — eski düzen; node <kit>/scripts/kit.mjs upgrade <proje> --dry-run (kilitsizse adopt yapar)`
-      : l.state === 'invalid' ? `GEÇERSİZ (${LOCK_PATH}) — elle düzenleme; kit kökünden yeniden yaz`
+    lines.push('Keel kilidi: ' + (l.state === 'none' ? `yok (${LOCK_PATH}) — eski düzen; node <keel>/scripts/keel.mjs upgrade <proje> --dry-run (kilitsizse adopt yapar)`
+      : l.state === 'invalid' ? `GEÇERSİZ (${LOCK_PATH}) — elle düzenleme; keel kökünden yeniden yaz`
       : l.state === 'clean' ? `${l.version} · temiz`
-      : `${l.version} · SAPMA ${l.drift.length} dosya (${l.drift.slice(0, 3).join(', ')}${l.drift.length > 3 ? ', …' : ''}) — kit dosyasını elle değiştirme; node ${existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts'}/kit.mjs status`));
+      : `${l.version} · SAPMA ${l.drift.length} dosya (${l.drift.slice(0, 3).join(', ')}${l.drift.length > 3 ? ', …' : ''}) — keel dosyasını elle değiştirme; node ${existsSync(path.join(r.root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts'}/keel.mjs status`));
   }
-  if (r.kitUpdate) {
-    const bin = existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts';
-    lines.push(`Kit güncellemesi: ${r.kitUpdate.from || '?'} → ${r.kitUpdate.to} — node ${bin}/kit.mjs upgrade --dry-run, sonra --dry-run olmadan; manual / .kit-new satırlarını çöz`);
+  if (r.keelUpdate) {
+    const bin = existsSync(path.join(r.root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts';
+    lines.push(`Keel güncellemesi: ${r.keelUpdate.from || '?'} → ${r.keelUpdate.to} — node ${bin}/keel.mjs upgrade --dry-run, sonra --dry-run olmadan; manual / .keel-new satırlarını çöz`);
   }
   if (r.yuk) lines.push(r.yuk);
-  if (r.yeniSurum) lines.push(`Yeni Keel sürümü: ${r.yeniSurum.from} → ${r.yeniSurum.to} — kullanıcıya söyle; isterse kit klasöründe git pull, sonra projede upgrade --dry-run (kapat: KEEL_SURUM_KONTROL=0)`);
+  if (r.yeniSurum) lines.push(`Yeni Keel sürümü: ${r.yeniSurum.from} → ${r.yeniSurum.to} — kullanıcıya söyle; isterse keel klasöründe git pull, sonra projede upgrade --dry-run (kapat: KEEL_SURUM_KONTROL=0)`);
   if (r.memory) lines.push(memoryLine(r.memory));
   if (r.branch) lines.push(`Dal stratejisi: ${r.branch.strategy}${r.branch.notes.length ? ' — ' + r.branch.notes.join('; ') + ' (align --apply --normalize-branches)' : ''}`);
-  const waiting = formatUnreleased(r.yayim, existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts');
+  const waiting = formatUnreleased(r.yayim, existsSync(path.join(r.root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts');
   if (waiting) lines.push(waiting);
   if (r.committer) lines.push(`Committer: ${formatStatus(r.committer.status, r.committer.machine, r.committer.foreign)}`);
   lines.push(`Denetim: verify ${r.verify.fail ? 'BAŞARISIZ' : 'TAMAM'} (${r.verify.fail} FAIL, ${r.verify.warn} WARN)`);
@@ -317,10 +318,10 @@ export function formatOpen(r) {
   // ADR 0023: odak kilidi kalıcı sırada; ajan yeni isteği sıraya alır, aktif iş bitmeden konuyu değiştirmez.
   if (r.kesif?.pending?.length) {
     const ks = r.kesif.pending.slice(0, 3).map((e) => `${e.kind}:${e.name}`).join(', ');
-    lines.push(`Keşif: ${r.kesif.pending.length} öneri (${ks}${r.kesif.pending.length > 3 ? ', …' : ''}) — ayrıntı: kit.mjs kesif list`);
+    lines.push(`Keşif: ${r.kesif.pending.length} öneri (${ks}${r.kesif.pending.length > 3 ? ', …' : ''}) — ayrıntı: keel.mjs kesif list`);
   }
-  if (r.queue) lines.push(formatSummary(r.queue, { bin: existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts', skill: existsSync(path.join(r.root, 'skills/odak-sira/SKILL.md')) }));
-  if (r.links) lines.push(`Bağlar: ${r.links.id} → ${r.links.out.length ? r.links.out.join(', ') : 'bağ yok (queue link aktif <kimlik>)'}${r.links.in.length ? ` · ona bağlı: ${r.links.in.join(', ')}` : ''} ${r.links.warns ? ` · ${r.links.warns} bağ uyarısı (kit.mjs graph check)` : ''} — ayrıntı: kit.mjs graph --format toon --focus ${r.links.id}`);
+  if (r.queue) lines.push(formatSummary(r.queue, { bin: existsSync(path.join(r.root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts', skill: existsSync(path.join(r.root, 'skills/odak-sira/SKILL.md')) }));
+  if (r.links) lines.push(`Bağlar: ${r.links.id} → ${r.links.out.length ? r.links.out.join(', ') : 'bağ yok (queue link aktif <kimlik>)'}${r.links.in.length ? ` · ona bağlı: ${r.links.in.join(', ')}` : ''} ${r.links.warns ? ` · ${r.links.warns} bağ uyarısı (keel.mjs graph check)` : ''} — ayrıntı: keel.mjs graph --format toon --focus ${r.links.id}`);
   // R14: oturum kapalıysa yazımdan önce oturum açılması önerilir (otOMatik açılmaz — ajan kararı).
   if (r.sessionActive === 0) lines.push('Oturum: yok — R14: ilk yazımdan önce session open + session start önerilir (keel session open --task "<istek>"; ardından session start --agent <ad> --scope <yollar>)');
   else if (r.sessionActive > 1) lines.push(`Oturum: ${r.sessionActive} aktif`);
@@ -334,56 +335,56 @@ export function formatOpen(r) {
     }
     if (r.stale.length > 3) lines.push(`  … ${r.stale.length - 3} bayat oturum daha (session list)`);
   }
-  if (r.talimat !== undefined) lines.push(formatTalimatSummary(r.talimat, existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts'));
+  if (r.talimat !== undefined) lines.push(formatTalimatSummary(r.talimat, existsSync(path.join(r.root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts'));
   if (r.yarim) lines.push(`Yarım oturum: ${r.yarim} — dökümü (.agentwork/sohbet/), açık talimatları ve git log'u oku; sonra adim devral --note "<ne yarım kalmış>" ya da kapat. Karar verilmeden checkpoint geçmez`);
-  if (r.kapanis) lines.push(`Yarım kapanış: ${r.kapanis.bitti.length} halka tamam (${r.kapanis.bitti.at(-1) ?? 'başta'}) — sürdür: kit.mjs kapat`);
-  if (r.adim?.open.length) lines.push(`Seçimler: ${r.adim.open.length} eksik / ${r.adim.choices} — ${r.adim.open.slice(0, 6).join(', ')}${r.adim.open.length > 6 ? ' …' : ''}. Kullanıcıya sor, kaydet (kit.mjs adim list); kapanış ve sürüm bunlarla kapanmaz`);
-  if (r.adim?.agent.length) lines.push(`Ajanın seçtiği, kullanıcıya sunulacak: ${r.adim.agent.join(', ')} (onay: kit.mjs adim onayla <ad> --by user)`);
+  if (r.kapanis) lines.push(`Yarım kapanış: ${r.kapanis.bitti.length} halka tamam (${r.kapanis.bitti.at(-1) ?? 'başta'}) — sürdür: keel.mjs kapat`);
+  if (r.adim?.open.length) lines.push(`Seçimler: ${r.adim.open.length} eksik / ${r.adim.choices} — ${r.adim.open.slice(0, 6).join(', ')}${r.adim.open.length > 6 ? ' …' : ''}. Kullanıcıya sor, kaydet (keel.mjs adim list); kapanış ve sürüm bunlarla kapanmaz`);
+  if (r.adim?.agent.length) lines.push(`Ajanın seçtiği, kullanıcıya sunulacak: ${r.adim.agent.join(', ')} (onay: keel.mjs adim onayla <ad> --by user)`);
   if (r.adim && !r.adim.enforce) lines.push('UYARI: zorunlu kapılar kapalı (agent.config.json → sdlc.enforce)');
-  if (r.ders?.iz || r.ders?.oneri) lines.push(`Ders defteri: ${r.ders.iz} cevap bekleyen iz, ${r.ders.oneri} kullanıcı onayı bekleyen öneri (kit.mjs ders)`);
+  if (r.ders?.iz || r.ders?.oneri) lines.push(`Ders defteri: ${r.ders.iz} cevap bekleyen iz, ${r.ders.oneri} kullanıcı onayı bekleyen öneri (keel.mjs ders)`);
   if (r.kayit?.level) {
-    const hint = { otomatik: ' — her yanıtta, yerel ve maskeli', hatırlatmalı: ' — bu araç kayıt yolunu vermiyor; kararları özete kendin yaz, kapat denetler', 'hook kurulu değil': ' — kit.mjs upgrade kurar' }[r.kayit.level] ?? '';
+    const hint = { otomatik: ' — her yanıtta, yerel ve maskeli', hatırlatmalı: ' — bu araç kayıt yolunu vermiyor; kararları özete kendin yaz, kapat denetler', 'hook kurulu değil': ' — keel.mjs upgrade kurar' }[r.kayit.level] ?? '';
     lines.push(`Sohbet kaydı: ${r.kayit.level}${hint}${r.kayit.error ? ` · [UYARI] son yazım başarısız: ${r.kayit.error}` : ''}`);
   }
   if (r.sohbet) lines.push(`Son sohbet özeti: ${r.sohbet} — kararlar, açık sorular ve kalınan yer; işe başlamadan oku`);
   // Q-008: son çalışma zamanı kararları — ajan kararları kullanıcıya sunulur, geri alma karar günlüğünden.
   if (r.kararlar?.length) {
     lines.push(`Kararlar: ${r.kararlar.map((k) => `${k.id} ${k.kind === 'onay' ? 'onay' : 'ajan kararı'}${k.reversed ? ' (geri alındı)' : ''} — ${k.what}`).join(' · ')}`);
-    lines.push('  geri al: node <bin>/kit.mjs karar geri-al <K-NNN> --why "<neden>" · yeni: karar add --class ajan|kullanici');
+    lines.push('  geri al: node <bin>/keel.mjs karar geri-al <K-NNN> --why "<neden>" · yeni: karar add --class ajan|kullanici');
   }
   if (r.briefMissing && existsSync(path.join(r.root, 'skills/proje-tarifi/SKILL.md'))) lines.push('Proje tarifi: eksik — skills/proje-tarifi/SKILL.md (algılanamayanı kullanıcıya sor: amaç, alan, bitiş ölçütü…; CONTEXT.md ve agent.config.json brief alanına yaz)');
   // ADR 0019: AGENTS.md kısa kural + dizin; akış orkestratör skill'inde. Hook'la açılan araç da bunu görür.
-  if (existsSync(path.join(r.root, 'skills/kit-akis/SKILL.md'))) lines.push('Akış: skills/kit-akis/SKILL.md — duruma uyan skill\'i seç (AGENTS.md §3 dizini); araç skill yüklemiyorsa SKILL.md dosyasını oku');
+  if (existsSync(path.join(r.root, 'skills/keel-akis/SKILL.md'))) lines.push('Akış: skills/keel-akis/SKILL.md — duruma uyan skill\'i seç (AGENTS.md §3 dizini); araç skill yüklemiyorsa SKILL.md dosyasını oku');
   return lines.join('\n');
 }
 
-// Proje kitle hizalı mı (sürüm aynı olsa da): kit bulunursa onun yükseltme planı kuru çalıştırılır (dosya yazmaz).
-// Kit yolu künyedeki sourceKit, KEEL_KIT_DIR (eski AGENT_KIT_DIR), makine kurulumu (kit.mjs install) ya da ~/.keel; hiçbiri yoksa ajan kullanıcıya sorar.
-export async function kitAlignment(root, { env = process.env } = {}) {
+// Proje Keel’le hizalı mı (sürüm aynı olsa da): keel bulunursa onun yükseltme planı kuru çalıştırılır (dosya yazmaz).
+// Keel yolu künyedeki sourceKeel, KEEL_HOME (eski AGENT_KIT_DIR), makine kurulumu (keel.mjs install) ya da ~/.keel; hiçbiri yoksa ajan kullanıcıya sorar.
+export async function keelAlignment(root, { env = process.env } = {}) {
   const card = json(path.join(root, 'agent.config.json')) || {};
-  if (isKitRoot(root) || (card.kind && card.kind !== 'project')) return null;
-  const kit = findKit(root, env);
-  if (!kit) return { state: 'unknown' };
-  if (!existsSync(path.join(root, LOCK_PATH))) return { state: 'nolock', kit };
+  if (isKeelRoot(root) || (card.kind && card.kind !== 'project')) return null;
+  const keel = findKeel(root, env);
+  if (!keel) return { state: 'unknown' };
+  if (!existsSync(path.join(root, LOCK_PATH))) return { state: 'nolock', keel };
   try {
-    const { planUpgrade } = await import(pathToFileURL(path.join(kit, 'scripts/lib/upgrade.mjs')).href);
-    const plan = await planUpgrade(kit, root, { git: false });
+    const { planUpgrade } = await import(pathToFileURL(path.join(keel, 'scripts/lib/upgrade.mjs')).href);
+    const plan = await planUpgrade(keel, root, { git: false });
     const changes = plan.actions.filter((a) => a.action !== 'keep').length
       + plan.migrations.reduce((n, m) => n + m.changes.length, 0) + (plan.reconcile ?? []).length + (plan.projectDocs ?? []).length + (plan.adrList ? 1 : 0);
-    return { state: changes || plan.manual.length ? 'behind' : 'aligned', kit, changes, manual: plan.manual.length, to: plan.to.version };
+    return { state: changes || plan.manual.length ? 'behind' : 'aligned', keel, changes, manual: plan.manual.length, to: plan.to.version };
   } catch (e) {
-    return { state: 'error', kit, error: e.message };
+    return { state: 'error', keel, error: e.message };
   }
 }
 
 export function formatAlignment(a, bin) {
   if (!a) return '';
-  const up = `node ${bin}/kit.mjs upgrade --dry-run, sonra --dry-run olmadan; manual / .kit-new satırlarını çöz, verify ile bitir`;
-  if (a.state === 'unknown') return `Kit hizası: kit klasörü bilinmiyor — kullanıcıya kit klasörünü sor; KEEL_KIT_DIR=<kit> ile open'ı tekrarla (upgrade künyedeki sourceKit'i yazar; kalıcı kayıt: node <kit>/scripts/kit.mjs install)`;
-  if (a.state === 'nolock') return `Kit hizası: kilit yok → ${up} (kilitsizse adopt yapar) · kit ${a.kit}`;
-  if (a.state === 'error') return `Kit hizası: ölçülemedi (${a.error}) · kit ${a.kit}`;
-  if (a.state === 'aligned') return `Kit hizası: hizalı · kit ${a.kit}`;
-  return `Kit hizası: ${a.changes} değişiklik${a.manual ? `, ${a.manual} manual` : ''} bekliyor (kit ${a.to}) — ${up} · kit ${a.kit}`;
+  const up = `node ${bin}/keel.mjs upgrade --dry-run, sonra --dry-run olmadan; manual / .keel-new satırlarını çöz, verify ile bitir`;
+  if (a.state === 'unknown') return `Keel hizası: keel klasörü bilinmiyor — kullanıcıya keel klasörünü sor; KEEL_HOME=<keel> ile open'ı tekrarla (upgrade künyedeki sourceKeel’i yazar; kalıcı kayıt: node <keel>/scripts/keel.mjs install)`;
+  if (a.state === 'nolock') return `Keel hizası: kilit yok → ${up} (kilitsizse adopt yapar) · keel ${a.keel}`;
+  if (a.state === 'error') return `Keel hizası: ölçülemedi (${a.error}) · keel ${a.keel}`;
+  if (a.state === 'aligned') return `Keel hizası: hizalı · keel ${a.keel}`;
+  return `Keel hizası: ${a.changes} değişiklik${a.manual ? `, ${a.manual} manual` : ''} bekliyor (keel ${a.to}) — ${up} · keel ${a.keel}`;
 }
 
 // hook: ajan aracının oturum açılış hook'u çağırır (ADR 0018); çıktı bağlama girer, çıkış hep 0 (oturum durmaz).
@@ -392,17 +393,17 @@ export async function runOpenCli({ root, task = '', asJson = false, hook = false
   noteOpening(r.root, env);
   r.yarim = unfinishedProblem(r.root);
   r.kapanis = readClosing(r.root);
-  r.alignment = await kitAlignment(r.root, { env });
+  r.alignment = await keelAlignment(r.root, { env });
   if (asJson) log(JSON.stringify(r, null, 2));
   else {
     const text = formatOpen(r);
-    const line = formatAlignment(r.alignment, existsSync(path.join(r.root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts');
+    const line = formatAlignment(r.alignment, existsSync(path.join(r.root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts');
     if (!line) log(text);
     else {
-      // Kilit (ve varsa "Kit güncellemesi") satırının altına: sürüm aynı olsa da bekleyen kit farkını söyler.
+      // Kilit (ve varsa "Keel güncellemesi") satırının altına: sürüm aynı olsa da bekleyen keel farkını söyler.
       const out = text.split('\n');
-      let at = out.findIndex((l) => l.startsWith('Kit güncellemesi:'));
-      if (at < 0) at = out.findIndex((l) => l.startsWith('Kit kilidi:'));
+      let at = out.findIndex((l) => l.startsWith('Keel güncellemesi:'));
+      if (at < 0) at = out.findIndex((l) => l.startsWith('Keel kilidi:'));
       out.splice(at >= 0 ? at + 1 : 2, 0, line);
       log(out.join('\n'));
     }

@@ -1,4 +1,4 @@
-// adr.test.mjs — kit.mjs adr: sıradaki numara, şablondan yeni ADR, docs/adr/README.md listesi (scripts/lib/adr.mjs).
+// adr.test.mjs — keel.mjs adr: sıradaki numara, şablondan yeni ADR, docs/adr/README.md listesi (scripts/lib/adr.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -9,14 +9,14 @@ import { fileURLToPath } from 'node:url';
 import { initProject } from '../scripts/lib/init.mjs';
 import { adrIndexState, listAdrs, nextAdrNumber } from '../scripts/lib/adr.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function withProject(fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-adr-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-adr-'));
   const root = path.join(tmp, 'p');
   try {
-    initProject(kit, { name: 'ADR Deneme', target: root, stack: 'generic', log: () => {} });
-    const run = (...a) => spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'adr', ...a], { cwd: root, encoding: 'utf8' });
+    initProject(keel, { name: 'ADR Deneme', target: root, stack: 'generic', log: () => {} });
+    const run = (...a) => spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), 'adr', ...a], { cwd: root, encoding: 'utf8' });
     return fn(root, run);
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }

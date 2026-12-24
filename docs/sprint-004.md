@@ -1,4 +1,4 @@
-<!-- template: sprint | schema: sprint | üretim: scripts/kit.mjs new-template -->
+<!-- template: sprint | schema: sprint | üretim: scripts/keel.mjs new-template -->
 # Sprint — SPR-004 · Eşzamanlı iki oturum birbirine kayıtlı mesaj ve soru gönderebilir; çevrimdışı oturum mesajı sonra okur.
 
 - **Sprint numarası (ör. S1):** SPR-004
@@ -10,7 +10,7 @@
 <!-- @id:SCOPE @required:true -->
 - Q-009/1 (S): araştırma raporu `research/2026-12-17-oturumlar-arasi-haberlesme.md` ve ADR 0033'e seçim eki
 - Q-009/2 (M): seçilen yöntemin en küçük dilimi (aday: oturum başına posta kutusu + `session send/inbox/ask`; `heartbeat` ve `checkpoint` gelen kutusunu gösterir)
-- Q-009/3 (S): kitin MCP sunucusuna mesaj araçları (araştırma uygun bulursa)
+- Q-009/3 (S): Keel'in MCP sunucusuna mesaj araçları (araştırma uygun bulursa)
 <!-- @end -->
 
 ## 2. Kapasite ve bütçe
@@ -21,14 +21,14 @@
 ## 3. Kapılar
 <!-- @id:GATES @required:true -->
 - `node --test "tests/*.test.mjs"` → yeşil (bilinen self-upgrade:65 dışında)
-- `node scripts/kit.mjs verify --strict` → 0 FAIL, 0 WARN
+- `node scripts/keel.mjs verify --strict` → 0 FAIL, 0 WARN
 - `node tests/mcp-smoke.mjs` → yeşil
-- `node scripts/kit.mjs alignment-test` → HİZALAMA: TAMAM
+- `node scripts/keel.mjs alignment-test` → HİZALAMA: TAMAM
 <!-- @end -->
 
 ## 4. Demo
 <!-- @id:DEMO @required:true -->
-İki oturum: A `node scripts/kit.mjs session ask --to <B> "commit atıyorum, seninkileri de atayım mı?"`; B'nin bir sonraki `heartbeat`'i soruyu gösterir, `session reply` ile cevaplar; A `session inbox` → cevap.
+İki oturum: A `node scripts/keel.mjs session ask --to <B> "commit atıyorum, seninkileri de atayım mı?"`; B'nin bir sonraki `heartbeat`'i soruyu gösterir, `session reply` ile cevaplar; A `session inbox` → cevap.
 <!-- @end -->
 
 ## 5. Risk ve geri alma

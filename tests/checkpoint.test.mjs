@@ -1,5 +1,5 @@
 // checkpoint.test.mjs — kapılar, seçili commit, kapsam denetimi, kritik yüzey duraklaması ve devir eşitleme
-// (scripts/lib/checkpoint.mjs). Lite proje init.mjs ile kurulur ve projenin kendi kit.mjs'i çağrılır.
+// (scripts/lib/checkpoint.mjs). Lite proje init.mjs ile kurulur ve projenin kendi keel.mjs'i çağrılır.
 import './yalit.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,22 +11,22 @@ import { fileURLToPath } from 'node:url';
 import { initProject } from '../scripts/lib/init.mjs';
 import { criticalHits } from '../scripts/lib/checkpoint.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const git = (cwd, ...args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
 
 function withProject(fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-checkpoint-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-checkpoint-'));
   const root = path.join(tmp, 'p');
   try {
-    initProject(kit, { name: 'Checkpoint Deneme', target: root, stack: 'generic', sdlc: false, log: () => {} }); // SDLC kapıları: tests/sdlc.test.mjs
+    initProject(keel, { name: 'Checkpoint Deneme', target: root, stack: 'generic', sdlc: false, log: () => {} }); // SDLC kapıları: tests/sdlc.test.mjs
     git(root, 'init', '-q');
     git(root, 'config', 'user.name', 't');
     git(root, 'config', 'user.email', 't@local');
     git(root, 'config', 'core.autocrlf', 'false');
     git(root, 'add', '-A');
     git(root, 'commit', '-q', '-m', 'init');
-    const run = (...args) => spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'checkpoint', ...args], { cwd: root, encoding: 'utf8' });
-    const session = (...args) => spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'session', ...args, `--path=${root}`], { encoding: 'utf8' });
+    const run = (...args) => spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), 'checkpoint', ...args], { cwd: root, encoding: 'utf8' });
+    const session = (...args) => spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), 'session', ...args, `--path=${root}`], { encoding: 'utf8' });
     return fn({ root, run, session });
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
@@ -80,7 +80,7 @@ test('dry-run commit atmaz; seçilen dosya kapılardan geçip commit edilir', ()
 test('commit trailerları: Session/Agent yazılır, oturum commiti kendi kimliğini taşır (Q-007)', () => withProject(({ root, run, session }) => {
   writeFileSync(path.join(root, 'a.txt'), 'a\n');
   // AI_AGENT'ı açık ver: CI'da ortam değişkeni yok, detectAgent '' döner ve Agent trailer'ı yazılmaz (ortama bağlı test kırılırdı).
-  const plain = spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'checkpoint', '--message=Add a', '--files=a.txt', '--skip-gates'], { cwd: root, encoding: 'utf8', env: { ...process.env, AI_AGENT: 'ci-test' } });
+  const plain = spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), 'checkpoint', '--message=Add a', '--files=a.txt', '--skip-gates'], { cwd: root, encoding: 'utf8', env: { ...process.env, AI_AGENT: 'ci-test' } });
   assert.equal(plain.status, 0, plain.stdout + plain.stderr);
   const body = git(root, 'log', '-1', '--format=%b').stdout;
   assert.match(body, /^Session: none$/m);
@@ -149,7 +149,7 @@ test('kritik yüzey kayıtlı kullanıcı onayıyla tekrar sorulmaz (Q-008)', ()
     '- **Kapsam:** Dockerfile', '- **Onaylayan:** kullanıcı', '',
   ].join('\n'));
   // INDEX.md docs/decisions.md'yi izler: dizini tazeleyip karar günlüğünü de commit'le.
-  spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'index'], { cwd: root, encoding: 'utf8' });
+  spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), 'index'], { cwd: root, encoding: 'utf8' });
   git(root, 'add', 'INDEX.md', 'docs/decisions.md'); // Dockerfile değişik kalmalı (seçilecek dosya)
   git(root, 'commit', '-q', '-m', 'docs: add karar günlüğü');
   const ok = run('--message=Add image', '--files=Dockerfile', '--no-docs=boş imaj');
@@ -180,7 +180,7 @@ test('--all devri eşitler, DONE satırı ekler; milestone arşiv devri yazar', 
 }));
 
 test('milestone notu INDEX.md dosyasını bayat bırakmaz; dry-run yalnız söyler (Q-017)', () => withProject(({ root, run }) => {
-  const index = (...a) => spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'index', ...a], { cwd: root, encoding: 'utf8' });
+  const index = (...a) => spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), 'index', ...a], { cwd: root, encoding: 'utf8' });
   assert.equal(index().status, 0);
   git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'index');
   writeFileSync(path.join(root, 'yeni.txt'), 'x\n');
@@ -205,7 +205,7 @@ test('doküman kapısı: feat/fix CHANGELOG ister, seçilen dokümanda kırık y
   assert.equal(ok.status, 0, ok.stdout + ok.stderr);
 
   writeFileSync(path.join(root, 'docs/kurulum.md'), '# Kurulum\n\nBetik: `scripts/yok.sh`\n');
-  spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'index'], { cwd: root });
+  spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), 'index'], { cwd: root });
   const broken = run('--message=docs: add setup', '--files=docs/kurulum.md,INDEX.md', '--dry-run');
   assert.equal(broken.status, 1);
   assert.match(broken.stdout, /kırık yol: docs\/kurulum\.md -> scripts\/yok\.sh/);

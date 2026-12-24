@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const cli = fileURLToPath(new URL('../scripts/workflow.mjs', import.meta.url));
 
 function fixture(t) {
-  const root = mkdtempSync(join(tmpdir(), 'kit-workflow-'));
+  const root = mkdtempSync(join(tmpdir(), 'keel-workflow-'));
   t.after(() => rm(root, { recursive: true }));
   const argv = args => [cli, '--root', root, ...args];
   const call = (...args) => spawnSync(process.execPath, argv(args), { encoding: 'utf8' });
@@ -40,8 +40,8 @@ test('parallel claims are exclusive across processes and pause drains to a check
   const { run, call, compete } = fixture(t);
   assert.deepEqual(run('list'), []);
   const { id, command, claim, complete } = controller(run, 'handoffs');
-  const args = ['claim', '--run', id, '--step', 'kit', '--role', 'auditor', '--actor'];
-  const [first, second] = await Promise.all([compete(...args, 'kit-a'), compete(...args, 'kit-b')]);
+  const args = ['claim', '--run', id, '--step', 'keel', '--role', 'auditor', '--actor'];
+  const [first, second] = await Promise.all([compete(...args, 'keel-a'), compete(...args, 'keel-b')]);
   const token = (first || second).claim;
   assert.equal(Boolean(first) !== Boolean(second), true);
   assert.equal(command('pause').status, 'pause_requested');

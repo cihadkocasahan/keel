@@ -1,11 +1,11 @@
 // dene.mjs — yetenek denemeleri (ADR 0049). Keel model çağırmaz; soruyu hazırlar, cevabı ölçer.
-//   node <bin>/kit.mjs yetenek dene skill [--cevap <json>]   doğru anda doğru skill seçiliyor mu
-//   node <bin>/kit.mjs yetenek dene mcp [<ad>]               projede tanımlı stdio MCP sunucusu cevap veriyor mu
-//   node <bin>/kit.mjs yetenek tara <klasör>                 dışarıdan gelen skill'de şüpheli içerik
+//   node <bin>/keel.mjs yetenek dene skill [--cevap <json>]   doğru anda doğru skill seçiliyor mu
+//   node <bin>/keel.mjs yetenek dene mcp [<ad>]               projede tanımlı stdio MCP sunucusu cevap veriyor mu
+//   node <bin>/keel.mjs yetenek tara <klasör>                 dışarıdan gelen skill'de şüpheli içerik
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { kitVersionAt, skillDescription, today, writeAtomic } from './util.mjs';
+import { keelVersionAt, skillDescription, today, writeAtomic } from './util.mjs';
 
 const read = (f) => { try { return readFileSync(f, 'utf8').replace(/^\uFEFF/, ''); } catch { return ''; } };
 const json = (f) => { try { return JSON.parse(read(f)); } catch { return null; } };
@@ -38,7 +38,7 @@ function denSkill({ root, cevap, log, err }) {
   if (!g.cases.length) { err(`yetenek dene skill: soru yok. ${CASES} yaz: {"sorular":[{"istek":"<kullanıcı cümlesi>","skill":"<ad ya da yok>"}]}`); return 2; }
   if (g.kopuk.length) { for (const k of g.kopuk) err(`  ${k}`); return 2; }
   if (!answers) {
-    log(`Bu metni işi bilmeyen yeni bir ajana ver; başka dosya okumasın. Cevabı dosyaya yaz: {"1":"<skill ya da yok>", …}\nSonra: kit.mjs yetenek dene skill --cevap <dosya>\n\nHer istek için ilk açacağın skill'i seç. Uyan yoksa "yok" yaz.\n\nSkill'ler:`);
+    log(`Bu metni işi bilmeyen yeni bir ajana ver; başka dosya okumasın. Cevabı dosyaya yaz: {"1":"<skill ya da yok>", …}\nSonra: keel.mjs yetenek dene skill --cevap <dosya>\n\nHer istek için ilk açacağın skill'i seç. Uyan yoksa "yok" yaz.\n\nSkill'ler:`);
     for (const [n, d] of g.skills) log(`- ${n}: ${d}`);
     log('\nİstekler:');
     for (const q of g.cases) log(`${q.no}. ${q.istek}`);
@@ -46,7 +46,7 @@ function denSkill({ root, cevap, log, err }) {
   }
   const dogru = g.cases.length - g.yanlis.length;
   for (const y of g.yanlis) log(`  [yanlış] ${y.no}. "${y.istek}" → ${y.secilen} (beklenen ${y.dogru.join(' ya da ')})`);
-  writeAtomic(path.join(root, CASES), JSON.stringify({ ...g.doc, son: { tarih: today(), surum: kitVersionAt(root), dogru, toplam: g.cases.length } }, null, 2) + '\n');
+  writeAtomic(path.join(root, CASES), JSON.stringify({ ...g.doc, son: { tarih: today(), surum: keelVersionAt(root), dogru, toplam: g.cases.length } }, null, 2) + '\n');
   log(`skill seçimi: ${dogru}/${g.cases.length}${g.yanlis.length ? ' — açıklaması karışan skill\'in description alanını netleştir' : ''}`);
   return g.yanlis.length ? 2 : 0;
 }

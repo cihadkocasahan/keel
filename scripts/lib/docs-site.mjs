@@ -1,8 +1,8 @@
 // docs-site.mjs — standart MkDocs doküman iskeleti, derleme ve canlı önizleme.
 //
-//   node scripts/kit.mjs docs-site init  [--root <proje>]
-//   node scripts/kit.mjs docs-site build [--root <proje>] [--strict]
-//   node scripts/kit.mjs docs-site serve [--root <proje>] [--port 8899]
+//   node scripts/keel.mjs docs-site init  [--root <proje>]
+//   node scripts/keel.mjs docs-site build [--root <proje>] [--strict]
+//   node scripts/keel.mjs docs-site serve [--root <proje>] [--port 8899]
 //
 // MkDocs bir Python aracıdır; kurulu değilse build uyarır (--strict ile 1), serve durur.
 // scripts/docs-site.ps1 bu modüle devreden ince sarmalayıcıdır.
@@ -24,15 +24,15 @@ Kod veya kontrat değişikliği yapan her ajan ilgili \`docs/*.md\` sayfasını 
 1. Değişen modül/kontratın \`docs/\` altındaki ilgili sayfasını güncelle (yoksa \`mkdocs.yml\` \`nav:\` altına ekle).
 2. Gerçeklik ve drift kontrolünü çalıştır:
    \`\`\`bash
-   node scripts/kit.mjs doc-check --strict
+   node scripts/keel.mjs doc-check --strict
    \`\`\`
 3. MkDocs derlemesini doğrula:
    \`\`\`bash
-   node scripts/kit.mjs docs-site build
+   node scripts/keel.mjs docs-site build
    \`\`\`
 4. Canlı önizleme için:
    \`\`\`bash
-   node scripts/kit.mjs docs-site serve --port 8899
+   node scripts/keel.mjs docs-site serve --port 8899
    \`\`\``;
 
 // mkdocs komutu: PATH'te mkdocs, yoksa python -m mkdocs.
@@ -65,8 +65,8 @@ export function docsInit(root, log = console.log) {
 
 export function docsBuild(root, { strict = false } = {}, log = console.log) {
   const yml = path.join(root, 'mkdocs.yml');
-  if (!existsSync(yml)) throw fail(`mkdocs.yml bulunamadi (${root}). Once node scripts/kit.mjs docs-site init calistirin.`);
-  if (hasTool(root, 'doc-check.ps1', 'kit.mjs')) {
+  if (!existsSync(yml)) throw fail(`mkdocs.yml bulunamadi (${root}). Once node scripts/keel.mjs docs-site init calistirin.`);
+  if (hasTool(root, 'doc-check.ps1', 'keel.mjs')) {
     const code = docCheck(root, { strict }, log);
     if (code !== 0) return code;
   }
@@ -81,7 +81,7 @@ export function docsBuild(root, { strict = false } = {}, log = console.log) {
 
 export function docsServe(root, { port = 8899 } = {}) {
   const yml = path.join(root, 'mkdocs.yml');
-  if (!existsSync(yml)) throw fail(`mkdocs.yml bulunamadi (${root}). Once node scripts/kit.mjs docs-site init calistirin.`);
+  if (!existsSync(yml)) throw fail(`mkdocs.yml bulunamadi (${root}). Once node scripts/keel.mjs docs-site init calistirin.`);
   const mk = findMkDocs();
   if (!mk) throw fail('mkdocs kurulu degil. Kurulum: pip install "mkdocs<2" mkdocs-material');
   const r = spawnSync(mk.bin, [...mk.prefix, 'serve', '-f', yml, '-a', `127.0.0.1:${port}`], { stdio: 'inherit' });

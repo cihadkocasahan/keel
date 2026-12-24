@@ -9,7 +9,7 @@ metadata:
 
 # Test Güdümlü Geliştirme
 
-> Şablon: `templates/skill.md` · Kaynak: addyosmani/agent-skills `test-driven-development` (MIT, Addy Osmani) — Türkçeye uyarlanmış ve kit formatına dökülmüş sürüm.
+> Şablon: `templates/skill.md` · Kaynak: addyosmani/agent-skills `test-driven-development` (MIT, Addy Osmani) — Türkçeye uyarlanmış ve Keel formatına dökülmüş sürüm.
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -80,7 +80,7 @@ metadata:
 ## 7. Kaynaklar (mix)
 <!-- @id:SOURCES @required:false -->
 1. addyosmani/agent-skills `test-driven-development` (MIT) — döngü, Kanıtlama Deseni, piramit, DAMP/mock kuralları, rasyonalizasyon tablosu
-2. Kit `systematik-hata-ayiklama` — hata tarafında Faz 4'ün test adımı buraya bağlanır
+2. Keel `systematik-hata-ayiklama` — hata tarafında Faz 4'ün test adımı buraya bağlanır
 3. Stack skill'leri (`rust-testing`, `python-core` vb.) — dile özgü test komutları ve araçlar
 <!-- @end -->
 

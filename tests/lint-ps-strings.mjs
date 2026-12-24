@@ -68,7 +68,7 @@ function* walk(p) {
   const st = statSync(p);
   if (st.isFile()) { if (p.endsWith('.ps1')) yield p; return; }
   for (const e of readdirSync(p)) {
-    if (['.git', 'node_modules', 'projects', 'kits'].includes(e)) continue; // kopyalar kök dosyaların aynısı
+    if (['.git', 'node_modules', 'projects', 'keels'].includes(e)) continue; // kopyalar kök dosyaların aynısı
     yield* walk(path.join(p, e));
   }
 }

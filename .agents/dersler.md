@@ -1,6 +1,6 @@
 # Ders defteri
 
-> Hatadan çıkan ders ve çözümü (`kit.mjs ders`). Çözüm düzeyi yukarıdan seçilir: otomatik, kapı, uyarı, kural.
+> Hatadan çıkan ders ve çözümü (`keel.mjs ders`). Çözüm düzeyi yukarıdan seçilir: otomatik, kapı, uyarı, kural.
 > Ders çözümüyle birlikte yazılır ve kapanır; yeni kural yığını değildir. Proje adı, kişisel bilgi ve sır yazılmaz.
 
 ## D-20261223-01 · kapalı
@@ -24,7 +24,7 @@
 - **Ne oldu:** Aynı saniyede atılan yeni commit amend sanılıp kapıdan geçti; yalnız Linux CI yakaladı
 - **Neden yakalanmadı:** Yerelde testler yalnız Windows'ta koşuluyordu
 - **Çözüm düzeyi:** kapi
-- **Çözüm:** Yeni commit'te konu da karşılaştırılır; kit sürümü yerel Linux koşusu ister (ADR 0046)
+- **Çözüm:** Yeni commit'te konu da karşılaştırılır; Keel sürümü yerel Linux koşusu ister (ADR 0046)
 - **Kanıt:** tests/is-birimi.test.mjs
 
 ## D-20261223-04 · kapalı
@@ -37,10 +37,10 @@
 
 ## D-20261223-05 · kapalı
 
-- **Ne oldu:** Yükseltme geçici kit kopyasından yapılınca geçici yol künyeye yazıldı
-- **Neden yakalanmadı:** Kaynak kitin kalıcı bir yerde olup olmadığı ölçülmüyordu
+- **Ne oldu:** Yükseltme geçici Keel kopyasından yapılınca geçici yol künyeye yazıldı
+- **Neden yakalanmadı:** Kaynak Keel'in kalıcı bir yerde olup olmadığı ölçülmüyordu
 - **Çözüm düzeyi:** otomatik
-- **Çözüm:** Geçici klasördeki kit kopyası, geçerli kayıtlı kit yolunun üstüne yazılmaz
+- **Çözüm:** Geçici klasördeki Keel kopyası, geçerli kayıtlı Keel yolunun üstüne yazılmaz
 - **Kanıt:** tests/ders.test.mjs
 
 ## D-20261223-06 · kapalı
@@ -89,7 +89,7 @@
 - **Ne oldu:** v0.50.0, full profille kurulan projeye Keel'in kendi arşiv, ders, sprint ve ekosistem kaydını kopyalıyordu
 - **Neden yakalanmadı:** Arşiv klasörü ilk kez sürüm commit'inde oluştu; sürümden sonraki tam Windows testi koşulana kadar o hâl denenmedi
 - **Çözüm düzeyi:** otomatik
-- **Çözüm:** Kitin kayıt dosyaları local listesinde; full kurulum testi her birinin kopyalanmadığını ölçer
+- **Çözüm:** Keel'in kayıt dosyaları local listesinde; full kurulum testi her birinin kopyalanmadığını ölçer
 - **Kanıt:** tests/init-full.test.mjs
 
 ## D-20261224-01 · kapalı

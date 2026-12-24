@@ -1,9 +1,9 @@
 // commands.mjs — metindeki PowerShell komutlarını tek dil komutlarına çevirir (ADR 0020).
 //
-// Kit betikleri Node'a taşındı (ADR 0015/0016); `.ps1` dosyaları yalnız Windows için ince sarmalayıcıdır.
+// Keel betikleri Node'a taşındı (ADR 0015/0016); `.ps1` dosyaları yalnız Windows için ince sarmalayıcıdır.
 // Talimat metinleri (skill, şablon, AGENTS, proje dokümanı) yine de `powershell -File scripts/verify.ps1 -Strict`
-// gibi satırlar taşıyabilir. Bu modül onları `node scripts/kit.mjs verify --strict` biçimine çevirir:
-//   - kitte ve full projede yol `scripts/kit.mjs`, lite projede `.agents/bin/kit.mjs` (bin seçeneği)
+// gibi satırlar taşıyabilir. Bu modül onları `node scripts/keel.mjs verify --strict` biçimine çevirir:
+//   - Keel’de ve full projede yol `scripts/keel.mjs`, lite projede `.agents/bin/keel.mjs` (bin seçeneği)
 //   - `-Strict` gibi anahtarlar `--strict`, değerli parametreler `--ad deger`
 //   - fiil parametresi (session -Action Start, sync-context -Mode Open) alt komuta, konum parametresi
 //     (init-project -Name "X", team -Team ad) komutun ardına geçer
@@ -13,7 +13,7 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-// Betik adı → kit.mjs alt komutu. verb: alt komuta eklenen fiil parametresi; pos: sırayla konum parametreleri;
+// Betik adı → keel.mjs alt komutu. verb: alt komuta eklenen fiil parametresi; pos: sırayla konum parametreleri;
 // rename: parametre adı farklıysa; add: her zaman eklenen argüman.
 export const PS_COMMANDS = {
   verify: { sub: 'verify' },
@@ -33,11 +33,11 @@ export const PS_COMMANDS = {
   'new-team': { sub: 'new-team', pos: ['Name'] },
   'extend-skill': { sub: 'extend-skill', pos: ['From', 'Name'] },
   'new-template': { sub: 'new-template', pos: ['Brief'] },
-  'new-kit': { sub: 'new-kit', pos: ['Name'] },
+  'new-keel': { sub: 'new-keel', pos: ['Name'] },
   'init-project': { sub: 'init', pos: ['Name'], rename: { InitGit: 'git', WithDocs: 'docs' } },
   'new-project': { sub: 'init', pos: ['Name'], rename: { InitGit: 'git' }, add: ['--profile full'] },
   'align-project': { sub: 'align', pos: ['Path'], rename: { InitGit: 'git' } },
-  'sync-kit': { sub: 'sync' },
+  'sync-keel': { sub: 'sync' },
   team: { sub: 'team', pos: ['Team'] },
   'flow-test': { sub: 'flow-test' },
   'flow-converge': { sub: 'flow-converge' },
@@ -66,15 +66,15 @@ function patterns(json) {
   // Komut yalnız satır başı, boşluk, tırnak, ayraç ya da (JSON'da) \n kaçışından sonra başlar.
   const START = json ? String.raw`(?<=^|[\s\x60"'(\[{=|>:,─*]|\\n|\\t)` : String.raw`(?<=^|[\s\x60"'(\[{=|>:,─*])`;
   // Yollu (scripts/, .agents/bin/, ./, .\) ya da çıplak (`verify.ps1`) betik adı; önünde başka klasör varsa
-  // (<kit>/scripts, $env:X\scripts) kit deposunu gösterir: çevrilir ama kit yolu korunur.
+  // (<keel>/scripts, $env:X\scripts) keel deposunu gösterir: çevrilir ama keel yolu korunur.
   const RE = new RegExp(String.raw`${START}${PREFIX}((?:[\w.$:<>{}~-]+${SEP})*?)(?:\.${SEP})?(?:(scripts|\.agents${SEP}bin)${SEP})?(${NAMES})\.ps1(?![\w.-])((?:${ARG})*)`, 'g');
   const ARG_RE = new RegExp(String.raw`[ \t]+-([A-Z][A-Za-z]*)(?::(\$?\w+))?(?:[ \t]+(${VALUE}))?`, 'y');
   return { RE, ARG_RE, json };
 }
 const PATTERNS = { text: patterns(false), json: patterns(true) };
 
-// Tek komutu çevirir. bin: kit.mjs'nin bulunduğu klasör (scripts | .agents/bin). kitPrefix: <kit>/ gibi önek.
-function convert(name, argText, { bin, kitPrefix = '', pat }) {
+// Tek komutu çevirir. bin: keel.mjs'nin bulunduğu klasör (scripts | .agents/bin). keelPrefix: <keel>/ gibi önek.
+function convert(name, argText, { bin, keelPrefix = '', pat }) {
   const spec = PS_COMMANDS[name];
   const args = [];
   let rest = '';
@@ -103,7 +103,7 @@ function convert(name, argText, { bin, kitPrefix = '', pat }) {
     const flag = '--' + (spec.rename?.[a.name] ?? kebab(a.name));
     flags.push(a.value === undefined ? flag : `${flag} ${a.value}`);
   }
-  const cmd = ['node', `${kitPrefix}${bin}/kit.mjs`, ...words, ...positional.filter(Boolean), ...(spec.add ?? []), ...flags].join(' ');
+  const cmd = ['node', `${keelPrefix}${bin}/keel.mjs`, ...words, ...positional.filter(Boolean), ...(spec.add ?? []), ...flags].join(' ');
   return cmd + rest;
 }
 
@@ -111,11 +111,11 @@ function convert(name, argText, { bin, kitPrefix = '', pat }) {
 export function rewriteCommands(text, { bin = 'scripts', json = false } = {}) {
   const pat = json ? PATTERNS.json : PATTERNS.text;
   return retagFences(text.replace(pat.RE, (whole, before, dir, name, argText) => {
-    // Önde başka klasör (<kit>/, $env:KEEL_KIT_DIR\) varsa komut kit deposunu gösterir: kit yolu kalır.
+    // Önde başka klasör (<keel>/, $env:KEEL_HOME\) varsa komut keel deposunu gösterir: keel yolu kalır.
     const foreign = before && !/^(?:\.(?:\\\\|[\\/]))?$/.test(before);
-    const kitPrefix = foreign ? before.replace(/\\\\|\\/g, '/') : '';
+    const keelPrefix = foreign ? before.replace(/\\\\|\\/g, '/') : '';
     const useBin = foreign ? 'scripts' : dir ? (dir.startsWith('.agents') ? '.agents/bin' : bin) : bin;
-    return convert(name, argText, { bin: useBin, kitPrefix, pat });
+    return convert(name, argText, { bin: useBin, keelPrefix, pat });
   }));
 }
 
@@ -134,7 +134,7 @@ export function findPsCommands(text) {
   return hits;
 }
 
-// Proje malı metinlerde (ajanın okuduğu yerler) .ps1 komutlarını çevirir. Kit malı dosyalar yükseltme tablosuyla
+// Proje malı metinlerde (ajanın okuduğu yerler) .ps1 komutlarını çevirir. Keel malı dosyalar yükseltme tablosuyla
 // zaten yenilenir (skip); lite AGENTS.md'nin yönetilen bloğu kitindir, yalnız dışı çevrilir. dryRun yazmaz.
 // Çevrilen dosyaların göreli yollarını döner; ikinci çağrı boş döner.
 export const COMMAND_TEXT_FILES = ['AGENTS.md', 'CONTEXT.md', 'README.md', 'PROJE.md', 'docs/handoff.md', '.agents/rules/audit.rules', '.agents/user-profile.md'];
@@ -161,7 +161,7 @@ export function rewriteProjectCommands(target, { bin = '.agents/bin', dryRun = f
     const text = readFileSync(abs, 'utf8');
     const json = rel.endsWith('.json');
     let next;
-    const m = rel === 'AGENTS.md' ? /<!-- kit:begin[^>]*-->[\s\S]*?<!-- kit:end -->/.exec(text) : null;
+    const m = rel === 'AGENTS.md' ? /<!-- keel:begin[^>]*-->[\s\S]*?<!-- keel:end -->/.exec(text) : null;
     if (m) next = rewriteCommands(text.slice(0, m.index), { bin }) + m[0] + rewriteCommands(text.slice(m.index + m[0].length), { bin });
     else next = rewriteCommands(text, { bin, json });
     if (next !== text) {

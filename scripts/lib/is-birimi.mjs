@@ -77,7 +77,7 @@ export function baseFor(root, text) {
 }
 
 export function talimatFindings(root, ids, o = {}) {
-  const bin = `node ${binRel(root)}/kit.mjs`;
+  const bin = `node ${binRel(root)}/keel.mjs`;
   return ids.flatMap((id) => {
     const s = recordState(root, id, o);
     if (s === 'acik') return [];
@@ -90,7 +90,7 @@ export function talimatFindings(root, ids, o = {}) {
 export const workIds = (text) => [...String(text ?? '').matchAll(/\b(?:Q-\d+|SPR-\d{3})\b/g)].map((m) => m[0]);
 
 export function workFindings(root, ids, o = {}) {
-  const bin = `node ${binRel(root)}/kit.mjs`;
+  const bin = `node ${binRel(root)}/keel.mjs`;
   const how = `${bin} queue add "<iş>" ve queue start, ya da sprint open <NNN>; küçük iş için --trivial "<neden>"`;
   if (!ids.length) return [`iş birimi: kod işi sıradaki bir işe (Q-NNN) ya da açık sprint'e (SPR-NNN) bağlanır — ${how}`];
   return ids.flatMap((id) => {

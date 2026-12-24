@@ -3,7 +3,7 @@
 //   dal     : develop-master ve gitflow'da günlük commit sürüm dalına (master) gitmez; sürüm kapanışı --milestone ile.
 //   talimat : her commit talimat defterindeki açık bir kayda bağlanır (--talimat T-…); küçük iş --trivial "<neden>" (ADR 0037, 0041).
 //   iş      : feat, fix, refactor, perf sıradaki bir işe ya da açık sprint'e bağlanır (`Work: Q-…|SPR-…`, ADR 0041).
-// Yalnız kitin kendi bakım commit'leri (chore(kit), kit hizalaması), birleştirme, geri alma ve ilk commit talimatsız geçer.
+// Yalnız Keel’in kendi bakım commit'leri (chore(keel), keel hizalaması), birleştirme, geri alma ve ilk commit talimatsız geçer.
 // Aynı kural .githooks/commit-msg'de de çalışır (adim commit-msg); düz git commit kapıyı atlayamaz.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -25,7 +25,7 @@ const currentBranch = (root) => {
   return r.status === 0 ? r.stdout.trim() : '';
 };
 
-const AUTOMATIC = /^(Merge |Revert |revert(\([^)]*\))?!?:|chore\(kit\)!?:|chore: align project with agent kit|chore\(release\)!?:)/;
+const AUTOMATIC = /^(Merge |Revert |revert(\([^)]*\))?!?:|chore\(keel\)!?:|chore: align project with agent keel|chore\(release\)!?:)/;
 export const commitType = (text) => (/^([a-z]+)(\([^)]*\))?!?:/.exec(String(text)) ?? [])[1] ?? '';
 const LINKED = /^(Talimat: T-\d{8}-\d{2,3}|Trivial: \S|Milestone: \S)/m;
 
@@ -55,7 +55,7 @@ export function commitMessageFindings(text, { root = '', hook = false } = {}) {
   }
   if (AUTOMATIC.test(body)) return out;
   if (hook && !/^Milestone: \S/m.test(body)) { const b = branchFinding(root); if (b) out.push(b); }
-  if (!LINKED.test(body)) out.push('talimat: commit talimat defterine bağlanmalı — kit.mjs talimat add, sonra gövdeye "Talimat: T-YYYYMMDD-NN" (checkpoint --talimat yazar); küçük iş için "Trivial: <neden>"');
+  if (!LINKED.test(body)) out.push('talimat: commit talimat defterine bağlanmalı — keel.mjs talimat add, sonra gövdeye "Talimat: T-YYYYMMDD-NN" (checkpoint --talimat yazar); küçük iş için "Trivial: <neden>"');
   return out;
 }
 
@@ -67,7 +67,7 @@ export function sdlcFindings(root, o) {
   const message = String(o.message ?? '');
   if (!o.milestone && !(o.talimat ?? []).length && !String(o.trivial ?? '').trim() && !AUTOMATIC.test(message)) {
     const type = commitType(message) || 'bu';
-    out.push(`talimat: "${type}" commit'i talimat defterine bağlanır — önce kit.mjs talimat add, sonra --talimat T-…; küçük iş için --trivial "<neden>"`);
+    out.push(`talimat: "${type}" commit'i talimat defterine bağlanır — önce keel.mjs talimat add, sonra --talimat T-…; küçük iş için --trivial "<neden>"`);
   }
   out.push(...talimatFindings(root, o.talimat ?? []));
   if (!o.milestone && !String(o.trivial ?? '').trim() && WORK_TYPES.includes(commitType(message))) out.push(...workFindings(root, o.work ?? []));
@@ -91,12 +91,12 @@ export function enableSdlc(root, { dryRun = false, value = true } = {}) {
   const raw = readFileSync(file, 'utf8');
   let card;
   try { card = JSON.parse(raw.replace(/^﻿/, '')); } catch { return false; }
-  // Kapı açık ama başlangıç anı yazılmamış (kit < 0.48): iz denetimi bu andan başlar.
+  // Kapı açık ama başlangıç anı yazılmamış (keel < 0.48): iz denetimi bu andan başlar.
   if (card.sdlc?.enforce === true && !card.sdlc.since && value === true) {
     if (!dryRun) { card.sdlc.since = startMoment(root); card.sdlc.isBirimi = card.sdlc.since; card.sdlc.ders ??= card.sdlc.since; writeFileSync(file, JSON.stringify(card, null, 2) + (raw.includes('\r\n') ? '\r\n' : '\n')); }
     return true;
   }
-  if (card.kind === 'kit' || (value === true && card.sdlc && typeof card.sdlc.enforce === 'boolean')) return false;
+  if (card.kind === 'keel' || (value === true && card.sdlc && typeof card.sdlc.enforce === 'boolean')) return false;
   if (!dryRun) {
     const now = startMoment(root);
     card.sdlc = { ...(card.sdlc ?? {}), enforce: value, ...(value ? { since: now, isBirimi: now, ders: now } : {}) };

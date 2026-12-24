@@ -1,19 +1,19 @@
 # Adaptör: Antigravity
 
-> Kaynak: kit deposu research/2026-11-16-platform-editorler.md (antigravity.google/docs/rules, /docs/skills). İçerik kopyalanmaz (ADR 0001).
+> Kaynak: Keel deposu research/2026-11-16-platform-editorler.md (antigravity.google/docs/rules, /docs/skills). İçerik kopyalanmaz (ADR 0001).
 
 ## 1. Runtime Kimliği ve Otomatik Yükleme
 
 - **Çalışma ortamı:** Antigravity (Google). Kullanıcı dizini `~/.gemini/`.
 - **Kök yönlendirme dosyası:** `AGENTS.md` veya `GEMINI.md` (her dizinde, dizin kapsamlı); frontmatter kullanmaz, sürekli aktiftir (`always_on`). Ek kurallar: `.agents/rules/*.md` (frontmatter `trigger`).
-- **Yetenek keşfi:** `.agents/skills/` ve `~/.gemini/config/skills/`. Kit için: `node scripts/link-skills.mjs --targets agents`.
+- **Yetenek keşfi:** `.agents/skills/` ve `~/.gemini/config/skills/`. Keel için: `node scripts/link-skills.mjs --targets agents`.
 - **Otomatik Hook / Steering:** Rules + Skills; ayrı hook dosyası bu araştırmada kayıtlı değil.
 - **Sohbet kaydı:** `hatırlatmalı` — hook dosyası bu araştırmada kayıtlı değil; kararları özete ajan yazar, `kapat` boş özeti geçirmez.
 
 ## 2. Bu Runtime'a Özel İhtiyaçlar ve Kısıtlar
 
-- Antigravity kuralları `.agents/rules/*.md` olarak okur (araştırmada yalnız bu desen kayıtlı). Kitin `.agents/rules/terminology.md` dosyası bu desene uyar; `audit.rules` ve `skills.rules` uzantıları desene uymaz ama bu repoda ölçülmedi. Bu dizine yeni `.md` eklerken frontmatter `trigger` etkisini hesaba kat.
-- Kit `BOOTSTRAP.md` Antigravity'yi destekli runtime olarak sayar; komutlar Node'dadır (`node scripts/kit.mjs …`), PowerShell gerekmez.
+- Antigravity kuralları `.agents/rules/*.md` olarak okur (araştırmada yalnız bu desen kayıtlı). Keel'in `.agents/rules/terminology.md` dosyası bu desene uyar; `audit.rules` ve `skills.rules` uzantıları desene uymaz ama bu repoda ölçülmedi. Bu dizine yeni `.md` eklerken frontmatter `trigger` etkisini hesaba kat.
+- Keel `BOOTSTRAP.md` Antigravity'yi destekli runtime olarak sayar; komutlar Node'dadır (`node scripts/keel.mjs …`), PowerShell gerekmez.
 
 ## 3. Subagent / Swarm / Loop Eşlemesi (`.agents/workflows/orchestration.md`)
 

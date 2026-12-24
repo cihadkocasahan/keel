@@ -5,12 +5,12 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const M = 'io.modelcontextprotocol/';
 const meta = (v = '2026-07-28') => ({ _meta: { [`${M}protocolVersion`]: v, [`${M}clientCapabilities`]: {} } });
 function ask(...msgs) {
   const input = msgs.map((m) => JSON.stringify({ jsonrpc: '2.0', ...m })).join('\n') + '\n';
-  const r = spawnSync(process.execPath, [path.join(kit, 'mcp/kit-server.mjs')], { cwd: kit, input, encoding: 'utf8', timeout: 30000 });
+  const r = spawnSync(process.execPath, [path.join(keel, 'mcp/keel-server.mjs')], { cwd: keel, input, encoding: 'utf8', timeout: 30000 });
   assert.equal(r.status, 0, 'giriş kapanınca sunucu çıkar');
   return new Map(r.stdout.trim().split('\n').map((l) => JSON.parse(l)).map((m) => [m.id, m]));
 }
@@ -28,14 +28,14 @@ test('yeni istemci: discover, liste ve çağrı el sıkışmasız çalışır; s
   const r = ask(
     { id: 1, method: 'server/discover', params: meta() },
     { id: 2, method: 'tools/list', params: meta() },
-    { id: 3, method: 'tools/call', params: { name: 'kit_teams', arguments: {}, ...meta() } },
+    { id: 3, method: 'tools/call', params: { name: 'keel_teams', arguments: {}, ...meta() } },
     { id: 4, method: 'tools/list', params: meta('1900-01-01') },
     { id: 5, method: 'server/discover' },
-    { id: 6, method: 'resources/read', params: { uri: 'kit://AGENTS.md', ...meta() } },
+    { id: 6, method: 'resources/read', params: { uri: 'keel://AGENTS.md', ...meta() } },
     { id: 7, method: 'tools/call', params: { name: 'yok', ...meta() } },
   );
   const d = r.get(1).result;
-  assert.deepEqual([d.resultType, d.supportedVersions, d.cacheScope, d._meta[`${M}serverInfo`].name], ['complete', ['2026-07-28'], 'private', 'kit-server']);
+  assert.deepEqual([d.resultType, d.supportedVersions, d.cacheScope, d._meta[`${M}serverInfo`].name], ['complete', ['2026-07-28'], 'private', 'keel-server']);
   assert.ok(r.get(2).result.tools.length > 5 && r.get(2).result.ttlMs > 0 && r.get(2).result.resultType === 'complete');
   assert.deepEqual([r.get(3).result.resultType, r.get(3).result.isError], ['complete', false]);
   assert.deepEqual(r.get(4).error.data, { supported: ['2026-07-28'], requested: '1900-01-01' });

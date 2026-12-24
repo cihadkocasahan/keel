@@ -14,8 +14,8 @@
 
 ## Çekirdek terimler
 
-### Kit
-- **Resmî:** kit (Keel)
+### Keel
+- **Resmî:** Keel (Keel)
 - **Tanım:** Ajanların çalışma düzenini tanımlayan dosya bütünü; projelere kopyalanır.
 - **Kullanılmaz:** framework, şablon seti, iskelet (tek başına); ajan, harness
 - **Ayrım:** ajan işi yapar, harness (Claude Code, Codex, Kiro…) ajanı çalıştırır, Keel işin nasıl yapılacağını belirler ve denetler; kendisi LLM çağırmaz.
@@ -23,21 +23,21 @@
 
 ### Ürün
 - **Resmî:** ürün (künyede `kind: "project"`)
-- **Tanım:** Keel'den türeyen ve onun çalışma düzenini kendine uyarlayan proje; kendisi kit değildir.
-- **Kullanılmaz:** kopya, alt kit, müşteri projesi
+- **Tanım:** Keel'den türeyen ve onun çalışma düzenini kendine uyarlayan proje; kendisi Keel değildir.
+- **Kullanılmaz:** kopya, alt Keel, müşteri projesi
 - **Nerede:** `agent.config.json` → `kind`
 
 ### Künye
 - **Resmî:** künye (`agent.config.json`)
-- **Tanım:** Klasörün kimliği: türü (`kind`: `kit` ya da `project`), kit sürümü ve seçimleri. Tür buradan okunur, klasör yapısından tahmin edilmez.
+- **Tanım:** Klasörün kimliği: türü (`kind`: `Keel` ya da `project`), Keel sürümü ve seçimleri. Tür buradan okunur, klasör yapısından tahmin edilmez.
 - **Kullanılmaz:** kart, config, ayar dosyası
 - **Nerede:** `agent.config.json`
 
 ### Miras
 - **Resmî:** miras
-- **Tanım:** Kitten ürüne `upgrade` ile gelen kural, skill ve kapı. Kimlik, iş sırası, talimat ve kararlar miras alınmaz.
+- **Tanım:** Keel'den ürüne `upgrade` ile gelen kural, skill ve kapı. Kimlik, iş sırası, talimat ve kararlar miras alınmaz.
 - **Kullanılmaz:** kalıtım, kopyalama; ekip üyeliği ve türev skill için kullanılmaz
-- **Nerede:** `node scripts/kit.mjs upgrade`, `.agents/kit.lock.json`
+- **Nerede:** `node scripts/keel.mjs upgrade`, `.agents/keel.lock.json`
 
 ### Uyarlama
 - **Resmî:** uyarlama
@@ -47,9 +47,9 @@
 
 ### Durum
 - **Resmî:** durum
-- **Tanım:** Klasörde o an yapılan işin türü: Keel'i geliştirme, sıfırdan ürün kurma (`init`), üründe günlük iş, ürünü yükseltme (`upgrade`), Keel'siz projeye ekleme (`adopt`), yeni kit türetme (`new-kit`). Kimlik değildir; kimlik yalnız kit ya da üründür.
+- **Tanım:** Klasörde o an yapılan işin türü: Keel'i geliştirme, sıfırdan ürün kurma (`init`), üründe günlük iş, ürünü yükseltme (`upgrade`), Keel'siz projeye ekleme (`adopt`), yeni Keel türetme (`new-keel`). Kimlik değildir; kimlik yalnız Keel ya da üründür.
 - **Kullanılmaz:** mod (mod proje türüdür: web, mobil, masaüstü)
-- **Nerede:** `BOOTSTRAP.md`, `skills/kit-akis/SKILL.md`
+- **Nerede:** `BOOTSTRAP.md`, `skills/keel-akis/SKILL.md`
 
 ### İş birimi
 - **Resmî:** iş birimi
@@ -76,7 +76,7 @@
 - **Resmî:** türev skill
 - **Tanım:** Temel bir skill'in gövdesini devralıp projeye özel bloklar ekleyen skill; canlı bağ değil, statik kopyadır.
 - **Kullanılmaz:** alt skill, child skill, miras
-- **Nerede:** `<proje>/skills/`, `node scripts/kit.mjs extend-skill`
+- **Nerede:** `<proje>/skills/`, `node scripts/keel.mjs extend-skill`
 <!-- @end-profile -->
 
 ### Ekip üyesi
@@ -122,13 +122,13 @@
 - **Resmî:** kütük
 - **Tanım:** Ekip kapılarının durum kaydı; hangi adımın geçtiğini tutar ve sıra atlamayı engeller.
 - **Kullanılmaz:** log, defter, ledger (metinde)
-- **Nerede:** `docs/team/<ekip>.json` (yerel, commit edilmez), `node scripts/kit.mjs team`
+- **Nerede:** `docs/team/<ekip>.json` (yerel, commit edilmez), `node scripts/keel.mjs team`
 <!-- @end-profile -->
 
 <!-- @profile:full -->
-### Kit bileşeni
-- **Resmî:** kit bileşeni
-- **Tanım:** Kitin kendi işleyişi ve bakımı için olan skill; türü `component`.
+### Keel bileşeni
+- **Resmî:** Keel bileşeni
+- **Tanım:** Keel'in kendi işleyişi ve bakımı için olan skill; türü `component`.
 - **Kullanılmaz:** sistem skilli, iç skill
 - **Nerede:** `.agents/rules/skills.rules`, `skills/`
 <!-- @end-profile -->
@@ -141,17 +141,17 @@
 - **Nerede:** `.agents/rules/skills.rules`
 <!-- @end-profile -->
 
-### Kit kilidi
-- **Resmî:** kit kilidi (`.agents/kit.lock.json`)
-- **Tanım:** Projeye kitin hangi sürümünden hangi dosyanın hangi içerikle (SHA-256) yazıldığının kaydı; yükseltme dokunulmamış dosyayı buradan tanır.
-- **Kullanılmaz:** künye (künye `agent.config.json`'dır), kit listesi, lock (Türkçe metinde tek başına)
-- **Nerede:** `.agents/kit.lock.json`, `node scripts/kit.mjs status`, ADR 0016
+### Keel kilidi
+- **Resmî:** Keel kilidi (`.agents/keel.lock.json`)
+- **Tanım:** Projeye Keel'in hangi sürümünden hangi dosyanın hangi içerikle (SHA-256) yazıldığının kaydı; yükseltme dokunulmamış dosyayı buradan tanır.
+- **Kullanılmaz:** künye (künye `agent.config.json`'dır), Keel listesi, lock (Türkçe metinde tek başına)
+- **Nerede:** `.agents/keel.lock.json`, `node scripts/keel.mjs status`, ADR 0016
 
 ### Sapma
 - **Resmî:** sapma (drift)
-- **Tanım:** Kit dosyasının projede kilitteki içerikten farklı olması veya silinmesi; yükseltme bunu ezmez, elle karar ister.
-- **Kullanılmaz:** bozulma, kopya geride (o, kit sürümünün eski olmasıdır)
-- **Nerede:** `node scripts/kit.mjs status`, `keel session open` → Kit kilidi satırı
+- **Tanım:** Keel dosyasının projede kilitteki içerikten farklı olması veya silinmesi; yükseltme bunu ezmez, elle karar ister.
+- **Kullanılmaz:** bozulma, kopya geride (o, Keel sürümünün eski olmasıdır)
+- **Nerede:** `node scripts/keel.mjs status`, `keel session open` → Keel kilidi satırı
 
 ### Delegasyon ağacı
 - **Resmî:** delegasyon ağacı
@@ -172,7 +172,7 @@
 - **Resmî:** anchor (`@id`)
 - **Tanım:** Şablondaki bölümü makine tarafından bulunur kılan işaret.
 - **Kullanılmaz:** etiket, marker, placeholder (placeholder ayrı şey)
-- **Nerede:** `templates/`, `node scripts/kit.mjs fill`
+- **Nerede:** `templates/`, `node scripts/keel.mjs fill`
 <!-- @end-profile -->
 
 <!-- @profile:full -->
@@ -204,8 +204,8 @@
 Metni ilk kez ve bağlamsız okuyan bir dil modeli yanlış yorumlamasın diye:
 
 - Bir kavramın tek adı olur; aynı şeye ikinci ad verme, aynı adı iki şeye kullanma.
-- Tür ile özel ad ayrı yazılır: `kind` türü söyler (`kit`, `project`), "Keel" bir kitin adıdır.
-- Kullanıcıya görünen metinde "Keel" ve "ürün", künye ile kodda `kit` ve `project` yazılır.
+- Tür ile özel ad ayrı yazılır: `kind` türü söyler (`Keel`, `project`), "Keel" bir Keel'in adıdır.
+- Kullanıcıya görünen metinde "Keel" ve "ürün", künye ile kodda `Keel` ve `project` yazılır.
 - "Bu proje", "burası", "kök" yerine hangisi olduğunu yaz: Keel ya da ürün. Miras yüzünden ikisi birbirine benzer.
 - Kural, nerede geçerli olduğunu ve uymayınca ne olduğunu söyler: uyarı mı, kapı mı.
 - Hata mesajı sorunun yanında çalıştırılacak komutu verir.

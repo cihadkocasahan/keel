@@ -10,12 +10,12 @@ import { fileURLToPath } from 'node:url';
 import { initProject } from '../scripts/lib/init.mjs';
 import { projectPath, verifyEvidence } from '../scripts/lib/project-workflow.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = (...args) => spawnSync(process.execPath, [path.join(kit, 'scripts/kit.mjs'), 'project-workflow', ...args], { encoding: 'utf8' });
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const cli = (...args) => spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), 'project-workflow', ...args], { encoding: 'utf8' });
 const rev = 'a'.repeat(40);
 
 function withTemp(fn) {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'kit-pw-'));
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'keel-pw-'));
   try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
@@ -31,7 +31,7 @@ test('inspect: profil yoksa sinyallerden önizleme, varsa kayıtlı profil', () 
   assert.equal(cli('inspect', `--path=${tmp}`, '--stack=cobol').status, 2);
 
   const root = path.join(tmp, 'p');
-  initProject(kit, { name: 'P', target: root, stack: 'generic', log: () => {} });
+  initProject(keel, { name: 'P', target: root, stack: 'generic', log: () => {} });
   const saved = cli('inspect', `--path=${root}`);
   assert.ok(!saved.stdout.includes('[onizleme]'));
   assert.equal(JSON.parse(saved.stdout).team, 'teams/project-delivery/TEAM.md');
@@ -40,7 +40,7 @@ test('inspect: profil yoksa sinyallerden önizleme, varsa kayıtlı profil', () 
 test('verify: geçen kanıt, revizyon, inceleyen, proje dışı yol, eksik kapı ve aday SHA-256', () => withTemp((tmp) => {
   const root = path.join(tmp, 'p');
   writeFileSync(path.join(tmp, 'setup.iss'), '');
-  initProject(kit, { name: 'P', target: root, stack: 'generic', log: () => {} });
+  initProject(keel, { name: 'P', target: root, stack: 'generic', log: () => {} });
   writeFileSync(path.join(root, 'setup.iss'), 'fixture');
   // Profil init anında yazıldı; release alanı sonradan eklendiği için profile elle eklenir.
   const profileFile = path.join(root, '.agents/project-workflow.json');

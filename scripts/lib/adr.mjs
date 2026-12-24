@@ -1,12 +1,12 @@
 // adr.mjs — mimari karar kayıtları: sıradaki numara, şablondan yeni ADR, docs/adr/README.md listesi.
 //
-//   node kit.mjs adr next                         sıradaki dört haneli numara
-//   node kit.mjs adr new --title "<başlık>" [--slug <konu>] [--answers <json>] [--status "<durum>"]
+//   node keel.mjs adr next                         sıradaki dört haneli numara
+//   node keel.mjs adr new --title "<başlık>" [--slug <konu>] [--answers <json>] [--status "<durum>"]
 //        numarayı kendisi verir, .answers/adr-NNNN.json yazar, fill adr ile docs/adr/NNNN-<konu>.md üretir,
 //        sonra listeyi yeniler. Cevap dosyasında olmayan bölüm "(doldurulacak" kalır; ajan doldurur.
-//   node kit.mjs adr index [--check]              docs/adr/README.md içindeki listeyi diskten üretir
+//   node keel.mjs adr index [--check]              docs/adr/README.md içindeki listeyi diskten üretir
 //        (--check: 0 güncel, 1 bayat). Liste işaretler arasındadır; dışındaki metin projenindir.
-//   node kit.mjs adr list                         numara · durum · başlık
+//   node keel.mjs adr list                         numara · durum · başlık
 //
 // Çıkış: 0 tamam · 1 bayat liste / yazılamadı · 2 kullanım hatası.
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
@@ -45,7 +45,7 @@ export function nextAdrNumber(root) {
 
 export const renderAdrList = (adrs) => (adrs.length
   ? adrs.map((a) => `- [ADR ${a.no} — ${a.title}](${a.file}) · ${a.status}`).join('\n')
-  : '- (henüz ADR yok — node <bin>/kit.mjs adr new --title "<başlık>")');
+  : '- (henüz ADR yok — node <bin>/keel.mjs adr new --title "<başlık>")');
 
 const eol = (text) => (text.includes('\r\n') ? '\r\n' : '\n');
 
@@ -72,13 +72,13 @@ export function adrIndex(root, { check = false, log = console.log } = {}) {
   if (st.want === null) {
     if (check) { log(`adr index: ${ADR_README} yok (liste beklenmiyor)`); return 0; }
     mkdirSync(path.join(root, ADR_DIR), { recursive: true });
-    writeFileSync(path.join(root, ADR_README), `# Mimari Karar Kayıtları (ADR)\n\nKilitli kararlar bu klasörde numaralı olarak tutulur. Yeni karar: \`node <bin>/kit.mjs adr new --title "<başlık>"\`; liste kendiliğinden yenilenir.\n\n## Liste\n\n${BEGIN}\n${renderAdrList(listAdrs(root))}\n${END}\n`);
+    writeFileSync(path.join(root, ADR_README), `# Mimari Karar Kayıtları (ADR)\n\nKilitli kararlar bu klasörde numaralı olarak tutulur. Yeni karar: \`node <bin>/keel.mjs adr new --title "<başlık>"\`; liste kendiliğinden yenilenir.\n\n## Liste\n\n${BEGIN}\n${renderAdrList(listAdrs(root))}\n${END}\n`);
     log(`adr index: ${ADR_README} yazıldı`);
     return 0;
   }
   if (!st.stale && st.want === readText(path.join(root, ADR_README))) { log('adr index: güncel'); return 0; }
   if (check && !st.stale) { log('adr index: güncel (liste işaretleri yok, ADR yok)'); return 0; }
-  if (check) { log(`adr index: BAYAT — ${st.reason}; node <bin>/kit.mjs adr index`); return 1; }
+  if (check) { log(`adr index: BAYAT — ${st.reason}; node <bin>/keel.mjs adr index`); return 1; }
   writeFileSync(path.join(root, ADR_README), st.want);
   log(`adr index: ${ADR_README} yenilendi (${listAdrs(root).length} ADR)`);
   return 0;

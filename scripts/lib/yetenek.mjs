@@ -1,13 +1,13 @@
 // yetenek.mjs — projenin yetenek kurulumu (ADR 0040): skill, plugin, MCP, ekip, hook, izin, eval… (AREAS) için
 // karar tek yerde verilir ve hangi ajan aracı çalışırsa çalışsın aynı kaynaktan okunur (.agents/capabilities.json).
 //
-//   node <bin>/kit.mjs yetenek [list] [--json]
-//   node <bin>/kit.mjs yetenek karar <alan[,alan…]> --deger "<ad, ad | yok>" --why "<gerekçe>" --by agent|user
-//   node <bin>/kit.mjs yetenek ekle <alan> <ad> --kaynak proje|kit|makine|uretim|resmi|topluluk --why "…" --by agent|user
+//   node <bin>/keel.mjs yetenek [list] [--json]
+//   node <bin>/keel.mjs yetenek karar <alan[,alan…]> --deger "<ad, ad | yok>" --why "<gerekçe>" --by agent|user
+//   node <bin>/keel.mjs yetenek ekle <alan> <ad> --kaynak proje|keel|makine|uretim|resmi|topluluk --why "…" --by agent|user
 //        dış kaynakta (resmi, topluluk) ayrıca: --adres <url> --surum <sabit sürüm ya da commit> --lisans <ad>
-//   node <bin>/kit.mjs yetenek check          0 temiz, 2 eksik
-//   node <bin>/kit.mjs yetenek dene skill|mcp · tara <klasör>   deneme ve dış skill taraması (dene.mjs)
-//   node <bin>/kit.mjs yetenek bosluk         Keel her alanda ne üretiyor, denetliyor, deniyor (bosluk.mjs)
+//   node <bin>/keel.mjs yetenek check          0 temiz, 2 eksik
+//   node <bin>/keel.mjs yetenek dene skill|mcp · tara <klasör>   deneme ve dış skill taraması (dene.mjs)
+//   node <bin>/keel.mjs yetenek bosluk         Keel her alanda ne üretiyor, denetliyor, deniyor (bosluk.mjs)
 //
 // Ajan önce kendi karar verir; kullanıcıya yalnız dış kaynak, yetki, ücret ve geri alınması zor kurulum sorulur.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -40,18 +40,18 @@ export const AREAS = {
   tedarik: 'dışarıdan alınan skill, plugin ve MCP sunucusunun güvenlik incelemesi',
 };
 // Liste kapalı değildir: projeye özel başlık `yetenek alan <ad> --ne --why` ile eklenir (capabilities.json → ekAlanlar),
-// her projeyi ilgilendiren yeni başlık kitte buraya eklenir ve upgrade ile yayılır.
+// her projeyi ilgilendiren yeni başlık Keel’de buraya eklenir ve upgrade ile yayılır.
 export const areasOf = (root) => ({ ...AREAS, ...(json(path.join(root, '.agents/capabilities.json'))?.ekAlanlar ?? {}) });
 
-// Kit sürümü çıkmadan önce ekosistem taranır: `yetenek ekosistem` sonucu kaynaklarıyla yazar (yalnız kit).
+// Keel sürümü çıkmadan önce ekosistem taranır: `yetenek ekosistem` sonucu kaynaklarıyla yazar (yalnız keel).
 const ECO = '.agents/ekosistem.json';
 export function ecosystemRow(root) {
-  const v = json(path.join(root, 'agent.config.json'))?.kitVersion ?? '';
+  const v = json(path.join(root, 'agent.config.json'))?.keelVersion ?? '';
   const last = json(path.join(root, ECO))?.taramalar?.[0];
   // Yama sürümü yeni özellik taşımaz: tarama ana.ara sürüm başına bir kez istenir.
   const minor = (x) => String(x ?? '').split('.').slice(0, 2).join('.');
   const ok = minor(last?.surum) === minor(v);
-  return { id: 'ekosistem', deger: last?.surum ?? '', durum: ok ? 'tamam' : 'onaysiz', not: ok ? '' : `${v} için ajan ekosistemi taranmamış (yeni standart, başlık, araç özelliği)`, duzelt: ok ? '' : 'güncel kaynaklardan ara, sonra node scripts/kit.mjs yetenek ekosistem --kaynaklar <url,url> --why "<ne bulundu, ne eklendi, ne ertelendi>"' };
+  return { id: 'ekosistem', deger: last?.surum ?? '', durum: ok ? 'tamam' : 'onaysiz', not: ok ? '' : `${v} için ajan ekosistemi taranmamış (yeni standart, başlık, araç özelliği)`, duzelt: ok ? '' : 'güncel kaynaklardan ara, sonra node scripts/keel.mjs yetenek ekosistem --kaynaklar <url,url> --why "<ne bulundu, ne eklendi, ne ertelendi>"' };
 }
 
 // Kararı yeniden açan kanıtlar: projede ölçülen izler. Karar verilirken görülen izler kayda yazılır;
@@ -86,7 +86,7 @@ const newSignals = (d, now) => now.filter((s) => !(d?.kanit ?? []).includes(s));
 // Sıra bağlayıcıdır: üstteki kaynak ihtiyacı karşılıyorsa alttakine geçilmez.
 export const SOURCES = {
   proje: { sira: 1, dis: false, ne: 'projede zaten var (skills/, teams/, .agents/)' },
-  kit: { sira: 2, dis: false, ne: 'Keel paketi, ekibi, personası ya da modu (packs, mode)' },
+  keel: { sira: 2, dis: false, ne: 'Keel paketi, ekibi, personası ya da modu (packs, mode)' },
   makine: { sira: 3, dis: false, ne: 'bu bilgisayarda ya da ajan aracında kurulu (local-skill-scout); başka makinede olmayabilir, gerekçeye yaz' },
   uretim: { sira: 4, dis: false, ne: 'projede üretilir (skill-uretici, new-team, agent new, toolbox)' },
   resmi: { sira: 5, dis: true, ne: 'ajan aracının ya da hizmetin resmî kaynağı' },
@@ -112,7 +112,7 @@ export function detected(root) {
   }
   for (const f of ['.claude/settings.json', '.codex/hooks.json']) {
     for (const [event, list] of Object.entries(json(path.join(root, f))?.hooks ?? {})) {
-      const own = (Array.isArray(list) ? list : []).flatMap((x) => x?.hooks ?? [x]).filter((h) => h?.command && !/kit\.mjs["']?\s+(open|session|sohbet)\b/.test(h.command));
+      const own = (Array.isArray(list) ? list : []).flatMap((x) => x?.hooks ?? [x]).filter((h) => h?.command && !/keel\.mjs["']?\s+(open|session|sohbet)\b/.test(h.command));
       if (own.length) add('hook', event, f);
     }
   }
@@ -127,7 +127,7 @@ const entriesOf = (cap, alan) => cap.entries.filter((e) => (e.kind === alan || e
 // adim.mjs seçim satırları: { id, deger, durum, not, duzelt }
 export function abilityRows(root) {
   const cap = load(root);
-  const bin = `node ${binRel(root)}/kit.mjs`;
+  const bin = `node ${binRel(root)}/keel.mjs`;
   const found = detected(root);
   const now = signals(root);
   const rows = [];
@@ -204,17 +204,17 @@ export function runYetenekCli({ root, _ = [], json: asJson = false, log = consol
     const cap = load(root);
     cap.ekAlanlar = { ...(cap.ekAlanlar ?? {}), [alan]: `${o.ne} (${o.why})` };
     saveCapabilities(root, cap);
-    log(`yetenek: yeni başlık ${alan}; şimdi karar ver (yetenek karar ${alan} …). Her projeyi ilgilendiriyorsa Keel'e de öner.`);
+    log(`yetenek: yeni başlık ${alan}; şimdi karar ver (yetenek karar ${alan} …). Her projeyi ilgilendiriyorsa Keel’e de öner.`);
     return 0;
   }
   if (cmd === 'ekosistem') {
     const card = json(path.join(root, 'agent.config.json'));
-    if (card?.kind !== 'kit') { err('yetenek ekosistem yalnız kit deposunda çalışır'); return 2; }
+    if (card?.kind !== 'keel') { err('yetenek ekosistem yalnız keel deposunda çalışır'); return 2; }
     const src = String(o.kaynaklar ?? '').split(',').map((x) => x.trim()).filter((x) => /^https:\/\//.test(x));
     if (!src.length || !o.why) { err('yetenek ekosistem --kaynaklar <https://…,https://…> --why "<ne bulundu, ne eklendi, ne ertelendi>"'); return 2; }
     const cur = json(path.join(root, ECO))?.taramalar ?? [];
-    writeAtomic(path.join(root, ECO), JSON.stringify({ schema: 1, taramalar: [{ surum: card.kitVersion, tarih: today(), sonuc: o.why, kaynaklar: src }, ...cur.filter((x) => x.surum !== card.kitVersion)] }, null, 2) + '\n');
-    log(`yetenek: ${card.kitVersion} ekosistem taraması yazıldı (${src.length} kaynak)`);
+    writeAtomic(path.join(root, ECO), JSON.stringify({ schema: 1, taramalar: [{ surum: card.keelVersion, tarih: today(), sonuc: o.why, kaynaklar: src }, ...cur.filter((x) => x.surum !== card.keelVersion)] }, null, 2) + '\n');
+    log(`yetenek: ${card.keelVersion} ekosistem taraması yazıldı (${src.length} kaynak)`);
     return 0;
   }
   if (cmd === 'bosluk') return import('./bosluk.mjs').then((m) => m.runBosluk({ root, json: asJson, log }));

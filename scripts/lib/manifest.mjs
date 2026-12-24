@@ -1,8 +1,8 @@
-// manifest.mjs — kitin projeye yazdığı dosyaların haritası (ADR 0016, dilim 1).
+// manifest.mjs — Keel’in projeye yazdığı dosyaların haritası (ADR 0016, dilim 1).
 // Liste payload/payload.json'dan okunur (PowerShell de aynı dosyayı okur). lite.files proje yolunu
-// kit kaynağına eşler: betikler projede .agents/bin/ altındadır (kit deposunda scripts/). Her dosyanın
+// keel kaynağına eşler: betikler projede .agents/bin/ altındadır (keel deposunda scripts/). Her dosyanın
 // SHA-256 değeri, projeye YAZILACAK bayt üzerinden hesaplanır: lite profilde .md dosyalarından
-// `@profile:full` bölümleri çıkarılmış ve kit yolları proje yollarına çevrilmiş hali. Böylece kilit
+// `@profile:full` bölümleri çıkarılmış ve keel yolları proje yollarına çevrilmiş hali. Böylece kilit
 // dosyasındaki hash projedeki dosyayla birebir karşılaştırılabilir.
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -13,10 +13,10 @@ const PROFILE_BLOCK = /^[ \t]*<!-- @profile:full -->[ \t]*\r?\n[\s\S]*?^[ \t]*<!
 
 export const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
-// Satır sonu (CRLF/LF) projenin git ayarına göre değişir (core.autocrlf, .gitattributes): aynı kit baytı
+// Satır sonu (CRLF/LF) projenin git ayarına göre değişir (core.autocrlf, .gitattributes): aynı keel baytı
 // Windows'ta CRLF, Linux klonunda LF olur. Kilit ham hash'in yanında LF'e indirgenmiş hash'i de taşır (`lf`,
 // yalnız farklıysa); karşılaştırma ikisinden birini kabul eder. Böylece yalnız satır sonu farkı "elle
-// değiştirildi" sayılmaz (sahte SAPMA, upgrade'de gereksiz .kit-new/manual).
+// değiştirildi" sayılmaz (sahte SAPMA, upgrade'de gereksiz .keel-new/manual).
 export const eolNorm = (buf) => {
   if (buf.includes(0)) return buf; // ikili dosya
   const text = buf.toString('utf8');
@@ -39,8 +39,8 @@ export function sameContent(buf, entry) {
 }
 const toPosix = (p) => p.split(path.sep).join('/');
 
-export function loadPayload(kitRoot) {
-  const file = path.join(kitRoot, 'payload', 'payload.json');
+export function loadPayload(keelRoot) {
+  const file = path.join(keelRoot, 'payload', 'payload.json');
   if (!existsSync(file)) throw new Error(`yük listesi bulunamadı: ${file}`);
   const payload = JSON.parse(readFileSync(file, 'utf8').replace(/^﻿/, ''));
   const files = payload.lite?.files;
@@ -50,7 +50,7 @@ export function loadPayload(kitRoot) {
   return payload;
 }
 
-// Kit yolu -> proje yolu çevirileri (scripts/kit.mjs -> .agents/bin/kit.mjs); uzun yol önce.
+// Keel yolu -> proje yolu çevirileri (scripts/keel.mjs -> .agents/bin/keel.mjs); uzun yol önce.
 // Hem / hem \ yazımı çevrilir: dokümanlarda PowerShell komutları ters bölüyle yazılır.
 export function pathRewrites(payload) {
   const pairs = [];
@@ -65,8 +65,8 @@ export function pathRewrites(payload) {
   return pairs.sort((a, b) => b[0].length - a[0].length);
 }
 
-// Kit yolunu proje yoluna çevirir. Önündeki bölüm başka bir klasörse (<kit>/scripts, $env:X\\scripts,
-// projects/a/scripts) çevrilmez: o yol kit deposunu gösterir. ./ ve .\\ öneki çevrilir.
+// Keel yolunu proje yoluna çevirir. Önündeki bölüm başka bir klasörse (<keel>/scripts, $env:X\\scripts,
+// projects/a/scripts) çevrilmez: o yol keel deposunu gösterir. ./ ve .\\ öneki çevrilir.
 export function rewritePaths(text, rewrites) {
   let out = text;
   for (const [from, to] of rewrites) {
@@ -77,12 +77,12 @@ export function rewritePaths(text, rewrites) {
 }
 
 // Lite kopyada .md dosyasının projeye yazılan baytları (Get-LiteFileBytes ile aynı kural):
-// `@profile:full` bölümleri çıkar, kit yolları proje yollarına çevrilir.
+// `@profile:full` bölümleri çıkar, keel yolları proje yollarına çevrilir.
 export function liteBytes(absPath, rewrites = []) {
   return liteTransform(readFileSync(absPath), absPath, rewrites);
 }
 
-// liteBytes'ın bellekteki baytlar için hali (adopt kitin eski sürümlerini Git'ten okur).
+// liteBytes'ın bellekteki baytlar için hali (adopt Keel’in eski sürümlerini Git'ten okur).
 export function liteTransform(bytes, name, rewrites = []) {
   if (path.extname(name) !== '.md') return bytes;
   const text = bytes.toString('utf8');
@@ -91,24 +91,24 @@ export function liteTransform(bytes, name, rewrites = []) {
   return out === text ? bytes : Buffer.from(out, 'utf8');
 }
 
-// Lite kit dosyaları: [proje yolu, kaynak yolu] çiftleri. packs verilirse seçili stack paketlerinin skill
-// klasörlerindeki her dosya da eklenir (ADR 0022; eşleme payload.lite.packs, klasör kitte skills/<ad>/).
-export function liteEntries(payload, { kitRoot = null, packs = [] } = {}) {
+// Lite keel dosyaları: [proje yolu, kaynak yolu] çiftleri. packs verilirse seçili stack paketlerinin skill
+// klasörlerindeki her dosya da eklenir (ADR 0022; eşleme payload.lite.packs, klasör Keel’de skills/<ad>/).
+export function liteEntries(payload, { keelRoot = null, packs = [] } = {}) {
   const entries = Object.entries(payload.lite.files);
-  if (!kitRoot || !packs?.length) return entries;
+  if (!keelRoot || !packs?.length) return entries;
   const seen = new Set(entries.map(([rel]) => rel));
-  for (const rel of packFiles(kitRoot, payload, packs)) if (!seen.has(rel)) { seen.add(rel); entries.push([rel, rel]); }
+  for (const rel of packFiles(keelRoot, payload, packs)) if (!seen.has(rel)) { seen.add(rel); entries.push([rel, rel]); }
   return entries;
 }
 
-// Seçili paketlerin kit dosyaları (proje yolu = kit yolu): skills/<ad>/ altındaki her dosya.
-export function packFiles(kitRoot, payload, packs) {
+// Seçili paketlerin keel dosyaları (proje yolu = keel yolu): skills/<ad>/ altındaki her dosya.
+export function packFiles(keelRoot, payload, packs) {
   const map = payload.lite.packs ?? {};
   const names = [];
   for (const p of packs ?? []) for (const s of map[p] ?? []) if (!names.includes(s)) names.push(s);
   const out = [];
   for (const name of names) {
-    const abs = path.join(kitRoot, 'skills', name);
+    const abs = path.join(keelRoot, 'skills', name);
     if (existsSync(abs) && !lstatSync(abs).isSymbolicLink()) walkFiles(abs, `skills/${name}`, out);
   }
   return out.sort();
@@ -124,32 +124,32 @@ function walkFiles(abs, rel, out) {
   }
 }
 
-function gitInfo(kitRoot, paths) {
-  const run = (args) => spawnSync('git', ['-C', kitRoot, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+function gitInfo(keelRoot, paths) {
+  const run = (args) => spawnSync('git', ['-C', keelRoot, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const head = run(['rev-parse', 'HEAD']);
   if (head.status !== 0) return { commit: null, dirty: null };
   const status = run(['status', '--porcelain', '--', ...paths]);
   return { commit: head.stdout.trim(), dirty: status.status === 0 ? status.stdout.trim().length > 0 : null };
 }
 
-function kitIdentity(kitRoot) {
-  const versionFile = path.join(kitRoot, '.agents', 'VERSION');
+function keelIdentity(keelRoot) {
+  const versionFile = path.join(keelRoot, '.agents', 'VERSION');
   const version = existsSync(versionFile) ? readFileSync(versionFile, 'utf8').replace(/^﻿/, '').trim() : '0.0.0';
-  let name = path.basename(kitRoot);
-  const card = path.join(kitRoot, 'agent.config.json');
+  let name = path.basename(keelRoot);
+  const card = path.join(keelRoot, 'agent.config.json');
   if (existsSync(card)) {
     try {
       const c = JSON.parse(readFileSync(card, 'utf8').replace(/^﻿/, ''));
-      if (c.kind === 'project') throw new Error(`manifest kit kökünden üretilir; bu klasör bir proje: ${kitRoot}`);
+      if (c.kind === 'project') throw new Error(`manifest keel kökünden üretilir; bu klasör bir proje: ${keelRoot}`);
       if (c.slug || c.name) name = String(c.slug || c.name);
-    } catch (e) { if (/kit kökünden/.test(e.message)) throw e; }
+    } catch (e) { if (/keel kökünden/.test(e.message)) throw e; }
   }
   return { name, version };
 }
 
-export function buildManifest(kitRoot, { profile = 'lite', git = true, packs = [] } = {}) {
+export function buildManifest(keelRoot, { profile = 'lite', git = true, packs = [] } = {}) {
   if (!['lite', 'full'].includes(profile)) throw new Error(`profil lite veya full olmalı: ${profile}`);
-  const payload = loadPayload(kitRoot);
+  const payload = loadPayload(keelRoot);
   const local = new RegExp(payload.local);
   const files = {};
   const add = (rel, buf, owner, source) => {
@@ -158,39 +158,39 @@ export function buildManifest(kitRoot, { profile = 'lite', git = true, packs = [
 
   if (profile === 'lite') {
     const rewrites = pathRewrites(payload);
-    for (const [rel, src] of liteEntries(payload, { kitRoot, packs })) {
-      const abs = path.join(kitRoot, src);
-      if (existsSync(abs)) files[rel] = { ...hashFields(liteBytes(abs, rewrites)), owner: 'kit', ...(rel === src ? {} : { source: src }) };
+    for (const [rel, src] of liteEntries(payload, { keelRoot, packs })) {
+      const abs = path.join(keelRoot, src);
+      if (existsSync(abs)) files[rel] = { ...hashFields(liteBytes(abs, rewrites)), owner: 'keel', ...(rel === src ? {} : { source: src }) };
     }
     for (const [target, source] of Object.entries(payload.lite.seed ?? {})) {
-      const abs = path.join(kitRoot, source);
+      const abs = path.join(keelRoot, source);
       if (existsSync(abs)) add(target, liteBytes(abs, rewrites), 'seed', source);
     }
   } else {
     const rels = [];
     for (const dir of payload.full.dirs) {
-      const abs = path.join(kitRoot, dir);
+      const abs = path.join(keelRoot, dir);
       if (existsSync(abs) && !lstatSync(abs).isSymbolicLink()) walkFiles(abs, dir, rels);
     }
-    for (const rel of payload.full.files ?? []) if (existsSync(path.join(kitRoot, rel))) rels.push(rel);
+    for (const rel of payload.full.files ?? []) if (existsSync(path.join(keelRoot, rel))) rels.push(rel);
     // Tohum dosyaları (payload.full.seed) projenin malıdır: ilk kurulumda yazılır, yükseltme ezmez, sapma sayılmaz.
-    // .gitignore'un kitin istediği satırları reconcile.mjs ile eksikse eklenir; user-profile proje tercihlerini taşır.
+    // .gitignore'un Keel’in istediği satırları reconcile.mjs ile eksikse eklenir; user-profile proje tercihlerini taşır.
     const seeds = payload.full.seed ?? {};
     for (const rel of rels) {
       if (local.test(rel) || seeds[toPosix(rel)]) continue;
-      add(toPosix(rel), readFileSync(path.join(kitRoot, rel)), 'kit');
+      add(toPosix(rel), readFileSync(path.join(keelRoot, rel)), 'keel');
     }
     for (const [target, source] of Object.entries(seeds)) {
-      const abs = path.join(kitRoot, source);
+      const abs = path.join(keelRoot, source);
       if (existsSync(abs)) add(target, readFileSync(abs), 'seed', source);
     }
   }
 
   const sorted = Object.fromEntries(Object.keys(files).sort().map((k) => [k, files[k]]));
-  const id = kitIdentity(kitRoot);
+  const id = keelIdentity(keelRoot);
   const sources = Object.entries(sorted).map(([rel, f]) => f.source ?? rel);
-  const info = git ? gitInfo(kitRoot, sources) : { commit: null, dirty: null };
-  return { schema: 1, kit: { ...id, commit: info.commit, dirty: info.dirty }, profile, files: sorted };
+  const info = git ? gitInfo(keelRoot, sources) : { commit: null, dirty: null };
+  return { schema: 1, keel: { ...id, commit: info.commit, dirty: info.dirty }, profile, files: sorted };
 }
 
 export function runManifestCli({ root, profile, out }) {
@@ -201,8 +201,8 @@ export function runManifestCli({ root, profile, out }) {
   if (!out) { process.stdout.write(text); return 0; }
   mkdirSync(path.dirname(out), { recursive: true });
   writeFileSync(out, text);
-  const k = manifest.kit;
-  console.log(`manifest: ${out}  (${manifest.profile}, ${Object.keys(manifest.files).length} dosya, kit ${k.version}` +
+  const k = manifest.keel;
+  console.log(`manifest: ${out}  (${manifest.profile}, ${Object.keys(manifest.files).length} dosya, keel ${k.version}` +
     `${k.commit ? ' @ ' + k.commit.slice(0, 7) : ''}${k.dirty ? ', commit edilmemiş değişiklik var' : ''})`);
   return 0;
 }

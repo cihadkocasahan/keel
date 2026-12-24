@@ -4,18 +4,18 @@ description: "Her biten adımı kapılardan geçirip commitler: verify, index, h
 metadata:
   version: 0.5.0
   updated: 2026-12-23
-  based_on: kit-akis, .agents/workflows/orchestration.md §2 ve §7
+  based_on: keel-akis, .agents/workflows/orchestration.md §2 ve §7
 ---
 
 # Checkpoint Commit — adım commit'i
 
-> Orkestratör: `skills/kit-akis/SKILL.md`. Commit elle `git commit` ile değil `checkpoint` ile atılır; kapılar orada koşar.
+> Orkestratör: `skills/keel-akis/SKILL.md`. Commit elle `git commit` ile değil `checkpoint` ile atılır; kapılar orada koşar.
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
 - Bir adım, dilim ya da düzeltme bittiğinde (her adım ayrı commit)
 - Milestone veya sprint kapanışında (sprint için `sprint close` bunu kendisi çağırır)
-- Kit hizalamasından gelen değişiklikleri ayrı commit'e almak gerektiğinde
+- Keel hizalamasından gelen değişiklikleri ayrı commit'e almak gerektiğinde
 <!-- @end -->
 
 ## 2. Girdiler
@@ -27,22 +27,22 @@ metadata:
 
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
-1. Adımın testini/derlemesini `node scripts/kit.mjs adim kos -- <komut>` ile koş; kırmızıysa commit yok. Kod içeren feat, fix, refactor ve perf commit'i bu kanıtı ister; gerçekten test yoksa `--no-tests "<neden>"`. Commit'i `--talimat T-…` ile bağla (tek açık talimat kendiliğinden bağlanır); kapalı talimata commit bağlanmaz: aynı iş sürüyorsa `talimat ac T-… --note`, ayrı istekse `talimat add`. Kod işi ayrıca sıradaki bir işe ya da açık sprint'e bağlanır (ADR 0041): aktif iş ve sprint `Work:` satırına kendiliğinden yazılır, başkası için `--work Q-NNN`, küçük iş için `--trivial "<neden>"`. Aynı hata iki kez birebir tekrarlanırsa dur, kanıtı yaz, tek soru sor (orkestrasyon §3).
+1. Adımın testini/derlemesini `node scripts/keel.mjs adim kos -- <komut>` ile koş; kırmızıysa commit yok. Kod içeren feat, fix, refactor ve perf commit'i bu kanıtı ister; gerçekten test yoksa `--no-tests "<neden>"`. Commit'i `--talimat T-…` ile bağla (tek açık talimat kendiliğinden bağlanır); kapalı talimata commit bağlanmaz: aynı iş sürüyorsa `talimat ac T-… --note`, ayrı istekse `talimat add`. Kod işi ayrıca sıradaki bir işe ya da açık sprint'e bağlanır (ADR 0041): aktif iş ve sprint `Work:` satırına kendiliğinden yazılır, başkası için `--work Q-NNN`, küçük iş için `--trivial "<neden>"`. Aynı hata iki kez birebir tekrarlanırsa dur, kanıtı yaz, tek soru sor (orkestrasyon §3).
 2. Kod/kontrat değiştiyse aynı adımda dokümanı güncelle (`docs-sync`), `CHANGELOG.md` → `[Unreleased]` satırını ekle ve bu dosyaları `--files` listesine koy.
-3. Önce dene: `node scripts/kit.mjs checkpoint --message "<feat|fix|docs|chore>: <özet>" --files <a,b> --dry-run`.
-4. Committer guard (ADR 0034): commit'ten önce etkin git kimliği denetlenir. Ajan adı ya da eksik kimlik varsa makine kaydı (`kit.mjs committer --name --email` ile bir kez sorulur) depo yerel config'ine yazılır; kayıt da yoksa commit durur. `KEEL_ALLOW_AGENT_COMMITTER=1` yalnız acil geçiştir, rutin kullanma. Kayıtlı kimlikten farklı bir insan adında commit durur: kullanıcıya sor, onayı `kit.mjs committer --onayla --by <kullanıcı>` ile yaz; kendin onaylama.
+3. Önce dene: `node scripts/keel.mjs checkpoint --message "<feat|fix|docs|chore>: <özet>" --files <a,b> --dry-run`.
+4. Committer guard (ADR 0034): commit'ten önce etkin git kimliği denetlenir. Ajan adı ya da eksik kimlik varsa makine kaydı (`keel.mjs committer --name --email` ile bir kez sorulur) depo yerel config'ine yazılır; kayıt da yoksa commit durur. `KEEL_ALLOW_AGENT_COMMITTER=1` yalnız acil geçiştir, rutin kullanma. Kayıtlı kimlikten farklı bir insan adında commit durur: kullanıcıya sor, onayı `keel.mjs committer --onayla --by <kullanıcı>` ile yaz; kendin onaylama.
 5. Sonra commit: aynı komut `--dry-run` olmadan. Komut sırayla `verify` → `index` → handoff denetimi → doküman kapısı → commit → bellek notu çalıştırır; kapı kırmızıysa commit atmaz. `--files` ile seçici commit'te `verify` yalnız seçilen dosyaların bulgularını ölçer (ADR 0035): seçilmeyen kirli dosyanın hatası bu commit'i durdurmaz; kusur seçilen dosyadaysa (WARN dahil) durur. `--all` tüm depoyu ölçer. Doküman kapısı yalnız seçilen dosyalara bakar: seçilen dokümanda kırık yol, kod var doküman yok, kod içeren `feat`/`fix`'te `CHANGELOG.md` yok. Doküman gerçekten gerekmiyorsa `--no-docs "<neden>"` (gerekçe commit gövdesine girer). Adım bir talimat defteri kaydına dayanıyorsa `--talimat T-…` ver: kimlik defterde olmalı, commit gövdesine `Talimat:` satırı yazılır; CHANGELOG satırının sonuna da `(T-…)` ekle. `CONTEXT.md` seçilirse devir notu (`docs/handoff.md`) eşitlenip commit'e eklenir. Commit gövdesine izlenebilirlik trailer'ları otomatik yazılır (ADR 0033): `Session: <oturum kimliği|none>`, `Agent: <ajan>` (oturum ajanı ya da `AI_AGENT`), aktif iş varsa `Work: Q-NNN`; `git log --grep "Session: <kimlik>"` oturumun commit'lerini verir, oturumsuz commit `Session: none` ile açık kalır.
 6. Paralel oturumdaysan kapsamını ver: `--session-id <kimlik>`; dosya listesi uzunsa `--files-from <liste>`. İzole oturumda komutu kendi çalışma ağacında çalıştır (başka ağaçtan reddedilir); commit oturumun dalına gider. Oturum içinde `INDEX.md` kapısı koşmaz ve `INDEX.md` seçilmez: aynı ağaçtaki son oturum kapanırken tazelenir. `CHANGELOG.md`, `CONTEXT.md` ve devir dosyaları da oturum commit'ine girmez; kod için `--no-docs "<neden>"` ya da kapsamındaki `docs/` dosyası.
-7. Milestone kapanışı: `node scripts/kit.mjs checkpoint --all --milestone "<ad>" --message "<özet>"` (tek arşiv ve devir kaydı).
-8. Kit hizalaması bekleyen dosyaları kendi işinle karıştırma: ayrı `chore: align project with agent kit` commit'i (orkestrasyon §7).
+7. Milestone kapanışı: `node scripts/keel.mjs checkpoint --all --milestone "<ad>" --message "<özet>"` (tek arşiv ve devir kaydı).
+8. Keel hizalaması bekleyen dosyaları kendi işinle karıştırma: ayrı `chore: align project with agent Keel` commit'i (orkestrasyon §7).
 9. `git status --short` temiz mi bak; kalan dosya bu adımın değilse dokunma.
-10. Commitlenen adım aktif işi bitirdiyse `node scripts/kit.mjs queue done --note "<kanıt>"`; sırayı yeniden düzenleyip sıradakine geç (`odak-sira`).
+10. Commitlenen adım aktif işi bitirdiyse `node scripts/keel.mjs queue done --note "<kanıt>"`; sırayı yeniden düzenleyip sıradakine geç (`odak-sira`).
 <!-- @end -->
 
 ## 4. Çıktılar
 <!-- @id:OUTPUTS @required:true -->
 - Kapılardan geçmiş tek commit (mesaj İngilizce, Conventional Commits: `type(scope): summary` — tipler `feat|fix|chore|docs|refactor|test|perf|ci|build|style|revert`; gövdede "why")
-- Konu ile karar/iş bağı: ADR'ye dayanan işte `… (ADR 00NN)`, sprint diliminde `… (SPR-NNN)` ya da `(sprint-NNN)`, talimat defteri kaydında `--talimat T-…` (gövdeye `Talimat:` satırı yazılır). Eşleştirme `kit.mjs graph` ve ADR/sprint listelerinde yapılır; denetim bu referanslara bakar.
+- Konu ile karar/iş bağı: ADR'ye dayanan işte `… (ADR 00NN)`, sprint diliminde `… (SPR-NNN)` ya da `(sprint-NNN)`, talimat defteri kaydında `--talimat T-…` (gövdeye `Talimat:` satırı yazılır). Eşleştirme `keel.mjs graph` ve ADR/sprint listelerinde yapılır; denetim bu referanslara bakar.
 - Güncel `INDEX.md` ve bellek notu (`.agentwork/memory`, varsa mem0)
 <!-- @end -->
 
@@ -66,5 +66,5 @@ metadata:
 
 ## 7. Referanslar
 <!-- @id:REFS @required:false -->
-- `.agents/workflows/orchestration.md` §2 (seçici commit) ve §7 (kit commit'i)
+- `.agents/workflows/orchestration.md` §2 (seçici commit) ve §7 (Keel commit'i)
 <!-- @end -->

@@ -10,7 +10,7 @@ import { chatHook, chatHookError, chatProblems, maskChat, pendingMessages, runSo
 const MAIL = ['kisi', 'firma.com.tr'].join('@');
 const line = (o) => JSON.stringify(o);
 function withChat(fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-sohbet-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-sohbet-'));
   try {
     const root = path.join(tmp, 'p'); mkdirSync(root);
     writeFileSync(path.join(root, 'agent.config.json'), '{"profile":"lite"}\n');

@@ -1,10 +1,10 @@
 // alignment-test.mjs — "taze ajan hizalanma" testi (eski alignment-test.ps1).
 // Hafızası olmayan bir ajanın yalnız proje dosyalarından ne yapacağını çıkarabildiğini ölçer:
 // ne, nerede, sıradaki komut, kapılar, platform vaadi.
-//   node scripts/kit.mjs alignment-test                         # proje doğur (MCP), denetle, temizle
-//   node scripts/kit.mjs alignment-test --keep                  # üretileni silme
-//   node scripts/kit.mjs alignment-test --project <yol> --audit-only
-// Çıkış: 0 hizalı (ya da kit kopyası atlandı) · 1 FAIL var
+//   node scripts/keel.mjs alignment-test                         # proje doğur (MCP), denetle, temizle
+//   node scripts/keel.mjs alignment-test --keep                  # üretileni silme
+//   node scripts/keel.mjs alignment-test --project <yol> --audit-only
+// Çıkış: 0 hizalı (ya da keel kopyası atlandı) · 1 FAIL var
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -42,18 +42,18 @@ export function alignmentAnswers(date = today()) {
     OWNER: 'Sistem',
     DATE: date,
     VERSION: '0.1.0',
-    START: 'node scripts/kit.mjs verify',
+    START: 'node scripts/keel.mjs verify',
     DOMAIN: 'Taze ajan hizalanması — fabrikanın ürettiği proje kendi kendini anlatır',
     GOAL: 'Hiç hafızası olmayan bir ajanın yalnızca dosyalardan ilk komutu ve sıradaki adımı bulması.',
     STACK: 'Node + MCP — ürün kodu yok',
     CONSTRAINTS: '- Test projesi geçicidir\n- Üretim kodu içermez',
     ROLES: '- reviewer: `.agents/personas/reviewer.md` — hizalama raporu',
-    DEV_COMMANDS: '- `node scripts/kit.mjs verify --strict`\n- `node scripts/kit.mjs index --check`',
+    DEV_COMMANDS: '- `node scripts/keel.mjs verify --strict`\n- `node scripts/keel.mjs index --check`',
     DONE_CRITERIA: 'Taze ajan dört soruyu dosyalardan cevaplayabiliyor.',
     NOW: '- **Aşama:** hizalama testi\n- **Aktif iş:** ilk komut + sıradaki adım\n- **Hazır olan:** sözleşme\n- **Hazır olmayan:** ürün',
     DECISIONS: `| — | Test projesi kalıcı değil | ${date} |`,
     OPEN_QUESTIONS: '- [?] (yok)',
-    NEXT: '1. `node scripts/kit.mjs alignment-test`',
+    NEXT: '1. `node scripts/keel.mjs alignment-test`',
     LAST_WORK: 'İskelet kuruldu.',
     DONE: '- Dört dosya üretildi.',
     WIP: '- Ürün yok.',
@@ -77,7 +77,7 @@ export function auditAlignment(projAbs, check) {
   const agentBan = /YASAK|yasak/.test(getBlock(agents, 'CONSTRAINTS'));
   const scopeNote = agents.includes('doğrulama komutlarını çalıştırmasını engellemez') || agents.includes('kısıtın dışındadır');
   check('kısıt kapsamı yazılı (ürün ≠ ajan)', !agentBan || scopeNote, 'AGENTS.md yasak koyuyor ama ürünü mi ajanı mı bağladığını söylemiyor; taze ajan doğrulamayı reddetti');
-  check('ekip katmanı keşfedilebilir', agents.includes('team.ps1') || agents.includes('kit.mjs team'), 'AGENTS.md ekip katmanını anmıyor; ajan ekipleri kendiliğinden keşfedemez');
+  check('ekip katmanı keşfedilebilir', agents.includes('team.ps1') || agents.includes('keel.mjs team'), 'AGENTS.md ekip katmanını anmıyor; ajan ekipleri kendiliğinden keşfedemez');
   check('araştırma kuralı yazılı', agents.includes('Araştırma önce yerelden'), 'AGENTS.md araştırmanın yerelden başladığını söylemiyor');
 
   const ctx = read(path.join(projAbs, 'CONTEXT.md'));
@@ -95,14 +95,14 @@ export function auditAlignment(projAbs, check) {
   const version = read(path.join(projAbs, '.agents/VERSION')).trim();
   check('agent.config.json var', card !== null);
   check('künye kind=project', card?.kind === 'project', `kind: ${card?.kind ?? ''}`);
-  check('künye sürümü = .agents/VERSION', card?.kitVersion === version, `${card?.kitVersion ?? ''} ≠ ${version}`);
+  check('künye sürümü = .agents/VERSION', card?.keelVersion === version, `${card?.keelVersion ?? ''} ≠ ${version}`);
 
-  for (const s of ['session-bootstrap', 'session-openup', 'session-close', 'kit-yonetimi']) {
+  for (const s of ['session-bootstrap', 'session-openup', 'session-close', 'keel-yonetimi']) {
     check(`skill: ${s}`, existsSync(path.join(projAbs, 'skills', s, 'SKILL.md')));
   }
 
   check('INDEX.md var', existsSync(path.join(projAbs, 'INDEX.md')));
-  const projCli = path.join(projAbs, 'scripts/kit.mjs');
+  const projCli = path.join(projAbs, 'scripts/keel.mjs');
   const idx = spawnSync(process.execPath, [projCli, 'index', '--check'], { cwd: projAbs, encoding: 'utf8' });
   check('index --check = 0', idx.status === 0, (idx.stdout || idx.stderr || '').split('\n')[0]);
   const ver = spawnSync(process.execPath, [projCli, 'verify', '--strict'], { cwd: projAbs, encoding: 'utf8' });
@@ -113,18 +113,18 @@ export function auditAlignment(projAbs, check) {
   const shims = ['CLAUDE.md', 'GEMINI.md', '.cursor/rules', '.windsurf/rules', '.trae/rules', '.qoder/rules'].filter((s) => existsSync(path.join(projAbs, s)));
   check('platform kopyası üretilmemiş (ADR 0001)', shims.length === 0, shims.join(', '));
 
-  const r = callMcp(path.join(projAbs, 'mcp/kit-server.mjs'), [
+  const r = callMcp(path.join(projAbs, 'mcp/keel-server.mjs'), [
     { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'alignment-test', version: '1' } } },
-    { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'kit_status', arguments: {} } },
+    { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'keel_status', arguments: {} } },
   ]);
   const status = mcpText(r.find((m) => m.id === 2));
-  check('MCP kit_status yanıt veriyor', !!status.trim() && !/ERROR/.test(status), status.split('\n')[0]);
+  check('MCP keel_status yanıt veriyor', !!status.trim() && !/ERROR/.test(status), status.split('\n')[0]);
 }
 
-export function alignmentTest(kitRoot, { project = 'projects/_alignment-test', auditOnly = false, keep = false } = {}, log = console.log) {
-  const projAbs = path.resolve(kitRoot, project);
-  const projRel = path.relative(kitRoot, projAbs).replace(/\\/g, '/');
-  const answers = path.join(kitRoot, '.answers/project-alignment.json');
+export function alignmentTest(keelRoot, { project = 'projects/_alignment-test', auditOnly = false, keep = false } = {}, log = console.log) {
+  const projAbs = path.resolve(keelRoot, project);
+  const projRel = path.relative(keelRoot, projAbs).replace(/\\/g, '/');
+  const answers = path.join(keelRoot, '.answers/project-alignment.json');
   const fails = [];
   const check = (name, ok, detail = '') => {
     if (ok) log(`[PASS] ${name}`);
@@ -134,23 +134,23 @@ export function alignmentTest(kitRoot, { project = 'projects/_alignment-test', a
   log('');
   log(`── 0) Hedef: ${projRel} ──`);
   if (!auditOnly) {
-    // Güvenlik: hedef silinir. Yalnız alt çizgiyle başlayan, kit içindeki geçici klasör.
+    // Güvenlik: hedef silinir. Yalnız alt çizgiyle başlayan, keel içindeki geçici klasör.
     if (!path.basename(projAbs).startsWith('_')) {
       log(`GÜVENLİK: --project yalnız "_" ile başlayan geçici klasörü silebilir (hedef: ${path.basename(projAbs)}).`);
       log('  Mevcut bir projeyi denetlemek için: --project <yol> --audit-only');
       return 1;
     }
     if (projRel.startsWith('..') || path.isAbsolute(projRel)) {
-      log(`GÜVENLİK: hedef kit kökünün dışında: ${projAbs}`);
+      log(`GÜVENLİK: hedef keel kökünün dışında: ${projAbs}`);
       return 1;
     }
     rmSync(projAbs, { recursive: true, force: true });
     mkdirSync(path.dirname(answers), { recursive: true });
     writeFileSync(answers, JSON.stringify(alignmentAnswers(), null, 2));
-    const r = callMcp(path.join(kitRoot, 'mcp/kit-server.mjs'), [
+    const r = callMcp(path.join(keelRoot, 'mcp/keel-server.mjs'), [
       { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'alignment-test', version: '1' } } },
-      { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'kit_init_project', arguments: { name: 'Hizalama Testi', path: projRel, answers: '.answers/project-alignment.json', confirm: true } } },
-    ], kitRoot);
+      { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'keel_init_project', arguments: { name: 'Hizalama Testi', path: projRel, answers: '.answers/project-alignment.json', confirm: true } } },
+    ], keelRoot);
     const t = mcpText(r.find((m) => m.id === 2));
     check('MCP init exit=0', /exit=0/.test(t), t.split('\n')[0]);
     check('proje klasörü oluştu', existsSync(projAbs), projRel);
@@ -161,7 +161,7 @@ export function alignmentTest(kitRoot, { project = 'projects/_alignment-test', a
   try { kind = JSON.parse(read(path.join(projAbs, 'agent.config.json'))).kind || ''; } catch { /* künyesiz */ }
   if (kind && kind !== 'project') {
     log(`[SKIP] ${projRel} kind=${kind} — hizalama testi proje sözleşmesini ölçer.`);
-    log('HİZALAMA: ATLANDI (kit kopyası) — proje kopyalarında --audit-only ile koş.');
+    log('HİZALAMA: ATLANDI (keel kopyası) — proje kopyalarında --audit-only ile koş.');
     return 0;
   }
 
@@ -174,10 +174,10 @@ export function alignmentTest(kitRoot, { project = 'projects/_alignment-test', a
   if (!auditOnly && !keep) {
     rmSync(projAbs, { recursive: true, force: true });
     rmSync(answers, { force: true });
-    const root = path.join(kitRoot, 'scripts/kit.mjs');
-    spawnSync(process.execPath, [root, 'index'], { cwd: kitRoot, encoding: 'utf8' });
-    check('temizlik sonrası kök INDEX güncel', spawnSync(process.execPath, [root, 'index', '--check'], { cwd: kitRoot }).status === 0);
-    const rv = spawnSync(process.execPath, [root, 'verify', '--strict'], { cwd: kitRoot, encoding: 'utf8' });
+    const root = path.join(keelRoot, 'scripts/keel.mjs');
+    spawnSync(process.execPath, [root, 'index'], { cwd: keelRoot, encoding: 'utf8' });
+    check('temizlik sonrası kök INDEX güncel', spawnSync(process.execPath, [root, 'index', '--check'], { cwd: keelRoot }).status === 0);
+    const rv = spawnSync(process.execPath, [root, 'verify', '--strict'], { cwd: keelRoot, encoding: 'utf8' });
     check('temizlik sonrası kök verify = 0', rv.status === 0, (rv.stdout || '').split('\n').filter((l) => l.includes('FAIL:')).join(' '));
   } else {
     if (keep) log(`  korundu: ${projRel} (inceleme modu; kök INDEX bilinçli bayat, commit etme)`);
@@ -191,8 +191,8 @@ export function alignmentTest(kitRoot, { project = 'projects/_alignment-test', a
   return 0;
 }
 
-export function runAlignmentTestCli({ kitRoot, ...o }) {
-  return alignmentTest(kitRoot, {
+export function runAlignmentTestCli({ keelRoot, ...o }) {
+  return alignmentTest(keelRoot, {
     project: o.project && o.project !== true ? String(o.project) : (o._?.[0] ?? 'projects/_alignment-test'),
     auditOnly: !!(o['audit-only'] || o.auditonly), keep: !!o.keep,
   });

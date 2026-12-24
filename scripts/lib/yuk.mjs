@@ -1,5 +1,5 @@
 // yuk.mjs — oturum başı yük (ADR 0048): ajanın işe başlamadan okuduğu metin ölçülür, sınırı aşan açılışta söylenir.
-//   node <bin>/kit.mjs yuk [--json]      0 sınır içinde, 2 aşıldı
+//   node <bin>/keel.mjs yuk [--json]      0 sınır içinde, 2 aşıldı
 // Bayt ölçülür: kesin ve araçtan bağımsızdır. Türkçe metinde yaklaşık 3 bayt bir token eder (tahmin, sayaç değil).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -9,7 +9,7 @@ export const LIMITS = { 'AGENTS.md': 16384, 'CONTEXT.md': 16384, 'skill açıkla
 const FIX = {
   'AGENTS.md': 'ayrıntıyı ilgili skill dosyasına taşı',
   'CONTEXT.md': 'biten işin kaydını docs/handoffs altına taşı; yalnız bugünü ve sıradaki adımı bırak',
-  'skill açıklamaları': 'kullanılmayan paketi çıkar (kit.mjs packs) ya da açıklamayı kısalt',
+  'skill açıklamaları': 'kullanılmayan paketi çıkar (keel.mjs packs) ya da açıklamayı kısalt',
 };
 const read = (f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } };
 

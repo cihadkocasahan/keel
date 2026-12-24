@@ -15,7 +15,7 @@ param(
     [string[]]$Only = @()
 )
 
-# Uygulama: node scripts/kit.mjs fill (scripts/lib/fill.mjs). Bu betik yalnız argümanları aktarır.
+# Uygulama: node scripts/keel.mjs fill (scripts/lib/fill.mjs). Bu betik yalnız argümanları aktarır.
 $arguments = @('fill', $Schema)
 if (-not [string]::IsNullOrWhiteSpace($Answers)) { $arguments += "--answers=$Answers" }
 if (-not [string]::IsNullOrWhiteSpace($Out)) { $arguments += "--out=$Out" }
@@ -26,7 +26,7 @@ if (-not $node) {
     Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
     exit 2
 }
-$cli = Join-Path $PSScriptRoot 'kit.mjs'
+$cli = Join-Path $PSScriptRoot 'keel.mjs'
 
 # Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
 [Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath

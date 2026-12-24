@@ -1,4 +1,4 @@
-<!-- template: prd | schema: prd | üretim: node scripts/kit.mjs fill prd -->
+<!-- template: prd | schema: prd | üretim: node scripts/keel.mjs fill prd -->
 # PRD — {{ANS:PROJECT_NAME}}
 
 - **Sahip:** {{ANS:OWNER}}

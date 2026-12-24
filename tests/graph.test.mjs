@@ -11,10 +11,10 @@ import { loadQueue, parseQueue, formatQueue, addItem, runQueueCli } from '../scr
 import { verify } from '../scripts/lib/verify.mjs';
 import { after as migrate } from '../migrations/0.44.0.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(p, 'utf8');
 function withTmp(fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-g-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-g-'));
   return Promise.resolve(fn(tmp)).finally(() => rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 }
 const put = (root, rel, text) => { const f = path.join(root, rel); mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, text); };
@@ -160,7 +160,7 @@ test('denetim: yalnız açık refs kopukluğu FAIL; örtük kopukluk ve hiza bel
   assert.match(w, /Q-001 açık iş, kapanmış SPR-001 sprintine bağlı/);
   assert.match(w, /kapanmış SPR-001 sprintinde açık iş kaldı: Q-001/);
   assert.doesNotMatch(w, /aktif iş Q-001 hiçbir sprinte/, 'Q-001 kapalı da olsa bir sprinte bağlı');
-  assert.doesNotMatch(w, /ADR-0042/, 'metindeki anış kopuksa yok sayılır (kitin kararlarına da anılır)');
+  assert.doesNotMatch(w, /ADR-0042/, 'metindeki anış kopuksa yok sayılır (Keel’in kararlarına da anılır)');
 }));
 
 test('TOON görünümü: tablo başlığı bir kez, virgüllü değer tırnaklı; odak komşuları süzer', () => withTmp((root) => {
@@ -203,7 +203,7 @@ test('verify R35: açık kopuk bağ FAIL, tavsiyeler verify uyarısı değil', (
 }));
 
 test('eski proje (refs yok): harita kırmızı üretmez', () => withTmp((root) => {
-  put(root, 'docs/adr/0001-bir.md', adr('0001', 'Kabul edildi', 'Kitin ADR 0017 kararına uyar.\n'));
+  put(root, 'docs/adr/0001-bir.md', adr('0001', 'Kabul edildi', 'Keel’in ADR 0017 kararına uyar.\n'));
   put(root, 'docs/stories/STORY-001.md', '# Story\n\n- **İlgili spec:** docs/spec.md\n');
   put(root, '.agents/queue.md', '# İş sırası\n\n## Aktif\n\n- [P1] eski iş · eklendi 2026-01-01\n\n## Sırada\n\n## Değerlendirilecek\n\n## Bitti\n');
   assert.deepEqual(checkGraph(buildGraph(root)).fails, []);
@@ -212,10 +212,10 @@ test('eski proje (refs yok): harita kırmızı üretmez', () => withTmp((root) =
 test('0.44.0 göçü: lite audit.rules R35 ve R33 bilinen yolu alır, tekrar çalıştırılabilir', () => withTmp((root) => {
   const rules = path.join(root, '.agents/rules/audit.rules');
   mkdirSync(path.dirname(rules), { recursive: true });
-  copyFileSync(path.join(kit, 'payload/lite/audit.rules.tpl'), rules);
+  copyFileSync(path.join(keel, 'payload/lite/audit.rules.tpl'), rules);
   const strip = read(rules).split(/\r?\n/).filter((l) => !l.startsWith('R35\t')).map((l) => (l.startsWith('R33\t') ? l.replace(',.agents/graph.json', '') : l)).join('\n');
   writeFileSync(rules, strip);
-  const ctx = { kitRoot: kit, target: root, dryRun: false, lock: { profile: 'lite' } };
+  const ctx = { keelRoot: keel, target: root, dryRun: false, lock: { profile: 'lite' } };
   const ch = migrate(ctx);
   assert.equal(ch.length, 2);
   const text = read(rules);
@@ -225,12 +225,12 @@ test('0.44.0 göçü: lite audit.rules R35 ve R33 bilinen yolu alır, tekrar ça
   assert.deepEqual(migrate({ ...ctx, lock: { profile: 'full' } }), []);
 }));
 
-test('kit: şablon-şema REFS paritesi ve lite yük listesi', () => {
+test('keel: şablon-şema REFS paritesi ve lite yük listesi', () => {
   for (const t of ['adr', 'sprint', 'spec', 'tasks', 'story']) {
-    assert.match(read(path.join(kit, `templates/${t}.md`)), /<!-- @id:REFS @required:false -->/, t);
-    assert.ok(JSON.parse(read(path.join(kit, `.agents/schemas/${t}.json`))).questions.some((x) => x.id === 'REFS'), t);
+    assert.match(read(path.join(keel, `templates/${t}.md`)), /<!-- @id:REFS @required:false -->/, t);
+    assert.ok(JSON.parse(read(path.join(keel, `.agents/schemas/${t}.json`))).questions.some((x) => x.id === 'REFS'), t);
   }
-  const payload = JSON.parse(read(path.join(kit, 'payload/payload.json')));
+  const payload = JSON.parse(read(path.join(keel, 'payload/payload.json')));
   assert.equal(payload.lite.files['.agents/bin/lib/graph.mjs'], 'scripts/lib/graph.mjs');
-  assert.match(read(path.join(kit, '.agents/rules/audit.rules')), /^R35\tFAIL\tlink-graph\t/m);
+  assert.match(read(path.join(keel, '.agents/rules/audit.rules')), /^R35\tFAIL\tlink-graph\t/m);
 });

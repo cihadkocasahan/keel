@@ -1,4 +1,4 @@
-# DESIGNER — şablon tasarlayan kit
+# DESIGNER — şablon tasarlayan Keel
 
 > Bu dosya, kökteki **initiator/designer** katmanının sözleşmesidir. Amacı: doküman şablonlarını elle yazmak yerine **brif → şablon + şema** hattından üretmek.
 > Ürünler `templates/` altında durur: kökün alt öğeleri şablonlardır.
@@ -8,14 +8,14 @@
 Tek bir komut iki dosya yazar:
 
 ```
-designer/briefs/<id>.json  ──node scripts/kit.mjs new-template──▶  templates/<id>.md
+designer/briefs/<id>.json  ──node scripts/keel.mjs new-template──▶  templates/<id>.md
                                                  .agents/schemas/<id>.json
 ```
 
 - `templates/<id>.md` — anchor'lı markdown (başlıklar sabit, gövde boş)
 - `.agents/schemas/<id>.json` — aynı bölümlerin soru listesi + çıktı yolu
 
-Böylece şablon ile şema **yapısal olarak ayrışamaz**: `node scripts/kit.mjs verify` → R14 parite kuralı her `@id`/`{{ANS:}}` için şemada soru arar.
+Böylece şablon ile şema **yapısal olarak ayrışamaz**: `node scripts/keel.mjs verify` → R14 parite kuralı her `@id`/`{{ANS:}}` için şemada soru arar.
 
 ## 2. Tasarım kuralları (brif yazarken)
 
@@ -52,16 +52,16 @@ Alanlar: `id` (kebab-case, dosya adı), `title`, `output`, `purpose`, `docTitle`
 ## 4. Komut
 
 ```bash
-node scripts/kit.mjs new-template designer/briefs/research.json
-node scripts/kit.mjs new-template designer/briefs/research.json --force # üzerine yaz
+node scripts/keel.mjs new-template designer/briefs/research.json
+node scripts/keel.mjs new-template designer/briefs/research.json --force # üzerine yaz
 ```
 
 Üretimden sonra:
 
 ```bash
-node scripts/kit.mjs ask research
-node scripts/kit.mjs fill research
-node scripts/kit.mjs verify
+node scripts/keel.mjs ask research
+node scripts/keel.mjs fill research
+node scripts/keel.mjs verify
 ```
 
 ## 5. Mevcut şablonlar
@@ -80,7 +80,7 @@ node scripts/kit.mjs verify
 | `skill.md` | `skill.json` | `skills/<slug>/SKILL.md` |
 | `team.md` | `team.json` | `teams/<slug>/TEAM.md` |
 | `research.md` | `research.json` | `docs/research.md` |
-| `kit-agents.md` | `kit-agents.json` | `AGENTS.md` (yeni kitin sözleşmesi) |
+| `keel-agents.md` | `keel-agents.json` | `AGENTS.md` (yeni Keel'in sözleşmesi) |
 | `tasks.md` | `tasks.json` | `docs/tasks.md` (çoklu spec: `specs/NNN-<slug>/tasks.md`) |
 | `readme.md` | `readme.json` | `README.md` (İngilizce kanonik) |
 | `readme-tr.md` | `readme-tr.json` | `README.tr.md` (opsiyonel Türkçe) |

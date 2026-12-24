@@ -13,7 +13,7 @@ import { recordState } from '../scripts/lib/is-birimi.mjs';
 import { ledgerProblems, loadLedger, runTalimatCli } from '../scripts/lib/talimat.mjs';
 
 test('kapanan talimat ve iş sürüm klasörüne geçer; kimlik, sayaç ve yeniden açma sürer', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'kit-arsiv-'));
+  const root = mkdtempSync(path.join(os.tmpdir(), 'keel-arsiv-'));
   const log = [];
   const t = (_, o = {}) => runTalimatCli({ root, _, log: (x) => log.push(x), err: (x) => log.push(x), ...o });
   const q = (_, o = {}) => runQueueCli({ root, _, log: () => {}, err: () => {}, ...o });
@@ -48,7 +48,7 @@ test('kapanan talimat ve iş sürüm klasörüne geçer; kimlik, sayaç ve yenid
 });
 
 test('kimliği çakışan kayıt taşınmaz ve kaybolmaz; elli işten fazlası düşmez', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'kit-arsiv-'));
+  const root = mkdtempSync(path.join(os.tmpdir(), 'keel-arsiv-'));
   const rec = (id, state, said) => `## ${id} · ${state}\n\n- **Tarih:** 2026-01-01\n- **Söylenen:** ${said}\n- **Anlaşılan:** u\n- **Plan:** p\n- **Bitti ölçütü:** d\n${state === 'bitti' ? '- **Sonuç:** r\n- **Kanıt:** k\n' : ''}\n`;
   const ledger = (...r) => writeFileSync(path.join(root, '.agents/talimatlar.md'), `# Talimat defteri\n\n${r.join('')}`);
   try {
@@ -69,7 +69,7 @@ test('kimliği çakışan kayıt taşınmaz ve kaybolmaz; elli işten fazlası d
 });
 
 test('arşivdeki kapalı talimat commit kapısında da kapalıdır', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'kit-arsiv-'));
+  const root = mkdtempSync(path.join(os.tmpdir(), 'keel-arsiv-'));
   const git = (...a) => { const r = spawnSync('git', ['-C', root, '-c', 'user.name=Deneme Kisi', '-c', 'user.email=kisi@ornek.com', ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); };
   const t = (_, o = {}) => runTalimatCli({ root, _, log: () => {}, err: () => {}, ...o });
   try {

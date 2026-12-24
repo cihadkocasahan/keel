@@ -17,7 +17,7 @@ const builtins = {
     ],
     repeat: { from: 'build', review: 'review', max: 2 },
   },
-  handoffs: { schema: 1, stages: [[step('kit', 'auditor'), step('relay', 'auditor')]] },
+  handoffs: { schema: 1, stages: [[step('keel', 'auditor'), step('relay', 'auditor')]] },
 };
 
 const terminal = new Set(['completed', 'failed', 'aborted']);

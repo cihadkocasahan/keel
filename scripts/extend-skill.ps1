@@ -21,7 +21,7 @@ param(
     [switch]$Force
 )
 
-# Uygulama: node scripts/kit.mjs extend-skill (scripts/lib/make.mjs). Bu betik yalnız argümanları aktarır.
+# Uygulama: node scripts/keel.mjs extend-skill (scripts/lib/make.mjs). Bu betik yalnız argümanları aktarır.
 $arguments = @('extend-skill', $From, $Name)
 if (-not [string]::IsNullOrWhiteSpace($Project)) { $arguments += "--project=$Project" }
 if (-not [string]::IsNullOrWhiteSpace($Context)) { $arguments += "--context=$Context" }
@@ -34,7 +34,7 @@ if (-not $node) {
     Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
     exit 2
 }
-$cli = Join-Path $PSScriptRoot 'kit.mjs'
+$cli = Join-Path $PSScriptRoot 'keel.mjs'
 
 # Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
 [Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath

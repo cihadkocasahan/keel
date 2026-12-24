@@ -13,7 +13,7 @@ param(
     [string]$State = 'TAMAM'
 )
 
-# Uygulama: node scripts/kit.mjs memory-sink (scripts/lib/memory-sink.mjs). Bu betik yalnız argümanları aktarır.
+# Uygulama: node scripts/keel.mjs memory-sink (scripts/lib/memory-sink.mjs). Bu betik yalnız argümanları aktarır.
 $arguments = @('memory-sink', "--message=$Message", "--project=$Project", "--sha=$Sha", "--next=$Next", "--state=$State")
 
 $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -21,7 +21,7 @@ if (-not $node) {
     Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
     exit 2
 }
-$cli = Join-Path $PSScriptRoot 'kit.mjs'
+$cli = Join-Path $PSScriptRoot 'keel.mjs'
 
 # Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
 [Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath

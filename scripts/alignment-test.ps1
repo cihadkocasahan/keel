@@ -12,7 +12,7 @@ param(
     [switch]$Keep
 )
 
-# Uygulama: node scripts/kit.mjs alignment-test (scripts/lib/alignment-test.mjs). Bu betik yalnız argümanları aktarır.
+# Uygulama: node scripts/keel.mjs alignment-test (scripts/lib/alignment-test.mjs). Bu betik yalnız argümanları aktarır.
 $arguments = @('alignment-test', ('--project=' + $Project))
 if ($AuditOnly) { $arguments += '--audit-only' }
 if ($Keep) { $arguments += '--keep' }
@@ -22,7 +22,7 @@ if (-not $node) {
     Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
     exit 2
 }
-$cli = Join-Path $PSScriptRoot 'kit.mjs'
+$cli = Join-Path $PSScriptRoot 'keel.mjs'
 
 # Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
 [Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath

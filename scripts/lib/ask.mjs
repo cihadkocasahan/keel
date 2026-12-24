@@ -1,5 +1,5 @@
 // ask.mjs — şemadaki soruları sorar, cevapları .answers/<id>.json dosyasına yazar (eski ask.ps1).
-//   node scripts/kit.mjs ask <şema> [--answers <dosya>] [--non-interactive] [--force] [--root <kök>]
+//   node scripts/keel.mjs ask <şema> [--answers <dosya>] [--non-interactive] [--force] [--root <kök>]
 // Önceki cevaplar varsayılan olur (--force hariç). Etkileşimsizde zorunlu boş soru "[?] <id> — cevap bekliyor".
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -66,12 +66,12 @@ export async function ask(root, schemaName, { answers, nonInteractive = false, f
 }
 
 export async function runAskCli({ root, schema, answers, nonInteractive, force }) {
-  if (!schema) { console.error('ask: şema gerekli — node scripts/kit.mjs ask <şema> [--answers] [--non-interactive] [--force]'); return 2; }
+  if (!schema) { console.error('ask: şema gerekli — node scripts/keel.mjs ask <şema> [--answers] [--non-interactive] [--force]'); return 2; }
   const rl = nonInteractive ? null : createInterface({ input: process.stdin, output: process.stdout });
   try {
     const r = await ask(root, schema, { answers, nonInteractive, force, prompt: (t) => rl.question(t) });
     console.log('');
-    console.log(`Sonraki adım: node ${path.relative(root, process.argv[1] ?? 'scripts/kit.mjs').split(path.sep).join('/') || 'scripts/kit.mjs'} fill ${loadSchema(resolveSchema(root, schema)).id}`);
+    console.log(`Sonraki adım: node ${path.relative(root, process.argv[1] ?? 'scripts/keel.mjs').split(path.sep).join('/') || 'scripts/keel.mjs'} fill ${loadSchema(resolveSchema(root, schema)).id}`);
     return r ? 0 : 1;
   } catch (e) { console.error(`ask: ${e.message}`); return e.exitCode ?? 1; }
   finally { rl?.close(); }

@@ -8,17 +8,17 @@ import { fileURLToPath } from 'node:url';
 import { skillDescription } from '../scripts/lib/util.mjs';
 import { CASES, gradeSkills, mcpServers, runDene, scanSkill, tryMcp } from '../scripts/lib/dene.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 async function withRoot(fn) {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'kit-dene-'));
+  const root = mkdtempSync(path.join(os.tmpdir(), 'keel-dene-'));
   const put = (f, t) => { mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); writeFileSync(path.join(root, f), t); };
   const out = [];
   const cli = (_, o = {}) => runDene({ root, _, log: (x) => out.push(x), err: (x) => out.push(x), ...o });
   try { return await fn({ root, put, cli, out }); } finally { rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
-test('kitin soruları var olan skill\'leri gösterir', () => {
-  const g = gradeSkills(kit, null);
+test('Keel’in soruları var olan skill\'leri gösterir', () => {
+  const g = gradeSkills(keel, null);
   assert.ok(g.cases.length >= 15);
   assert.deepEqual(g.kopuk, []);
 });
@@ -35,9 +35,9 @@ test('skill seçimi: soru metni hazırlanır, cevap ölçülür ve sonuç yazıl
   assert.deepEqual(JSON.parse(readFileSync(path.join(root, CASES), 'utf8')).son.dogru, 1);
 }));
 
-test('MCP: kitin sunucusu yeni protokolle, eski sunucu initialize ile denenir; bozuk sunucu söylenir', () => withRoot(async ({ root, put, cli, out }) => {
-  const s = [...mcpServers(kit).values()][0];
-  const r = await tryMcp(kit, s);
+test('MCP: Keel’in sunucusu yeni protokolle, eski sunucu initialize ile denenir; bozuk sunucu söylenir', () => withRoot(async ({ root, put, cli, out }) => {
+  const s = [...mcpServers(keel).values()][0];
+  const r = await tryMcp(keel, s);
   assert.ok(r.arac > 5 && r.protokol === '2026-07-28', JSON.stringify(r));
   const old = "let b='';process.stdin.on('data',c=>{b+=c;for(let i;(i=b.indexOf('\\n'))>=0;){const m=JSON.parse(b.slice(0,i));b=b.slice(i+1);if(!m.id)continue;const R={initialize:{protocolVersion:'2024-11-05'},'tools/list':{tools:[{name:'x'}]}}[m.method];console.log(JSON.stringify(R?{jsonrpc:'2.0',id:m.id,result:R}:{jsonrpc:'2.0',id:m.id,error:{code:-32601,message:'yok'}}))}})";
   put('eski.js', old); put('gurultu.js', "console.log('merhaba');setInterval(()=>{},1000)"); put('cik.js', 'process.exit(3)');

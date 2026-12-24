@@ -9,7 +9,7 @@ metadata:
 
 # Sohbet Kaydı — ne dendi, ne anlaşıldı
 
-> Orkestratör: `skills/kit-akis/SKILL.md`. Tek tek talimatın kaydı talimat defteridir (`kit.mjs talimat`); bu skill sohbetin bütününü kaydeder.
+> Orkestratör: `skills/keel-akis/SKILL.md`. Tek tek talimatın kaydı talimat defteridir (`keel.mjs talimat`); bu skill sohbetin bütününü kaydeder.
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -26,7 +26,7 @@ metadata:
 
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
-1. `node scripts/kit.mjs sohbet kaydet --ad <konu>` çalıştır. Komut dökümü yazar, her mesajın dökümde olduğunu denetler ve özet iskeletini açar. Aynı sohbette yeniden çalıştırmak dökümü yeniler, özete dokunmaz.
+1. `node scripts/keel.mjs sohbet kaydet --ad <konu>` çalıştır. Komut dökümü yazar, her mesajın dökümde olduğunu denetler ve özet iskeletini açar. Aynı sohbette yeniden çalıştırmak dökümü yeniler, özete dokunmaz.
 2. Dökümü baştan oku. Hafızadan özetleme: bağlam sıkıştırıldıysa ilk bölümler sende eksiktir.
 3. Özeti doldur, her `(doldurulacak)` işaretini kaldır:
    - **Karar** yalnız kullanıcının söylediği ya da açıkça onayladığıdır. Kullanıcının itiraz etmemesi onay değildir.
@@ -36,8 +36,8 @@ metadata:
 4. Her kullanıcı mesajı için sor: özette karşılığı var mı? Yoksa ekle.
 5. Talimat defterini tamamla: yazılmamış talimat varsa `talimat add`; yanlış anlaşılıp düzeltilen varsa `talimat duzelt <T-…> --understood "<doğrusu>"` (ilk anlayış silinmez).
 6. Kalıcı kararları yerine taşı: `karar add` ya da ADR. Özet tarihçedir, kuralın kaynağı değildir.
-7. Özet hazırsa `node scripts/kit.mjs sohbet islendi`. Sonradan mesaj gelirse yalnız yenileri oku: `sohbet yeni`, özeti güncelle, yeniden `sohbet islendi`. Güncellemeden işaretleme; yeni mesajda karar yoksa `--neden "<neden>"`.
-8. Doğrula: `node scripts/kit.mjs sohbet check` ve `verify`. Sonra özeti commitle (`checkpoint-commit`).
+7. Özet hazırsa `node scripts/keel.mjs sohbet islendi`. Sonradan mesaj gelirse yalnız yenileri oku: `sohbet yeni`, özeti güncelle, yeniden `sohbet islendi`. Güncellemeden işaretleme; yeni mesajda karar yoksa `--neden "<neden>"`.
+8. Doğrula: `node scripts/keel.mjs sohbet check` ve `verify`. Sonra özeti commitle (`checkpoint-commit`).
 <!-- @end -->
 
 ## 4. Çıktılar

@@ -17,7 +17,8 @@ for d in .agents/bin scripts; do
     if [ -f "$d/lib/adim.mjs" ]; then BIN="$d"; break; fi
 done
 if [ -n "$BIN" ] && command -v node >/dev/null 2>&1; then
-    node "$BIN/kit.mjs" adim commit-msg "$MSG" --root "$(git rev-parse --show-toplevel)" || exit 1
+    CLI="$BIN/keel.mjs"; [ -f "$CLI" ] || CLI="$BIN/kit.mjs"
+    node "$CLI" adim commit-msg "$MSG" --root "$(git rev-parse --show-toplevel)" || exit 1
 fi
 
 # Ajan imzasi/trailer'i kullanilmaz (ADR 0034): commit'i durdurur.

@@ -1,5 +1,5 @@
 // modplan.mjs — çalışma modu kararı (Q-010, orchestration §1). Karar ajanın
-// muhakemesine bırakılmaz: kit deterministik kuralla verir — plandaki bağımsız
+// muhakemesine bırakılmaz: keel deterministik kuralla verir — plandaki bağımsız
 // kapsam sayısı, dosya çakışması, alt ajan araç kaydı. open raporu ve talimat
 // defteri aynı kararı gösterir; hangi ajan gelirse gelsin sonuç aynıdır.
 import { existsSync, readFileSync } from 'node:fs';

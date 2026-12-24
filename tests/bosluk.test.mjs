@@ -10,24 +10,24 @@ import { DESTEK, gapRows, runBosluk } from '../scripts/lib/bosluk.mjs';
 import { loadCapabilities, saveCapabilities } from '../scripts/lib/capabilities.mjs';
 import { AREAS } from '../scripts/lib/yetenek.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('her yetenek alanının satırı tam; yazılmamış hücre yok; olmayan alan yok', () => {
   assert.deepEqual(Object.keys(DESTEK).sort(), Object.keys(AREAS).sort());
-  assert.deepEqual(gapRows(kit).filter((r) => r.durum === 'eksik'), []);
+  assert.deepEqual(gapRows(keel).filter((r) => r.durum === 'eksik'), []);
 });
 
 test('dayanak gösterilen komut ve dosya gerçekten var', () => {
-  for (const r of gapRows(kit).filter((x) => x.durum === 'var')) {
+  for (const r of gapRows(keel).filter((x) => x.durum === 'var')) {
     for (const [, ref] of r.not.matchAll(/`([^`]+)`/g)) {
-      const cmd = /^kit\.mjs ([\w-]+)/.exec(ref)?.[1];
-      assert.ok(cmd ? BAGLAR[cmd] : existsSync(path.join(kit, ref)), `${r.alan}.${r.sutun}: ${ref} yok`);
+      const cmd = /^keel\.mjs ([\w-]+)/.exec(ref)?.[1];
+      assert.ok(cmd ? BAGLAR[cmd] : existsSync(path.join(keel, ref)), `${r.alan}.${r.sutun}: ${ref} yok`);
     }
   }
 });
 
 test('ürünün eklediği alan satırını yazana kadar eksik görünür', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'kit-bosluk-'));
+  const root = mkdtempSync(path.join(os.tmpdir(), 'keel-bosluk-'));
   try {
     mkdirSync(path.join(root, '.agents'));
     const save = (o) => writeFileSync(path.join(root, '.agents/capabilities.json'), JSON.stringify({ schema: 1, entries: [], ekAlanlar: { ses: 'sesli yanıt' }, ...o }));

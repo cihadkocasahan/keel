@@ -10,7 +10,7 @@ import { addEntry, loadLedger, parseLedger, runTalimatCli } from '../scripts/lib
 import { open, formatOpen } from '../scripts/lib/open.mjs';
 
 function tmp() {
-  const d = mkdtempSync(path.join(os.tmpdir(), 'kit-modplan-'));
+  const d = mkdtempSync(path.join(os.tmpdir(), 'keel-modplan-'));
   return { d, done: () => rmSync(d, { recursive: true, force: true }) };
 }
 const put = (d, rel, text) => { const p = path.join(d, rel); mkdirSync(path.dirname(p), { recursive: true }); writeFileSync(p, text, 'utf8'); };
@@ -84,7 +84,7 @@ test('open: Mod satırı karar ve parçaları gösterir', () => {
   try {
     put(d, 'AGENTS.md', '# x');
     put(d, 'CONTEXT.md', '# x\n## Sıradaki adım\n\nönceki iş\n<!-- @end -->');
-    put(d, 'agent.config.json', '{"kind":"project","name":"t","kitVersion":"0.47.0"}');
+    put(d, 'agent.config.json', '{"kind":"project","name":"t","keelVersion":"0.47.0"}');
     const r = open(d, { task: 'frontend/a.tsx ve backend/b.py güncelle', env: {} });
     const text = formatOpen(r);
     assert.match(text, /Mod: tek ajan — öneri subagent ama .*alt ajan yok, seri/);

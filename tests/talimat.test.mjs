@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { addEntry, ledgerProblems, loadLedger, nextId, parseLedger, runTalimatCli, LEDGER_PATH } from '../scripts/lib/talimat.mjs';
 
-const tmp = () => mkdtempSync(path.join(os.tmpdir(), 'kit-talimat-'));
+const tmp = () => mkdtempSync(path.join(os.tmpdir(), 'keel-talimat-'));
 const rm = (d) => rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 const quiet = { log: () => {}, err: () => {} };
 const git = (d, ...a) => spawnSync('git', ['-C', d, ...a], { encoding: 'utf8' });

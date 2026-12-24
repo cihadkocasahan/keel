@@ -1,6 +1,6 @@
 // session-retro.mjs — yerel oturum izleri ve doğrulama çıktılarından tekrarlayan tuzakları ve iyileştirmeleri çıkarır.
 //
-//   node scripts/kit.mjs session-retro [--root <proje>] [--last 50] [--stale-hours 4] [--run-checks] [--write-report] [--json]
+//   node scripts/keel.mjs session-retro [--root <proje>] [--last 50] [--stale-hours 4] [--run-checks] [--write-report] [--json]
 //
 // scripts/session-retro.ps1 bu modüle devreden ince sarmalayıcıdır.
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -72,13 +72,13 @@ export function sessionRetro(root, { last = 50, staleHours = 4, runChecks = fals
   // 3) İsteğe bağlı canlı doğrulama taraması
   const liveFindings = [];
   if (runChecks) {
-    if (hasTool(root, 'verify.ps1', 'kit.mjs')) {
+    if (hasTool(root, 'verify.ps1', 'keel.mjs')) {
       for (const f of verify(root).findings) {
         const line = formatFinding(f);
         if (/^\[(FAIL|WARN)\]/.test(line)) liveFindings.push(line.trim());
       }
     }
-    if (hasTool(root, 'doc-check.ps1', 'kit.mjs')) {
+    if (hasTool(root, 'doc-check.ps1', 'keel.mjs')) {
       docCheck(root, {}, (l) => { const t = String(l).trim(); if (/^\[(DRIFT|HAYALI\/KIRIK REF|MKDOCS KIRIK NAV)\]/.test(t)) liveFindings.push(t); });
     }
   }
@@ -86,7 +86,7 @@ export function sessionRetro(root, { last = 50, staleHours = 4, runChecks = fals
   // 4) Deterministik öneriler
   const recommendations = [];
   if (staleActive.length > 0 || released > 0) {
-    recommendations.push(`Bayat/serbest bırakılan oturum var (aktif bayat=${staleActive.length}, released=${released}): kapanışta 'kit.mjs session end --id <kimlik>' alışkanlığını güçlendir.`);
+    recommendations.push(`Bayat/serbest bırakılan oturum var (aktif bayat=${staleActive.length}, released=${released}): kapanışta 'keel.mjs session end --id <kimlik>' alışkanlığını güçlendir.`);
   }
   if (unverified > 0) recommendations.push(`${unverified} oturum doğrulama kanıtı olmadan kapatılmış: End çağrısında -Verification parametresini zorunlu tut.`);
   if (redacted > 0) recommendations.push(`${redacted} oturum kaydında hassas ifade maskelendi ([gizlendi]): özetlere sır/parola yazma.`);

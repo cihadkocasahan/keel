@@ -1,15 +1,15 @@
 ---
 name: template-designer
-description: "Yeni doküman tipini designer brifiyle tasarlar: `designer/briefs/<id>.json` yazar, `node scripts/kit.mjs new-template` ile `templates/<id>.md` + `.agents/schemas/<id>.json` üretir ve R14 paritesini doğrular; yeni doküman tipi veya şema değişikliği gerektiğinde kullanılır."
+description: "Yeni doküman tipini designer brifiyle tasarlar: `designer/briefs/<id>.json` yazar, `node scripts/keel.mjs new-template` ile `templates/<id>.md` + `.agents/schemas/<id>.json` üretir ve R14 paritesini doğrular; yeni doküman tipi veya şema değişikliği gerektiğinde kullanılır."
 metadata:
   version: 0.1.0
   updated: 2026-11-16
-  based_on: kit-yonetimi, designer/DESIGNER.md
+  based_on: keel-yonetimi, designer/DESIGNER.md
 ---
 
 # Şablon Tasarımcısı — brif → şablon + şema
 
-> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/keel.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -34,10 +34,10 @@ metadata:
 3. `required` yalnız doğrulanabilir bölümlerde `true` olsun; "iyi yazılmış olsun" doğrulanamaz.
 4. Anchor adlarını BÜYÜK_HARF ve kısa tut; meta alanları satır içi (`{{ANS:...}}`) planla.
 5. Brifi `designer/briefs/<id>.json` olarak yaz (id kebab-case, output `docs/` altında).
-6. `node scripts/kit.mjs new-template designer/briefs/<id>.json` çalıştır; tasarım kapısı reddederse brifi düzelt (id/anchor/bölüm sayısı).
-7. Pariteyi doğrula: `node scripts/kit.mjs verify` → 0 FAIL; şemasız zorunlu blok kalmamalı (R14).
+6. `node scripts/keel.mjs new-template designer/briefs/<id>.json` çalıştır; tasarım kapısı reddederse brifi düzelt (id/anchor/bölüm sayısı).
+7. Pariteyi doğrula: `node scripts/keel.mjs verify` → 0 FAIL; şemasız zorunlu blok kalmamalı (R14).
 8. `designer/DESIGNER.md` §5 tablosuna yeni satır ekle.
-9. Örnek üretim yap: `node scripts/kit.mjs ask <id> --non-interactive` + `node scripts/kit.mjs fill <id> --out docs/_smoke.md` + `node scripts/kit.mjs verify`; sonra `docs/_smoke.md` sil.
+9. Örnek üretim yap: `node scripts/keel.mjs ask <id> --non-interactive` + `node scripts/keel.mjs fill <id> --out docs/_smoke.md` + `node scripts/keel.mjs verify`; sonra `docs/_smoke.md` sil.
 <!-- @end -->
 
 ## 4. Çıktılar
@@ -54,7 +54,7 @@ metadata:
 - [ ] Her `required` bölüm makineyle doğrulanabilir
 - [ ] Anchor adları tekil ve BÜYÜK_HARF
 - [ ] Çıktı yolu `docs/` altında
-- [ ] `node scripts/kit.mjs verify` → 0 FAIL (R14 parite)
+- [ ] `node scripts/keel.mjs verify` → 0 FAIL (R14 parite)
 - [ ] Örnek üretim temiz, deneme dosyası silindi
 - [ ] DESIGNER.md tablosu güncel
 <!-- @end -->
@@ -72,7 +72,7 @@ metadata:
 <!-- @id:SOURCES @required:false -->
 1. `designer/DESIGNER.md` — 7 tasarım kuralı ve brif formatı
 2. `docs/adr/0003-designer-katmani.md` — designer katmanının gerekçesi
-3. github/spec-kit — https://github.com/github/spec-kit — şablon seti yaklaşımı
+3. github/spec-Keel — https://github.com/github/spec-Keel — şablon seti yaklaşımı
 4. Anthropic skill-creator — ilerlemeli açılım ve "gereksiz içerik ekleme" ilkesi
 <!-- @end -->
 
@@ -80,5 +80,5 @@ metadata:
 <!-- @id:REFS @required:false -->
 - `designer/DESIGNER.md`
 - `templates/skill.md`
-- `node scripts/kit.mjs new-template`
+- `node scripts/keel.mjs new-template`
 <!-- @end -->

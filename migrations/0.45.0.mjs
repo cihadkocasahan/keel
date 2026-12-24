@@ -13,10 +13,10 @@ import { BASELINE_PATH, blocking, scanEncoding, writeBaseline } from '../scripts
 export const description = 'kodlama bütünlüğü: lite audit.rules R36 alır; var olan bozulma bir kez temel çizgiye (eski borç) yazılır';
 
 export function after(ctx) {
-  const { target, dryRun, kitRoot, lock } = ctx;
+  const { target, dryRun, keelRoot, lock } = ctx;
   const changed = [];
   if (!lock?.profile || lock.profile === 'lite') {
-    if (addMissingRules(kitRoot, target, { dryRun }).length) changed.push('.agents/rules/audit.rules (R36 kodlama bütünlüğü)');
+    if (addMissingRules(keelRoot, target, { dryRun }).length) changed.push('.agents/rules/audit.rules (R36 kodlama bütünlüğü)');
     changed.push(...extendKnownPaths({ target, dryRun }));
   }
   if (!existsSync(path.join(target, BASELINE_PATH))) {
@@ -24,7 +24,7 @@ export function after(ctx) {
     if (open.length) {
       const files = new Set(open.map((f) => f.path)).size;
       if (!dryRun) writeBaseline(target);
-      changed.push(`${BASELINE_PATH} (${files} dosyada eski kodlama borcu; R36 yalnız yeni bozulmayı durdurur — kit.mjs encoding)`);
+      changed.push(`${BASELINE_PATH} (${files} dosyada eski kodlama borcu; R36 yalnız yeni bozulmayı durdurur — keel.mjs encoding)`);
     }
   }
   return changed;
