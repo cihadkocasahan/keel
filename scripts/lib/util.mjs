@@ -135,6 +135,8 @@ export function makeHooksExecutable(root, { dryRun = false } = {}) {
   const dir = path.join(root, '.githooks');
   if (!existsSync(dir)) return [];
   const fixed = [];
+  // Öbür hook'lar izleniyorsa yeni gelen de izinle sahnelenir; Windows'ta düz `git add` onu izinsiz yazardı.
+  const anyTracked = !!spawnSync('git', ['-C', root, 'ls-files', '--', '.githooks'], { encoding: 'utf8' }).stdout?.trim();
   for (const name of readdirSync(dir)) {
     const p = path.join(dir, name);
     if (!statSync(p).isFile() || name.endsWith('.sample')) continue;
@@ -148,6 +150,10 @@ export function makeHooksExecutable(root, { dryRun = false } = {}) {
     if (ls.status === 0 && ls.stdout.startsWith('100644 ')) {
       need = true;
       if (!dryRun) spawnSync('git', ['-C', root, 'update-index', '--chmod=+x', '--', rel]);
+    }
+    else if (anyTracked && ls.status === 0 && !ls.stdout && process.platform === 'win32') {
+      need = true;
+      if (!dryRun) spawnSync('git', ['-C', root, 'add', '--chmod=+x', '--', rel]);
     }
     if (need) fixed.push(rel);
   }

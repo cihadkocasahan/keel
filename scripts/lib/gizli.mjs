@@ -105,44 +105,64 @@ export function scanRepo(root, opts = {}) {
   });
 }
 
-// Commit'e giren satırlar (pre-commit hook'u): fn({ file, no, text }) döndürdüğü bulgular toplanır. Git okunamazsa boş liste "temiz" demek olurdu: durur.
+// git farkında eklenen satırlar: fn({ file, no, text, sha }) döndürdüğü bulgular toplanır. Git okunamazsa boş liste "temiz" demek olurdu: durur.
 // all: git'in ikili saydığı (UTF-16, -diff özniteliği) ve yeniden adlandırılan dosyanın içeriği de okunur.
-function stagedLines(root, all, fn) {
-  const r = spawnSync('git', ['-C', root, '-c', 'core.quotePath=false', '-c', 'diff.relative=false', 'diff', '--cached', '--no-color', '--no-ext-diff', '--no-textconv',
+function addedLines(root, cmd, all, fn) {
+  const r = spawnSync('git', ['-C', root, '-c', 'core.quotePath=false', '-c', 'diff.relative=false', '-c', 'log.showRoot=true', ...cmd, '--no-color', '--no-ext-diff', '--no-textconv',
     '--src-prefix=a/', '--dst-prefix=b/', '-U0', ...(all ? ['--text', '--no-renames', '--diff-filter=ACMRT'] : ['--diff-filter=ACMR'])], { maxBuffer: 1024 ** 3 });
   if (r.error || r.status !== 0) {
-    const why = r.error?.code === 'ENOBUFS' ? 'fark 1 GB sınırını aşıyor; commit\'i böl' : String(r.stderr ?? r.error?.message ?? '').trim().split('\n')[0];
-    throw new Error(`commit içeriği taranamadı: ${why || 'git diff başarısız'}`);
+    const big = r.error?.code === 'ENOBUFS';
+    const why = big ? 'fark 1 GB sınırını aşıyor; commit\'i böl' : String(r.stderr ?? r.error?.message ?? '').trim().split('\n')[0];
+    throw Object.assign(new Error(`commit içeriği taranamadı: ${why || `git ${cmd[0]} başarısız`}`), { big });
   }
   const out = [];
-  let file = '', no = 0, header = true;
+  let sha = '', file = '', no = 0, header = true, cols = 1;
   for (let at = 0; at < r.stdout.length;) {
     let end = r.stdout.indexOf(10, at);
     if (end < 0) end = r.stdout.length;
     const c = r.stdout[at];
-    // Silinen ve bağlam satırları metne çevrilmez.
-    if (header || c === 43 || c === 64 || c === 100) {
+    // Tek ebeveynde silinen ve bağlam satırları metne çevrilmez. Birleştirmede (@@@) her ebeveyn için bir sütun vardır.
+    if (header || cols > 1 || c === 43 || c === 64 || c === 100 || c === 30) {
       const l = r.stdout.toString('utf8', at, end);
-      const h = /^@@ -\S+ \+(\d+)/.exec(l);
-      if (l.startsWith('diff --git ')) header = true;
+      const h = /^(@@+) -.*? \+(\d+)(?:,\d+)? @@/.exec(l);
+      if (c === 30) { sha = l.slice(1).trim(); header = true; }
+      else if (l.startsWith('diff --')) header = true;
       // "++ " ile başlayan içerik satırı da "+++ " görünür: dosya adı yalnız başlıkta aranır.
       else if (header && l.startsWith('+++ ')) file = l.slice(6).trim();
-      else if (h) { header = false; no = Number(h[1]) - 1; }
-      else if (!header && c === 43) for (const f of fn({ file, no: ++no, text: l.slice(1).replaceAll('\0', '') })) out.push(f);
+      else if (h) { header = false; cols = h[1].length - 1; no = Number(h[2]) - 1; }
+      else if (!header && !l.slice(0, cols).includes('-') && c !== 92) {
+        no++;
+        // Birleştirmede yalnız hiçbir ebeveynde olmayan satır yenidir; öbürleri kendi commit'inde okunur.
+        if (l.slice(0, cols) === '+'.repeat(cols)) for (const f of fn({ file, no, sha, text: l.slice(cols).replaceAll('\0', '') })) out.push(f);
+      }
     }
     at = end + 1;
   }
   return out;
 }
+const STAGED = ['diff', '--cached'];
 
 export function scanStaged(root, opts = {}) {
   if (!isShared(root)) return [];
   const names = privateNames(root, opts);
-  return stagedLines(root, false, (x) => scanText(x.text, names).map((f) => fmt(x.file, { ...f, satir: x.no })));
+  return addedLines(root, STAGED, false, (x) => scanText(x.text, names).map((f) => fmt(x.file, { ...f, satir: x.no })));
 }
 
 // Sır her projede aranır; örnek dosyalar (.env.example) hook'taki gibi dışarıda kalır.
-export const stagedSecrets = (root) => stagedLines(root, true, (x) => (x.file.endsWith('.example') ? [] : findSecrets(x.text).map((v) => `${x.file}:${x.no} ${v}`)));
+const secretsIn = (x) => (x.file.endsWith('.example') ? [] : findSecrets(x.text).map((v) => `${x.sha ? `${x.sha} ` : ''}${x.file}:${x.no} ${v}`));
+export const stagedSecrets = (root) => addedLines(root, STAGED, true, secretsIn);
+
+// Commit'lerin kendi farkları; sonradan silinen anahtar da geçmişte kalır. Komut satırı ve bellek için parça parça okunur.
+export function commitSecrets(root, shas) {
+  if (!shas.length) return [];
+  if (shas.length > 200) return [...commitSecrets(root, shas.slice(0, 200)), ...commitSecrets(root, shas.slice(200))];
+  try { return addedLines(root, ['show', ...shas, '--cc', '--format=%x1e%h'], true, secretsIn); }
+  catch (e) {
+    if (!e.big || shas.length === 1) throw e;
+    const half = shas.length >> 1;
+    return [...commitSecrets(root, shas.slice(0, half)), ...commitSecrets(root, shas.slice(half))];
+  }
+}
 
 // Geçmiş: bütün dallardaki dosya içerikleri ve commit mesajları. Aynı değer bir kez sayılır.
 export function scanHistory(root, opts = {}) {

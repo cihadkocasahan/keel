@@ -8,18 +8,18 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
+- [P1] Q-045 Küçük iş istisnası (Trivial) büyük özellikte de geçiyor: oranı göster ya da sınırla · eklendi 2026-12-24 · başladı 2026-12-24
 
 ## Sırada
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
+- [P1] Q-046 Push öncesi uzak depo ayrışması (R11) yalnız yazıda; pre-push hook değerlendir · eklendi 2026-12-24
+- [P1] Q-049 git merge ve cherry-pick ile gelen commit sır taramasından geçmiyor · eklendi 2026-12-24
 
 ## Değerlendirilecek
 
 <!-- arada söylenenler: zamanı gelince sıraya al ya da gerekçeyle bırak -->
-- [?] Q-045 Küçük iş istisnası (Trivial) büyük özellikte de geçiyor: oranı göster ya da sınırla · eklendi 2026-12-24
-- [?] Q-046 Push öncesi uzak depo ayrışması (R11) yalnız yazıda; pre-push hook değerlendir · eklendi 2026-12-24
 - [?] Q-047 Testler Keel'in kendi komut izine (.agentwork/bag.json) yazıyor · eklendi 2026-12-24
-- [?] Q-049 git merge ve cherry-pick ile gelen commit sır taramasından geçmiyor · eklendi 2026-12-24
 - [?] Q-050 Büyük deponun alt klasöründeki projede git hook'ları bağlı değil · eklendi 2026-12-24
 
 ## Bitti

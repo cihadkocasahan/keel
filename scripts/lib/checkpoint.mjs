@@ -32,7 +32,7 @@ import { guardCommitter } from './committer.mjs';
 import { verify } from './verify.mjs';
 import { onayKapsar } from './karar.mjs';
 import { unreadMail } from './mail.mjs';
-import { describeLoss, ownFiles, riskOf, testLoss } from './guvence.mjs';
+import { describeLoss, ownFiles, riskOf, testLoss, trivialProblem } from './guvence.mjs';
 
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 class Exit { constructor(code) { this.code = code; } }
@@ -420,6 +420,10 @@ export async function checkpoint(kitRoot, o, log = console.log) {
 
       // Committer guard (ADR 0034): ajan kimliği/eksik kimlik makine kaydıyla düzeltilir; çözülemezse commit yok.
       const type = (/^([a-z]+)(\([^)]*\))?!?:/.exec(message) ?? [])[1] ?? '';
+      if (enforce && o.trivial && !o.internal) {
+        const big = trivialProblem(target, { files: staged });
+        if (big) { log(`  ${big}`); log('CHECKPOINT: FAIL — iş küçük değil, commit atılmadı.'); throw new Exit(1); }
+      }
       if (enforce && WORK_TYPES.includes(type) && !o.trivial) {
         const problem = o.noTests ? '' : testProblem(target, selected.filter(isCodePath));
         if (problem) { log(`  [test] ${problem}`); log('CHECKPOINT: FAIL — test kanıtı yok, commit atılmadı.'); throw new Exit(1); }

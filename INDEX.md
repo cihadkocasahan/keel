@@ -240,6 +240,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 | `docs/adr/0049-yetenek-denemeleri-skill-secimi-mcp-baglantisi-dis-skill-taramasi.md` | ADR 0049 — Yetenek denemeleri: skill seçimi, MCP bağlantısı, dış skill taraması |
 | `docs/adr/0050-kapanan-kayitlar-surume-gore-arsivlenir.md` | ADR 0050 — Kapanan kayıtlar sürüme göre arşivlenir |
 | `docs/adr/0051-hazir-araclar-istege-baglidir-keel-onerir-kullanici-secer.md` | ADR 0051 — Hazır araçlar isteğe bağlıdır; Keel önerir, kullanıcı seçer |
+| `docs/adr/0052-trivial-siniri-push-kapisi-ve-birlestirmede-sir-taramasi.md` | ADR 0052 — Trivial sınırı, push kapısı ve birleştirmede sır taraması |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/calisma-duzeni.md` | Çalışma Düzeni — oturumun açılışından kapanışına |
 | `docs/decisions.md` | Karar günlüğü |
@@ -305,4 +306,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 61 · Doküman: 82
+- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 61 · Doküman: 83

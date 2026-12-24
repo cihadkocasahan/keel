@@ -361,6 +361,13 @@
       "path": "docs/adr/0051-hazir-araclar-istege-baglidir-keel-onerir-kullanici-secer.md"
     },
     {
+      "id": "ADR-0052",
+      "type": "adr",
+      "title": "Trivial sınırı, push kapısı ve birleştirmede sır taraması",
+      "status": "accepted",
+      "path": "docs/adr/0052-trivial-siniri-push-kapisi-ve-birlestirmede-sir-taramasi.md"
+    },
+    {
       "id": "Q-008",
       "type": "queue",
       "title": "Onay politikası: ajan kapsam ve etkiye göre kararı kendisi verir (geri alınabilir/yerel/kapsam içi: karar ajan, kayda yazılır) ya da kullanıcıya sorar (geri alınamaz, dış yazma, kapsam değişikliği - AGENTS §7); kullanıcı onayı kayda girer (onay: kullanıcı, tarih) ve kit kapıları onaylı kararı tekrar sormadan geçirir; open ajan kararlarını listeler, kullanıcı geri çevirebilir",
@@ -595,14 +602,14 @@
       "id": "Q-045",
       "type": "queue",
       "title": "Küçük iş istisnası (Trivial) büyük özellikte de geçiyor: oranı göster ya da sınırla",
-      "status": "later",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {
       "id": "Q-046",
       "type": "queue",
       "title": "Push öncesi uzak depo ayrışması (R11) yalnız yazıda; pre-push hook değerlendir",
-      "status": "later",
+      "status": "queued",
       "path": ".agents/queue.md"
     },
     {
@@ -623,7 +630,7 @@
       "id": "Q-049",
       "type": "queue",
       "title": "git merge ve cherry-pick ile gelen commit sır taramasından geçmiyor",
-      "status": "later",
+      "status": "queued",
       "path": ".agents/queue.md"
     },
     {
@@ -1237,6 +1244,61 @@
     {
       "from": "ADR-0051",
       "to": "Q-023",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0052",
+      "to": "ADR-0034",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0052",
+      "to": "ADR-0034",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0052",
+      "to": "ADR-0037",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0052",
+      "to": "ADR-0037",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0052",
+      "to": "ADR-0041",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0052",
+      "to": "ADR-0041",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0052",
+      "to": "ADR-0046",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0052",
+      "to": "ADR-0046",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0052",
+      "to": "Q-045",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0052",
+      "to": "Q-046",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0052",
+      "to": "Q-049",
       "kind": "refs"
     },
     {
