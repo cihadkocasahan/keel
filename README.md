@@ -117,6 +117,26 @@ Bu yüzden yeni bir sohbet ya da başka bir ajan kaldığı yeri bulur: bilgi so
 
 Keel bir ajan ya da yapay zekâ modeli değildir; kullandığın aracın yanında duran dosya ve komutlardır. Ajanın seni doğru anladığını ya da testin yeterli olduğunu ölçemez. Sınırlar ve kapıların tam listesi: [Çalışma düzeni](docs/calisma-duzeni.md).
 
+<a id="karar-matrisi"></a>
+
+## Karar matrisi
+
+Üçüncü bakış açısı: "durum → karar → komut". Ajanın ne yapacağı sorusunu tek tabloda cevaplar:
+
+| Durum | Karar | Komut / skill |
+|---|---|---|
+| Doğrulama kırmızı (`verify` FAIL) | Önce kök neden, sonra düzeltme; semptomu susturma | `audit-triage` |
+| Kod/kontrat değişti, adım bitti | Test kanıtı ve belge aynı commit'te | `adim kos -- <test>` → `checkpoint` |
+| Araya ayrı istek girdi | Aktif iş bitmeden geçilmez; sıraya yazılır | `queue add` → bitince `queue done` |
+| Hata kit kaynaklı, projede görünüyor | Kiti kökünde düzelt, projeye taşıma ile geçir | `sync` / `upgrade <proje>` |
+| Mod, dal, paket, yetenek seçimi | Seçimi kimin verdiğiyle kaydet | `adim onayla <ad> --by user` |
+| Geri alınamaz işlem ya da kapsam değişikliği | Tek soru sor, onay al | kullanıcı |
+| Bilgi emin değil | Uydurma; `[?]` ile işaretle | `CONTEXT.md` açık sorular |
+| Oturum ya da iş bitiyor | Devir dosyaları, sohbet özeti, kapsam bırakma | `kapat` zinciri |
+| Sürüm isteniyor | Numarayı ajan önerir, kullanıcı onaylar | `surum` |
+| Aynı ihtiyaç ikinci kez geldi | Geçici betik değil kalıcı araç | `toolbox new` |
+| Başka ajanla paralel çalışma | Kapsam kilidi almadan yazma | `session start --scope` |
+
 ## Nasıl görünür?
 
 Ajan işe başlarken durumu ve sıradaki adımı okur. Görüntüler bir deneme projesinin gerçek çıktısıdır, bazı satırlar çıkarıldı:

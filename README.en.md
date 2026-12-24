@@ -111,6 +111,26 @@ That is why a new chat or another agent can pick up where things stopped: the in
 
 Keel is not an agent or an AI model. It is a set of files and commands next to the tool you already use. It cannot tell whether the agent understood you or whether the tests are sufficient. The limits and the full gate list are in the [working guide](docs/calisma-duzeni.md) (Turkish).
 
+<a id="decision-matrix"></a>
+
+## Decision matrix
+
+The third view: "state → decision → command". It answers the agent's "what do I do now" question in a single table:
+
+| State | Decision | Command / skill |
+|---|---|---|
+| Verification red (`verify` FAIL) | Root cause first, then fix; never silence the symptom | `audit-triage` |
+| Code/contract changed, step done | Test evidence and docs in the same commit | `adim kos -- <test>` → `checkpoint` |
+| A separate request came in | Never switch before the active job; queue it | `queue add` → `queue done` when finished |
+| Bug comes from the kit, seen in a project | Fix at the kit root, propagate via sync | `sync` / `upgrade <project>` |
+| Mode, branch, pack or capability choice | Record who made the choice | `adim onayla <name> --by user` |
+| Irreversible action or scope change | Ask one question, get approval | user |
+| Unsure about something | Don't guess; mark `[?]` | `CONTEXT.md` open questions |
+| Session or job ending | Handoff files, chat summary, release scope | `kapat` chain |
+| Release requested | Agent proposes the number, user approves | `surum` |
+| Same need came up twice | Permanent tool, not a throwaway script | `toolbox new` |
+| Working in parallel with another agent | Don't write without a scope lock | `session start --scope` |
+
 ## What does it look like?
 
 The agent reads the state and the next step before it starts. These images are real output from a trial project with some lines left out; the messages are in Turkish:

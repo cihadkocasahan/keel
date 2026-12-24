@@ -28,11 +28,22 @@
 - **Sonuç:** README.md ve README.en.md iki eksende yeniden kuruldu; şemalar TR ve EN çizildi; bir ürün projesi 0.51.0'a yükseltildi
 - **Kanıt:** tests/adim.test.mjs 9/9; doc-check ve verify temiz; şemalar tarayıcıda görüldü
 
-## T-20261224-12 · açık
+## T-20261224-12 · bitti
 
 - **Tarih:** 2026-12-24
 - **Söylenen:** keel yönettiği projelerde README başlık önerileri ve içerik zorunlulukları eklensin; Nova tarzı yapı ama isim geçmeyecek
 - **Anlaşılan:** 5 zorunlu başlık + opsiyonel set; readme şablonu/şeması new-template ile; lite.files + init + audit.rules
 - **Plan:** brief → new-template → payload lite.files → init README adımı → audit kuralı + skill referansları → verify + checkpoint
 - **Bitti ölçütü:** verify 0 FAIL; readme şablonu ve şeması üretilmiş; lite projeye taşınıyor; README.md init çıktıları arasında
+- **Mod:** tek ajan — tek kapsam
+- **Sonuç:** readme (EN kanonik) + readme-tr (opsiyonel TR) şablon/şema çifti üretildi; payload lite.files'a eklendi; bootstrap README.md.tpl standart başlıklara hizalandı; lite audit R39/R40 WARN; DESIGNER tablosu ve markdown-docs skill referansı işlendi
+- **Kanıt:** commit 4dd7a81; verify 0 FAIL/0 WARN
+
+## T-20261224-13 · açık
+
+- **Tarih:** 2026-12-24
+- **Söylenen:** keel'e özel topoloji + iş akışı + karar matrisi zorunlu olsun
+- **Anlaşılan:** README'ye üçüncü eksen olarak Karar Matrisi bölümü (TR+EN)
+- **Plan:** README.md ve README.en.md'ye 'İki açı' bölümünden sonra karar matrisi tablosu ekle
+- **Bitti ölçütü:** iki README'de de durum→karar→komut tablosu var; verify temiz; checkpoint
 - **Mod:** tek ajan — tek kapsam

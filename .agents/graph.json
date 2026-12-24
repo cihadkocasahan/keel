@@ -665,7 +665,7 @@
       "id": "Q-054",
       "type": "queue",
       "title": "README standardı: readme şablonu+şema, lite.files, init adımı, audit kuralı",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
@@ -679,7 +679,7 @@
       "id": "Q-056",
       "type": "queue",
       "title": "Keel README'sine karar matrisi ekle: topoloji + iş akışı + komut/karar matrisi (keel'e özel, zorunlu)",
-      "status": "queued",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {
