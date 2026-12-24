@@ -40,7 +40,7 @@
 - **Sonuç:** Akış koddan çıkarıldı, kırık ve sahipsiz yerler kullanıcıya listelendi; düzeltme ayrı iş
 - **Kanıt:** Geçici projelerde kural ihlali denemeleri ve modül taraması; rapor sohbette
 
-## T-20261224-03 · açık
+## T-20261224-03 · bitti
 
 - **Tarih:** 2026-12-24
 - **Söylenen:** Spec onarımını commit et, sonra keel komutunu ve sır açığını düzelt; push yok
@@ -49,3 +49,5 @@
 - **Bitti ölçütü:** Tüm testler yeşil, keel yeni terminalde çalışır, sahte anahtar içeren commit durur
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** fbf5fa9a · 2026-12-24 06:03
+- **Sonuç:** keel Windows'ta kurulu ve bulunulan projeyi hedefliyor; bilinen anahtar biçimleri commit'te duruyor; push yapılmadı
+- **Kanıt:** 0ace3db; 356/356 Windows; geçici projede sahte anahtar durdu
