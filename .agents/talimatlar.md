@@ -72,7 +72,7 @@
 - **Sonuç:** yalit.mjs'e KEEL_BAG_IC=1; npm test ve CI verify.yml'e --import ./tests/yalit.mjs; checkpoint.test fikstürüne R39/R40 başlıkları
 - **Kanıt:** commit 3e80f2c; npm test 386/386; verify 0 FAIL
 
-## T-20261224-16 · açık
+## T-20261224-16 · bitti
 
 - **Tarih:** 2026-12-24
 - **Söylenen:** Q-055: Keel→keel komple markalaşma, ayrı branch rebrand/keel
@@ -80,3 +80,5 @@
 - **Plan:** 1) isim haritası: keel.mjs tek giriş (CLI+makine sarmalayıcı), .agents/bin/keel.mjs + keel.mjs shim, keel.lock.json (eski keel.lock.json okunur), keel:begin/end (eski işaretler tanınır), KEEL_HOME/KEEL_CONFIG (eski env fallback), keelVersion/sourceKeel, owner keel, skill adları keel-*, package keel. 2) çekirdek kod + payload + install. 3) mekanik metin/identifier geçişi. 4) testler + verify
 - **Bitti ölçütü:** rebrand/keel branch'inde npm test 0 fail, verify 0 FAIL; eski keel.lock.json'lu proje upgrade ile keel.lock.json'a göçüyor
 - **Mod:** tek ajan — tek kapsam
+- **Sonuç:** kit→keel tam geçişi develop'da (4ca699f): keel.mjs kanonik, kit.mjs shim; lock/blok/künye/env alanları çift adla okunur; migrations/0.52.0.mjs eski proje metinlerini çevirir; sürüm 0.52.0
+- **Kanıt:** npm test 386/386; verify --strict 0 FAIL 0 WARN
