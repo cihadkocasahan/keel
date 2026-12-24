@@ -267,6 +267,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/sprint-006.md` | Sprint — SPR-006 · v0.50.0 kullanıcı onayıyla, iki sistemde yeşil testle ve bağımsız incelemeyle çıkar. |
 | `docs/sprint-007.md` | Sprint — SPR-007 · v0.50.1 düzeltme sürümü kullanıcı onayıyla ve iki sistemde yeşil testle çıkar. |
 | `docs/sprint-008.md` | Sprint — SPR-008 · v0.51.0 sürümü kullanıcı onayıyla ve iki sistemde yeşil testle çıkar. |
+| `docs/sprint-009.md` | Sprint — SPR-009 · v0.52.0 kit→keel tam geçişi kullanıcı onayıyla ve iki sistemde yeşil testle çıkar. |
 | `research/2026-11-16-ekip-tasarimi.md` | Ekip Tasarımı — Çok Ajanlı Organizasyon Desenleri |
 | `research/2026-11-16-forge-alternatifleri.md` | Forge Alternatifleri — Şablon ve Ajan Keel'i Taraması |
 | `research/2026-11-16-github.md` | GitHub Taraması — `agent-env-setup` kitine benzer hazır repo/şablon var mı? |
@@ -310,4 +311,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 59 · Ekip: 3 · Script: 61 · Doküman: 85
+- Şablon: 17 · Şema: 16 · Skill: 59 · Ekip: 3 · Script: 61 · Doküman: 86
