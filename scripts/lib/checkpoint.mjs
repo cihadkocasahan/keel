@@ -264,6 +264,8 @@ function resolveTarget(kitRoot, project, cwd) {
 // atlanır. İzin değişen dosya varsa commit geçici dizinle atılır; gerçek dizindeki öbür sahne kayıtlarına dokunulmaz.
 function commitWithModes(target, staged, msgFile, hasHead) {
   if (!hasHead || git(target, ['config', '--type=bool', '--get', 'core.fileMode']).stdout.trim() !== 'false') return null;
+  // Süren birleştirmede kısmi commit öbür tarafın dosyalarını düşürür; git'in kendisi reddetsin.
+  if (['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD'].some((x) => git(target, ['rev-parse', '--verify', '--quiet', x]).status === 0)) return null;
   const exec = (args) => new Set(lines(git(target, ['--literal-pathspecs', '-c', 'core.quotePath=false', ...args, '--', ...staged]).stdout).filter((l) => l.startsWith('100755 ')).map((l) => l.split('\t')[1]));
   const before = exec(['ls-tree', '-r', 'HEAD']);
   const gained = [...exec(['ls-files', '-s'])].filter((f) => !before.has(f));
@@ -273,10 +275,13 @@ function commitWithModes(target, staged, msgFile, hasHead) {
   const step = (args) => { const r = git(target, ['--literal-pathspecs', ...args], { env }); if (r.status !== 0) throw fail(`Geçici dizin kurulamadı: ${String(r.stderr).trim()}`); };
   try {
     step(['read-tree', 'HEAD']);
-    step(['add', '-A', '--', ...staged]);
+    step(['add', '-A', '-f', '--', ...staged]); // -f: elle sahnelenmiş yok sayılan dosya da seçilmiş olabilir
     step(['update-index', '--chmod=+x', '--', ...gained]);
     const r = git(target, ['commit', '-q', '-F', msgFile], { env, stdio: 'inherit' });
-    if (r.status === 0) git(target, ['--literal-pathspecs', 'add', '-A', '--', ...staged]);
+    if (r.status === 0) {
+      const sync = git(target, ['--literal-pathspecs', 'reset', '-q', 'HEAD', '--', ...staged]);
+      if (sync.status !== 0) throw fail(`Commit atıldı ama git dizini eşitlenemedi (${String(sync.stderr).trim()}); yeni commit'ten önce: git reset -q`);
+    }
     return r;
   } finally { rmSync(index, { force: true }); }
 }

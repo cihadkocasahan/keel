@@ -8,6 +8,7 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
+- [P1] Q-051 ADR 0052 kapılarına bağımsız inceleme (e192799, d2d3351) sürümden önce · eklendi 2026-12-24 · başladı 2026-12-24
 
 ## Sırada
 
@@ -18,7 +19,6 @@
 <!-- arada söylenenler: zamanı gelince sıraya al ya da gerekçeyle bırak -->
 - [?] Q-047 Testler Keel'in kendi komut izine (.agentwork/bag.json) yazıyor · eklendi 2026-12-24
 - [?] Q-050 Büyük deponun alt klasöründeki projede git hook'ları bağlı değil · eklendi 2026-12-24
-- [?] Q-051 ADR 0052 kapılarına bağımsız inceleme (e192799, d2d3351) sürümden önce · eklendi 2026-12-24
 
 ## Bitti
 

@@ -174,7 +174,7 @@ export async function closeSession(rootIn, o = {}, log = console.log) {
         if (behind) return stop('gonder', `${r.name}/${branch} dalında bizde olmayan ${behind} commit var`, `git merge ${r.name}/${branch}, sonra yeniden`);
       }
       const p = git(root, 'push', r.name, `HEAD:refs/heads/${branch}`);
-      if (!p.ok) return stop('gonder', `${r.name}: ${p.err.split('\n').at(-1)}`, 'kapat --push-yok "<neden>" ile gönderilmeden kapanabilir');
+      if (!p.ok) return stop('gonder', `${r.name}: ${p.err.split('\n').filter((l) => l.includes('[BLOCKED]')).slice(0, 3).join('; ') || p.err.split('\n').at(-1)}`, 'kapat --push-yok "<neden>" ile gönderilmeden kapanabilir');
     }
     done('gonder', `${branch} → ${pick.map((r) => r.name).join(', ')}`);
   }

@@ -355,7 +355,7 @@ export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', j
     return leak.length + secret.length > 0;
   };
   if (cmd === 'push-oncesi') {
-    const p = pushProblems(root, String(_[1] ?? 'origin'), readFileSync(0, 'utf8'), { enforce: sdlcSettings(root).enforce });
+    const p = pushProblems(root, String(_[1] ?? 'origin'), readFileSync(0, 'utf8'), { enforce: sdlcSettings(root).enforce, url: String(_[2] ?? '') });
     for (const x of p) err(`[BLOCKED] ${x}`);
     if (p.some((x) => x.startsWith('sır: '))) err('  Anahtar gerçekse önce yenile; sonradan silmek geçmişten çıkarmaz. Henüz gönderilmemiş commit\'i düzelt ya da kullanıcıya sor. Örnek değerse kullanıcı onayıyla: git push --no-verify');
     return p.length ? 1 : 0;
@@ -368,7 +368,7 @@ export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', j
       if (gap) p.push(`belge: ${gap}, ya da gövdeye "Docs: not needed (<neden>)"`);
     }
     const merging = git(root, 'rev-parse', '--verify', '--quiet', 'MERGE_HEAD') !== null;
-    if (!merging && sdlcSettings(root).enforce && /^Trivial: \S/m.test(text) && !/^chore\(kit\)/.test(text)) {
+    if (!merging && sdlcSettings(root).enforce && /^Trivial: \S/m.test(text)) {
       const big = trivialProblem(root, { base: baseFor(root, text) });
       if (big) p.push(big);
     }

@@ -6,7 +6,9 @@
 //   linux       node <bin>/kit.mjs linux [--imaj <ad>] -- <test komutu>   testleri yerel Linux konteynerinde koşar
 // linux komutu commit edilmiş hâli konteynerin içine kopyalar; proje klasörü salt okunur bağlanır, imaj indirilmez.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { rmSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { readStrategy, STRATEGIES } from './branch.mjs';
 import { isCodePath } from './doc-check.mjs';
@@ -42,49 +44,91 @@ export function riskOf(files) {
 
 // Küçük iş istisnasının sınırı. Ölçü: kullanıldığı 31 commit'in hepsi 100 kod satırının altındaydı.
 export const TRIVIAL_MAX = 100;
-// files: izlenmeyenler de sayılır (checkpoint). files yoksa sahnedeki değişiklik ölçülür (commit-msg).
+// files: checkpoint'in seçtiği dosyalar, geçici git dizininde ölçülür; yoksa sahne ölçülür (commit-msg). Ad değişikliği sayılmaz.
 export function trivialProblem(root, { files = null, base = 'HEAD' } = {}) {
-  const r = git(root, 'diff', ...PLAIN, '--no-renames', '--numstat', '--relative', ...(files ? [] : ['--cached']), base, '--', ...(files ?? []));
-  if (r.status !== 0) return '';
-  const rows = r.stdout.split('\n').filter(Boolean).map((l) => { const [a, d, ...f] = l.split('\t'); return [f.join('\t'), (Number(a) || 0) + (Number(d) || 0)]; });
-  if (files?.length) for (const f of git(root, 'ls-files', '-o', '--exclude-standard', '--', ...files).stdout.split('\n').filter((x) => x && isCodePath(x) && existsSync(path.join(root, x)))) {
-    rows.push([f, readFileSync(path.join(root, f), 'utf8').replace(/\n$/, '').split('\n').length]);
-  }
-  const code = rows.filter(([f]) => isCodePath(f) && !TEST.test(f));
-  const own = new Set(ownFiles(root, code.map(([f]) => f)));
-  const n = code.reduce((t, [f, x]) => t + (own.has(f) ? x : 0), 0);
+  if (git(root, 'rev-parse', '--verify', '--quiet', base).status !== 0) return ''; // ilk commit
+  const index = files ? path.join(os.tmpdir(), `keel-olcum-${randomUUID()}`) : '';
+  const env = index ? { ...process.env, GIT_INDEX_FILE: index } : process.env;
+  const at = (...a) => spawnSync('git', ['-C', root, '--literal-pathspecs', ...a], { encoding: 'utf8', maxBuffer: 1024 ** 3, env });
+  const DIFF = ['diff', '--cached', ...PLAIN, '--no-textconv', '--text', '-M', '--relative'];
+  const rows = [];
+  let r;
+  try {
+    if (index) { r = at('read-tree', base); if (r.status === 0) r = at('add', '-A', '-f', '--', ...files); }
+    if (!index || r.status === 0) r = at(...DIFF, '--numstat', '-z', base);
+    const f = r.status === 0 ? r.stdout.split('\0') : [];
+    for (let i = 0; f[i]; i++) {
+      const [a, d, same] = f[i].split('\t');
+      const names = same ? [same] : [f[i + 1], f[i + 2]]; // ad değişikliğinde yol ayrı alanlardadır: eski, yeni
+      if (!same) i += 2;
+      if (!isCodePath(names.at(-1))) continue;
+      if (a !== '-') { rows.push([names.at(-1), Number(a) + Number(d)]); continue; }
+      // git'in ikili saydığı kod (UTF-16, -diff özniteliği) sayısız gelir: farkın kendisi sayılır.
+      const p = at(...DIFF, '-U0', base, '--', ...names);
+      if (p.status !== 0) { r = p; break; }
+      rows.push([names.at(-1), p.stdout.slice(p.stdout.indexOf('\n@@')).split('\n').filter((l) => /^[+-]/.test(l)).length]);
+    }
+  } finally { if (index) rmSync(index, { force: true }); }
+  if (r.status !== 0) return `küçük iş: değişikliğin boyutu ölçülemedi (${String(r.stderr || r.error?.message).trim().split('\n')[0]})`;
+  const code = rows.filter(([x]) => !TEST.test(x));
+  const own = new Set(ownFiles(root, code.map(([x]) => x)));
+  const n = code.reduce((t, [x, c]) => t + (own.has(x) ? c : 0), 0);
   return n > TRIVIAL_MAX ? `küçük iş: Trivial istisnası ${n} kod satırında geçmez (en çok ${TRIVIAL_MAX}; test ve belge sayılmaz) — talimata ve işe bağla (talimat add, queue add, queue start) ya da commit'i böl` : '';
 }
 
 const ZERO = /^0+$/;
 // refs: git'in pre-push hook'una verdiği satırlar "<yerel ref> <yerel sha> <uzak ref> <uzak sha>".
 // Ayrışma yalnız ortak dallarda durur; kişisel dalda rebase sonrası force olağandır.
-export function pushProblems(root, remote, refs, { enforce = true } = {}) {
+export function pushProblems(root, remote, refs, { enforce = true, url = '' } = {}) {
   const st = readStrategy(root);
   const shared = new Set(['main', ...(STRATEGIES[st.name]?.branches ?? ['master', 'develop'])]);
-  const has = (sha) => git(root, 'cat-file', '-e', `${sha}^{commit}`).status === 0;
-  const out = [], tips = [], known = [];
-  for (const l of String(refs).split('\n').map((x) => x.trim()).filter(Boolean)) {
-    const [, local, ref = '', there = ''] = l.split(/\s+/);
+  const name = String(remote).replace(/\/\/[^@/]*@/, '//'); // adresteki parola yazılmaz
+  const env = { ...process.env, GIT_NO_REPLACE_OBJECTS: '1' };
+  const feed = (args, input, x = {}) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 1024 ** 3, env, input, ...x });
+  // Verilenlerden bu depoda bulunan commit'ler (etiket gösterdiği commit'e iner). Liste stdin'den gider: komut satırı sınırlıdır.
+  const commits = (shas) => {
+    const r = shas.length ? feed(['cat-file', '--batch-check=%(objectname)'], shas.map((s) => `${s}^{commit}\n`).join('')) : { stdout: '' };
+    return new Map(shas.map((s, i) => [s, String(r.stdout ?? '').split('\n')[i] ?? '']).filter(([, v]) => /^[0-9a-f]{40,}$/.test(v)));
+  };
+  // Yerel ref boşluk içerebilir ("HEAD@{1 day ago}"): alanlar sondan okunur.
+  const rows = String(refs).split('\n').map((x) => x.trim()).filter(Boolean).map((l) => l.split(/\s+/).slice(-3));
+  const have = commits([...new Set(rows.flatMap(([a, , b]) => [a, b]))].filter((x) => x && !ZERO.test(x)));
+  const out = [], tips = [], known = new Set();
+  let fresh = false;
+  for (const [local, ref = '', there = ''] of rows) {
     const branch = ref.replace(/^refs\/heads\//, '');
     const guarded = enforce && ref.startsWith('refs/heads/') && shared.has(branch);
-    if (ZERO.test(local)) { if (guarded) out.push(`push: ${remote} üzerindeki ${branch} dalı silinemez; ortak daldır`); continue; }
-    tips.push(local);
-    if (ZERO.test(there)) continue;
-    if (has(there)) known.push(there);
+    if (ZERO.test(local)) { if (guarded) out.push(`push: ${name} üzerindeki ${branch} dalı silinemez; ortak daldır`); continue; }
+    if (have.has(local)) tips.push(have.get(local));
+    else out.push(`sır: ${ref} bir commit göstermiyor, içeriği taranamaz`);
+    if (ZERO.test(there)) { fresh = true; continue; }
+    if (have.has(there)) known.add(have.get(there));
     if (!guarded) continue;
-    if (!has(there)) out.push(`push: ${remote}/${branch} dalında henüz indirilmemiş commit var — git fetch ${remote}, sonra birleştir`);
+    if (!have.has(there)) out.push(`push: ${name}/${branch} dalında henüz indirilmemiş commit var — git fetch ${name}, sonra birleştir`);
     else {
       const n = Number(git(root, 'rev-list', '--count', `${local}..${there}`).stdout);
-      if (n) out.push(`push: ${remote}/${branch} dalında bizde olmayan ${n} commit var — git merge ${remote}/${branch}, sonra yeniden (force yok, R11)`);
+      if (n) out.push(`push: ${name}/${branch} dalında bizde olmayan ${n} commit var — git merge ${name}/${branch}, sonra yeniden (force yok, R11)`);
     }
   }
   if (!tips.length) return out;
-  // Bu depoda henüz olmayan commit'ler: başka uzak depoya gitmiş olması sayılmaz (yerelden herkese açık depoya geçiş).
-  const list = git(root, 'rev-list', '--reverse', ...tips, '--not', `--remotes=${remote}`, ...known);
-  if (list.status !== 0) return [...out, `sır: gönderilecek commit'ler okunamadı: ${list.stderr.trim().split('\n')[0]}`];
+  // Bu depoda henüz olmayan commit'ler taranır. Yerel izleme kaydına (refs/remotes) güvenilmez: adres değişmiş ya da ikinci
+  // adres eklenmiş olabilir. Yeni dalda ve bulgu çıkınca deponun kendisine sorulur; cevap yoksa bütün geçmiş taranır.
+  const ask = () => {
+    const r = feed(['ls-remote', url || String(remote)], '', { timeout: 20000, env: { ...env, GIT_TERMINAL_PROMPT: '0' } });
+    const shas = r.status === 0 ? [...new Set(r.stdout.split('\n').map((l) => l.split('\t')[0]).filter(Boolean))] : [];
+    const before = known.size;
+    for (const v of commits(shas).values()) known.add(v);
+    return known.size > before;
+  };
+  const scan = () => {
+    const r = feed(['rev-list', '--reverse', '--stdin'], [...tips, ...[...known].map((x) => `^${x}`)].join('\n') + '\n');
+    if (r.status !== 0) throw new Error(`gönderilecek commit'ler okunamadı: ${String(r.stderr || r.error?.message).trim().split('\n')[0]}`);
+    return commitSecrets(root, r.stdout.split('\n').filter(Boolean));
+  };
   try {
-    const hits = commitSecrets(root, list.stdout.split('\n').filter(Boolean));
+    if (fresh) ask();
+    let hits = scan();
+    if (hits.length && !fresh && ask()) hits = scan();
     out.push(...hits.slice(0, 10).map((x) => `sır: ${x}`));
     if (hits.length > 10) out.push(`sır: … toplam ${hits.length} bulgu`);
   } catch (e) { out.push(`sır: ${e.message}`); }

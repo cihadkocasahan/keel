@@ -107,9 +107,9 @@ export function scanRepo(root, opts = {}) {
 
 // git farkında eklenen satırlar: fn({ file, no, text, sha }) döndürdüğü bulgular toplanır. Git okunamazsa boş liste "temiz" demek olurdu: durur.
 // all: git'in ikili saydığı (UTF-16, -diff özniteliği) ve yeniden adlandırılan dosyanın içeriği de okunur.
-function addedLines(root, cmd, all, fn) {
+function addedLines(root, cmd, all, fn, onBinary = () => {}) {
   const r = spawnSync('git', ['-C', root, '-c', 'core.quotePath=false', '-c', 'diff.relative=false', '-c', 'log.showRoot=true', ...cmd, '--no-color', '--no-ext-diff', '--no-textconv',
-    '--src-prefix=a/', '--dst-prefix=b/', '-U0', ...(all ? ['--text', '--no-renames', '--diff-filter=ACMRT'] : ['--diff-filter=ACMR'])], { maxBuffer: 1024 ** 3 });
+    '--src-prefix=a/', '--dst-prefix=b/', '-U0', ...(all ? ['--text', '--no-renames', '--diff-filter=ACMRT'] : ['--diff-filter=ACMR'])], { maxBuffer: 1024 ** 3, env: { ...process.env, GIT_NO_REPLACE_OBJECTS: '1' } });
   if (r.error || r.status !== 0) {
     const big = r.error?.code === 'ENOBUFS';
     const why = big ? 'fark 1 GB sınırını aşıyor; commit\'i böl' : String(r.stderr ?? r.error?.message ?? '').trim().split('\n')[0];
@@ -127,6 +127,7 @@ function addedLines(root, cmd, all, fn) {
       const h = /^(@@+) -.*? \+(\d+)(?:,\d+)? @@/.exec(l);
       if (c === 30) { sha = l.slice(1).trim(); header = true; }
       else if (l.startsWith('diff --')) header = true;
+      else if (header && l.startsWith('Binary files ')) onBinary(sha);
       // "++ " ile başlayan içerik satırı da "+++ " görünür: dosya adı yalnız başlıkta aranır.
       else if (header && l.startsWith('+++ ')) file = l.slice(6).trim();
       else if (h) { header = false; cols = h[1].length - 1; no = Number(h[2]) - 1; }
@@ -152,11 +153,24 @@ export function scanStaged(root, opts = {}) {
 const secretsIn = (x) => (x.file.endsWith('.example') ? [] : findSecrets(x.text).map((v) => `${x.sha ? `${x.sha} ` : ''}${x.file}:${x.no} ${v}`));
 export const stagedSecrets = (root) => addedLines(root, STAGED, true, secretsIn);
 
+// Birleşik fark (--cc) ikili sayılan dosyayı --text ile bile göstermez: her ebeveyne göre ayrı okunur.
+// Yalnız bütün ebeveynlerde yeni olan satır birleştirmenindir; öbürü kendi commit'inde okunur.
+function mergeSecrets(root, sha) {
+  const parents = git(root, 'rev-list', '--parents', '-n', '1', sha).trim().split(' ').length - 1;
+  const n = new Map();
+  for (const x of addedLines(root, ['show', sha, '-m', '--format=%x1e%h'], true, secretsIn)) n.set(x, (n.get(x) ?? 0) + 1);
+  return [...n].filter(([, c]) => c >= parents).map(([x]) => x);
+}
+
 // Commit'lerin kendi farkları; sonradan silinen anahtar da geçmişte kalır. Komut satırı ve bellek için parça parça okunur.
 export function commitSecrets(root, shas) {
   if (!shas.length) return [];
   if (shas.length > 200) return [...commitSecrets(root, shas.slice(0, 200)), ...commitSecrets(root, shas.slice(200))];
-  try { return addedLines(root, ['show', ...shas, '--cc', '--format=%x1e%h'], true, secretsIn); }
+  try {
+    const binary = new Set();
+    const out = addedLines(root, ['show', ...shas, '--cc', '--format=%x1e%h'], true, secretsIn, (sha) => binary.add(sha));
+    return [...out, ...[...binary].flatMap((sha) => mergeSecrets(root, sha))];
+  }
   catch (e) {
     if (!e.big || shas.length === 1) throw e;
     const half = shas.length >> 1;

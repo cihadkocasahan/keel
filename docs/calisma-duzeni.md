@@ -25,7 +25,7 @@ Yeni projelerde kapılar açıktır (`agent.config.json` → `sdlc.enforce`). Ta
 |---|---|---|
 | Son 24 saatte açılış raporu | checkpoint | yok |
 | Yarım kalan önceki oturum | checkpoint | `adim devral --note "<durum>"` |
-| Talimat bağı; kayıt defterde ve açık olmalı | checkpoint, commit-msg | `--trivial "<neden>"`; en çok 100 kod satırı (test ve belge sayılmaz) |
+| Talimat bağı; kayıt defterde ve açık olmalı | checkpoint, commit-msg | `--trivial "<neden>"`; en çok 100 kod satırı (test, belge, CSS ve HTML sayılmaz) |
 | İş birimi: feat, fix, refactor, perf sıradaki işe ya da açık sprint'e bağlı | checkpoint, commit-msg, kapanış | `--trivial "<neden>"`; aynı sınır |
 | Test kanıtı (feat, fix, refactor, perf) | checkpoint | `--no-tests "<neden>"` |
 | CHANGELOG ve kullanıcı belgesi | checkpoint, commit-msg, kapanış | `--no-docs "<neden>"` |

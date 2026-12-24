@@ -99,3 +99,13 @@
 - **Sohbet:** fbf5fa9a · 2026-12-24 07:01
 - **Sonuç:** Trivial sınırı, push kapısı, merge taraması ve hook izni; push yok
 - **Kanıt:** e192799, d2d3351; Linux 373/373; Windows 372/373, düşen hız testi yükten, işlemci süresine çevrilip yeniden geçti; 20 gerçek gönderimde yanlış alarm yok
+
+## T-20261224-08 · açık
+
+- **Tarih:** 2026-12-24
+- **Söylenen:** Ayrı bir ajan yeni kapıları kırmaya çalışsın, bulguları düzelt; push yapma
+- **Anlaşılan:** f24d2f0..b1d6583 arası yazmayan bir ajanca incelenir; doğrulanan bulgular düzeltilir; push ve sürüm yok
+- **Plan:** Salt okunur inceleme, bulguyu yeniden üret, test, düzeltme
+- **Bitti ölçütü:** Doğrulanan her bulgu testli düzeltildi ya da gerekçeyle bırakıldı; iki sistemde testler yeşil
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** fbf5fa9a · 2026-12-24 10:51

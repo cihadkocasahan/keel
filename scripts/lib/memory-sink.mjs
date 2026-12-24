@@ -116,6 +116,8 @@ export async function memorySink(root, { message, project = '', sha = '', next =
   let content = `[${project}] ${message}`;
   if (sha) content += ` (sha ${sha})`;
   if (next) content += ` · sıradaki: ${next}`;
+  // Test koşusundaki deneme commit'i kullanıcının gerçek belleğine yazılmaz (node --test ortamı alt süreçlere geçer).
+  if (mcp === addViaMcp && (process.env.KEEL_MEM0 === '0' || process.env.NODE_TEST_CONTEXT)) { log('  mem0  : atlandı (test ya da KEEL_MEM0=0)'); return; }
   if (mcp(content, note, findMem0({ root }).server ?? null)) { log('  mem0  : yazıldı (MCP)'); return; }
   await addViaRest(content, note, log);
 }

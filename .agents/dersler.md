@@ -99,3 +99,11 @@
 - **Çözüm düzeyi:** kapi
 - **Çözüm:** Tarama ikili sayılan dosyayı da okur, git okunamazsa commit'i durdurur
 - **Kanıt:** tests/sir.test.mjs
+
+## D-20261224-02 · kapalı
+
+- **Ne oldu:** Hook iznini koruyan checkpoint düzeltmesi silinen dosyada git dizinini bozdu, süren birleştirmede dosya düşürdü; 373 test yeşildi, bağımsız inceleme buldu
+- **Neden yakalanmadı:** Yeni yol yalnız ekleme ve değiştirme ile sınandı; silme ve süren birleştirme denenmedi, son git komutunun sonucu okunmadı
+- **Çözüm düzeyi:** kapi
+- **Çözüm:** Geçici dizin yolu birleştirmede devre dışı, gerçek dizin reset ile eşitlenir ve sonucu denetlenir
+- **Kanıt:** tests/gonderim-kenar.test.mjs
