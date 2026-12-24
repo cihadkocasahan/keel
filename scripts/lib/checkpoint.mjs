@@ -260,6 +260,27 @@ function resolveTarget(kitRoot, project, cwd) {
   return candidate;
 }
 
+// Windows'ta (core.fileMode=false) `commit --only` sahnedeki çalıştırma iznini düşürür; izinsiz hook Linux/macOS klonunda
+// atlanır. İzin değişen dosya varsa commit geçici dizinle atılır; gerçek dizindeki öbür sahne kayıtlarına dokunulmaz.
+function commitWithModes(target, staged, msgFile, hasHead) {
+  if (!hasHead || git(target, ['config', '--type=bool', '--get', 'core.fileMode']).stdout.trim() !== 'false') return null;
+  const exec = (args) => new Set(lines(git(target, ['--literal-pathspecs', '-c', 'core.quotePath=false', ...args, '--', ...staged]).stdout).filter((l) => l.startsWith('100755 ')).map((l) => l.split('\t')[1]));
+  const before = exec(['ls-tree', '-r', 'HEAD']);
+  const gained = [...exec(['ls-files', '-s'])].filter((f) => !before.has(f));
+  if (!gained.length) return null;
+  const index = path.join(os.tmpdir(), `checkpoint-index-${randomUUID()}`);
+  const env = { ...process.env, GIT_INDEX_FILE: index };
+  const step = (args) => { const r = git(target, ['--literal-pathspecs', ...args], { env }); if (r.status !== 0) throw fail(`Geçici dizin kurulamadı: ${String(r.stderr).trim()}`); };
+  try {
+    step(['read-tree', 'HEAD']);
+    step(['add', '-A', '--', ...staged]);
+    step(['update-index', '--chmod=+x', '--', ...gained]);
+    const r = git(target, ['commit', '-q', '-F', msgFile], { env, stdio: 'inherit' });
+    if (r.status === 0) git(target, ['--literal-pathspecs', 'add', '-A', '--', ...staged]);
+    return r;
+  } finally { rmSync(index, { force: true }); }
+}
+
 export async function checkpoint(kitRoot, o, log = console.log) {
   const message = String(o.message ?? '');
   const target = resolveTarget(kitRoot, o.project, o.cwd ?? process.cwd());
@@ -468,7 +489,7 @@ export async function checkpoint(kitRoot, o, log = console.log) {
       ].filter(Boolean);
       writeFileSync(msgFile, trailers.length ? `${message.trimEnd()}\n\n${trailers.join('\n')}\n` : message);
       let commit;
-      try { commit = git(target, ['--literal-pathspecs', 'commit', '-q', '-F', msgFile, '--only', '--', ...staged], { stdio: 'inherit' }); }
+      try { commit = commitWithModes(target, staged, msgFile, hasHead) ?? git(target, ['--literal-pathspecs', 'commit', '-q', '-F', msgFile, '--only', '--', ...staged], { stdio: 'inherit' }); }
       finally { rmSync(msgFile, { force: true }); }
       if (commit.status !== 0) { log('CHECKPOINT: FAIL — commit.'); throw new Exit(1); }
 

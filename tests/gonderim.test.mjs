@@ -104,6 +104,21 @@ test('merge: gelen dalda anahtar varsa birleştirme commit\'i atılmaz', () => w
   git(root, 'merge', '-q', '--no-edit', 'yan');
 }));
 
+test('checkpoint: hook çalıştırma izni commit\'e girer, başkasının sahnesi karışmaz', () => withRemote(({ root }) => {
+  git(root, 'config', 'core.fileMode', 'false');
+  git(root, 'update-index', '--chmod=-x', '.githooks/pre-push', '.githooks/commit-msg'); git(root, 'commit', '-q', '--allow-empty', '--no-verify', '-m', 'chore: x');
+  git(root, 'update-index', '--chmod=+x', '.githooks/pre-push', '.githooks/commit-msg');
+  put(root, 'docs/not.md', 'yeni\n'); put(root, 'baska.txt', 'b\n'); git(root, 'add', 'baska.txt');
+  spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'open', '--task', 'a'], { cwd: root, env: { ...process.env, KEEL_SOHBET: '0', KEEL_KIT_DIR: kit } });
+  const r = spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'checkpoint', '--message=chore: hooks', '--files=.githooks/pre-push,docs/not.md', '--skip-gates', '--trivial=deneme'],
+    { cwd: root, encoding: 'utf8', env: { ...process.env, KEEL_SOHBET: '0', KEEL_KIT_DIR: kit } });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(git(root, 'ls-tree', 'HEAD', '.githooks/pre-push'), /^100755/);
+  assert.match(git(root, 'ls-tree', 'HEAD', '.githooks/commit-msg'), /^100644/, 'seçilmeyen dosya girmez');
+  assert.equal(git(root, 'show', '--name-only', '--format=', 'HEAD').split('\n').filter((f) => !f.startsWith('.agents/')).join(), '.githooks/pre-push,docs/not.md');
+  assert.equal(git(root, 'diff', '--cached', '--name-only').split('\n').sort().join(), '.githooks/commit-msg,baska.txt');
+}));
+
 test('Trivial: küçük kod değişikliği geçer, büyüğü talimat ister; test ve belge sayılmaz', () => withRemote(({ root }) => {
   const lines = (n, x = 'a') => Array.from({ length: n }, (_, i) => `export const ${x}${i} = ${i};`).join('\n') + '\n';
   const commit = (msg) => run(root, 'commit', '-m', `${msg}\n\nTrivial: deneme`);
