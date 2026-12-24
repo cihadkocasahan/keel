@@ -75,3 +75,15 @@
 - **Sohbet:** fbf5fa9a · 2026-12-24 06:56
 - **Sonuç:** Linux koşusu yeşil, düzeltme gerekmedi; push yok
 - **Kanıt:** a2af397; 366/366 Ubuntu 22.04 Node 24; gerçek kurulum ve commit denemesi
+
+## T-20261224-06 · bitti
+
+- **Tarih:** 2026-12-24
+- **Söylenen:** Linux testi kapanışı: testten sızan x kaydını temizle
+- **Anlaşılan:** Q-048 x düzeltmeden önceki test koşusunun yan ürünü; sıradan çıkarılır
+- **Plan:** queue drop, commit
+- **Bitti ölçütü:** Sıra boş, denetim temiz
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** fbf5fa9a · 2026-12-24 06:59
+- **Sonuç:** Q-048 bırakıldı; sızıntı düzeltilmiş kodda tekrarlamıyor
+- **Kanıt:** tests/install.test.mjs 19/19, kuyruk değişmedi

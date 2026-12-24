@@ -12,7 +12,6 @@
 ## Sırada
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
-- [P1] Q-048 x · eklendi 2026-12-24
 
 ## Değerlendirilecek
 
@@ -26,6 +25,7 @@
 ## Bitti
 
 <!-- son 50 -->
+- [-] Q-048 x · eklendi 2026-12-24 · bırakıldı 2026-12-24
 - [x] Q-044 Bağımsız inceleme: sır taraması ve pre-commit değişikliği (0ace3db) sürümden önce · eklendi 2026-12-24 · bitti 2026-12-24 · not: 068b25a; iki tur inceleme
 - [x] Q-043 keel komutu Windows'ta kurulsun; bilinen anahtar biçimleri commit'e girmesin · eklendi 2026-12-24 · bitti 2026-12-24 · refs ADR-0021 · not: 0ace3db
 - [x] Q-042 Keel akış şemasını koddan çıkar: sahipsiz, kırık ve yazılı olup çalışmayan yerleri tespit et (yalnız tespit) · eklendi 2026-12-24 · bitti 2026-12-24 · not: rapor sohbette; düzeltmeler Q-043

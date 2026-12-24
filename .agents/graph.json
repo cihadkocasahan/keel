@@ -616,7 +616,7 @@
       "id": "Q-048",
       "type": "queue",
       "title": "x",
-      "status": "queued",
+      "status": "dropped",
       "path": ".agents/queue.md"
     },
     {
