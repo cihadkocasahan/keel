@@ -52,7 +52,7 @@
 - **Sonuç:** keel Windows'ta kurulu ve bulunulan projeyi hedefliyor; bilinen anahtar biçimleri commit'te duruyor; push yapılmadı
 - **Kanıt:** 0ace3db; 356/356 Windows; geçici projede sahte anahtar durdu
 
-## T-20261224-04 · açık
+## T-20261224-04 · bitti
 
 - **Tarih:** 2026-12-24
 - **Söylenen:** Ayrı bir ajan sır kapısını incelesin, bulguları düzelt; sürüm çıkarma
@@ -61,3 +61,5 @@
 - **Bitti ölçütü:** Doğrulanan her bulgu testli düzeltildi ya da gerekçeyle bırakıldı; tüm testler yeşil
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** fbf5fa9a · 2026-12-24 06:24
+- **Sonuç:** İki tur bağımsız inceleme; doğrulanan bulgular düzeltildi, kalan üçü sırada; sürüm ve push yok
+- **Kanıt:** 068b25a; 366/366 Windows

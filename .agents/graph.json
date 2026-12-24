@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 48,
+  "queueLastId": 50,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -588,7 +588,7 @@
       "id": "Q-044",
       "type": "queue",
       "title": "Bağımsız inceleme: sır taraması ve pre-commit değişikliği (0ace3db) sürümden önce",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
@@ -617,6 +617,20 @@
       "type": "queue",
       "title": "x",
       "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-049",
+      "type": "queue",
+      "title": "git merge ve cherry-pick ile gelen commit sır taramasından geçmiyor",
+      "status": "later",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-050",
+      "type": "queue",
+      "title": "Büyük deponun alt klasöründeki projede git hook'ları bağlı değil",
+      "status": "later",
       "path": ".agents/queue.md"
     },
     {

@@ -3,12 +3,11 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/kit.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 48 -->
+<!-- queue:last-id 50 -->
 
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-044 Bağımsız inceleme: sır taraması ve pre-commit değişikliği (0ace3db) sürümden önce · eklendi 2026-12-24 · başladı 2026-12-24
 
 ## Sırada
 
@@ -21,10 +20,13 @@
 - [?] Q-045 Küçük iş istisnası (Trivial) büyük özellikte de geçiyor: oranı göster ya da sınırla · eklendi 2026-12-24
 - [?] Q-046 Push öncesi uzak depo ayrışması (R11) yalnız yazıda; pre-push hook değerlendir · eklendi 2026-12-24
 - [?] Q-047 Testler Keel'in kendi komut izine (.agentwork/bag.json) yazıyor · eklendi 2026-12-24
+- [?] Q-049 git merge ve cherry-pick ile gelen commit sır taramasından geçmiyor · eklendi 2026-12-24
+- [?] Q-050 Büyük deponun alt klasöründeki projede git hook'ları bağlı değil · eklendi 2026-12-24
 
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-044 Bağımsız inceleme: sır taraması ve pre-commit değişikliği (0ace3db) sürümden önce · eklendi 2026-12-24 · bitti 2026-12-24 · not: 068b25a; iki tur inceleme
 - [x] Q-043 keel komutu Windows'ta kurulsun; bilinen anahtar biçimleri commit'e girmesin · eklendi 2026-12-24 · bitti 2026-12-24 · refs ADR-0021 · not: 0ace3db
 - [x] Q-042 Keel akış şemasını koddan çıkar: sahipsiz, kırık ve yazılı olup çalışmayan yerleri tespit et (yalnız tespit) · eklendi 2026-12-24 · bitti 2026-12-24 · not: rapor sohbette; düzeltmeler Q-043
 - [x] Q-041 Git durumunu denetle: dal, uzak depo farkı, hook, bütünlük, projelerdeki kırıklar · eklendi 2026-12-24 · bitti 2026-12-24 · not: 34 depo tarandı, bozulma yok; rapor sohbette
