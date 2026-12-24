@@ -26,5 +26,6 @@ Boş bir bilgisayara çekilen kiti ajan araçlarına tanıtmak yalnız Windows't
 - Proje kiti dört yerden bulur: `sourceKit`, `AGENT_KIT_DIR`, makine yapılandırması, `~/.agent-env-setup`.
 - Gemini, Qoder, Trae, CodeBuddy dizinleri artık kurulmaz (kitin tanımadığı araçlar); `~/.agents/skills` ortak klasörü onları da besler.
 - npm kopyası git geçmişi taşımaz: `adopt` eski kopyaları git geçmişinden tanıyamazsa `[manual]` yazar; geliştirme için klon önerilir.
+- Ek (2026-12-24): `keel` ve `kit` komutu Windows'ta da yazılır (`.cmd` ve Git Bash için uzantısız dosya). Önce yalnız npm ile geliyordu; klondan kurulan makinede belgelerin söylediği `keel session open` çalışmıyordu. Komut `scripts/keel.mjs` üzerinden bulunulan projenin kendi kit kopyasını çalıştırır; proje dışında yalnız kurulum ve yardım geçer, çünkü `kit.mjs` kendi klasörünü hedefler ve kayıt yanlış yere giderdi. PATH değiştirilmez, eksikse söylenir; başka programın aynı adlı dosyası ezilmez ve silinmez. `keel.ps1` yazılmaz: betik izni kapalı PowerShell onu seçip reddeder; bedeli, PowerShell'de boşluksuz `&` ve `|` içeren metnin `.cmd` tarafından bölünmesidir. Yeniden kurulum makine kaydındaki commit kimliğini korur.
 - `tests/install.test.mjs` kurulumu sahte HOME'da ölçer; Windows ortam yazımı testte sahte fonksiyona gider.
 <!-- @end -->

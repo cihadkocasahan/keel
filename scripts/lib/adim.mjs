@@ -8,7 +8,7 @@
 //   node <bin>/kit.mjs adim kos -- <komut>          test/derleme komutunu koşar, sonucunu kanıt olarak yazar
 //   node <bin>/kit.mjs adim gizli [gecmis]          paylaşılan depoda proje adı, kişisel bilgi, yerel yol taraması
 //   node <bin>/kit.mjs adim devral --note "<…>"      kapatılmamış önceki oturumu sahiplenir
-//   node <bin>/kit.mjs adim commit-oncesi | commit-msg <dosya>   git hook'larının tek girişi (kimlik, talimat, dal)
+//   node <bin>/kit.mjs adim commit-oncesi | commit-msg <dosya> | push-oncesi <uzak>   git hook'larının tek girişi
 //
 // Zorlayan yerler: checkpoint (açılış, talimat, dal, test kanıtı), commit-msg hook'u (talimat, dal, imza),
 // session end / context close / sürüm kapanışı (closeProblems). Kapılar künyede `sdlc.enforce: true` iken çalışır.
@@ -25,7 +25,9 @@ import { projectProfile } from './profile.mjs';
 import { workflowProfile } from './project-workflow.mjs';
 import { chatProblems } from './sohbet.mjs';
 import { isCodePath, isUserDoc, userDocGap } from './doc-check.mjs';
-import { runGizliCli, scanRepo, scanStaged, isShared } from './gizli.mjs';
+import { baseFor } from './is-birimi.mjs';
+import { needsSizeCheck, pushProblems, TRIVIAL_MAX, trivialProblem } from './guvence.mjs';
+import { runGizliCli, scanRepo, scanStaged, isShared, stagedSecrets } from './gizli.mjs';
 import { abilityRows, ecosystemRow } from './yetenek.mjs';
 import { commitMessageFindings, commitType, enableSdlc, sdlcSettings, startLessons, startWorkUnits, WORK_TYPES } from './sdlc.mjs';
 import { unapprovedTags } from './surum.mjs';
@@ -210,7 +212,7 @@ export function steps(root) {
   const since = json(cardFile(root))?.sdlc?.since ?? '';
   const ledger = loadLedger(root);
   const out = [];
-  const add = (id, asama, ne, seviye, yer, eksik = '', duzelt = '') => out.push({ id, asama, ne, seviye: seviye === 'kapi' && !enforce && !['belge', 'kimlik', 'kritik', 'gizli'].includes(id) ? 'kapali' : seviye, yer, eksik, duzelt });
+  const add = (id, asama, ne, seviye, yer, eksik = '', duzelt = '') => out.push({ id, asama, ne, seviye: seviye === 'kapi' && !enforce && !['belge', 'kimlik', 'kritik', 'gizli', 'sir'].includes(id) ? 'kapali' : seviye, yer, eksik, duzelt });
 
   add('acilis', 'açılış', 'Açılış raporu alınır', 'kapi', 'checkpoint', openingProblem(root), `${bin} open --task "<istek>"`);
   add('onceki', 'açılış', 'Yarım kalan önceki oturum sahiplenilir ya da kapatılır', 'kapi', 'checkpoint', unfinishedProblem(root), `dökümünü ve açık talimatlarını oku, sonra ${bin} adim devral --note "<ne yarım kalmış>" ya da ${bin} kapat`);
@@ -230,6 +232,9 @@ export function steps(root) {
     const leak = scanRepo(root);
     add('gizli', 'commit', 'Paylaşılan depoya proje adı, kişisel bilgi ve yerel yol girmez', 'kapi', 'pre-commit, kapanış, sürüm', leak.length ? `${leak.slice(0, 3).join('; ')}${leak.length > 3 ? ` … (${leak.length})` : ''}` : '', `genel örnekle değiştir (${bin} adim gizli)`);
   }
+  add('sir', 'commit', 'Bilinen biçimdeki anahtar commit\'e ve uzak depoya girmez', 'kapi', 'pre-commit, commit-msg (birleştirme), pre-push');
+  add('kucuk', 'commit', `Küçük iş istisnası (Trivial) en çok ${TRIVIAL_MAX} kod satırında geçer`, 'kapi', 'checkpoint, commit-msg');
+  add('ayrisma', 'kapanış', 'Uzaktaki ortak dal ezilmez ve silinmez', 'kapi', 'pre-push');
   add('dal', 'commit', 'Günlük iş sürüm dalına gitmez', 'kapi', 'checkpoint, commit-msg');
   add('kimlik', 'commit', 'Commit kullanıcı kimliğiyle atılır', 'kapi', 'checkpoint, pre-commit, commit-msg (birleştirme), kapanış', committerProblem(root) || foreign(root, since), `${bin} committer --name "<ad>" --email "<eposta>"`);
   add('kritik', 'commit', 'Kritik yüzey onaysız geçmez', 'kapi', 'checkpoint');
@@ -339,6 +344,22 @@ function runCommand(root, raw, log, err) {
 export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', json: asJson = false, log = console.log, err = console.error } = {}) {
   const cmd = String(_[0] ?? 'list');
   if (cmd === 'kos') return runCommand(root, raw, log, err);
+  // Sahneye giren sır ve paylaşılmaz bilgi: normal commit'te pre-commit, birleştirmede commit-msg ölçer.
+  const stagedLeaks = () => {
+    let leak, secret;
+    try { leak = scanStaged(root); secret = stagedSecrets(root); }
+    catch (e) { err(`[BLOCKED] sır: ${e.message}`); return true; }
+    for (const x of leak) err(`[BLOCKED] gizli: ${x}`);
+    for (const x of secret) err(`[BLOCKED] sır: ${x}`);
+    if (secret.length) err('  Değeri dosyadan çıkar, env değişkeni adıyla an (R7). Gerçekse anahtarı yenile. Örnek değerse satıra gitleaks:allow yaz.');
+    return leak.length + secret.length > 0;
+  };
+  if (cmd === 'push-oncesi') {
+    const p = pushProblems(root, String(_[1] ?? 'origin'), readFileSync(0, 'utf8'), { enforce: sdlcSettings(root).enforce, url: String(_[2] ?? '') });
+    for (const x of p) err(`[BLOCKED] ${x}`);
+    if (p.some((x) => x.startsWith('sır: '))) err('  Anahtar gerçekse önce yenile; sonradan silmek geçmişten çıkarmaz. Henüz gönderilmemiş commit\'i düzelt ya da kullanıcıya sor. Örnek değerse kullanıcı onayıyla: git push --no-verify');
+    return p.length ? 1 : 0;
+  }
   if (cmd === 'commit-msg') {
     const text = readFileSync(String(_[1]), 'utf8');
     const p = commitMessageFindings(text, { root, hook: true });
@@ -346,14 +367,21 @@ export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', j
       const gap = userDocGap(root, (git(root, '-c', 'core.quotePath=false', 'diff', '--cached', '--name-only', '--relative') ?? '').split('\n').filter(Boolean), text);
       if (gap) p.push(`belge: ${gap}, ya da gövdeye "Docs: not needed (<neden>)"`);
     }
-    // git merge pre-commit'i çalıştırmaz: kimlik burada da ölçülür. Düzeltilen ayar süren birleştirmeye yetişmez.
-    if (git(root, 'rev-parse', '--verify', '--quiet', 'MERGE_HEAD') !== null) {
+    const merging = git(root, 'rev-parse', '--verify', '--quiet', 'MERGE_HEAD') !== null;
+    if (!merging && sdlcSettings(root).enforce && needsSizeCheck(text)) {
+      const big = trivialProblem(root, { base: baseFor(root, text), upkeep: !/^Trivial: /m.test(text) });
+      if (big) p.push(big);
+    }
+    // git merge pre-commit'i çalıştırmaz: kimlik ve sır burada da ölçülür. Düzeltilen ayar süren birleştirmeye yetişmez.
+    let leaked = false;
+    if (merging) {
+      leaked = stagedLeaks();
       const id = guardCommitter(root);
       if (!id.ok) p.push(`kimlik: ${id.problem}`);
       else if (id.fixed) p.push('kimlik: depo ayarı şimdi düzeltildi; birleştirmeyi yeniden çalıştır');
     }
     for (const x of p) err(`[BLOCKED] ${x}`);
-    return p.length ? 1 : 0;
+    return p.length || leaked ? 1 : 0;
   }
   if (cmd === 'onayla') {
     const r = confirmChoice(root, _[1], by, note);
@@ -370,10 +398,8 @@ export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', j
     return 0;
   }
   if (cmd === 'commit-oncesi') {
-    const leak = scanStaged(root);
-    for (const x of leak) err(`[BLOCKED] gizli: ${x}`);
-    const id = await runCommitterCli({ root, check: true, log });
-    return leak.length ? 1 : id;
+    if (stagedLeaks()) return 1;
+    return runCommitterCli({ root, check: true, log });
   }
   if (cmd === 'gizli') return runGizliCli({ root, _: _.slice(1), json: asJson, log });
   if (cmd === 'uygula') {

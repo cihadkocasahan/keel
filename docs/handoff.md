@@ -1,8 +1,8 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — Keel
 
-- **Tarih:** 2026-12-23
-- **Son iş:** [milestone sprint-007] chore: close sprint 007
+- **Tarih:** 2026-12-24
+- **Son iş:** [milestone sprint-008] chore: close sprint 008
 - **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; kitin kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -71,6 +71,18 @@
 - 2026-12-23 — fix: write a project README on full installs and prepare 0.50.1
 - 2026-12-23 — docs: update the chat summary for the 0.50.1 release
 - 2026-12-23 — [milestone sprint-007] chore: close sprint 007
+- 2026-12-24 — fix: install the keel command on Windows and block known key formats at commit
+- 2026-12-24 — fix: close the secret scan and keel command gaps found in review
+- 2026-12-24 — feat: cap the trivial exception and guard pushes and merges
+- 2026-12-24 — fix: keep the hook executable bit in checkpoint commits on Windows
+- 2026-12-24 — test: measure scan speed in CPU time and close the gate records
+- 2026-12-24 — fix: close the push, merge and checkpoint gaps found in review
+- 2026-12-24 — fix: close the second round of gate review findings
+- 2026-12-24 — docs: close the gate review records
+- 2026-12-24 — docs: prepare the 0.51.0 release plan
+- 2026-12-24 — chore: set the kit version to 0.51.0 and open sprint 008
+- 2026-12-24 — docs: record the ecosystem scan for 0.51.0
+- 2026-12-24 — [milestone sprint-008] chore: close sprint 008
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->

@@ -25,13 +25,15 @@ Yeni projelerde kapılar açıktır (`agent.config.json` → `sdlc.enforce`). Ta
 |---|---|---|
 | Son 24 saatte açılış raporu | checkpoint | yok |
 | Yarım kalan önceki oturum | checkpoint | `adim devral --note "<durum>"` |
-| Talimat bağı; kayıt defterde ve açık olmalı | checkpoint, commit-msg | `--trivial "<neden>"` |
-| İş birimi: feat, fix, refactor, perf sıradaki işe ya da açık sprint'e bağlı | checkpoint, commit-msg, kapanış | `--trivial "<neden>"` |
+| Talimat bağı; kayıt defterde ve açık olmalı | checkpoint, commit-msg | `--trivial "<neden>"`; en çok 100 kod satırı (test ve belge sayılmaz; CSS ve HTML yalnız `src/` gibi kod klasöründe sayılır) |
+| İş birimi: feat, fix, refactor, perf sıradaki işe ya da açık sprint'e bağlı | checkpoint, commit-msg, kapanış | `--trivial "<neden>"`; aynı sınır |
 | Test kanıtı (feat, fix, refactor, perf) | checkpoint | `--no-tests "<neden>"` |
 | CHANGELOG ve kullanıcı belgesi | checkpoint, commit-msg, kapanış | `--no-docs "<neden>"` |
 | Günlük iş sürüm dalına gitmez | checkpoint, commit-msg | sürümde `--milestone` |
 | Sürüm: onay, numara, CHANGELOG, test, CI ve yükseltme beyanı; yüksek riskte inceleme | `sprint close`; onaysız etiket kapanışta | yok |
 | Commit kimliği: ajan adı, eksik ya da kayıtlı kimlikten farklı ad geçmez; farklı adı yalnız kullanıcı onaylar (`committer --onayla --by <kullanıcı>`) | pre-commit, commit-msg, checkpoint | yok |
+| Sır: bilinen anahtar biçimleri (GitHub, OpenAI, Anthropic, AWS, Google, GitLab, npm, Slack, Stripe, JWT, NATS) ve özel anahtar başlığı; düz parolayı tanımaz | pre-commit, `git merge`'de commit-msg, gönderilecek her commit için pre-push | örnek değerde satıra `gitleaks:allow` |
+| Ortak dal (`master`, `develop`, `main`): uzakta bizde olmayan commit varken gönderilmez, uzaktan silinmez. Kişisel dal serbesttir. Projenin kendi push adımı (ör. Git LFS) `.githooks/pre-push.local` dosyasında çalışır (satır sonu LF olmalı) | pre-push | yok |
 | Seçimler kayıtlı ve uygulanmış | kapanış, sürüm | `--allow-open "<neden>"` |
 
 Gerekçeler commit gövdesine yazılır, sonradan bulunabilir. Kod şunları ölçemez: ajanın sözü doğru anladığı, belgenin doğru olduğu, testin yeterli olduğu, commit tipinin doğru seçildiği, onayı gerçekten kullanıcının verdiği, yazılan CI sonucunun doğru olduğu. `git commit --no-verify` hook'ları atlar; böyle bir commit kapanışta yakalanır; yalnız kapalı talimata bağlandıysa yakalanmaz.

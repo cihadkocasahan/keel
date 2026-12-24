@@ -2,7 +2,8 @@
 // aynı makinedeki diğer projelerin adları, gerçek e-posta, kullanıcı klasörü ve iç ağ adresi.
 // Adlar depoya YAZILMAZ: kardeş klasörlerdeki künyeli ya da git'li projelerden okunur; ek ad ve istisna makine
 // yapılandırmasındadır (keel/config.json → gizli: { adlar: [], haric: [] }). CI'da yalnız genel kalıplar çalışır.
-// Sır (anahtar, parola) taraması verify kurallarının ve gitleaks'in işidir.
+// Ayrıca bilinen anahtar biçimleri (R7): bu tarama paylaşıma bakmaz, her projede commit'e giren satırlarda çalışır.
+// Yalnız biçimi belli anahtarları tanır; düz parola ve bağlantı dizesi için gitleaks gerekir.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -54,6 +55,41 @@ export function scanText(text, names = []) {
   return out;
 }
 
+// ── Sır ──
+// Önünde harf ya da rakam olan metin anahtar değildir; "\n" kaçışı ve %20 gibi kodlar bitişik yazılmış sayılır.
+const EDGE = String.raw`(?:(?<![A-Za-z0-9])|(?<=\\[nrt])|(?<=%[0-9A-Fa-f]{2})|(?<=\\u[0-9A-Fa-f]{4}))`;
+export const TOKEN_PATTERN = new RegExp(EDGE + '(?:' + [
+  String.raw`sk-[A-Za-z0-9_-]{16,}`, // OpenAI, Anthropic ve uyumlu servisler
+  String.raw`gh[pousr]_[A-Za-z0-9]{20,}`, String.raw`ghs_[\w-]{0,40}eyJ[\w.-]{20,}`, String.raw`github_pat_\w{20,}`,
+  String.raw`(?:AKIA|ASIA)[0-9A-Z]{16}(?![0-9A-Za-z])`,
+  String.raw`AIza[\w-]{30,}`, String.raw`GOCSPX-[\w-]{20,}`, String.raw`ya29\.[\w-]{20,}`, String.raw`AQ\.Ab[\w-]{30,}`,
+  String.raw`gl(?:pat|dt|rt|cbt|ptt|ft|oas|soat|agent|imt)-[\w.-]{16,}`,
+  String.raw`npm_[A-Za-z0-9]{30,}`,
+  String.raw`xox[a-z](?:\.xox[a-z])?-[\w-]{10,}`, String.raw`xapp-\d-[\w-]{10,}`, String.raw`hooks\.slack\.com/(?:services|workflows|triggers)/T\w{6,}/[\w/]{16,}`,
+  String.raw`[rs]k_(?:org_)?(?:live|test)_[A-Za-z0-9]{16,}`, String.raw`whsec_[A-Za-z0-9+/=]{20,}`,
+  String.raw`eyJ[\w-]{20,4000}\.[\w-]+(?:\.[\w-]+)?`, // JWT; üst sınır tekrarlı satırda süreyi doğrusal tutar
+  String.raw`SUA[A-Z0-9]{40,}`, String.raw`S[UAONCX][A-Z2-7]{56}(?![A-Z0-9])`, // NATS seed
+].join('|') + ')', 'g');
+const KEY_HEADER = /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----/g;
+// Örnek değer (xxxx, AWS'nin EXAMPLE anahtarı), sk- ile başlayan CSS sınıfı ve "xoxb-your-token" sır değildir.
+const WORD = /^(?:[A-Za-z][a-z]*(?:[A-Z][a-z]+)*\d*[a-z]?|[A-Z]+|\d+|)$/;
+function looksReal(v) {
+  if (/^A[KS]IA/.test(v) && v.endsWith('EXAMPLE')) return false;
+  if (new Set(v.replace(/^[A-Za-z]+[-_.]?/, (p) => (/[-_.]$/.test(p) ? '' : p.slice(4)))).size < 8) return false;
+  if (/your|goes.?here|placeholder/i.test(v)) return false;
+  if (v.startsWith('sk-')) return /^sk-(?:ant|proj|admin|svcacct|or)-/.test(v) ? /\d/.test(v) : /(?=[A-Za-z]*\d)[A-Za-z0-9]{20}/.test(v) || (/\d/.test(v) && /[A-Z]/.test(v) && !v.slice(3).split(/[-_]/).every((w) => WORD.test(w)));
+  if (v.startsWith('xox')) return /[A-Za-z0-9]{16}/.test(v);
+  return /[\dA-Z]/.test(v.slice(5));
+}
+
+// Döner: gizlenmiş değerler. Satırda `gitleaks:allow` varsa atlanır (gitleaks ile aynı işaret).
+export function findSecrets(line) {
+  const s = String(line);
+  if (s.includes('gitleaks:allow')) return [];
+  return [...[...s.matchAll(TOKEN_PATTERN)].map((m) => m[0]).filter(looksReal).map((v) => `${v.slice(0, 4)}… (${v.length} karakter)`),
+    ...[...s.matchAll(KEY_HEADER)].map(() => 'özel anahtar (PRIVATE KEY)')];
+}
+
 const fmt = (file, f) => `${file}:${f.satir} ${f.tur}: ${f.deger}`;
 
 // Bütün depo (izlenen + yok sayılmayan yeni dosyalar).
@@ -69,19 +105,77 @@ export function scanRepo(root, opts = {}) {
   });
 }
 
-// Commit'e giren satırlar (pre-commit hook'u).
+// git farkında eklenen satırlar: fn({ file, no, text, sha }) döndürdüğü bulgular toplanır. Git okunamazsa boş liste "temiz" demek olurdu: durur.
+// all: git'in ikili saydığı (UTF-16, -diff özniteliği) ve yeniden adlandırılan dosyanın içeriği de okunur.
+function addedLines(root, cmd, all, fn, onBinary = () => {}) {
+  const r = spawnSync('git', ['-C', root, '-c', 'core.quotePath=false', '-c', 'diff.relative=false', '-c', 'log.showRoot=true', ...cmd, '--no-color', '--no-ext-diff', '--no-textconv',
+    '--src-prefix=a/', '--dst-prefix=b/', '-U0', ...(all ? ['--text', '--no-renames', '--diff-filter=ACMRT'] : ['--diff-filter=ACMR'])], { maxBuffer: 1024 ** 3, env: { ...process.env, GIT_NO_REPLACE_OBJECTS: '1' } });
+  if (r.error || r.status !== 0) {
+    const big = r.error?.code === 'ENOBUFS';
+    const why = big ? 'fark 1 GB sınırını aşıyor; commit\'i böl' : String(r.stderr ?? r.error?.message ?? '').trim().split('\n')[0];
+    throw Object.assign(new Error(`commit içeriği taranamadı: ${why || `git ${cmd[0]} başarısız`}`), { big });
+  }
+  const out = [];
+  let sha = '', file = '', no = 0, header = true, cols = 1;
+  for (let at = 0; at < r.stdout.length;) {
+    let end = r.stdout.indexOf(10, at);
+    if (end < 0) end = r.stdout.length;
+    const c = r.stdout[at];
+    // Tek ebeveynde silinen ve bağlam satırları metne çevrilmez. Birleştirmede (@@@) her ebeveyn için bir sütun vardır.
+    if (header || cols > 1 || c === 43 || c === 64 || c === 100 || c === 30) {
+      const l = r.stdout.toString('utf8', at, end);
+      const h = /^(@@+) -.*? \+(\d+)(?:,\d+)? @@/.exec(l);
+      if (c === 30) { sha = l.slice(1).trim(); header = true; }
+      else if (l.startsWith('diff --')) header = true;
+      else if (header && l.startsWith('Binary files ')) onBinary(sha);
+      // "++ " ile başlayan içerik satırı da "+++ " görünür: dosya adı yalnız başlıkta aranır.
+      else if (header && l.startsWith('+++ ')) file = l.slice(6).trim();
+      else if (h) { header = false; cols = h[1].length - 1; no = Number(h[2]) - 1; }
+      else if (!header && !l.slice(0, cols).includes('-') && c !== 92) {
+        no++;
+        // Birleştirmede yalnız hiçbir ebeveynde olmayan satır yenidir; öbürleri kendi commit'inde okunur.
+        if (l.slice(0, cols) === '+'.repeat(cols)) for (const f of fn({ file, no, sha, text: l.slice(cols).replaceAll('\0', '') })) out.push(f);
+      }
+    }
+    at = end + 1;
+  }
+  return out;
+}
+const STAGED = ['diff', '--cached'];
+
 export function scanStaged(root, opts = {}) {
   if (!isShared(root)) return [];
   const names = privateNames(root, opts);
-  const out = [];
-  let file = '', no = 0;
-  for (const l of git(root, 'diff', '--cached', '--no-color', '--no-ext-diff', '-U0', '--diff-filter=ACMR').split('\n')) {
-    if (l.startsWith('+++ ')) { file = l.slice(6).trim(); continue; }
-    const h = /^@@ -\S+ \+(\d+)/.exec(l);
-    if (h) { no = Number(h[1]) - 1; continue; }
-    if (l.startsWith('+')) { no++; for (const f of scanText(l.slice(1), names)) out.push(fmt(file, { ...f, satir: no })); }
+  return addedLines(root, STAGED, false, (x) => scanText(x.text, names).map((f) => fmt(x.file, { ...f, satir: x.no })));
+}
+
+// Sır her projede aranır; örnek dosyalar (.env.example) hook'taki gibi dışarıda kalır.
+const secretsIn = (x) => (x.file.endsWith('.example') ? [] : findSecrets(x.text).map((v) => `${x.sha ? `${x.sha} ` : ''}${x.file}:${x.no} ${v}`));
+export const stagedSecrets = (root) => addedLines(root, STAGED, true, secretsIn);
+
+// Birleşik fark (--cc) ikili sayılan dosyayı --text ile bile göstermez: her ebeveyne göre ayrı okunur.
+// Yalnız bütün ebeveynlerde yeni olan satır birleştirmenindir; öbürü kendi commit'inde okunur.
+function mergeSecrets(root, sha) {
+  const parents = git(root, 'rev-list', '--parents', '-n', '1', sha).trim().split(' ').slice(1);
+  if (!parents.length) throw new Error(`commit içeriği taranamadı: ${sha} ebeveynleri okunamadı`);
+  const sets = parents.map((p) => new Set(addedLines(root, ['diff', p, sha], true, secretsIn)));
+  return [...sets[0]].filter((x) => sets.every((s) => s.has(x))).map((x) => `${sha} ${x}`);
+}
+
+// Commit'lerin kendi farkları; sonradan silinen anahtar da geçmişte kalır. Komut satırı ve bellek için parça parça okunur.
+export function commitSecrets(root, shas) {
+  if (!shas.length) return [];
+  if (shas.length > 200) return [...commitSecrets(root, shas.slice(0, 200)), ...commitSecrets(root, shas.slice(200))];
+  try {
+    const binary = new Set();
+    const out = addedLines(root, ['show', ...shas, '--cc', '--format=%x1e%h'], true, secretsIn, (sha) => binary.add(sha));
+    return [...out, ...[...binary].flatMap((sha) => mergeSecrets(root, sha))];
   }
-  return out;
+  catch (e) {
+    if (!e.big || shas.length === 1) throw e;
+    const half = shas.length >> 1;
+    return [...commitSecrets(root, shas.slice(0, half)), ...commitSecrets(root, shas.slice(half))];
+  }
 }
 
 // Geçmiş: bütün dallardaki dosya içerikleri ve commit mesajları. Aynı değer bir kez sayılır.

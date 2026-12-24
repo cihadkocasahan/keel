@@ -154,7 +154,7 @@ export async function planUpgrade(kitRoot, target, { git = true, lock: givenLock
     const locked = lock.files[rel];
     if (locked && sameOnDisk(abs, locked)) { actions.push({ path: rel, action: 'update', owner: 'kit' }); continue; }
     actions.push({ path: rel, action: 'replace', owner: 'kit' });
-    manual.push({ path: rel, reason: `elle değiştirilmişti; kit sürümü yazıldı, proje sürümü arşivde (${archive}/${rel}) — farkı incele, projeye özel kısmı proje dosyasına taşı` });
+    manual.push({ path: rel, reason: rel === '.githooks/pre-push' ? `projenin kendi push adımı vardı (ör. Git LFS), arşivde (${archive}/${rel}) — .githooks/pre-push.local olarak geri koy; kit hook'u onu çalıştırır` : `elle değiştirilmişti; kit sürümü yazıldı, proje sürümü arşivde (${archive}/${rel}) — farkı incele, projeye özel kısmı proje dosyasına taşı` });
   }
 
   for (const [rel, entry] of Object.entries(lock.files)) {

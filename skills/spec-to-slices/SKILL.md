@@ -40,7 +40,7 @@ metadata:
 7. Kapıları yaz: her alt dilim sonunda `node scripts/kit.mjs verify` + test + commit; kırmızıysa sonraki alt dilime geçilmez.
 8. Şablondan üret: `node scripts/kit.mjs ask tasks` → `node scripts/kit.mjs fill tasks --answers .answers/tasks-<slug>.json --out specs/NNN-<slug>/tasks.md`.
 9. Kapı: `node scripts/kit.mjs verify` 0 FAIL; AC→alt dilim eşlemesi tam (her AC en az bir satırda).
-10. Devret: `CONTEXT.md` → "Sıradaki adım" = ilk alt dilim + komutu; spec ve story'ye tasks bağlantısı ekle.
+10. Devret: `CONTEXT.md` → "Sıradaki adım" = ilk alt dilim + komutu; spec ve story'ye tasks bağlantısı ekle. Bağ haritasındaki kimliği `PLAN-NNN-<slug>`; spec'e bağı "Kaynak spec yolu" satırından okunur.
 <!-- @end -->
 
 ## 4. Çıktılar

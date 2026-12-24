@@ -19,6 +19,7 @@ import { createHash } from 'node:crypto';
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { TOKEN_PATTERN } from './gizli.mjs';
 import { maskSecrets } from './session.mjs';
 import { loadLedger } from './talimat.mjs';
 import { writeAtomic } from './util.mjs';
@@ -182,10 +183,9 @@ export function readClaudeTranscript(file) {
 }
 
 // ── Gizleme ──
-const TOKENS = /\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|xox[abprs]-[\w-]{10,}|AKIA[0-9A-Z]{16}|eyJ[\w-]{20,}\.[\w-]+(?:\.[\w-]+)?|SUA[A-Z0-9]{40,}|AIza[\w-]{30,}|glpat-[\w-]{16,}|npm_[A-Za-z0-9]{30,}|[rs]k_(?:live|test)_[A-Za-z0-9]{16,})/g;
 const PEM = /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g;
 export function maskChat(text) {
-  return maskSecrets(String(text).replace(PEM, '[gizlendi]').replace(TOKENS, '[gizlendi]'), { prose: true })
+  return maskSecrets(String(text).replace(PEM, '[gizlendi]').replace(TOKEN_PATTERN, '[gizlendi]'), { prose: true })
     .replace(/(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, '[e-posta]')
     .replace(/(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])/g, (ip) => (/^(127\.0\.0\.1|0\.0\.0\.0)$/.test(ip) ? ip : '[ip]'))
     .replace(/([A-Za-z]:[\\/]+Users[\\/]+|\/(?:home|Users)\/)[^\\/\s"'`)]+/g, '$1[kullanıcı]');

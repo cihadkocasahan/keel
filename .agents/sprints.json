@@ -84,6 +84,34 @@
       ],
       "tag": "v0.50.1",
       "kanit": "CI: 51339081694 (15b2989) iki işte yeşil; yükseltme: v0.50.0 full proje 0.50.1'e, 0 FAIL; inceleme: bağımsız ajan, engel yok, bulgular düzeltildi (15b2989), düzeltmeler yalnız testle doğrulandı; linux: 347/347; windows: 347/347"
+    },
+    {
+      "no": "008",
+      "file": "docs/sprint-008.md",
+      "status": "closed",
+      "openedAt": "2026-12-24T11:39:53",
+      "strategy": "develop-master",
+      "closedAt": "2026-12-24T11:50:19",
+      "gates": [
+        {
+          "gate": "node --test tests/gonderim.test.mjs tests/gonderim-kenar.test.mjs tests/sir.test.mjs tests/install.test.mjs",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/kit.mjs doc-check --strict",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/kit.mjs alignment-test",
+          "ok": true
+        },
+        {
+          "gate": "verify --strict",
+          "ok": true
+        }
+      ],
+      "tag": "v0.51.0",
+      "kanit": "CI: 51547654439 (43cb075) iki işte yeşil; yükseltme: 19 projede dry-run 0 manual, 0.49.0 ve 0.50.1 projelerinde gerçek; inceleme: bağımsız ajan, iki tur, bulgular düzeltildi (c0f984d, 33f5eaa), ikinci tur düzeltmeleri yalnız testle doğrulandı; linux: 383/384, 1 atlandı; windows: 384/384"
     }
   ]
 }

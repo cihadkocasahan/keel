@@ -1,11 +1,18 @@
 // guvence.mjs — gönderim ve inceleme güvencesi (ADR 0046)
 //   riskOf      değişikliğin riski: belge düşük, kod normal, kapı/yetki/veri/altyapı yüksek
 //   testLoss    zayıflatılan test: silinen test dosyası, azalan test sayısı, atlanan (skip) test
+//   trivialProblem  küçük iş istisnası büyük kod değişikliğinde geçmez (ADR 0052)
+//   pushProblems    push kapısı: uzaktaki commit'i ezen gönderim, gönderilecek commit'te anahtar (ADR 0052)
 //   linux       node <bin>/kit.mjs linux [--imaj <ad>] -- <test komutu>   testleri yerel Linux konteynerinde koşar
 // linux komutu commit edilmiş hâli konteynerin içine kopyalar; proje klasörü salt okunur bağlanır, imaj indirilmez.
 import { spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { lstatSync, rmSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { isCodePath } from './doc-check.mjs';
+import { readStrategy, STRATEGIES } from './branch.mjs';
+import { CODE_EXT, isCodePath } from './doc-check.mjs';
+import { commitSecrets } from './gizli.mjs';
 import { lockStatus, readLock } from './lock.mjs';
 
 const git = (root, ...a) => spawnSync('git', ['-C', root, '-c', 'core.quotePath=false', ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
@@ -33,6 +40,126 @@ export function riskOf(files) {
   for (const f of code) for (const [re, ad] of HIGH) if (re.test(f) && !/\.md$/i.test(f)) { why.set(ad, [...(why.get(ad) ?? []), f]); break; }
   if (why.size) return { duzey: 'yüksek', neden: [...why].map(([ad, l]) => `${ad}: ${l.slice(0, 3).join(', ')}${l.length > 3 ? ` … (${l.length})` : ''}`).join('; ') };
   return { duzey: code.length ? 'normal' : 'düşük', neden: '' };
+}
+
+// Küçük iş istisnasının sınırı. Ölçü: kullanıldığı 31 commit'in hepsi 100 kod satırının altındaydı.
+export const TRIVIAL_MAX = 100;
+// Talimatsız geçen kit bakım commit'leri (sdlc.mjs AUTOMATIC) konuya bakılarak tanınır: aynı sınır onlarda da ölçülür.
+export const needsSizeCheck = (text) => /^Trivial: \S/m.test(text) || (/^(chore\(kit\)|chore\(release\)|chore: align project with agent kit)/.test(text) && !/^(Talimat|Milestone): \S/m.test(text));
+// files: checkpoint'in seçtiği dosyalar, geçici git dizininde ölçülür; yoksa sahne ölçülür (commit-msg).
+// upkeep: kit bakımı; yalnız eklenen satır sayılır, kitten kalkan dosya yükseltmeyi durdurmaz.
+export function trivialProblem(root, { files = null, base = 'HEAD', upkeep = false } = {}) {
+  if (git(root, 'rev-parse', '--verify', '--quiet', base).status !== 0) return ''; // ilk commit
+  const index = files ? path.join(os.tmpdir(), `keel-olcum-${randomUUID()}`) : '';
+  const env = index ? { ...process.env, GIT_INDEX_FILE: index } : process.env;
+  const at = (...a) => {
+    const r = spawnSync('git', ['-C', root, '--literal-pathspecs', '-c', 'core.quotePath=false', ...a], { encoding: 'utf8', maxBuffer: 1024 ** 3, env });
+    if (r.status !== 0) throw new Error(String(r.stderr || r.error?.message).trim().split('\n')[0]);
+    return r.stdout;
+  };
+  const DIFF = ['diff', '--cached', ...PLAIN, '--no-textconv', '--text', '--relative'];
+  const isCode = (f) => isCodePath(f) && !TEST.test(f);
+  const size = (a, d) => Number(a) + (upkeep ? 0 : Number(d));
+  let n = 0;
+  try {
+    if (index) {
+      at('read-tree', base);
+      const there = knownPaths(root, files, (a) => at(...a));
+      if (there.length) at('add', '-A', '-f', '--', ...there);
+    }
+    const rows = [], patch = [], f = at(...DIFF, '-M', '--numstat', '-z', base).split('\0');
+    for (let i = 0; f[i]; i++) {
+      const [a, d, same] = f[i].split('\t');
+      const [from, to] = same ? [same, same] : [f[i + 1], f[i + 2]]; // ad değişikliğinde yol ayrı alanlardadır: eski, yeni
+      if (!same) i += 2;
+      if (!isCode(to)) continue;
+      if (!isCode(from)) patch.push(to); // test ya da belgeyken sayılmamıştı: bütünü yeni koddur
+      else if (a !== '-') rows.push([to, size(a, d)]);
+      else if (CODE_EXT.test(to)) patch.push(to); // git'in ikili saydığı kod (UTF-16, -diff özniteliği); resim değil
+    }
+    const own = new Set(ownFiles(root, [...rows.map(([x]) => x), ...patch]));
+    n = rows.reduce((t, [x, c]) => t + (own.has(x) ? c : 0), 0);
+    const rest = patch.filter((x) => own.has(x));
+    // Sayısı gelmeyenler farkın kendisinden sayılır; komut satırı sınırlı olduğundan parça parça.
+    for (let i = 0; i < rest.length && n <= TRIVIAL_MAX; i += 200) {
+      let body = false;
+      for (const l of at(...DIFF, '--no-renames', '-U0', base, '--', ...rest.slice(i, i + 200)).split('\n')) {
+        if (l.startsWith('diff --git ')) body = false;
+        else if (l.startsWith('@@')) body = true;
+        else if (body && (l[0] === '+' || (l[0] === '-' && !upkeep))) n++;
+      }
+    }
+  } catch (e) { return `küçük iş: değişikliğin boyutu ölçülemedi (${e.message})`; }
+  finally { if (index) rmSync(index, { force: true }); }
+  return n > TRIVIAL_MAX ? `küçük iş: ${upkeep ? 'kit bakımı' : 'Trivial istisnası'} ${n} kod satırında geçmez (en çok ${TRIVIAL_MAX}; test ve belge sayılmaz) — talimata ve işe bağla (talimat add, queue add, queue start) ya da commit'i böl` : '';
+}
+
+// Diskte ya da dizinde olan yollar: sahnelenip sonra silinmiş dosya `git add`i bütünüyle düşürür.
+export function knownPaths(root, files, read) {
+  const known = new Set(read(['ls-files', '-z', '--', ...files]).split('\0'));
+  return files.filter((f) => known.has(f.replace(/\\/g, '/')) || lstatSync(path.join(root, f), { throwIfNoEntry: false }));
+}
+
+const ZERO = /^0+$/;
+// refs: git'in pre-push hook'una verdiği satırlar "<yerel ref> <yerel sha> <uzak ref> <uzak sha>".
+// Ayrışma yalnız ortak dallarda durur; kişisel dalda rebase sonrası force olağandır.
+export function pushProblems(root, remote, refs, { enforce = true, url = '' } = {}) {
+  const st = readStrategy(root);
+  const shared = new Set(['main', ...(STRATEGIES[st.name]?.branches ?? ['master', 'develop'])]);
+  const name = String(remote).replace(/\/\/[^/]*@/, '//'); // adresteki parola yazılmaz
+  const env = { ...process.env, GIT_NO_REPLACE_OBJECTS: '1' };
+  const feed = (args, input, x = {}) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 1024 ** 3, env, input, ...x });
+  // Verilenlerden bu depoda bulunan commit'ler (etiket gösterdiği commit'e iner). Liste stdin'den gider: komut satırı sınırlıdır.
+  const commits = (shas) => {
+    const r = shas.length ? feed(['cat-file', '--batch-check=%(objectname)'], shas.map((s) => `${s}^{commit}\n`).join('')) : { stdout: '' };
+    return new Map(shas.map((s, i) => [s, String(r.stdout ?? '').split('\n')[i] ?? '']).filter(([, v]) => /^[0-9a-f]{40,}$/.test(v)));
+  };
+  // Yerel ref boşluk içerebilir ("HEAD@{1 day ago}"): alanlar sondan okunur.
+  const rows = String(refs).split('\n').map((x) => x.trim()).filter(Boolean).map((l) => l.split(/\s+/).slice(-3));
+  const have = commits([...new Set(rows.flatMap(([a, , b]) => [a, b]))].filter((x) => x && !ZERO.test(x)));
+  const out = [], tips = [], known = new Set();
+  let fresh = false;
+  for (const [local, ref = '', there = ''] of rows) {
+    const branch = ref.replace(/^refs\/heads\//, '');
+    const guarded = enforce && ref.startsWith('refs/heads/') && shared.has(branch);
+    if (ZERO.test(local)) { if (guarded) out.push(`push: ${name} üzerindeki ${branch} dalı silinemez; ortak daldır`); continue; }
+    if (have.has(local)) tips.push(have.get(local));
+    else out.push(`sır: ${ref} bir commit göstermiyor, içeriği taranamaz`);
+    if (ZERO.test(there)) { fresh = true; continue; }
+    if (have.has(there)) known.add(have.get(there));
+    if (!guarded) continue;
+    if (!have.has(there)) out.push(`push: ${name}/${branch} dalında henüz indirilmemiş commit var — git fetch ${name}, sonra birleştir`);
+    else {
+      const n = Number(git(root, 'rev-list', '--count', `${local}..${there}`).stdout);
+      if (n) out.push(`push: ${name}/${branch} dalında bizde olmayan ${n} commit var — git merge ${name}/${branch}, sonra yeniden (force yok, R11)`);
+    }
+  }
+  if (!tips.length) return out;
+  // Bu depoda henüz olmayan commit'ler taranır. Yerel izleme kaydına (refs/remotes) güvenilmez: adres değişmiş ya da ikinci
+  // adres eklenmiş olabilir. Yeni dalda ve bulgu çıkınca deponun kendisine sorulur; cevap yoksa bütün geçmiş taranır.
+  const ask = () => {
+    const to = url || String(remote);
+    // url zaten insteadOf ile çevrilmiş gelir; bir kez daha çevriliyorsa cevap başka depodandır.
+    if (url && feed(['ls-remote', '--get-url', to], '').stdout?.trim() !== to) return false;
+    const r = feed(['ls-remote', to], '', { timeout: 20000, env: { ...env, GIT_TERMINAL_PROMPT: '0' } });
+    const shas = r.status === 0 ? [...new Set(r.stdout.split('\n').map((l) => l.split('\t')[0]).filter(Boolean))] : [];
+    const before = known.size;
+    for (const v of commits(shas).values()) known.add(v);
+    return known.size > before;
+  };
+  const scan = () => {
+    const r = feed(['rev-list', '--reverse', '--stdin'], [...tips, ...[...known].map((x) => `^${x}`)].join('\n') + '\n');
+    if (r.status !== 0) throw new Error(`gönderilecek commit'ler okunamadı: ${String(r.stderr || r.error?.message).trim().split('\n')[0]}`);
+    return commitSecrets(root, r.stdout.split('\n').filter(Boolean));
+  };
+  try {
+    if (fresh) ask();
+    let hits = scan();
+    if (hits.length && !fresh && ask()) hits = scan();
+    out.push(...hits.slice(0, 10).map((x) => `sır: ${x}`));
+    if (hits.length > 10) out.push(`sır: … toplam ${hits.length} bulgu`);
+  } catch (e) { out.push(`sır: ${e.message}`); }
+  return out;
 }
 
 const DECL = /^\s*(?:(?:test|it)(?:\.\w+)?\s*\(|(?:async\s+)?def\s+test_\w+|#\[(?:tokio::)?test\]|func\s+Test\w+|@Test\b|testWidgets\s*\()/;

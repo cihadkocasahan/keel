@@ -4,12 +4,12 @@
 > İş bitince kayda sonuç ve kanıt eklenir (`talimat done`). Commit ve CHANGELOG satırı kimliği (`T-YYYYMMDD-NN`) taşır.
 > Söylenen alanı kullanıcının sözünün niyet aktarımıdır (kelime kelime alıntı değil); sır, token, parola ve kişisel yol yazılmaz.
 
-## T-20261223-32 · açık
+## T-20261224-10 · açık
 
-- **Tarih:** 2026-12-23
-- **Söylenen:** Evet, sürümü çıkar
-- **Anlaşılan:** v0.50.1 çıksın: develop gönderilsin, testler yeşilse master'a birleşip etiketlensin
-- **Plan:** inceleme, numara, sprint 007, CI, sprint close
-- **Bitti ölçütü:** v0.50.1 etiketi iki uzak depoda, CI yeşil
+- **Tarih:** 2026-12-24
+- **Söylenen:** Onaylıyorum, çıkar: develop'u gönder, CI yeşilse master'a birleştirip etiketle ve ikisini gönder
+- **Anlaşılan:** v0.51.0 çıksın; CI kırmızıysa dur ve bildir
+- **Plan:** develop push, CI, sprint close 008, master ve etiket push
+- **Bitti ölçütü:** v0.51.0 etiketi iki uzak depoda, CI yeşil
 - **Mod:** tek ajan — tek kapsam
-- **Sohbet:** 37954230 · 2026-12-23 15:22
+- **Sohbet:** fbf5fa9a · 2026-12-24 11:39

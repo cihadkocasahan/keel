@@ -32,7 +32,7 @@ export const BAGLAR = {
   ders: { skill: 'session-close', kapi: ['ders'], sessiz: true },
   queue: { skill: 'odak-sira', kapi: ['sira', 'odak'] },
   karar: { skill: 'kit-akis', kapi: ['karar', 'kritik'], sessiz: true },
-  adim: { skill: 'checkpoint-commit', kapi: ['test', 'secim', 'gizli', 'hook'], sessiz: true },
+  adim: { skill: 'checkpoint-commit', kapi: ['test', 'secim', 'gizli', 'sir', 'kucuk', 'ayrisma', 'hook'], sessiz: true },
   committer: { skill: 'checkpoint-commit', kapi: ['kimlik'], sessiz: true },
   toolbox: { skill: 'arac-disiplini', kapi: ['arac'] },
   yetenek: { skill: 'proje-tarifi', kapi: ['secim'] },

@@ -2,6 +2,18 @@
   "schema": 1,
   "taramalar": [
     {
+      "surum": "0.51.0",
+      "tarih": "2026-12-24",
+      "sonuc": "Dört resmî sayfa okundu. Agent Skills: altı alan, yeni ya da kalkan alan yok; 59 skill ad, açıklama ve satır sınırına uyuyor. AGENTS.md: yeni kural yok. MCP: kararlı sürüm hâlâ 2026-07-28, kit uyumlu. Claude Code: kitin kullandığı dört hook adı duruyor; xargs izin kuralı ve mcp_tool hook değişiklikleri kiti etkilemiyor. Yeni başlık eklenmedi. Sınır: Claude Code değişiklik listesi kesik geldi, 2.1.348-2.1.352 okunmadı; öbür araçların (Codex, Kiro, Antigravity) sayfalarına bakılmadı",
+      "kaynaklar": [
+        "https://agentskills.io/specification",
+        "https://agents.md/",
+        "https://modelcontextprotocol.io/specification/versioning",
+        "https://code.claude.com/docs/en/hooks",
+        "https://code.claude.com/docs/en/changelog.md"
+      ]
+    },
+    {
       "surum": "0.50.0",
       "tarih": "2026-12-23",
       "sonuc": "MCP 2026-07-28 uyumu eklendi. Dokuz ihtiyaç için hazır araçlar değerlendirildi, isteğe bağlı öneri oldu (ADR 0051). MkDocs önerisi 2.0 altına sınırlandı. Ertelendi: Zensical'a geçiş, 2027 baharından önce yeniden bakılacak. AGENTS.md ve Agent Skills için bu sürümde yeni arama yapılmadı",

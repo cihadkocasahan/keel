@@ -54,3 +54,21 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** v0.50.1 sürümü
 - **Kapsam:** surum/v0.50.1
 - **Onaylayan:** Cihad Kocaşahan
+
+## 2026-12-24T11:39:52 — v0.51.0 sürümü
+
+<!-- karar:K-007 class:kullanici -->
+- **Tarih:** 2026-12-24T11:39:52
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.51.0 sürümü
+- **Gerekçe:** Kullanıcı 'v0.51.0 çıksın, develop, master ve etiket origin ile GitHub'a gönderilsin mi?' sorusuna 'Onaylıyorum, çıkar' dedi
+- **Kapsam:** surum/v0.51.0
+
+## 2026-12-24T11:39:52 — onay: v0.51.0 sürümü
+
+<!-- onay:K-008 by:Cihad Kocaşahan for:K-007 -->
+- **Tarih:** 2026-12-24T11:39:52
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.51.0 sürümü
+- **Kapsam:** surum/v0.51.0
+- **Onaylayan:** Cihad Kocaşahan

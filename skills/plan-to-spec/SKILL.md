@@ -41,7 +41,7 @@ metadata:
 8. Belirsizliği `[?]` ile işaretle; varsayım yazdıysan "varsayım:" etiketi kullan ve `CONTEXT.md` → Açık sorular'a ekle.
 9. Spec'i hattan üret: `node scripts/kit.mjs ask spec` → `node scripts/kit.mjs fill spec --answers .answers/spec-<slug>.json --out specs/NNN-<slug>/spec.md`.
 10. Kapı: `node scripts/kit.mjs verify` 0 FAIL ve `@required` bloklar dolu; spec durumunu "kabul edildi" yap, revizyon numarasını yaz.
-11. Devret: `CONTEXT.md` → "Sıradaki adım" = "spec hazır: specs/NNN-<slug>/spec.md"; story'ye spec bağlantısı ekle.
+11. Devret: `CONTEXT.md` → "Sıradaki adım" = "spec hazır: specs/NNN-<slug>/spec.md"; story'ye spec bağlantısı ekle. Bağ haritasındaki kimliği klasör adıdır: `SPEC-NNN-<slug>` (`queue link` ve `@id:REFS` bununla bağlar).
 <!-- @end -->
 
 ## 4. Çıktılar

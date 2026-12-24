@@ -5,6 +5,22 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.51.0] - 2026-12-24
+
+- **Yeni — push kapısı:** `pre-push` hook'u uzakta bizde olmayan commit varken ortak dalı (`master`, `develop`, `main`) göndermez, bu dalların uzaktan silinmesini durdurur ve gönderilecek commit'lerde anahtar arar. Projenin kendi push adımı `.githooks/pre-push.local` dosyasında çalışır. (T-20261224-07)
+- **Güvenlik — birleştirme:** `git merge` ile gelen dalda anahtar ya da paylaşılmaz bilgi varsa birleştirme commit'i atılmaz. (T-20261224-07)
+- **Düzeltme — hook izni:** Keel deposundaki `commit-msg` ve yükseltmeyle gelen yeni hook çalıştırma izniyle yazılır, `checkpoint` bu izni Windows'ta da commit'e taşır; izinsiz hook Linux ve macOS klonunda atlanıyordu. (T-20261224-07)
+- **Düzeltme — bellek:** testlerdeki deneme commit'leri geliştiricinin gerçek mem0 belleğine not yazmaz; `KEEL_MEM0=0` mem0'ı kapatır. (T-20261224-08)
+- **Düzeltme — kapanış:** `kapat` push durduğunda hook'un nedenini gösterir. (T-20261224-08)
+- **Trivial sınırı:** küçük iş istisnası 100 kod satırını aşan commit'te geçmez; test ve belge sayılmaz. Talimatsız geçen kit bakım commit'i (`chore(kit)`) de aynı sınıra tabidir, kitin kendi dosyaları sayılmaz. (T-20261224-07, T-20261224-08)
+- **Güvenlik — bağımsız inceleme düzeltmeleri:** sır taraması UTF-16 ve git'in ikili saydığı dosyayı, yeniden adlandırılan örnek dosyayı ve daha çok anahtar biçimini de okur; git okunamazsa commit geçmez, durur. Anahtarı silen commit artık engellenmez. (T-20261224-04)
+- **`keel` komutu:** verilen yolun projesini hedefler, alt klasörde ikinci oturum kaydı açmaz. Kurulum hiçbir sistemde başka programın `kit` ya da `keel` dosyasını ezmez, kaldırma silmez; Türkçe harfli kit klasöründe de çalışır; bozuk makine kaydının kopyasını saklar. (T-20261224-04)
+- **Bağ haritası:** aynı kimliği taşıyan iki spec söylenir ve gerçek kopuk bağı gizlemez. (T-20261224-04)
+- **`keel` komutu Windows'ta:** `install` artık `keel` ve `kit` komutunu Windows'a da kurar; PowerShell, cmd ve Git Bash'te çalışır. Komut her sistemde bulunduğun projeyi hedefler; önce Keel'in kendi kayıtlarına yazabiliyordu. (T-20261224-02, T-20261224-03)
+- **Güvenlik — sır taraması:** pre-commit GitHub, OpenAI, Anthropic, AWS, Google, GitLab, npm, Slack ve Stripe anahtarlarını her projede durdurur. `RSA` ve `OPENSSH` özel anahtar başlıkları da artık yakalanır; eski kalıp bunları kaçırıyordu. (T-20261224-03)
+- **Düzeltme — kurulum:** `install` yeniden koşunca makine kaydındaki commit kimliği ve gizli ad listesi silinmez. (T-20261224-03)
+- **Düzeltme — bağ haritası:** `plan-to-spec` ve `spec-to-slices` skill'lerinin yazdığı klasörlü spec ve planlar (`specs/NNN-ad/spec.md`, `tasks.md`) artık `SPEC-NNN-ad` ve `PLAN-NNN-ad` kimliğiyle haritada. Spec yolu dokümana göre de yazılabilir. Bu dosyalardaki eski kopuk bağ yalnız uyarıdır, `verify` kırılmaz. (T-20261224-01)
+
 ## [0.50.1] - 2026-12-23
 
 - **Full kurulum README'si:** yeni projeye Keel'in README'si değil, projenin adını taşıyan kısa bir README ve boş karar listesi yazılır. Eski kurulumda yükseltme bunu söyler, metne dokunmaz. `init --align` de kitin el değmemiş kayıtlarını arşive kaldırır. (T-20261223-32)
