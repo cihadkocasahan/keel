@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-24
-- **Son iş:** chore: set the kit version to 0.51.0 and open sprint 008
+- **Son iş:** docs: record the ecosystem scan for 0.51.0
 - **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; kitin kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -81,6 +81,7 @@
 - 2026-12-24 — docs: close the gate review records
 - 2026-12-24 — docs: prepare the 0.51.0 release plan
 - 2026-12-24 — chore: set the kit version to 0.51.0 and open sprint 008
+- 2026-12-24 — docs: record the ecosystem scan for 0.51.0
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
