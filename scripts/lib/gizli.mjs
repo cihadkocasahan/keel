@@ -2,7 +2,8 @@
 // aynı makinedeki diğer projelerin adları, gerçek e-posta, kullanıcı klasörü ve iç ağ adresi.
 // Adlar depoya YAZILMAZ: kardeş klasörlerdeki künyeli ya da git'li projelerden okunur; ek ad ve istisna makine
 // yapılandırmasındadır (keel/config.json → gizli: { adlar: [], haric: [] }). CI'da yalnız genel kalıplar çalışır.
-// Sır (anahtar, parola) taraması verify kurallarının ve gitleaks'in işidir.
+// Ayrıca bilinen anahtar biçimleri (R7): bu tarama paylaşıma bakmaz, her projede commit'e giren satırlarda çalışır.
+// Yalnız biçimi belli anahtarları tanır; düz parola ve bağlantı dizesi için gitleaks gerekir.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -54,6 +55,20 @@ export function scanText(text, names = []) {
   return out;
 }
 
+// ── Sır ──
+export const TOKEN_PATTERN = /\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|xox[abprs]-[\w-]{10,}|AKIA[0-9A-Z]{16}|eyJ[\w-]{20,}\.[\w-]+(?:\.[\w-]+)?|SUA[A-Z0-9]{40,}|AIza[\w-]{30,}|glpat-[\w-]{16,}|npm_[A-Za-z0-9]{30,}|[rs]k_(?:live|test)_[A-Za-z0-9]{16,})/g;
+const KEY_HEADER = /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----/g;
+// Örnek değer (xxxx, AWS'nin EXAMPLE anahtarı) ve sk- ile başlayan CSS sınıfı sır değildir.
+const looksReal = (v) => /\d/.test(v) && !/EXAMPLE/i.test(v) && (!v.startsWith('sk-') || /[A-Z]/.test(v));
+
+// Döner: gizlenmiş değerler. Satırda `gitleaks:allow` varsa atlanır (gitleaks ile aynı işaret).
+export function findSecrets(line) {
+  const s = String(line);
+  if (s.includes('gitleaks:allow')) return [];
+  return [...[...s.matchAll(TOKEN_PATTERN)].map((m) => m[0]).filter(looksReal).map((v) => `${v.slice(0, 4)}… (${v.length} karakter)`),
+    ...[...s.matchAll(KEY_HEADER)].map(() => 'özel anahtar (PRIVATE KEY)')];
+}
+
 const fmt = (file, f) => `${file}:${f.satir} ${f.tur}: ${f.deger}`;
 
 // Bütün depo (izlenen + yok sayılmayan yeni dosyalar).
@@ -69,20 +84,30 @@ export function scanRepo(root, opts = {}) {
   });
 }
 
-// Commit'e giren satırlar (pre-commit hook'u).
-export function scanStaged(root, opts = {}) {
-  if (!isShared(root)) return [];
-  const names = privateNames(root, opts);
+// Commit'e giren satırlar (pre-commit hook'u): [{ file, no, text }]
+function stagedLines(root) {
   const out = [];
-  let file = '', no = 0;
-  for (const l of git(root, 'diff', '--cached', '--no-color', '--no-ext-diff', '-U0', '--diff-filter=ACMR').split('\n')) {
-    if (l.startsWith('+++ ')) { file = l.slice(6).trim(); continue; }
+  let file = '', no = 0, header = true;
+  for (const l of git(root, 'diff', '--cached', '--no-color', '--no-ext-diff', '--no-textconv', '--src-prefix=a/', '--dst-prefix=b/', '-U0', '--diff-filter=ACMR').split('\n')) {
+    if (l.startsWith('diff --git ')) { header = true; continue; }
+    // "++ " ile başlayan içerik satırı da "+++ " görünür: dosya adı yalnız başlıkta aranır.
+    if (header && l.startsWith('+++ ')) { file = l.slice(6).trim(); continue; }
     const h = /^@@ -\S+ \+(\d+)/.exec(l);
-    if (h) { no = Number(h[1]) - 1; continue; }
-    if (l.startsWith('+')) { no++; for (const f of scanText(l.slice(1), names)) out.push(fmt(file, { ...f, satir: no })); }
+    if (h) { header = false; no = Number(h[1]) - 1; continue; }
+    if (!header && l.startsWith('+')) out.push({ file, no: ++no, text: l.slice(1) });
   }
   return out;
 }
+
+export function scanStaged(root, opts = {}) {
+  if (!isShared(root)) return [];
+  const names = privateNames(root, opts);
+  return stagedLines(root).flatMap((x) => scanText(x.text, names).map((f) => fmt(x.file, { ...f, satir: x.no })));
+}
+
+// Sır her projede aranır; örnek dosyalar (.env.example) hook'taki gibi dışarıda kalır.
+export const stagedSecrets = (root) => stagedLines(root).filter((x) => !x.file.endsWith('.example'))
+  .flatMap((x) => findSecrets(x.text).map((v) => `${x.file}:${x.no} ${v}`));
 
 // Geçmiş: bütün dallardaki dosya içerikleri ve commit mesajları. Aynı değer bir kez sayılır.
 export function scanHistory(root, opts = {}) {

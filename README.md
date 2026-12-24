@@ -63,6 +63,7 @@ Belge eksikse commit durur ve ne yapılacağı yazılır:
 ```bash
 # 1) Kiti bilgisayara kur (bir kez; Node 18+, PowerShell gerekmez)
 node scripts/kit.mjs install --claude --codex
+#    yeni terminalde artık kısa komut da çalışır: keel session open
 
 # 2) Yeni proje aç — hafif (lite) profil
 node scripts/kit.mjs init "Sipariş Servisi" --path D:/projects/siparis-servisi --stack rust --git
@@ -190,7 +191,7 @@ node scripts/kit.mjs install --list             # kurulu araçlar
 node scripts/kit.mjs uninstall                  # geri al
 ```
 
-Kaydedilenler: yapılandırma (`%APPDATA%\keel\config.json` / `~/.config/keel/config.json`), `KEEL_KIT_DIR` ortam değişkeni, araçların kullanıcı skill klasörüne `project-bootstrap` + `kit-kurulum`, Linux/macOS'ta `~/.local/bin/kit` komutu.
+Kaydedilenler: yapılandırma (`%APPDATA%\keel\config.json` / `~/.config/keel/config.json`), `KEEL_KIT_DIR` ortam değişkeni, araçların kullanıcı skill klasörüne `project-bootstrap` + `kit-kurulum`, `~/.local/bin` altına `keel` ve `kit` komutu (Windows'ta PowerShell, cmd ve Git Bash'te çalışır; klasör PATH'te değilse kurulum söyler).
 
 **Hangi araç nasıl yapılandırılır:**
 

@@ -5,6 +5,11 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **`keel` komutu Windows'ta:** `install` artık `keel` ve `kit` komutunu Windows'a da kurar; PowerShell, cmd ve Git Bash'te çalışır. Komut her sistemde bulunduğun projeyi hedefler; önce Keel'in kendi kayıtlarına yazabiliyordu. (T-20261224-03)
+- **Güvenlik — sır taraması:** pre-commit GitHub, OpenAI, Anthropic, AWS, Google, GitLab, npm, Slack ve Stripe anahtarlarını her projede durdurur. `RSA` ve `OPENSSH` özel anahtar başlıkları da artık yakalanır; eski kalıp bunları kaçırıyordu. (T-20261224-03)
+- **Düzeltme — kurulum:** `install` yeniden koşunca makine kaydındaki commit kimliği ve gizli ad listesi silinmez. (T-20261224-03)
+- **Düzeltme — bağ haritası:** `plan-to-spec` ve `spec-to-slices` skill'lerinin yazdığı klasörlü spec ve planlar (`specs/NNN-ad/spec.md`, `tasks.md`) artık `SPEC-NNN-ad` ve `PLAN-NNN-ad` kimliğiyle haritada. Spec yolu dokümana göre de yazılabilir. Bu dosyalardaki eski kopuk bağ yalnız uyarıdır, `verify` kırılmaz. (T-20261224-01)
+
 ## [0.50.1] - 2026-12-23
 
 - **Full kurulum README'si:** yeni projeye Keel'in README'si değil, projenin adını taşıyan kısa bir README ve boş karar listesi yazılır. Eski kurulumda yükseltme bunu söyler, metne dokunmaz. `init --align` de kitin el değmemiş kayıtlarını arşive kaldırır. (T-20261223-32)

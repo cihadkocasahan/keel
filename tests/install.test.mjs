@@ -31,7 +31,7 @@ test('install kit klasörünü kaydeder, seçilen araçlara skill kurar; ikinci 
   assert.ok(!existsSync(path.join(home, '.kiro')), 'seçilmeyen araca dokunulmaz');
   for (const f of ['.profile', '.bashrc']) for (const v of ['KEEL_KIT_DIR', 'AGENT_KIT_DIR']) assert.match(readFileSync(path.join(home, f), 'utf8'), new RegExp(`export ${v}="${kit.replace(/[\\]/g, '\\\\')}"`));
   assert.match(readFileSync(path.join(home, '.bashrc'), 'utf8'), /^export X=1\n/, 'mevcut satırlar korunur');
-  for (const b of ['keel', 'kit']) assert.match(readFileSync(path.join(home, '.local/bin', b), 'utf8'), /exec node ".*scripts\/kit\.mjs" "\$@"/);
+  for (const b of ['keel', 'kit']) assert.match(readFileSync(path.join(home, '.local/bin', b), 'utf8'), /exec node ".*scripts\/keel\.mjs" "\$@"/);
   const cfg = JSON.parse(readFileSync(configPath(unix(home)), 'utf8'));
   assert.equal(cfg.kitDir, kit);
   assert.equal(cfg.files.length, 6);
@@ -61,10 +61,71 @@ test('Windows: KEEL_KIT_DIR ve eski AGENT_KIT_DIR kullanıcı ortamına, yapıla
   install(kit, { ...opts, tools: ['claude'] });
   assert.deepEqual(calls, [['KEEL_KIT_DIR', kit], ['AGENT_KIT_DIR', kit]]);
   for (const n of ['keel', 'agent-env-setup']) assert.ok(existsSync(path.join(home, 'Roaming', n, 'config.json')), n);
-  assert.ok(!existsSync(path.join(home, '.local/bin/kit')), 'Windows komut kısayolu yazmaz (npm i -g ile gelir)');
+  assert.ok(existsSync(path.join(home, '.local/bin/keel.cmd')));
   uninstall(opts);
   assert.deepEqual(calls.slice(-2), [['KEEL_KIT_DIR', null], ['AGENT_KIT_DIR', null]]);
   for (const n of ['keel', 'agent-env-setup']) assert.ok(!existsSync(path.join(home, 'Roaming', n, 'config.json')), n);
+}));
+
+test('Windows: keel komutu cmd ve Git Bash için yazılır, çalışır, uninstall siler', () => withHome((home) => {
+  const opts = { home, env: { APPDATA: path.join(home, 'Roaming'), PATH: '' }, platform: 'win32', setWinEnv: () => true, tools: ['claude'] };
+  const bin = path.join(home, '.local/bin');
+  const r = install(kit, opts);
+  for (const f of ['keel.cmd', 'keel', 'kit.cmd', 'kit']) assert.ok(existsSync(path.join(bin, f)), f);
+  assert.ok(r.actions.some((x) => x.kind === 'uyarı' && x.path === bin), 'klasör PATH üzerinde değilse söyler');
+  if (process.platform === 'win32') {
+    const out = spawnSync(`"${path.join(bin, 'keel.cmd')}" help`, { shell: true, encoding: 'utf8' });
+    assert.equal(out.status, 0, out.stderr);
+    assert.match(out.stdout, /checkpoint/);
+    assert.equal(spawnSync(`"${path.join(bin, 'keel.cmd')}" yok-boyle-komut`, { shell: true }).status, 2, 'çıkış kodu geçer');
+  }
+  assert.ok(install(kit, opts).actions.filter((x) => x.kind === 'komut').every((x) => x.note === 'güncel'));
+  install(kit, { ...opts, noShim: true });
+  uninstall(opts);
+  for (const f of ['keel.cmd', 'keel', 'kit.cmd', 'kit']) assert.ok(!existsSync(path.join(bin, f)), `${f} kaldı`);
+}));
+
+test('keel komutu bulunulan projenin kendi kitini çalıştırır; proje yoksa kayıt yazmaz', () => withHome((home) => {
+  const keel = (cwd, ...a) => spawnSync(process.execPath, [path.join(kit, 'scripts/keel.mjs'), ...a], { cwd, encoding: 'utf8' });
+  for (const [ad, yer] of [['lite', '.agents/bin'], ['full', 'scripts']]) {
+    const p = path.join(home, ad);
+    mkdirSync(path.join(p, yer), { recursive: true });
+    mkdirSync(path.join(p, 'src/ic'), { recursive: true });
+    writeFileSync(path.join(p, 'agent.config.json'), '{}');
+    writeFileSync(path.join(p, yer, 'kit.mjs'), "console.log('PROJE', ...process.argv.slice(2)); process.exit(7);");
+    const r = keel(path.join(p, 'src/ic'), 'queue', 'add', 'iki sözcük');
+    assert.equal(r.stdout.trim(), 'PROJE queue add iki sözcük', ad);
+    assert.equal(r.status, 7, 'çıkış kodu geçer');
+    assert.doesNotMatch(keel(p, 'install', '--list').stdout, /PROJE/, 'makine kurulumu kurulu kitten koşar');
+  }
+  const out = keel(home, 'queue', 'add', 'x');
+  assert.equal(out.status, 2);
+  assert.match(out.stderr, /burada Keel projesi yok/);
+  assert.equal(keel(home, 'help').status, 0);
+}));
+
+test('Windows: komut PATH üzerindeki klasöre yazılır; başkasının dosyası ezilmez', () => withHome((home) => {
+  const npm = path.join(home, 'Roaming', 'npm');
+  mkdirSync(npm, { recursive: true });
+  writeFileSync(path.join(npm, 'kit.cmd'), 'baska program');
+  const opts = { home, env: { APPDATA: path.join(home, 'Roaming'), PATH: npm }, platform: 'win32', setWinEnv: () => true, tools: ['claude'] };
+  const r = install(kit, opts);
+  assert.ok(existsSync(path.join(npm, 'keel.cmd')));
+  assert.ok(!existsSync(path.join(home, '.local/bin/keel.cmd')));
+  assert.ok(!r.actions.some((x) => x.kind === 'uyarı' && x.path === npm));
+  uninstall(opts);
+  assert.equal(readFileSync(path.join(npm, 'kit.cmd'), 'utf8'), 'baska program');
+}));
+
+test('install yeniden koşunca makine kaydındaki commit kimliği ve diğer alanlar kalır', () => withHome((home) => {
+  install(kit, { ...unix(home), tools: ['claude'] });
+  const f = configPath(unix(home));
+  const who = { name: 'Ad Soyad', email: 'ad@example.com' };
+  writeFileSync(f, JSON.stringify({ ...JSON.parse(readFileSync(f, 'utf8')), committer: who, gizli: { adlar: ['x-proje'] } }));
+  install(kit, { ...unix(home), tools: ['claude'] });
+  const cfg = JSON.parse(readFileSync(f, 'utf8'));
+  assert.deepEqual(cfg.committer, who);
+  assert.deepEqual(cfg.gizli, { adlar: ['x-proje'] });
 }));
 
 test('proje kiti makine kurulumunun yapılandırmasından bulur', () => withHome((home) => {

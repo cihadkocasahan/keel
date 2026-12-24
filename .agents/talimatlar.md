@@ -16,7 +16,7 @@
 - **Sonuç:** v0.50.1 yayımlandı: develop, master ve etiket iki uzak depoda
 - **Kanıt:** 5cb1cf2; CI 51339081694 yeşil; linux ve windows 347/347
 
-## T-20261224-01 · açık
+## T-20261224-01 · bitti
 
 - **Tarih:** 2026-12-24
 - **Söylenen:** Spec hattını onar: yol uyuşmazlığını düzelt, testini yaz; yeni kapı ekleme
@@ -25,8 +25,10 @@
 - **Bitti ölçütü:** Yeni testler ve tüm testler yeşil, verify 0 FAIL, klasörlü spec kullanan projede kopuk bağ çıkmıyor
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** fbf5fa9a · 2026-12-24 05:42
+- **Sonuç:** Klasörlü spec ve planlar bağ haritasında; yeni kapı yok
+- **Kanıt:** 9a6965f; 348/348 Windows; verify 0 FAIL
 
-## T-20261224-02 · açık
+## T-20261224-02 · bitti
 
 - **Tarih:** 2026-12-24
 - **Söylenen:** Eskiden beri eklenenleri koddan bakarak akış şemasına dök; sahipsiz ve kırık olanları, yapılandırmaları gerçekle karşılaştır
@@ -35,3 +37,15 @@
 - **Bitti ölçütü:** Her bulgu dosya ve satırla ya da koşulan komutla kanıtlı
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** fbf5fa9a · 2026-12-24 05:50
+- **Sonuç:** Akış koddan çıkarıldı, kırık ve sahipsiz yerler kullanıcıya listelendi; düzeltme ayrı iş
+- **Kanıt:** Geçici projelerde kural ihlali denemeleri ve modül taraması; rapor sohbette
+
+## T-20261224-03 · açık
+
+- **Tarih:** 2026-12-24
+- **Söylenen:** Spec onarımını commit et, sonra keel komutunu ve sır açığını düzelt; push yok
+- **Anlaşılan:** install Windows'ta da keel komutunu yazar ve bu bilgisayarda kurulur; pre-commit bilinen anahtar biçimlerini her projede durdurur; install kayıtlı kimliği silmez
+- **Plan:** Önce test, sonra gizli.mjs, hook ve install.mjs, sonra belge
+- **Bitti ölçütü:** Tüm testler yeşil, keel yeni terminalde çalışır, sahte anahtar içeren commit durur
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** fbf5fa9a · 2026-12-24 06:03

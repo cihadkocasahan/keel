@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 42,
+  "queueLastId": 43,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -560,21 +560,28 @@
       "id": "Q-040",
       "type": "queue",
       "title": "Bağ haritası klasörlü spec ve planı görmüyor (specs/NNN-ad/spec.md, tasks.md)",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
       "id": "Q-041",
       "type": "queue",
       "title": "Git durumunu denetle: dal, uzak depo farkı, hook, bütünlük, projelerdeki kırıklar",
-      "status": "queued",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
       "id": "Q-042",
       "type": "queue",
       "title": "Keel akış şemasını koddan çıkar: sahipsiz, kırık ve yazılı olup çalışmayan yerleri tespit et (yalnız tespit)",
-      "status": "queued",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-043",
+      "type": "queue",
+      "title": "keel komutu Windows'ta kurulsun; bilinen anahtar biçimleri commit'e girmesin",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {
@@ -1291,6 +1298,11 @@
     {
       "from": "Q-040",
       "to": "ADR-0029",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-043",
+      "to": "ADR-0021",
       "kind": "refs"
     },
     {

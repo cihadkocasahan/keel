@@ -6,7 +6,7 @@ cd "$ROOT" || exit 1
 
 # 1. Staged diff icinde yuksek riskli sir kaliplari taramasi
 STAGED_DIFF="$(git diff --cached -U0 -- . ':!*.example' ':!.agents/rules/audit.rules' ':!.agents/audit.rules' 2>/dev/null)"
-if printf '%s' "$STAGED_DIFF" | grep -qE 'SUA[A-Z0-9]{40,}|eyJ[A-Za-z0-9_-]{60,}|BEGIN (RSA|OPENSSH|EC|PRIVATE) KEY'; then
+if printf '%s' "$STAGED_DIFF" | grep -qE 'SUA[A-Z0-9]{40,}|eyJ[A-Za-z0-9_-]{60,}|BEGIN ([A-Z0-9]+ )*PRIVATE KEY'; then
     echo "[BLOCKED] Staged degisikliklerde gizli anahtar/JWT/seed kalibi tespit edildi! Commit engellendi."
     exit 1
 fi

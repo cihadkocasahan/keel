@@ -118,7 +118,7 @@ designer/              initiator katmanı: DESIGNER.md + briefs/ (şablon tasar�
 templates/             *.md — üretilmiş anchor'lı şablonlar (15 adet)
 skills/                tek başına yetenekler (SKILL.md) — paketler ve proje türevleri
 payload/               projeye giden yük: payload.json + lite/*.tpl; lite projede kit .agents/bin'de, AGENTS.md'de kit:begin/end bloğu
-scripts/               kit.mjs + lib/ (Node çekirdeği, tek komut girişi: `node scripts/kit.mjs help`) · link-skills.mjs · shotocr.mjs (URL/görsel → OCR metni; görsel okuyamayan modeller için) · aynı adlı *.ps1 yalnız Windows sarmalayıcısı
+scripts/               kit.mjs + lib/ (Node çekirdeği, tek komut girişi: `node scripts/kit.mjs help`) · link-skills.mjs · keel.mjs (global `keel` komutu: bulunulan projenin kitini çalıştırır) · shotocr.mjs (URL/görsel → OCR metni; görsel okuyamayan modeller için) · aynı adlı *.ps1 yalnız Windows sarmalayıcısı
 teams/                 ekipler (TEAM.md + members/<slug>/SKILL.md)
 tests/                 yalnız kit kökü için kalıcı testler: `evals.ps1`, `verify-parity.ps1`, `fixtures/`; PowerShell'siz çalışanlar `lint-ps-strings.mjs`, `mcp-smoke.mjs`, `*.test.mjs` (projelere taşınmaz)
 docs/adr/              bu kitin kendi kararları

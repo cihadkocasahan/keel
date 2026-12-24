@@ -1,10 +1,12 @@
 # CONTEXT — keel
 
 > Canlı durum dosyası. Her oturum açılışında okunur, her dilim kapanışında güncellenir.
-> Son güncelleme: 2026-12-23 · Sürüm: 0.50.1
+> Son güncelleme: 2026-12-24 · Sürüm: 0.50.1
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **`keel` komutu ve sır taraması (2026-12-24, Q-043, ADR 0021 eki, yayımlanmadı):** `install` komutu Windows'a da kurar; `scripts/keel.mjs` bulunulan projenin kitini çalıştırır. pre-commit bilinen anahtar biçimlerini her projede durdurur. `install` kayıtlı commit kimliğini korur.
+- **Klasörlü spec bağ haritasında (2026-12-24, Q-040, ADR 0029 eki, yayımlanmadı):** `specs/NNN-ad/spec.md` ve `tasks.md` artık `SPEC-NNN-ad` ve `PLAN-NNN-ad` olarak haritada; bu dosyalardaki kopuk bağ yalnız uyarı. Yeni kapı eklenmedi.
 - **0.50.1 (2026-12-23, sprint 007, kullanıcı onayıyla):** full kurulum kitin kendi arşiv, ders, sprint ve ekosistem kaydını kopyalamaz (`payload.json` → `local`); denetimin başlangıç anı saniye sınırına yazılır (`beforeSince`, `startMoment`).
 - **0.50.0 (2026-12-23, ADR 0042–0051, sprint 006, kullanıcı onayıyla):** sohbet dökümü hook ile yazılır; her komut skill'ine ve kapısına bağlı (`baglar.mjs`); açılış kimliği ve durumu söyler, `yetenek bosluk` eksikleri sayar; `kit.mjs ders` hatanın dersini ister; `kit.mjs linux`, risk düzeyi ve test kaybı uyarısı; kayıtlı kimlikten farklı ad commit'i durdurur.
 - **Plan ve sürüm kapıları (2026-12-23, ADR 0041, sprint 005):** kod commit'i açık bir işe ya da sprint'e, her commit açık talimata bağlanır; sürüm numarası `kit.mjs surum` ile önerilir, kullanıcı onayı olmadan çıkmaz. Altı durum denendi, bağımsız inceleme yapıldı. 0.49.0 kullanıcı onayıyla yayımlandı.

@@ -13,9 +13,9 @@
     "node": ">=18"
   },
   "bin": {
-    "keel": "scripts/kit.mjs",
-    "kit": "scripts/kit.mjs",
-    "agent-env-setup": "scripts/kit.mjs"
+    "keel": "scripts/keel.mjs",
+    "kit": "scripts/keel.mjs",
+    "agent-env-setup": "scripts/keel.mjs"
   },
   "files": [
     ".agents/",

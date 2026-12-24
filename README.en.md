@@ -63,6 +63,7 @@ When the docs are missing, the commit stops and says what to do:
 ```bash
 # 1) Install the kit on your machine (once; Node 18+, no PowerShell needed)
 node scripts/kit.mjs install --claude --codex
+#    a new terminal now also has the short command: keel session open
 
 # 2) Open a new project — lite profile
 node scripts/kit.mjs init "Order Service" --path D:/projects/order-service --stack rust --git
@@ -188,7 +189,7 @@ node scripts/kit.mjs install --list             # installed tools
 node scripts/kit.mjs uninstall                  # roll back
 ```
 
-What gets recorded: config (`%APPDATA%\keel\config.json` / `~/.config/keel/config.json`), `KEEL_KIT_DIR` env var, `project-bootstrap` + `kit-kurulum` skills into each tool's user skill folder, and `~/.local/bin/kit` on Linux/macOS.
+What gets recorded: config (`%APPDATA%\keel\config.json` / `~/.config/keel/config.json`), `KEEL_KIT_DIR` env var, `project-bootstrap` + `kit-kurulum` skills into each tool's user skill folder, and the `keel` and `kit` commands into `~/.local/bin` (on Windows they work in PowerShell, cmd and Git Bash; the installer tells you if the folder is not on PATH).
 
 **Who configures what:**
 

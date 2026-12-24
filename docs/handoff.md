@@ -1,8 +1,8 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — Keel
 
-- **Tarih:** 2026-12-23
-- **Son iş:** [milestone sprint-007] chore: close sprint 007
+- **Tarih:** 2026-12-24
+- **Son iş:** fix: install the keel command on Windows and block known key formats at commit
 - **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; kitin kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -71,6 +71,7 @@
 - 2026-12-23 — fix: write a project README on full installs and prepare 0.50.1
 - 2026-12-23 — docs: update the chat summary for the 0.50.1 release
 - 2026-12-23 — [milestone sprint-007] chore: close sprint 007
+- 2026-12-24 — fix: install the keel command on Windows and block known key formats at commit
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->

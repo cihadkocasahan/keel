@@ -25,7 +25,7 @@ import { projectProfile } from './profile.mjs';
 import { workflowProfile } from './project-workflow.mjs';
 import { chatProblems } from './sohbet.mjs';
 import { isCodePath, isUserDoc, userDocGap } from './doc-check.mjs';
-import { runGizliCli, scanRepo, scanStaged, isShared } from './gizli.mjs';
+import { runGizliCli, scanRepo, scanStaged, isShared, stagedSecrets } from './gizli.mjs';
 import { abilityRows, ecosystemRow } from './yetenek.mjs';
 import { commitMessageFindings, commitType, enableSdlc, sdlcSettings, startLessons, startWorkUnits, WORK_TYPES } from './sdlc.mjs';
 import { unapprovedTags } from './surum.mjs';
@@ -210,7 +210,7 @@ export function steps(root) {
   const since = json(cardFile(root))?.sdlc?.since ?? '';
   const ledger = loadLedger(root);
   const out = [];
-  const add = (id, asama, ne, seviye, yer, eksik = '', duzelt = '') => out.push({ id, asama, ne, seviye: seviye === 'kapi' && !enforce && !['belge', 'kimlik', 'kritik', 'gizli'].includes(id) ? 'kapali' : seviye, yer, eksik, duzelt });
+  const add = (id, asama, ne, seviye, yer, eksik = '', duzelt = '') => out.push({ id, asama, ne, seviye: seviye === 'kapi' && !enforce && !['belge', 'kimlik', 'kritik', 'gizli', 'sir'].includes(id) ? 'kapali' : seviye, yer, eksik, duzelt });
 
   add('acilis', 'açılış', 'Açılış raporu alınır', 'kapi', 'checkpoint', openingProblem(root), `${bin} open --task "<istek>"`);
   add('onceki', 'açılış', 'Yarım kalan önceki oturum sahiplenilir ya da kapatılır', 'kapi', 'checkpoint', unfinishedProblem(root), `dökümünü ve açık talimatlarını oku, sonra ${bin} adim devral --note "<ne yarım kalmış>" ya da ${bin} kapat`);
@@ -230,6 +230,7 @@ export function steps(root) {
     const leak = scanRepo(root);
     add('gizli', 'commit', 'Paylaşılan depoya proje adı, kişisel bilgi ve yerel yol girmez', 'kapi', 'pre-commit, kapanış, sürüm', leak.length ? `${leak.slice(0, 3).join('; ')}${leak.length > 3 ? ` … (${leak.length})` : ''}` : '', `genel örnekle değiştir (${bin} adim gizli)`);
   }
+  add('sir', 'commit', 'Bilinen biçimdeki anahtar commit\'e girmez', 'kapi', 'pre-commit');
   add('dal', 'commit', 'Günlük iş sürüm dalına gitmez', 'kapi', 'checkpoint, commit-msg');
   add('kimlik', 'commit', 'Commit kullanıcı kimliğiyle atılır', 'kapi', 'checkpoint, pre-commit, commit-msg (birleştirme), kapanış', committerProblem(root) || foreign(root, since), `${bin} committer --name "<ad>" --email "<eposta>"`);
   add('kritik', 'commit', 'Kritik yüzey onaysız geçmez', 'kapi', 'checkpoint');
@@ -372,8 +373,11 @@ export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', j
   if (cmd === 'commit-oncesi') {
     const leak = scanStaged(root);
     for (const x of leak) err(`[BLOCKED] gizli: ${x}`);
+    const secret = stagedSecrets(root);
+    for (const x of secret) err(`[BLOCKED] sır: ${x}`);
+    if (secret.length) err('  Değeri dosyadan çıkar, env değişkeni adıyla an (R7). Gerçekse anahtarı yenile. Örnek değerse satıra gitleaks:allow yaz.');
     const id = await runCommitterCli({ root, check: true, log });
-    return leak.length ? 1 : id;
+    return leak.length || secret.length ? 1 : id;
   }
   if (cmd === 'gizli') return runGizliCli({ root, _: _.slice(1), json: asJson, log });
   if (cmd === 'uygula') {
