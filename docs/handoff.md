@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-24
-- **Son iş:** fix: close the second round of gate review findings
+- **Son iş:** docs: close the gate review records
 - **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; kitin kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -78,6 +78,7 @@
 - 2026-12-24 — test: measure scan speed in CPU time and close the gate records
 - 2026-12-24 — fix: close the push, merge and checkpoint gaps found in review
 - 2026-12-24 — fix: close the second round of gate review findings
+- 2026-12-24 — docs: close the gate review records
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->

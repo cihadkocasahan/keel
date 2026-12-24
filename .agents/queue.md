@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-051 ADR 0052 kapılarına bağımsız inceleme (e192799, d2d3351) sürümden önce · eklendi 2026-12-24 · başladı 2026-12-24
 
 ## Sırada
 
@@ -23,6 +22,7 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-051 ADR 0052 kapılarına bağımsız inceleme (e192799, d2d3351) sürümden önce · eklendi 2026-12-24 · bitti 2026-12-24 · not: inceleme: c0f984d, 33f5eaa; iki tur
 - [x] Q-049 git merge ve cherry-pick ile gelen commit sır taramasından geçmiyor · eklendi 2026-12-24 · bitti 2026-12-24 · not: e192799, d2d3351
 - [x] Q-046 Push öncesi uzak depo ayrışması (R11) yalnız yazıda; pre-push hook değerlendir · eklendi 2026-12-24 · bitti 2026-12-24 · not: e192799, d2d3351
 - [x] Q-045 Küçük iş istisnası (Trivial) büyük özellikte de geçiyor: oranı göster ya da sınırla · eklendi 2026-12-24 · bitti 2026-12-24 · not: e192799

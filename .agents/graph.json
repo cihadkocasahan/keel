@@ -644,7 +644,7 @@
       "id": "Q-051",
       "type": "queue",
       "title": "ADR 0052 kapılarına bağımsız inceleme (e192799, d2d3351) sürümden önce",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
