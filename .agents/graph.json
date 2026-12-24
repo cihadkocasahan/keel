@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 52,
+  "queueLastId": 53,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -651,6 +651,13 @@
       "id": "Q-052",
       "type": "queue",
       "title": "v0.51.0 sürümünü çıkar",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-053",
+      "type": "queue",
+      "title": "README'yi iki eksende kur: hiyerarşik topoloji ve işlem akışı",
       "status": "done",
       "path": ".agents/queue.md"
     },

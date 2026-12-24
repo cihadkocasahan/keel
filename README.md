@@ -38,15 +38,84 @@ Yapay zekâ ajanları hızlı kod yazar ama unutur, atlar ve "bitti" demeyi seve
 | Sormadan sürüm çıkarır | Sürüm için senin onayını ister |
 | Her projede düzen baştan kurulur | Aynı düzeni tek komutla kurar ve günceller |
 
-## Nerede durur?
+## Keel'e iki açıdan bak
 
-Sen istersin, ajan yapar, Keel yol gösterir ve sonucu denetler:
+Keel'i anlamak için iki soru yeter. Cevapları birbirini tamamlar:
 
-![Sen istersin, ajan yapar, Keel yol gösterir ve sonucu denetler](assets/akis.svg)
+| Açı | Soru | Cevap |
+|---|---|---|
+| [Hiyerarşik topoloji](#topoloji) | Ne nerede durur, kim kime bağlıdır? | Kit → bilgisayar → proje → oturum → iş |
+| [İşlem akışı](#akis) | Bir istek nasıl işe, iş nasıl sürüme dönüşür? | Açılış → plan → yapım → commit → kapanış → sürüm |
 
-Keel bir ajan ya da yapay zekâ modeli değildir. Claude Code, Codex, Kiro gibi zaten kullandığın aracın yanında, projenin içinde duran dosya ve komutlardır.
+Topoloji düzenin **yerini**, akış o yerde olan **hareketi** gösterir. İkisinin birleştiği tablo [aşağıda](#kesisim).
 
-Her şeyi de bilemez: ajanın seni doğru anladığını ya da testin yeterli olduğunu ölçemez. Sınırlar [Çalışma düzeni](docs/calisma-duzeni.md) sayfasında yazılı.
+<a id="topoloji"></a>
+
+## 1. Hiyerarşik topoloji
+
+![Kit bilgisayara kurulur, projelere kopyalanır; her projede oturumlar, her oturumda işler vardır](assets/topoloji.svg)
+
+| Basamak | Ne taşır | Üstüyle bağı |
+|---|---|---|
+| **1. Kit** | Kuralların, şablonların, skill'lerin ve komutların aslı | En üst: değişiklik önce burada yapılır |
+| **2. Bilgisayar** | `keel` komutu, ajan araçlarının ortak skill'leri, commit kimliğin | `install` kitten kurar |
+| **3. Proje** | Kitin kendi kopyası, projenin kodu, durumu ve kararları | `init` kurar, `upgrade` yeniler |
+| **4. Oturum** | Bir ajanın üstlendiği dosyalar; paralel çalışırken ayrı dal ve klasör | Kaydı projede durur, işi `develop` gibi iş dalına döner |
+| **5. İş** | Yazılı istek, sıradaki iş ve ona bağlı commit'ler | Her commit bir isteğe bağlanır |
+
+**Projenin içinde üç sahip vardır.** Yükseltme bu ayrım sayesinde senin yazdığını ezmez:
+
+| Sahip | Dosyalar | Yükseltmede ne olur |
+|---|---|---|
+| Kit | `.agents/bin/`, kit skill'leri, git hook'ları | Yenilenir; elle değiştirdiysen eski hâli arşive kalkar ve sana söylenir |
+| Ortak | `AGENTS.md` içindeki kit bloğu | Yalnız blok yenilenir, çevresindeki metin kalır |
+| Proje | Kod, `CONTEXT.md`, `docs/`, istek defteri, iş sırası | Dokunulmaz |
+
+**Yön kuralları:**
+
+- **Kural yukarıdan aşağı iner.** Ortak bir kusur projede değil kitte düzeltilir, sonra projelere taşınır.
+- **Karar aşağıdan yukarı kazanır.** Senin mesajın her dosyanın üstündedir; dosyalar arasında çalışılan klasöre en yakın `AGENTS.md` geçerlidir.
+- **Proje kendi başına ayakta durur.** Kitin kopyası içinde olduğu için kit klasörü olmadan da denetlenir ve commit atılır.
+- **Kit kendini çoğaltabilir.** `new-kit` ile kendi projelerini üreten bir alt kit çıkar; Keel'in kendisi de aynı kurallarla geliştirilir.
+
+<a id="akis"></a>
+
+## 2. İşlem akışı
+
+![Açılıştan sürüme altı adım; her adımda senin, ajanın ve Keel'in yaptığı iş](assets/islem-akisi.svg)
+
+| Adım | Ne olur | Komut |
+|---|---|---|
+| **1. Açılış** | Ajan durumu, yarım kalan işi ve eksikleri okur | `keel session open --task "<istek>"` |
+| **2. Plan** | Ne istediğin ve ne anlaşıldığı yazılır, iş sıraya girer | `kit.mjs talimat add` · `queue add` · `queue start` |
+| **3. Yapım** | Kod, test ve belge birlikte değişir; test kanıt bırakarak koşar | `kit.mjs adim kos -- <test>` |
+| **4. Commit** | Bütün kapılar bir kerede denetlenir, eksik varsa commit atılmaz | `kit.mjs checkpoint` |
+| **5. Kapanış** | İstek kapatılır, durum ve devir notu yazılır, iş dalı yerel depoya gider | `kit.mjs kapat` |
+| **6. Sürüm** | Numara önerilir; onayınla `master`'a birleşir ve etiketlenir | `kit.mjs surum` · `sprint close <NNN>` |
+
+4. adımdan geçmeyen iş 3. adıma döner. Küçük iş 2. adımı gerekçeyle atlayabilir, ama en çok 100 kod satırında. 1–5 her iş için, 6 yalnız yayımlarken döner.
+
+Üç şey hep senindir: geri alınamaz işlemler, internetteki depoya gönderim ve sürüm onayı.
+
+<a id="kesisim"></a>
+
+## İki açı nerede birleşir
+
+Akışın her adımı topolojinin bir basamağında çalışır, orada kalıcı bir iz bırakır ve eksikse durur:
+
+| Adım | Basamak | Bıraktığı iz | Eksikse ne durur |
+|---|---|---|---|
+| Açılış | Oturum | Açılış kaydı | Son 24 saatte açılış yoksa commit |
+| Plan | İş | `.agents/talimatlar.md`, `.agents/queue.md` | Yazılı isteğe bağlanmayan commit |
+| Yapım | İş | Test sonucu, değişen belge | Testi ya da belgesi eksik commit |
+| Commit | Proje | İsteğe ve işe bağlı commit, `CHANGELOG.md` | Gizli anahtar, ajan kimliği ya da sürüm dalında günlük iş içeren commit |
+| Kapanış | Oturum → proje | `CONTEXT.md`, `docs/handoff.md`, sohbet özeti | Açık isteği olan kapanış; uzaktaki işi ezecek ya da gizli anahtar taşıyan push |
+| Sürüm | Proje | Onay kaydı, etiket, `.agents/arsiv/<sürüm>/` | Onayı, testi ya da gereken incelemesi olmayan sürüm |
+| Yükseltme | Kit → proje | `.agents/kit.lock.json`, eski dosyaların arşivi | Kaydedilmemiş değişikliğin üstüne yazacak yükseltme |
+
+Bu yüzden yeni bir sohbet ya da başka bir ajan kaldığı yeri bulur: bilgi sohbette değil, basamağındaki dosyadadır.
+
+Keel bir ajan ya da yapay zekâ modeli değildir; kullandığın aracın yanında duran dosya ve komutlardır. Ajanın seni doğru anladığını ya da testin yeterli olduğunu ölçemez. Sınırlar ve kapıların tam listesi: [Çalışma düzeni](docs/calisma-duzeni.md).
 
 ## Nasıl görünür?
 
@@ -81,7 +150,7 @@ $env:KEEL_KIT_REPO="<git-url>"; irm <raw-url>/install.ps1 | iex
 
 Detaylar: [Kurulum](#bilgisayara-kurulum) · [Komutlar](#komutlar)
 
-## Ne yapar?
+## İhtiyaca göre komut
 
 | İhtiyaç | Komut |
 |---|---|
@@ -108,49 +177,22 @@ Detaylar: [Kurulum](#bilgisayara-kurulum) · [Komutlar](#komutlar)
 | Yayımlanmamış işi, önerilen sürümü ve eksik şartları gör | `kit.mjs surum` |
 | Aynı anda birden çok ajan | `kit.mjs session start` (kapsam kilidi, ayrı çalışma ağacı) |
 
-## Adımlar atlanmasın
+## Akışı tamamlayan kurallar
 
-Kurallar yalnız metinde kalmaz; yeni projelerde şu kapılar açık gelir:
+Kapılar yeni projelerde açık gelir. Yukarıdaki akışın yanında şunlar da çalışır:
 
-- Her commit yazılı ve açık bir isteğe, kod işi ayrıca iş sırasındaki bir kayda ya da açık sprint'e bağlanır; küçük iş gerekçeyle geçer.
-- Kod değişikliği başarılı test kanıtı, yeni özellik README ya da kılavuz güncellemesi ister.
-- Günlük iş sürüm dalına, ajan adı commit kimliğine girmez.
 - Düzeltilen istek ve geri alınan değişiklik ders defterine girer; aynı hatayı bir daha yapmamak için çözümüyle yazılır.
 - Yeni Keel sürümü çıkınca açılış raporu tek satır haber verir; güncellemeye sen karar verirsin (`KEEL_SURUM_KONTROL=0` kapatır).
 - Sürüm çıkınca kapanan istek ve işler sürüm klasörüne arşivlenir; açık işler tek yerde kalır.
 - Komut çalışınca ilgili skill'in kısa kontrol listesi bir kez görünür; ajan doğru kuralı aramak zorunda kalmaz.
 - Mod, dal stratejisi ve paket gibi seçimler kimin verdiğiyle kayıtlıdır; eksik seçimle sürüm çıkmaz.
-- Sürüm numarası değişikliğin türünden önerilir (düzeltme yama, özellik ara numara); çıkması kullanıcının kayıtlı onayını ister. Açılış raporu yayımlanmamış işi sayar.
-- `kit.mjs kapat` denetimden göndermeye kadar sabit sırayla ilerler, kırmızıda durur, kaldığı yerden sürer.
 - Herkese açık işaretlenen depoya başka proje adı, gerçek e-posta ve yerel yol girmez.
 
 Kurulumda `--no-sdlc` kapıları kapatır. Ayrıntı ve kodun ölçemediği sınırlar: [Çalışma düzeni](docs/calisma-duzeni.md).
 
-## Kiti büyütmek
+## Kit deposunun klasörleri
 
-Doküman, skill ve proje elle kopyalanmaz; kit üretir. Şablondaki zorunlu bölüm boş kalırsa `kit.mjs verify` bunu yakalar.
-
-1. **Kütüphane** — "şu iş için skill/ekip lazım" → `new-skill`, `new-team`, `new-skills`
-2. **Tasarım** — "yeni doküman tipi lazım" → brif JSON → şablon + şema (`new-template`)
-3. **Fabrika** — "bu makineyi çoğalt" → `new-kit` (kitin kopyası kendi şablonunu/projesini üretir)
-4. **Proje** — "şu alanda proje aç" → `init` / `align` + `ask → fill → verify` doküman hattı
-5. **Tazeleme** — kit kökünde düzelt, `upgrade`/`sync` ile tüm projelere taşı
-
-## Neden bu yapı?
-
-Tek bir resmî evrensel şablon yok; oturmuş katmanlar var ve Keel onları birleştirir:
-
-| Katman | Referans | Karşılığı |
-|---|---|---|
-| Ajan giriş sözleşmesi | [AGENTS.md](https://agents.md/) | `AGENTS.md` + `templates/project-agents.md` |
-| Yaşayan durum | de-facto pratik | `CONTEXT.md`, `docs/handoff.md`, `CHANGELOG.md` |
-| Süreç iskeleti | [GitHub Spec Kit](https://github.github.com/spec-kit) | `.agents/workflows/lifecycle.md` |
-| Standart/persona enjeksiyonu | Agent OS, BMAD | `.agents/personas/`, `.agents/rules/` |
-| Şablon + soru-cevap | BMAD elicit | `.agents/schemas/` + `kit.mjs ask/fill` |
-| Yetenek paketleme | [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) | `skills/`, `teams/*/members/` |
-| Karar kaydı | ADR | `docs/adr/` |
-
-## Proje yapısı
+Topolojinin en üst basamağı, yani bu depo:
 
 ```
 AGENTS.md            ajan sözleşmesi — her ajanın ilk okuduğu dosya
@@ -172,6 +214,16 @@ assets/              logo ve statik varlıklar
 
 Bir projenin kökünde `agent.config.json` (künye) durur: hangi kit, hangi sürüm, hangi şablonlarla üretildi — böylece `upgrade` neyin değişebileceğini bilir, projenin kendi dokümanlarına dokunmaz.
 
+## Kiti büyütmek
+
+Doküman, skill ve proje elle kopyalanmaz; kit üretir. Şablondaki zorunlu bölüm boş kalırsa `kit.mjs verify` bunu yakalar.
+
+1. **Kütüphane** — "şu iş için skill/ekip lazım" → `new-skill`, `new-team`, `new-skills`
+2. **Tasarım** — "yeni doküman tipi lazım" → brif JSON → şablon + şema (`new-template`)
+3. **Fabrika** — "bu makineyi çoğalt" → `new-kit` (kitin kopyası kendi şablonunu/projesini üretir)
+4. **Proje** — "şu alanda proje aç" → `init` / `align` + `ask → fill → verify` doküman hattı
+5. **Tazeleme** — kit kökünde düzelt, `upgrade`/`sync` ile tüm projelere taşı
+
 ## Doküman üretim zinciri
 
 ```
@@ -180,6 +232,20 @@ Bir projenin kökünde `agent.config.json` (künye) durur: hangi kit, hangi sür
 ```
 
 Cevaplar `.answers/` altında saklanır; aynı soruları tekrar sormadan `fill` yeniden çalıştırılabilir. Doğrulama `kit.mjs verify` ile: şema–şablon paritesi, zorunlu anchor'lar, terminoloji, encoding.
+
+## Neden bu yapı?
+
+Tek bir resmî evrensel şablon yok; oturmuş katmanlar var ve Keel onları birleştirir:
+
+| Katman | Referans | Karşılığı |
+|---|---|---|
+| Ajan giriş sözleşmesi | [AGENTS.md](https://agents.md/) | `AGENTS.md` + `templates/project-agents.md` |
+| Yaşayan durum | de-facto pratik | `CONTEXT.md`, `docs/handoff.md`, `CHANGELOG.md` |
+| Süreç iskeleti | [GitHub Spec Kit](https://github.github.com/spec-kit) | `.agents/workflows/lifecycle.md` |
+| Standart/persona enjeksiyonu | Agent OS, BMAD | `.agents/personas/`, `.agents/rules/` |
+| Şablon + soru-cevap | BMAD elicit | `.agents/schemas/` + `kit.mjs ask/fill` |
+| Yetenek paketleme | [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) | `skills/`, `teams/*/members/` |
+| Karar kaydı | ADR | `docs/adr/` |
 
 ## Bilgisayara kurulum
 

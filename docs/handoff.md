@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-24
-- **Son iş:** docs: record the 0.51.0 release
+- **Son iş:** docs: rebuild the README around topology and process flow
 - **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; kitin kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -84,6 +84,7 @@
 - 2026-12-24 — docs: record the ecosystem scan for 0.51.0
 - 2026-12-24 — [milestone sprint-008] chore: close sprint 008
 - 2026-12-24 — docs: record the 0.51.0 release
+- 2026-12-24 — docs: rebuild the README around topology and process flow
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->

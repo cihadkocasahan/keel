@@ -15,3 +15,15 @@
 - **Sohbet:** fbf5fa9a · 2026-12-24 11:39
 - **Sonuç:** v0.51.0 yayımlandı: develop, master ve etiket iki uzak depoda
 - **Kanıt:** f6d4f73 (v0.51.0); CI 51547654439 yeşil
+
+## T-20261224-11 · bitti
+
+- **Tarih:** 2026-12-24
+- **Söylenen:** README'de belgenin ana ekseni: sistemi iki açıdan birlikte düşünüyoruz, hiyerarşik topoloji ve işlem akışı; ikisini çıkarıp Keel'i anlat
+- **Anlaşılan:** README iki eksende yeniden kurulur: kit, proje ve katmanların hiyerarşisi; istekten sürüme işlem akışı ve kapılar. İkisi de koddan doğrulanır; TR ve EN birlikte
+- **Plan:** Koddan çıkar, README.md ve README.en.md, şemaları görüntüde denetle
+- **Bitti ölçütü:** İki README iki eksenli, şemalar GitHub'da okunur, belge denetimi temiz
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** fbf5fa9a · 2026-12-24 12:01
+- **Sonuç:** README.md ve README.en.md iki eksende yeniden kuruldu; şemalar TR ve EN çizildi; bir ürün projesi 0.51.0'a yükseltildi
+- **Kanıt:** tests/adim.test.mjs 9/9; doc-check ve verify temiz; şemalar tarayıcıda görüldü

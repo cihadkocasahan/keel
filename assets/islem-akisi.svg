@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 374" width="860" height="374" role="img" aria-label="İşlem akışı: açılış, plan, yapım, commit, kapanış, sürüm">
+<defs><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#59636e"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#cf222e"/></marker></defs>
+<rect x="0.5" y="0.5" width="859" height="373" rx="12" fill="#ffffff" stroke="#d1d9e0"/>
+<text x="125.0" y="34" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2328">1. Açılış</text>
+<text x="257.0" y="34" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2328">2. Plan</text>
+<text x="389.0" y="34" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2328">3. Yapım</text>
+<text x="521.0" y="34" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2328">4. Commit</text>
+<text x="653.0" y="34" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2328">5. Kapanış</text>
+<text x="785.0" y="34" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2328">6. Sürüm</text>
+<text x="14" y="94" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="start" font-size="14" font-weight="600" fill="#1f2328">Sen</text>
+<text x="14" y="194" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="start" font-size="14" font-weight="600" fill="#1f2328">Ajan</text>
+<text x="14" y="294" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="start" font-size="14" font-weight="600" fill="#1f2328">Keel</text>
+<path d="M180 189.0H201" stroke="#59636e" stroke-width="1.8" fill="none" marker-end="url(#o)"/>
+<path d="M312 189.0H333" stroke="#59636e" stroke-width="1.8" fill="none" marker-end="url(#o)"/>
+<path d="M444 189.0H465" stroke="#59636e" stroke-width="1.8" fill="none" marker-end="url(#o)"/>
+<path d="M576 189.0H597" stroke="#59636e" stroke-width="1.8" fill="none" marker-end="url(#o)"/>
+<path d="M708 189.0H729" stroke="#59636e" stroke-width="1.8" fill="none" marker-end="url(#o)"/>
+<rect x="70" y="56" width="110" height="66" rx="10" fill="#ddf4ff" stroke="#0969da" stroke-width="1.6"/>
+<text x="125.0" y="86" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">ne istediğini</text>
+<text x="125.0" y="104" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">söylersin</text>
+<rect x="70" y="156" width="110" height="66" rx="10" fill="#fbefff" stroke="#8250df" stroke-width="1.6"/>
+<text x="125.0" y="194" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">durumu okur</text>
+<rect x="70" y="256" width="110" height="66" rx="10" fill="#fff8c5" stroke="#9a6700" stroke-width="1.6"/>
+<text x="125.0" y="286" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">kalan işi ve</text>
+<text x="125.0" y="304" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">eksiği gösterir</text>
+<path d="M125.0 122V154" stroke="#59636e" stroke-width="1.8" fill="none" marker-end="url(#o)"/>
+<path d="M125.0 256V224" stroke="#59636e" stroke-width="1.8" fill="none" marker-end="url(#o)" stroke-dasharray="5 4"/>
+<rect x="202" y="56" width="110" height="66" rx="10" fill="#ddf4ff" stroke="#0969da" stroke-width="1.6"/>
+<text x="257.0" y="86" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">önemli kararı</text>
+<text x="257.0" y="104" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">verirsin</text>
+<rect x="202" y="156" width="110" height="66" rx="10" fill="#fbefff" stroke="#8250df" stroke-width="1.6"/>
+<text x="257.0" y="186" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">anladığını</text>
+<text x="257.0" y="204" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">yazar</text>
+<rect x="202" y="256" width="110" height="66" rx="10" fill="#fff8c5" stroke="#9a6700" stroke-width="1.6"/>
+<text x="257.0" y="286" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">isteği ve işi</text>
+<text x="257.0" y="304" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">kaydeder</text>
+<path d="M257.0 122V154" stroke="#59636e" stroke-width="1.8" fill="none" marker-end="url(#o)"/>
+<path d="M257.0 222V254" stroke="#59636e" stroke-width="1.8" fill="none" marker-end="url(#o)"/>
+<rect x="334" y="156" width="110" height="66" rx="10" fill="#fbefff" stroke="#8250df" stroke-width="1.6"/>
+<text x="389.0" y="186" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">kod, test</text>
+<text x="389.0" y="204" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">ve belge</text>
+<rect x="334" y="256" width="110" height="66" rx="10" fill="#fff8c5" stroke="#9a6700" stroke-width="1.6"/>
+<text x="389.0" y="286" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">test sonucunu</text>
+<text x="389.0" y="304" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">saklar</text>
+<path d="M389.0 222V254" stroke="#59636e" stroke-width="1.8" fill="none" marker-end="url(#o)"/>
+<rect x="466" y="156" width="110" height="66" rx="10" fill="#fbefff" stroke="#8250df" stroke-width="1.6"/>
+<text x="521.0" y="186" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">checkpoint</text>
+<text x="521.0" y="204" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">çalıştırır</text>
+<rect x="466" y="256" width="110" height="66" rx="10" fill="#ffebe9" stroke="#cf222e" stroke-width="1.6"/>
+<text x="521.0" y="286" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">eksik varsa</text>
+<text x="521.0" y="304" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">durdurur</text>
+<path d="M521.0 222V254" stroke="#59636e" stroke-width="1.8" fill="none" marker-end="url(#o)"/>
+<rect x="598" y="56" width="110" height="66" rx="10" fill="#ddf4ff" stroke="#0969da" stroke-width="1.6"/>
+<text x="653.0" y="86" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">uzak depoya</text>
+<text x="653.0" y="104" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">izin verirsin</text>
+<rect x="598" y="156" width="110" height="66" rx="10" fill="#fbefff" stroke="#8250df" stroke-width="1.6"/>
+<text x="653.0" y="186" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">kapat</text>
+<text x="653.0" y="204" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">çalıştırır</text>
+<rect x="598" y="256" width="110" height="66" rx="10" fill="#ffebe9" stroke="#cf222e" stroke-width="1.6"/>
+<text x="653.0" y="286" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">eksik varsa</text>
+<text x="653.0" y="304" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">durdurur</text>
+<path d="M653.0 122V154" stroke="#59636e" stroke-width="1.8" fill="none" marker-end="url(#o)"/>
+<path d="M653.0 222V254" stroke="#59636e" stroke-width="1.8" fill="none" marker-end="url(#o)"/>
+<rect x="730" y="56" width="110" height="66" rx="10" fill="#ddf4ff" stroke="#0969da" stroke-width="1.6"/>
+<text x="785.0" y="86" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">sürümü</text>
+<text x="785.0" y="104" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">onaylarsın</text>
+<rect x="730" y="156" width="110" height="66" rx="10" fill="#fbefff" stroke="#8250df" stroke-width="1.6"/>
+<text x="785.0" y="186" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">sprint close</text>
+<text x="785.0" y="204" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">çalıştırır</text>
+<rect x="730" y="256" width="110" height="66" rx="10" fill="#ffebe9" stroke="#cf222e" stroke-width="1.6"/>
+<text x="785.0" y="286" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">onay yoksa</text>
+<text x="785.0" y="304" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="middle" font-size="13" fill="#1f2328">durdurur</text>
+<path d="M785.0 122V154" stroke="#59636e" stroke-width="1.8" fill="none" marker-end="url(#o)"/>
+<path d="M785.0 222V254" stroke="#59636e" stroke-width="1.8" fill="none" marker-end="url(#o)"/>
+<path d="M521.0 322V350H323V211.0H333" stroke="#cf222e" stroke-width="1.8" fill="none" marker-end="url(#r)"/>
+<text x="531.0" y="354" font-family="Segoe UI,Helvetica,Arial,sans-serif" text-anchor="start" font-size="13" fill="#cf222e">durdu: nedenini ve çözümü yazar, işe geri dönülür</text>
+</svg>

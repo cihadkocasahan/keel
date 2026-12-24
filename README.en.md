@@ -38,15 +38,78 @@ AI agents write code quickly, but they forget, skip steps and like to say "done"
 | It releases without asking | Requires your approval for a release |
 | Every project starts its rules from scratch | Installs and updates the same setup with one command |
 
-## Where does it sit?
+## Two views of Keel
 
-You ask, the agent does the work, Keel guides it and checks the result:
+Two questions are enough to understand Keel, and their answers complete each other:
 
-![You ask, the agent does the work, Keel guides it and checks the result](assets/flow.svg)
+| View | Question | Answer |
+|---|---|---|
+| [Hierarchical topology](#1-hierarchical-topology) | What sits where, and what depends on what? | Kit → computer → project → session → work |
+| [Process flow](#2-process-flow) | How does a request become work, and work a release? | Open → plan → build → commit → close → release |
 
-Keel is not an agent or an AI model. It is a set of files and commands inside your project, next to the tool you already use, such as Claude Code, Codex or Kiro.
+The topology shows the **places**, the flow shows the **movement** through them. The table that joins them is [below](#where-the-two-views-meet).
 
-It cannot know everything: it cannot tell whether the agent understood you or whether the tests are sufficient. The limits are listed in the [working guide](docs/calisma-duzeni.md) (Turkish).
+## 1. Hierarchical topology
+
+![The kit is installed on a computer and copied into projects; each project has sessions, each session has work](assets/topoloji.en.svg)
+
+| Level | What it holds | Link to the level above |
+|---|---|---|
+| **1. Kit** | The originals of the rules, templates, skills and commands | The top: changes are made here first |
+| **2. Computer** | The `keel` command, skills shared by agent tools, your commit identity | `install` sets it up from the kit |
+| **3. Project** | Its own copy of the kit, plus its code, status and decisions | `init` creates it, `upgrade` refreshes it |
+| **4. Session** | The files one agent has claimed; a separate branch and folder when working in parallel | Recorded in the project, merged back into the work branch such as `develop` |
+| **5. Work** | The written request, the queued item and the commits linked to them | Every commit links to a request |
+
+**A project has three owners.** This is why an upgrade does not overwrite what you wrote:
+
+| Owner | Files | What an upgrade does |
+|---|---|---|
+| Kit | `.agents/bin/`, kit skills, git hooks | Refreshes them; if you edited one, your version is archived and reported |
+| Shared | The kit block inside `AGENTS.md` | Refreshes only the block, keeps the text around it |
+| Project | Code, `CONTEXT.md`, `docs/`, request ledger, work queue | Leaves them alone |
+
+**Direction rules:**
+
+- **Rules flow down.** A shared defect is fixed in the kit, not in a project, and then carried to the projects.
+- **Decisions win from the bottom up.** Your message outranks every file; among files, the `AGENTS.md` closest to the working folder applies.
+- **A project stands on its own.** It carries its own copy of the kit, so checks and commits work without the kit folder.
+- **The kit can multiply.** `new-kit` creates a child kit that produces its own projects, and Keel itself is developed under the same rules.
+
+## 2. Process flow
+
+![Six steps from opening to release, with what you, the agent and Keel do in each](assets/islem-akisi.en.svg)
+
+| Step | What happens | Command |
+|---|---|---|
+| **1. Open** | The agent reads the status, unfinished work and gaps | `keel session open --task "<request>"` |
+| **2. Plan** | What you asked and what was understood are written down, and the work is queued | `kit.mjs talimat add` · `queue add` · `queue start` |
+| **3. Build** | Code, tests and docs change together; the test run leaves evidence | `kit.mjs adim kos -- <test>` |
+| **4. Commit** | All gates are checked at once; nothing is committed while something is missing | `kit.mjs checkpoint` |
+| **5. Close** | The request is closed, status and handoff are written, the work branch goes to the local remote | `kit.mjs kapat` |
+| **6. Release** | A version is proposed; with your approval it is merged into `master` and tagged | `kit.mjs surum` · `sprint close <NNN>` |
+
+Work that fails step 4 returns to step 3. Small work may skip step 2 with a stated reason, up to 100 lines of code. Steps 1–5 run for every piece of work, step 6 only when you publish.
+
+Three things are always yours: irreversible actions, pushing to a remote on the internet, and approving a release.
+
+## Where the two views meet
+
+Each step of the flow runs at a level of the topology, leaves a lasting record there and stops when something is missing:
+
+| Step | Level | Record it leaves | What stops if it is missing |
+|---|---|---|---|
+| Open | Session | Opening record | A commit with no opening report in the last 24 hours |
+| Plan | Work | `.agents/talimatlar.md`, `.agents/queue.md` | A commit not linked to a written request |
+| Build | Work | Test result, updated docs | A commit without its test or docs |
+| Commit | Project | A commit linked to its request and work item, `CHANGELOG.md` | A commit with a secret key, an agent identity, or daily work on the release branch |
+| Close | Session → project | `CONTEXT.md`, `docs/handoff.md`, chat summary | Closing with an open request; a push that overwrites remote work or carries a secret key |
+| Release | Project | Approval record, tag, `.agents/arsiv/<version>/` | A release without approval, tests or a required review |
+| Upgrade | Kit → project | `.agents/kit.lock.json`, archive of old files | An upgrade that would write over uncommitted changes |
+
+That is why a new chat or another agent can pick up where things stopped: the information is in a file at its level, not in the conversation.
+
+Keel is not an agent or an AI model. It is a set of files and commands next to the tool you already use. It cannot tell whether the agent understood you or whether the tests are sufficient. The limits and the full gate list are in the [working guide](docs/calisma-duzeni.md) (Turkish).
 
 ## What does it look like?
 
@@ -81,7 +144,7 @@ $env:KEEL_KIT_REPO="<git-url>"; irm <raw-url>/install.ps1 | iex
 
 Details: [Installation](#installation) · [Commands](#commands)
 
-## What does it do?
+## Commands by need
 
 | Need | Command |
 |---|---|
@@ -108,47 +171,22 @@ Details: [Installation](#installation) · [Commands](#commands)
 | See unreleased work, the proposed version and missing conditions | `kit.mjs surum` |
 | Several agents at once | `kit.mjs session start` (scope lock, separate worktree) |
 
-## Steps cannot be skipped silently
+## Rules that complete the flow
 
-Rules do not live only in prose. New projects start with these gates on:
+New projects start with the gates on. Beside the flow above, these also apply:
 
-- Every commit links to a written, open request, and code work also links to a queued item or an open sprint; small work passes with a stated reason.
-- Code changes need passing test evidence, and a new feature needs a README or guide update.
-- Daily work stays off the release branch, and agent names stay out of the commit identity.
 - Corrected requests and reverted changes go into a lesson log together with the fix that prevents a repeat.
 - When a new Keel version is out, the opening report says so in one line; you decide whether to update (`KEEL_SURUM_KONTROL=0` turns it off).
 - When a version is released, closed requests and finished work move to that version's archive folder; open work stays in one place.
 - Running a command shows the short checklist of the matching skill once, so the agent does not have to look for the right rule.
 - Choices such as mode, branch strategy and packs record who made them; a release stops while one is missing.
-- The version number is proposed from the kind of change (fix: patch, feature: minor), and a release needs the user's recorded approval. The opening report counts unreleased work.
-- `kit.mjs kapat` closes a session in a fixed order from audit to push, stops on red and resumes where it stopped.
 - Other project names, real e-mail addresses and local paths cannot enter a repository marked public.
 
 Pass `--no-sdlc` at setup to turn the gates off. Details, including what code cannot measure, are in the [working guide](docs/calisma-duzeni.md) (Turkish).
 
-## Four + one loops
+## Kit repository layout
 
-1. **Library** — "I need a skill/team for X" → `new-skill`, `new-team`, `new-skills`
-2. **Design** — "I need a new doc type" → brief JSON → template + schema (`new-template`)
-3. **Factory** — "clone this machine" → `new-kit` (the kit copy produces its own templates/projects)
-4. **Project** — "open a project in domain X" → `init` / `align` + `ask → fill → verify` doc pipeline
-5. **Refresh** — fix at kit root, propagate via `upgrade`/`sync` to all projects
-
-## Why this structure?
-
-There is no single official universal template; established layers exist and Keel combines them:
-
-| Layer | Reference | Keel counterpart |
-|---|---|---|
-| Agent entry contract | [AGENTS.md](https://agents.md/) | `AGENTS.md` + `templates/project-agents.md` |
-| Living state | de-facto practice | `CONTEXT.md`, `docs/handoff.md`, `CHANGELOG.md` |
-| Process skeleton | [GitHub Spec Kit](https://github.github.com/spec-kit) | `.agents/workflows/lifecycle.md` |
-| Standard/persona injection | Agent OS, BMAD | `.agents/personas/`, `.agents/rules/` |
-| Template + elicitation | BMAD elicit | `.agents/schemas/` + `kit.mjs ask/fill` |
-| Capability packaging | [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) | `skills/`, `teams/*/members/` |
-| Decision records | ADR | `docs/adr/` |
-
-## Repository layout
+The top level of the topology, this repository:
 
 ```
 AGENTS.md            agent contract — first file every agent reads
@@ -170,6 +208,14 @@ assets/              logo and static assets
 
 Each project root carries `agent.config.json` (identity card): which kit, which version, which templates produced it — so `upgrade` knows what may change without touching the project's own documents.
 
+## Growing the kit
+
+1. **Library** — "I need a skill/team for X" → `new-skill`, `new-team`, `new-skills`
+2. **Design** — "I need a new doc type" → brief JSON → template + schema (`new-template`)
+3. **Factory** — "clone this machine" → `new-kit` (the kit copy produces its own templates/projects)
+4. **Project** — "open a project in domain X" → `init` / `align` + `ask → fill → verify` doc pipeline
+5. **Refresh** — fix at kit root, propagate via `upgrade`/`sync` to all projects
+
 ## Document pipeline
 
 ```
@@ -178,6 +224,20 @@ Each project root carries `agent.config.json` (identity card): which kit, which 
 ```
 
 Answers are stored under `.answers/`; `fill` can be re-run without asking again. Verification via `kit.mjs verify`: schema–template parity, required anchors, terminology, encoding.
+
+## Why this structure?
+
+There is no single official universal template; established layers exist and Keel combines them:
+
+| Layer | Reference | Keel counterpart |
+|---|---|---|
+| Agent entry contract | [AGENTS.md](https://agents.md/) | `AGENTS.md` + `templates/project-agents.md` |
+| Living state | de-facto practice | `CONTEXT.md`, `docs/handoff.md`, `CHANGELOG.md` |
+| Process skeleton | [GitHub Spec Kit](https://github.github.com/spec-kit) | `.agents/workflows/lifecycle.md` |
+| Standard/persona injection | Agent OS, BMAD | `.agents/personas/`, `.agents/rules/` |
+| Template + elicitation | BMAD elicit | `.agents/schemas/` + `kit.mjs ask/fill` |
+| Capability packaging | [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) | `skills/`, `teams/*/members/` |
+| Decision records | ADR | `docs/adr/` |
 
 ## Installation
 

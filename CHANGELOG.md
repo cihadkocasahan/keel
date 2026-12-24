@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **README iki eksende:** Keel artık hiyerarşik topoloji (kit → bilgisayar → proje → oturum → iş) ve işlem akışı (açılıştan sürüme) üzerinden anlatılır; ikisinin birleştiği tablo her adımın basamağını, izini ve kapısını gösterir. Türkçe ve İngilizce şemalar yeniden çizildi. (T-20261224-11)
+
 ## [0.51.0] - 2026-12-24
 
 - **Yeni — push kapısı:** `pre-push` hook'u uzakta bizde olmayan commit varken ortak dalı (`master`, `develop`, `main`) göndermez, bu dalların uzaktan silinmesini durdurur ve gönderilecek commit'lerde anahtar arar. Projenin kendi push adımı `.githooks/pre-push.local` dosyasında çalışır. (T-20261224-07)
