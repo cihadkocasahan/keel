@@ -30,6 +30,8 @@
 | `kit-agents` | AGENTS.md — {{ANS:KIT_NAME}} | `kit-agents` | `AGENTS.md` | 7 |
 | `prd` | PRD — {{ANS:PROJECT_NAME}} | `prd` | `docs/prd.md` | 9 |
 | `project-agents` | AGENTS.md — {{ANS:PROJECT_NAME}} | `project` | `(çoklu)` | 3 |
+| `readme` | {{ANS:PROJECT_NAME}} | `readme` | `README.md` | 11 |
+| `readme-tr` | {{ANS:PROJECT_NAME}} | `readme-tr` | `README.tr.md` | 11 |
 | `research` | Araştırma — {{ANS:TOPIC}} | `research` | `docs/research.md` | 7 |
 | `skill` | {{ANS:TITLE}} | `skill` | `` | 8 |
 | `spec` | Spec — {{ANS:FEATURE}} | `spec` | `docs/spec.md` | 7 |
@@ -308,4 +310,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşen
 
 ## 9. Sayılar
 
-- Şablon: 15 · Şema: 14 · Skill: 59 · Ekip: 3 · Script: 61 · Doküman: 85
+- Şablon: 17 · Şema: 16 · Skill: 59 · Ekip: 3 · Script: 61 · Doküman: 85
