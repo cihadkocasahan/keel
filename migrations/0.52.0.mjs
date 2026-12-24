@@ -14,7 +14,7 @@ import path from 'node:path';
 
 export const description = 'kit → keel geçişi: proje metinleri yeni adlara çevrilir; R33 bilinen yolları genişler';
 
-const TEXT_FILES = ['AGENTS.md', 'CONTEXT.md', 'docs/handoff.md', '.agents/rules/audit.rules', '.agents/user-profile.md'];
+const TEXT_FILES = ['AGENTS.md', 'CONTEXT.md', 'README.md', 'README.en.md', 'README.tr.md', 'docs/handoff.md', '.agents/rules/audit.rules', '.agents/user-profile.md'];
 const TEXT_DIRS = ['teams', 'skills', '.agents/adapters', '.agents/workflows', '.agents/rules'];
 // docs/adr ve CHANGELOG taranmaz: oralardaki kit adı tarih kaydıdır, düzeltilmez.
 
@@ -41,7 +41,7 @@ export function after({ target, dryRun, lock, has = () => false }) {
     ['kit-agents', 'keel-agents'],
     ['kit-dev-team-pack', 'keel-dev-team-pack'],
     ['kit-server.mjs', 'keel-server.mjs'],
-    ['new-kit.ps1', 'new-keel.ps1'], ['sync-kit.ps1', 'sync-keel.ps1'],
+    ['new-kit', 'new-keel'], ['sync-kit', 'sync-keel'],
     ...(fullSkills ? [
       ['kit-akis', 'keel-akis'], ['kit-kurulum', 'keel-kurulum'],
       ['kit-upgrade', 'keel-upgrade'], ['kit-yonetimi', 'keel-yonetimi'],
