@@ -5,6 +5,8 @@
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **Sürüm hazırlığı (2026-12-24, sprint 008 planı):** Keel v0.51.0 öneriyor; kullanıcı onayı bekleniyor. Onaydan sonra: `.agents/VERSION` ve künye, `sprint open 008`, `develop` push ve CI, `sprint close 008`. 19 projede `upgrade --dry-run` elle iş çıkarmadı.
+- **Push, birleştirme ve Trivial kapıları (2026-12-24, ADR 0052, Q-045, Q-046, Q-049, Q-051, yayımlanmadı):** `pre-push` ortak dalın ezilmesini ve anahtar içeren commit'i durdurur; `git merge` sır için taranır; `Trivial` en çok 100 kod satırında geçer. İki tur bağımsız inceleme yapıldı. Açık: alt klasördeki projede hook bağlı değil (Q-050), testler `.agentwork/bag.json` dosyasına yazıyor (Q-047).
 - **`keel` komutu ve sır taraması (2026-12-24, Q-043, ADR 0021 eki, yayımlanmadı):** `install` komutu Windows'a da kurar; `scripts/keel.mjs` bulunulan projenin kitini çalıştırır. pre-commit bilinen anahtar biçimlerini her projede durdurur. `install` kayıtlı commit kimliğini korur.
 - **Klasörlü spec bağ haritasında (2026-12-24, Q-040, ADR 0029 eki, yayımlanmadı):** `specs/NNN-ad/spec.md` ve `tasks.md` artık `SPEC-NNN-ad` ve `PLAN-NNN-ad` olarak haritada; bu dosyalardaki kopuk bağ yalnız uyarı. Yeni kapı eklenmedi.
 - **0.50.1 (2026-12-23, sprint 007, kullanıcı onayıyla):** full kurulum kitin kendi arşiv, ders, sprint ve ekosistem kaydını kopyalamaz (`payload.json` → `local`); denetimin başlangıç anı saniye sınırına yazılır (`beforeSince`, `startMoment`).

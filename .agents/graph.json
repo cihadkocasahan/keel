@@ -695,6 +695,13 @@
       "title": "SPR-007 · v0.50.1 düzeltme sürümü kullanıcı onayıyla ve iki sistemde yeşil testle çıkar.",
       "status": "closed",
       "path": "docs/sprint-007.md"
+    },
+    {
+      "id": "SPR-008",
+      "type": "sprint",
+      "title": "SPR-008 · v0.51.0 sürümü kullanıcı onayıyla ve iki sistemde yeşil testle çıkar.",
+      "status": "planned",
+      "path": "docs/sprint-008.md"
     }
   ],
   "edges": [
@@ -1636,6 +1643,91 @@
     {
       "from": "SPR-007",
       "to": "Q-038",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-008",
+      "to": "ADR-0021",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-008",
+      "to": "ADR-0029",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-008",
+      "to": "ADR-0052",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-008",
+      "to": "Q-040",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-008",
+      "to": "Q-040",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-008",
+      "to": "Q-043",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-008",
+      "to": "Q-043",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-008",
+      "to": "Q-044",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-008",
+      "to": "Q-044",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-008",
+      "to": "Q-045",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-008",
+      "to": "Q-045",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-008",
+      "to": "Q-046",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-008",
+      "to": "Q-046",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-008",
+      "to": "Q-049",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-008",
+      "to": "Q-049",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-008",
+      "to": "Q-051",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-008",
+      "to": "Q-051",
       "kind": "scope"
     }
   ]

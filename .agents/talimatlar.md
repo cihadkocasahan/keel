@@ -111,3 +111,15 @@
 - **Sohbet:** fbf5fa9a · 2026-12-24 10:51
 - **Sonuç:** İki tur bağımsız inceleme; doğrulanan bulgular düzeltildi; sürüm ve push yok
 - **Kanıt:** inceleme: c0f984d, 33f5eaa; linux: 383 geçti 1 atlandı; Windows 384/384; 0.49.0 ve 0.50.1'den yükseltme denendi
+
+## T-20261224-09 · bitti
+
+- **Tarih:** 2026-12-24
+- **Söylenen:** Sürümü hazırla; onaysız etiketleme, push yapma
+- **Anlaşılan:** Sürüm şartları toplanır, belgeler ve sprint planı hazırlanır, numara önerilir; VERSION, onay kaydı, etiket ve push kullanıcının onayından sonra
+- **Plan:** Yükseltme denemesi, CONTEXT ve CHANGELOG, sprint 008 planı, hizalama testi
+- **Bitti ölçütü:** Eksik şart olarak yalnız onay ve ona bağlı adımlar kalır
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** fbf5fa9a · 2026-12-24 11:37
+- **Sonuç:** Sürüm belgeleri hazır; onay, VERSION, CI, etiket ve push kullanıcıyı bekliyor
+- **Kanıt:** surum: yalnız onay ve numara eksik; 19 projede yükseltme denemesi 0 manual; alignment-test TAMAM

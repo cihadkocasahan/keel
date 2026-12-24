@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-24
-- **Son iş:** docs: close the gate review records
+- **Son iş:** docs: prepare the 0.51.0 release plan
 - **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; kitin kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -79,6 +79,7 @@
 - 2026-12-24 — fix: close the push, merge and checkpoint gaps found in review
 - 2026-12-24 — fix: close the second round of gate review findings
 - 2026-12-24 — docs: close the gate review records
+- 2026-12-24 — docs: prepare the 0.51.0 release plan
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
