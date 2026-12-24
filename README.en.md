@@ -55,11 +55,11 @@ The topology shows the **places**, the flow shows the **movement** through them.
 
 | Level | What it holds | Link to the level above |
 |---|---|---|
-| **1. Kit** | The originals of the rules, templates, skills and commands | The top: changes are made here first |
-| **2. Computer** | The `keel` command, skills shared by agent tools, your commit identity | `install` sets it up from the kit |
-| **3. Project** | Its own copy of the kit, plus its code, status and decisions | `init` creates it, `upgrade` refreshes it |
-| **4. Session** | The files one agent has claimed; a separate branch and folder when working in parallel | Recorded in the project, merged back into the work branch such as `develop` |
-| **5. Work** | The written request, the queued item and the commits linked to them | Every commit links to a request |
+| **1.&nbsp;Kit** | The originals of the rules, templates, skills and commands | The top: changes are made here first |
+| **2.&nbsp;Computer** | The `keel` command, skills shared by agent tools, your commit identity | `install` sets it up from the kit |
+| **3.&nbsp;Project** | Its own copy of the kit, plus its code, status and decisions | `init` creates it, `upgrade` refreshes it |
+| **4.&nbsp;Session** | The files one agent has claimed; a separate branch and folder when working in parallel | Recorded in the project, merged back into the work branch such as `develop` |
+| **5.&nbsp;Work** | The written request, the queued item and the commits linked to them | Every commit links to a request |
 
 **A project has three owners.** This is why an upgrade does not overwrite what you wrote:
 
@@ -82,12 +82,12 @@ The topology shows the **places**, the flow shows the **movement** through them.
 
 | Step | What happens | Command |
 |---|---|---|
-| **1. Open** | The agent reads the status, unfinished work and gaps | `keel session open --task "<request>"` |
-| **2. Plan** | What you asked and what was understood are written down, and the work is queued | `kit.mjs talimat add` · `queue add` · `queue start` |
-| **3. Build** | Code, tests and docs change together; the test run leaves evidence | `kit.mjs adim kos -- <test>` |
-| **4. Commit** | All gates are checked at once; nothing is committed while something is missing | `kit.mjs checkpoint` |
-| **5. Close** | The request is closed, status and handoff are written, the work branch goes to the local remote | `kit.mjs kapat` |
-| **6. Release** | A version is proposed; with your approval it is merged into `master` and tagged | `kit.mjs surum` · `sprint close <NNN>` |
+| **1.&nbsp;Open** | The agent reads the status, unfinished work and gaps | `keel session open --task "<request>"` |
+| **2.&nbsp;Plan** | What you asked and what was understood are written down, and the work is queued | `kit.mjs talimat add` · `queue add` · `queue start` |
+| **3.&nbsp;Build** | Code, tests and docs change together; the test run leaves evidence | `kit.mjs adim kos -- <test>` |
+| **4.&nbsp;Commit** | All gates are checked at once; nothing is committed while something is missing | `kit.mjs checkpoint` |
+| **5.&nbsp;Close** | The request is closed, status and handoff are written, the work branch goes to the local remote | `kit.mjs kapat` |
+| **6.&nbsp;Release** | A version is proposed; with your approval it is merged into `master` and tagged | `kit.mjs surum` · `sprint close <NNN>` |
 
 Work that fails step 4 returns to step 3. Small work may skip step 2 with a stated reason, up to 100 lines of code. Steps 1–5 run for every piece of work, step 6 only when you publish.
 

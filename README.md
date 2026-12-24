@@ -57,11 +57,11 @@ Topoloji düzenin **yerini**, akış o yerde olan **hareketi** gösterir. İkisi
 
 | Basamak | Ne taşır | Üstüyle bağı |
 |---|---|---|
-| **1. Kit** | Kuralların, şablonların, skill'lerin ve komutların aslı | En üst: değişiklik önce burada yapılır |
-| **2. Bilgisayar** | `keel` komutu, ajan araçlarının ortak skill'leri, commit kimliğin | `install` kitten kurar |
-| **3. Proje** | Kitin kendi kopyası, projenin kodu, durumu ve kararları | `init` kurar, `upgrade` yeniler |
-| **4. Oturum** | Bir ajanın üstlendiği dosyalar; paralel çalışırken ayrı dal ve klasör | Kaydı projede durur, işi `develop` gibi iş dalına döner |
-| **5. İş** | Yazılı istek, sıradaki iş ve ona bağlı commit'ler | Her commit bir isteğe bağlanır |
+| **1.&nbsp;Kit** | Kuralların, şablonların, skill'lerin ve komutların aslı | En üst: değişiklik önce burada yapılır |
+| **2.&nbsp;Bilgisayar** | `keel` komutu, ajan araçlarının ortak skill'leri, commit kimliğin | `install` kitten kurar |
+| **3.&nbsp;Proje** | Kitin kendi kopyası, projenin kodu, durumu ve kararları | `init` kurar, `upgrade` yeniler |
+| **4.&nbsp;Oturum** | Bir ajanın üstlendiği dosyalar; paralel çalışırken ayrı dal ve klasör | Kaydı projede durur, işi `develop` gibi iş dalına döner |
+| **5.&nbsp;İş** | Yazılı istek, sıradaki iş ve ona bağlı commit'ler | Her commit bir isteğe bağlanır |
 
 **Projenin içinde üç sahip vardır.** Yükseltme bu ayrım sayesinde senin yazdığını ezmez:
 
@@ -86,14 +86,14 @@ Topoloji düzenin **yerini**, akış o yerde olan **hareketi** gösterir. İkisi
 
 | Adım | Ne olur | Komut |
 |---|---|---|
-| **1. Açılış** | Ajan durumu, yarım kalan işi ve eksikleri okur | `keel session open --task "<istek>"` |
-| **2. Plan** | Ne istediğin ve ne anlaşıldığı yazılır, iş sıraya girer | `kit.mjs talimat add` · `queue add` · `queue start` |
-| **3. Yapım** | Kod, test ve belge birlikte değişir; test kanıt bırakarak koşar | `kit.mjs adim kos -- <test>` |
-| **4. Commit** | Bütün kapılar bir kerede denetlenir, eksik varsa commit atılmaz | `kit.mjs checkpoint` |
-| **5. Kapanış** | İstek kapatılır, durum ve devir notu yazılır, iş dalı yerel depoya gider | `kit.mjs kapat` |
-| **6. Sürüm** | Numara önerilir; onayınla `master`'a birleşir ve etiketlenir | `kit.mjs surum` · `sprint close <NNN>` |
+| **1.&nbsp;Açılış** | Ajan durumu, yarım kalan işi ve eksikleri okur | `keel session open --task "<istek>"` |
+| **2.&nbsp;Plan** | Ne istediğin ve ne anlaşıldığı yazılır, iş sıraya girer | `kit.mjs talimat add` · `queue add` · `queue start` |
+| **3.&nbsp;Yapım** | Kod, test ve belge birlikte değişir; test kanıt bırakarak koşar | `kit.mjs adim kos -- <test>` |
+| **4.&nbsp;Commit** | Bütün kapılar bir kerede denetlenir, eksik varsa commit atılmaz | `kit.mjs checkpoint` |
+| **5.&nbsp;Kapanış** | İstek kapatılır, durum ve devir notu yazılır, iş dalı yerel depoya gider | `kit.mjs kapat` |
+| **6.&nbsp;Sürüm** | Numara önerilir; onayınla `master`'a birleşir ve etiketlenir | `kit.mjs surum` · `sprint close <NNN>` |
 
-4. adımdan geçmeyen iş 3. adıma döner. Küçük iş 2. adımı gerekçeyle atlayabilir, ama en çok 100 kod satırında. 1–5 her iş için, 6 yalnız yayımlarken döner.
+Commit adımından geçmeyen iş yapıma döner. Küçük iş plan adımını gerekçeyle atlayabilir, ama en çok 100 kod satırında. İlk beş adım her iş için, sürüm adımı yalnız yayımlarken çalışır.
 
 Üç şey hep senindir: geri alınamaz işlemler, internetteki depoya gönderim ve sürüm onayı.
 
