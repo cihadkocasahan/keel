@@ -82,3 +82,14 @@
 - **Mod:** tek ajan — tek kapsam
 - **Sonuç:** kit→keel tam geçişi develop'da (4ca699f): keel.mjs kanonik, kit.mjs shim; lock/blok/künye/env alanları çift adla okunur; migrations/0.52.0.mjs eski proje metinlerini çevirir; sürüm 0.52.0
 - **Kanıt:** npm test 386/386; verify --strict 0 FAIL 0 WARN
+
+## T-20261224-17 · bitti
+
+- **Tarih:** 2026-12-24
+- **Söylenen:** v0.52.0'i keel surum akisiyla yayinla: sprint 009'u ac, linux testini yesile cevir, sprint close ile v0.52.0 etiketi at
+- **Anlaşılan:** Goc acik (kit→keel, T-20261224-16); kalan is sprint kapanis kapilari: INDEX bayatligi ve surum onayi
+- **Plan:** INDEX tazele, linux npm test yesil, sprint close 009 --tag v0.52.0
+- **Bitti ölçütü:** v0.52.0 etiketi master'da, iki uzak depoda
+- **Mod:** tek ajan — tek kapsam
+- **Sonuç:** INDEX.md tazelendi (sprint-009 satiri); linux npm test 385/0/1 yesil @75f2524; sprint close 009 ile v0.52.0 kapaniyor
+- **Kanıt:** linux: YEŞİL; verify --strict 0 FAIL; ~20 proje 0.52.0 upgrade
