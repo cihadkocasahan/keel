@@ -84,6 +84,13 @@
       ],
       "tag": "v0.50.1",
       "kanit": "CI: 51339081694 (15b2989) iki işte yeşil; yükseltme: v0.50.0 full proje 0.50.1'e, 0 FAIL; inceleme: bağımsız ajan, engel yok, bulgular düzeltildi (15b2989), düzeltmeler yalnız testle doğrulandı; linux: 347/347; windows: 347/347"
+    },
+    {
+      "no": "008",
+      "file": "docs/sprint-008.md",
+      "status": "open",
+      "openedAt": "2026-12-24T11:39:53",
+      "strategy": "develop-master"
     }
   ]
 }

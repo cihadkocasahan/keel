@@ -1,7 +1,7 @@
 # CONTEXT — keel
 
 > Canlı durum dosyası. Her oturum açılışında okunur, her dilim kapanışında güncellenir.
-> Son güncelleme: 2026-12-24 · Sürüm: 0.50.1
+> Son güncelleme: 2026-12-24 · Sürüm: 0.51.0
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->

@@ -123,3 +123,13 @@
 - **Sohbet:** fbf5fa9a · 2026-12-24 11:37
 - **Sonuç:** Sürüm belgeleri hazır; onay, VERSION, CI, etiket ve push kullanıcıyı bekliyor
 - **Kanıt:** surum: yalnız onay ve numara eksik; 19 projede yükseltme denemesi 0 manual; alignment-test TAMAM
+
+## T-20261224-10 · açık
+
+- **Tarih:** 2026-12-24
+- **Söylenen:** Onaylıyorum, çıkar: develop'u gönder, CI yeşilse master'a birleştirip etiketle ve ikisini gönder
+- **Anlaşılan:** v0.51.0 çıksın; CI kırmızıysa dur ve bildir
+- **Plan:** develop push, CI, sprint close 008, master ve etiket push
+- **Bitti ölçütü:** v0.51.0 etiketi iki uzak depoda, CI yeşil
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** fbf5fa9a · 2026-12-24 11:39

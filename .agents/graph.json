@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 51,
+  "queueLastId": 52,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -648,6 +648,13 @@
       "path": ".agents/queue.md"
     },
     {
+      "id": "Q-052",
+      "type": "queue",
+      "title": "v0.51.0 sürümünü çıkar",
+      "status": "active",
+      "path": ".agents/queue.md"
+    },
+    {
       "id": "SPR-001",
       "type": "sprint",
       "title": "SPR-001 · Her commit hangi oturumun ve işin olduğunu taşır; yarım kalan ve sahipsiz iş `open` açılışında görünür ve karar ister.",
@@ -700,7 +707,7 @@
       "id": "SPR-008",
       "type": "sprint",
       "title": "SPR-008 · v0.51.0 sürümü kullanıcı onayıyla ve iki sistemde yeşil testle çıkar.",
-      "status": "planned",
+      "status": "open",
       "path": "docs/sprint-008.md"
     }
   ],
