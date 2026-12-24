@@ -1,6 +1,6 @@
 // mode.mjs — proje modu (arketip): projenin türüne göre paket, rol, kapı, doküman, sürüm çıktısı ve keşif soruları.
-// Her mod tek dosyadır: kitte `modes/<id>.json`, lite projede `.agents/modes/<id>.json`. Yeni tür = yeni dosya.
-//   node scripts/kit.mjs mode [--root <proje>] [--set <id>|auto] [--json]
+// Her mod tek dosyadır: Keel’de `modes/<id>.json`, lite projede `.agents/modes/<id>.json`. Yeni tür = yeni dosya.
+//   node scripts/keel.mjs mode [--root <proje>] [--set <id>|auto] [--json]
 // Seçim künyede `mode` alanıdır; yoksa projeden algılanır (profile.mjs → projectKind). Modu project-workflow kapılara,
 // keşif görüşmesi (discovery) soruya çevirir.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -43,8 +43,8 @@ export function validateMode(m) {
 const readCard = (root) => { try { return readJson(path.join(root, 'agent.config.json')); } catch { return null; } };
 
 // Projenin modu: künyedeki seçim, yoksa algılanan. { id, source: 'card'|'detected', detected, mode }
-export function resolveMode(root, { modes = null, kitRoot = null } = {}) {
-  const all = modes ?? (Object.keys(loadModes(root)).length ? loadModes(root) : (kitRoot ? loadModes(kitRoot) : {}));
+export function resolveMode(root, { modes = null, keelRoot = null } = {}) {
+  const all = modes ?? (Object.keys(loadModes(root)).length ? loadModes(root) : (keelRoot ? loadModes(keelRoot) : {}));
   const kind = projectProfile(root).projectKind;
   const detected = Object.values(all).find((m) => (m.match?.projectKind ?? []).includes(kind))?.id ?? (all.generic ? 'generic' : null);
   const chosen = String(readCard(root)?.mode ?? '').trim();
@@ -52,8 +52,8 @@ export function resolveMode(root, { modes = null, kitRoot = null } = {}) {
   return { id, source: chosen && all[chosen] ? 'card' : 'detected', detected, projectKind: kind, mode: id ? all[id] : null, unknownChoice: chosen && !all[chosen] ? chosen : null };
 }
 
-export function runModeCli({ root, set = '', asJson = false, kitRoot = null, log = console.log, err = console.error }) {
-  const modes = Object.keys(loadModes(root)).length ? loadModes(root) : loadModes(kitRoot ?? root);
+export function runModeCli({ root, set = '', asJson = false, keelRoot = null, log = console.log, err = console.error }) {
+  const modes = Object.keys(loadModes(root)).length ? loadModes(root) : loadModes(keelRoot ?? root);
   if (!Object.keys(modes).length) { err('mode: mod tanımı bulunamadı (modes/ ya da .agents/modes/)'); return 2; }
   for (const m of Object.values(modes)) {
     const e = validateMode(m);
@@ -78,12 +78,12 @@ export function runModeCli({ root, set = '', asJson = false, kitRoot = null, log
   }
   log(`Mod: ${m.id} — ${m.label} (${r.source === 'card' ? 'künyede seçili' : 'algılandı'}; tür ${r.projectKind}${r.detected !== r.id ? `, algılanan ${r.detected}` : ''})`);
   if (r.unknownChoice) log(`  UYARI: künyedeki mod "${r.unknownChoice}" tanımlı değil; algılanan kullanıldı`);
-  log(`  Paketler: ${m.packs.join(', ') || '-'}${missingPacks.length ? ` · künyede eksik: ${missingPacks.join(', ')} (kit.mjs packs --add ${missingPacks.join(',')})` : ''}`);
+  log(`  Paketler: ${m.packs.join(', ') || '-'}${missingPacks.length ? ` · künyede eksik: ${missingPacks.join(', ')} (keel.mjs packs --add ${missingPacks.join(',')})` : ''}`);
   log(`  Roller: ${m.roles.map((x) => `${x.id}${x.review ? ' (inceleyici)' : ''}`).join(', ')}`);
   for (const g of m.gates) log(`  Kapı [${g.stage}] ${g.id}: ${g.command}`);
   if (m.docs?.length) log(`  Dokümanlar: ${m.docs.join(', ')}`);
   log(`  Sürüm çıktısı: ${m.release.artifact}`);
-  log(`  Keşif soruları: ${m.discovery.length} (kit.mjs discover)`);
-  log(`  Diğer modlar: ${Object.keys(modes).filter((k) => k !== m.id).join(', ')} — değiştirmek: kit.mjs mode --set <id> | auto`);
+  log(`  Keşif soruları: ${m.discovery.length} (keel.mjs discover)`);
+  log(`  Diğer modlar: ${Object.keys(modes).filter((k) => k !== m.id).join(', ')} — değiştirmek: keel.mjs mode --set <id> | auto`);
   return 0;
 }

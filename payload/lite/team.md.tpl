@@ -27,6 +27,6 @@ Gorev kimligi, kapsami, siradaki adimi ve dogrulama ciktisini devret.
 
 ## 5. Kalite kapilari
 <!-- @id:GATES @required:true -->
-- Review: `node scripts/kit.mjs project-workflow verify --stage Review --revision <git rev-parse HEAD> --evidence evidence/review.json` → kapsam, doğrulama ve bağımsız inceleme kaydı
-- Release: `node scripts/kit.mjs project-workflow verify --stage Release --revision <git rev-parse HEAD> --evidence evidence/release.json` → ilgili kabul kanıtı ve aynı revizyon
+- Review: `node scripts/keel.mjs project-workflow verify --stage Review --revision <git rev-parse HEAD> --evidence evidence/review.json` → kapsam, doğrulama ve bağımsız inceleme kaydı
+- Release: `node scripts/keel.mjs project-workflow verify --stage Release --revision <git rev-parse HEAD> --evidence evidence/release.json` → ilgili kabul kanıtı ve aynı revizyon
 <!-- @end -->

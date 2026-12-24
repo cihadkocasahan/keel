@@ -1,9 +1,9 @@
-// workspace.mjs — ajan çalışma alanı `.agentwork/` (kit ve her projede aynı ad, aynı iç düzen; git dışı).
-// Kitin ve projelerin bütün geçici, yerel ve arşiv işi buraya gider; ürün kodu ve kit dosyaları buraya girmez.
+// workspace.mjs — ajan çalışma alanı `.agentwork/` (keel ve her projede aynı ad, aynı iç düzen; git dışı).
+// Keel’in ve projelerin bütün geçici, yerel ve arşiv işi buraya gider; ürün kodu ve keel dosyaları buraya girmez.
 //   memory/         yerel bellek notları (checkpoint, memory-sink)
 //   worktrees/      paralel oturum çalışma ağaçları (ADR 0025)
 //   workflow-runs/  iş akışı kayıtları (workflow.mjs)
-//   archive/        yükseltmede ezilen ya da kitten kalkan dosyalar (sürüm başına klasör, ARCHIVE.md listesi)
+//   archive/        yükseltmede ezilen ya da Keel’den kalkan dosyalar (sürüm başına klasör, ARCHIVE.md listesi)
 //   ref/            kullanıcının verdiği referans malzeme (dış repo kopyası, örnek çıktı)
 //   sohbet/         sohbet dökümleri (sohbet.mjs, ADR 0036); yalnız bu bilgisayarda
 //   tmp/            ara derleme, deneme çıktısı; silinebilir
@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 export const AGENTWORK = '.agentwork';
-// Eski ad (kit < 0.43.0). Göç (migrations/0.43.0.mjs) klasörü yeni ada taşır; taramalar ikisini de atlar.
+// Eski ad (keel < 0.43.0). Göç (migrations/0.43.0.mjs) klasörü yeni ada taşır; taramalar ikisini de atlar.
 export const LEGACY_WORKDIR = '.zwork';
 export const WORK_DIRS = Object.freeze({
   memory: 'memory',
@@ -37,20 +37,20 @@ export const workRel = (key, ...rest) => [AGENTWORK, WORK_DIRS[key], ...rest].fi
 
 export const WORKSPACE_README = `# .agentwork — ajan çalışma alanı
 
-Bu klasör kit tarafından yönetilir, git dışıdır ve her projede aynı düzendedir.
+Bu klasör keel tarafından yönetilir, git dışıdır ve her projede aynı düzendedir.
 
 | Klasör | İçerik |
 |---|---|
 | \`memory/\` | Yerel bellek notları (checkpoint) |
 | \`worktrees/\` | Paralel oturum çalışma ağaçları |
 | \`workflow-runs/\` | İş akışı kayıtları |
-| \`archive/\` | Yükseltmede ezilen ya da kitten kalkan dosyalar; her yükseltme ayrı klasör, içinde \`ARCHIVE.md\` |
+| \`archive/\` | Yükseltmede ezilen ya da Keel’den kalkan dosyalar; her yükseltme ayrı klasör, içinde \`ARCHIVE.md\` |
 | \`ref/\` | Kullanıcının verdiği referans malzeme |
 | \`sohbet/\` | Sohbet dökümleri; özetleri docs/sohbet altında |
 | \`tmp/\` | Ara derleme ve deneme çıktısı; silinebilir |
 
 Buraya sır, token, parola ve gerçek kişisel veri konmaz. Kişisel veri projenin git dışı \`.local/\` klasöründe durur.
-Bu dosyayı elle değiştirme; kit her yükseltmede yeniden yazar.
+Bu dosyayı elle değiştirme; keel her yükseltmede yeniden yazar.
 `;
 
 // README'yi yazar (yoksa ya da farklıysa). Klasörleri önceden açmaz; her komut kendi alt klasörünü gerektiğinde açar.

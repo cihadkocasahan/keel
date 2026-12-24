@@ -1,21 +1,21 @@
-// rebuild.test.mjs — kit.mjs rebuild (eski rebuild-project.ps1) ve production-converge (eski production-converge.ps1).
-// Geçici bir kit kopyasında tarifli bir proje kurar; tariften yeniden üretimi ve tekrar üretimin aynılığını sınar.
+// rebuild.test.mjs — keel.mjs rebuild (eski rebuild-project.ps1) ve production-converge (eski production-converge.ps1).
+// Geçici bir keel kopyasında tarifli bir proje kurar; tariften yeniden üretimi ve tekrar üretimin aynılığını sınar.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { copyKit } from '../scripts/lib/flow-test.mjs';
+import { copyKeel } from '../scripts/lib/flow-test.mjs';
 import { alignmentAnswers } from '../scripts/lib/alignment-test.mjs';
 import { initFullProject } from '../scripts/lib/init-full.mjs';
 import { rebuildProject, productionConverge, artifactHash } from '../scripts/lib/rebuild.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const quiet = () => {};
 
-async function recipeKit(tmp) {
-  const root = copyKit(kit, path.join(tmp, 'kit'));
+async function recipeKeel(tmp) {
+  const root = copyKeel(keel, path.join(tmp, 'keel'));
   const proj = path.join(root, 'projects/tarif-demo');
   const recipe = path.join(proj, 'recipe');
   mkdirSync(recipe, { recursive: true });
@@ -23,7 +23,7 @@ async function recipeKit(tmp) {
   const r = await initFullProject(root, { name: 'Tarif Demo', target: proj, answers: path.join(recipe, 'project.json'), nonInteractive: true, log: quiet });
   assert.equal(r.fail, 0);
   writeFileSync(path.join(recipe, 'prd.json'), JSON.stringify({
-    PROJECT_NAME: 'Tarif Demo', OWNER: 'Test', DATE: '2026-12-12', PROBLEM: 'Tekrar üretim sınanır.', USERS: '- Kit bakımcısı',
+    PROJECT_NAME: 'Tarif Demo', OWNER: 'Test', DATE: '2026-12-12', PROBLEM: 'Tekrar üretim sınanır.', USERS: '- Keel bakımcısı',
     SUCCESS: '- Aynı tarif aynı çıktı', SCOPE_IN: '- Tarif', SCOPE_OUT: '- Ürün kodu', FR_LIST: '- FR1: üret', NFR_LIST: '- NFR1: deterministik',
     RISKS: '- Yok', OPEN_QUESTIONS: '- [?] (yok)',
   }, null, 2));
@@ -39,9 +39,9 @@ async function recipeKit(tmp) {
 }
 
 test('rebuild: plan, güvenlik, geçici hedefe ve yerinde yeniden üretim', async () => {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-rebuild-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-rebuild-'));
   try {
-    const { root, proj } = await recipeKit(tmp);
+    const { root, proj } = await recipeKeel(tmp);
     const plan = [];
     assert.equal(await rebuildProject(root, { project: 'projects/tarif-demo', dryRun: true }, (l) => plan.push(l)), 0);
     assert.ok(plan.some((l) => l.includes('fill : prd → docs/prd.md')));
@@ -64,14 +64,14 @@ test('rebuild: plan, güvenlik, geçici hedefe ve yerinde yeniden üretim', asyn
 });
 
 test('production-converge: tarif yoksa atlar; iki tur aynı çıktı', async () => {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-prodconv-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-prodconv-'));
   try {
-    const empty = copyKit(kit, path.join(tmp, 'bos'));
+    const empty = copyKeel(keel, path.join(tmp, 'bos'));
     const skip = [];
     assert.equal(await productionConverge(empty, {}, (l) => skip.push(l)), 0);
     assert.ok(skip.some((l) => l.includes('atlandı')));
 
-    const { root, proj } = await recipeKit(tmp);
+    const { root, proj } = await recipeKeel(tmp);
     const before = artifactHash(proj);
     const lines = [];
     assert.equal(await productionConverge(root, { runs: 2 }, (l) => lines.push(l)), 0, lines.join('\n'));

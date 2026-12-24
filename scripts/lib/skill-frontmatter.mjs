@@ -1,10 +1,10 @@
 // skill-frontmatter.mjs — SKILL.md başlığını açık Agent Skills standardına göre denetler ve dönüştürür.
 // Standart (Claude Code, Codex, Antigravity, Kiro … aynı biçimi okur): üst düzeyde yalnız name, description,
-// license, compatibility, metadata, allowed-tools. Kitin sürüm ve kaynak alanları `metadata:` altında durur.
+// license, compatibility, metadata, allowed-tools. Keel’in sürüm ve kaynak alanları `metadata:` altında durur.
 //   name         küçük harf, rakam ve tire; en çok 64 karakter; klasör adıyla aynı
 //   description  boş değil, en çok 1024 karakter
 export const ALLOWED_KEYS = Object.freeze(['name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools']);
-export const KIT_META_KEYS = Object.freeze(['version', 'updated', 'based_on']);
+export const KEEL_META_KEYS = Object.freeze(['version', 'updated', 'based_on']);
 const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 // Başlık bloğunun satırları ve gövdenin başladığı indeks; başlık yoksa null.
@@ -48,7 +48,7 @@ export function checkSkillFrontmatter(text, dirName) {
   return issues;
 }
 
-// Üst düzeydeki kit alanlarını (version, updated, based_on) metadata: altına taşır. Değişiklik yoksa aynı metni döner.
+// Üst düzeydeki keel alanlarını (version, updated, based_on) metadata: altına taşır. Değişiklik yoksa aynı metni döner.
 // Her satırın kendi satır sonu korunur (karışık CRLF/LF dosyada da yalnız başlık satırları değişir).
 export function toStandardFrontmatter(text) {
   const raw = text.split(/(?<=\n)/);
@@ -63,7 +63,7 @@ export function toStandardFrontmatter(text) {
   const kept = [];
   for (const line of raw.slice(1, end)) {
     const m = bare(line).match(/^([A-Za-z_][A-Za-z0-9_-]*):\s?(.*)$/);
-    if (m && KIT_META_KEYS.includes(m[1])) moved.push(`  ${m[1]}: ${m[2]}`.trimEnd() + eol);
+    if (m && KEEL_META_KEYS.includes(m[1])) moved.push(`  ${m[1]}: ${m[2]}`.trimEnd() + eol);
     else kept.push(line);
   }
   if (!moved.length) return text;

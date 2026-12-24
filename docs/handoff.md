@@ -1,44 +1,44 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — Keel
 
-- **Tarih:** 2026-12-24
-- **Son iş:** [milestone sprint-008] chore: close sprint 008
-- **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; kitin kendi kapıları açık (`sdlc.enforce`).
+- **Tarih:** 2026-12-25
+- **Son iş:** [milestone sprint-009] chore: close sprint 009
+- **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; Keel'in kendi kapıları açık (`sdlc.enforce`).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
-- `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `kit.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.
-- Projeden yükseltme: `util.mjs` `findKit`/`isKitRoot`/`kitVersionAt`/`versionNewer`; `kit.mjs` projede `upgrade`/`adopt` kitte çalıştırır (`viaKit`); kitteki `upgrade` CLI kilitsiz projede `adopt`; `open` `Kit güncellemesi` satırı; yönetilen blokta yükseltme komutu; `project-bootstrap` Mod D, `session-bootstrap` adım 5–6; `tests/self-upgrade.test.mjs`.
-- Dilim 5: `.gitkeep` dosyaları silindi, `/projects/` ve `/kits/` `.gitignore`'da; `sync-kit.ps1` lite dalı `kit.mjs upgrade|adopt --json` çağırıp özetler, `-DryRun` fark varsa 2; `upgrade.mjs` planı `index` alanı taşır ve uygularken `INDEX.md`'yi üretir; `index.mjs` kopya bölümü ve `projects/`, `kits/` satırları kalktı; CI kopya döngüleri kalktı; ADR 0001/0006 durum satırı 0016'ya bağlandı.
-- Dilim 4: `scripts/lib/adopt.mjs` + `kit.mjs adopt`; `upgrade.mjs` verilen kilit ve AGENTS metniyle plan çıkarabiliyor (adopt dry-run); `manifest.mjs` `liteTransform`; fikstür `tests/fixtures/lite-0.34.0` ve `tests/adopt.test.mjs` (5 test); CI `fetch-depth: 0`.
-- Dilim 3: `scripts/lib/upgrade.mjs` + `kit.mjs upgrade`; `migrations/0.35.0.mjs` (proje metinlerinde yol çevirisi, `align.mjs` `rewriteProjectText`); kilit ve künye yazımı; `tests/upgrade.test.mjs` (karar tablosu, dry-run, ret durumları, CLI). 0.34.0 kitle kurulmuş kilitli proje yükseltildi: 74 değişiklik, 2 manual, `verify` TAMAM, ikinci çalıştırma yalnız manual satırlarını gösterdi.
-- Dilim 2b son kısım: yük şeması 2 (`lite.files` hedef → kaynak, `lite.retired`); lite kopya `.agents/bin/`; projeye giden `.md` metinlerinde kit yolları çevrilir; `AGENTS.md` yönetilen blok (`payload/lite/agents-block.md.tpl`, `scripts/lib/block.mjs`); `migrateLayout` eski düzeni taşır; `kit.mjs memory-sink`; `index.ps1` ince sarmalayıcı, `tests/index-parity.ps1` kalktı; `sync-kit.ps1` lite kopyaları Node'a devreder. Eski düzende kurulan bir proje taşındı ve `verify` TAMAM verdi.
-- Dilim 2b üçüncü kısım: `kit.mjs doc-check|docs-site|session-retro|project-workflow`; dört `.ps1` ince sarmalayıcı, çıktıları eski PowerShell sürümüyle karşılaştırıldı; `context close`, `checkpoint` ve `init --docs` PowerShell başlatmıyor (yalnız `memory-sink` kaldı); 10 yeni Node testi (toplam 52).
-- Dilim 2b ikinci kısım: `kit.mjs session|checkpoint|context`; `session.ps1`, `checkpoint.ps1`, `sync-context.ps1` ince sarmalayıcı (argümanlar tek base64 JSON olarak geçer); proje kilidi Node'da geçici klasörde; `_lib.ps1`'den dört yardımcı kalktı; 16 yeni Node testi (toplam 42).
-- Dilim 2b ilk kısım: `payload/payload.json` + `payload/lite/*.tpl`; `kit.mjs init --align` mevcut projeyi hizalar ve hizalama kaydını yazar; `init-project.ps1` lite her durumda Node'a devreder; `-Legacy` ve `tests/init-parity.ps1` kalktı, `tests/init.test.mjs` eklendi; full init ekibi `kit.mjs workflow-init` ile yazar.
+- `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `keel.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.
+- Projeden yükseltme: `util.mjs` `findKeel`/`isKeelRoot`/`keelVersionAt`/`versionNewer`; `keel.mjs` projede `upgrade`/`adopt` Keel'de çalıştırır (`viaKeel`); Keel'deki `upgrade` CLI kilitsiz projede `adopt`; `open` `Keel güncellemesi` satırı; yönetilen blokta yükseltme komutu; `project-bootstrap` Mod D, `session-bootstrap` adım 5–6; `tests/self-upgrade.test.mjs`.
+- Dilim 5: `.gitkeep` dosyaları silindi, `/projects/` ve `/keels/` `.gitignore`'da; `sync-keel.ps1` lite dalı `keel.mjs upgrade|adopt --json` çağırıp özetler, `-DryRun` fark varsa 2; `upgrade.mjs` planı `index` alanı taşır ve uygularken `INDEX.md`'yi üretir; `index.mjs` kopya bölümü ve `projects/`, `keels/` satırları kalktı; CI kopya döngüleri kalktı; ADR 0001/0006 durum satırı 0016'ya bağlandı.
+- Dilim 4: `scripts/lib/adopt.mjs` + `keel.mjs adopt`; `upgrade.mjs` verilen kilit ve AGENTS metniyle plan çıkarabiliyor (adopt dry-run); `manifest.mjs` `liteTransform`; fikstür `tests/fixtures/lite-0.34.0` ve `tests/adopt.test.mjs` (5 test); CI `fetch-depth: 0`.
+- Dilim 3: `scripts/lib/upgrade.mjs` + `keel.mjs upgrade`; `migrations/0.35.0.mjs` (proje metinlerinde yol çevirisi, `align.mjs` `rewriteProjectText`); kilit ve künye yazımı; `tests/upgrade.test.mjs` (karar tablosu, dry-run, ret durumları, CLI). 0.34.0 Keel'le kurulmuş kilitli proje yükseltildi: 74 değişiklik, 2 manual, `verify` TAMAM, ikinci çalıştırma yalnız manual satırlarını gösterdi.
+- Dilim 2b son kısım: yük şeması 2 (`lite.files` hedef → kaynak, `lite.retired`); lite kopya `.agents/bin/`; projeye giden `.md` metinlerinde Keel yolları çevrilir; `AGENTS.md` yönetilen blok (`payload/lite/agents-block.md.tpl`, `scripts/lib/block.mjs`); `migrateLayout` eski düzeni taşır; `keel.mjs memory-sink`; `index.ps1` ince sarmalayıcı, `tests/index-parity.ps1` kalktı; `sync-keel.ps1` lite kopyaları Node'a devreder. Eski düzende kurulan bir proje taşındı ve `verify` TAMAM verdi.
+- Dilim 2b üçüncü kısım: `keel.mjs doc-check|docs-site|session-retro|project-workflow`; dört `.ps1` ince sarmalayıcı, çıktıları eski PowerShell sürümüyle karşılaştırıldı; `context close`, `checkpoint` ve `init --docs` PowerShell başlatmıyor (yalnız `memory-sink` kaldı); 10 yeni Node testi (toplam 52).
+- Dilim 2b ikinci kısım: `keel.mjs session|checkpoint|context`; `session.ps1`, `checkpoint.ps1`, `sync-context.ps1` ince sarmalayıcı (argümanlar tek base64 JSON olarak geçer); proje kilidi Node'da geçici klasörde; `_lib.ps1`'den dört yardımcı kalktı; 16 yeni Node testi (toplam 42).
+- Dilim 2b ilk kısım: `payload/payload.json` + `payload/lite/*.tpl`; `keel.mjs init --align` mevcut projeyi hizalar ve hizalama kaydını yazar; `init-project.ps1` lite her durumda Node'a devreder; `-Legacy` ve `tests/init-parity.ps1` kalktı, `tests/init.test.mjs` eklendi; full init ekibi `keel.mjs workflow-init` ile yazar.
 - Dilim 2a: `7b868a5` (INDEX Node'da), `c4fd6c6` (lite init Node'da, ortak lite şablonları, bugün `payload/lite/*.tpl`), ardından CI düzeltmesi (INDEX `docs/team` satırı, Node 22), `init-project.ps1` varsayılanı lite + Node'a devir, `tests/init-parity.ps1` (boş, Rust, Python, `--git`).
 - Linux `pwsh` 7.7 ile geçenler: verify -Strict, index -Check, flow, project-workflow, alignment, verify-parity, evals, self-test, Node testleri (2b sonrası: 26/26).
-- Geçmiş `67e4fff` ile kit 0.34.0'da temiz başladı; eski 39 commit ve demo projesi depo dışında bundle olarak arşivli.
+- Geçmiş `67e4fff` ile Keel 0.34.0'da temiz başladı; eski 39 commit ve demo projesi depo dışında bundle olarak arşivli.
 - `scripts/workflow.ps1` PowerShell girişi eklendi. Windows PowerShell 5.1’de Init Lite/Full, hizalama ve tırnaklı Türkçe kanıt aktarımı geçti. `List` komutu dış kopyalarda doğrulandı.
 - 12 dış proje doğrulandı (proje adları bilinçli olarak genelleştirildi): lite, full ve eski sürüm örnekleri dahil. Son `DryRun` fark bulmadı.
-- Handoff pilotunda kit ve relay adımları tamamlandı. Node testleri 4/4, Init Lite/Full, hizalama, yeniden üretim ve MCP sorgusu geçti.
+- Handoff pilotunda Keel ve relay adımları tamamlandı. Node testleri 4/4, Init Lite/Full, hizalama, yeniden üretim ve MCP sorgusu geçti.
 - 2026-12-12 — feat: separate clones share sessions through a remote ref and session branches (ADR 0026)
 - 2026-12-13 — fix: stop leaking team gate ledger into new projects; harden mem0 stdio spawn and tmp cleanup on Windows
 - 2026-12-17 — chore: LF satır sonu, `.editorconfig` projelere seed; develop → master merge
 - 2026-12-17 — feat: generated link graph for queue, sprint, ADR and spec (ADR 0029)
 - 2026-12-17 — feat: encoding integrity gate with baseline for existing debt (ADR 0030)
 - 2026-12-17 — feat: release build size standard per stack (ADR 0031)
-- 2026-12-17 — feat: rename the kit to Keel with legacy name compatibility (ADR 0032)
-- 2026-12-17 — fix: full init skips the kit's own sprint docs; plan Q-007..Q-011 (ADR 0033)
+- 2026-12-17 — feat: rename the Keel to Keel with legacy name compatibility (ADR 0032)
+- 2026-12-17 — fix: full init skips the Keel's own sprint docs; plan Q-007..Q-011 (ADR 0033)
 - 2026-12-17 — fix: give git calls a 64 MB buffer so large work trees do not break checkpoint
-- 2026-12-17 — 13 proje 0.47.0'a yükseltildi (eski 0.34.0 projelerde commit'siz kit kalıntısı önce ayrı commit'lendi), hepsi Gitea'da; Q-006 kapandı
+- 2026-12-17 — 13 proje 0.47.0'a yükseltildi (eski 0.34.0 projelerde commit'siz Keel kalıntısı önce ayrı commit'lendi), hepsi Gitea'da; Q-006 kapandı
 - 2026-12-17 — chore: session close - all projects on Keel 0.47.0, next Q-007
 - 2026-12-19 — Add shotocr tool: URL/image to OCR text via headless browser + Windows.Media.Ocr
 - 2026-12-19 — shotocr: add --dom and --layout modes, isolate browser profile for reliable headless runs
 - 2026-12-21 — feat: komut-ciktisi-ayristirma skill (base paket; Anthropic cmd-output-parser'ın Node portu); 12 proje upgrade edilip commit'lendi; v0.47.0 tag
 - 2026-12-21 — Public yayın: repo `github.com/cihadkocasahan/keel` (public, MIT); history tek kimlikte, Conventional Commits + `(ADR|SPR|sprint)` referansı standardı; commit-msg hook'u talimat kapısını checkpoint dışına taşıdı (yalnız `sdlc.enforce` açık projelerde)
 - 2026-12-21 — CI düzeltmesi: `.githooks/commit-msg` CRLF → LF (Linux shebang kırılması bootstrap commit'i blokluyordu) + hook'un sdlc koşulsuzluğu giderildi; verify develop+master yeşil
-- 2026-12-22 — feat(kit): committer guard — agents commit as user, not as themselves (ADR 0034)
-- 2026-12-22 — 15 ürün reposu 0.47.0'a yükseltildi; kit dosyaları `kit.lock.json` kümesiyle seçilip `chore(kit): upgrade to 0.47.0` + `kit.lock.json sync` commit'leriyle Gitea'ya push'landı; bir projeye `kit:begin/end` bloğu, bir betiğe BOM eklendi
+- 2026-12-22 — feat(Keel): committer guard — agents commit as user, not as themselves (ADR 0034)
+- 2026-12-22 — 15 ürün reposu 0.47.0'a yükseltildi; Keel dosyaları `keel.lock.json` kümesiyle seçilip `chore(Keel): upgrade to 0.47.0` + `keel.lock.json sync` commit'leriyle Gitea'ya push'landı; bir projeye `keel:begin/end` bloğu, bir betiğe BOM eklendi
 , 15 repodan `github` remote'u kaldırıldı; keel geçmişi (develop+master+3 tag) Conventional Commits İngilizce'ye normalize edilip force-push edildi — tüm SHA'lar değişti, eski clone'lar reset ister
 - 2026-12-22 — `.githooks/commit-msg` ajan imzası/trailer'ı artık uyarı değil commit'i durdurur (ADR 0034 güncellendi); ürünler bir sonraki `upgrade` ile alır; develop → master merge + push
 - 2026-12-22 — docs: session close — committer guard rollout, gitea push, github cleanup, history normalize
@@ -47,8 +47,8 @@
 - 2026-12-22 — feat(sessions): commit traceability trailers, stale-session open report, session resume/show (Q-007, ADR 0033)
 - 2026-12-22 — feat(verify): i18n hardcoded-string WARN rule (Q-015, R38)
 - 2026-12-22 — feat(open): deterministic work-mode decision (Q-010)
-- 2026-12-22 — feat(kit): dirty-write guard for upgrade and adopt, scoped verify gate for selective commits (Q-012, ADR 0035)
-- 2026-12-22 — feat(kit): runtime decision/approval ledger — karar command, onay-scoped critical gate, open list (Q-008)
+- 2026-12-22 — feat(Keel): dirty-write guard for upgrade and adopt, scoped verify gate for selective commits (Q-012, ADR 0035)
+- 2026-12-22 — feat(Keel): runtime decision/approval ledger — karar command, onay-scoped critical gate, open list (Q-008)
 - 2026-12-22 — docs(context): record Q-008 distribution to products
 - 2026-12-22 — feat(session): code-name ids, close-means-push, R14 open-session reminder
 - 2026-12-22 — docs(handoff): close session — queue Q-016, lifecycle distribution note
@@ -80,26 +80,30 @@
 - 2026-12-24 — fix: close the second round of gate review findings
 - 2026-12-24 — docs: close the gate review records
 - 2026-12-24 — docs: prepare the 0.51.0 release plan
-- 2026-12-24 — chore: set the kit version to 0.51.0 and open sprint 008
+- 2026-12-24 — chore: set the Keel version to 0.51.0 and open sprint 008
 - 2026-12-24 — docs: record the ecosystem scan for 0.51.0
 - 2026-12-24 — [milestone sprint-008] chore: close sprint 008
+- 2026-12-24 — docs: record the 0.51.0 release
+- 2026-12-24 — docs: rebuild the README around topology and process flow
+- 2026-12-24 — test: keep keel.mjs subprocesses from writing the real bag trace (Q-047)
+- 2026-12-25 — [milestone sprint-009] chore: close sprint 009
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
 - CHANGELOG'da 0.34.0 ile 0.48.3 arasındaki sürümlerin ayrı başlığı yok; hepsi `[0.48.3]` altında, ara sürüm numaraları maddelerin içinde yazılı.
-- Projelerde kullanıcı kararı bekleyenler: eski `scripts/*.ps1` kit kopyaları (silme adayı), bazı projelerde açık Devin oturumu, `branchStrategy` farkı (master'da çalışılıyor), eski mutlak yol referansı ve başka işle karışık commit'siz çalışma ağaçları (adlar genelleştirildi).
-- Kit eksikleri sırada: Q-013 (bayat sourceKit yolu — Değerlendirilecek), `queue done Q-NNN` aktif işte çalışmıyor.
+- Projelerde kullanıcı kararı bekleyenler: eski `scripts/*.ps1` Keel kopyaları (silme adayı), bazı projelerde açık Devin oturumu, `branchStrategy` farkı (master'da çalışılıyor), eski mutlak yol referansı ve başka işle karışık commit'siz çalışma ağaçları (adlar genelleştirildi).
+- Keel eksikleri sırada: Q-013 (bayat sourceKeel yolu — Değerlendirilecek), `queue done Q-NNN` aktif işte çalışmıyor.
 - Q-016 eklendi (Değerlendirilecek): ölü/sahipsiz yer taraması — codedna dead-code + knip/vulture.
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-İş sırası boş; sıradaki işi kullanıcı seçer.
+Q-050 commit'i sonrası Q-047: testler keel komut izine (.agentwork/bag.json) yazıyor — test izolasyonu.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->
 - Windows’ta dış yol `-Only` ile süzülüyorsa `Resolve-Path` ile normalleştir. Çalıştırma kayıtları yerel `.agentwork/workflow-runs/` dizininde.
 - Bu uygulamanın (Claude desktop) `%APPDATA%`/HKCU yazımları sanallaşır: `install` kullanıcının kendi terminalinde çalışmalı.
-- Satır sonu: depo `* -text`; editör `.editorconfig` ile LF yazar. Windows'ta `core.autocrlf=true` genel ayarı uyarı basabilir, kit deposunda yerel `false`.
+- Satır sonu: depo `* -text`; editör `.editorconfig` ile LF yazar. Windows'ta `core.autocrlf=true` genel ayarı uyarı basabilir, Keel deposunda yerel `false`.
 <!-- @end -->
 
 ## 5. Dosya işaretleri

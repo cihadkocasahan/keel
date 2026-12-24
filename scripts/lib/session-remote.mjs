@@ -1,12 +1,12 @@
 // session-remote.mjs — ayrı klonlardaki oturumlar için uzak dal ve uzak oturum kaydı (ADR 0026).
 //
 // Proje künyesinde `sessionRemote: "<uzak ad>"` varsa (session remote on) oturum kaydı ayrıca uzakta,
-// dal olmayan tek bir başvuruda tutulur: refs/kit/sessions → sessions.json taşıyan commit zinciri.
+// dal olmayan tek bir başvuruda tutulur: refs/keel/sessions → sessions.json taşıyan commit zinciri.
 // Her değişiklik eski uca bağlı yeni bir commit olarak *fast-forward* push edilir; sunucu push'ı eski
 // uç hâlâ aynıysa kabul eder (karşılaştır-değiştir). Reddedilirse kayıt yeniden okunur ve işlem
 // tekrarlanır: ayrı kilit dosyası gerekmez, force-push hiç kullanılmaz.
 //
-// Kit uzakta yalnız iki şeye push eder: bu kayıt başvurusu ve oturumun kendi `feature/...` dalı
+// Keel uzakta yalnız iki şeye push eder: bu kayıt başvurusu ve oturumun kendi `feature/...` dalı
 // (gönderme, birleşince silme). İş dalına ve master'a push etmez; birleşmiş iş dalını uzağa göndermek
 // kullanıcının adımıdır.
 import { spawnSync } from 'node:child_process';
@@ -15,8 +15,8 @@ import path from 'node:path';
 import { readText } from './util.mjs';
 import { gitIn, repoInfo, WORKTREE_DIR } from './worktree.mjs';
 
-export const REGISTRY_REF = 'refs/kit/sessions';
-const TRACK_REF = 'refs/kit/sessions-remote';
+export const REGISTRY_REF = 'refs/keel/sessions';
+const TRACK_REF = 'refs/keel/sessions-remote';
 const KEEP_CLOSED = 50;
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 const out = (r) => (r.status === 0 ? r.stdout.trim() : '');
@@ -41,7 +41,7 @@ export function remoteOf(root) {
   return { name, top: info.mainTop, rel: info.rel };
 }
 
-// Kit uzakta yalnız oturum dalına push eder: feature/<ad>, iş dalı ya da master değil.
+// Keel uzakta yalnız oturum dalına push eder: feature/<ad>, iş dalı ya da master değil.
 export function assertSessionBranch(branch, base = '') {
   const b = String(branch ?? '');
   if (!/^feature\/[a-z0-9][a-z0-9-]*$/.test(b) || b === base || ['master', 'main', 'develop'].includes(b)) {
@@ -98,8 +98,8 @@ function gitInput(cwd, args, input, env) {
 
 function identityEnv(top) {
   const env = {};
-  if (!out(gitIn(top, ['config', 'user.name']))) Object.assign(env, { GIT_AUTHOR_NAME: 'agent-kit', GIT_COMMITTER_NAME: 'agent-kit' });
-  if (!out(gitIn(top, ['config', 'user.email']))) Object.assign(env, { GIT_AUTHOR_EMAIL: 'agent-kit@localhost', GIT_COMMITTER_EMAIL: 'agent-kit@localhost' });
+  if (!out(gitIn(top, ['config', 'user.name']))) Object.assign(env, { GIT_AUTHOR_NAME: 'agent-keel', GIT_COMMITTER_NAME: 'agent-keel' });
+  if (!out(gitIn(top, ['config', 'user.email']))) Object.assign(env, { GIT_AUTHOR_EMAIL: 'agent-keel@localhost', GIT_COMMITTER_EMAIL: 'agent-keel@localhost' });
   return env;
 }
 
@@ -109,7 +109,7 @@ export function pushRegistry(remote, oldSha, sessions, message) {
   const json = JSON.stringify({ schema: 1, sessions: clean }, null, 2) + '\n';
   const blob = out(gitInput(remote.top, ['hash-object', '-w', '--stdin'], json));
   const tree = blob && out(gitInput(remote.top, ['mktree'], `100644 blob ${blob}\tsessions.json\n`));
-  const commit = tree && out(gitInput(remote.top, ['commit-tree', tree, ...(oldSha ? ['-p', oldSha] : []), '-m', `kit sessions: ${message}`], '', identityEnv(remote.top)));
+  const commit = tree && out(gitInput(remote.top, ['commit-tree', tree, ...(oldSha ? ['-p', oldSha] : []), '-m', `keel sessions: ${message}`], '', identityEnv(remote.top)));
   if (!commit) throw fail('Oturum kaydı commit\'i oluşturulamadı.');
   const r = gitIn(remote.top, ['push', '-q', '--no-verify', remote.name, `${commit}:${REGISTRY_REF}`]);
   if (r.status === 0) { gitIn(remote.top, ['update-ref', TRACK_REF, commit]); return true; }
@@ -149,17 +149,17 @@ export function freshestBase(remote, base) {
   return gitIn(remote.top, ['merge-base', '--is-ancestor', local, remoteRef]).status === 0 ? remoteRef : local;
 }
 
-// Bu klonun kimliği (yerel git ayarı kit.cloneId; worktree'ler paylaşır). Kayıtta hangi oturumun
+// Bu klonun kimliği (yerel git ayarı keel.cloneId; worktree'ler paylaşır). Kayıtta hangi oturumun
 // bu klonda çalıştığını ayırır; makine adı ya da yol uzağa yazılmaz.
 const cloneIds = new Map();
 export function cloneId(root) {
   const info = repoInfo(root);
   if (!info) return '';
   if (cloneIds.has(info.common)) return cloneIds.get(info.common);
-  let id = out(gitIn(info.mainTop, ['config', '--local', '--get', 'kit.cloneId']));
+  let id = out(gitIn(info.mainTop, ['config', '--local', '--get', 'keel.cloneId']));
   if (!id) {
     id = Array.from({ length: 12 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
-    gitIn(info.mainTop, ['config', '--local', 'kit.cloneId', id]);
+    gitIn(info.mainTop, ['config', '--local', 'keel.cloneId', id]);
   }
   cloneIds.set(info.common, id);
   return id;

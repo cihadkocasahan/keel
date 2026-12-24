@@ -5,6 +5,16 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.52.0] - 2026-12-25
+
+- **Marka — kit → keel tam geçişi:** iç tanım, dosya ve komut adları keel'e çevrildi; `kit.mjs`/`kit.lock.json`/`kit:` blok işaretleri geriye uyumlu okunur, `keel.mjs` yeni kanonik giriş, npm paketi `keel-kit` kalır. Eski proje metinleri 0.52.0 göçüyle yeni adlara çevrilir; R33 bilinen yolları genişler. (Q-055)
+
+- **Düzeltme — test hijyeni:** test takımının açtığı `kit.mjs` süreçleri artık `KEEL_BAG_IC=1` ile iç çağrı sayılıyor; kökün gerçek `.agentwork/bag.json` komut izine test koşusu yazmıyor. `npm test` ve CI verify akışı `tests/yalit.mjs`'i `--import` ile tüm test dosyalarına yüklüyor. (T-20261224-15, Q-047)
+- **Düzeltme — iç içe depo:** büyük deponun alt klasörüne kurulan projede `core.hooksPath` artık üst depoya yazılmıyor; projenin kendi `.git`'i yoksa açık uyarı veriliyor, `--git` ile kurulum kendi deposunu açıp hook yolunu ona yazıyor. Worktree/gitfile durumunda mutlak hook yolu kullanılıyor. (Q-050)
+- **Karar matrisi:** Keel README'sine üçüncü bakış açısı eklendi — "durum → karar → komut" tablosu; topoloji ve iş akışıyla birlikte üç eksen tamamlandı (TR `README.md` + EN `README.en.md`). (T-20261224-13)
+- **README standardı:** projelere `readme` (İngilizce, kanonik `README.md`) ve `readme-tr` (opsiyonel `README.tr.md`) şema/şablon çifti eklendi; 4 zorunlu + 7 opsiyonel başlık, ajan opsiyonelleri kendisi doldurur ve ek dili kullanıcıya yalnız kitle belirsizse sorar. Lite projelere `.agents/templates/` + `.agents/schemas/` altında taşınır; bootstrap `README.md.tpl` standart başlıklara hizalandı; lite audit'e R39/R40 WARN başlık denetimi kondu. (T-20261224-12)
+- **README iki eksende:** Keel artık hiyerarşik topoloji (kit → bilgisayar → proje → oturum → iş) ve işlem akışı (açılıştan sürüme) üzerinden anlatılır; ikisinin birleştiği tablo her adımın basamağını, izini ve kapısını gösterir. Türkçe ve İngilizce şemalar yeniden çizildi. (T-20261224-11)
+
 ## [0.51.0] - 2026-12-24
 
 - **Yeni — push kapısı:** `pre-push` hook'u uzakta bizde olmayan commit varken ortak dalı (`master`, `develop`, `main`) göndermez, bu dalların uzaktan silinmesini durdurur ve gönderilecek commit'lerde anahtar arar. Projenin kendi push adımı `.githooks/pre-push.local` dosyasında çalışır. (T-20261224-07)

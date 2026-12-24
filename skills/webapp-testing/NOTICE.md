@@ -7,4 +7,4 @@ Bu skill Anthropic'in herkese açık skill deposundan değiştirilmeden alınmı
 - Lisans: Apache License 2.0, tam metin aynı klasördeki LICENSE.txt dosyasında
 - Telif: Anthropic, PBC
 
-Kit bu klasördeki dosyaları değiştirmez; güncelleme kaynaktan yeniden alınarak yapılır. Kit tarafındaki seçim ve kurulum kuralları için skills/README.md dosyasının "Stack paketleri" bölümüne bakın.
+Keel bu klasördeki dosyaları değiştirmez; güncelleme kaynaktan yeniden alınarak yapılır. Keel tarafındaki seçim ve kurulum kuralları için skills/README.md dosyasının "Stack paketleri" bölümüne bakın.

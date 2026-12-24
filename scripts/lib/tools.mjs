@@ -3,8 +3,8 @@
 //   - skill köprüsü: Claude Code `.claude/skills`, Kiro `.kiro/skills`, Codex/Antigravity/Devin `.agents/skills`
 //     (sembolik bağ, Windows'ta junction; git dışı, makineye özel)
 //   - oturum açılış hook'u: Claude Code `.claude/settings.json`, Codex `.codex/hooks.json` → SessionStart
-//     `node <bin>/kit.mjs open --hook` (açılış raporu ve kit hizası bağlama girer; çıkış hep 0)
-//   - sohbet kaydı hook'ları: Stop, PreCompact, SessionEnd → `kit.mjs sohbet hook` (yalnız kayıt yolunu veren araçlar)
+//     `node <bin>/keel.mjs open --hook` (açılış raporu ve keel hizası bağlama girer; çıkış hep 0)
+//   - sohbet kaydı hook'ları: Stop, PreCompact, SessionEnd → `keel.mjs sohbet hook` (yalnız kayıt yolunu veren araçlar)
 //   - Kiro ve Antigravity AGENTS.md'yi kendisi okur; hook biçimleri araştırmada doğrulanmadı, dosya üretilmez.
 // Proje `agent.config.json` → `agentTools` (ör. ["claude-code","codex"]) verirse yalnız onlar kurulur.
 // Fonksiyonlar tekrar çalıştırılabilir; dryRun yazmaz. Dönen dizi { path, reason } (değişen / değişecek).
@@ -21,7 +21,7 @@ export const TOOLS = {
   devin: { skills: '.agents/skills', chat: 'hatırlatmalı' },
 };
 export const BRIDGES = [...new Set(Object.values(TOOLS).map((t) => t.skills))];
-const HOOK_MARK = /kit\.mjs["']?\s+open\b/;
+const HOOK_MARK = /keel\.mjs["']?\s+open\b/;
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8').replace(/^﻿/, ''));
 
@@ -57,11 +57,11 @@ export function linkSkill(root, rel, { dryRun = false } = {}) {
 }
 
 export function hookCommand(root) {
-  const bin = existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts';
-  return `node ${bin}/kit.mjs open --hook`;
+  const bin = existsSync(path.join(root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts';
+  return `node ${bin}/keel.mjs open --hook`;
 }
 
-// SessionStart girdisini ekler ya da (kit'in yönettiği girdi değiştiyse) günceller; diğer ayarlara dokunmaz.
+// SessionStart girdisini ekler ya da (keel'in yönettiği girdi değiştiyse) günceller; diğer ayarlara dokunmaz.
 export function ensureSessionHook(root, rel, { dryRun = false } = {}) {
   const file = path.join(root, rel);
   const command = hookCommand(root);
@@ -83,14 +83,14 @@ export function ensureSessionHook(root, rel, { dryRun = false } = {}) {
   }
   groups.push({ matcher: 'startup|resume|clear|compact', hooks: [entry] });
   if (!dryRun) { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(data, null, 2) + '\n'); }
-  return { path: rel, reason: 'oturum açılış hook\'u (SessionStart → kit.mjs open --hook)' };
+  return { path: rel, reason: 'oturum açılış hook\'u (SessionStart → keel.mjs open --hook)' };
 }
 
 // Sohbet kaydı hook'ları (ADR 0042). Çalışma klasörü oturumda değişebilir: Claude Code proje kökünü kendisi verir.
-const CHAT_MARK = /kit\.mjs["']?\s+sohbet\s+hook\b/;
+const CHAT_MARK = /keel\.mjs["']?\s+sohbet\s+hook\b/;
 const CHAT_HOOKS = {
-  '.claude/settings.json': { cmd: (bin) => `node "\${CLAUDE_PROJECT_DIR}/${bin}/kit.mjs" sohbet hook`, end: 10 },
-  '.codex/hooks.json': { cmd: (bin) => `node ${bin}/kit.mjs sohbet hook`, end: 3 }, // Codex SessionEnd üst sınırı 3 sn
+  '.claude/settings.json': { cmd: (bin) => `node "\${CLAUDE_PROJECT_DIR}/${bin}/keel.mjs" sohbet hook`, end: 10 },
+  '.codex/hooks.json': { cmd: (bin) => `node ${bin}/keel.mjs sohbet hook`, end: 3 }, // Codex SessionEnd üst sınırı 3 sn
 };
 export function ensureChatHooks(root, rel, { dryRun = false } = {}) {
   const spec = CHAT_HOOKS[rel];
@@ -99,7 +99,7 @@ export function ensureChatHooks(root, rel, { dryRun = false } = {}) {
   let data = {};
   if (existsSync(file)) { try { data = readJson(file); } catch { return null; } } // bozuk JSON'u ensureSessionHook bildirir
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
-  const command = spec.cmd(existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts');
+  const command = spec.cmd(existsSync(path.join(root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts');
   const hooks = (data.hooks ??= {});
   let changed = false;
   for (const event of ['Stop', 'PreCompact', 'SessionEnd']) {
@@ -111,7 +111,7 @@ export function ensureChatHooks(root, rel, { dryRun = false } = {}) {
   }
   if (!changed) return null;
   if (!dryRun) { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(data, null, 2) + '\n'); }
-  return { path: rel, reason: 'sohbet kaydı hook\'ları (Stop, PreCompact, SessionEnd → kit.mjs sohbet hook)' };
+  return { path: rel, reason: 'sohbet kaydı hook\'ları (Stop, PreCompact, SessionEnd → keel.mjs sohbet hook)' };
 }
 
 // Açılış raporu: bu araçta sohbet nasıl kaydediliyor?

@@ -1,19 +1,19 @@
-// sync.mjs — kiti kopyalara taşır (eski sync-kit.ps1).
+// sync.mjs — Keel’i kopyalara taşır (eski sync-keel.ps1).
 // Künyesi olan proje (lite ya da full) kilitle yükselir: kilit varsa upgrade, yoksa adopt (ADR 0016).
-// Klasör kopyası yalnız kit kopyaları (kind=kit) ve künyesiz eski klasörler için kalır.
+// Klasör kopyası yalnız keel kopyaları (kind=keel) ve künyesiz eski klasörler için kalır.
 // Çıkış: 0 tamam, 1 kök denetimi ya da bir kopyanın denetimi kırmızı, 2 dry-run'da fark var.
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { loadPayload } from './manifest.mjs';
 import { verify, formatFinding } from './verify.mjs';
-import { copyKitItem } from './init-full.mjs';
+import { copyKeelItem } from './init-full.mjs';
 import { writeManifest } from './card.mjs';
-import { lockProject } from './lock.mjs';
+import { lockProject, LOCK_PATH, LEGACY_LOCK_PATH } from './lock.mjs';
 import { initCoordination } from './init.mjs';
 import { buildIndex } from './index.mjs';
 import { alignmentBaseline, writeAlignmentNote } from './align.mjs';
-import { readText, kitVersionAt } from './util.mjs';
+import { readText, keelVersionAt } from './util.mjs';
 
 const hashOf = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
@@ -38,39 +38,39 @@ function readCard(dir) {
   try { return JSON.parse(readText(f)); } catch { return null; }
 }
 
-function findTargets(kitRoot, { only = [], external = [] }, log) {
+function findTargets(keelRoot, { only = [], external = [] }, log) {
   let targets = [];
-  for (const group of ['kits', 'projects']) {
-    const g = path.join(kitRoot, group);
+  for (const group of ['keels', 'projects']) {
+    const g = path.join(keelRoot, group);
     if (!existsSync(g)) continue;
     for (const name of readdirSync(g).sort()) {
       const dir = path.join(g, name);
       if (!statSync(dir).isDirectory() || !existsSync(path.join(dir, 'AGENTS.md'))) continue;
-      targets.push({ kind: group === 'kits' ? 'kit' : 'proje', dir, name, rel: `${group}/${name}` });
+      targets.push({ kind: group === 'keels' ? 'keel' : 'proje', dir, name, rel: `${group}/${name}` });
     }
   }
   for (const ext of external) {
     if (!ext) continue;
-    const abs = path.resolve(kitRoot, ext);
+    const abs = path.resolve(keelRoot, ext);
     if (!existsSync(abs)) { log(`[UYARI] External hedef bulunamadı: ${abs}`); continue; }
     targets.push({ kind: 'external', dir: abs, name: path.basename(abs), rel: abs });
   }
   if (only.length) {
-    targets = targets.filter((t) => only.some((o) => t.name === o || t.rel === o || t.rel === `projects/${o}` || t.rel === `kits/${o}` || t.dir === o));
+    targets = targets.filter((t) => only.some((o) => t.name === o || t.rel === o || t.rel === `projects/${o}` || t.rel === `keels/${o}` || t.dir === o));
   }
   return targets;
 }
 
-async function upgradeTarget(kitRoot, t, before, version, { dryRun, noVerify }, log) {
-  const hasLock = existsSync(path.join(t.dir, '.agents/kit.lock.json'));
+async function upgradeTarget(keelRoot, t, before, version, { dryRun, noVerify }, log) {
+  const hasLock = [LOCK_PATH, LEGACY_LOCK_PATH].some((rel) => existsSync(path.join(t.dir, rel)));
   const cmd = hasLock ? 'upgrade' : 'adopt';
   let plan; let manual;
   try {
     if (hasLock) {
-      plan = await (await import('./upgrade.mjs')).upgradeProject(kitRoot, t.dir, { dryRun });
+      plan = await (await import('./upgrade.mjs')).upgradeProject(keelRoot, t.dir, { dryRun });
       manual = plan.manual;
     } else {
-      const r = await (await import('./adopt.mjs')).adoptProject(kitRoot, t.dir, { dryRun });
+      const r = await (await import('./adopt.mjs')).adoptProject(keelRoot, t.dir, { dryRun });
       plan = r.plan;
       manual = [...r.adopt.manual, ...plan.manual];
     }
@@ -101,15 +101,15 @@ async function upgradeTarget(kitRoot, t, before, version, { dryRun, noVerify }, 
   return { fail, row: { target: t.rel, kind: t.kind, version: `${before} → ${version}`, added: 0, updated: count, same: 0, verify: verifyResult } };
 }
 
-function copyTarget(kitRoot, t, before, version, { dryRun, noVerify }, log) {
-  const payload = loadPayload(kitRoot);
+function copyTarget(keelRoot, t, before, version, { dryRun, noVerify }, log) {
+  const payload = loadPayload(keelRoot);
   const local = new RegExp(payload.local);
   const seeds = payload.full.seed ?? {};
-  const baseline = dryRun ? null : alignmentBaseline(kitRoot, t.dir, 'full');
+  const baseline = dryRun ? null : alignmentBaseline(keelRoot, t.dir, 'full');
   let added = 0; let updated = 0; let same = 0;
   const newFiles = []; const updatedFiles = []; const extraNotes = [];
   for (const dir of payload.full.dirs) {
-    const src = fileMap(kitRoot, dir);
+    const src = fileMap(keelRoot, dir);
     const dst = fileMap(t.dir, dir);
     for (const [k, abs] of src) {
       if (local.test(`${dir}/${k}`) || seeds[`${dir}/${k}`]) continue; // tohum dosyası kopyanın malı
@@ -117,12 +117,12 @@ function copyTarget(kitRoot, t, before, version, { dryRun, noVerify }, log) {
       else if (hashOf(abs) === hashOf(dst.get(k))) same++;
       else { updated++; updatedFiles.push(`${dir}/${k}`); }
     }
-    // Kopyada olup kitte olmayan dosya silinmez (proje türevi skill, kopyaya özel şablon); yalnız raporlanır.
+    // Kopyada olup Keel’de olmayan dosya silinmez (proje türevi skill, kopyaya özel şablon); yalnız raporlanır.
     const extra = [...dst.keys()].filter((k) => !src.has(k)).length;
     if (extra) extraNotes.push(`${dir}:${extra}`);
   }
   for (const f of payload.full.files) {
-    const src = path.join(kitRoot, f);
+    const src = path.join(keelRoot, f);
     if (!existsSync(src)) continue;
     const dst = path.join(t.dir, f);
     if (!existsSync(dst)) { added++; newFiles.push(f); }
@@ -133,21 +133,21 @@ function copyTarget(kitRoot, t, before, version, { dryRun, noVerify }, log) {
   let verifyResult = 'atlandı';
   let fail = false;
   if (!dryRun) {
-    for (const item of [...payload.full.dirs, ...payload.full.files]) copyKitItem(kitRoot, t.dir, item, local);
+    for (const item of [...payload.full.dirs, ...payload.full.files]) copyKeelItem(keelRoot, t.dir, item, local);
     const cardFile = path.join(t.dir, 'agent.config.json');
     const card = readCard(t.dir);
     if (card) {
       writeManifest(cardFile, {
-        kind: card.kind || 'project', name: card.name || t.name, slug: card.slug || t.name, kitVersion: version,
+        kind: card.kind || 'project', name: card.name || t.name, slug: card.slug || t.name, keelVersion: version,
         templates: (card.templates || []).filter(Boolean).map(String), answers: card.answers ? String(card.answers) : '',
         outputs: (card.outputs || []).filter(Boolean).map(String), action: 'sync',
-        sourceKit: t.kind === 'external' ? kitRoot : '',
+        sourceKeel: t.kind === 'external' ? keelRoot : '',
       });
     }
-    lockProject(kitRoot, t.dir, { profile: 'full' });
-    initCoordination(kitRoot, t.dir);
+    lockProject(keelRoot, t.dir, { profile: 'full' });
+    initCoordination(keelRoot, t.dir);
     writeFileSync(path.join(t.dir, 'INDEX.md'), buildIndex(t.dir).markdown);
-    if (baseline) writeAlignmentNote(kitRoot, t.dir, baseline);
+    if (baseline) writeAlignmentNote(keelRoot, t.dir, baseline);
     if (!noVerify) {
       const v = verify(t.dir);
       if (v.fail) {
@@ -171,12 +171,12 @@ function copyTarget(kitRoot, t, before, version, { dryRun, noVerify }, log) {
   return { fail, row: { target: t.rel, kind: t.kind, version: versionText, added, updated, same, verify: verifyResult } };
 }
 
-export async function syncKit(kitRoot, { only = [], external = [], dryRun = false, noVerify = false, skipRootCheck = false } = {}, log = console.log) {
-  const version = kitVersionAt(kitRoot) || '0.0.0';
+export async function syncKeel(keelRoot, { only = [], external = [], dryRun = false, noVerify = false, skipRootCheck = false } = {}, log = console.log) {
+  const version = keelVersionAt(keelRoot) || '0.0.0';
   if (!skipRootCheck) {
     log('');
-    log(`kök denetimi: ${kitRoot}`);
-    const v = verify(kitRoot);
+    log(`kök denetimi: ${keelRoot}`);
+    const v = verify(keelRoot);
     if (v.fail) {
       for (const f of v.findings) log(formatFinding(f));
       log('sync iptal: kök verify FAIL verdi. Önce kökü düzelt, sonra taşı.');
@@ -184,21 +184,21 @@ export async function syncKit(kitRoot, { only = [], external = [], dryRun = fals
     }
     log('kök: TAMAM');
   }
-  const targets = findTargets(kitRoot, { only, external }, log);
+  const targets = findTargets(keelRoot, { only, external }, log);
   if (!targets.length) {
-    log('sync: taşınacak kopya bulunamadı (--external <proje> verin; yerel kits/*, projects/* de yok).');
+    log('sync: taşınacak kopya bulunamadı (--external <proje> verin; yerel keels/*, projects/* de yok).');
     return 0;
   }
   log('');
-  log(`sync: kit ${version}  →  ${targets.length} kopya`);
+  log(`sync: keel ${version}  →  ${targets.length} kopya`);
   const rows = [];
   let failCount = 0;
   for (const t of targets) {
-    const before = kitVersionAt(t.dir) || '0.0.0';
+    const before = keelVersionAt(t.dir) || '0.0.0';
     const card = readCard(t.dir);
-    const r = card && card.kind !== 'kit'
-      ? await upgradeTarget(kitRoot, t, before, version, { dryRun, noVerify }, log)
-      : copyTarget(kitRoot, t, before, version, { dryRun, noVerify }, log);
+    const r = card && card.kind !== 'keel'
+      ? await upgradeTarget(keelRoot, t, before, version, { dryRun, noVerify }, log)
+      : copyTarget(keelRoot, t, before, version, { dryRun, noVerify }, log);
     if (r.fail) failCount++;
     if (r.row) rows.push(r.row);
   }
@@ -222,8 +222,8 @@ export async function syncKit(kitRoot, { only = [], external = [], dryRun = fals
 
 const list = (v) => (v === undefined || v === true ? [] : (Array.isArray(v) ? v : [v]).flatMap((x) => String(x).split(',')).map((s) => s.trim()).filter(Boolean));
 
-export function runSyncCli({ kitRoot, ...o }) {
-  return syncKit(kitRoot, {
+export function runSyncCli({ keelRoot, ...o }) {
+  return syncKeel(keelRoot, {
     only: list(o.only), external: [...list(o.external), ...(o._ || []).map(String)],
     dryRun: !!(o['dry-run'] || o.dryrun), noVerify: !!(o['no-verify'] || o.noverify), skipRootCheck: !!(o['skip-root-check'] || o.skiprootcheck),
   });

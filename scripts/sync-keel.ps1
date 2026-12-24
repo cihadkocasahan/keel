@@ -1,10 +1,10 @@
-﻿# sync-kit.ps1 — Kiti kopyalara taşır: künyeli proje kit.mjs upgrade/adopt (ADR 0016), kit kopyası klasör kopyası.
+﻿# sync-keel.ps1 — Keel’i kopyalara taşır: künyeli proje keel.mjs upgrade/adopt (ADR 0016), Keel kopyası klasör kopyası.
 # Kullanım:
-#   .\scripts\sync-kit.ps1 -External D:\projects\x  # dış proje (kilit varsa upgrade, yoksa adopt)
-#   .\scripts\sync-kit.ps1                      # kit içindeki yerel kits/*, projects/* kopyaları
-#   .\scripts\sync-kit.ps1 -DryRun              # yalnız plan; fark varsa çıkış 2
-#   .\scripts\sync-kit.ps1 -Only veri-api       # tek kopya (klasör adı veya proje/kit yolu)
-#   .\scripts\sync-kit.ps1 -NoVerify            # verify'ı atla
+#   .\scripts\sync-keel.ps1 -External D:\projects\x  # dış proje (kilit varsa upgrade, yoksa adopt)
+#   .\scripts\sync-keel.ps1                      # Keel içindeki yerel keels/*, projects/* kopyaları
+#   .\scripts\sync-keel.ps1 -DryRun              # yalnız plan; fark varsa çıkış 2
+#   .\scripts\sync-keel.ps1 -Only veri-api       # tek kopya (klasör adı veya proje/Keel yolu)
+#   .\scripts\sync-keel.ps1 -NoVerify            # verify'ı atla
 [CmdletBinding()]
 param(
     [string[]]$Only = @(),
@@ -18,7 +18,7 @@ param(
     [switch]$SkipRootCheck
 )
 
-# Uygulama: node scripts/kit.mjs sync (scripts/lib/sync.mjs). Bu betik yalnız argümanları aktarır.
+# Uygulama: node scripts/keel.mjs sync (scripts/lib/sync.mjs). Bu betik yalnız argümanları aktarır.
 $arguments = @('sync')
 $o = @($Only | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
 if ($o.Count -gt 0) { $arguments += ('--only=' + ($o -join ',')) }
@@ -33,7 +33,7 @@ if (-not $node) {
     Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
     exit 2
 }
-$cli = Join-Path $PSScriptRoot 'kit.mjs'
+$cli = Join-Path $PSScriptRoot 'keel.mjs'
 
 # Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
 [Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath

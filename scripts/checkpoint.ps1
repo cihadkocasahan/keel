@@ -37,7 +37,7 @@ param(
     [string]$NoDocs = ''
 )
 
-# Uygulama: node scripts/kit.mjs checkpoint (scripts/lib/checkpoint.mjs). Bu betik yalnız argümanları aktarır.
+# Uygulama: node scripts/keel.mjs checkpoint (scripts/lib/checkpoint.mjs). Bu betik yalnız argümanları aktarır.
 $arguments = @('checkpoint', "--message=$Message")
 $options = [ordered]@{
     Project = 'project'; FilesFrom = 'files-from'; SessionId = 'session-id'; Milestone = 'milestone'; Evidence = 'evidence'; NoDocs = 'no-docs'
@@ -60,7 +60,7 @@ if (-not $node) {
     Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
     exit 2
 }
-$cli = Join-Path $PSScriptRoot 'kit.mjs'
+$cli = Join-Path $PSScriptRoot 'keel.mjs'
 
 # Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
 [Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath

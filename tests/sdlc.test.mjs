@@ -11,20 +11,20 @@ import { initProject } from '../scripts/lib/init.mjs';
 import { writeStamp } from '../scripts/lib/adim.mjs';
 import { enableSdlc, sdlcFindings, sdlcSettings } from '../scripts/lib/sdlc.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const git = (cwd, ...args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
 
 function withProject(fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-sdlc-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-sdlc-'));
   const root = path.join(tmp, 'p');
   try {
-    initProject(kit, { name: 'SDLC Deneme', target: root, stack: 'generic', log: () => {} });
+    initProject(keel, { name: 'SDLC Deneme', target: root, stack: 'generic', log: () => {} });
     git(root, 'init', '-q', '-b', 'master');
     for (const [k, v] of [['user.name', 't'], ['user.email', 't@local'], ['core.autocrlf', 'false']]) git(root, 'config', k, v);
     git(root, 'add', '-A');
     git(root, 'commit', '-q', '-m', 'init');
     writeStamp(root, { acilis: new Date().toISOString() });
-    const run = (...args) => spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'checkpoint', ...args], { cwd: root, encoding: 'utf8' });
+    const run = (...args) => spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), 'checkpoint', ...args], { cwd: root, encoding: 'utf8' });
     return fn({ root, run });
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
@@ -58,25 +58,25 @@ test('feat/fix talimatsız reddedilir; --talimat ya da --trivial ile geçer, gö
   assert.equal(bare.status, 1);
   assert.match(bare.stdout, /talimat: "feat"/);
   assert.equal(sdlcFindings(root, { message: 'chore: b' }).length, 1, 'bakım commit\'i de talimat ister');
-  assert.equal(sdlcFindings(root, { message: 'chore(kit): b' }).length, 0, 'kit yükseltmesi geçer');
+  assert.equal(sdlcFindings(root, { message: 'chore(keel): b' }).length, 0, 'keel yükseltmesi geçer');
   const trivial = run('--message=feat: b', '--files=b.txt', '--skip-gates', '--trivial=tek satır metin');
   assert.equal(trivial.status, 0, trivial.stdout + trivial.stderr);
   assert.match(git(root, 'log', '-1', '--format=%B').stdout, /Trivial: tek satır metin/);
-  const add = spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'talimat', 'add', '--said', 's', '--understood', 'u', '--plan', 'p', '--done-when', 'd'], { cwd: root, encoding: 'utf8' });
+  const add = spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), 'talimat', 'add', '--said', 's', '--understood', 'u', '--plan', 'p', '--done-when', 'd'], { cwd: root, encoding: 'utf8' });
   assert.equal(add.status, 0, add.stdout + add.stderr);
   const id = (add.stdout.match(/T-\d{8}-\d{2}/) ?? [])[0];
   assert.ok(id, add.stdout);
   writeFileSync(path.join(root, 'c.txt'), 'c\n');
-  for (const q of [['add', 'iş'], ['start']]) spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'queue', ...q], { cwd: root });
+  for (const q of [['add', 'iş'], ['start']]) spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), 'queue', ...q], { cwd: root });
   const linked = run('--message=fix: c', '--files=c.txt', '--skip-gates', `--talimat=${id}`);
   assert.equal(linked.status, 0, linked.stdout + linked.stderr);
 }));
 
 test('init --no-sdlc kapıları açıkça kapalı yazar; göç bu değeri korur', () => {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-sdlc-off-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-sdlc-off-'));
   try {
     const root = path.join(tmp, 'p');
-    initProject(kit, { name: 'Kapalı', target: root, stack: 'generic', sdlc: false, log: () => {} });
+    initProject(keel, { name: 'Kapalı', target: root, stack: 'generic', sdlc: false, log: () => {} });
     assert.equal(JSON.parse(readFileSync(path.join(root, 'agent.config.json'), 'utf8')).sdlc.enforce, false);
     assert.equal(enableSdlc(root), false);
     assert.equal(sdlcSettings(root).enforce, false);

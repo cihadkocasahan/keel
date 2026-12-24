@@ -1,7 +1,7 @@
 # skills.rules — skills/ altındaki her yeteneğin türü (tek kaynak)
 # Format (TAB ile ayrık): slug <TAB> kind <TAB> not
-# kind: component = kitin kendi işleyişi/bakımı (kök işi) · capability = proje işinde kullanılan üretilmiş yetenek
-kit-yonetimi	component	kök işletim kuralı; hangi katmanda ne yapılır
+# kind: component = keelin kendi işleyişi/bakımı (kök işi) · capability = proje işinde kullanılan üretilmiş yetenek
+keel-yonetimi	component	kök işletim kuralı; hangi katmanda ne yapılır
 session-bootstrap	component	platform tespiti + yapı hizası (açılış)
 session-openup	component	oturum açılış ritüeli
 session-close	component	oturum kapanış ritüeli
@@ -12,7 +12,7 @@ local-skill-scout	component	yerel mağaza taraması ve iyileştirme
 repo-research	component	önce yerel sonra web araştırma
 quality-review	component	üretilen artefaktın türüne göre kalite denetimi (lens'li bulgu)
 project-bootstrap	component	yeni proje kurulumu veya mevcut projeyi hizalama (BOOTSTRAP.md)
-kit-kurulum	component	bilgisayara kurulum: kit klasörü kaydı, araçlara global skill (kit.mjs install)
+keel-kurulum	component	bilgisayara kurulum: keel klasörü kaydı, araçlara global skill (keel.mjs install)
 coding-work-plan	capability	kodlama hedefini dilimlere bölme
 plan-to-spec	capability	dilim → spec sözleşmesi
 spec-to-slices	capability	spec → alt dilim (tasks.md)
@@ -22,15 +22,15 @@ rust-api	capability	axum/tower HTTP katmanı
 rust-db	capability	sqlx/PostgreSQL erişim katmanı
 rust-testing	capability	Rust test piramidi
 rust-pro-coder	capability	Rust dil yüzeyinin tamamı (kıdemli)
-skill-uretici	component	projeye kit standardıyla skill/türev/ekip üretme
-kit-akis	component	iş akışı orkestratörü: hangi durumda hangi skill
-sohbet-kaydi	component	sohbetin kayıpsız özeti ve dökümü (kit.mjs sohbet)
+skill-uretici	component	projeye keel standardıyla skill/türev/ekip üretme
+keel-akis	component	iş akışı orkestratörü: hangi durumda hangi skill
+sohbet-kaydi	component	sohbetin kayıpsız özeti ve dökümü (keel.mjs sohbet)
 checkpoint-commit	component	adım commit'i: kapılar + seçili dosyalar + milestone
-kit-upgrade	component	projeyi kitle kayıpsız hizalama (upgrade)
+keel-upgrade	component	projeyi keelle kayıpsız hizalama (upgrade)
 docs-sync	component	kod-doküman senkronu, ADR, doc-check
 dal-stratejisi	component	dal stratejisi: dal açma, birleştirme, sürüm
-upgrade-onarim	component	yükseltme sonrası denetim ve onarım (.kit-new, eski komut, kırık referans)
-uyum-denetimi	component	kit standardına ve tek komut diline uyum (kit.mjs conform)
+upgrade-onarim	component	yükseltme sonrası denetim ve onarım (.keel-new, eski komut, kırık referans)
+uyum-denetimi	component	keel standardına ve tek komut diline uyum (keel.mjs conform)
 proje-tarifi	component	ilk görüşme: algılanamayanı sorar, tarifi kaydeder, skill seçtirir
 kesif-gorusmesi	component	karar noktalarını seçenek ve öneriyle sorar, karar günlüğüne yazar
 python-core	capability	stack paketi py: tipli Python, pytest, ruff
@@ -59,5 +59,5 @@ sql-core	capability	stack paketi sql: parametreli sorgu ve göç
 shell-bash	capability	stack paketi shell: güvenli Bash betiği
 powershell-core	capability	stack paketi powershell: StrictMode, 5.1/7 uyumu
 docker-core	capability	stack paketi docker: çok aşamalı, root olmayan imaj
-odak-sira	component	odak kilidi ve iş sırası: tek aktif iş, öncelikli sıra (kit.mjs queue)
-arac-disiplini	component	araç sırası ve tekrar eden betiği kalıcı araca çevirme (kit.mjs toolbox)
+odak-sira	component	odak kilidi ve iş sırası: tek aktif iş, öncelikli sıra (keel.mjs queue)
+arac-disiplini	component	araç sırası ve tekrar eden betiği kalıcı araca çevirme (keel.mjs toolbox)

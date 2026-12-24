@@ -11,16 +11,16 @@ import { choices } from '../scripts/lib/adim.mjs';
 import { initProject } from '../scripts/lib/init.mjs';
 import { AREAS, decide } from '../scripts/lib/yetenek.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const git = (cwd, ...args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
-const ENV = { ...process.env, KEEL_SOHBET: '0', KEEL_KIT_DIR: kit, CLAUDE_CODE_SESSION_ID: 'test-a' };
+const ENV = { ...process.env, KEEL_SOHBET: '0', KEEL_HOME: keel, CLAUDE_CODE_SESSION_ID: 'test-a' };
 const put = (root, f, t) => { mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); writeFileSync(path.join(root, f), t); };
 
 function withProject(fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-adim-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-adim-'));
   const root = path.join(tmp, 'p');
   try {
-    initProject(kit, { name: 'Adım Deneme', target: root, stack: 'generic', log: () => {} });
+    initProject(keel, { name: 'Adım Deneme', target: root, stack: 'generic', log: () => {} });
     git(root, 'init', '-q', '-b', 'master');
     for (const [k, v] of [['user.name', 'Deneme Kisi'], ['user.email', 'kisi@ornek.com'], ['core.autocrlf', 'false']]) git(root, 'config', k, v);
     git(root, 'add', '-A');
@@ -29,7 +29,7 @@ function withProject(fn) {
     spawnSync('git', ['-C', root, 'commit', '-q', '-m', 'init'], { env: { ...process.env, GIT_AUTHOR_DATE: once, GIT_COMMITTER_DATE: once } });
     git(root, 'switch', '-q', '-c', 'develop');
     git(root, 'config', 'core.hooksPath', '.githooks');
-    const run = (...args) => { const r = spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), ...args], { input: '', cwd: root, encoding: 'utf8', env: ENV }); return { rc: r.status, out: r.stdout + r.stderr }; };
+    const run = (...args) => { const r = spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), ...args], { input: '', cwd: root, encoding: 'utf8', env: ENV }); return { rc: r.status, out: r.stdout + r.stderr }; };
     return fn({ root, run, tmp });
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }

@@ -9,7 +9,7 @@ metadata:
 
 # Sistematik Hata Ayıklama
 
-> Şablon: `templates/skill.md` · Kaynak: obra/superpowers `systematic-debugging` (MIT, Jesse Vincent) — Türkçeye uyarlanmış ve kit formatına dökülmüş sürüm.
+> Şablon: `templates/skill.md` · Kaynak: obra/superpowers `systematic-debugging` (MIT, Jesse Vincent) — Türkçeye uyarlanmış ve Keel formatına dökülmüş sürüm.
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -88,7 +88,7 @@ Dört fazı sırayla tamamla; bir sonrakine geçmeden öncekinin başarı ölç�
 <!-- @id:SOURCES @required:false -->
 1. obra/superpowers `systematic-debugging` (MIT) — dört faz, demir yasa, rasyonalizasyon tablosu
 2. Aynı reponun `root-cause-tracing.md`, `defense-in-depth.md`, `condition-based-waiting.md` notları — Faz 1 veri akışı, katmanlı doğrulama, koşul-bekleme teknikleri SKILL.md içine damıtıldı
-3. Kit `audit-triage` — verify/kalite kırmızılarına triage; bu skill genel teknik hatalar içindir, ikisi tamamlayıcı
+3. Keel `audit-triage` — verify/kalite kırmızılarına triage; bu skill genel teknik hatalar içindir, ikisi tamamlayıcı
 <!-- @end -->
 
 ## 8. Referanslar

@@ -4,12 +4,12 @@ description: "Projenin tarifini çıkarır: önce algılanabileni (stack, dal, b
 metadata:
   version: 0.1.1
   updated: 2026-12-12
-  based_on: kit-akis, skill-uretici, ADR 0020
+  based_on: keel-akis, skill-uretici, ADR 0020
 ---
 
 # Proje Tarifi — ilk görüşme
 
-> Orkestratör: `skills/kit-akis/SKILL.md`. Lite kurulum soru sormaz; projeyi tanımak bu skill'in işidir. Algılanabileni sormak kullanıcının vaktini harcar.
+> Orkestratör: `skills/keel-akis/SKILL.md`. Lite kurulum soru sormaz; projeyi tanımak bu skill'in işidir. Algılanabileni sormak kullanıcının vaktini harcar.
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -41,11 +41,11 @@ metadata:
 4. **Kaydet:**
    - `CONTEXT.md` içine `## Proje tarifi` bölümü: Amaç, Alan, Kullanıcı, Bitiş ölçütü, Kısıtlar; "Sıradaki adım" satırını ilk işle güncelle.
    - `agent.config.json` → `brief`: `{ "goal", "domain", "done": [...], "constraints": [...], "recordedAt": "YYYY-MM-DD" }`. Dal stratejisi değiştiyse `branchStrategy`.
-   - `AGENTS.md` proje bölümüne (kit işaretlerinin dışı) bir satır amaç ve projeye özel kurallar.
+   - `AGENTS.md` proje bölümüne (Keel işaretlerinin dışı) bir satır amaç ve projeye özel kurallar.
    - `README.md` başındaki `> Amaç:` satırı (yoksa başlığın altına ekle): bir iki cümle amaç ve kullanıcı; kurulum kalıbı metni kalmasın.
-5. **Stack ve skill:** stack kayıtlıdan farklıysa `agent.config.json` → `stack`, `.agents/project-workflow.json` → `stack` ve `AGENTS.md` proje bölümündeki Stack satırını birlikte güncelle. Stack paketlerini `node scripts/kit.mjs packs` ile gözden geçir; cevaplarda yeni dil ya da teknoloji çıktıysa `packs --add <paket>`, istenmeyen için `packs --remove <paket>`, sonra `node scripts/kit.mjs upgrade` skill'leri yazar. `open` raporundaki `Skill:` satırını oku; kit paketinde olmayan alan bilgisi ya da madde 8'de tekrar eden iş çıktıysa `skill-uretici` ile üret.
-5a. **Yetenek kurulumu:** `node scripts/kit.mjs yetenek list` alanları ve kanıtları gösterir; ihtiyacı tariften ve koddan kendin çıkar, her alanı `node scripts/kit.mjs yetenek karar <alan> --deger "<ad | yok>" --why "<gerekçe>" --by agent` ile yaz. Kaynak sırası: proje → kit → makine → projede üretim → resmî → topluluk; üstteki yetiyorsa alta geçme. Kullanıcıya yalnız şunları sor, tek mesajda ve önerinle: dış kaynaktan kurulum, yetki ya da hesap isteyen, ücretli ya da geri alınması zor olan. Onaylanan dış kaynağı `yetenek ekle <alan> <ad> --kaynak resmi|topluluk --adres --surum --lisans --why --by user` ile yaz; içeriğini okumadan kurma, sabit sürüm kullan. İş ilerledikçe `yeni kanıt` çıkan ya da senin fark ettiğin alanda kararı aynı komutla yenile. Yapılandırmanın dosya yeri aracın adaptöründedir (`.agents/adapters/`).
-6. Doğrula: `node scripts/kit.mjs yetenek check` 0; `keel session open` artık `Proje tarifi: eksik` demez; `node scripts/kit.mjs verify` 0 FAIL.
+5. **Stack ve skill:** stack kayıtlıdan farklıysa `agent.config.json` → `stack`, `.agents/project-workflow.json` → `stack` ve `AGENTS.md` proje bölümündeki Stack satırını birlikte güncelle. Stack paketlerini `node scripts/keel.mjs packs` ile gözden geçir; cevaplarda yeni dil ya da teknoloji çıktıysa `packs --add <paket>`, istenmeyen için `packs --remove <paket>`, sonra `node scripts/keel.mjs upgrade` skill'leri yazar. `open` raporundaki `Skill:` satırını oku; Keel paketinde olmayan alan bilgisi ya da madde 8'de tekrar eden iş çıktıysa `skill-uretici` ile üret.
+5a. **Yetenek kurulumu:** `node scripts/keel.mjs yetenek list` alanları ve kanıtları gösterir; ihtiyacı tariften ve koddan kendin çıkar, her alanı `node scripts/keel.mjs yetenek karar <alan> --deger "<ad | yok>" --why "<gerekçe>" --by agent` ile yaz. Kaynak sırası: proje → Keel → makine → projede üretim → resmî → topluluk; üstteki yetiyorsa alta geçme. Kullanıcıya yalnız şunları sor, tek mesajda ve önerinle: dış kaynaktan kurulum, yetki ya da hesap isteyen, ücretli ya da geri alınması zor olan. Onaylanan dış kaynağı `yetenek ekle <alan> <ad> --kaynak resmi|topluluk --adres --surum --lisans --why --by user` ile yaz; içeriğini okumadan kurma, sabit sürüm kullan. İş ilerledikçe `yeni kanıt` çıkan ya da senin fark ettiğin alanda kararı aynı komutla yenile. Yapılandırmanın dosya yeri aracın adaptöründedir (`.agents/adapters/`).
+6. Doğrula: `node scripts/keel.mjs yetenek check` 0; `keel session open` artık `Proje tarifi: eksik` demez; `node scripts/keel.mjs verify` 0 FAIL.
 7. Commit (`checkpoint-commit`): `docs: record project brief`. Kullanıcıya iki satırda özetle: neyi algıladın, neyi kaydettin.
 <!-- @end -->
 
@@ -66,7 +66,7 @@ metadata:
 <!-- @id:ANTI @required:false -->
 - Kullanıcıya soru yağdırmak ya da her cevaptan sonra yeni soru turu açmak
 - Cevabı tahmin edip "kaydettim" demek
-- Kitin bölümüne (`kit:begin`…`kit:end`) proje bilgisi yazmak
+- Keel'in bölümüne (`keel:begin`…`keel:end`) proje bilgisi yazmak
 <!-- @end -->
 
 ## 7. Referanslar

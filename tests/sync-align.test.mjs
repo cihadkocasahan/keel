@@ -1,4 +1,4 @@
-// sync-align.test.mjs — kit.mjs sync (eski sync-kit.ps1), kit.mjs align (eski align-project.ps1)
+// sync-align.test.mjs — keel.mjs sync (eski sync-keel.ps1), keel.mjs align (eski align-project.ps1)
 // ve proje profil taraması (eski self-test.ps1 adım 5).
 import './yalit.mjs';
 import { test } from 'node:test';
@@ -11,22 +11,22 @@ import { fileURLToPath } from 'node:url';
 import { projectProfile } from '../scripts/lib/profile.mjs';
 import { inspect } from '../scripts/lib/project-workflow.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = path.join(kit, 'scripts/kit.mjs');
-const run = (args, cwd = kit) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', cwd });
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const cli = path.join(keel, 'scripts/kit.mjs');
+const run = (args, cwd = keel) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', cwd });
 const git = (cwd, ...args) => spawnSync('git', ['-C', cwd, '-c', 'user.email=t@t', '-c', 'user.name=t', ...args], { encoding: 'utf8' });
 
 function withTmp(fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-sync-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-sync-'));
   try { return fn(tmp); } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
-test('sync: künyeli proje upgrade ile, kit kopyası klasör kopyasıyla; dry-run fark varsa 2', () => withTmp((tmp) => {
+test('sync: künyeli proje upgrade ile, keel kopyası klasör kopyasıyla; dry-run fark varsa 2', () => withTmp((tmp) => {
   const lite = path.join(tmp, 'lite');
   const full = path.join(tmp, 'full');
   assert.equal(run(['init', 'Lite', '--path', lite]).status, 0);
   assert.equal(run(['init', 'Full', '--profile', 'full', '--path', full, '--non-interactive']).status, 0);
-  const k = run(['new-kit', 'Kopya', '--destination', tmp, '--non-interactive']);
+  const k = run(['new-keel', 'Kopya', '--destination', tmp, '--non-interactive']);
   assert.equal(k.status, 0, k.stdout + k.stderr);
   const copy = path.join(tmp, 'kopya');
   appendFileSync(path.join(copy, 'templates/adr.md'), '\nyerel değişiklik\n');
@@ -43,18 +43,18 @@ test('sync: künyeli proje upgrade ile, kit kopyası klasör kopyasıyla; dry-ru
   const real = run(['sync', '--external', ext, '--skip-root-check']);
   assert.equal(real.status, 0, real.stdout + real.stderr);
   assert.match(real.stdout, /korunan özel dosyalar → templates:1/);
-  assert.equal(readFileSync(path.join(copy, 'templates/adr.md'), 'utf8'), readFileSync(path.join(kit, 'templates/adr.md'), 'utf8'));
+  assert.equal(readFileSync(path.join(copy, 'templates/adr.md'), 'utf8'), readFileSync(path.join(keel, 'templates/adr.md'), 'utf8'));
   assert.ok(existsSync(path.join(copy, 'templates/kopyaya-ozel.md')), 'kopyaya özel dosya silinmez');
   const card = JSON.parse(readFileSync(path.join(copy, 'agent.config.json'), 'utf8'));
-  assert.equal(card.kind, 'kit');
+  assert.equal(card.kind, 'keel');
   assert.equal(card.history.at(-1).action, 'sync');
-  assert.equal(card.sourceKit, kit);
-  assert.ok(existsSync(path.join(copy, '.agents/kit.lock.json')));
+  assert.equal(card.sourceKeel, keel);
+  assert.ok(existsSync(path.join(copy, '.agents/keel.lock.json')));
 
   assert.equal(run(['sync', '--external', ext, '--dry-run', '--skip-root-check', '--only', 'kopya']).status, 0, 'taşımadan sonra fark yok');
 }));
 
-test('align: eski projeye rapor, --apply kayıpsız hizalar ve dalları düzeltir; kit kopyası 2', () => withTmp((tmp) => {
+test('align: eski projeye rapor, --apply kayıpsız hizalar ve dalları düzeltir; keel kopyası 2', () => withTmp((tmp) => {
   const p = path.join(tmp, 'eski');
   mkdirSync(path.join(p, 'src'), { recursive: true });
   writeFileSync(path.join(p, 'AGENTS.md'), '# Eski\n\nkendi metnim\n');
@@ -78,16 +78,16 @@ test('align: eski projeye rapor, --apply kayıpsız hizalar ve dalları düzelti
   assert.equal(apply.status, 0, apply.stdout + apply.stderr);
   const agents = readFileSync(path.join(p, 'AGENTS.md'), 'utf8');
   assert.ok(agents.includes('kendi metnim'), 'proje metni korunur');
-  assert.ok(existsSync(path.join(p, '.agents/kit.lock.json')));
-  assert.ok(existsSync(path.join(p, '.agents/kit-alignment.json')));
+  assert.ok(existsSync(path.join(p, '.agents/keel.lock.json')));
+  assert.ok(existsSync(path.join(p, '.agents/keel-alignment.json')));
   assert.equal(git(p, 'branch', '--show-current').stdout.trim(), 'develop');
   assert.equal(git(p, 'show-ref', '--verify', '--quiet', 'refs/heads/master').status, 0);
-  assert.match(apply.stdout, /Son kontrol: node \.agents\/bin\/kit\.mjs verify --compact/);
+  assert.match(apply.stdout, /Son kontrol: node \.agents\/bin\/keel\.mjs verify --compact/);
 
-  const k = run(['new-kit', 'Kit', '--destination', tmp, '--non-interactive']);
+  const k = run(['new-keel', 'Keel', '--destination', tmp, '--non-interactive']);
   assert.equal(k.status, 0, k.stdout + k.stderr);
-  assert.equal(run(['align', path.join(tmp, 'kit')]).status, 0);
-  assert.equal(run(['align', path.join(tmp, 'kit'), '--apply']).status, 2, 'kit kopyası align ile hizalanmaz');
+  assert.equal(run(['align', path.join(tmp, 'keel')]).status, 0);
+  assert.equal(run(['align', path.join(tmp, 'keel'), '--apply']).status, 2, 'keel kopyası align ile hizalanmaz');
 }));
 
 test('profil taraması: Delphi kurulumu, Tauri monorepo, ops/altyapı', () => withTmp((tmp) => {

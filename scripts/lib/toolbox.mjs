@@ -1,18 +1,18 @@
 // toolbox.mjs — araç disiplini (ADR 0023). Ajan bir iş için betik yazmadan önce sırayla bakar:
-// oturumdaki MCP araçları → kit komutları → projenin kayıtlı araçları → stack'in kendi aracı → yeni araç.
+// oturumdaki MCP araçları → keel komutları → projenin kayıtlı araçları → stack'in kendi aracı → yeni araç.
 // Aynı ihtiyaç ikinci kez geldiğinde geçici betik yazılmaz; iş `tools/<ad>.mjs` olarak kalıcı araca çevrilir
 // ve `.agents/toolbox.json` kaydına girer. `scan` kayıtsız, çift dilli ve karışık dilli betikleri gösterir.
 //
-//   node <bin>/kit.mjs toolbox [list] [--json]
-//   node <bin>/kit.mjs toolbox new <ad> --desc "<ne yapar>" [--force]
-//   node <bin>/kit.mjs toolbox add <ad> --run "<komut>" --desc "<ne yapar>" [--file <yol>]
-//   node <bin>/kit.mjs toolbox remove <ad>
-//   node <bin>/kit.mjs toolbox run <ad> [argümanlar...]
-//   node <bin>/kit.mjs toolbox scan [--json]       (0 temiz, 2 bulgu)
+//   node <bin>/keel.mjs toolbox [list] [--json]
+//   node <bin>/keel.mjs toolbox new <ad> --desc "<ne yapar>" [--force]
+//   node <bin>/keel.mjs toolbox add <ad> --run "<komut>" --desc "<ne yapar>" [--file <yol>]
+//   node <bin>/keel.mjs toolbox remove <ad>
+//   node <bin>/keel.mjs toolbox run <ad> [argümanlar...]
+//   node <bin>/keel.mjs toolbox scan [--json]       (0 temiz, 2 bulgu)
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { isKitRoot } from './util.mjs';
+import { isKeelRoot } from './util.mjs';
 import { readLock } from './lock.mjs';
 
 export const TOOLBOX_PATH = '.agents/toolbox.json';
@@ -27,7 +27,7 @@ const SKIP_DIRS = new Set(['node_modules', '.git', '.venv', 'venv', '__pycache__
 const NOT_TOOL = /(^\.|\.config\.|rc\.(c?js|mjs)$|^(setup|conftest|manage|noxfile|fabfile|tasks|wsgi|asgi)\.py$|^(gulpfile|gruntfile|webpack|rollup|vite|vitest|jest|babel|postcss|tailwind|karma|next|nuxt|svelte|astro|playwright|eslint|prettier|commitlint|lint-staged)[.-]|^(index|main|app|server|cli)\.(c?js|mjs|ts)$|\.d\.ts$|\.test\.|\.spec\.)/i;
 
 export function binOf(root) {
-  return existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts';
+  return existsSync(path.join(root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts';
 }
 
 export function readToolbox(root) {
@@ -52,8 +52,8 @@ function writeToolbox(root, tb) {
 function toolTemplate(name, desc) {
   return `#!/usr/bin/env node
 // ${name} — ${desc}
-// Projenin kalıcı aracı (kit toolbox, ADR 0023): bir ihtiyaç ikinci kez geldiğinde geçici betik yerine buraya.
-// Çalıştır: node tools/${name}.mjs [argümanlar]  ya da  kit.mjs toolbox run ${name} [argümanlar]
+// Projenin kalıcı aracı (keel toolbox, ADR 0023): bir ihtiyaç ikinci kez geldiğinde geçici betik yerine buraya.
+// Çalıştır: node tools/${name}.mjs [argümanlar]  ya da  keel.mjs toolbox run ${name} [argümanlar]
 // Tek bağımlılık Node; argümanları --ad değer biçiminde al, sonucu kısa yaz, çıkış 0 başarı.
 import process from 'node:process';
 
@@ -87,13 +87,13 @@ export function formatList(root, tb = readToolbox(root)) {
   const bin = binOf(root);
   const lines = ['Araç sırası (ADR 0023; ayrıntı skills/arac-disiplini/SKILL.md):'];
   lines.push('  1. Oturumdaki MCP araçları ve bağlayıcılar — dış sistem (GitHub, veritabanı, tarayıcı, dosya sistemi) için önce bunlar');
-  lines.push(`  2. Kit komutları — node ${bin}/kit.mjs help`);
+  lines.push(`  2. Keel komutları — node ${bin}/keel.mjs help`);
   lines.push(`  3. Projenin araçları (${TOOLBOX_PATH}):${tb.tools.length ? '' : ' yok'}`);
   for (const t of tb.tools) lines.push(`       - ${t.name}: ${t.description || '(açıklama yok)'} → ${t.run}`);
   if (tb.invalid) lines.push(`       ! ${TOOLBOX_PATH} okunamadı (geçersiz JSON) — elle düzelt`);
   const ps = packageScripts(root);
   lines.push(`  4. Stack'in kendi aracı — derleme, test, lint (cargo, go, dotnet, msbuild, pytest…)${ps.length ? `; npm run: ${ps.slice(0, 8).join(', ')}${ps.length > 8 ? ', …' : ''}` : ''}`);
-  lines.push(`  5. Hiçbiri yoksa: tek seferlik iş için kabuk komutu; tekrar edecekse kalıcı araç — node ${bin}/kit.mjs toolbox new <ad> --desc "<ne yapar>" (Node, tools/<ad>.mjs)`);
+  lines.push(`  5. Hiçbiri yoksa: tek seferlik iş için kabuk komutu; tekrar edecekse kalıcı araç — node ${bin}/keel.mjs toolbox new <ad> --desc "<ne yapar>" (Node, tools/<ad>.mjs)`);
   return lines.join('\n');
 }
 
@@ -107,8 +107,8 @@ function walk(dir, depth, out) {
   }
 }
 
-// Kitin projeye yazdığı (kilitli) dosyalar ve kit deposunun kendi betikleri araç sayılmaz.
-function ownedByKit(root) {
+// Keel’in projeye yazdığı (kilitli) dosyalar ve keel deposunun kendi betikleri araç sayılmaz.
+function ownedByKeel(root) {
   const owned = new Set();
   try { for (const rel of Object.keys(readLock(root)?.files ?? {})) owned.add(rel); } catch { /* kilit yok ya da bozuk */ }
   return owned;
@@ -125,21 +125,21 @@ function isWrapper(abs) {
 }
 
 export function scanTools(root) {
-  const kitRoot = isKitRoot(root);
+  const keelRoot = isKeelRoot(root);
   const files = [];
   walk(root, 0, files);
   for (const d of SCAN_DIRS) {
-    // Kit deposunda scripts/ kitin kendisidir.
-    if (kitRoot && d === 'scripts') continue;
+    // Keel deposunda scripts/ Keel’in kendisidir.
+    if (keelRoot && d === 'scripts') continue;
     const abs = path.join(root, d);
     try { if (statSync(abs).isDirectory()) walk(abs, 2, files); } catch { /* yok */ }
   }
-  const owned = ownedByKit(root);
+  const owned = ownedByKeel(root);
   const tb = readToolbox(root);
   const registered = new Set(tb.tools.flatMap((t) => [t.file, ...(String(t.run ?? '').match(/[\w./\\-]+\.(?:mjs|cjs|js|ts|py|ps1|psm1|sh|bash|bat|cmd)\b/gi) ?? [])])
     .filter(Boolean).map((f) => f.replace(/\\/g, '/').replace(/^\.\//, '')));
   const rels = files.map((f) => path.relative(root, f).split(path.sep).join('/'))
-    .filter((rel) => !owned.has(rel) && !(kitRoot && !rel.includes('/') && /^install\./.test(rel)))
+    .filter((rel) => !owned.has(rel) && !(keelRoot && !rel.includes('/') && /^install\./.test(rel)))
     .filter((rel) => rel.includes('/') || !NOT_TOOL.test(rel));
   const findings = [];
   const byStem = new Map();
@@ -220,8 +220,8 @@ export function runToolboxCli({ root, _ = [], raw = null, desc, run, file, force
     case 'run': {
       const name = String(args[0] ?? '');
       const t = tb.tools.find((x) => x.name === name);
-      if (!t) { err(`toolbox run: ${name} kayıtlı değil — node ${bin}/kit.mjs toolbox list`); return 2; }
-      // Aracın argümanları kitin seçenek ayrıştırıcısından geçmeden olduğu gibi gider: run <ad> [--root x] sonrası her şey.
+      if (!t) { err(`toolbox run: ${name} kayıtlı değil — node ${bin}/keel.mjs toolbox list`); return 2; }
+      // Aracın argümanları Keel’in seçenek ayrıştırıcısından geçmeden olduğu gibi gider: run <ad> [--root x] sonrası her şey.
       let rest = args.slice(1);
       if (raw) {
         const at = raw.findIndex((a, i) => a === name && raw.slice(0, i).includes('run'));

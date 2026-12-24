@@ -1,15 +1,15 @@
 // session.mjs — paralel ve sıralı ajan oturumlarının kaydı, kapsam kilidi ve devir (ADR 0015, ADR 0025).
 //
-//   node scripts/kit.mjs session start --agent <ad> (--scope "a/,b.rs" | --scope-from <dosya> | --from-handoff <kimlik>)
+//   node scripts/keel.mjs session start --agent <ad> (--scope "a/,b.rs" | --scope-from <dosya> | --from-handoff <kimlik>)
 //                                      [--stage plan|build|verify|review|release] [--force] [--isolate | --no-isolate]
-//   node scripts/kit.mjs session heartbeat --id <kimlik> [--stage ...]   (resume: bayat oturumu sürdürme takma adı)
-//   node scripts/kit.mjs session end --id <kimlik> [--merge [--skip-gates]] [--summary ".."] [--next ".."] [--to-agent <ad>] [--verification ".."]
-//   node scripts/kit.mjs session release --id <kimlik> [--reason ".."] [--to <yeni-oturum>]
-//   node scripts/kit.mjs session send|ask --id <kimlik|ajan> --to <kimlik|ajan|agent:<ad>|*> [--wait <sn>] "<metin>"
-//   node scripts/kit.mjs session inbox --id <kimlik|ajan> [--all] [--ack <m-id>] | reply --to-msg <m-id> "<cevap>"
-//   node scripts/kit.mjs session list [--stale-hours 4] | show --id <kimlik> | redact
-//   node scripts/kit.mjs session merge (--id <kimlik> | --all) [--skip-gates]      (uzak dal modu)
-//   node scripts/kit.mjs session remote on [--remote origin] | off | status
+//   node scripts/keel.mjs session heartbeat --id <kimlik> [--stage ...]   (resume: bayat oturumu sürdürme takma adı)
+//   node scripts/keel.mjs session end --id <kimlik> [--merge [--skip-gates]] [--summary ".."] [--next ".."] [--to-agent <ad>] [--verification ".."]
+//   node scripts/keel.mjs session release --id <kimlik> [--reason ".."] [--to <yeni-oturum>]
+//   node scripts/keel.mjs session send|ask --id <kimlik|ajan> --to <kimlik|ajan|agent:<ad>|*> [--wait <sn>] "<metin>"
+//   node scripts/keel.mjs session inbox --id <kimlik|ajan> [--all] [--ack <m-id>] | reply --to-msg <m-id> "<cevap>"
+//   node scripts/keel.mjs session list [--stale-hours 4] | show --id <kimlik> | redact
+//   node scripts/keel.mjs session merge (--id <kimlik> | --all) [--skip-gates]      (uzak dal modu)
+//   node scripts/keel.mjs session remote on [--remote origin] | off | status
 //
 // Kayıt: .agents/sessions.json (aktif ve son oturumlar), .agents/logs/sessions.jsonl (kapanan her oturum).
 // Paralel oturum (başka aktif oturum varken ya da --isolate) kendi git worktree'sinde ve kısa ömürlü dalında
@@ -30,7 +30,7 @@ export function codeNameId(sessions = []) {
   return `oturum-${n}`;
 }
 
-// Uzak dal modunda (ADR 0026, session-remote.mjs) kayıt uzaktaki refs/kit/sessions başvurusunda paylaşılır,
+// Uzak dal modunda (ADR 0026, session-remote.mjs) kayıt uzaktaki refs/keel/sessions başvurusunda paylaşılır,
 // her oturum izole açılır, `end --merge` dalı uzağa teslim eder, `session merge` iş dalının olduğu klonda birleştirir.
 // scripts/session.ps1 aynı komutları bu modüle devreden ince sarmalayıcıdır.
 import { loadLedger, openEntries, unrecordedWork } from './talimat.mjs';
@@ -153,7 +153,7 @@ export function readPathList(file) {
 
 // ── Kayıt ──
 // Bağlı worktree'den çağrılsa da kayıt ana çalışma ağacındaki projededir (tüm oturumlar aynı kaydı görür).
-// Uzak dal modunda (ADR 0026) asıl kayıt uzaktaki refs/kit/sessions başvurusudur; .agents/sessions.json onun yerel kopyasıdır.
+// Uzak dal modunda (ADR 0026) asıl kayıt uzaktaki refs/keel/sessions başvurusudur; .agents/sessions.json onun yerel kopyasıdır.
 export function sessionFiles(root) {
   const base = coordRoot(root);
   return {
@@ -327,10 +327,10 @@ function applyIsolation(iso, remote) {
   addWorktree(iso.info, { name: iso.name, branch: iso.branch, base: start });
 }
 
-// Kapı: oturum ağacında verify --strict. Ağaçta kit aracı yoksa bu modülün yanındaki kit.mjs kullanılır.
+// Kapı: oturum ağacında verify --strict. Ağaçta keel aracı yoksa bu modülün yanındaki keel.mjs kullanılır.
 function runGates(project, log) {
-  const own = fileURLToPath(new URL('../kit.mjs', import.meta.url));
-  const cli = hasTool(project, 'kit.mjs') ? path.join(project, toolRel(project, 'kit.mjs')) : own;
+  const own = fileURLToPath(new URL('../keel.mjs', import.meta.url));
+  const cli = hasTool(project, 'keel.mjs') ? path.join(project, toolRel(project, 'keel.mjs')) : own;
   if (!existsSync(cli)) return 0;
   const r = spawnSync(process.execPath, [cli, 'verify', '--root', project, '--strict'], { stdio: 'inherit', cwd: project });
   if ((r.status ?? 1) !== 0) log('[session] verify kirmizi: birlestirme yapilmadi, oturum acik kaldi.');
@@ -341,10 +341,10 @@ function runGates(project, log) {
 // onların kaydedilmemiş dosyaları dizine girmesin diye bekler: son oturum kapanırken tazelenir.
 function refreshIndex(project, { sharing = false, log }) {
   const info = repoInfo(project);
-  if (!info || !existsSync(path.join(project, 'INDEX.md')) || !hasTool(project, 'kit.mjs')) return;
+  if (!info || !existsSync(path.join(project, 'INDEX.md')) || !hasTool(project, 'keel.mjs')) return;
   const rel = [info.rel.split(path.sep).join('/'), 'INDEX.md'].filter(Boolean).join('/');
   if (gitIn(info.top, ['status', '--porcelain', '--', rel]).stdout.trim()) { log('[UYARI] INDEX.md kaydedilmemis degisiklik tasiyor; tazelenmedi.'); return; }
-  const cli = path.join(project, toolRel(project, 'kit.mjs'));
+  const cli = path.join(project, toolRel(project, 'keel.mjs'));
   if (spawnSync(process.execPath, [cli, 'index', '--root', project, '--check'], { encoding: 'utf8', cwd: project }).status === 0) return;
   if (sharing) { log('[session] INDEX.md bayat; ayni agactaki son oturum kapanirken tazelenecek.'); return; }
   spawnSync(process.execPath, [cli, 'index', '--root', project], { encoding: 'utf8', cwd: project });
@@ -535,7 +535,7 @@ function handIn(coord, remote, o, log) {
 }
 
 // session merge --id <kimlik> | --all: teslim edilen oturum dallarını bu klondaki iş dalına birleştirir,
-// uzaktaki oturum dalını siler. İş dalını uzağa göndermek kullanıcının adımıdır (kit iş dalına push etmez).
+// uzaktaki oturum dalını siler. İş dalını uzağa göndermek kullanıcının adımıdır (keel iş dalına push etmez).
 function integrate(coord, remote, o, log) {
   if (!remote) throw fail('session merge uzak dal modunda (session remote on) teslim edilen oturumlar içindir; bu klondaki izole oturum için session end --id <kimlik> --merge.');
   if (!o.id && !o.all) throw fail('session merge için --id <kimlik> ya da --all.');
@@ -772,7 +772,7 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
           ...(iso ? { worktree: iso.project, base: iso.base, isolated: true } : {}),
           ...(ctx.remote ? { clone: cloneId(coord) } : {}),
           // Kayıt sonradan okununca hangi sürümde ve hangi durumda çalışıldığı bilinsin (ADR 0044).
-          kimlik: { tur: identity(root).tur, durum: situation(root), kit: identity(root).surum },
+          kimlik: { tur: identity(root).tur, durum: situation(root), keel: identity(root).surum },
           startedAt: now, heartbeatAt: now, status: 'active', summary: '', next: '', endedAt: '',
         });
         ctx.save(`start ${id}`);

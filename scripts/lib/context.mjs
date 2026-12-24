@@ -1,7 +1,7 @@
 // context.mjs — oturum açılış (open) ve kapanış (close) kontrolü.
 //
-//   node scripts/kit.mjs context open  [--root <proje>] [--compact] [--handoff-id <kimlik>]
-//   node scripts/kit.mjs context close [--root <proje>] [--compact] [--skip-verify]
+//   node scripts/keel.mjs context open  [--root <proje>] [--compact] [--handoff-id <kimlik>]
+//   node scripts/keel.mjs context close [--root <proje>] [--compact] [--skip-verify]
 //
 // Çıkış kodu bulunan sorun sayısıdır (0 temiz). scripts/sync-context.ps1 bu modüle devreden
 // ince sarmalayıcıdır; kök verilmezse betiğin bulunduğu projenin kökü kullanılır.
@@ -32,9 +32,9 @@ export function contextOpen(root, { compact = false, handoffId = '' } = {}, log 
   let issues = 0;
   log('=== Session Openup ===');
   log('Çalışma kuralları: .agents/workflows/orchestration.md (araç seçimi, betik kullanımı, oturum ve devir)');
-  if (has(root, '.agents/kit-alignment.json')) log('Kit hizalama kaydı: .agents/kit-alignment.json. Listelenen yolları Git durumuyla karşılaştır.');
-  log(`Devir kimliği varsa önce node ${binRel(root)}/kit.mjs context open --handoff-id <kimlik>, ardından session start --agent <ad> --from-handoff <kimlik> kullan.`);
-  log(`Devir kimliği oluşmadan başlanmış iş için mevcut dosya kapsamıyla session start --agent <ad> --scope <kapsam> kullan; komutlar: node ${binRel(root)}/kit.mjs help.`);
+  if (has(root, '.agents/keel-alignment.json')) log('Keel hizalama kaydı: .agents/keel-alignment.json. Listelenen yolları Git durumuyla karşılaştır.');
+  log(`Devir kimliği varsa önce node ${binRel(root)}/keel.mjs context open --handoff-id <kimlik>, ardından session start --agent <ad> --from-handoff <kimlik> kullan.`);
+  log(`Devir kimliği oluşmadan başlanmış iş için mevcut dosya kapsamıyla session start --agent <ad> --scope <kapsam> kullan; komutlar: node ${binRel(root)}/keel.mjs help.`);
   if (has(root, '.devin/developer.local.json')) log('Yerel geliştirici profili: .devin/developer.local.json');
   if (has(root, 'tools/README.md')) log('Proje araç dizini: tools/README.md');
 
@@ -72,7 +72,7 @@ export function contextOpen(root, { compact = false, handoffId = '' } = {}, log 
   if (sessions) {
     const closed = sessions.filter((s) => s.status === 'closed').sort((a, b) => String(b.endedAt).localeCompare(String(a.endedAt))).slice(0, 3);
     for (const e of closed) log(`devir: ${e.id} | ${e.agent} → ${e.toAgent ?? ''}`);
-    if (closed.length) log(`İşe özel devir: node ${binRel(root)}/kit.mjs context open --handoff-id <kimlik>`);
+    if (closed.length) log(`İşe özel devir: node ${binRel(root)}/keel.mjs context open --handoff-id <kimlik>`);
   }
 
   if (has(root, '.agents/adapters/README.md')) {
@@ -174,8 +174,8 @@ export function contextClose(root, { compact = false, skipVerify = false } = {},
 
   if (!skipVerify) {
     // doc-check bilgi verir; sonucu sorun sayısına girmez.
-    if (hasTool(root, 'doc-check.ps1', 'kit.mjs')) docCheck(root, {}, log);
-    if (hasTool(root, 'verify.ps1', 'kit.mjs')) {
+    if (hasTool(root, 'doc-check.ps1', 'keel.mjs')) docCheck(root, {}, log);
+    if (hasTool(root, 'verify.ps1', 'keel.mjs')) {
       if (!compact) { log(''); log('--- verify ---'); }
       if (runVerifyCli({ root, compact, log }) !== 0) issues++;
     }

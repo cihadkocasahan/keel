@@ -1,0 +1,102 @@
+{
+  "id": "readme-tr",
+  "title": "Proje README'si (Türkçe)",
+  "output": "README.tr.md",
+  "purpose": "İsteğe bağlı Türkçe README. Ana README İngilizcedir (readme şeması); bu şema aynı içeriğin Türkçe karşılığını üretir. Ajan TR kitlesi varsa kendisi önerir/üretir; kullanıcıya yalnız dil/hedef Keel'le belirsizse sorar.",
+  "docTitle": "# {{ANS:PROJECT_NAME}}",
+  "meta": [
+    { "id": "PROJECT_NAME", "prompt": "Ürün/proje adı", "type": "text", "required": true },
+    { "id": "TAGLINE", "prompt": "Tek satır tanım (ne işe yaradığı)", "type": "text", "required": true },
+    { "id": "DATE", "prompt": "Son güncelleme tarihi", "type": "date", "required": true }
+  ],
+  "sections": [
+    {
+      "id": "ABOUT",
+      "heading": "Hakkında",
+      "required": true,
+      "type": "multiline",
+      "prompt": "1 paragraf: ne, kimin için, hangi problem; 'neden bu stack' tek cümle",
+      "hint": "kısa tut; pazarlama dili değil, olgu"
+    },
+    {
+      "id": "FEATURES",
+      "heading": "Öne çıkanlar ve özellikler",
+      "required": false,
+      "type": "multiline",
+      "prompt": "Madde listesi: her satır bir özellik; ölçülebilir iddia ('tam responsive' değil)",
+      "hint": "4-8 madde; alt grup gerekirse '### ' ile böl; bu bölüm yoksa README'de de olmaz"
+    },
+    {
+      "id": "STACK",
+      "heading": "Tech Stack",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Markdown tablosu: | Kategori | Teknoloji | — kategori adları sabit: Frontend, Language, Styling, Routing, State, Data fetching, Forms, i18n, Animation, Realtime, Maps, Other",
+      "hint": "tek tablo; stack kataloğu varsa COTS/OSS/CUSTOM etiketi ekle"
+    },
+    {
+      "id": "ARCH",
+      "heading": "Mimari",
+      "required": false,
+      "type": "multiline",
+      "prompt": "Tek diyagram (mermaid veya ASCII akış) ya da bileşen→veri akışı listesi",
+      "hint": "bölüm tek bakışta okunabilmeli; yoksa atlanır"
+    },
+    {
+      "id": "SHOTS",
+      "heading": "Ekran görüntüleri",
+      "required": false,
+      "type": "multiline",
+      "prompt": "Görsel satırları: ![ad](assets/screenshots/<konu>-<sıra>.png) + altına **kalın ad** ve tek cümle açıklama",
+      "hint": "görsel yoksa bu bölümü tamamen sil; mockup görseli '[mockup]' etiketi taşır"
+    },
+    {
+      "id": "SETUP",
+      "heading": "Başlarken",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Numaralı adımlar: ön koşullar (sürümler) → clone → bağımlılık → env (yalnız değişken ADLARI) → çalıştırma → prod build",
+      "hint": "her adım doğrulanmış komut; parola/token/IP yazılmaz"
+    },
+    {
+      "id": "USAGE",
+      "heading": "Kullanım örnekleri",
+      "required": false,
+      "type": "multiline",
+      "prompt": "Kopyala-çalıştır örnekler: her blok dil etiketli kod (bash/sh/ps1) + tek satır açıklama",
+      "hint": "en çok 3-4 örnek; CLI ise temel komutlar, kütüphane ise tipik çağrı"
+    },
+    {
+      "id": "STRUCTURE",
+      "heading": "Proje yapısı",
+      "required": false,
+      "type": "multiline",
+      "prompt": "src/ ağacı kod bloğunda + her klasöre tek satır açıklama",
+      "hint": "ağaç 15 satırı geçmesin"
+    },
+    {
+      "id": "FAQ",
+      "heading": "Sorun giderme",
+      "required": false,
+      "type": "multiline",
+      "prompt": "Sık karşılaşılan 2-4 sorun ve tek satır çözüm; SSS biçiminde de olur",
+      "hint": "gerçekten yaşanmış hatalar; genel geçer tavsiye yazma"
+    },
+    {
+      "id": "DOCS",
+      "heading": "Dokümantasyon",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Link listesi: docs/, AGENTS.md, CONTEXT.md, ADR, handoff — okuyucuyu doğru sıraya sokan sırayla",
+      "hint": "her satır: [başlık](yol) — ne için"
+    },
+    {
+      "id": "TEAM",
+      "heading": "Ekip ve lisans",
+      "required": false,
+      "type": "multiline",
+      "prompt": "Ekip üyeleri (varsa team/ profil linkleri) + LICENSE dosyasına link",
+      "hint": "yoksa bu bölümü tamamen sil"
+    }
+  ]
+}

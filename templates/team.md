@@ -7,7 +7,7 @@ updated: {{ANS:DATE}}
 
 # {{ANS:TITLE}}
 
-> Şablon: `templates/team.md` · Üretim: `scripts/kit.mjs new-team` · Üyeler: `scripts/kit.mjs new-skill "<Ad>" --team <bu-team>`
+> Şablon: `templates/team.md` · Üretim: `scripts/keel.mjs new-team` · Üyeler: `scripts/keel.mjs new-skill "<Ad>" --team <bu-team>`
 
 ## 1. Misyon
 <!-- @id:MISSION @required:true -->

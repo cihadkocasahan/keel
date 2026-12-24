@@ -1,6 +1,6 @@
 # Karar günlüğü
 
-Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif kayıtları `kit.mjs discover`, çalışma kaydı `kit.mjs karar` yazar.
+Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif kayıtları `keel.mjs discover`, çalışma kaydı `keel.mjs karar` yazar.
 
 ## 2026-12-23T07:48:44 — v0.49.0 sürümü
 
@@ -72,3 +72,20 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** v0.51.0 sürümü
 - **Kapsam:** surum/v0.51.0
 - **Onaylayan:** Cihad Kocaşahan
+
+## 2026-12-25T02:00:06 — v0.52.0 sürümü
+
+<!-- karar:K-009 class:kullanici -->
+- **Tarih:** 2026-12-25T02:00:06
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.52.0 sürümü
+- **Kapsam:** surum/v0.52.0
+
+## 2026-12-25T02:00:06 — onay: v0.52.0 sürümü
+
+<!-- onay:K-010 by:Cihad for:K-009 -->
+- **Tarih:** 2026-12-25T02:00:06
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.52.0 sürümü
+- **Kapsam:** surum/v0.52.0
+- **Onaylayan:** Cihad

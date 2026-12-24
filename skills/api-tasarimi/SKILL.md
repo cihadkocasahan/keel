@@ -9,7 +9,7 @@ metadata:
 
 # API ve Arayüz Tasarımı
 
-> Şablon: `templates/skill.md` · Kaynak: addyosmani/agent-skills `api-and-interface-design` (MIT, Addy Osmani) — Türkçeye uyarlanmış ve kit formatına dökülmüş sürüm.
+> Şablon: `templates/skill.md` · Kaynak: addyosmani/agent-skills `api-and-interface-design` (MIT, Addy Osmani) — Türkçeye uyarlanmış ve Keel formatına dökülmüş sürüm.
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -80,8 +80,8 @@ metadata:
 ## 7. Kaynaklar (mix)
 <!-- @id:SOURCES @required:false -->
 1. addyosmani/agent-skills `api-and-interface-design` (MIT) — Hyrum/tek-sürüm, idempotency uygulama detayları, REST/TS desenleri
-2. Kit `guvenlik-sikilastirma` — sınırda doğrulama ve SSRF kontrolleri
-3. Kit `spec-to-slices` / `plan-to-spec` — kontratın dilim zincirine oturması
+2. Keel `guvenlik-sikilastirma` — sınırda doğrulama ve SSRF kontrolleri
+3. Keel `spec-to-slices` / `plan-to-spec` — kontratın dilim zincirine oturması
 <!-- @end -->
 
 ## 8. Referanslar

@@ -1,53 +1,360 @@
 #!/usr/bin/env node
-// keel.mjs — makineye kurulan `keel` komutunun girişi (ADR 0021 eki). kit.mjs kendi klasörünü hedefler; global
-// komut ise bir projeyi hedefler: verilen --root/--path/--project yolunun, yoksa bulunulan klasörün projesini.
-// Üst klasörlere doğru ilk künye projedir ve onun kendi kit kopyası (sürümü projeyle aynı olan) çalıştırılır.
-// Proje yoksa yalnız kitin kendi komutları geçer; öbürleri kitin kayıtlarına yazmak yerine durur.
+// keel.mjs — Keel’in tek giriş noktası. Tek bağımlılık: Node (>=18), npm paketi yok.
+//
+//   node scripts/keel.mjs verify [--root <klasör>] [--strict] [--compact]
+//   node scripts/keel.mjs open [--root <klasör>] [--task "<görev>"] [--json] [--hook]
+//   node scripts/keel.mjs manifest [--profile lite|full] [--out <dosya>]
+//   node scripts/keel.mjs lock --project <klasör> [--profile lite|full]
+//   node scripts/keel.mjs status [--root <proje>] [--json]
+//   node scripts/keel.mjs index [--root <klasör>] [--check] [--json]
+//   node scripts/keel.mjs init "<Ad>" [--path <klasör> | --destination <üst>] [--stack ...] [--packs auto|a,b] [--git] [--align] [--replace]
+//   node scripts/keel.mjs packs [--root <proje>] [--add a,b] [--remove a] [--set auto|a,b] [--json]
+//   node scripts/keel.mjs workflow-init --root <proje> [--stack generic]
+//   node scripts/keel.mjs session <start|heartbeat|resume|end|release|list|show|redact|merge|remote|send|inbox|reply|ask|open> [--path <proje>] ...
+//   node scripts/keel.mjs checkpoint --message "<özet>" (--files a,b | --files-from <dosya> | --all) [--project <klasör>]
+//   node scripts/keel.mjs context <open|close> [--root <proje>] [--compact] [--handoff-id <kimlik>] [--skip-verify]
+//   node scripts/keel.mjs doc-check [--root <proje>] [--strict]
+//   node scripts/keel.mjs adr <next|new|index|list> [--title "<başlık>"] [--slug <konu>] [--answers <json>] [--check]
+//   node scripts/keel.mjs docs-site <init|build|serve> [--root <proje>] [--strict] [--port 8899]
+//   node scripts/keel.mjs session-retro [--root <proje>] [--last 50] [--stale-hours 4] [--run-checks] [--write-report] [--json]
+//   node scripts/keel.mjs project-workflow <inspect|verify> [--path <proje>] [--stack ...] [--stage --revision --evidence --candidate --area]
+//   node scripts/keel.mjs upgrade <proje> [--dry-run] [--json]
+//   node scripts/keel.mjs adopt <proje> [--dry-run] [--json]
+//   node scripts/keel.mjs align <proje> [--apply] [--name] [--stack] [--git] [--normalize-branches]
+//   node scripts/keel.mjs sync [--external <proje>] [--only <ad>] [--dry-run] [--no-verify] [--skip-root-check]
+//   node scripts/keel.mjs alignment-test [--project <rel>] [--audit-only] [--keep]
+//   node scripts/keel.mjs flow-test [--keep] · flow-converge [--runs 3] [--require-green 2]
+//   node scripts/keel.mjs rebuild <projects/proje> [--target projects/_x] [--force] [--dry-run]
+//   node scripts/keel.mjs production-converge [--project projects/proje] [--runs 2] [--scratch <rel>] [--keep]
+//   node scripts/keel.mjs new-skill|new-skills|new-team|extend-skill|new-template|new-keel ... (make.mjs)
+//   node scripts/keel.mjs team <ekip> [--pass N [--run]] [--fail N --note ".."]
+//   node scripts/keel.mjs memory-sink --message "<özet>" [--project <ad>] [--sha <kısa>] [--next "<sıradaki>"]
+//   node scripts/keel.mjs queue [list|add|start|done|prio|move|drop|link|import] ... (queue.mjs, ADR 0023)
+//   node scripts/keel.mjs encoding [--baseline] [--fix-bom] [--files a,b] [--json]   (encoding.mjs, ADR 0030)
+//   node scripts/keel.mjs graph [check] [--format json|toon] [--focus <kimlik>] [--depth <n>]   (graph.mjs, ADR 0029)
+//   node scripts/keel.mjs talimat [list|add|duzelt|done|drop|check] ... (talimat.mjs; talimat defteri)
+//   node scripts/keel.mjs sohbet [kaydet|yeni|islendi|list|check|hook] ... (sohbet.mjs; sohbet dökümü ve özeti)
+//   node scripts/keel.mjs committer [--root <klasör>] [--name <ad> --email <eposta>] [--apply] [--check] [--onayla ["Ad <eposta>"] --by <kullanıcı>] [--clear] [--json]
+//   node scripts/keel.mjs toolbox [list|new|add|remove|run|scan] ... (toolbox.mjs, ADR 0023)
+//   node scripts/keel.mjs help
+//
+// Bağımsız araçlar (keel.mjs komutu değil, doğrudan çalışır; projelere scripts/ ile taşınır):
+//   node scripts/shotocr.mjs <url|görsel> [--out png] [--width N] [--height N]  — ekran görüntüsü/görseli OCR ile metne çevirir (Windows.Media.Ocr; görsel okuyamayan modeller için)
+//
+// Üretilen projede aynı dosya .agents/bin/keel.mjs olarak durur (ADR 0016); komutlar aynıdır.
+//
+// PowerShell betikleri (scripts/*.ps1) geçiş süresince çalışmaya devam eder; taşınan
+// komutlar burada aynı çıktı ve çıkış koduyla sunulur (0 geçti, 1 FAIL, 2 fark var).
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runVerifyCli } from './lib/verify.mjs';
+import { runOpenCli } from './lib/open.mjs';
+import { bind } from './lib/baglar.mjs';
+import { findKeel, isKeelRoot, rootFromBin } from './lib/util.mjs';
 
-const KIT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'kit.mjs');
-// Makineye yazan ya da hedefini kendisi alan komutlar: nerede çağrılırsa çağrılsın kurulu kitten koşar.
-const FROM_KIT = new Set(['install', 'uninstall', 'init', 'adopt', 'lock', 'workflow-init']);
-// Yol bayrağı komutun işlediği yerdir, komutu koşacak kitin yeri değil: bulunulan yerin kiti koşar.
-const PATH_IS_OUTPUT = /^(new-|extend-skill$|upgrade$|align$|sync$|rebuild$|production-converge$|alignment-test$)/;
+// Keel kökünde çalışan komutlar (manifest, lock) projeye kopyalanmayan modülleri kullanır;
+// bu yüzden yalnız çağrıldıklarında yüklenir.
+const lazy = (mod, fn) => async (o) => (await import(mod))[fn](o);
 
-// Döner: { root, kit } · künye var ama kit kopyası yoksa { root } · künye yoksa null
-function findProject(from) {
-  for (let d = path.resolve(from); ; d = path.dirname(d)) {
-    if (existsSync(path.join(d, 'agent.config.json'))) {
-      return { root: d, kit: ['.agents/bin/kit.mjs', 'scripts/kit.mjs'].map((f) => path.join(d, f)).find((f) => existsSync(f)) };
+// Kök: keel deposunda <kök>/scripts, üretilen projede <kök>/.agents/bin (ADR 0016).
+const here = path.dirname(fileURLToPath(import.meta.url));
+const defaultRoot = rootFromBin(here);
+// Projede `upgrade`/`adopt` Keel’de çalışır: proje Keel’i künyeden (sourceKeel), KEEL_HOME/AGENT_KIT_DIR'den ya da
+// ~/.keel'den bulur ve aynı komutu orada bu proje için çağırır. Ajan tek komutla yükseltir.
+function viaKeel(cmd, o) {
+  const keel = findKeel(defaultRoot);
+  if (!keel) {
+    console.error(`${cmd}: keel bulunamadı — agent.config.json → sourceKeel, KEEL_HOME (eski: AGENT_KIT_DIR), makine kurulumu (node <keel>/scripts/keel.mjs install) ya da ~/.keel bir Keel keel klasörünü göstermeli.`);
+    return 2;
+  }
+  const target = o._[0] ? path.resolve(String(o._[0])) : defaultRoot;
+  const args = [path.join(keel, 'scripts/keel.mjs'), cmd, target];
+  if (o['dry-run']) args.push('--dry-run');
+  if (o.json) args.push('--json');
+  return spawnSync(process.execPath, args, { stdio: 'inherit' }).status ?? 2;
+}
+const inKeel = isKeelRoot(defaultRoot);
+// Üreticiler (new-skill, new-team ...) kökü hedef alır: Keel’de keel skill'i, projede proje skill'i.
+const makeCli = async (cmd, o) => (await import('./lib/make.mjs')).runMakeCli(cmd, o, o.root && o.root !== true ? path.resolve(String(o.root)) : defaultRoot);
+// Brif ve paket isteyen üreticiler (designer/) yalnız Keel’de; projede new-skill, new-team, extend-skill, team çalışır.
+const keelOnly = (cmd, o) => (inKeel || (o.root && o.root !== true) ? makeCli(cmd, o) : (console.error(`${cmd}: yalnız keel kökünde çalışır (designer/ brifleri ister). Projede: new-skill, new-team, extend-skill, team.`), 2));
+
+const self = path.relative(defaultRoot, path.join(here, 'keel.mjs')).split(path.sep).join('/');
+
+// PowerShell alışkanlığı da kabul edilir: -Root x / --root x, -Strict / --strict.
+function parseArgs(argv) {
+  const opts = { _: [], __raw: argv };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    const m = a.match(/^--?([A-Za-z][\w-]*)(?:=([\s\S]*))?$/);
+    if (!m) { opts._.push(a); continue; }
+    const key = m[1].toLowerCase();
+    if (m[2] !== undefined) opts[key] = m[2];
+    else if (argv[i + 1] !== undefined && !argv[i + 1].startsWith('-')) opts[key] = argv[++i];
+    else opts[key] = true;
+  }
+  return opts;
+}
+
+// Makine durumunu (kullanıcı ortamı, global skill, yapılandırma) yazan komutlar bilinmeyen bayrağı ve konumsal
+// argümanı reddeder: yazım hatası ya da var olmayan bir "--status" sessizce gerçek kurulum yapmasın.
+function onlyFlags(cmd, o, allowed) {
+  const bad = Object.keys(o).filter((k) => k !== '_' && k !== '__raw' && !allowed.includes(k)).map((k) => `--${k}`);
+  if (o._.length) bad.push(...o._.map(String));
+  if (!bad.length) return null;
+  console.error(`${cmd}: bilinmeyen argüman: ${bad.join(' ')} — hiçbir şey yazılmadı. Geçerli: ${allowed.map((k) => `--${k}`).join(' ')}  (önizleme: --dry-run)`);
+  return 2;
+}
+const INSTALL_FLAGS = ['claude', 'codex', 'kiro', 'antigravity', 'agents', 'tools', 'all', 'keel-dir', 'no-env', 'no-shim', 'dry-run', 'json', 'list'];
+
+const COMMANDS = {
+  verify: (o) => runVerifyCli({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, strict: !!o.strict, compact: !!o.compact }),
+  open: (o) => runOpenCli({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, task: o.task ? String(o.task) : '', asJson: !!o.json, hook: !!o.hook }),
+  manifest: (o) => lazy('./lib/manifest.mjs', 'runManifestCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, profile: o.profile ? String(o.profile) : 'lite', out: o.out ? path.resolve(String(o.out)) : '' }),
+  lock: (o) => lazy('./lib/lock.mjs', 'runLockCli')({ keelRoot: defaultRoot, project: o.project ? path.resolve(String(o.project)) : '', profile: o.profile }),
+  init: async (o) => (await import('./lib/init.mjs')).runInitCommand(defaultRoot, o),
+  'workflow-init': (o) => lazy('./lib/init.mjs', 'runWorkflowInitCli')({ keelRoot: defaultRoot, root: o.root ? path.resolve(String(o.root)) : '', stack: o.stack ? String(o.stack) : 'generic' }),
+  session: (o) => (String(o._?.[0] ?? '').toLowerCase() === 'open'
+    // `session open` = açılış raporu; diğer session komutları gibi cwd/--path projesine bakar (keel session open ürün içinde de doğru çalışır).
+    ? runOpenCli({ root: path.resolve(String(o.path ?? o.root ?? '.')), task: o.task ? String(o.task) : '', asJson: !!o.json, hook: !!o.hook })
+    : lazy('./lib/session.mjs', 'runSessionCli')(o)),
+  checkpoint: (o) => lazy('./lib/checkpoint.mjs', 'runCheckpointCli')({ ...o, keelRoot: defaultRoot }),
+  sprint: (o) => lazy('./lib/sprint.mjs', 'runSprintCli')({ ...o, keelRoot: defaultRoot, root: o.root && o.root !== true ? path.resolve(String(o.root)) : defaultRoot }),
+  context: (o) => lazy('./lib/context.mjs', 'runContextCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, mode: o._[0] ?? 'close', compact: !!o.compact, skipVerify: !!o['skip-verify'], handoffId: o['handoff-id'] && o['handoff-id'] !== true ? String(o['handoff-id']) : '' }),
+  'doc-check': (o) => lazy('./lib/doc-check.mjs', 'runDocCheckCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, strict: !!o.strict }),
+  adr: (o) => lazy('./lib/adr.mjs', 'runAdrCli')({ ...o, root: o.root && o.root !== true ? path.resolve(String(o.root)) : defaultRoot }),
+  'docs-site': (o) => lazy('./lib/docs-site.mjs', 'runDocsSiteCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, action: o._[0], strict: !!o.strict, port: o.port }),
+  'session-retro': (o) => lazy('./lib/session-retro.mjs', 'runSessionRetroCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, last: o.last, staleHours: o['stale-hours'], runChecks: !!o['run-checks'], writeReport: !!o['write-report'], json: !!o.json }),
+  'project-workflow': (o) => lazy('./lib/project-workflow.mjs', 'runProjectWorkflowCli')(o),
+  fill: (o) => lazy('./lib/fill.mjs', 'runFillCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, schema: o._[0] ?? (o.schema === true ? '' : o.schema), answers: o.answers === true ? '' : o.answers, out: o.out === true ? '' : o.out, only: o.only === true ? '' : o.only }),
+  ask: (o) => lazy('./lib/ask.mjs', 'runAskCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, schema: o._[0] ?? (o.schema === true ? '' : o.schema), answers: o.answers === true ? '' : o.answers, nonInteractive: !!(o['non-interactive'] || o.noninteractive), force: !!o.force }),
+  'memory-sink': (o) => lazy('./lib/memory-sink.mjs', 'runMemorySinkCli')({ ...o, root: o.root ? path.resolve(String(o.root)) : defaultRoot }),
+  index: (o) => lazy('./lib/index.mjs', 'runIndexCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, check: !!o.check, asJson: !!o.json, out: o.out ? String(o.out) : 'INDEX.md' }),
+  adopt: (o) => !inKeel ? viaKeel('adopt', o) : lazy('./lib/adopt.mjs', 'runAdoptCli')({ keelRoot: defaultRoot, target: o._[0] ? path.resolve(String(o._[0])) : '', dryRun: !!o['dry-run'], asJson: !!o.json, allowDirty: !!o['allow-dirty'] }),
+  upgrade: (o) => !inKeel ? viaKeel('upgrade', o) : lazy('./lib/upgrade.mjs', 'runUpgradeCli')({ keelRoot: defaultRoot, target: o._[0] ?? (o.path && o.path !== true ? o.path : '') ? path.resolve(String(o._[0] ?? o.path)) : '', dryRun: !!o['dry-run'], asJson: !!o.json, allowDirty: !!o['allow-dirty'] }),
+  align: (o) => !inKeel ? (console.error('align: yalnız keel kökünde çalışır.'), 2) : lazy('./lib/align-project.mjs', 'runAlignCli')({ ...o, keelRoot: defaultRoot }),
+  sync: (o) => !inKeel ? (console.error('sync: yalnız keel kökünde çalışır; projede `upgrade` kullanın.'), 2) : lazy('./lib/sync.mjs', 'runSyncCli')({ ...o, keelRoot: defaultRoot }),
+  'alignment-test': (o) => !inKeel ? (console.error('alignment-test: yalnız keel kökünde çalışır.'), 2) : lazy('./lib/alignment-test.mjs', 'runAlignmentTestCli')({ ...o, keelRoot: defaultRoot }),
+  'flow-test': (o) => !inKeel ? (console.error('flow-test: yalnız keel kökünde çalışır.'), 2) : lazy('./lib/flow-test.mjs', 'runFlowTestCli')({ ...o, keelRoot: defaultRoot }),
+  'flow-converge': (o) => !inKeel ? (console.error('flow-converge: yalnız keel kökünde çalışır.'), 2) : lazy('./lib/flow-test.mjs', 'runFlowConvergeCli')({ ...o, keelRoot: defaultRoot }),
+  rebuild: (o) => !inKeel ? (console.error('rebuild: yalnız keel kökünde çalışır.'), 2) : lazy('./lib/rebuild.mjs', 'runRebuildCli')({ ...o, keelRoot: defaultRoot }),
+  'production-converge': (o) => !inKeel ? (console.error('production-converge: yalnız keel kökünde çalışır.'), 2) : lazy('./lib/rebuild.mjs', 'runProductionConvergeCli')({ ...o, keelRoot: defaultRoot }),
+  'new-template': (o) => keelOnly('new-template', o),
+  'new-skill': (o) => makeCli('new-skill', o),
+  'new-skills': (o) => keelOnly('new-skills', o),
+  'new-team': (o) => makeCli('new-team', o),
+  'extend-skill': (o) => makeCli('extend-skill', o),
+  'new-keel': (o) => keelOnly('new-keel', o),
+  team: (o) => lazy('./lib/team.mjs', 'runTeamCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, team: o._[0] ?? (o.team === true ? '' : o.team), pass: o.pass, fail: o.fail, run: !!o.run, note: o.note === true ? '' : o.note }),
+  install: (o) => onlyFlags('install', o, INSTALL_FLAGS) ?? (o.list ? lazy('./lib/install.mjs', 'runInstallListCli')({ keelRoot: defaultRoot, asJson: !!o.json }) : isKeelRoot(defaultRoot)
+    ? lazy('./lib/install.mjs', 'runInstallCli')({
+      keelRoot: defaultRoot, all: !!o.all, keelDir: o['keel-dir'] ? String(o['keel-dir']) : '',
+      tools: [...['claude', 'codex', 'kiro', 'antigravity', 'agents'].filter((t) => o[t]), ...String(o.tools ?? '').split(',').map((t) => t.trim()).filter((t) => t && t !== 'true')],
+      noEnv: !!o['no-env'], noShim: !!o['no-shim'], dryRun: !!o['dry-run'], asJson: !!o.json,
+    })
+    : (console.error('install Keel’in kendi klasöründen çalışır: node <keel>/scripts/keel.mjs install (ya da npx keel-kit install)'), 2)),
+  uninstall: (o) => onlyFlags('uninstall', o, ['dry-run', 'json']) ?? lazy('./lib/install.mjs', 'runUninstallCli')({ dryRun: !!o['dry-run'], asJson: !!o.json }),
+  packs: (o) => lazy('./lib/packs.mjs', 'runPacksCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, add: o.add && o.add !== true ? String(o.add) : '', remove: o.remove && o.remove !== true ? String(o.remove) : '', set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json }),
+  mode: (o) => lazy('./lib/mode.mjs', 'runModeCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json, keelRoot: findKeel(defaultRoot) ?? defaultRoot }),
+  discover: (o) => lazy('./lib/discover.mjs', 'runDiscoverCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, answers: o.answers && o.answers !== true ? String(o.answers) : '', asJson: !!o.json, keelRoot: findKeel(defaultRoot) ?? defaultRoot }),
+  committer: (o) => lazy('./lib/committer.mjs', 'runCommitterCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, name: o.name === true ? '' : String(o.name ?? ''), email: o.email === true ? '' : String(o.email ?? ''), apply: !!o.apply, onayla: o.onayla ?? false, by: o.by === true ? '' : String(o.by ?? ''), check: !!o.check, clear: !!o.clear, asJson: !!o.json }),
+  surum: (o) => lazy('./lib/surum.mjs', 'runSurumCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, tag: o.tag === true ? '' : String(o.tag ?? ''), kanit: o.kanit === true ? '' : String(o.kanit ?? ''), json: !!o.json }),
+  karar: (o) => lazy('./lib/karar.mjs', 'runKararCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, what: o.what === true ? '' : String(o.what ?? ''), why: o.why === true ? '' : String(o.why ?? ''), kapsam: o.kapsam === true ? '' : String(o.kapsam ?? ''), cls: o.class === true ? '' : String(o.class ?? o.cls ?? ''), approvedBy: o['approved-by'] === true ? '' : String(o['approved-by'] ?? ''), son: o.son === true ? 5 : Number(o.son ?? 5), asJson: !!o.json }),
+  talimat: (o) => lazy('./lib/talimat.mjs', 'runTalimatCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, said: o.said, understood: o.understood, plan: o.plan, doneWhen: o['done-when'], session: o.session, result: o.result, evidence: o.evidence, note: o.note, open: !!o.open, json: !!o.json }),
+  sohbet: (o) => lazy('./lib/sohbet.mjs', 'runSohbetCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, ad: o.ad === true ? '' : String(o.ad ?? ''), kaynak: o.kaynak === true ? '' : String(o.kaynak ?? ''), neden: o.neden === true ? '' : String(o.neden ?? ''), tz: o.tz === true ? '' : String(o.tz ?? ''), json: !!o.json }),
+  yetenek: (o) => { const s = (k) => (o[k] === undefined || o[k] === true ? '' : String(o[k])); return lazy('./lib/yetenek.mjs', 'runYetenekCli')({ root: path.resolve(String(o.path ?? o.root ?? defaultRoot)), _: o._ ?? [], json: !!o.json, cevap: s('cevap'), deger: s('deger'), why: s('why'), by: s('by'), kaynak: s('kaynak'), kaynaklar: s('kaynaklar'), ne: s('ne'), adres: s('adres'), surum: s('surum'), lisans: s('lisans') }); },
+  kapat: (o) => { const s = (k) => (o[k] === undefined || o[k] === true ? '' : String(o[k])); return lazy('./lib/kapat.mjs', 'runKapatCli')({ root: path.resolve(String(o.path ?? o.root ?? defaultRoot)), id: s('id'), ozet: s('ozet'), sonraki: s('sonraki'), devret: s('devret'), sohbetYok: s('sohbet-yok'), push: s('push'), pushYok: s('push-yok'), dryRun: !!o['dry-run'] }); },
+  adim: (o) => lazy('./lib/adim.mjs', 'runAdimCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, by: o.by === true ? '' : String(o.by ?? ''), note: o.note === true ? '' : String(o.note ?? ''), json: !!o.json }),
+  queue: (o) => lazy('./lib/queue.mjs', 'runQueueCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, p: o.p ?? o.prio, later: !!o.later, note: o.note, refs: o.refs, clear: !!o.clear, force: !!o.force, json: !!o.json, dryRun: !!o['dry-run'] }),
+  kimlik: (o) => lazy('./lib/kimlik.mjs', 'runKimlikCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, json: !!o.json }),
+  ders: (o) => lazy('./lib/ders.mjs', 'runDersCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, ne: o.ne, neden: o.neden, duzey: o.duzey, cozum: o.cozum, kanit: o.kanit, iz: o.iz, keel: !!o.keel, by: o.by === true ? '' : String(o.by ?? ''), why: o.why === true ? '' : String(o.why ?? ''), note: o.note === true ? '' : String(o.note ?? ''), json: !!o.json }),
+  linux: (o) => lazy('./lib/guvence.mjs', 'runLinuxCli')({ root: o.root && !o.__raw.slice(o.__raw.indexOf('--')).includes('--root') ? path.resolve(String(o.root)) : defaultRoot, raw: o.__raw, imaj: o.imaj === true ? '' : String(o.imaj ?? '') }),
+  yuk: (o) => lazy('./lib/yuk.mjs', 'runYukCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, json: !!o.json }),
+  arsiv: (o) => lazy('./lib/arsiv.mjs', 'runArsivCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, dryRun: !!o['dry-run'] }),
+  encoding: (o) => lazy('./lib/encoding.mjs', 'runEncodingCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, baseline: !!o.baseline, fixBom: !!o['fix-bom'], files: o.files, json: !!o.json }),
+  graph: (o) => lazy('./lib/graph.mjs', 'runGraphCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, format: o.format, focus: o.focus, depth: o.depth, json: !!o.json }),
+  toolbox: (o) => lazy('./lib/toolbox.mjs', 'runToolboxCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, desc: o.desc, run: o.run, file: o.file, force: !!o.force, json: !!o.json }),
+  agent: (o) => lazy('./lib/agent.mjs', 'runAgentCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, env: process.env }),
+  kesif: (o) => lazy('./lib/kesif.mjs', 'runKesifCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, write: !o['dry-run'], asJson: !!o.json, env: process.env }),
+  conform: (o) => lazy('./lib/conform.mjs', 'runConformCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, fix: !!o.fix, asJson: !!o.json }),
+  status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
+  help: (o) => {
+    const all = (`kullanım: node ${self} <komut> [seçenekler]
+
+komutlar:
+  open     oturum açılış raporu: Stack / Skill / Ekip / Mod / Eksik + denetim + keel hizası  (--root --task "<görev>" --json --hook: araç hook'u, çıkış 0)
+  verify   audit.rules kurallarını uygular  (--root <klasör> --strict --compact)
+  init     [keel] yeni proje kurar: lite (varsayılan, etkileşimsiz) veya --profile full
+           ("<Ad>" --path <klasör> --stack auto --packs auto|a,b --git --docs --force --branch-strategy develop-master|trunk|gitflow --no-sdlc)
+           --align: mevcut projeyi kayıpsız hizalar (proje malı korunur, .agents/keel-alignment.json)
+           full: project şemasını sorar (--non-interactive varsayılanlar, --answers <json>)
+  workflow-init [keel] projeye ekip ve kapı profilini yazar, varsa korur  (--root <proje> --stack generic)
+  session  oturum kaydı, kapsam kilidi, devir; paralelde worktree + dal; posta kutusu  (start|heartbeat|resume|end|release|list|show|redact|merge|remote
+           | send --to <kimlik|ajan|*> <metin> | inbox --id <kimlik> [--all] [--ack <m-id>] | reply --to-msg <m-id> <cevap> | ask --to <kime> --wait <sn> <soru> --path <proje>
+           | open: açılış raporu (open komutunun aynısı; --path/--root/--task/--json/--hook) — 'keel session open'
+           --agent --scope a,b --scope-from <dosya> --from-handoff --to-agent --stage --summary --next --force --isolate --no-isolate --merge --skip-gates --allow-open "<neden>")
+           ayrı klonlar: remote on [--remote origin]|off|status (uzak dal modu); merge --id <kimlik>|--all (teslim edilen dalları birleştirir)
+  checkpoint kapıları koşar ve seçilen dosyaları commit eder  (--message --files a,b|--files-from|--all
+           --project --session-id --dry-run --milestone --evidence|--acknowledge-critical
+           --no-docs "<neden>": doküman kapısını, --no-tests "<neden>": test kanıtını gerekçeyle geçer; --work Q-NNN|SPR-NNN: iş birimi, verilmezse aktif iş ve açık sprint)
+  sprint   sprint aç/kapat: kapanışta kapılar, milestone checkpoint, dal stratejisine göre merge + tag  (open <NNN> | close <NNN>
+           --dry-run --no-release --tag <vX.Y.Z> --kanit "CI: …; yükseltme: …" --message | status --root)
+  surum    yayımlanmamış iş, önerilen numara ve eksik şartlar; kararı kullanıcı verir (ADR 0041)  (--tag --kanit --json)
+  context  oturum açılış/kapanış kontrolü; çıkış sorun sayısı  (open|close --root --compact --handoff-id --skip-verify)
+  doc-check  dokümandaki yolları (docs/** dahil), kod-doküman sapmasını, CHANGELOG ve ADR listesini denetler  (--root --strict)
+  adr      mimari karar kaydı: numarayı verir, şablondan yazar, docs/adr/README.md listesini yeniler  (next | new --title "<başlık>" --slug --answers --status | index --check | list)
+  docs-site  MkDocs iskeleti, derleme, önizleme  (init|build|serve --root --strict --port)
+  session-retro oturum izlerinden tekrarlayan tuzak ve öneri  (--root --last --stale-hours --run-checks --write-report --json)
+  project-workflow ekip profili (inspect) ve teslim kanıtı denetimi (verify --stage --revision --evidence --candidate --area)
+  fill     şema cevaplarını şablon anchor'larına basar  (<şema> --answers <dosya> --out <yol> --only a.md,b.md --root)
+  ask      şemanın sorularını sorar, .answers/<id>.json yazar  (<şema> --answers --non-interactive --force --root)
+  memory-sink tur notunu yerel belleğe (.agentwork/memory), varsa mem0'a yazar  (--message --project --sha --next --state)
+  index    INDEX.md üretir; --check güncel mi (0 güncel, 1 bayat)  (--root <klasör> --check --json)
+  upgrade  projeyi Keel’in sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .keel-new + manual  (<proje> --dry-run --json --allow-dirty)
+           projede: <proje> verilmez, keel künyeden (sourceKeel), KEEL_HOME'den, makine kurulumundan ya da ~/.keel'den bulunur
+  align    [keel] eski projeye boşluk raporu; --apply ile kayıpsız hizalar (init --align)  (<proje> --apply --name --stack --git --normalize-branches)
+  sync     [keel] Keel’i kopyalara taşır: künyeli proje upgrade/adopt, keel kopyası klasör kopyası  (--external <proje> --only <ad> --dry-run --no-verify)
+  alignment-test  [keel] MCP ile yeni proje doğurur, 28 maddelik hizalama denetimi  (--project <rel> --audit-only --keep)
+  flow-test       [keel] geçici keel kopyasında doğuş + şablon/skill/ekip üretimi ve kapılar  (--keep)
+  flow-converge   [keel] flow-test'i tekrar koşar; ardışık yeşil ister  (--runs 3 --require-green 2)
+  rebuild         [keel] projeyi recipe/ tarifinden yeniden üretir; kapılar + hizalama  (<projects/proje> --target projects/_x --force --dry-run)
+  production-converge  [keel] rebuild'i geçici klasörde tekrarlar, çıktı aynı mı  (--project --runs 2 --scratch --keep)
+  adopt    kilitsiz eski projeyi içeri alır (geriye dönük kilit, AGENTS.md bloğu), sonra yükseltir  (<proje> --dry-run --json --allow-dirty)
+  new-skill   şablon + sorularla skill üretir (skills/<slug>/SKILL.md)  ("<Ad>" --team <ekip> --answers --non-interactive --force)
+  new-skills  paket brifinden birden çok skill  (<paket> --destination --non-interactive --force)
+  new-team    ekip üretir (teams/<slug>/TEAM.md + members/)  ("<Ad>" --members a,b --answers --non-interactive --force)
+  extend-skill var olan skillden projeye özel türev  (<temel> "<Ad>" --project <proje> --context --delta --non-interactive --force)
+  new-template briften şablon + şema  (<brif> --force)
+  new-keel     bu Keel’den fabrika kopyası (keels/<slug>/)  ("<Ad>" --destination --answers --non-interactive --force)
+  team        ekip kapıları sırayla; kütük docs/team/<ekip>.json  (<ekip> --pass N --run --fail N --note)
+  install  [keel] makine kurulumu: keel klasörünü kaydeder (KEEL_HOME + yapılandırma), araçlara global skill, keel komutu  (--claude --codex --kiro --antigravity --all --keel-dir --no-env --no-shim --dry-run --list --json)
+  uninstall  makine kurulumunu geri alır (skill'ler, KEEL_HOME, keel komutu, yapılandırma); keel klasörüne dokunmaz  (--dry-run --json)
+  packs    stack skill paketleri: seçili, algılanan, eksik; künyeyi değiştirir, dosyaları upgrade yazar  (--root <proje> --add a,b --remove a --set auto|a,b --json)
+  mode     proje modu (arketip): türüne göre paket, rol, kapı, doküman, sürüm çıktısı ve keşif soruları  (--root <proje> --set <id>|auto --json)
+  discover keşif görüşmesi: modun karar noktaları seçenek ve öneriyle; cevaplar docs/decisions.md karar günlüğüne  (--root <proje> --answers <json> --json)
+  karar    çalışma zamanı karar/onay günlüğü (Q-008): ajan sınıfı anında yazılır, kullanıcı sınıfı onaysız durur  (add --class ajan|kullanici --what "<metin>" --why --kapsam a,b --approved-by <ad> | list [--son N] | geri-al K-NNN)
+           paketler: base rust ts js react web webtest py go flutter kotlin swift sql shell powershell docker
+  queue    iş sırası (odak kilidi): tek aktif iş, öncelikli sıra, değerlendirilecekler; .agents/queue.md  (list | add "<iş>" --p P0|P1|P2 --later --note
+           | start [<n>|Q-NNN] --force | done [<n>|Q-NNN] --note | prio <n|Q-NNN> <P0|P1|P2|?> | move <n> <m> | drop <n> --note | link <n|aktif> <kimlik...> --clear | import; add --refs)
+  encoding kodlama bütünlüğü (ADR 0030): UTF-8 olmayan, U+FFFD, çift kodlanmış metin, BOM'suz .ps1; eski borç temel çizgide
+           (--baseline | --fix-bom | --files a,b --json)
+  graph    bağ haritası (ADR 0029): iş sırası, sprint, ADR, spec, plan, hikâye bağları → .agents/graph.json + kopuk bağ denetimi
+           (check | --format json|toon --focus <kimlik> --depth <n>)
+  committer commit kimliği bekçisi (ADR 0034): ajan adıyla commit atılmaz; kimlik makine geneline bir kez kaydedilir
+           (--root <klasör> --name <ad> --email <eposta> | --apply depoya yazar | --check hook/kapı: 0 temiz, 1 ajan/eksik | --clear | --json;
+           acil geçiş: KEEL_ALLOW_AGENT_COMMITTER=1)
+  talimat  talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/talimatlar.md
+           (list --open | add --said --understood --plan --done-when [--session] | duzelt <T-…> --understood | ac <T-…> --note | done <T-…> --result --evidence | drop <T-…> --note | check: 0 temiz, 2 bulgu)
+  kapat    "oturumu kapat" zinciri (ADR 0038): denetim → talimat → iş commit'i → birleştir → sohbet → durum → durum commit'i → gönder
+           (--id <oturum> --ozet --sonraki --devret "<neden>" --sohbet-yok "<neden>" --push <remote> --push-yok "<neden>" --dry-run); durursa aynı komut kaldığı yerden sürer
+  adim     adım ve seçim denetimi (ADR 0037): hangi adım kapıyla zorlanıyor, hangi seçim onaysız ya da uygulanmamış
+           (list | check: 0 temiz, 2 eksik | onayla <seçim|hepsi> --by user|agent | devral --note | uygula | kos -- <test komutu> | gizli [gecmis])
+  yetenek  yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json
+           arac [<ihtiyaç> --deger <ad|keel|yok> --why --by user]: isteğe bağlı hazır araçlar (ADR 0051)
+           dene skill [--cevap <json>] · dene mcp [<ad>]: deneme · tara <klasör>: dışarıdan gelen skill'de şüpheli içerik (ADR 0049)
+           (list | karar <alan[,alan]> --deger "<ad | yok>" --why --by agent|user | ekle <alan> <ad> --kaynak proje|keel|makine|uretim|resmi|topluluk --why --by [--adres --surum --lisans]
+           | alan <yeni başlık> --ne --why | ekosistem --kaynaklar <url,…> --why: keel sürümü öncesi tarama kaydı | check)
+  arsiv    kapanmış talimat ve işleri sürüm klasörüne taşır; sprint close kendisi çağırır (ADR 0050)  (<sürüm> --dry-run --root)
+  yuk      oturum başında okunan metnin boyu ve sınırı (ADR 0048)  (--root --json; aşıldıysa 2)
+  linux    testleri yerel Linux konteynerinde koşar (ADR 0046): linux [--imaj <ad>] -- "<test>"; Docker isteğe bağlı, imaj indirmez
+  ders     hatadan çıkan ders ve çözümü (ADR 0045): add --ne --neden --duzey --cozum --kanit --iz | yok --iz --why | onayla <D-…> --by user | al <ürün> | list | check
+  kimlik   burası keel mi ürün mü, kökeni, o anki durum ve zaman çizgisi (ADR 0044; --json)
+  sohbet   sohbet kaydı (ADR 0036): özet docs/sohbet/ (git), tam döküm .agentwork/sohbet/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır
+           (kaydet --ad <kisa-ad> --kaynak <kayit.jsonl> --tz | list | check: 0 temiz, 2 bulgu)
+  kesif    repo taraması (Q-011): eksik ekip/alt-ajan/pack önerilerini kanıtla kuyruğa ve capabilities.json'a yazar  (scan | list [--dry-run] [--json])
+  agent    runtime alt ajan tanımı üretir (.claude/agents/<ad>.md) ve yetenek kaydına girer  (new "<ad>" --desc --scope --verify --runtime)
+  toolbox  araç disiplini: araç sırası, projenin kayıtlı araçları (.agents/toolbox.json), tekrar eden betiği kalıcı araca çevirme
+           (list | new <ad> --desc | add <ad> --run|--file --desc | remove <ad> | run <ad> [arg] | scan: 0 temiz, 2 bulgu)
+  conform  keel standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack paketi; 0 uyumlu, 2 bulgu  (--root <proje> --fix --json)
+  status   projenin keel kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
+  manifest [keel] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)
+  lock     [keel] projeye .agents/keel.lock.json yazar; keel dosyaları birebir aynı değilse yazmaz  (--project <klasör>)
+  help     kısa liste; help <komut ya da kelime>: ayrıntı; help --tam: hepsi
+
+Aynı adlı .ps1 betikleri bu komutlara devreder; Keel’in kendi PowerShell araçları için bkz. skills/keel-yonetimi/SKILL.md §9.`);
+    // Tam metin her soruda 11 KB okutur: varsayılan yalnız ad ve ilk söz, ayrıntı istenince (ADR 0048).
+    if (o.tam) { console.log(all); return 0; }
+    const items = all.split('\n').slice(3).join('\n').split(/\n(?=  \S)/).map((x) => x.replace(/^\n+/, '')).filter((x) => /^  \S/.test(x));
+    const word = String(o._[0] ?? '').toLowerCase();
+    if (word) {
+      const exact = items.filter((x) => x.trim().split(/\s+/)[0] === word);
+      const hits = exact.length ? exact : items.filter((x) => x.toLowerCase().includes(word));
+      console.log(hits.length ? hits.join('\n') : `"${word}" geçen komut yok (help --tam)`);
+      return hits.length ? 0 : 2;
     }
-    if (path.dirname(d) === d) return null;
-  }
-}
+    console.log(`kullanım: node ${self} <komut> [seçenekler]   ayrıntı: help <komut ya da kelime> · hepsi: help --tam`);
+    for (const x of items) {
+      const [, name, rest] = /^  (\S+)\s+([^\n]*)/.exec(x) ?? [, x.trim(), ''];
+      const first = rest.split(/(?:: |; |  \(|\. | — )/)[0].trim();
+      console.log(`  ${name.padEnd(14)} ${first.length > 72 ? `${first.slice(0, 70)}…` : first}`);
+    }
+    return 0;
+  },
+};
 
-function pathFlag(args) {
-  const own = args.includes('--') ? args.slice(0, args.indexOf('--')) : args;
+// ── Makine girişi (eski scripts/keel.mjs sarmalayıcısı, ADR 0021 eki) ──
+// İki rol tek dosyada: üretilen projedeki .agents/bin/keel.mjs (ve shim .agents/bin/kit.mjs) doğrudan CLI çalıştırır.
+// Keel kökündeki scripts/keel.mjs ise global `keel` komutudur: projeyi bulur, onun kendi kopyasına devreder.
+const SELF = path.resolve(fileURLToPath(import.meta.url));
+const IS_BIN_COPY = /[\\/]\.agents[\\/]bin[\\/]/.test(SELF) || process.env.KEEL_DELEGATED === '1';
+if (!IS_BIN_COPY) {
+  const cwd0 = process.cwd();
+  const args0 = process.argv.slice(2);
+  const own = args0.includes('--') ? args0.slice(0, args0.indexOf('--')) : args0;
+  let pathFlag = null;
   for (let i = 0; i < own.length; i++) {
-    const m = /^--?(root|path|project)(?:=(.*))?$/i.exec(own[i]); // kit.mjs tek tire ve büyük harf de kabul eder
-    if (m && (m[2] ?? own[i + 1])) return { name: m[1].toLowerCase(), value: m[2] ?? own[i + 1] };
+    const m = /^--?(root|path|project)(?:=(.*))?$/i.exec(own[i]);
+    if (m && (m[2] ?? own[i + 1])) { pathFlag = { name: m[1].toLowerCase(), value: m[2] ?? own[i + 1] }; break; }
   }
-  return null;
+  const cmd0 = String(args0[0] ?? 'help').toLowerCase();
+  const FROM_KEEL = new Set(['install', 'uninstall', 'init', 'adopt', 'lock', 'workflow-init']);
+  const PATH_IS_OUTPUT = /^(new-|extend-skill$|upgrade$|align$|sync$|rebuild$|production-converge$|alignment-test$)/;
+  const findProject = (from) => {
+    for (let d = path.resolve(from); ; d = path.dirname(d)) {
+      if (existsSync(path.join(d, 'agent.config.json'))) {
+        const cands = ['.agents/bin/keel.mjs', '.agents/bin/kit.mjs', 'scripts/keel.mjs', 'scripts/kit.mjs'];
+        return { root: d, keel: cands.map((f) => path.join(d, f)).find((f) => existsSync(f)) };
+      }
+      if (path.dirname(d) === d) return null;
+    }
+  };
+  let target = SELF, spawnArgs = args0, perr = '';
+  if (!FROM_KEEL.has(cmd0)) {
+    const at = path.resolve(cwd0, PATH_IS_OUTPUT.test(cmd0) ? '.' : (pathFlag?.value ?? '.'));
+    const proj = findProject(at);
+    const opening = cmd0 === 'session' && args0[1] === 'open';
+    if (!proj) {
+      if (!(cmd0 === 'help' || cmd0 === 'upgrade' || opening)) perr = `burada Keel projesi yok (${at}). Proje klasörüne geç ya da kur: keel init "<Ad>" --path <klasör>`;
+    } else if (!proj.keel) {
+      if (!(opening || cmd0 === 'help' || (cmd0 === 'upgrade' && args0[1] && !args0[1].startsWith('-')))) perr = `${proj.root} künyeli ama keel kopyası yok. Kur: keel adopt "${proj.root}"`;
+    } else if (realpathSync(proj.keel) !== realpathSync(SELF)) {
+      target = proj.keel;
+      const add = (cmd0 === 'session' || cmd0 === 'project-workflow') && pathFlag?.name !== 'path' && path.resolve(cwd0) !== proj.root;
+      spawnArgs = add ? [...args0, '--path', proj.root] : args0;
+    }
+  }
+  if (perr) { console.error(`keel: ${perr}`); process.exit(2); }
+  if (target !== SELF) {
+    const r = spawnSync(process.execPath, [target, ...spawnArgs], { stdio: 'inherit', cwd: cwd0, env: { ...process.env, KEEL_DELEGATED: '1' } });
+    process.exit(r.status ?? 1);
+  }
 }
 
-function plan(args, cwd) {
-  const cmd = String(args[0] ?? 'help').toLowerCase();
-  if (FROM_KIT.has(cmd)) return { kit: KIT, args };
-  const flag = PATH_IS_OUTPUT.test(cmd) ? null : pathFlag(args);
-  const at = path.resolve(cwd, flag?.value ?? '.');
-  const own = findProject(at);
-  const opening = cmd === 'session' && args[1] === 'open'; // kurulmamış klasörde de rapor verir, yazmaz
-  if (!own) return cmd === 'help' || cmd === 'upgrade' || opening ? { kit: KIT, args } : { error: `burada Keel projesi yok (${at}). Proje klasörüne geç ya da kur: keel init "<Ad>" --path <klasör>` };
-  if (!own.kit) return opening || cmd === 'help' || (cmd === 'upgrade' && args[1] && !args[1].startsWith('-')) ? { kit: KIT, args } : { error: `${own.root} künyeli ama kit kopyası yok. Kur: keel adopt "${own.root}"` };
-  // Bu iki komut yalnız --path okur, yoksa bulunulan klasörü alır; alt klasörde ikinci bir kayıt açmasın.
-  const add = (cmd === 'session' || cmd === 'project-workflow') && flag?.name !== 'path' && path.resolve(cwd) !== own.root;
-  return { kit: own.kit, args: add ? [...args, '--path', own.root] : args };
-}
-
-const cwd = process.cwd();
-const p = plan(process.argv.slice(2), cwd);
-if (p.error) { console.error(`keel: ${p.error}`); process.exitCode = 2; }
-else process.exitCode = spawnSync(process.execPath, [p.kit, ...p.args], { stdio: 'inherit', cwd }).status ?? 1;
+// PowerShell sarmalayıcıları argümanları tek parça base64 JSON dizisi olarak geçer
+// (--powershell-args=<b64>): tırnak, boşluk ve Türkçe karakterler PS 5.1'de bozulmadan ulaşır.
+// Eski Node'da kapılar anlaşılmaz hatayla ya da yanlış sonuçla çalışmasın.
+if (Number(process.versions.node.split('.')[0]) < 18) { console.error(`keel: Node 18 veya üstü gerekli (bulunan ${process.versions.node}): https://nodejs.org`); process.exit(2); }
+let argv = process.argv.slice(2);
+const b64 = argv.find((a) => a.startsWith('--powershell-args='));
+if (b64) argv = JSON.parse(Buffer.from(b64.slice('--powershell-args='.length), 'base64').toString('utf8')).map(String);
+const [cmd = 'help', ...rest] = argv;
+const fn = COMMANDS[cmd.toLowerCase()];
+if (!fn) { console.error(`bilinmeyen komut: ${cmd}  (node ${self} help)`); process.exit(2); }
+const opts = parseArgs(rest);
+const at = opts.root ?? opts.path;
+const done = bind(typeof at === 'string' ? path.resolve(at) : defaultRoot, cmd.toLowerCase(), opts);
+const rc = await fn(opts);
+done(rc);
+process.exit(rc);

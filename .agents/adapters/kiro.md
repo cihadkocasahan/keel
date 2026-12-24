@@ -1,6 +1,6 @@
 # Adaptör: Kiro
 
-> Kaynak: kit deposu research/2026-11-16-platform-editorler.md (kiro.dev/docs/steering, kiro.dev/docs/skills). İçerik kopyalanmaz (ADR 0001).
+> Kaynak: Keel deposu research/2026-11-16-platform-editorler.md (kiro.dev/docs/steering, kiro.dev/docs/skills). İçerik kopyalanmaz (ADR 0001).
 
 ## 1. Runtime Kimliği ve Otomatik Yükleme
 
@@ -12,8 +12,8 @@
 
 ## 2. Bu Runtime'a Özel İhtiyaçlar ve Kısıtlar
 
-- **Etkileşimli soru yasağı:** Kiro oturumu, ajanın cevaplayamadığı `Read-Host` soruları yüzünden kilitlendi (21 soruluk init; 19 başarısız araç çağrısı, sayfalarca tekrar). Ajanlar `node scripts/kit.mjs init` ve `node scripts/kit.mjs ask`'i **her zaman** `-NonInteractive` ve açık `-Path` ile çağırır; `-Profile` verilmezse varsayılan `full`'dür, `lite` için açıkça belirt.
-- `node scripts/kit.mjs init` yalnız kit kökünden çalışır; proje içinden çağrılırsa exit 2 verir.
+- **Etkileşimli soru yasağı:** Kiro oturumu, ajanın cevaplayamadığı `Read-Host` soruları yüzünden kilitlendi (21 soruluk init; 19 başarısız araç çağrısı, sayfalarca tekrar). Ajanlar `node scripts/keel.mjs init` ve `node scripts/keel.mjs ask`'i **her zaman** `-NonInteractive` ve açık `-Path` ile çağırır; `-Profile` verilmezse varsayılan `full`'dür, `lite` için açıkça belirt.
+- `node scripts/keel.mjs init` yalnız Keel kökünden çalışır; proje içinden çağrılırsa exit 2 verir.
 - Oturumda `read`/`glob` araçları "not available" dönebilir (oturum ayarı/sürüm); bu durumda kabuk komutlarıyla dosya oku, ve sonucu raporla.
 
 ## 3. Subagent / Swarm / Loop Eşlemesi (`.agents/workflows/orchestration.md`)
@@ -26,7 +26,7 @@
 ## 4. Bilinen Ortam Tuzakları
 
 - Takılan oturumda terminal `Exit Code: -1` verdi (kabuğun zaman aşımı mı betiğin çıkışı mı, arşivde ayrım yok); yeniden denemek yerine nedenini (soru bekleyen betik) ara.
-- Komutlar Node'dadır (`node scripts/kit.mjs …`); PowerShell gerekmez.
+- Komutlar Node'dadır (`node scripts/keel.mjs …`); PowerShell gerekmez.
 
 ## 5. Diğer Agent'lara Notlar
 

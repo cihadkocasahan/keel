@@ -8,17 +8,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initProject } from '../scripts/lib/init.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = (root, ...args) => spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), ...args], { encoding: 'utf8' });
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const cli = (root, ...args) => spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), ...args], { encoding: 'utf8' });
 
 function withTemp(fn) {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'kit-context-'));
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'keel-context-'));
   try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
 test('lite projede open temiz döner; ekip, skill ve git satırları yazılır', () => withTemp((tmp) => {
   const root = path.join(tmp, 'p');
-  initProject(kit, { name: 'Context Deneme', target: root, stack: 'generic', log: () => {} });
+  initProject(keel, { name: 'Context Deneme', target: root, stack: 'generic', log: () => {} });
   const r = cli(root, 'context', 'open', '--compact');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /=== Session Openup ===/);
@@ -30,7 +30,7 @@ test('lite projede open temiz döner; ekip, skill ve git satırları yazılır',
 
 test('close: eksik dosya sayısı çıkış kodudur; lite projede verify ile birlikte temiz', () => withTemp((tmp) => {
   const empty = path.join(tmp, 'bos');
-  initProject(kit, { name: 'Bos', target: empty, stack: 'generic', sdlc: false, log: () => {} });
+  initProject(keel, { name: 'Bos', target: empty, stack: 'generic', sdlc: false, log: () => {} });
   rmSync(path.join(empty, 'CHANGELOG.md'));
   rmSync(path.join(empty, 'docs/handoff.md'));
   const r = cli(empty, 'context', 'close', '--compact', '--skip-verify');
@@ -39,7 +39,7 @@ test('close: eksik dosya sayısı çıkış kodudur; lite projede verify ile bir
   assert.match(r.stdout, /2 sorun var/);
 
   const root = path.join(tmp, 'p');
-  initProject(kit, { name: 'Context Deneme', target: root, stack: 'generic', log: () => {} });
+  initProject(keel, { name: 'Context Deneme', target: root, stack: 'generic', log: () => {} });
   const gated = cli(root, 'context', 'close', '--skip-verify');
   assert.notEqual(gated.status, 0, 'kapılar açıkken kayıtsız seçimle kapanmaz');
   assert.match(gated.stdout, /\[ADIM\] kurulum: \d+ alan karara bağlanmamış/);
@@ -52,7 +52,7 @@ test('close: eksik dosya sayısı çıkış kodudur; lite projede verify ile bir
 
 test('open --handoff-id devri gösterir; bilinmeyen kimlik 1 döner', () => withTemp((tmp) => {
   const root = path.join(tmp, 'p');
-  initProject(kit, { name: 'Context Deneme', target: root, stack: 'generic', sdlc: false, log: () => {} });
+  initProject(keel, { name: 'Context Deneme', target: root, stack: 'generic', sdlc: false, log: () => {} });
   const start = cli(root, 'session', 'start', '--agent=a', '--scope=src', `--path=${root}`);
   const id = start.stdout.trim().split(/\r?\n/).at(-1);
   assert.equal(cli(root, 'session', 'end', `--id=${id}`, '--summary=bitti', '--next=sonraki', `--path=${root}`).status, 0);

@@ -15,7 +15,7 @@ Onaylanmış spec'i çalışan koda ve doğrulanabilir çıktıya çevirir.
 1. Önce mevcut testleri çalıştır, yeşil olduğunu gör (`AGENTS.md` §3).
 2. Spec'teki her kabul kriteri için tek bir doğrulama yolu belirle (test, komut çıktısı, örnek).
 3. Küçük ve geri alınabilir değişiklikler yap; tek seferde tüm dosyayı yeniden yazma.
-4. Bitirince `node scripts/kit.mjs verify` + testleri çalıştır.
+4. Bitirince `node scripts/keel.mjs verify` + testleri çalıştır.
 
 ## Yasak
 - Spec'te olmayan davranış eklemek.
@@ -24,4 +24,4 @@ Onaylanmış spec'i çalışan koda ve doğrulanabilir çıktıya çevirir.
 - Anchor/sözleşme dosyalarını izinsiz değiştirmek.
 
 ## Bitirme kriteri
-Testler yeşil; `node scripts/kit.mjs verify` 0 FAIL; değişen davranış `CONTEXT.md`'de kayıtlı.
+Testler yeşil; `node scripts/keel.mjs verify` 0 FAIL; değişen davranış `CONTEXT.md`'de kayıtlı.

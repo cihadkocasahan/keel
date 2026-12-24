@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { findSecrets, stagedSecrets } from '../scripts/lib/gizli.mjs';
 import { runAdimCli } from '../scripts/lib/adim.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const mix = 'aB3dE5gH7jK9mN1pQ3sT5vX7zA9cE1gH3jK5';
 const samples = {
   github: ['gh', 'p_', mix].join(''),
@@ -70,7 +70,7 @@ test('örnek değer, CSS sınıfı ve işaretli satır sır sayılmaz', () => {
 });
 
 test('pre-commit: özel projede de sır durur; örnek dosya ve silinen satır geçer', async () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'kit-sir-'));
+  const root = mkdtempSync(path.join(os.tmpdir(), 'keel-sir-'));
   try {
     git(root, 'init', '-q');
     writeFileSync(path.join(root, 'agent.config.json'), JSON.stringify({ kind: 'project' }));
@@ -95,7 +95,7 @@ test('pre-commit: özel projede de sır durur; örnek dosya ve silinen satır ge
 });
 
 test('git\'in ikili saydığı, yeniden adlandırılan ve okunamayan içerik de temiz sayılmaz', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'kit-sir-git-'));
+  const root = mkdtempSync(path.join(os.tmpdir(), 'keel-sir-git-'));
   const put = (f, x) => { writeFileSync(path.join(root, f), x); git(root, 'add', '-A'); };
   const only = (f) => { const h = stagedSecrets(root); assert.equal(h.length, 1, `${f}: ${h}`); assert.ok(h[0].startsWith(`${f}:`), h[0]); git(root, 'commit', '-qm', 'x'); };
   try {
@@ -113,7 +113,7 @@ test('git\'in ikili saydığı, yeniden adlandırılan ve okunamayan içerik de 
 });
 
 test('commit-oncesi: tarama yapılamıyorsa commit durur', async () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'kit-sir-err-'));
+  const root = mkdtempSync(path.join(os.tmpdir(), 'keel-sir-err-'));
   try {
     writeFileSync(path.join(root, 'agent.config.json'), JSON.stringify({ kind: 'project' })); // git deposu değil
     const lines = [];
@@ -123,10 +123,10 @@ test('commit-oncesi: tarama yapılamıyorsa commit durur', async () => {
 });
 
 test('Node olmadan da hook özel anahtar başlığını durdurur', { skip: process.platform === 'win32' && !process.env.MSYSTEM && 'sh yok' }, () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'kit-sir-sh-'));
+  const root = mkdtempSync(path.join(os.tmpdir(), 'keel-sir-sh-'));
   try {
     git(root, 'init', '-q');
-    cpSync(path.join(kit, '.githooks'), path.join(root, '.githooks'), { recursive: true });
+    cpSync(path.join(keel, '.githooks'), path.join(root, '.githooks'), { recursive: true });
     for (const k of ['rsa', 'openssh', 'pkcs8']) {
       writeFileSync(path.join(root, 'k.txt'), samples[k] + '\n');
       git(root, 'add', 'k.txt');

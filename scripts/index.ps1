@@ -11,8 +11,8 @@ param(
     [string]$Root
 )
 
-# Uygulama: node scripts/kit.mjs index (scripts/lib/index.mjs). Bu betik yalnız argümanları aktarır.
-# Kök verilmezse kit.mjs kendi yerinden bulur (scripts/ veya .agents/bin/).
+# Uygulama: node scripts/keel.mjs index (scripts/lib/index.mjs). Bu betik yalnız argümanları aktarır.
+# Kök verilmezse keel.mjs kendi yerinden bulur (scripts/ veya .agents/bin/).
 $arguments = @('index', "--out=$Out")
 if (-not [string]::IsNullOrWhiteSpace($Root)) { $arguments += "--root=$Root" }
 if ($Check) { $arguments += '--check' }
@@ -23,7 +23,7 @@ if (-not $node) {
     Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
     exit 2
 }
-$cli = Join-Path $PSScriptRoot 'kit.mjs'
+$cli = Join-Path $PSScriptRoot 'keel.mjs'
 
 # Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
 [Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath

@@ -1,7 +1,7 @@
-﻿# new-project.ps1 — Kitten yeni bir full proje türetir (kit dosyalarını kopyalar, dokümanları varsayılanlarla doldurur).
-# Uygulama: node scripts/kit.mjs init "<Ad>" --profile full --destination <üst> --non-interactive (ADR 0015).
+﻿# new-project.ps1 — Keel’den yeni bir full proje türetir (Keel dosyalarını kopyalar, dokümanları varsayılanlarla doldurur).
+# Uygulama: node scripts/keel.mjs init "<Ad>" --profile full --destination <üst> --non-interactive (ADR 0015).
 # Kullanım:
-#   .\scripts\new-project.ps1 -Name "siparis-servisi"           # kit içindeki projects/<slug>
+#   .\scripts\new-project.ps1 -Name "siparis-servisi"           # Keel içindeki projects/<slug>
 #   .\scripts\new-project.ps1 -Name "demo" -Force -InitGit      # hedef varsa silip yeniden kurar
 [CmdletBinding()]
 param(
@@ -27,7 +27,7 @@ if (-not $node) {
     Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
     exit 2
 }
-$cli = Join-Path $PSScriptRoot 'kit.mjs'
+$cli = Join-Path $PSScriptRoot 'keel.mjs'
 
 # Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
 [Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath

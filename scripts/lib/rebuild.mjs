@@ -1,7 +1,7 @@
 // rebuild.mjs — bir projeyi kendi recipe/ tarifinden sıfırdan yeniden üretir (eski rebuild-project.ps1)
 // ve "sil → üret → doğrula" hattını tekrarlayıp çıktının aynı olduğunu kanıtlar (eski production-converge.ps1).
-//   node scripts/kit.mjs rebuild <projects/proje> [--target projects/_x] [--force] [--dry-run]
-//   node scripts/kit.mjs production-converge [--project projects/proje] [--runs 2] [--scratch projects/_uretim-kontrol] [--keep]
+//   node scripts/keel.mjs rebuild <projects/proje> [--target projects/_x] [--force] [--dry-run]
+//   node scripts/keel.mjs production-converge [--project projects/proje] [--runs 2] [--scratch projects/_uretim-kontrol] [--keep]
 // rebuild çıkışı: 0 yeniden üretildi ve kapılar yeşil · 1 FAIL · 2 kullanım hatası.
 // production-converge: 0 olgun · 1 FAIL · 2 kararsız (çıktı değişti) ya da tarif yok.
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, readFileSync } from 'node:fs';
@@ -28,9 +28,9 @@ function copyCarry(from, to) {
   cpSync(from, to, { recursive: true, force: true });
 }
 
-// Projenin kendi kit.mjs'ini koşturur; çıktı log'a akar.
-function runProjectKit(project, args, log) {
-  const r = spawnSync(process.execPath, [path.join(project, 'scripts/kit.mjs'), ...args], { cwd: project, encoding: 'utf8' });
+// Projenin kendi keel.mjs'ini koşturur; çıktı log'a akar.
+function runProjectKeel(project, args, log) {
+  const r = spawnSync(process.execPath, [path.join(project, 'scripts/keel.mjs'), ...args], { cwd: project, encoding: 'utf8' });
   for (const line of `${r.stdout ?? ''}${r.stderr ?? ''}`.split(/\r?\n/)) if (line.trim()) log(line);
   return r.status ?? 1;
 }
@@ -47,16 +47,16 @@ export function readRecipe(srcAbs) {
   return { manifest, carry, documents: manifest.documents ?? [], skills: manifest.skills ?? [] };
 }
 
-export async function rebuildProject(kitRoot, { project, target = '', force = false, dryRun = false } = {}, log = console.log) {
-  if (!project) throw fail('Kullanım: node scripts/kit.mjs rebuild <projects/proje> [--target projects/_x] [--force] [--dry-run]', 2);
-  const projectsRoot = path.join(kitRoot, 'projects');
-  const srcAbs = path.resolve(kitRoot, project);
+export async function rebuildProject(keelRoot, { project, target = '', force = false, dryRun = false } = {}, log = console.log) {
+  if (!project) throw fail('Kullanım: node scripts/keel.mjs rebuild <projects/proje> [--target projects/_x] [--force] [--dry-run]', 2);
+  const projectsRoot = path.join(keelRoot, 'projects');
+  const srcAbs = path.resolve(keelRoot, project);
   if (!existsSync(srcAbs)) throw fail(`Proje yok: ${srcAbs}`);
   if (!inside(projectsRoot, srcAbs)) throw fail(`Tarif yalnız projects/ altındaki bir projeden okunur: ${srcAbs}`);
 
   let buildAbs = srcAbs;
   if (target) {
-    buildAbs = path.resolve(kitRoot, target);
+    buildAbs = path.resolve(keelRoot, target);
     if (!inside(projectsRoot, buildAbs)) throw fail(`Üretim yeri projects/ altında olmalı: ${buildAbs}`);
     if (!path.basename(buildAbs).startsWith('_')) {
       log(`GÜVENLİK: --target yalnız "_" ile başlayan geçici klasör olabilir (hedef: ${path.basename(buildAbs)}).`);
@@ -86,7 +86,7 @@ export async function rebuildProject(kitRoot, { project, target = '', force = fa
     log('Plan (hiçbir şey silinmedi):');
     log(`  1. yedek: ${path.join(os.tmpdir(), 'rebuild-baseline-*')}`);
     log(`  2. sil  : ${buildAbs}`);
-    log(`  3. init : kit.mjs init "${manifest.name}" --profile full (recipe/project.json)`);
+    log(`  3. init : keel.mjs init "${manifest.name}" --profile full (recipe/project.json)`);
     for (const d of documents) log(`  4. fill : ${d.schema} → ${d.out}`);
     for (const s of skills) log(`  5. skill: ${s.from} → ${s.name}`);
     for (const c of carry) log(`  6. taşı : ${c}`);
@@ -130,19 +130,19 @@ export async function rebuildProject(kitRoot, { project, target = '', force = fa
   }
 
   let init;
-  try { init = await initFullProject(kitRoot, { name: String(manifest.name), target: buildAbs, answers: path.join(recipeTmp, 'project.json'), nonInteractive: true, log }); }
+  try { init = await initFullProject(keelRoot, { name: String(manifest.name), target: buildAbs, answers: path.join(recipeTmp, 'project.json'), nonInteractive: true, log }); }
   catch (e) { throw fail(`init FAIL: ${e.message}`); }
   if (init.fail) throw fail('init FAIL (denetim)');
   cpSync(recipeTmp, path.join(buildAbs, 'recipe'), { recursive: true });
 
   for (const d of documents) {
     mkdirSync(path.dirname(path.join(buildAbs, String(d.out))), { recursive: true });
-    const code = runProjectKit(buildAbs, ['fill', String(d.schema), '--answers', path.join(recipeTmp, String(d.answers)), '--out', String(d.out)], log);
+    const code = runProjectKeel(buildAbs, ['fill', String(d.schema), '--answers', path.join(recipeTmp, String(d.answers)), '--out', String(d.out)], log);
     if (code !== 0) throw fail(`fill ${d.schema} FAIL (exit ${code})`);
   }
   for (const s of skills) {
     try {
-      await extendSkill(kitRoot, String(s.from), String(s.name), { project: buildAbs, context: String(s.context ?? ''), delta: String(s.delta ?? ''), nonInteractive: true, force: true, log });
+      await extendSkill(keelRoot, String(s.from), String(s.name), { project: buildAbs, context: String(s.context ?? ''), delta: String(s.delta ?? ''), nonInteractive: true, force: true, log });
     } catch (e) { throw fail(`extend-skill ${s.name} FAIL: ${e.message}`); }
   }
 
@@ -161,10 +161,10 @@ export async function rebuildProject(kitRoot, { project, target = '', force = fa
     if (existsSync(runs)) copyCarry(runs, path.join(buildAbs, '.agentwork/workflow-runs'));
   }
 
-  runProjectKit(buildAbs, ['index'], () => {});
-  const verifyCode = runProjectKit(buildAbs, ['verify', '--strict'], log);
+  runProjectKeel(buildAbs, ['index'], () => {});
+  const verifyCode = runProjectKeel(buildAbs, ['verify', '--strict'], log);
   const alignLines = [];
-  const alignCode = alignmentTest(kitRoot, { project: buildAbs, auditOnly: true }, (l) => alignLines.push(l));
+  const alignCode = alignmentTest(keelRoot, { project: buildAbs, auditOnly: true }, (l) => alignLines.push(l));
   const alignFails = alignLines.filter((l) => l.startsWith('[FAIL]'));
   const alignVerdict = alignCode !== 0 || alignFails.length ? `FAIL (${alignFails.length})` : 'TAMAM';
   for (const l of alignFails) log(`  ${l}`);
@@ -204,19 +204,19 @@ export function artifactHash(base) {
   return sha(Buffer.from(lines.join('\n'), 'utf8'));
 }
 
-export async function productionConverge(kitRoot, { project = '', runs = 2, scratch = 'projects/_uretim-kontrol', keep = false } = {}, log = console.log) {
+export async function productionConverge(keelRoot, { project = '', runs = 2, scratch = 'projects/_uretim-kontrol', keep = false } = {}, log = console.log) {
   // --project verilmezse projects/ altındaki ilk tarifli proje alınır; hiç yoksa ölçülecek şey yoktur.
   if (!project) {
-    const projects = path.join(kitRoot, 'projects');
+    const projects = path.join(keelRoot, 'projects');
     const found = existsSync(projects)
       ? readdirSync(projects, { withFileTypes: true }).filter((e) => e.isDirectory() && existsSync(path.join(projects, e.name, 'recipe/manifest.json'))).map((e) => e.name).sort()
       : [];
     if (!found.length) { log('ÜRETİM: atlandı — projects/ altında tarifli (recipe/manifest.json) proje yok.'); return 0; }
     project = `projects/${found[0]}`;
   }
-  const srcAbs = path.resolve(kitRoot, project);
+  const srcAbs = path.resolve(keelRoot, project);
   if (!existsSync(path.join(srcAbs, 'recipe/manifest.json'))) { log(`Tarif yok: ${project}/recipe/manifest.json — önce tarif yaz.`); return 2; }
-  const scratchAbs = path.resolve(kitRoot, scratch);
+  const scratchAbs = path.resolve(keelRoot, scratch);
 
   const rows = [];
   const hashes = [];
@@ -229,7 +229,7 @@ export async function productionConverge(kitRoot, { project = '', runs = 2, scra
     const started = Date.now();
     const lines = [];
     let code;
-    try { code = await rebuildProject(kitRoot, { project, target: scratch, force: true }, (l) => lines.push(l)); }
+    try { code = await rebuildProject(keelRoot, { project, target: scratch, force: true }, (l) => lines.push(l)); }
     catch (e) { lines.push(`[FAIL] ${e.message}`); code = 1; }
     const secs = Math.round((Date.now() - started) / 100) / 10;
     let hash = '';
@@ -254,7 +254,7 @@ export async function productionConverge(kitRoot, { project = '', runs = 2, scra
   for (const r of rows) log(`  tur ${r.run}: ${r.state.padEnd(6)} ${String(r.secs).padStart(5)} sn  sha ${r.hash}`);
   if (!keep) {
     rmSync(scratchAbs, { recursive: true, force: true });
-    spawnSync(process.execPath, [path.join(kitRoot, 'scripts/kit.mjs'), 'index'], { cwd: kitRoot, encoding: 'utf8' });
+    spawnSync(process.execPath, [path.join(keelRoot, 'scripts/keel.mjs'), 'index'], { cwd: keelRoot, encoding: 'utf8' });
     log('  geçici klasör temizlendi');
   } else log(`  korundu: ${scratchAbs}`);
 
@@ -267,12 +267,12 @@ export async function productionConverge(kitRoot, { project = '', runs = 2, scra
 const str = (v) => (v && v !== true ? String(v) : '');
 const int = (v, d) => (v === undefined || v === true ? d : Number.parseInt(String(v), 10) || d);
 
-export async function runRebuildCli({ kitRoot, ...o }) {
+export async function runRebuildCli({ keelRoot, ...o }) {
   try {
-    return await rebuildProject(kitRoot, { project: str(o.project) || (o._?.[0] ?? ''), target: str(o.target), force: !!o.force, dryRun: !!o['dry-run'] });
+    return await rebuildProject(keelRoot, { project: str(o.project) || (o._?.[0] ?? ''), target: str(o.target), force: !!o.force, dryRun: !!o['dry-run'] });
   } catch (e) { console.error(`rebuild: ${e.message}`); return e.exitCode ?? 1; }
 }
 
-export const runProductionConvergeCli = ({ kitRoot, ...o }) => productionConverge(kitRoot, {
+export const runProductionConvergeCli = ({ keelRoot, ...o }) => productionConverge(keelRoot, {
   project: str(o.project) || (o._?.[0] ?? ''), runs: int(o.runs, 2), scratch: str(o.scratch) || 'projects/_uretim-kontrol', keep: !!o.keep,
 });

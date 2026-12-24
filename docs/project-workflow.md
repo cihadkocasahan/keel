@@ -1,6 +1,6 @@
 # Proje ekibi ve kabul kanıtı
 
-Init her iki profilde `.agents/project-workflow.json` dosyasını ve `teams/project-delivery/TEAM.md` sözleşmesini ilk kez oluşturur. İkisini de Node yazar: lite'ta `node scripts/kit.mjs init`, full'da `init-project.ps1` içinden `kit.mjs workflow-init`; ekip metninin tek kaynağı `payload/lite/team.md.tpl`. `align-project.ps1 -DryRun` öneriyi gösterir. `-Apply` eksikleri tamamlar. `sync-context.ps1 -Mode Open` aktif ekibi gösterir. Proje sahibi profilin ekip yolunu mevcut bir ekibe çevirebilir. Tekrar init profili ve ekip sözleşmesini korur.
+Init her iki profilde `.agents/project-workflow.json` dosyasını ve `teams/project-delivery/TEAM.md` sözleşmesini ilk kez oluşturur. İkisini de Node yazar: lite'ta `node scripts/keel.mjs init`, full'da `init-project.ps1` içinden `keel.mjs workflow-init`; ekip metninin tek kaynağı `payload/lite/team.md.tpl`. `align-project.ps1 -DryRun` öneriyi gösterir. `-Apply` eksikleri tamamlar. `sync-context.ps1 -Mode Open` aktif ekibi gösterir. Proje sahibi profilin ekip yolunu mevcut bir ekibe çevirebilir. Tekrar init profili ve ekip sözleşmesini korur.
 
 ## Review ve Release
 
@@ -33,7 +33,7 @@ Birleştirme veya yayın koşulu istiyorsan bu komutu ilgili CI işinden çağı
 
 ## Kalıcı iş akışı çalıştırma
 
-Kit, Lite ve Full projelerde aynı PowerShell komutu çalışır. PowerShell giriş noktası Node.js 20+ ile aynı yürütücüyü çağırır. PowerShell olmayan bir kabukta `node scripts/workflow.mjs help` kullanılabilir. Başlatma sırasında tarifin kopyası çalıştırma kaydına alınır.
+Keel, Lite ve Full projelerde aynı PowerShell komutu çalışır. PowerShell giriş noktası Node.js 20+ ile aynı yürütücüyü çağırır. PowerShell olmayan bir kabukta `node scripts/workflow.mjs help` kullanılabilir. Başlatma sırasında tarifin kopyası çalıştırma kaydına alınır.
 
 ~~~powershell
 $wf = './scripts/workflow.ps1'
@@ -47,7 +47,7 @@ $claim = (& $wf -Action Claim -RunId $run -Step prepare -Role coordinator -Actor
 
 - **Lite:** hazırlık → doğrulama.
 - **Full:** hazırlık → uygulama → paralel doğrulama ve doküman kontrolü → bağımsız inceleme. İnceleme `approved` ile bitirir, `changes_requested` ile uygulamadan yeniden başlar. İki turdan sonra `resume --extra 1` gibi açık bir karar gerektirir.
-- **Handoff pilotu:** `start --recipe handoffs` ile iki bağımsız denetim adımı açılır. Çalışanlar `kit` ve `relay` adımlarına ayrılır. Her çalışan ilgili depoda teslimat dosyasını ve Git revizyonunu okur, sonucu `complete --evidence <referans>` ile kaydeder.
+- **Handoff pilotu:** `start --recipe handoffs` ile iki bağımsız denetim adımı açılır. Çalışanlar `Keel` ve `relay` adımlarına ayrılır. Her çalışan ilgili depoda teslimat dosyasını ve Git revizyonunu okur, sonucu `complete --evidence <referans>` ile kaydeder.
 
 | İşlem | Davranış |
 | --- | --- |
@@ -58,6 +58,6 @@ $claim = (& $wf -Action Claim -RunId $run -Step prepare -Role coordinator -Actor
 | `heartbeat --claim <kimlik>` | Aktif adımın süreli sahipliğini uzatır. Süresi dolmuş adımı yeniden açmak için önce önceki yürütücüyü ve yan etkileri kontrol et, ardından `retry --step <adım> --confirm` kullan. |
 | `complete --result retryable --evidence <hata-kodu>` | İki ardışık aynı hata `stalled` beklemesi üretir. `input_required` ve `quota` ayrı nedenlerdir. Giderildiğinde `resume --confirm` ile devam edilir. |
 
-Orkestratör ile çalışan aynı terminali, iç içe oturumları veya farklı istemcileri kullanabilir. Ana ajan çalışanı kendi istemcisinden başlatır ve kapsamı iletir. CLI adımı sahiplenir, durum ve teslimat referansı tutar. MCP istemcisi `kit_workflow_status` ile kit kökündeki durumları salt okunur sorgulayabilir. Mevcut `session.ps1` kapsam kilidini, `project-workflow.ps1` kanıt doğrulamasını sağlar. `claim` değerini yalnızca o adımın çalışanına ilet. Yerel işletim sistemi/dosya erişimi güven sınırıdır.
+Orkestratör ile çalışan aynı terminali, iç içe oturumları veya farklı istemcileri kullanabilir. Ana ajan çalışanı kendi istemcisinden başlatır ve kapsamı iletir. CLI adımı sahiplenir, durum ve teslimat referansı tutar. MCP istemcisi `keel_workflow_status` ile Keel kökündeki durumları salt okunur sorgulayabilir. Mevcut `session.ps1` kapsam kilidini, `project-workflow.ps1` kanıt doğrulamasını sağlar. `claim` değerini yalnızca o adımın çalışanına ilet. Yerel işletim sistemi/dosya erişimi güven sınırıdır.
 
 Proje tarifi `.devin/workflows/` altında sürüm kontrolüne girebilir. `start --file .devin/workflows/teslim.json` ile açıkça seçilir. Tarif `schema: 1` ve `stages` içerir. Her aşama bir `[{"id":"verify","role":"verifier"}]` dizisidir. Aynı aşamadaki adımlar paralel alınabilir. İsteğe bağlı `repeat`, `from`, `review` ve `max` alanlarını alır. Yerel kayıtlar `.agentwork/workflow-runs/` altında, birbirini izleyen atomik dosya revizyonlarıdır. Dosya sistemi sabit bağlantı (hard link) desteklemelidir. Kullanıcı oturumu, credential veya hassas çıktı yerine kanıtın proje içindeki yolunu kaydet.

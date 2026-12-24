@@ -1,5 +1,5 @@
 ﻿# flow-test.ps1 — uçtan uca akış testi: MCP ile proje doğuşu, şablon/skill/ekip üretimi ve kapılar (R14, R24, R23).
-# Geçici bir kit kopyasında koşar; kit kökünü değiştirmez.
+# Geçici bir Keel kopyasında koşar; Keel kökünü değiştirmez.
 # Kullanım:
 #   .\scripts\flow-test.ps1          # koş, sonunda geçici kopyayı sil
 #   .\scripts\flow-test.ps1 -Keep    # geçici kopyayı inceleme için bırak
@@ -9,7 +9,7 @@ param(
     [switch]$Keep
 )
 
-# Uygulama: node scripts/kit.mjs flow-test (scripts/lib/flow-test.mjs). Bu betik yalnız argümanları aktarır.
+# Uygulama: node scripts/keel.mjs flow-test (scripts/lib/flow-test.mjs). Bu betik yalnız argümanları aktarır.
 $arguments = @('flow-test')
 if ($Keep) { $arguments += '--keep' }
 
@@ -18,7 +18,7 @@ if (-not $node) {
     Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
     exit 2
 }
-$cli = Join-Path $PSScriptRoot 'kit.mjs'
+$cli = Join-Path $PSScriptRoot 'keel.mjs'
 
 # Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
 [Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath

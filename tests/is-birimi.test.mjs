@@ -11,21 +11,21 @@ import { closeProblems } from '../scripts/lib/adim.mjs';
 import { initProject } from '../scripts/lib/init.mjs';
 import { startWorkUnits } from '../scripts/lib/sdlc.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ENV = { ...process.env, KEEL_SOHBET: '0', KEEL_KIT_DIR: kit, CLAUDE_CODE_SESSION_ID: 'test-a' };
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ENV = { ...process.env, KEEL_SOHBET: '0', KEEL_HOME: keel, CLAUDE_CODE_SESSION_ID: 'test-a' };
 const git = (cwd, ...args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', env: ENV });
 
 function withProject(fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-birim-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-birim-'));
   const root = path.join(tmp, 'p');
   try {
-    initProject(kit, { name: 'Birim Deneme', target: root, stack: 'generic', log: () => {} });
+    initProject(keel, { name: 'Birim Deneme', target: root, stack: 'generic', log: () => {} });
     git(root, 'init', '-q', '-b', 'master');
     for (const [k, v] of [['user.name', 'Deneme Kisi'], ['user.email', 'kisi@ornek.com'], ['core.autocrlf', 'false']]) git(root, 'config', k, v);
     git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'init');
     git(root, 'switch', '-q', '-c', 'develop');
     git(root, 'config', 'core.hooksPath', '.githooks');
-    const run = (...args) => { const r = spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), ...args], { cwd: root, encoding: 'utf8', env: ENV }); return { rc: r.status, out: r.stdout + r.stderr }; };
+    const run = (...args) => { const r = spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), ...args], { cwd: root, encoding: 'utf8', env: ENV }); return { rc: r.status, out: r.stdout + r.stderr }; };
     run('open', '--task', 'x');
     const put = (f) => writeFileSync(path.join(root, f), `${f}\n`);
     const talimat = () => run('talimat', 'add', '--said', 's', '--understood', 'u', '--plan', 'p', '--done-when', 'd').out.match(/T-\d{8}-\d{2}/)[0];

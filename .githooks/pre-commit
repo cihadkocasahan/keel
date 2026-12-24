@@ -19,18 +19,20 @@ if ! command -v node >/dev/null 2>&1 && grep -qE '"enforce"[[:space:]]*:[[:space
 fi
 
 # 2. verify kapisi: once Node (tek bagimlilik, ADR 0015), yoksa PowerShell sarmalayicisi.
-#    Kit betikleri uretilen projede .agents/bin/, kit deposunda ve eski duzende scripts/ altinda.
+#    Keel betikleri uretilen projede .agents/bin/, Keel deposunda ve eski duzende scripts/ altinda.
 BIN=""
 for d in .agents/bin scripts; do
-    if [ -f "$d/kit.mjs" ] || [ -f "$d/verify.ps1" ]; then BIN="$d"; break; fi
+    if [ -f "$d/keel.mjs" ] || [ -f "$d/kit.mjs" ] || [ -f "$d/verify.ps1" ]; then BIN="$d"; break; fi
 done
 
 if [ -n "$BIN" ]; then
-    LOG="${TMPDIR:-/tmp}/kit_verify_precommit.$$.log"
+    LOG="${TMPDIR:-/tmp}/keel_verify_precommit.$.log"
     RC=0
     RAN=0
-    if command -v node >/dev/null 2>&1 && [ -f "$BIN/kit.mjs" ]; then
-        node "$BIN/kit.mjs" verify --root "$ROOT" --compact >"$LOG" 2>&1
+    CLI=""
+    for f in keel.mjs kit.mjs; do [ -f "$BIN/$f" ] && CLI="$BIN/$f" && break; done
+    if command -v node >/dev/null 2>&1 && [ -n "$CLI" ]; then
+        node "$CLI" verify --root "$ROOT" --compact >"$LOG" 2>&1
         RC=$?
         RAN=1
     else
@@ -57,10 +59,10 @@ fi
 
 # 4. Committer guard (ADR 0034): ajan kimligi ya da eksik kimlikle commit atilmaz.
 #    --check gerekiyorsa makine kaydiyla duzeltir; cozulemezse commit durur.
-#    Acil gecis: KEEL_ALLOW_AGENT_COMMITTER=1. Node yoksa ya da eski kit kopyasinda komut yoksa atlanir.
-if [ -n "$BIN" ] && command -v node >/dev/null 2>&1 && [ -f "$BIN/kit.mjs" ] && grep -q 'committer' "$BIN/kit.mjs"; then
-    if [ -f "$BIN/lib/adim.mjs" ]; then node "$BIN/kit.mjs" adim commit-oncesi --root "$ROOT" || exit 1
-    else node "$BIN/kit.mjs" committer --check --root "$ROOT" || exit 1; fi
+#    Acil gecis: KEEL_ALLOW_AGENT_COMMITTER=1. Node yoksa ya da eski Keel kopyasinda komut yoksa atlanir.
+if [ -n "$CLI" ] && command -v node >/dev/null 2>&1 && grep -q 'committer' "$CLI"; then
+    if [ -f "$BIN/lib/adim.mjs" ]; then node "$CLI" adim commit-oncesi --root "$ROOT" || exit 1
+    else node "$CLI" committer --check --root "$ROOT" || exit 1; fi
 fi
 
 # 5. Uyari-only kontrol (kod degisip CONTEXT/CHANGELOG staged degilse)

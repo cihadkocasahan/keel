@@ -7,7 +7,7 @@ import path from 'node:path';
 import { memorySink } from '../scripts/lib/memory-sink.mjs';
 import { trivialProblem, pushProblems } from '../scripts/lib/guvence.mjs';
 import { makeHooksExecutable } from '../scripts/lib/util.mjs';
-import { blocked, git, KEY, kitRun, put, raw, run, withRemote } from './gonderim-depo.mjs';
+import { blocked, git, KEY, keelRun, put, raw, run, withRemote } from './gonderim-depo.mjs';
 
 const lines = (n, x = 'a') => Array.from({ length: n }, (_, i) => `export const ${x}${i} = ${i};`).join('\n') + '\n';
 const utf16 = (t) => Buffer.from(`\ufeff${t}`, 'utf16le');
@@ -16,12 +16,12 @@ const gainX = (root) => {
   git(root, 'config', 'core.fileMode', 'false');
   git(root, 'update-index', '--chmod=-x', '.githooks/pre-push'); git(root, 'commit', '-q', '--allow-empty', '--no-verify', '-m', 'chore: x');
 };
-const cp = (root, files) => kitRun(root, 'checkpoint', '--message=chore: h', `--files=${files}`, '--skip-gates', '--trivial=deneme');
+const cp = (root, files) => keelRun(root, 'checkpoint', '--message=chore: h', `--files=${files}`, '--skip-gates', '--trivial=deneme');
 
 test('checkpoint: izin commit\'i silinen, yeni ve yok sayılan dosyada gerçek dizini bozmaz', () => withRemote(({ root }) => {
   gainX(root);
   raw(root, 'sil.txt', 's\n'); put(root, '.gitignore', readFileSync(path.join(root, '.gitignore'), 'utf8') + '\nzorla.txt\n'); git(root, 'commit', '-qam', 'chore: i', '--no-verify');
-  kitRun(root, 'open', '--task', 'a');
+  keelRun(root, 'open', '--task', 'a');
   git(root, 'update-index', '--chmod=+x', '.githooks/pre-push');
   git(root, 'rm', '-q', 'sil.txt'); put(root, 'yeni.txt', 'y\n'); put(root, 'docs/a b ş.md', 'd\n'); put(root, 'zorla.txt', 'z\n'); git(root, 'add', '-f', 'zorla.txt');
   const r = cp(root, '.githooks/pre-push,sil.txt,yeni.txt,docs/a b ş.md,zorla.txt');
@@ -36,7 +36,7 @@ test('checkpoint: süren birleştirmede öbür tarafın dosyalarını düşüren
   git(root, 'switch', '-q', '-c', 'yan'); git(root, 'update-index', '--chmod=+x', '.githooks/pre-push'); raw(root, 'diger.txt', 'd\n');
   git(root, 'switch', '-q', 'develop'); raw(root, 'ana.txt', 'a\n');
   git(root, 'merge', '-q', '--no-commit', 'yan');
-  kitRun(root, 'open', '--task', 'a');
+  keelRun(root, 'open', '--task', 'a');
   const head = git(root, 'rev-parse', 'HEAD');
   assert.notEqual(cp(root, '.githooks/pre-push').status, 0);
   assert.equal(git(root, 'rev-parse', 'HEAD'), head);
@@ -92,7 +92,7 @@ test('pre-push.local: gönderilecek bir şey yoksa boş girdi alır', () => with
 test('Trivial: konu, öznitelik ya da UTF-16 ile atlatılmaz; ad değiştirme sayılmaz; ölçülemezse durur', () => withRemote(({ root }) => {
   const commit = (m) => run(root, 'commit', '-m', `${m}\n\nTrivial: deneme`);
   put(root, 'src/a.js', lines(300)); git(root, 'add', 'src');
-  blocked(commit('chore(kit): benim işim'), /300 kod satırı/);
+  blocked(commit('chore(keel): benim işim'), /300 kod satırı/);
   put(root, '.git/info/attributes', '*.js -diff\n');
   blocked(commit('chore: a'), /300 kod satırı/);
   writeFileSync(path.join(root, 'src/b.ps1'), utf16(lines(150))); git(root, 'add', 'src');
@@ -107,7 +107,7 @@ test('Trivial: konu, öznitelik ya da UTF-16 ile atlatılmaz; ad değiştirme sa
   assert.match(trivialProblem(root), /ölçülemedi/);
 }));
 
-test('Trivial: ad değiştirerek ya da chore(kit) konusuyla kod kaçırılmaz; resim ve silinmiş sahne yanlış alarm vermez', () => withRemote(({ root }) => {
+test('Trivial: ad değiştirerek ya da chore(keel) konusuyla kod kaçırılmaz; resim ve silinmiş sahne yanlış alarm vermez', () => withRemote(({ root }) => {
   const n = (files) => trivialProblem(root, { files });
   raw(root, 'tests/buyuk.test.js', lines(300)); raw(root, 'notlar.txt', lines(300, 'b'));
   mkdirSync(path.join(root, 'src'), { recursive: true });
@@ -116,11 +116,11 @@ test('Trivial: ad değiştirerek ya da chore(kit) konusuyla kod kaçırılmaz; r
   git(root, 'mv', 'notlar.txt', 'src/notlar.js'); assert.match(trivialProblem(root), /300 kod satırı/);
   git(root, 'reset', '-q', '--hard');
   put(root, 'src/k.js', lines(300)); git(root, 'add', 'src');
-  blocked(run(root, 'commit', '-m', 'chore(kit): benim işim'), /300 kod satırı/);
+  blocked(run(root, 'commit', '-m', 'chore(keel): benim işim'), /300 kod satırı/);
   git(root, 'reset', '-q', '--hard');
-  // Kitin kendi dosyaları ve silinenler yükseltme commit'ini durdurmaz.
+  // Keel’in kendi dosyaları ve silinenler yükseltme commit'ini durdurmaz.
   raw(root, '.agents/bin/lib/eski.mjs', lines(300)); git(root, 'rm', '-q', '.agents/bin/lib/eski.mjs');
-  const up = run(root, 'commit', '-m', 'chore(kit): upgrade'); assert.equal(up.status, 0, up.stderr);
+  const up = run(root, 'commit', '-m', 'chore(keel): upgrade'); assert.equal(up.status, 0, up.stderr);
   put(root, 'src/logo.png', Buffer.from(Array.from({ length: 60000 }, (_, i) => (i * 7919) % 256))); assert.equal(n(['src/logo.png']), '');
   put(root, 'gitti.txt', 'x\n'); git(root, 'add', 'gitti.txt'); rmSync(path.join(root, 'gitti.txt')); assert.equal(n(['gitti.txt', 'src/logo.png']), '');
   put(root, '.git/info/attributes', '*.js -diff\n');

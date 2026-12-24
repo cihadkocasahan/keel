@@ -4,12 +4,12 @@ description: "Bir soruyu önce yerel kaynaklarda (repo `research/`, `docs/adr`, 
 metadata:
   version: 0.1.0
   updated: 2026-11-16
-  based_on: kit-yonetimi, local-skill-scout
+  based_on: keel-yonetimi, local-skill-scout
 ---
 
 # Repo Araştırması — önce yerel, sonra web
 
-> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/keel.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -34,8 +34,8 @@ metadata:
 3. Yerel tarama 2: kurulu mağazalar (`local-skill-scout`); sayı + aday listesi.
 4. Yerelde yoksa web: önce resmî doküman, sonra topluluk; her iddiaya URL.
 5. Çelişkileri yaz: iki taraf + kaynak; veri yoksa "veri yok".
-6. Raporu hattan üret: `node scripts/kit.mjs ask research` → `node scripts/kit.mjs fill research --out research/<tarih>-<konu>.md`; `LOCAL` bölümünü doldur.
-7. `node scripts/kit.mjs verify` 0 FAIL + `node scripts/kit.mjs index` çalıştır; karar önerisini `CONTEXT.md` → Açık sorular'a bağla.
+6. Raporu hattan üret: `node scripts/keel.mjs ask research` → `node scripts/keel.mjs fill research --out research/<tarih>-<konu>.md`; `LOCAL` bölümünü doldur.
+7. `node scripts/keel.mjs verify` 0 FAIL + `node scripts/keel.mjs index` çalıştır; karar önerisini `CONTEXT.md` → Açık sorular'a bağla.
 <!-- @end -->
 
 ## 4. Çıktılar
@@ -51,7 +51,7 @@ metadata:
 - [ ] Her iddia kaynaklı (URL veya dosya yolu)
 - [ ] Çelişkiler bölümü dolu (yoksa "çelişki yok")
 - [ ] Karar önerisi tek paragraf
-- [ ] `node scripts/kit.mjs verify` → 0 FAIL, `node scripts/kit.mjs index --check` → 0
+- [ ] `node scripts/keel.mjs verify` → 0 FAIL, `node scripts/keel.mjs index --check` → 0
 <!-- @end -->
 
 ## 6. Yapma
@@ -68,7 +68,7 @@ metadata:
 1. `templates/research.md` — `@id:SOURCES` + `@id:LOCAL` yapısı
 2. `skills/local-skill-scout/SKILL.md` — 1.202 skill / 12 mağaza envanteri
 
-4. github/spec-kit — https://github.com/github/spec-kit — araştırma/plan ayrımı
+4. github/spec-Keel — https://github.com/github/spec-Keel — araştırma/plan ayrımı
 <!-- @end -->
 
 ## 8. Referanslar

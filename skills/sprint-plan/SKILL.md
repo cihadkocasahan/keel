@@ -9,7 +9,7 @@ metadata:
 
 # Sprint Planlama — dilimleri sprintlere bölme
 
-> Şablon: `templates/skill.md` · Üretim: `scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `scripts/keel.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -35,11 +35,11 @@ metadata:
 4. Sprint kapılarını yaz: komut + beklenen (ör. `npm test` → yeşil, `verify --strict` → 0 FAIL).
 5. Demo anını yaz: sprint sonunda çalışır gösterilecek **tek komut** ve beklenen çıktı.
 6. Bağımlılık kontrolü: sprint N'in kapısı geçmeden N+1 başlamaz.
-7. Her sprint için şablondan üret (NNN = 001, 002 …): `node scripts/kit.mjs ask sprint --answers .answers/sprint-NNN.json --non-interactive` → `node scripts/kit.mjs fill sprint --answers .answers/sprint-NNN.json --out docs/sprint-NNN.md`.
-8. Doğrula: `node scripts/kit.mjs verify --strict` 0 FAIL, `node scripts/kit.mjs index --check` 0; sprint kapsamı iş listesiyle birebir eşleşiyor mu.
+7. Her sprint için şablondan üret (NNN = 001, 002 …): `node scripts/keel.mjs ask sprint --answers .answers/sprint-NNN.json --non-interactive` → `node scripts/keel.mjs fill sprint --answers .answers/sprint-NNN.json --out docs/sprint-NNN.md`.
+8. Doğrula: `node scripts/keel.mjs verify --strict` 0 FAIL, `node scripts/keel.mjs index --check` 0; sprint kapsamı iş listesiyle birebir eşleşiyor mu.
 9. Devret: `CONTEXT.md` → "Sıradaki adım" = sprint 1'in ilk alt dilimi.
-10. Sprinti aç: `node scripts/kit.mjs sprint open NNN` (aynı anda tek açık sprint; iş dalı `agent.config.json` → `branchStrategy`).
-11. Sprinti kapat: `node scripts/kit.mjs sprint close NNN` (önce `--dry-run`): kapılar + `verify --strict` yeşilse `CHANGELOG.md` → `[Unreleased]` satırları sürüm bölümüne taşınır, milestone checkpoint, dal stratejisine göre merge + tag. Sürüm kullanıcının kayıtlı onayını ve `--kanit "CI: …; yükseltme: …"` beyanını ister (`dal-stratejisi`); onay yoksa `--no-release` ile kapat, onay gelince `--tag vX.Y.Z` ile çıkar.
+10. Sprinti aç: `node scripts/keel.mjs sprint open NNN` (aynı anda tek açık sprint; iş dalı `agent.config.json` → `branchStrategy`).
+11. Sprinti kapat: `node scripts/keel.mjs sprint close NNN` (önce `--dry-run`): kapılar + `verify --strict` yeşilse `CHANGELOG.md` → `[Unreleased]` satırları sürüm bölümüne taşınır, milestone checkpoint, dal stratejisine göre merge + tag. Sürüm kullanıcının kayıtlı onayını ve `--kanit "CI: …; yükseltme: …"` beyanını ister (`dal-stratejisi`); onay yoksa `--no-release` ile kapat, onay gelince `--tag vX.Y.Z` ile çıkar.
 <!-- @end -->
 
 ## 4. Çıktılar
@@ -47,7 +47,7 @@ metadata:
 - `docs/sprint-NNN.md` — sprint başına bir dosya: hedef, kapsam, kapasite, kapılar, demo, risk
 - Sprint→alt dilim eşlemesi (kayıp veya çift dilim yok)
 - `CONTEXT.md` güncel sıradaki adım
-- Kapanışta milestone commit'i ve onaylıysa sürüm etiketi (`kit.mjs surum` önerisi ya da `--tag`)
+- Kapanışta milestone commit'i ve onaylıysa sürüm etiketi (`keel.mjs surum` önerisi ya da `--tag`)
 <!-- @end -->
 
 ## 5. Kontrol listesi
@@ -73,7 +73,7 @@ metadata:
 ## 7. Kaynaklar (mix)
 <!-- @id:SOURCES @required:false -->
 1. Shape Up — https://basecamp.com/shapeup — iştah (appetite) ve kapsam budama
-2. github/spec-kit — https://github.com/github/spec-kit — aşamalı teslim ve `Converged` kapısı
+2. github/spec-Keel — https://github.com/github/spec-Keel — aşamalı teslim ve `Converged` kapısı
 <!-- @profile:full -->
 3. `templates/tasks.md` — alt dilim ve S/M/L
 4. `docs/adr/0010-ekip-tasarimi.md` — bütçe sınıfı ve kapı disiplini (K4/K6)

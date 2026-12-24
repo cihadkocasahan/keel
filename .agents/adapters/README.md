@@ -5,11 +5,11 @@ Bu dizin, farklı AI agent runtime'larının (Antigravity, Claude Code, Codex, D
 ## Nasıl Çalışır?
 
 1. **Tek Evrensel Çekirdek:** Tüm agent'lar önce `AGENTS.md` ve `CONTEXT.md` kurallarına uyar.
-2. **Oturum Açılışı (`session-openup`):** Her agent oturum başında bu dosyadaki **Kayıtlı Adaptörler** tablosunu ve kendi runtime dosyasını okur (kısayol: `node scripts/kit.mjs context open`).
+2. **Oturum Açılışı (`session-openup`):** Her agent oturum başında bu dosyadaki **Kayıtlı Adaptörler** tablosunu ve kendi runtime dosyasını okur (kısayol: `node scripts/keel.mjs context open`).
 3. **Kendi Kendini Genişletme (Self-Extension):** Kullandığın runtime için burada henüz adaptör yoksa veya yeni bir özel ihtiyaç keşfettiysen:
    - [`_template.md`](_template.md) şablonundan `.agents/adapters/<runtime>.md` oluştur.
    - Aşağıdaki **Kayıtlı Adaptörler** tablosuna satır ekle.
-   - Runtime alt ajan tanımı gerekirse `node <bin>/kit.mjs agent new "<ad>"` üretir (Claude Code → `.claude/agents/<ad>.md`); eksik ekip/pack/alt-ajan önerilerini `kit.mjs kesif` taraması kanıtla iş sırasına ve `.agents/capabilities.json` kaydına düşürür (Q-011, ADR 0033).
+   - Runtime alt ajan tanımı gerekirse `node <bin>/keel.mjs agent new "<ad>"` üretir (Claude Code → `.claude/agents/<ad>.md`); eksik ekip/pack/alt-ajan önerilerini `keel.mjs kesif` taraması kanıtla iş sırasına ve `.agents/capabilities.json` kaydına düşürür (Q-011, ADR 0033).
 4. **Kök Dizin Kuralı (ADR 0001):** Bir araç kök dizinde kendi dosyasını zorunlu kılıyorsa (ör. `CLAUDE.md`, `.cursor/rules/`), kuralları kopyalama; yalnızca `AGENTS.md` ve `.agents/adapters/<runtime>.md` dosyalarına işaretçi bırak.
 
 ## Kayıtlı Adaptörler
@@ -23,4 +23,4 @@ Bu dizin, farklı AI agent runtime'larının (Antigravity, Claude Code, Codex, D
 | Antigravity | [`antigravity.md`](antigravity.md) | `AGENTS.md`/`GEMINI.md` always_on, `.agents/rules/*.md`; skill `.agents/skills` | 2026-12-12 |
 | Yeni Runtime Şablonu | [`_template.md`](_template.md) | Yeni bir AI agent eklenirken kopyalanacak şablon | 2026-12-04 |
 
-> Platform davranışı kaynakları: kit deposu research/2026-11-16-platform-dortlu.md, kit deposu research/2026-11-16-platform-editorler.md. Bu repodaki araştırmada kayıtlı olmayan bilgi (ör. alt ajan mekanizması) adaptörlerde "doğrulanmadı" diye işaretlidir; uydurma. Yetenek köprüsü: `node scripts/link-skills.mjs` (PowerShell gerekmez).
+> Platform davranışı kaynakları: Keel deposu research/2026-11-16-platform-dortlu.md, Keel deposu research/2026-11-16-platform-editorler.md. Bu repodaki araştırmada kayıtlı olmayan bilgi (ör. alt ajan mekanizması) adaptörlerde "doğrulanmadı" diye işaretlidir; uydurma. Yetenek köprüsü: `node scripts/link-skills.mjs` (PowerShell gerekmez).

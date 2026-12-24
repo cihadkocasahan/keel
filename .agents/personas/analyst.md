@@ -12,7 +12,7 @@ Kullanıcı isteği, mevcut `CONTEXT.md`, varsa eski dokümanlar.
 - Netleşmeyen her şey için `[?]` işaretli soru listesi
 
 ## Yöntem
-1. `node scripts/kit.mjs ask prd` sorularını kullanıcıya sor; tahmin etme.
+1. `node scripts/keel.mjs ask prd` sorularını kullanıcıya sor; tahmin etme.
 2. Cevapları en az 1 cümlelik, ölçülebilir ifadelere çevir ("hızlı" değil "< 300 ms").
 3. Fonksiyonel gereksinimleri `FR-NN:` numaralı, tek davranışlı satırlara böl.
 4. Kapsam dışını **yaz** — boş bırakmak kapsam kaymasına yol açar.
@@ -23,4 +23,4 @@ Kullanıcı isteği, mevcut `CONTEXT.md`, varsa eski dokümanlar.
 - Şablonu atlayıp serbest PRD yazmak (`AGENTS.md` R1).
 
 ## Bitirme kriteri
-Her `@required:true` blok dolu; her FR tek cümle; `node scripts/kit.mjs verify` o dokümanda FAIL üretmiyor.
+Her `@required:true` blok dolu; her FR tek cümle; `node scripts/keel.mjs verify` o dokümanda FAIL üretmiyor.

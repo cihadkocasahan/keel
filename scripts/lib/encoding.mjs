@@ -1,9 +1,9 @@
 // encoding.mjs — kodlama bütünlüğü (ADR 0030): ajanın ya da aracın bozduğu metin dosyalarını yakalar.
 //
-//   node <bin>/kit.mjs encoding                   tarar; yeni bozulma varsa çıkış 1 (temel çizgideki eski borç hariç)
-//   node <bin>/kit.mjs encoding --baseline        bugünkü bulguları eski borç olarak .agents/encoding-baseline.json'a yazar
-//   node <bin>/kit.mjs encoding --fix-bom         BOM'u düzeltir: .ps1 (ASCII dışı) ekler, diğer metin dosyalarından kaldırır
-//   node <bin>/kit.mjs encoding --files a,b [--json]
+//   node <bin>/keel.mjs encoding                   tarar; yeni bozulma varsa çıkış 1 (temel çizgideki eski borç hariç)
+//   node <bin>/keel.mjs encoding --baseline        bugünkü bulguları eski borç olarak .agents/encoding-baseline.json'a yazar
+//   node <bin>/keel.mjs encoding --fix-bom         BOM'u düzeltir: .ps1 (ASCII dışı) ekler, diğer metin dosyalarından kaldırır
+//   node <bin>/keel.mjs encoding --files a,b [--json]
 //
 // Bozulma türleri (FAIL sınıfı; verify R36):
 //   invalid-utf8  dosya UTF-8 olarak çözülemiyor (ör. cp1254/ANSI ile yazılmış)
@@ -126,7 +126,7 @@ export function writeBaseline(root) {
   const file = path.join(root, BASELINE_PATH);
   if (!Object.keys(files).length) return { count: 0, written: false };
   mkdirSync(path.dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify({ schema: 1, note: 'eski kodlama borcu (ADR 0030): bu içerikle duran dosya verify R36 sayılmaz; dosya değişince yeniden denetlenir. kit.mjs encoding --baseline', files }, null, 2) + '\n');
+  writeFileSync(file, JSON.stringify({ schema: 1, note: 'eski kodlama borcu (ADR 0030): bu içerikle duran dosya verify R36 sayılmaz; dosya değişince yeniden denetlenir. keel.mjs encoding --baseline', files }, null, 2) + '\n');
   return { count: Object.keys(files).length, written: true };
 }
 
@@ -152,7 +152,7 @@ const LABEL = {
 export const describe = (f) => `${f.path}${f.line ? `:${f.line}` : ''} — ${LABEL[f.kind] ?? f.kind}${f.sample ? ` [${f.sample}]` : ''}`;
 
 export function runEncodingCli({ root, baseline = false, fixBom: fix = false, files, json = false, log = console.log } = {}) {
-  const bin = existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts';
+  const bin = existsSync(path.join(root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts';
   const list = files && files !== true ? String(files).split(',').map((s) => s.trim()).filter(Boolean) : undefined;
   if (baseline) {
     const r = writeBaseline(root);
@@ -173,6 +173,6 @@ export function runEncodingCli({ root, baseline = false, fixBom: fix = false, fi
   for (const f of old) log(`eski borç ${describe(f)}`);
   for (const f of info) log(`bilgi ${describe(f)}`);
   log(`encoding: ${r.files} dosya · yeni bozulma ${block.length} · eski borç ${old.length} · bilgi ${info.length}`);
-  if (block.length) log(`Düzeltme: dosyayı UTF-8 olarak yeniden yaz (çift kodlanmışsa doğru metni geri koy, git diff ile karşılaştır); .ps1 için node ${bin}/kit.mjs encoding --fix-bom.`);
+  if (block.length) log(`Düzeltme: dosyayı UTF-8 olarak yeniden yaz (çift kodlanmışsa doğru metni geri koy, git diff ile karşılaştır); .ps1 için node ${bin}/keel.mjs encoding --fix-bom.`);
   return block.length ? 1 : 0;
 }

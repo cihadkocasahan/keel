@@ -4,7 +4,7 @@
 #   .\scripts\verify.ps1 -Root projects/ornek-proje
 #   .\scripts\verify.ps1 -Strict           # WARN da başarısızlık sayılır
 #   .\scripts\verify.ps1 -Legacy           # Node'a devretmeden eski PowerShell denetimini çalıştır
-# Node varsa denetim `node scripts/kit.mjs verify` ile yapılır (tek kaynak, ADR 0015).
+# Node varsa denetim `node scripts/keel.mjs verify` ile yapılır (tek kaynak, ADR 0015).
 # Node yoksa aşağıdaki PowerShell uygulaması yedek olarak çalışır; yeni kural türlerini bilmez ve WARN verir.
 [CmdletBinding()]
 param(
@@ -17,13 +17,13 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if ([string]::IsNullOrWhiteSpace($Root)) {
-    # Kök: kit deposunda scripts/, üretilen projede .agents/bin/ altındayız (ADR 0016).
+    # Kök: Keel deposunda scripts/, üretilen projede .agents/bin/ altındayız (ADR 0016).
     $Root = Split-Path -Parent $PSScriptRoot
     if ((Split-Path -Leaf $PSScriptRoot) -eq 'bin' -and (Split-Path -Leaf $Root) -eq '.agents') { $Root = Split-Path -Parent $Root }
 }
 $Root = (Resolve-Path -LiteralPath $Root).Path
 
-$nodeCli = Join-Path $PSScriptRoot 'kit.mjs'
+$nodeCli = Join-Path $PSScriptRoot 'keel.mjs'
 $nodeExe = Get-Command node -ErrorAction SilentlyContinue
 if (-not $Legacy -and $nodeExe -and (Test-Path -LiteralPath $nodeCli)) {
     $nodeArgs = @($nodeCli, 'verify', '--root', $Root)
@@ -358,17 +358,17 @@ function Test-Rule {
             }
 
             $m = [System.IO.File]::ReadAllText($mf, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
-            foreach ($fld in @('kind', 'name', 'kitVersion')) {
+            foreach ($fld in @('kind', 'name', 'keelVersion')) {
                 if ([string]::IsNullOrWhiteSpace([string]$m.$fld)) {
                     Add-Finding -Severity $Severity -Id $Id -Message ('Kimlik kartı alanı boş: ' + $fld) -File 'agent.config.json'
                 }
             }
 
-            $kitVer = ''
+            $keelVer = ''
             $vf = Join-Path $Root '.agents/VERSION'
-            if (Test-Path -LiteralPath $vf) { $kitVer = ([System.IO.File]::ReadAllText($vf, [System.Text.Encoding]::UTF8)).Trim() }
-            if ($kitVer -and ([string]$m.kitVersion -ne $kitVer)) {
-                Add-Finding -Severity 'WARN' -Id $Id -Message ('Kit sürümü farklı: kart ' + $m.kitVersion + ', kit ' + $kitVer + ' → init çalıştır') -File 'agent.config.json'
+            if (Test-Path -LiteralPath $vf) { $keelVer = ([System.IO.File]::ReadAllText($vf, [System.Text.Encoding]::UTF8)).Trim() }
+            if ($keelVer -and ([string]$m.keelVersion -ne $keelVer)) {
+                Add-Finding -Severity 'WARN' -Id $Id -Message ('Keel sürümü farklı: kart ' + $m.keelVersion + ', Keel ' + $keelVer + ' → init çalıştır') -File 'agent.config.json'
             }
 
             foreach ($t in @($m.templates)) {
@@ -379,7 +379,7 @@ function Test-Rule {
             }
 
             # Alt fabrikalar ve projeler de künye taşımalı
-            foreach ($group in @('projects', 'kits')) {
+            foreach ($group in @('projects', 'keels')) {
                 $g = Join-Path $Root $group
                 if (-not (Test-Path -LiteralPath $g)) { continue }
                 foreach ($d in (Get-ChildItem -LiteralPath $g -Directory)) {
@@ -391,11 +391,11 @@ function Test-Rule {
                     }
 
                     # Sürüm geriliği = sessiz drift: kopya eski script/şablonla çalışıyor.
-                    if ($kitVer) {
+                    if ($keelVer) {
                         $subCard = [System.IO.File]::ReadAllText($subCardPath, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
-                        $subVer = [string]$subCard.kitVersion
-                        if ($subVer -and ($subVer -ne $kitVer)) {
-                            Add-Finding -Severity 'WARN' -Id $Id -Message ('Kopya geride: ' + $group + '/' + $d.Name + ' kart ' + $subVer + ', kök ' + $kitVer + ' → sync-kit çalıştır') -File ($group + '/' + $d.Name + '/agent.config.json')
+                        $subVer = [string]$subCard.keelVersion
+                        if ($subVer -and ($subVer -ne $keelVer)) {
+                            Add-Finding -Severity 'WARN' -Id $Id -Message ('Kopya geride: ' + $group + '/' + $d.Name + ' kart ' + $subVer + ', kök ' + $keelVer + ' → sync-keel çalıştır') -File ($group + '/' + $d.Name + '/agent.config.json')
                         }
                     }
                 }
@@ -457,21 +457,21 @@ function Test-Rule {
                             Add-Finding -Severity $Severity -Id $Id -Message ("Manifest çıktısı eksik: $outRel") -File 'agent.config.json'
                         }
                     }
-                    if ($card.PSObject.Properties['sourceKit'] -and -not [string]::IsNullOrWhiteSpace([string]$card.sourceKit)) {
-                        $sk = [string]$card.sourceKit
+                    if ($card.PSObject.Properties['sourceKeel'] -and -not [string]::IsNullOrWhiteSpace([string]$card.sourceKeel)) {
+                        $sk = [string]$card.sourceKeel
                         $skOk = $sk.StartsWith('$') -or (Test-Path -LiteralPath $sk)
-                        if (-not $skOk -and -not [string]::IsNullOrWhiteSpace($env:KEEL_KIT_DIR)) {
-                            $skOk = Test-Path -LiteralPath (Join-Path $env:KEEL_KIT_DIR 'scripts/kit.mjs')
+                        if (-not $skOk -and -not [string]::IsNullOrWhiteSpace($env:KEEL_HOME)) {
+                            $skOk = Test-Path -LiteralPath (Join-Path $env:KEEL_HOME 'scripts/keel.mjs')
                         }
                         if (-not $skOk -and -not [string]::IsNullOrWhiteSpace($env:AGENT_KIT_DIR)) {
                             $skOk = Test-Path -LiteralPath (Join-Path $env:AGENT_KIT_DIR 'scripts/init-project.ps1')
                         }
                         if (-not $skOk -and -not [string]::IsNullOrWhiteSpace($env:USERPROFILE)) {
-                            $skOk = Test-Path -LiteralPath (Join-Path $env:USERPROFILE '.keel/scripts/kit.mjs')
+                            $skOk = Test-Path -LiteralPath (Join-Path $env:USERPROFILE '.keel/scripts/keel.mjs')
                             if (-not $skOk) { $skOk = Test-Path -LiteralPath (Join-Path $env:USERPROFILE '.agent-env-setup/scripts/init-project.ps1') }
                         }
                         if (-not $skOk) {
-                            Add-Finding -Severity 'WARN' -Id $Id -Message ("sourceKit yolu erişilemiyor: $sk") -File 'agent.config.json'
+                            Add-Finding -Severity 'WARN' -Id $Id -Message ("sourceKeel yolu erişilemiyor: $sk") -File 'agent.config.json'
                         }
                     }
                 }

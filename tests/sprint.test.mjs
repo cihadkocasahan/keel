@@ -1,4 +1,4 @@
-// sprint.test.mjs — kit.mjs sprint open/close/status: kapılar, milestone checkpoint, dal stratejisine göre sürüm.
+// sprint.test.mjs — keel.mjs sprint open/close/status: kapılar, milestone checkpoint, dal stratejisine göre sürüm.
 import './yalit.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,23 +9,23 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sprintGates, sprintNo } from '../scripts/lib/sprint.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const kitCli = path.join(kit, 'scripts/kit.mjs');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keelCli = path.join(keel, 'scripts/kit.mjs');
 const node = (cli, args, cwd) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', cwd });
 const git = (cwd, args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
 const out = (r) => r.stdout + r.stderr;
 
 // Sürüm onayı ve şartları tests/surum.test.mjs'de; burada dal ve kapanış mekaniği kapısız ölçülür.
 async function withSprint(strategy, gate, fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-sprint-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-sprint-'));
   const root = path.join(tmp, 'p');
   try {
-    const r = node(kitCli, ['init', 'Sprint Proje', '--path', root, '--git', '--branch-strategy', strategy, '--non-interactive', '--no-sdlc'], kit);
+    const r = node(keelCli, ['init', 'Sprint Proje', '--path', root, '--git', '--branch-strategy', strategy, '--non-interactive', '--no-sdlc'], keel);
     assert.equal(r.status, 0, out(r));
     git(root, ['config', 'user.name', 'test']);
     git(root, ['config', 'user.email', 'test@example.invalid']);
     git(root, ['config', 'advice.ignoredHook', 'false']);
-    const run = (args) => node(path.join(root, '.agents/bin/kit.mjs'), args, root);
+    const run = (args) => node(path.join(root, '.agents/bin/keel.mjs'), args, root);
     mkdirSync(path.join(root, '.answers'), { recursive: true });
     writeFileSync(path.join(root, '.answers/sprint-001.json'), JSON.stringify({
       SPRINT_NO: '001', GOAL: 'Kapılar geçer', DATE: '2026-12-12', SCOPE: '- D1 — örnek', CAPACITY: '- 1 dilim, S',

@@ -9,7 +9,7 @@
     { "id": "review", "label": "Bağımsız inceleyici", "review": true }
   ],
   "gates": [
-    { "id": "kit-verify", "stage": "Review", "command": "node scripts/kit.mjs verify --strict --compact" }
+    { "id": "keel-verify", "stage": "Review", "command": "node scripts/keel.mjs verify --strict --compact" }
   ],
   "docs": [],
   "release": { "artifact": "etiketli sürüm (git tag)", "command": "" },

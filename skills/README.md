@@ -7,8 +7,8 @@ Bu klasör projenin yetenek (skill) kaynağıdır. Platform dizinleri (`.agents/
 `keel session open` buradaki ve platform dizinlerindeki `SKILL.md` dosyalarının `description` satırlarını okur, işe ve stack'e uyanı raporlar. Uyan skill yoksa rapor `Skill: yok` der. Bu durumda:
 
 1. Skill varmış gibi davranma, başka projeden skill adı uydurma.
-2. İş tek seferlikse `AGENTS.md` komutları ve stack'in resmî araçlarıyla ilerle; raporda `Skill: yok` yaz. Tekrar eden bir betikse skill değil araç: `node scripts/kit.mjs toolbox new <ad>` (`skills/arac-disiplini/SKILL.md`).
-3. İş bu projede tekrarlanacaksa aşağıdaki iskeletle `skills/<ad>/SKILL.md` ekle (en fazla 2–4 proje skill'i) ve `node scripts/kit.mjs verify` çalıştır.
+2. İş tek seferlikse `AGENTS.md` komutları ve stack'in resmî araçlarıyla ilerle; raporda `Skill: yok` yaz. Tekrar eden bir betikse skill değil araç: `node scripts/keel.mjs toolbox new <ad>` (`skills/arac-disiplini/SKILL.md`).
+3. İş bu projede tekrarlanacaksa aşağıdaki iskeletle `skills/<ad>/SKILL.md` ekle (en fazla 2–4 proje skill'i) ve `node scripts/keel.mjs verify` çalıştır.
 
 ## İskelet
 
@@ -30,7 +30,7 @@ description: "<ne zaman kullanılır ve ne üretir; 30–500 karakter, seçim an
 
 ## Stack paketleri
 
-Dil ve teknoloji skill'leri paket olarak gelir. Lite proje yalnız künyedeki (`agent.config.json` → `skillPacks`) paketlerin skill'lerini alır; full proje hepsini. `init` paketleri projedeki dosyalardan algılar (`--packs auto,webtest` ya da `--packs rust,sql` ile değişir). Sonradan: `node scripts/kit.mjs packs` (`--add`, `--remove`, `--set`), sonra `node scripts/kit.mjs upgrade` dosyaları yazar. Paket skill'leri kit malıdır; projeye özgü kural için `skill-uretici` ile türev üret, paket dosyasını elle değiştirme.
+Dil ve teknoloji skill'leri paket olarak gelir. Lite proje yalnız künyedeki (`agent.config.json` → `skillPacks`) paketlerin skill'lerini alır; full proje hepsini. `init` paketleri projedeki dosyalardan algılar (`--packs auto,webtest` ya da `--packs rust,sql` ile değişir). Sonradan: `node scripts/keel.mjs packs` (`--add`, `--remove`, `--set`), sonra `node scripts/keel.mjs upgrade` dosyaları yazar. Paket skill'leri Keel malıdır; projeye özgü kural için `skill-uretici` ile türev üret, paket dosyasını elle değiştirme.
 
 | Paket | Skill'ler | Algılama |
 |---|---|---|

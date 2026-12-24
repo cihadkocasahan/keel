@@ -1,7 +1,7 @@
 // kapat.mjs — "oturumu kapat" zinciri (ADR 0038): sabit sıra, tek komut. Bir halka kırmızıysa orada durur;
 // düzeltip aynı komutu yeniden çalıştırınca kaldığı yerden sürer (.agentwork/kapat.json).
 //
-//   node <bin>/kit.mjs kapat [--id <oturum>] [--ozet "<biten ve kalan>"] [--sonraki "<ilk komut>"]
+//   node <bin>/keel.mjs kapat [--id <oturum>] [--ozet "<biten ve kalan>"] [--sonraki "<ilk komut>"]
 //        [--devret "<neden>"]        açık talimat bir sonraki oturuma kalır
 //        [--sohbet-yok "<neden>"]    bu oturumda özetlenecek karar konuşulmadı
 //        [--push <remote,...>] [--push-yok "<neden>"] [--dry-run]
@@ -57,7 +57,7 @@ export async function closeSession(rootIn, o = {}, log = console.log) {
     log('kapat: bu çalışma ağacı bir oturuma ait değil (elle açılmış git worktree); oturumu ana ağaçtan --id ile kapat.');
     return 2;
   }
-  const bin = `node ${binRel(root)}/kit.mjs`;
+  const bin = `node ${binRel(root)}/keel.mjs`;
   const active = readSessions(root).filter((s) => s.status === 'active');
   let st = readClosing(root);
   if (!st) {
@@ -146,7 +146,7 @@ export async function closeSession(rootIn, o = {}, log = console.log) {
 
   // 7) Durum commit'i
   // Üretilen dizin kapanışta tazelenir; bayat INDEX durum commit'ini durdurmasın.
-  if (existsSync(path.join(root, 'INDEX.md'))) spawnSync(process.execPath, [path.join(root, binRel(root), 'kit.mjs'), 'index', '--root', root], { cwd: root, encoding: 'utf8' });
+  if (existsSync(path.join(root, 'INDEX.md'))) spawnSync(process.execPath, [path.join(root, binRel(root), 'keel.mjs'), 'index', '--root', root], { cwd: root, encoding: 'utf8' });
   const files = dirty(root).filter((f) => STATE_FILE.test(f));
   if (files.length && base) {
     const lines = [];

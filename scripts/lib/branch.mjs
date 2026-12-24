@@ -3,7 +3,7 @@
 //   trunk                               : tek dal master; kısa ömürlü dal birleşir, sürüm master'da tag
 //   gitflow                             : develop + master, feature/* release/* hotfix/*; kapanışta release/<sürüm> dalı,
 //                                         master'a merge + tag, develop'a geri merge
-// Hiçbir strateji `main` kullanmaz (kit standardı). Künyede alan yoksa varsayılan geçerlidir.
+// Hiçbir strateji `main` kullanmaz (keel standardı). Künyede alan yoksa varsayılan geçerlidir.
 import { spawnSync } from 'node:child_process';
 import { existsSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

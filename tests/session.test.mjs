@@ -1,5 +1,5 @@
 // session.test.mjs — oturum kaydı, kapsam kilidi, devir ve gizli bilgi maskesi (scripts/lib/session.mjs).
-// Komutlar gerçek CLI üzerinden çalışır: node scripts/kit.mjs session ...
+// Komutlar gerçek CLI üzerinden çalışır: node scripts/keel.mjs session ...
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -9,14 +9,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pathWithin, protectRecord } from '../scripts/lib/session.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = path.join(kit, 'scripts/kit.mjs');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const cli = path.join(keel, 'scripts/kit.mjs');
 const session = (root, ...args) => spawnSync(process.execPath, [cli, 'session', ...args, `--path=${root}`], { encoding: 'utf8' });
 const idOf = (r) => r.stdout.trim().split(/\r?\n/).at(-1);
 const state = (root) => JSON.parse(readFileSync(path.join(root, '.agents/sessions.json'), 'utf8'));
 
 function withTemp(fn) {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'kit-session-'));
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'keel-session-'));
   try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 

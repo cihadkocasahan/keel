@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { blocked, git, KEY, kit, put, raw, run, withRemote } from './gonderim-depo.mjs';
+import { blocked, git, KEY, keel, put, raw, run, withRemote } from './gonderim-depo.mjs';
 
 test('push: uzaktaki commit ezilmez, paylaşılan dal silinmez; kendi dalın serbesttir', () => withRemote(({ tmp, root }) => {
   const other = path.join(tmp, 'baska');
@@ -75,9 +75,9 @@ test('checkpoint: hook çalıştırma izni commit\'e girer, başkasının sahnes
   git(root, 'update-index', '--chmod=-x', '.githooks/pre-push', '.githooks/commit-msg'); git(root, 'commit', '-q', '--allow-empty', '--no-verify', '-m', 'chore: x');
   git(root, 'update-index', '--chmod=+x', '.githooks/pre-push', '.githooks/commit-msg');
   put(root, 'docs/not.md', 'yeni\n'); put(root, 'baska.txt', 'b\n'); git(root, 'add', 'baska.txt');
-  spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'open', '--task', 'a'], { cwd: root, env: { ...process.env, KEEL_SOHBET: '0', KEEL_KIT_DIR: kit } });
-  const r = spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), 'checkpoint', '--message=chore: hooks', '--files=.githooks/pre-push,docs/not.md', '--skip-gates', '--trivial=deneme'],
-    { cwd: root, encoding: 'utf8', env: { ...process.env, KEEL_SOHBET: '0', KEEL_KIT_DIR: kit } });
+  spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), 'open', '--task', 'a'], { cwd: root, env: { ...process.env, KEEL_SOHBET: '0', KEEL_HOME: keel } });
+  const r = spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), 'checkpoint', '--message=chore: hooks', '--files=.githooks/pre-push,docs/not.md', '--skip-gates', '--trivial=deneme'],
+    { cwd: root, encoding: 'utf8', env: { ...process.env, KEEL_SOHBET: '0', KEEL_HOME: keel } });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(git(root, 'ls-tree', 'HEAD', '.githooks/pre-push'), /^100755/);
   assert.match(git(root, 'ls-tree', 'HEAD', '.githooks/commit-msg'), /^100644/, 'seçilmeyen dosya girmez');
@@ -95,11 +95,11 @@ test('Trivial: küçük kod değişikliği geçer, büyüğü talimat ister; tes
   for (const m of ['fix: b', 'chore: b']) blocked(commit(m), /Trivial.*101 kod satırı.*en çok 100/);
   // checkpoint aynı ölçüyle, commit'e gelmeden söyler; izlenmeyen dosya da sayılır.
   git(root, 'reset', '-q');
-  const env = { ...process.env, KEEL_SOHBET: '0', KEEL_KIT_DIR: kit };
-  const kitRun = (...a) => { const x = spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), ...a], { cwd: root, encoding: 'utf8', env }); return { status: x.status, stdout: x.stdout, stderr: x.stderr }; };
-  kitRun('open', '--task', 'a');
-  blocked(kitRun('checkpoint', '--message=fix: b', '--files=src/b.js', '--skip-gates', '--no-docs=deneme', '--trivial=deneme'), /Trivial.*101 kod satırı/);
-  // Kitin yazdığı dosya projenin işi sayılmaz; ama elle değiştirilirse sayılır.
-  put(root, '.agents/bin/kit.mjs', readFileSync(path.join(root, '.agents/bin/kit.mjs'), 'utf8') + lines(101, 'k')); git(root, 'add', '.agents/bin');
+  const env = { ...process.env, KEEL_SOHBET: '0', KEEL_HOME: keel };
+  const keelRun = (...a) => { const x = spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), ...a], { cwd: root, encoding: 'utf8', env }); return { status: x.status, stdout: x.stdout, stderr: x.stderr }; };
+  keelRun('open', '--task', 'a');
+  blocked(keelRun('checkpoint', '--message=fix: b', '--files=src/b.js', '--skip-gates', '--no-docs=deneme', '--trivial=deneme'), /Trivial.*101 kod satırı/);
+  // Keel’in yazdığı dosya projenin işi sayılmaz; ama elle değiştirilirse sayılır.
+  put(root, '.agents/bin/keel.mjs', readFileSync(path.join(root, '.agents/bin/keel.mjs'), 'utf8') + lines(101, 'k')); git(root, 'add', '.agents/bin');
   blocked(commit('fix: k'), /kod satırı/);
 }));

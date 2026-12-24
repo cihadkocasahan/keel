@@ -1,4 +1,4 @@
-# audit.rules — `node scripts/kit.mjs verify` (scripts/lib/verify.mjs) tarafından uygulanır
+# audit.rules — `node scripts/keel.mjs verify` (scripts/lib/verify.mjs) tarafından uygulanır
 # Format (TAB ile ayrık): id <TAB> severity <TAB> kind <TAB> arg1 <TAB> arg2 <TAB> mesaj
 # severity : FAIL | WARN
 # kind     : file-exists | heading-exists | anchors | placeholders | required-blocks | skill-description | skill-kinds | team-gates | links | parity | manifest | frontmatter | ref-integrity | max-lines | generated-integrity | path-refs | branch-strategy | link-graph | encoding | committer | i18n
@@ -21,22 +21,22 @@ R12	FAIL	frontmatter	skills	name,description	SKILL.md frontmatter standardına u
 R13	FAIL	frontmatter	teams	name,description	TEAM.md frontmatter standardına uymuyor (name + description zorunlu).
 R14	FAIL	parity	.		Şablon-şema paritesi bozuk: anchor var ama şemada sorusu yok.
 R15	WARN	manifest	.		Kimlik kartı (agent.config.json) yok veya tutarsız; kalıcı init kaydı denetlenemedi.
-R16	FAIL	file-exists	skills/kit-yonetimi/SKILL.md		Kökün işletim skill'i yok: kit-yonetimi/SKILL.md.
+R16	FAIL	file-exists	skills/keel-yonetimi/SKILL.md		Kökün işletim skill'i yok: keel-yonetimi/SKILL.md.
 R17	FAIL	file-exists	skills/session-openup/SKILL.md		Oturum açılış skill'i yok: session-openup/SKILL.md.
 R18	FAIL	file-exists	skills/session-close/SKILL.md		Oturum kapanış skill'i yok: session-close/SKILL.md.
 R19	FAIL	required-blocks	.		Zorunlu blok (@required:true) boş kaldı; cevap gelmemiş demektir.
 R20	FAIL	skill-description	.	30,500	Skill description 30–500 karakter aralığında olmalı (seçim anında görünen tek metin).
 R21	FAIL	file-exists	skills/session-bootstrap/SKILL.md		Oturum açılışında platform ve yapı hizası skill'i yok: session-bootstrap/SKILL.md.
-R22	FAIL	file-exists	INDEX.md		Makine üretimli dizin yok; `node scripts/kit.mjs index` çalıştır.
+R22	FAIL	file-exists	INDEX.md		Makine üretimli dizin yok; `node scripts/keel.mjs index` çalıştır.
 R23	FAIL	team-gates	.		Ekip kapısı ölçülemez: her satır komut/artefakt + "→ beklenen" taşımalı.
 R24	FAIL	skill-kinds	.		Her skill'in türü `.agents/rules/skills.rules` içinde tanımlı olmalı (component | capability).
 R25	FAIL	ref-integrity	.		Referans bütünlüğü bozuk: manifest çıktısı veya git hook hedefi eksik.
 R26	WARN	max-lines	CONTEXT.md	120	tarihçeyi docs/handoff.md veya arşive taşı.
 R27	WARN	max-lines	AGENTS.md	320	detayları skill veya ADR'ye ayır.
 R32	FAIL	generated-integrity	AGENTS.md,CONTEXT.md,CHANGELOG.md		Üretilen dosyada kaçış bozulması (kontrol karakteri / açılmamış değişken).
-R33	FAIL	path-refs	AGENTS.md,BOOTSTRAP.md,.agents/workflows,.agents/adapters	.agents/sessions.json,.agents/logs/,.agents/kit-alignment.json,.agents/kit.lock.json,.agents/skills,.claude/skills,.kiro/skills,docs/handoffs/,docs/sohbet/,tools/,.agents/project-workflow.json,specs/,research/,.agents/queue.md,.agents/toolbox.json,docs/decisions.md,.agentwork/,.agents/graph.json,.agents/encoding-baseline.json	Ajanın okuduğu metin var olmayan yola yönlendiriyor; yolu düzelt veya metni kaldır.
+R33	FAIL	path-refs	AGENTS.md,BOOTSTRAP.md,.agents/workflows,.agents/adapters	.agents/sessions.json,.agents/logs/,.agents/keel-alignment.json,.agents/kit-alignment.json,.agents/keel.lock.json,.agents/kit.lock.json,.agents/skills,.claude/skills,.kiro/skills,docs/handoffs/,docs/sohbet/,tools/,.agents/project-workflow.json,specs/,research/,.agents/queue.md,.agents/toolbox.json,docs/decisions.md,.agentwork/,.agents/graph.json,.agents/encoding-baseline.json	Ajanın okuduğu metin var olmayan yola yönlendiriyor; yolu düzelt veya metni kaldır.
 R34	WARN	branch-strategy			Dal stratejisi (agent.config.json → branchStrategy) depo dallarıyla uyuşmuyor; align --normalize-branches veya ADR 0017.
-R35	FAIL	link-graph	.		Bağ haritası: olmayan kimliğe bağ var (ADR 0029); kaynağı (queue refs, @id:REFS, SCOPE) düzelt, sonra kit.mjs graph.
-R36	FAIL	encoding	.		Kodlama bozuk (ADR 0030): dosyayı UTF-8 olarak yeniden yaz, çift kodlanmış metni doğrusuyla değiştir; .ps1 için kit.mjs encoding --fix-bom.
-R37	WARN	committer			Commit kimliği ajan adı taşıyor (ADR 0034); kit.mjs committer --name/--email ile kullanıcı kimliğini kaydet.
+R35	FAIL	link-graph	.		Bağ haritası: olmayan kimliğe bağ var (ADR 0029); kaynağı (queue refs, @id:REFS, SCOPE) düzelt, sonra keel.mjs graph.
+R36	FAIL	encoding	.		Kodlama bozuk (ADR 0030): dosyayı UTF-8 olarak yeniden yaz, çift kodlanmış metni doğrusuyla değiştir; .ps1 için keel.mjs encoding --fix-bom.
+R37	WARN	committer			Commit kimliği ajan adı taşıyor (ADR 0034); keel.mjs committer --name/--email ile kullanıcı kimliğini kaydet.
 R38	WARN	i18n	.		i18n altyapısı varken UI kaynaklarında sabit metin var; çeviri anahtarına taşı (Q-015).

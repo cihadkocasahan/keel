@@ -1,5 +1,5 @@
-// project-skills.test.mjs — kitin ürettiği lite projede skill/türev/ekip üretimi (skill-uretici):
-// proje kendi .agents/bin/kit.mjs'iyle üretir, kit standardında kalır, eski projeye upgrade ile ulaşır.
+// project-skills.test.mjs — Keel’in ürettiği lite projede skill/türev/ekip üretimi (skill-uretici):
+// proje kendi .agents/bin/keel.mjs'iyle üretir, keel standardında kalır, eski projeye upgrade ile ulaşır.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -9,17 +9,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { upgradeProject } from '../scripts/lib/upgrade.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const kitCli = path.join(kit, 'scripts/kit.mjs');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keelCli = path.join(keel, 'scripts/kit.mjs');
 const node = (cli, args, cwd) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', cwd });
 
 async function withLite(fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-pskill-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-pskill-'));
   const root = path.join(tmp, 'lp');
   try {
-    const r = node(kitCli, ['init', 'Lite Proje', '--path', root, '--non-interactive'], kit);
+    const r = node(keelCli, ['init', 'Lite Proje', '--path', root, '--non-interactive'], keel);
     assert.equal(r.status, 0, r.stdout + r.stderr);
-    return await fn(root, (args) => node(path.join(root, '.agents/bin/kit.mjs'), args, root));
+    return await fn(root, (args) => node(path.join(root, '.agents/bin/keel.mjs'), args, root));
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
@@ -40,7 +40,7 @@ test('lite proje skill-uretici ve üretici modüllerini taşır', () => withLite
     assert.ok(existsSync(path.join(root, rel)), rel);
   }
   const skill = readFileSync(path.join(root, 'skills/skill-uretici/SKILL.md'), 'utf8');
-  assert.match(skill, /\.agents\/bin\/kit\.mjs/, 'komutlar proje yoluna yazılır');
+  assert.match(skill, /\.agents\/bin\/keel\.mjs/, 'komutlar proje yoluna yazılır');
   assert.match(readFileSync(path.join(root, 'AGENTS.md'), 'utf8'), /skill-uretici/);
 }));
 
@@ -54,9 +54,9 @@ test('projede new-skill, extend-skill, new-team, team çalışır; verify temiz 
   assert.equal(r.status, 0, r.stdout + r.stderr);
   const derived = readFileSync(path.join(root, 'skills/proje-inceleme/SKILL.md'), 'utf8');
   assert.match(derived, /based_on: quality-review/);
-  // quality-review lite projede de var (ADR 0020): temel projedeki kopyadır, kite dönmez.
+  // quality-review lite projede de var (ADR 0020): temel projedeki kopyadır, Keel’e dönmez.
   assert.match(derived, /Temel: `skills\/quality-review\/SKILL\.md`/);
-  assert.doesNotMatch(derived, /`scripts\//, 'kit yolları projede sarkmaz');
+  assert.doesNotMatch(derived, /`scripts\//, 'keel yolları projede sarkmaz');
 
   const local = readFileSync(path.join(root, '.agents/rules/skills.local.rules'), 'utf8');
   assert.match(local, /^surum-notu\tcapability\t/m);
@@ -75,18 +75,18 @@ test('projede new-skill, extend-skill, new-team, team çalışır; verify temiz 
 test('briften üreticiler projede reddedilir', () => withLite((root, run) => {
   const r = run(['new-template', 'yok-brif', '--non-interactive']);
   assert.equal(r.status, 2);
-  assert.match(r.stderr, /yalnız kit kökünde/);
+  assert.match(r.stderr, /yalnız keel kökünde/);
 }));
 
 test('eski lite proje upgrade ile skill-uretici ve üreticileri alır', () => withLite(async (root) => {
-  const lockFile = path.join(root, '.agents/kit.lock.json');
+  const lockFile = path.join(root, '.agents/keel.lock.json');
   const lock = JSON.parse(readFileSync(lockFile, 'utf8'));
   for (const rel of ['skills/skill-uretici/SKILL.md', '.agents/bin/lib/make.mjs', '.agents/templates/skill.md']) {
     rmSync(path.join(root, rel));
     delete lock.files[rel];
   }
   writeFileSync(lockFile, JSON.stringify(lock, null, 2) + '\n');
-  const plan = await upgradeProject(kit, root, { git: false });
+  const plan = await upgradeProject(keel, root, { git: false });
   const added = plan.actions.filter((a) => a.action === 'add').map((a) => a.path);
   for (const rel of ['skills/skill-uretici/SKILL.md', '.agents/bin/lib/make.mjs', '.agents/templates/skill.md']) {
     assert.ok(added.includes(rel), rel);
@@ -100,7 +100,7 @@ test('lite proje sprint planlar: sprint-plan, şablon ve şema gelir, docs/sprin
   }
   const skill = readFileSync(path.join(root, 'skills/sprint-plan/SKILL.md'), 'utf8');
   assert.doesNotMatch(skill, /@profile:full|skills\/spec-to-slices/, 'full bölümleri lite skill\'den çıkar');
-  assert.match(readFileSync(path.join(root, 'AGENTS.md'), 'utf8'), /kit\.mjs fill sprint/);
+  assert.match(readFileSync(path.join(root, 'AGENTS.md'), 'utf8'), /keel\.mjs fill sprint/);
 
   const ans = path.join(root, '.answers/sprint-001.json');
   mkdirSync(path.dirname(ans), { recursive: true });

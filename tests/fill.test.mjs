@@ -11,11 +11,11 @@ import { spawnSync } from 'node:child_process';
 import { fill, fillText, setBlock } from '../scripts/lib/fill.mjs';
 import { ask } from '../scripts/lib/ask.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const quiet = { log: () => {}, warn: () => {} };
 
 function sandbox(fn) {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'kit-fill-'));
+  const root = mkdtempSync(path.join(os.tmpdir(), 'keel-fill-'));
   mkdirSync(path.join(root, '.agents/schemas'), { recursive: true });
   mkdirSync(path.join(root, 'templates'), { recursive: true });
   writeFileSync(path.join(root, 'templates/a.md'), '# {{ANS:NAME}}\r\n<!-- @id:BODY @required:true -->\r\n(doldurulacak)\r\n<!-- @end -->\r\n<!-- @id:BODY_X -->\r\nx\r\n<!-- @end -->\r\n');
@@ -64,12 +64,12 @@ test('fill çoklu çıktı üretir, --only ile seçer; --out tek şablon ister',
   assert.throws(() => fill(root, 'yok', { ...quiet }), /Şema bulunamadı/);
 }));
 
-test('kit.mjs ask + fill: kitin kendi şemasıyla uçtan uca (adr)', () => sandbox((tmp) => {
+test('keel.mjs ask + fill: Keel’in kendi şemasıyla uçtan uca (adr)', () => sandbox((tmp) => {
   const answers = path.join(tmp, 'adr.json');
   const out = path.join(tmp, 'adr.md');
-  const a = spawnSync(process.execPath, [path.join(kit, 'scripts/kit.mjs'), 'ask', 'adr', '--non-interactive', '--answers', answers], { encoding: 'utf8' });
+  const a = spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), 'ask', 'adr', '--non-interactive', '--answers', answers], { encoding: 'utf8' });
   assert.equal(a.status, 0, a.stderr);
-  const f = spawnSync(process.execPath, [path.join(kit, 'scripts/kit.mjs'), 'fill', 'adr', '--answers', answers, '--out', out], { encoding: 'utf8' });
+  const f = spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), 'fill', 'adr', '--answers', answers, '--out', out], { encoding: 'utf8' });
   assert.equal(f.status, 0, f.stderr);
   assert.match(readFileSync(out, 'utf8'), /<!-- @id:DECISION @required:true -->/);
 }));

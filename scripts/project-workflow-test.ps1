@@ -2,7 +2,7 @@
 # Mantık Node testlerinde (tests/*.test.mjs); burada yalnız PowerShell katmanı sınanır: argümanlar (tırnak,
 # ters bölü, Türkçe karakter) bozulmadan geçer, hatalar PowerShell'e yansır. Yalnız yeni bir geçici klasörde çalışır.
 $ErrorActionPreference = 'Stop'
-$fixture = Join-Path ([IO.Path]::GetTempPath()) ('agent-kit-workflow-' + [guid]::NewGuid().ToString('N'))
+$fixture = Join-Path ([IO.Path]::GetTempPath()) ('agent-Keel-workflow-' + [guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($fixture)
 $fixture = (Resolve-Path -LiteralPath $fixture).Path
 $utf8 = [Text.UTF8Encoding]::new($false)
@@ -75,7 +75,7 @@ try {
     Write-Host 'PROJECT WORKFLOW (PowerShell giriş noktaları): PASS'
 } finally {
     $temp = (Resolve-Path -LiteralPath ([IO.Path]::GetTempPath())).Path.TrimEnd([char]92, [char]47)
-    if ([IO.Path]::GetDirectoryName($fixture) -eq $temp -and (Split-Path -Leaf $fixture) -cmatch '^agent-kit-workflow-[a-f0-9]{32}$') {
+    if ([IO.Path]::GetDirectoryName($fixture) -eq $temp -and (Split-Path -Leaf $fixture) -cmatch '^agent-Keel-workflow-[a-f0-9]{32}$') {
         Remove-Item -LiteralPath $fixture -Recurse -Force
     }
 }

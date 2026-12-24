@@ -1,11 +1,11 @@
-<!-- template: kit-agents | schema: kit-agents | üretim: node scripts/kit.mjs new-template -->
-# AGENTS.md — {{ANS:KIT_NAME}}
+<!-- template: keel-agents | schema: keel-agents | üretim: node scripts/keel.mjs new-template -->
+# AGENTS.md — {{ANS:KEEL_NAME}}
 
-- **Kit adı:** {{ANS:KIT_NAME}}
-- **Kitin amacı (tek cümle):** {{ANS:PURPOSE}}
+- **Keel adı:** {{ANS:KEEL_NAME}}
+- **Keel'in amacı (tek cümle):** {{ANS:PURPOSE}}
 - **Alan / domain:** {{ANS:DOMAIN}}
 - **Tarih:** {{ANS:DATE}}
-- **Kit sürümü:** {{ANS:VERSION}}
+- **Keel sürümü:** {{ANS:VERSION}}
 
 ## 1. Okuma sırası (zorunlu)
 <!-- @id:READING @required:true -->

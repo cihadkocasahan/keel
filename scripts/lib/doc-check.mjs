@@ -2,11 +2,11 @@
 // Ajanın kodu değiştirip dokümanı unutmasını (geriden gelme) ya da diskte olmayan dosya adı yazmasını
 // (hayali doküman) yakalar. checkpoint aynı kuralları seçilen dosyalara kapı olarak uygular (docGate).
 //
-//   node scripts/kit.mjs doc-check [--root <proje>] [--strict]
+//   node scripts/keel.mjs doc-check [--root <proje>] [--strict]
 //
 // Denetimler: (1) kod değişti, doküman değişmedi (DRIFT) · (2) README/CONTEXT/AGENTS ve docs/** altındaki
 // somut yollar diskte var mı (docs/handoffs/ arşivdir, atlanır) · (3) mkdocs.yml nav hedefleri ·
-// (4) CHANGELOG.md "## [Unreleased]" bölümü · (5) docs/adr/README.md ADR listesi güncel mi (kit.mjs adr index).
+// (4) CHANGELOG.md "## [Unreleased]" bölümü · (5) docs/adr/README.md ADR listesi güncel mi (keel.mjs adr index).
 //
 // Çıkış: 0 TAMAM; --strict ile uyarı varsa 1. scripts/doc-check.ps1 bu modüle devreden ince sarmalayıcıdır.
 import { sdlcSettings } from './sdlc.mjs';
@@ -15,12 +15,13 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { readText } from './util.mjs';
+import { normalizeCard } from './card.mjs';
 import { adrIndexState } from './adr.mjs';
 
 const isFile = (p) => { try { return statSync(p).isFile(); } catch { return false; } };
 const lines = (s) => String(s).split(/\r\n|\n|\r/);
 
-// Kod sayılan yollar: kitin klasörleri, dil uzantıları ve manifestler. Test, doküman ve oturum durumu kod değildir.
+// Kod sayılan yollar: Keel’in klasörleri, dil uzantıları ve manifestler. Test, doküman ve oturum durumu kod değildir.
 const CODE_DIR = /^(src|scripts|templates|webui|frontend|src-tauri|lib|app|cmd|internal|pkg|crates|packages|\.agents\/(bin|schemas|templates|rules|workflows))\//;
 export const CODE_EXT = /\.(rs|go|py|pyi|ts|tsx|js|jsx|mjs|cjs|vue|svelte|pas|pp|inc|dpr|dpk|dfm|fmx|lpr|lfm|cs|fs|vb|java|kt|kts|swift|c|h|cc|cpp|hpp|m|rb|php|sql|sh|bash|ps1|psm1|lua|dart|zig|ex|exs)$/i;
 const CODE_FILE = /(^|\/)(Cargo\.toml|package\.json|pyproject\.toml|setup\.py|requirements\.txt|go\.mod|Gemfile|composer\.json|pubspec\.yaml|build\.gradle(\.kts)?|pom\.xml|CMakeLists\.txt|Makefile|Dockerfile)$|\.(dproj|groupproj|lpi|lpk|csproj|fsproj|vbproj|sln)$/i;
@@ -28,7 +29,7 @@ const NOT_CODE = /(^|\/)(tests?|__tests__|testdata|fixtures|docs|specs|research|
 const DOCS = /^(README\.md|CONTEXT\.md|CHANGELOG\.md|AGENTS\.md|docs\/|specs\/)|(^|\/)README\.md$/;
 const REF = /`((?:\.?agents|scripts|src|docs|teams|templates|skills)\/[A-Za-z0-9_.\-/]+\.[A-Za-z0-9]+)`/g;
 const PLACEHOLDER = /<|>|\*|NNN|example|foo|bar|baz|\/x\.|\/X\.|sessions\.json|sessions\.jsonl/i;
-const KIT_ONLY = /^src\/|project-workflow\.json|teams\/project-delivery\/|docs\/index\.md|docs\/nasil-guncellenir\.md|docs\/spec\.md|\.agents\/kit\.lock\.json/i;
+const KEEL_ONLY = /^src\/|project-workflow\.json|teams\/project-delivery\/|docs\/index\.md|docs\/nasil-guncellenir\.md|docs\/spec\.md|\.agents\/keel\.lock\.json/i;
 
 export const isCodePath = (p) => {
   const n = String(p).replace(/\\/g, '/').replace(/^\.\//, '');
@@ -54,8 +55,8 @@ export function docFiles(root) {
   return out;
 }
 
-const isKitRoot = (root) => {
-  try { return JSON.parse(readText(path.join(root, 'agent.config.json'))).kind === 'kit'; } catch { return false; }
+const isKeelRoot = (root) => {
+  try { return normalizeCard(JSON.parse(readText(path.join(root, 'agent.config.json')))).kind === 'keel'; } catch { return false; }
 };
 
 // Verilen dokümanlardaki somut yol başvurularından diskte olmayanlar ("dosya -> yol").
@@ -72,7 +73,7 @@ export function runtimePaths(root) {
 const isRuntime = (ref, runtime) => runtime.some((p) => ref === p || ref === p.replace(/\/$/, '') || ref.startsWith(p.endsWith('/') ? p : p + '/'));
 
 export function brokenRefs(root, files) {
-  const kitRoot = isKitRoot(root);
+  const keelRoot = isKeelRoot(root);
   const runtime = runtimePaths(root);
   const checked = new Set();
   const broken = [];
@@ -88,7 +89,7 @@ export function brokenRefs(root, files) {
       for (const m of line.matchAll(REF)) {
         const ref = m[1];
         if (PLACEHOLDER.test(ref)) continue;
-        if (kitRoot && KIT_ONLY.test(ref)) continue;
+        if (keelRoot && KEEL_ONLY.test(ref)) continue;
         if (isRuntime(ref, runtime)) continue;
         const key = `${rel.includes('/') ? rel : path.basename(rel)} -> ${ref}`;
         if (checked.has(key)) continue;
@@ -175,7 +176,7 @@ export function docCheck(root, { strict = false } = {}, log = console.log) {
 
   // 6) ADR listesi (docs/adr/README.md) diskteki ADR'lerle aynı mı?
   const adr = adrIndexState(root);
-  if (adr.stale) { log(`  [ADR LISTESI] docs/adr/README.md bayat (${adr.reason}); node <bin>/kit.mjs adr index`); warns++; }
+  if (adr.stale) { log(`  [ADR LISTESI] docs/adr/README.md bayat (${adr.reason}); node <bin>/keel.mjs adr index`); warns++; }
 
   if (strict && (warns > 0 || fails > 0)) {
     log(`doc-check: BASARISIZ (uyari=${warns}, hata=${fails})`);
@@ -216,7 +217,7 @@ export function docGate(root, selected, { message = '', session = false, noDocs 
   if (sel.includes('mkdocs.yml')) for (const b of mkdocsNav(root)?.bad ?? []) problems.push(`mkdocs.yml nav hedefi yok: ${b}`);
   if (sel.some((p) => /^docs\/adr\/\d{4}-/.test(p)) || sel.includes('docs/adr/README.md')) {
     const adr = adrIndexState(root);
-    if (adr.stale) problems.push(`docs/adr/README.md ADR listesi bayat (${adr.reason}) — kit.mjs adr index`);
+    if (adr.stale) problems.push(`docs/adr/README.md ADR listesi bayat (${adr.reason}) — keel.mjs adr index`);
   }
   if (sel.includes('CHANGELOG.md')) { const cl = changelogProblem(root); if (cl) problems.push(cl); }
   if (noDocs) return problems;

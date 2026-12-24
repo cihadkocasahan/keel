@@ -12,24 +12,24 @@ import { fileURLToPath } from 'node:url';
 import { branchSlug, coordRoot, samePath } from '../scripts/lib/worktree.mjs';
 import { assertNoActiveSessions } from '../scripts/lib/sprint.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const kitCli = path.join(kit, 'scripts/kit.mjs');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keelCli = path.join(keel, 'scripts/kit.mjs');
 const node = (cli, args, cwd) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', cwd });
 const git = (cwd, args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
 const out = (r) => r.stdout + r.stderr;
 const last = (r) => r.stdout.trim().split(/\r?\n/).at(-1);
 
 function withProject(strategy, fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-wt-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-wt-'));
   const root = path.join(tmp, 'p');
   try {
-    const r = node(kitCli, ['init', 'Paralel Proje', '--path', root, '--git', '--branch-strategy', strategy, '--no-sdlc', '--non-interactive'], kit);
+    const r = node(keelCli, ['init', 'Paralel Proje', '--path', root, '--git', '--branch-strategy', strategy, '--no-sdlc', '--non-interactive'], keel);
     assert.equal(r.status, 0, out(r));
     git(root, ['config', 'user.name', 'test']);
     git(root, ['config', 'user.email', 'test@example.invalid']);
     git(root, ['config', 'advice.ignoredHook', 'false']);
-    const kitIn = (dir) => (args) => node(path.join(dir, '.agents/bin/kit.mjs'), args, dir);
-    return fn(root, kitIn);
+    const keelIc = (dir) => (args) => node(path.join(dir, '.agents/bin/keel.mjs'), args, dir);
+    return fn(root, keelIc);
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 const worktrees = (root) => git(root, ['worktree', 'list', '--porcelain']).stdout.split(/\r?\n/).filter((l) => l.startsWith('worktree ')).length;
@@ -41,8 +41,8 @@ test('dal adı parçası: Türkçe harf ve boşluk güvenli', () => {
   assert.equal(branchSlug('***'), 'ajan');
 });
 
-test('ikinci oturum kendi ağacında ve dalında; kayıt tek yerde; checkpoint kendi ağacında; end --merge birleştirir ve temizler', () => withProject('develop-master', (root, kitIn) => {
-  const run = kitIn(root);
+test('ikinci oturum kendi ağacında ve dalında; kayıt tek yerde; checkpoint kendi ağacında; end --merge birleştirir ve temizler', () => withProject('develop-master', (root, keelIc) => {
+  const run = keelIc(root);
   const a = run(['session', 'start', '--agent', 'ana', '--scope', 'docs/notes']);
   assert.equal(a.status, 0, out(a));
   assert.doesNotMatch(a.stdout, /calisma agaci/, 'tek oturum ana ağaçta kalır');
@@ -61,7 +61,7 @@ test('ikinci oturum kendi ağacında ve dalında; kayıt tek yerde; checkpoint k
 
   // Ağaçtan da aynı kayıt görülür.
   assert.ok(samePath(coordRoot(rec.worktree), root));
-  const list = kitIn(rec.worktree)(['session', 'list']);
+  const list = keelIc(rec.worktree)(['session', 'list']);
   assert.match(list.stdout, new RegExp(idA)); assert.match(list.stdout, new RegExp(idB));
 
   // Oturum kendi ağacında commit atar; başka ağaçtan reddedilir; INDEX.md dalda yazılmaz.
@@ -69,7 +69,7 @@ test('ikinci oturum kendi ağacında ve dalında; kayıt tek yerde; checkpoint k
   writeFileSync(path.join(rec.worktree, 'src/a.js'), 'export const a = 1;\n');
   const wrong = run(['checkpoint', '--session-id', idB, '--files', 'src/a.js', '--no-docs', 'test', '--message', 'feat: a']);
   assert.notEqual(wrong.status, 0); assert.match(out(wrong), /kendi çalışma ağacında/);
-  const cp = kitIn(rec.worktree)(['checkpoint', '--session-id', idB, '--files', 'src/a.js', '--no-docs', 'test', '--message', 'feat: a']);
+  const cp = keelIc(rec.worktree)(['checkpoint', '--session-id', idB, '--files', 'src/a.js', '--no-docs', 'test', '--message', 'feat: a']);
   assert.equal(cp.status, 0, out(cp));
   assert.equal(git(rec.worktree, ['branch', '--show-current']).stdout.trim(), rec.branch);
   assert.ok(!existsSync(path.join(root, 'src/a.js')), 'ana ağaç değişmedi');
@@ -102,8 +102,8 @@ test('ikinci oturum kendi ağacında ve dalında; kayıt tek yerde; checkpoint k
   assert.doesNotThrow(() => assertNoActiveSessions(root, 'sprint kapanışı'));
 }));
 
-test('çakışmada durur, oturum açık kalır; çözülünce birleşir', () => withProject('develop-master', (root, kitIn) => {
-  const run = kitIn(root);
+test('çakışmada durur, oturum açık kalır; çözülünce birleşir', () => withProject('develop-master', (root, keelIc) => {
+  const run = keelIc(root);
   mkdirSync(path.join(root, 'src'), { recursive: true });
   writeFileSync(path.join(root, 'src/a.js'), 'export const a = 0;\n');
   assert.equal(run(['checkpoint', '--files', 'src/a.js', '--no-docs', 'test', '--message', 'feat: a0']).status, 0);
@@ -112,7 +112,7 @@ test('çakışmada durur, oturum açık kalır; çözülünce birleşir', () => 
   const idB = last(b);
   const wt = state(root).find((s) => s.id === idB).worktree;
   writeFileSync(path.join(wt, 'src/a.js'), 'export const a = 2;\n');
-  assert.equal(kitIn(wt)(['checkpoint', '--session-id', idB, '--files', 'src/a.js', '--no-docs', 'test', '--message', 'fix: a2']).status, 0);
+  assert.equal(keelIc(wt)(['checkpoint', '--session-id', idB, '--files', 'src/a.js', '--no-docs', 'test', '--message', 'fix: a2']).status, 0);
   writeFileSync(path.join(root, 'src/a.js'), 'export const a = 3;\n');
   assert.equal(run(['checkpoint', '--files', 'src/a.js', '--no-docs', 'test', '--message', 'fix: a3']).status, 0, 'ana ağaçta oturum yok: oturumsuz commit serbest');
 
@@ -136,8 +136,8 @@ test('çakışmada durur, oturum açık kalır; çözülünce birleşir', () => 
   assert.equal(readFileSync(path.join(root, 'src/a.js'), 'utf8').replace(/\r\n/g, '\n'), 'export const a = 4;\n', 'çözülen hâl iş dalında (Windows autocrlf CRLF yazabilir)');
 }));
 
-test('trunk: dal master\'dan açılır; --no-isolate ana ağaçta tutar; devralan aynı ağaçta sürer', () => withProject('trunk', (root, kitIn) => {
-  const run = kitIn(root);
+test('trunk: dal master\'dan açılır; --no-isolate ana ağaçta tutar; devralan aynı ağaçta sürer', () => withProject('trunk', (root, keelIc) => {
+  const run = keelIc(root);
   assert.equal(run(['session', 'start', '--agent', 'a', '--scope', 'docs']).status, 0);
   const plain = run(['session', 'start', '--agent', 'b', '--scope', 'src', '--no-isolate']);
   assert.equal(plain.status, 0, out(plain));

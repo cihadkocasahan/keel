@@ -11,7 +11,7 @@ import { importLegacy } from '../scripts/lib/queue.mjs';
 export const description = 'eski Bekleyen Kuyruk .agents/queue.md dosyasına taşınır; lite R33 yeni çalışma yollarını tanır';
 
 const OLD_RED_LINE = '- Daldan dala atlama yok: farklı konuda yeni istek gelirse elindeki işi bitirmeden geçme; `Bekleyen Kuyruk` altına öncelik sırasıyla not et, elindekini bitirip sonra geç.';
-export const NEW_RED_LINE = '- Daldan dala atlama yok: farklı konuda yeni istek gelirse elindeki işi bitirmeden geçme; `kit.mjs queue add` ile sıraya al (ADR 0023), elindekini bitirip sırayı yeniden düzenle, sonra geç.\n- Aynı ihtiyaç için tekrar tekrar betik yazma: önce MCP, kit komutu ve kayıtlı araç (`kit.mjs toolbox`); ikinci kez gelen iş kalıcı araca çevrilir.';
+export const NEW_RED_LINE = '- Daldan dala atlama yok: farklı konuda yeni istek gelirse elindeki işi bitirmeden geçme; `keel.mjs queue add` ile sıraya al (ADR 0023), elindekini bitirip sırayı yeniden düzenle, sonra geç.\n- Aynı ihtiyaç için tekrar tekrar betik yazma: önce MCP, keel komutu ve kayıtlı araç (`keel.mjs toolbox`); ikinci kez gelen iş kalıcı araca çevrilir.';
 const RUNTIME = ['.agents/queue.md', '.agents/toolbox.json'];
 
 export function after({ target, dryRun, lock }) {

@@ -2,20 +2,20 @@
 // arada söylenip "zamanı gelince bakılacak" işler ve son bitenler `.agents/queue.md` dosyasında durur.
 // Dosya insan okur ve elle düzenleyebilir; komut yalnız satır biçimini korur:
 //   - [P1] Q-007 iş metni · eklendi 2026-12-12 · refs ADR-0029, SPR-003 · not: ...
-//   (Q-NNN kimliği ve refs bağları ADR 0029: kit.mjs graph bunlardan bağ haritasını üretir)
+//   (Q-NNN kimliği ve refs bağları ADR 0029: keel.mjs graph bunlardan bağ haritasını üretir)
 //   - [?] arada söylenen · eklendi 2026-12-12
 //   - [x] biten iş · bitti 2026-12-12
 //   - [-] bırakılan iş · bırakıldı 2026-12-12 · neden: ...
 //
-//   node <bin>/kit.mjs queue [list] [--json]
-//   node <bin>/kit.mjs queue add "<iş>" [--p P0|P1|P2] [--later] [--note "<not>"] [--refs "ADR-0029,SPR-003"]
-//   node <bin>/kit.mjs queue link <n|aktif> <kimlik...> [--clear]   işe bağ ekler (--clear: önce siler)
-//   node <bin>/kit.mjs queue start [<n>] [--force]
-//   node <bin>/kit.mjs queue done [<n>] [--note "<not>"]
-//   node <bin>/kit.mjs queue prio <n> <P0|P1|P2|?>
-//   node <bin>/kit.mjs queue move <n> <yeni-sıra>
-//   node <bin>/kit.mjs queue drop <n> [--note "<neden>"]
-//   node <bin>/kit.mjs queue import        (.agents/user-profile.md → Bekleyen Kuyruk satırlarını taşır)
+//   node <bin>/keel.mjs queue [list] [--json]
+//   node <bin>/keel.mjs queue add "<iş>" [--p P0|P1|P2] [--later] [--note "<not>"] [--refs "ADR-0029,SPR-003"]
+//   node <bin>/keel.mjs queue link <n|aktif> <kimlik...> [--clear]   işe bağ ekler (--clear: önce siler)
+//   node <bin>/keel.mjs queue start [<n>] [--force]
+//   node <bin>/keel.mjs queue done [<n>] [--note "<not>"]
+//   node <bin>/keel.mjs queue prio <n> <P0|P1|P2|?>
+//   node <bin>/keel.mjs queue move <n> <yeni-sıra>
+//   node <bin>/keel.mjs queue drop <n> [--note "<neden>"]
+//   node <bin>/keel.mjs queue import        (.agents/user-profile.md → Bekleyen Kuyruk satırlarını taşır)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseRefs, refreshGraph } from './graph.mjs';
@@ -40,7 +40,7 @@ function header(bin) {
   return [
     '# İş sırası',
     '',
-    `> Odak ve öncelik kaydı (ADR 0023, \`skills/odak-sira/SKILL.md\`). Komut: \`node ${bin}/kit.mjs queue\`.`,
+    `> Odak ve öncelik kaydı (ADR 0023, \`skills/odak-sira/SKILL.md\`). Komut: \`node ${bin}/keel.mjs queue\`.`,
     '> Elle de düzenlenebilir; satır biçimi: `- [P1] Q-001 iş · eklendi 2026-12-12 · refs ADR-0029` (kimlik ve bağ ADR 0029). Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).',
     '',
   ];
@@ -148,7 +148,7 @@ export function saveQueue(root, q) {
 }
 
 export function binOf(root) {
-  return existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts';
+  return existsSync(path.join(root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts';
 }
 
 // Sırada + Değerlendirilecek tek numara dizisi: 1..n sırada, n+1.. değerlendirilecek.
@@ -206,18 +206,18 @@ export function queueSummary(root) {
 export function formatSummary(s, { bin = 'scripts', skill = false } = {}) {
   const ref = skill ? ' (skills/odak-sira/SKILL.md)' : '';
   if (!s.active && !s.queued && !s.later) {
-    const legacy = s.legacy ? `; ${PROFILE_PATH} → Bekleyen Kuyruk'ta ${s.legacy} iş: node ${bin}/kit.mjs queue import` : '';
-    return `İş sırası: boş — yeni istek gelince node ${bin}/kit.mjs queue add "<iş>"${legacy}${ref}`;
+    const legacy = s.legacy ? `; ${PROFILE_PATH} → Bekleyen Kuyruk'ta ${s.legacy} iş: node ${bin}/keel.mjs queue import` : '';
+    return `İş sırası: boş — yeni istek gelince node ${bin}/keel.mjs queue add "<iş>"${legacy}${ref}`;
   }
   const parts = [s.active ? `aktif [${s.active.prio}] ${s.active.text}` : 'aktif yok'];
   if (s.queued) parts.push(`sırada ${s.queued} (ilk: [${s.first.prio}] ${s.first.text})`);
   if (s.later) parts.push(`değerlendirilecek ${s.later}`);
-  return `İş sırası: ${parts.join(' · ')} — aktif bitmeden yeni konuya geçme; node ${bin}/kit.mjs queue${ref}`;
+  return `İş sırası: ${parts.join(' · ')} — aktif bitmeden yeni konuya geçme; node ${bin}/keel.mjs queue${ref}`;
 }
 
 // Eski düzen: kural metni kuyruğu .agents/user-profile.md → "Bekleyen Kuyruk" bölümüne yazdırıyordu.
 const LEGACY = /^##[ \t]+(?:\d+\.[ \t]*)?Bekleyen Kuyruk[^\n]*\n?([\s\S]*?)(?=^##[ \t]|(?![\s\S]))/m;
-export const LEGACY_POINTER = '- İş sırası artık `.agents/queue.md` dosyasında (`kit.mjs queue`, ADR 0023).';
+export const LEGACY_POINTER = '- İş sırası artık `.agents/queue.md` dosyasında (`keel.mjs queue`, ADR 0023).';
 
 function legacySection(text) {
   const m = LEGACY.exec(text);
@@ -286,7 +286,7 @@ function nextHint(q, bin, log) {
   const first = q.sections['Sırada'].items[0];
   const later = q.sections['Değerlendirilecek'].items.length;
   log(`Sıradaki: ${first ? `[${first.prio}] ${first.text}` : 'sıra boş'}`);
-  log(`Önce sırayı mevcut duruma göre gözden geçir (bağımlılık, engel, yeni bilgi)${later ? `; değerlendirilecek ${later} iş var` : ''}, sonra: node ${bin}/kit.mjs queue start`);
+  log(`Önce sırayı mevcut duruma göre gözden geçir (bağımlılık, engel, yeni bilgi)${later ? `; değerlendirilecek ${later} iş var` : ''}, sonra: node ${bin}/keel.mjs queue start`);
 }
 
 export function runQueueCli({ root, _ = [], p, later = false, note, refs, clear = false, force = false, json = false, dryRun = false, log = console.log, err = console.error } = {}) {
@@ -300,14 +300,14 @@ export function runQueueCli({ root, _ = [], p, later = false, note, refs, clear 
       log(`İş sırası (${QUEUE_PATH}${existsSync(path.join(root, QUEUE_PATH)) ? '' : ', henüz yok'})`);
       show(q, log);
       const legacy = legacyItems(root).length;
-      if (legacy) log(`Eski kuyruk: ${PROFILE_PATH} → Bekleyen Kuyruk'ta ${legacy} iş — node ${bin}/kit.mjs queue import`);
+      if (legacy) log(`Eski kuyruk: ${PROFILE_PATH} → Bekleyen Kuyruk'ta ${legacy} iş — node ${bin}/keel.mjs queue import`);
       return 0;
     }
     case 'add': {
       const prio = later ? '?' : p && p !== true ? String(p).toUpperCase() : 'P1';
       if (![...PRIOS, '?'].includes(prio)) { err(`queue add: öncelik P0, P1, P2 ya da ? olmalı (${prio})`); return 2; }
       const r = addItem(q, args.join(' '), { prio, note: noteStr, refs: refs && refs !== true ? String(refs) : '' });
-      if (r.error) { err(`queue add: ${r.error} — node ${bin}/kit.mjs queue add "<iş>" [--p P0|P1|P2] [--later]`); return 2; }
+      if (r.error) { err(`queue add: ${r.error} — node ${bin}/keel.mjs queue add "<iş>" [--p P0|P1|P2] [--later]`); return 2; }
       if (r.duplicate) { log(`zaten kayıtlı: [${r.duplicate.prio}] ${r.duplicate.text}`); return 0; }
       if (!dryRun) saveQueue(root, q);
       log(`eklendi: [${prio}] ${r.item.id} ${r.item.text}${r.item.meta.refs ? ` · refs ${r.item.meta.refs}` : ''} → ${prio === '?' ? 'Değerlendirilecek' : 'Sırada'}`);

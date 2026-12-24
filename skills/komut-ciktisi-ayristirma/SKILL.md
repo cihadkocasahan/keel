@@ -9,7 +9,7 @@ metadata:
 
 # Komut Çıktısı Ayrıştırma
 
-> Şablon: `templates/skill.md` · Üretim: `scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `scripts/keel.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 Ham terminal çıktısını yapısal veriye çevirir. Girdi: yapıştırılmış metin, yüklenen metin dosyası ya da ekran görüntüsünden birebir alınan metin.
 

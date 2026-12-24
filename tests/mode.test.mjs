@@ -12,10 +12,10 @@ import { detectPacks } from '../scripts/lib/packs.mjs';
 import { checkSkillFrontmatter, toStandardFrontmatter } from '../scripts/lib/skill-frontmatter.mjs';
 import { workflowProfile } from '../scripts/lib/project-workflow.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const put = (root, rel, text = '') => { const a = path.join(root, rel); mkdirSync(path.dirname(a), { recursive: true }); writeFileSync(a, text); };
 function withTmp(fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-mode-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-mode-'));
   try { return fn(tmp); } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 function mobileProject(root) {
@@ -23,13 +23,13 @@ function mobileProject(root) {
   put(root, 'lib/main.dart', 'void main() {}\n');
   put(root, 'android/app/build.gradle.kts', 'plugins {}\n');
   put(root, 'android/app/src/main/AndroidManifest.xml', '<manifest/>\n');
-  put(root, 'ios/Runner/AppDelegate.swift', 'import UIKit\n');
+  put(root, 'ios/Runner/AppDelegate.swift', 'import UIKeel\n');
   mkdirSync(path.join(root, 'ios/Runner.xcodeproj'), { recursive: true });
   put(root, 'agent.config.json', JSON.stringify({ kind: 'project', name: 'app' }, null, 2) + '\n');
 }
 
-test('kitteki her mod tanımı geçerli; generic ve üç arketip var', () => {
-  const modes = loadModes(kit);
+test('Keel’deki her mod tanımı geçerli; generic ve üç arketip var', () => {
+  const modes = loadModes(keel);
   for (const id of ['generic', 'desktop-delphi', 'web-fullstack', 'mobile-flutter']) assert.ok(modes[id], id);
   for (const m of Object.values(modes)) assert.deepEqual(validateMode(m), [], m.id);
 });
@@ -41,7 +41,7 @@ test('Flutter + Android + iOS projesi mobile-app türü, flutter/kotlin/swift pa
   assert.equal(prof.primaryStack, 'flutter');
   const packs = detectPacks(root);
   for (const p of ['flutter', 'kotlin', 'swift']) assert.ok(packs.includes(p), p);
-  const r = resolveMode(root, { kitRoot: kit });
+  const r = resolveMode(root, { keelRoot: keel });
   assert.equal(r.id, 'mobile-flutter');
   assert.equal(r.source, 'detected');
 }));
@@ -49,9 +49,9 @@ test('Flutter + Android + iOS projesi mobile-app türü, flutter/kotlin/swift pa
 test('künyedeki mod algılananı ezer; bilinmeyen mod algılanana düşer', () => withTmp((root) => {
   mobileProject(root);
   put(root, 'agent.config.json', JSON.stringify({ kind: 'project', mode: 'web-fullstack' }));
-  assert.equal(resolveMode(root, { kitRoot: kit }).id, 'web-fullstack');
+  assert.equal(resolveMode(root, { keelRoot: keel }).id, 'web-fullstack');
   put(root, 'agent.config.json', JSON.stringify({ kind: 'project', mode: 'yok-boyle' }));
-  const r = resolveMode(root, { kitRoot: kit });
+  const r = resolveMode(root, { keelRoot: keel });
   assert.equal(r.id, 'mobile-flutter');
   assert.equal(r.unknownChoice, 'yok-boyle');
 }));
@@ -59,7 +59,7 @@ test('künyedeki mod algılananı ezer; bilinmeyen mod algılanana düşer', () 
 test('iş akışı profili modun rollerini ve kapılarını içerir', () => withTmp((root) => {
   mobileProject(root);
   mkdirSync(path.join(root, 'modes'));
-  for (const f of ['generic', 'mobile-flutter']) writeFileSync(path.join(root, 'modes', `${f}.json`), readFileSync(path.join(kit, 'modes', `${f}.json`)));
+  for (const f of ['generic', 'mobile-flutter']) writeFileSync(path.join(root, 'modes', `${f}.json`), readFileSync(path.join(keel, 'modes', `${f}.json`)));
   const wf = workflowProfile(root, 'flutter', projectProfile(root));
   assert.equal(wf.mode, 'mobile-flutter');
   for (const r of ['android', 'ios', 'platform-review']) assert.ok(wf.roles.includes(r), r);
@@ -68,7 +68,7 @@ test('iş akışı profili modun rollerini ve kapılarını içerir', () => with
 
 test('keşif: açık sorular, kim seçti kaydı, geçersiz seçenek reddi, tekrar yazmaz', () => withTmp((root) => {
   mobileProject(root);
-  const opts = { kitRoot: kit };
+  const opts = { keelRoot: keel };
   const first = openQuestions(root, opts);
   assert.equal(first.mode, 'mobile-flutter');
   assert.equal(first.open.length, 3);
@@ -88,7 +88,7 @@ test('keşif: açık sorular, kim seçti kaydı, geçersiz seçenek reddi, tekra
   assert.match(log, /Gerekçe:\*\* ilk deneme/);
 }));
 
-test('SKILL.md başlığı: kit alanları metadata altına taşınır, satır sonu korunur; denetim standart dışını bulur', () => {
+test('SKILL.md başlığı: keel alanları metadata altına taşınır, satır sonu korunur; denetim standart dışını bulur', () => {
   const old = '---\r\nname: a-b\r\ndescription: "x"\r\nversion: 0.1.0\r\nupdated: 2026-01-01\r\nbased_on: y\r\n---\r\n\r\n# A\n';
   const next = toStandardFrontmatter(old);
   assert.equal(next, '---\r\nname: a-b\r\ndescription: "x"\r\nmetadata:\r\n  version: 0.1.0\r\n  updated: 2026-01-01\r\n  based_on: y\r\n---\r\n\r\n# A\n');

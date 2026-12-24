@@ -8,10 +8,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addViaMcp, findMem0, memoryLine, memorySink } from '../scripts/lib/memory-sink.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function withTemp(fn) {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'kit-mem-'));
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'keel-mem-'));
   return Promise.resolve(fn(dir)).finally(() => rmSync(dir, { recursive: true, force: true }));
 }
 
@@ -54,8 +54,8 @@ test('addViaMcp: stdio sunucusu id 2 yanıtı verirse başarılı, hata verirse 
   assert.equal(addViaMcp('t', {}, null), false);
 }));
 
-test('kit.mjs memory-sink: CLI yerel notu yazar', () => withTemp((root) => {
-  const r = spawnSync(process.execPath, [path.join(kit, 'scripts/kit.mjs'), 'memory-sink', '--root', root, '--message', 'cli notu'],
+test('keel.mjs memory-sink: CLI yerel notu yazar', () => withTemp((root) => {
+  const r = spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), 'memory-sink', '--root', root, '--message', 'cli notu'],
     { encoding: 'utf8', env: { ...process.env, APPDATA: '', MEM0_BASE_URL: '', MEM0_API_KEY: '' } });
   assert.equal(r.status, 0, r.stderr);
   assert.match(readFileSync(path.join(root, '.agentwork/memory/notes.jsonl'), 'utf8'), /"message":"cli notu"/);

@@ -4,7 +4,7 @@
     {
       "surum": "0.51.0",
       "tarih": "2026-12-24",
-      "sonuc": "Dört resmî sayfa okundu. Agent Skills: altı alan, yeni ya da kalkan alan yok; 59 skill ad, açıklama ve satır sınırına uyuyor. AGENTS.md: yeni kural yok. MCP: kararlı sürüm hâlâ 2026-07-28, kit uyumlu. Claude Code: kitin kullandığı dört hook adı duruyor; xargs izin kuralı ve mcp_tool hook değişiklikleri kiti etkilemiyor. Yeni başlık eklenmedi. Sınır: Claude Code değişiklik listesi kesik geldi, 2.1.348-2.1.352 okunmadı; öbür araçların (Codex, Kiro, Antigravity) sayfalarına bakılmadı",
+      "sonuc": "Dört resmî sayfa okundu. Agent Skills: altı alan, yeni ya da kalkan alan yok; 59 skill ad, açıklama ve satır sınırına uyuyor. AGENTS.md: yeni kural yok. MCP: kararlı sürüm hâlâ 2026-07-28, keel uyumlu. Claude Code: Keel'in kullandığı dört hook adı duruyor; xargs izin kuralı ve mcp_tool hook değişiklikleri Keel'i etkilemiyor. Yeni başlık eklenmedi. Sınır: Claude Code değişiklik listesi kesik geldi, 2.1.348-2.1.352 okunmadı; öbür araçların (Codex, Kiro, Antigravity) sayfalarına bakılmadı",
       "kaynaklar": [
         "https://agentskills.io/specification",
         "https://agents.md/",
@@ -28,7 +28,7 @@
     {
       "surum": "0.49.0",
       "tarih": "2026-12-23",
-      "sonuc": "Arama sonuçlarından okundu, sayfalar tek tek açılmadı. MCP kararlı sürümü 2026-07-28: oturum ve initialize el sıkışması kalktı; kit sunucusunun uyumu ertelendi, iş sırasına yazıldı. AGENTS.md ve Agent Skills için yeni alan bulunmadı. Yeni yetenek başlığı eklenmedi",
+      "sonuc": "Arama sonuçlarından okundu, sayfalar tek tek açılmadı. MCP kararlı sürümü 2026-07-28: oturum ve initialize el sıkışması kalktı; keel sunucusunun uyumu ertelendi, iş sırasına yazıldı. AGENTS.md ve Agent Skills için yeni alan bulunmadı. Yeni yetenek başlığı eklenmedi",
       "kaynaklar": [
         "https://modelcontextprotocol.io/specification/2026-07-28/changelog",
         "https://blog.modelcontextprotocol.io/posts/2026-07-28/",

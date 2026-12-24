@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "source": "node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 52,
+  "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
+  "queueLastId": 56,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -616,8 +616,8 @@
       "id": "Q-047",
       "type": "queue",
       "title": "Testler Keel'in kendi komut izine (.agentwork/bag.json) yazıyor",
-      "status": "later",
-      "path": ".agents/queue.md"
+      "status": "done",
+      "path": ".agents/arsiv/v0.52.0/isler.md"
     },
     {
       "id": "Q-048",
@@ -637,8 +637,8 @@
       "id": "Q-050",
       "type": "queue",
       "title": "Büyük deponun alt klasöründeki projede git hook'ları bağlı değil",
-      "status": "later",
-      "path": ".agents/queue.md"
+      "status": "done",
+      "path": ".agents/arsiv/v0.52.0/isler.md"
     },
     {
       "id": "Q-051",
@@ -651,8 +651,36 @@
       "id": "Q-052",
       "type": "queue",
       "title": "v0.51.0 sürümünü çıkar",
-      "status": "active",
-      "path": ".agents/queue.md"
+      "status": "done",
+      "path": ".agents/arsiv/v0.52.0/isler.md"
+    },
+    {
+      "id": "Q-053",
+      "type": "queue",
+      "title": "README'yi iki eksende kur: hiyerarşik topoloji ve işlem akışı",
+      "status": "done",
+      "path": ".agents/arsiv/v0.52.0/isler.md"
+    },
+    {
+      "id": "Q-054",
+      "type": "queue",
+      "title": "README standardı: readme şablonu+şema, lite.files, init adımı, audit kuralı",
+      "status": "done",
+      "path": ".agents/arsiv/v0.52.0/isler.md"
+    },
+    {
+      "id": "Q-055",
+      "type": "queue",
+      "title": "Keel→keel markalaşma: iç tanım 'Keel' kalır, major sürümde alias'lı geçiş (keel.mjs, keel.lock.json, payload metinleri)",
+      "status": "done",
+      "path": ".agents/arsiv/v0.52.0/isler.md"
+    },
+    {
+      "id": "Q-056",
+      "type": "queue",
+      "title": "Keel README'sine karar matrisi ekle: topoloji + iş akışı + komut/karar matrisi (keel'e özel, zorunlu)",
+      "status": "done",
+      "path": ".agents/arsiv/v0.52.0/isler.md"
     },
     {
       "id": "SPR-001",
@@ -664,7 +692,7 @@
     {
       "id": "SPR-002",
       "type": "sprint",
-      "title": "SPR-002 · Çalışma modu ve onay gerekip gerekmediği kitte kuralla belirlenir; verilen onay kayda girer ve tekrar sorulmaz.",
+      "title": "SPR-002 · Çalışma modu ve onay gerekip gerekmediği Keel'de kuralla belirlenir; verilen onay kayda girer ve tekrar sorulmaz.",
       "status": "planned",
       "path": "docs/sprint-002.md"
     },
@@ -709,6 +737,13 @@
       "title": "SPR-008 · v0.51.0 sürümü kullanıcı onayıyla ve iki sistemde yeşil testle çıkar.",
       "status": "closed",
       "path": "docs/sprint-008.md"
+    },
+    {
+      "id": "SPR-009",
+      "type": "sprint",
+      "title": "SPR-009 · v0.52.0 kit→keel tam geçişi kullanıcı onayıyla ve iki sistemde yeşil testle çıkar.",
+      "status": "closed",
+      "path": "docs/sprint-009.md"
     }
   ],
   "edges": [
@@ -1735,6 +1770,21 @@
     {
       "from": "SPR-008",
       "to": "Q-051",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-009",
+      "to": "ADR-0032",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-009",
+      "to": "Q-055",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-009",
+      "to": "Q-055",
       "kind": "scope"
     }
   ]

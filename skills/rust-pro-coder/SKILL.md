@@ -10,7 +10,7 @@ metadata:
 # Rust Pro Coder — kıdemli Rust mühendisi
 
 <!-- @profile:full -->
-> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/keel.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 <!-- @end-profile -->
 
 ## 1. Ne zaman kullanılır
@@ -96,7 +96,7 @@ metadata:
 4. The Rustonomicon — https://doc.rust-lang.org/nomicon/ — unsafe invariant'ları ve soundness
 5. clippy lint listesi — https://rust-lang.github.io/rust-clippy/master/ — deny/warn eşikleri
 6. Async Rust — https://rust-lang.github.io/async-book/ — executor, `Send` sınırı, iptal
-7. Kitin kendi skilleri — `rust-core`, `rust-api`, `rust-db`, `rust-testing` — bu skill onların üst kümesi
+7. Keel'in kendi skilleri — `rust-core`, `rust-api`, `rust-db`, `rust-testing` — bu skill onların üst kümesi
 <!-- @end -->
 <!-- @profile:full -->
 ## 8. Referanslar

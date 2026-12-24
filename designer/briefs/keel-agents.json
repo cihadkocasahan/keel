@@ -1,15 +1,15 @@
 {
-  "id": "kit-agents",
-  "title": "Kit sözleşmesi — fabrika kopyasının AGENTS.md dosyası",
+  "id": "keel-agents",
+  "title": "keel sözleşmesi — fabrika kopyasının AGENTS.md dosyası",
   "output": "AGENTS.md",
-  "purpose": "Yeni bir fabrika kopyası (kit) üretirken o kitin ajan sözleşmesini sorularla doldurmak.",
-  "docTitle": "# AGENTS.md — {{ANS:KIT_NAME}}",
+  "purpose": "Yeni bir fabrika kopyası (keel) üretirken o Keel'in ajan sözleşmesini sorularla doldurmak.",
+  "docTitle": "# AGENTS.md — {{ANS:KEEL_NAME}}",
   "meta": [
-    { "id": "KIT_NAME", "prompt": "Kit adı", "type": "text", "required": true },
-    { "id": "PURPOSE", "prompt": "Kitin amacı (tek cümle)", "type": "text", "required": true },
+    { "id": "KEEL_NAME", "prompt": "keel adı", "type": "text", "required": true },
+    { "id": "PURPOSE", "prompt": "Keel'in amacı (tek cümle)", "type": "text", "required": true },
     { "id": "DOMAIN", "prompt": "Alan / domain", "type": "text", "required": false, "default": "(genel)" },
     { "id": "DATE", "prompt": "Tarih", "type": "date", "required": true },
-    { "id": "VERSION", "prompt": "Kit sürümü", "type": "text", "required": true, "default": "0.5.0" }
+    { "id": "VERSION", "prompt": "keel sürümü", "type": "text", "required": true, "default": "0.5.0" }
   ],
   "sections": [
     {
@@ -28,7 +28,7 @@
       "type": "multiline",
       "prompt": "Değişmez kurallar (R1..Rn)",
       "hint": "her satır bir kural: R-N — başlık. tek cümle gerekçe",
-      "default": "- **R1 — Doküman elle yazılmaz.** Şablon + şema + `node scripts/kit.mjs fill` hattı kullanılır.\n- **R2 — Anchor silinmez.** `@id` işaretleri makine sözleşmesidir.\n- **R3 — Cevapsız soru işaretlenir.** Bilinmeyen `[?]` ile yazılır, uydurulmaz.\n- **R4 — Dil ayrımı.** Kullanıcı metni Türkçe; kod/dosya/commit İngilizce.\n- **R5 — Terminoloji.** `.agents/rules/terminology.md` bağlayıcıdır.\n- **R6 — Doğrulamasız bitirme yok.** `node scripts/kit.mjs verify` FAIL üretmemeli.\n- **R7 — Sır yazma.** Token/parola dosyaya yazılmaz."
+      "default": "- **R1 — Doküman elle yazılmaz.** Şablon + şema + `node scripts/keel.mjs fill` hattı kullanılır.\n- **R2 — Anchor silinmez.** `@id` işaretleri makine sözleşmesidir.\n- **R3 — Cevapsız soru işaretlenir.** Bilinmeyen `[?]` ile yazılır, uydurulmaz.\n- **R4 — Dil ayrımı.** Kullanıcı metni Türkçe; kod/dosya/commit İngilizce.\n- **R5 — Terminoloji.** `.agents/rules/terminology.md` bağlayıcıdır.\n- **R6 — Doğrulamasız bitirme yok.** `node scripts/keel.mjs verify` FAIL üretmemeli.\n- **R7 — Sır yazma.** Token/parola dosyaya yazılmaz."
     },
     {
       "id": "COMMANDS",
@@ -37,7 +37,7 @@
       "type": "multiline",
       "prompt": "Komut listesi (powershell bloğu içeriği)",
       "hint": "kopyala-çalıştır komutlar",
-      "default": "```bash\nnode scripts/kit.mjs new-template designer/briefs/<id>.json   # şablon üret\nnode scripts/kit.mjs new-skill \"...\" [--team <slug>]            # yetenek üret\nnode scripts/kit.mjs new-team \"...\"                             # ekip üret\nnode scripts/kit.mjs new-kit \"...\"                              # yeni fabrika kopyası\nnode scripts/kit.mjs init \"...\"                         # projeye özel kalıcı init\nnode scripts/kit.mjs ask <id>                                 # soruları sor\nnode scripts/kit.mjs fill <id>                                # anchor'lara bas\nnode scripts/kit.mjs verify                                           # denetle\n```"
+      "default": "```bash\nnode scripts/keel.mjs new-template designer/briefs/<id>.json   # şablon üret\nnode scripts/keel.mjs new-skill \"...\" [--team <slug>]            # yetenek üret\nnode scripts/keel.mjs new-team \"...\"                             # ekip üret\nnode scripts/keel.mjs new-keel \"...\"                              # yeni fabrika kopyası\nnode scripts/keel.mjs init \"...\"                         # projeye özel kalıcı init\nnode scripts/keel.mjs ask <id>                                 # soruları sor\nnode scripts/keel.mjs fill <id>                                # anchor'lara bas\nnode scripts/keel.mjs verify                                           # denetle\n```"
     },
     {
       "id": "MAP",
@@ -55,7 +55,7 @@
       "type": "multiline",
       "prompt": "Üretim zinciri açıklaması",
       "hint": "brif → şablon → sorular → çıktı → denetim",
-      "default": "```\ndesigner/briefs/X.json ──new-template──▶ templates/X.md + .agents/schemas/X.json\ntemplates/X.md ──node scripts/kit.mjs ask──▶ .answers/X.json ──node scripts/kit.mjs fill──▶ docs/X.md\n                                                        └─ node scripts/kit.mjs verify ─┘\n```\n\nKural: şemadaki her `id` şablonda karşılık bulmalı (R14 parite)."
+      "default": "```\ndesigner/briefs/X.json ──new-template──▶ templates/X.md + .agents/schemas/X.json\ntemplates/X.md ──node scripts/keel.mjs ask──▶ .answers/X.json ──node scripts/keel.mjs fill──▶ docs/X.md\n                                                        └─ node scripts/keel.mjs verify ─┘\n```\n\nKural: şemadaki her `id` şablonda karşılık bulmalı (R14 parite)."
     },
     {
       "id": "DOD",
@@ -64,7 +64,7 @@
       "type": "multiline",
       "prompt": "Bitirme kriteri (DoD) maddeleri",
       "hint": "her satır '- [ ] ...'",
-      "default": "- [ ] Değişen davranış `CONTEXT.md` veya ADR ile kayıtlı\n- [ ] `node scripts/kit.mjs verify` → 0 FAIL\n- [ ] `agent.config.json` güncel (kit sürümü + şablon listesi)\n- [ ] Commit mesajı İngilizce, gövdede \"why\""
+      "default": "- [ ] Değişen davranış `CONTEXT.md` veya ADR ile kayıtlı\n- [ ] `node scripts/keel.mjs verify` → 0 FAIL\n- [ ] `agent.config.json` güncel (keel sürümü + şablon listesi)\n- [ ] Commit mesajı İngilizce, gövdede \"why\""
     },
     {
       "id": "ESCALATION",

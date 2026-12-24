@@ -13,7 +13,7 @@ import { startLessons } from '../scripts/lib/sdlc.mjs';
 import { keepSource } from '../scripts/lib/upgrade.mjs';
 
 function withRoot(fn) {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'kit-ders-'));
+  const root = mkdtempSync(path.join(os.tmpdir(), 'keel-ders-'));
   try {
     mkdirSync(path.join(root, '.agents'));
     const card = (sdlc) => writeFileSync(path.join(root, 'agent.config.json'), JSON.stringify({ kind: 'project', name: 'P', sdlc }));
@@ -47,16 +47,16 @@ test('düzeltilen talimat ve geri alınan commit iz bırakır; cevap verilince k
   assert.match(out.at(-1), /en zayıf çözüm/);
 }));
 
-test('genel ders öneridir; kite adsız gider, yalnız kullanıcı onaylar', () => withRoot(({ root, card, cli }) => withRoot((kit) => {
-  card({}); kit.card({});
+test('genel ders öneridir; Keel’e adsız gider, yalnız kullanıcı onaylar', () => withRoot(({ root, card, cli }) => withRoot((keel) => {
+  card({}); keel.card({});
   const o = { ne: 'genel hata', neden: 'n', duzey: 'uyari', cozum: 'c', kanit: 'k', iz: 'T-20260101-01#1', keel: true };
   assert.equal(cli(['add'], o), 0);
-  assert.equal(kit.cli(['al', root]), 0); kit.cli(['al', root]);
-  const [d, ...more] = pendingLessons(kit.root);
+  assert.equal(keel.cli(['al', root]), 0); keel.cli(['al', root]);
+  const [d, ...more] = pendingLessons(keel.root);
   assert.deepEqual([d.ne, d.iz, more.length], ['genel hata', '', 0], 'bir kez, ürün izi olmadan alınır');
-  assert.equal(kit.cli(['onayla', d.id], { by: 'agent' }), 2);
-  assert.equal(kit.cli(['onayla', d.id], { by: 'user' }), 0);
-  assert.deepEqual(pendingLessons(kit.root), []);
+  assert.equal(keel.cli(['onayla', d.id], { by: 'agent' }), 2);
+  assert.equal(keel.cli(['onayla', d.id], { by: 'user' }), 0);
+  assert.deepEqual(pendingLessons(keel.root), []);
 })));
 
 test('başlangıç anı bir kez yazılır; kapıları kapatan seçim korunur', () => withRoot(({ root, card }) => {
@@ -73,8 +73,8 @@ test('aynı komut üst üste üçüncü kez kırılınca uyarı çıkar; arada b
   assert.match(call(1), /verify art arda 3\. kez başarısız/);
 }));
 
-test('D-20261223-05: geçici klasördeki kit kopyası kayıtlı kit yolunun üstüne yazılmaz', () => withRoot(({ root }) => {
-  const tmp = path.join(root, 'gecici'), kalici = path.join(root, 'kit'), kopya = path.join(tmp, 'kit');
+test('D-20261223-05: geçici klasördeki keel kopyası kayıtlı keel yolunun üstüne yazılmaz', () => withRoot(({ root }) => {
+  const tmp = path.join(root, 'gecici'), kalici = path.join(root, 'keel'), kopya = path.join(tmp, 'keel');
   for (const d of [kalici, kopya]) mkdirSync(d, { recursive: true });
   assert.equal(keepSource(kalici, kopya, tmp), true);
   assert.equal(keepSource(kopya, kalici, tmp), false, 'kalıcı yol geçiciyi düzeltir');

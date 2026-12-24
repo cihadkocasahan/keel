@@ -10,8 +10,8 @@ param(
     [string]$HandoffId
 )
 
-# Uygulama: node scripts/kit.mjs context (scripts/lib/context.mjs). Bu betik yalnız argümanları aktarır.
-# Kök: kit.mjs kendi yerinden bulur (scripts/ veya .agents/bin/).
+# Uygulama: node scripts/keel.mjs context (scripts/lib/context.mjs). Bu betik yalnız argümanları aktarır.
+# Kök: keel.mjs kendi yerinden bulur (scripts/ veya .agents/bin/).
 $arguments = @('context', $Mode.ToLowerInvariant())
 if ($Compact) { $arguments += '--compact' }
 if ($SkipVerify) { $arguments += '--skip-verify' }
@@ -22,7 +22,7 @@ if (-not $node) {
     Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
     exit 2
 }
-$cli = Join-Path $PSScriptRoot 'kit.mjs'
+$cli = Join-Path $PSScriptRoot 'keel.mjs'
 
 # Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
 [Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath

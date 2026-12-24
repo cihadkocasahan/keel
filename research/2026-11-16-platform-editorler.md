@@ -92,7 +92,7 @@ Birincil kaynaklar (üreticinin kendi dokümanı; erişim 2026-11-16):
 - **Roo:** "Roo Code also supports loading rules from an `AGENTS.md` (or `AGENT.md` as fallback) file in your workspace root... Automatically loaded by default." [24]
 - **Trae:** dokümanında "Import AGENTS.md" ifadesi görünüyor; otomatik okuma iddiası **yok**. [9]
 
-### 3.4 Üç tuzak (kit için doğrudan risk)
+### 3.4 Üç tuzak (Keel için doğrudan risk)
 
 1. **Zed'de sessiz gölgeleme.** Projede `.rules`, `.cursorrules`, `.clinerules` gibi bir dosya varsa Zed `AGENTS.md`'yi hiç okumaz — hata vermez. [7]
 2. **CodeBuddy'de `CODEBUDDY.md` önceliği.** İkisi birlikte varsa `AGENTS.md` yüklenmez; "shim yok" kuralı burada lehimize (tek dosya = `AGENTS.md`). [14]
@@ -108,8 +108,8 @@ Birincil kaynaklar (üreticinin kendi dokümanı; erişim 2026-11-16):
 
 | Olgu | Yer | Sonuç |
 |---|---|---|
-| "Shim yok" kuralı | `docs/adr/0001-kit-ve-projects-birlikte.md:20` — "Ajan sözleşmesi tek dosyadır: **`AGENTS.md`**. Araç-özel dosya (`.cursor/rules`, `.github/copilot-instructions.md`, `CLAUDE.md`) üretilmez" | Bu araştırma kuralı **doğruluyor**: 10/11 platform `AGENTS.md`'yi zaten okuyor, kopya talimat dosyası gereksiz. |
-| Skill kökümüz | `skills/<slug>/SKILL.md` (12 skill) | Hiçbir platform `skills/` kökünü **okumuyor**; platformların aradığı ad `.agents/skills/`. Yani kitin skill'leri bugün hiçbir editör tarafından otomatik keşfedilmiyor. |
+| "Shim yok" kuralı | `docs/adr/0001-Keel-ve-projects-birlikte.md:20` — "Ajan sözleşmesi tek dosyadır: **`AGENTS.md`**. Araç-özel dosya (`.cursor/rules`, `.github/copilot-instructions.md`, `CLAUDE.md`) üretilmez" | Bu araştırma kuralı **doğruluyor**: 10/11 platform `AGENTS.md`'yi zaten okuyor, kopya talimat dosyası gereksiz. |
+| Skill kökümüz | `skills/<slug>/SKILL.md` (12 skill) | Hiçbir platform `skills/` kökünü **okumuyor**; platformların aradığı ad `.agents/skills/`. Yani Keel'in skill'leri bugün hiçbir editör tarafından otomatik keşfedilmiyor. |
 | `.agents/skills/` yok | `Test-Path .agents\skills` → `False` | Karar gerekiyor: kök adı değişsin mi, yoksa `new-skill` ikinci bir kopya mı yazsın (R2/R7 ruhuna aykırı) — bu araştırmanın kapsamı dışında, §5'te not edildi. |
 
 ## 4. Çelişkiler ve boşluklar
@@ -124,7 +124,7 @@ Birincil kaynaklar (üreticinin kendi dokümanı; erişim 2026-11-16):
 
 ## 5. Karar önerisi
 <!-- @id:DECISION @required:true -->
-ADR 0001'in "shim yok" kararı bu taramada **doğrulandı**: canlı 11 platformun 10'u kök `AGENTS.md`'yi ek yapılandırma olmadan okuyor, tek istisna Trae (elle içe aktarma) ve tek ölü ürün Roo. Bu yüzden yeni skill'in işi **talimat dosyası üretmek değil**, oturum başında (a) hangi platformda çalıştığını tespit etmek, (b) `AGENTS.md` + `CONTEXT.md` + `.agents/` üçlüsünün varlığını kontrol etmek, (c) eksikse kurmak ve (d) platformun kendi talimat yüzeyi `AGENTS.md`'yi gölgeliyorsa (Zed'de `.rules`, CodeBuddy'de `CODEBUDDY.md`) bunu **rapor etmek** olmalı. İkinci bulgu ayrı bir karar bekliyor: kitin skill kökü `skills/` hiçbir platform tarafından keşfedilmiyor, platformların beklediği ad `.agents/skills/`; bu bir "shim" değil keşif sorunu olduğu için ADR 0001'i ihlal etmeden çözülebilir, ama kök adını değiştirmek geri dönüşü pahalı bir karardır ve kullanıcıya sorulmalıdır.
+ADR 0001'in "shim yok" kararı bu taramada **doğrulandı**: canlı 11 platformun 10'u kök `AGENTS.md`'yi ek yapılandırma olmadan okuyor, tek istisna Trae (elle içe aktarma) ve tek ölü ürün Roo. Bu yüzden yeni skill'in işi **talimat dosyası üretmek değil**, oturum başında (a) hangi platformda çalıştığını tespit etmek, (b) `AGENTS.md` + `CONTEXT.md` + `.agents/` üçlüsünün varlığını kontrol etmek, (c) eksikse kurmak ve (d) platformun kendi talimat yüzeyi `AGENTS.md`'yi gölgeliyorsa (Zed'de `.rules`, CodeBuddy'de `CODEBUDDY.md`) bunu **rapor etmek** olmalı. İkinci bulgu ayrı bir karar bekliyor: Keel'in skill kökü `skills/` hiçbir platform tarafından keşfedilmiyor, platformların beklediği ad `.agents/skills/`; bu bir "shim" değil keşif sorunu olduğu için ADR 0001'i ihlal etmeden çözülebilir, ama kök adını değiştirmek geri dönüşü pahalı bir karardır ve kullanıcıya sorulmalıdır.
 <!-- @end -->
 
 ## 6. Uygulama notu

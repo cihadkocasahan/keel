@@ -1,6 +1,6 @@
-// kit-server.mjs — Bu kiti MCP üzerinden yönetim için adaptör.
-// Kural: kit.mjs tek kaynak; bu sunucu yalnız çağırır (ADR 0013, ADR 0015).
-// Çalıştır: node mcp/kit-server.mjs   (stdio, newline-delimited JSON-RPC)
+// keel-server.mjs — Bu Keel’i MCP üzerinden yönetim için adaptör.
+// Kural: keel.mjs tek kaynak; bu sunucu yalnız çağırır (ADR 0013, ADR 0015).
+// Çalıştır: node mcp/keel-server.mjs   (stdio, newline-delimited JSON-RPC)
 import { spawnSync } from 'node:child_process';
 import { readFileSync, existsSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -14,13 +14,13 @@ const PROTOCOL = '2024-11-05'; // initialize ile bağlanan eski istemciler
 // 2026-07-28: el sıkışma ve oturum yok; her istek sürümünü ve yeteneğini _meta içinde taşır.
 const MODERN = ['2026-07-28'];
 const M = 'io.modelcontextprotocol/';
-const serverInfo = () => ({ name: 'kit-server', version: readText('.agents/VERSION').trim() || '0.0.0' });
+const serverInfo = () => ({ name: 'keel-server', version: readText('.agents/VERSION').trim() || '0.0.0' });
 const HOUR = 3600000;
 
-// Tüm araçlar kitin tek giriş noktasını çağırır: node scripts/kit.mjs (ADR 0015, PowerShell gerekmez).
-function runKit(args = [], timeout = 180000) {
-  const cli = path.join(ROOT, 'scripts', 'kit.mjs');
-  if (!existsSync(cli)) return { code: 1, out: 'scripts/kit.mjs yok' };
+// Tüm araçlar Keel’in tek giriş noktasını çağırır: node scripts/keel.mjs (ADR 0015, PowerShell gerekmez).
+function runKeel(args = [], timeout = 180000) {
+  const cli = path.join(ROOT, 'scripts', 'keel.mjs');
+  if (!existsSync(cli)) return { code: 1, out: 'scripts/keel.mjs yok' };
   const r = spawnSync(process.execPath, [cli, ...args.map(String)], { cwd: ROOT, encoding: 'utf8', timeout, windowsHide: true });
   return { code: r.status === null ? 1 : r.status, out: (r.stdout || '') + (r.stderr || '') };
 }
@@ -112,15 +112,15 @@ function platformHints() {
   const home = process.env.USERPROFILE || '';
   const dirs = ['.codex', '.gemini', '.kiro', '.codebuddy', '.qoder', '.trae', '.antigravity', '.devin', '.grok', '.zcode', '.comate'];
   const present = dirs.filter((d) => home && existsSync(path.join(home, d)));
-  const structure = ['AGENTS.md', 'CONTEXT.md', 'CHANGELOG.md', '.agents/VERSION', '.agents/rules/audit.rules', 'templates', 'scripts/kit.mjs', 'skills', 'teams', 'agent.config.json']
+  const structure = ['AGENTS.md', 'CONTEXT.md', 'CHANGELOG.md', '.agents/VERSION', '.agents/rules/audit.rules', 'templates', 'scripts/keel.mjs', 'skills', 'teams', 'agent.config.json']
     .map((p) => ({ path: p, present: existsSync(path.join(ROOT, p)) }));
   return { markers, editorDirs: present, structure, agentsSkillsLink: existsSync(path.join(ROOT, '.agents/skills')) };
 }
 
 const TOOLS = [
   {
-    name: 'kit_workflow_status',
-    description: 'Kit kökündeki iş akışlarını listeler veya run kimliğiyle bir çalıştırmayı inceler. Salt okunur.',
+    name: 'keel_workflow_status',
+    description: 'Keel kökündeki iş akışlarını listeler veya run kimliğiyle bir çalıştırmayı inceler. Salt okunur.',
     inputSchema: {
       type: 'object',
       properties: { run: { type: 'string', description: 'Çalıştırma kimliği (opsiyonel)' } },
@@ -137,49 +137,49 @@ const TOOLS = [
     },
   },
   {
-    name: 'kit_status',
-    description: 'Kitin sayıları (şablon, şema, skill, ekip, komut, kopya) ve sürümü. Salt okunur.',
+    name: 'keel_status',
+    description: 'Keel’in sayıları (şablon, şema, skill, ekip, komut, kopya) ve sürümü. Salt okunur.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    run: () => runKit(['index', '--json']).out.trim(),
+    run: () => runKeel(['index', '--json']).out.trim(),
   },
   {
-    name: 'kit_verify',
+    name: 'keel_verify',
     description: 'Denetimi çalıştırır (verify -Strict) ve çıkış kodunu döndürür. 0 = yeşil.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     run: () => {
-      const r = runKit(['verify', '--strict'], 300000);
+      const r = runKeel(['verify', '--strict'], 300000);
       return `exit=${r.code}\n${tail(r.out, 12)}`;
     },
   },
   {
-    name: 'kit_index_check',
+    name: 'keel_index_check',
     description: 'INDEX.md güncel mi (0 güncel, 1 bayat).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     run: () => {
-      const r = runKit(['index', '--check'], 120000);
+      const r = runKeel(['index', '--check'], 120000);
       return `exit=${r.code}\n${tail(r.out, 4)}`;
     },
   },
   {
-    name: 'kit_skills',
+    name: 'keel_skills',
     description: 'Skill listesi: ad, tür (component|capability), açıklama.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     run: () => JSON.stringify(parseSkills(), null, 2),
   },
   {
-    name: 'kit_teams',
+    name: 'keel_teams',
     description: 'Ekip listesi ve açıklamaları.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     run: () => JSON.stringify(parseTeams(), null, 2),
   },
   {
-    name: 'kit_bootstrap',
+    name: 'keel_bootstrap',
     description: 'Platform izleri + yapı öğelerinin var/yok durumu (açılış hizası).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     run: () => JSON.stringify(platformHints(), null, 2),
   },
   {
-    name: 'kit_init_project',
+    name: 'keel_init_project',
     description: 'Yeni proje açar (init-project, YAZMA). confirm:true zorunlu; bitince projede verify -Strict çalışır.',
     inputSchema: {
       type: 'object',
@@ -202,30 +202,30 @@ const TOOLS = [
         if (!p) return 'RED: yol projects/ dışında.';
         rel = path.relative(ROOT, p).replace(/\\/g, '/');
       }
-      // MCP init cevap dosyasıyla tam (full) proje açar; kit.mjs init'in varsayılanı lite.
+      // MCP init cevap dosyasıyla tam (full) proje açar; keel.mjs init'in varsayılanı lite.
       // Yol verilmezse projects/<slug> (eski init-project.ps1 varsayılanı).
       if (!rel) rel = `projects/${slugify(name)}`;
       const created = path.join(ROOT, rel);
-      const kitArgs = ['init', name, '--profile', 'full', '--non-interactive', '--path', created];
+      const keelArgs = ['init', name, '--profile', 'full', '--non-interactive', '--path', created];
       if (args.answers) {
         const abs = path.resolve(ROOT, String(args.answers));
         if (!abs.startsWith(ROOT + path.sep) || !existsSync(abs)) return 'RED: cevap dosyası repo içinde ve var olmalı.';
-        kitArgs.push('--answers', abs);
+        keelArgs.push('--answers', abs);
       }
-      const r = runKit(kitArgs, 300000);
-      logWrite('kit_init_project', { name, path: rel }, r);
+      const r = runKeel(keelArgs, 300000);
+      logWrite('keel_init_project', { name, path: rel }, r);
       if (r.code !== 0) return `exit=${r.code}\n${tail(r.out, 15)}`;
       let verifyText = 'verify atlandı (yol okunamadı)';
       if (existsSync(created)) {
-        const v = runKit(['verify', '--root', created, '--strict'], 300000);
+        const v = runKeel(['verify', '--root', created, '--strict'], 300000);
         verifyText = `verify exit=${v.code}\n${tail(v.out, 8)}`;
       }
       return `exit=0\nyol=${rel}\n${verifyText}`;
     },
   },
   {
-    name: 'kit_sync',
-    description: 'Kit kökünü kopyalara taşır (sync-kit, YAZMA). confirm:true zorunlu.',
+    name: 'keel_sync',
+    description: 'Keel kökünü kopyalara taşır (sync-keel, YAZMA). confirm:true zorunlu.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -237,15 +237,15 @@ const TOOLS = [
     },
     run: (args) => {
       if (args.confirm !== true) return 'RED: confirm:true gerekli (yazma aracı).';
-      const kitArgs = ['sync'];
-      if (args.only) kitArgs.push('--only', String(args.only));
-      const r = runKit(kitArgs, 300000);
-      logWrite('kit_sync', { only: args.only || null }, r);
+      const keelArgs = ['sync'];
+      if (args.only) keelArgs.push('--only', String(args.only));
+      const r = runKeel(keelArgs, 300000);
+      logWrite('keel_sync', { only: args.only || null }, r);
       return `exit=${r.code}\n${tail(r.out, 14)}`;
     },
   },
   {
-    name: 'kit_index',
+    name: 'keel_index',
     description: 'INDEX.md üretir (YAZMA). confirm:true zorunlu; ardından güncellik kontrolü.',
     inputSchema: {
       type: 'object',
@@ -255,19 +255,19 @@ const TOOLS = [
     },
     run: (args) => {
       if (args.confirm !== true) return 'RED: confirm:true gerekli (yazma aracı).';
-      const w = runKit(['index'], 120000);
-      logWrite('kit_index', {}, w);
-      const c = runKit(['index', '--check'], 120000);
+      const w = runKeel(['index'], 120000);
+      logWrite('keel_index', {}, w);
+      const c = runKeel(['index', '--check'], 120000);
       return `write exit=${w.code}\ncheck exit=${c.code}\n${tail(w.out + c.out, 6)}`;
     },
   },
 ];
 
 const RESOURCES = [
-  { uri: 'kit://AGENTS.md', name: 'Sözleşme', mimeType: 'text/markdown', file: 'AGENTS.md' },
-  { uri: 'kit://CONTEXT.md', name: 'Canlı durum', mimeType: 'text/markdown', file: 'CONTEXT.md' },
-  { uri: 'kit://INDEX.md', name: 'Dizin', mimeType: 'text/markdown', file: 'INDEX.md' },
-  { uri: 'kit://skills.rules', name: 'Skill türleri', mimeType: 'text/plain', file: '.agents/rules/skills.rules' },
+  { uri: 'keel://AGENTS.md', name: 'Sözleşme', mimeType: 'text/markdown', file: 'AGENTS.md' },
+  { uri: 'keel://CONTEXT.md', name: 'Canlı durum', mimeType: 'text/markdown', file: 'CONTEXT.md' },
+  { uri: 'keel://INDEX.md', name: 'Dizin', mimeType: 'text/markdown', file: 'INDEX.md' },
+  { uri: 'keel://skills.rules', name: 'Skill türleri', mimeType: 'text/plain', file: '.agents/rules/skills.rules' },
 ];
 
 // Yeni istemci her sonuçta resultType, listelerde ttlMs ve cacheScope bekler; eski istemciye eski biçim gider.

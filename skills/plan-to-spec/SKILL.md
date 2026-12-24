@@ -9,7 +9,7 @@ metadata:
 
 # Plandan Spec — dilim sözleşmesi
 
-> Şablon: `templates/skill.md` · Üretim: `node scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `node scripts/keel.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -39,8 +39,8 @@ metadata:
 6. Her kabul kriterini `AC-NN: ölçülebilir koşul (girdi → beklenen)` biçiminde yaz; en az bir hata durumu kriteri ekle.
 7. Her AC'yi tek doğrulama yoluna bağla (test adı + komut); dilimin plan doğrulama komutuyla aynı hatta olduğunu kontrol et.
 8. Belirsizliği `[?]` ile işaretle; varsayım yazdıysan "varsayım:" etiketi kullan ve `CONTEXT.md` → Açık sorular'a ekle.
-9. Spec'i hattan üret: `node scripts/kit.mjs ask spec` → `node scripts/kit.mjs fill spec --answers .answers/spec-<slug>.json --out specs/NNN-<slug>/spec.md`.
-10. Kapı: `node scripts/kit.mjs verify` 0 FAIL ve `@required` bloklar dolu; spec durumunu "kabul edildi" yap, revizyon numarasını yaz.
+9. Spec'i hattan üret: `node scripts/keel.mjs ask spec` → `node scripts/keel.mjs fill spec --answers .answers/spec-<slug>.json --out specs/NNN-<slug>/spec.md`.
+10. Kapı: `node scripts/keel.mjs verify` 0 FAIL ve `@required` bloklar dolu; spec durumunu "kabul edildi" yap, revizyon numarasını yaz.
 11. Devret: `CONTEXT.md` → "Sıradaki adım" = "spec hazır: specs/NNN-<slug>/spec.md"; story'ye spec bağlantısı ekle. Bağ haritasındaki kimliği klasör adıdır: `SPEC-NNN-<slug>` (`queue link` ve `@id:REFS` bununla bağlar).
 <!-- @end -->
 
@@ -61,7 +61,7 @@ metadata:
 - [ ] Veri değişikliği + geri alma yazılı (ya da "yok")
 - [ ] Her AC tek doğrulama yoluna bağlı
 - [ ] `[?]` işaretleri `CONTEXT.md` → Açık sorular'a taşındı
-- [ ] `node scripts/kit.mjs verify` → 0 FAIL
+- [ ] `node scripts/keel.mjs verify` → 0 FAIL
 - [ ] Spec durumu "kabul edildi" ve revizyon notu var
 <!-- @end -->
 
@@ -78,9 +78,9 @@ metadata:
 
 ## 7. Kaynaklar (mix)
 <!-- @id:SOURCES @required:false -->
-1. Kitin `spec-yazimi` skill'i (teams/ozellik-teslimi) — PRD→spec akışı; bu skill aynı hattı plan dilimine uygular
+1. Keel'in `spec-yazimi` skill'i (teams/ozellik-teslimi) — PRD→spec akışı; bu skill aynı hattı plan dilimine uygular
 2. `templates/spec.md` + `.agents/schemas/spec.json` — zorunlu bölümler ve çıktı yolu
-3. github/spec-kit — https://github.com/github/spec-kit — spec şablonu ve `[NEEDS CLARIFICATION]` işareti
+3. github/spec-Keel — https://github.com/github/spec-Keel — spec şablonu ve `[NEEDS CLARIFICATION]` işareti
 4. OpenSpec — https://github.com/Fission-AI/OpenSpec — proposal/spec ayrımı ve değişiklik yaşam döngüsü
 
 <!-- @end -->

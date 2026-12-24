@@ -1,22 +1,22 @@
-// init-full.mjs — projeyi full profille kurar veya hizalar (ADR 0015/0016). Full proje, kitin
+// init-full.mjs — projeyi full profille kurar veya hizalar (ADR 0015/0016). Full proje, Keel’in
 // payload.full.dirs klasörlerinin (ve .gitignore'un) birebir kopyasıdır; proje malı dört doküman
 // project şemasından üretilir (ask + fill).
 //
-//   node scripts/kit.mjs init "<Proje Adı>" --profile full [--path <klasör>] [--stack auto|...]
+//   node scripts/keel.mjs init "<Proje Adı>" --profile full [--path <klasör>] [--stack auto|...]
 //                        [--git] [--force] [--docs] [--align] [--answers <json>] [--non-interactive]
 //
 // Eski PowerShell akışının (init-project.ps1 full dalı + new-project.ps1) tek uygulaması budur;
 // init-project.ps1 -Profile full ve align-project.ps1 buraya devreder.
-// Yeni klasör: kit dosyaları kopyalanır, dokümanlar cevaplardan üretilir.
-// Var olan klasör: kit klasörleri tazelenir (yerel dosyalar korunur), proje malı yalnız yoksa eklenir,
-// dokümanlar yalnız eksikse veya kitin baytıyla aynıysa yazılır (ezmek için --force).
+// Yeni klasör: keel dosyaları kopyalanır, dokümanlar cevaplardan üretilir.
+// Var olan klasör: keel klasörleri tazelenir (yerel dosyalar korunur), proje malı yalnız yoksa eklenir,
+// dokümanlar yalnız eksikse veya Keel’in baytıyla aynıysa yazılır (ezmek için --force).
 import { enableSdlc } from './sdlc.mjs';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { loadPayload } from './manifest.mjs';
-import { docVars, initCoordination, initWorkflow, missingProjectDocs, renderTemplate } from './init.mjs';
+import { docVars, initCoordination, initWorkflow, missingProjectDocs, renderTemplate, setupGitHooks } from './init.mjs';
 import { lockProject, readLock } from './lock.mjs';
 import { archiveDirFor, sameOnDisk } from './upgrade.mjs';
 import { buildIndex } from './index.mjs';
@@ -27,7 +27,7 @@ import { alignmentBaseline, writeAlignmentNote } from './align.mjs';
 import { ask } from './ask.mjs';
 import { fill, loadSchema } from './fill.mjs';
 import { makeHooksExecutable, readText, slugify, today } from './util.mjs';
-import { writeManifest } from './card.mjs';
+import { normalizeCard, writeManifest } from './card.mjs';
 import { findMem0, memoryLine } from './memory-sink.mjs';
 import { reconcile } from './reconcile.mjs';
 import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './branch.mjs';
@@ -38,7 +38,7 @@ const PROJECT_OWNED = ['AGENTS.md', 'CONTEXT.md', '.gitignore', '.editorconfig',
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 const git = (cwd, args, opts = {}) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...opts });
 
-// Bir ağacı kopyalar (bağlantılar atlanır; kit manifesti de onları saymaz).
+// Bir ağacı kopyalar (bağlantılar atlanır; keel manifesti de onları saymaz).
 function copyTree(src, dest, filter = () => true, rel = '') {
   for (const e of readdirSync(src, { withFileTypes: true })) {
     if (e.isSymbolicLink()) continue;
@@ -49,12 +49,12 @@ function copyTree(src, dest, filter = () => true, rel = '') {
   }
 }
 
-// Copy-KitDirectory: .agents altında yerel dosyalar (oturum, kilit, hizalama kaydı, görevler) kopyalanmaz;
+// Copy-KeelDirectory: .agents altında yerel dosyalar (oturum, kilit, hizalama kaydı, görevler) kopyalanmaz;
 // claims.md yalnız projede yoksa tohumlanır. Diğer klasör ve dosyalar olduğu gibi üzerine yazılır.
-export function copyKitItem(kitRoot, target, item, local = new RegExp(loadPayload(kitRoot).local)) {
-  const src = path.join(kitRoot, item);
+export function copyKeelItem(keelRoot, target, item, local = new RegExp(loadPayload(keelRoot).local)) {
+  const src = path.join(keelRoot, item);
   if (!existsSync(src)) return false;
-  const seeds = loadPayload(kitRoot).full.seed ?? {};
+  const seeds = loadPayload(keelRoot).full.seed ?? {};
   const dest = path.join(target, item);
   if (!statSync(src).isDirectory()) { mkdirSync(path.dirname(dest), { recursive: true }); copyFileSync(src, dest); return true; }
   const filter = item === '.agents'
@@ -64,24 +64,24 @@ export function copyKitItem(kitRoot, target, item, local = new RegExp(loadPayloa
       return !local.test(p) || (p === '.agents/claims.md' && !existsSync(path.join(target, p)));
     }
     : item === 'docs'
-      ? (rel) => ['project-workflow.md', 'calisma-duzeni.md'].includes(rel) // Yalnız genel kullanım kılavuzları projeye gider; kitin kendi ADR/handoff/sprint/site dokümanları (ve docs/adr/README'sindeki kit listesi) proje bağlamına ait değildir — projelerin dokümanları fill/şema hattıyla üretilir (Q-016).
+      ? (rel) => ['project-workflow.md', 'calisma-duzeni.md'].includes(rel) // Yalnız genel kullanım kılavuzları projeye gider; Keel’in kendi ADR/handoff/sprint/site dokümanları (ve docs/adr/README'sindeki keel listesi) proje bağlamına ait değildir — projelerin dokümanları fill/şema hattıyla üretilir (Q-016).
       : () => true;
   copyTree(src, dest, filter);
-  if (item === '.agents') writeSeeds(kitRoot, target, seeds);
+  if (item === '.agents') writeSeeds(keelRoot, target, seeds);
   return true;
 }
 
 // .agents altındaki tohum dosyaları (payload.full.seed) projenin malıdır: yoksa kaynağından yazılır, varsa dokunulmaz.
-function writeSeeds(kitRoot, target, seeds) {
+function writeSeeds(keelRoot, target, seeds) {
   for (const [rel, source] of Object.entries(seeds)) {
-    const dest = path.join(target, rel), src = path.join(kitRoot, source);
+    const dest = path.join(target, rel), src = path.join(keelRoot, source);
     if (rel.startsWith('.agents/') && !existsSync(dest) && existsSync(src)) { mkdirSync(path.dirname(dest), { recursive: true }); copyFileSync(src, dest); }
   }
 }
 
 // PROJE.md: ajanın proje kökünde önce okuyacağı işaret (eski Write-ProjectNote metni).
 export function projectNote(name, slug, date = today()) {
-  return `<!-- proje: ${slug} | türetim: ${date} | kaynak kit: Keel -->
+  return `<!-- proje: ${slug} | türetim: ${date} | kaynak keel: Keel -->
 # ${name}
 
 Bu proje \`Keel\` kitinden türetildi. Ajanlar için giriş sözleşmesi: [AGENTS.md](AGENTS.md).
@@ -89,75 +89,75 @@ Bu proje \`Keel\` kitinden türetildi. Ajanlar için giriş sözleşmesi: [AGENT
 ## İlk üç adım
 
 1. \`CONTEXT.md\` → "Şu an neredeyiz" bölümünü bu projeye göre düzelt.
-2. \`node scripts/kit.mjs ask prd\` → soruları yanıtla, sonra \`node scripts/kit.mjs fill prd\`.
-3. \`node scripts/kit.mjs verify\` → 0 FAIL gör.
+2. \`node scripts/keel.mjs ask prd\` → soruları yanıtla, sonra \`node scripts/keel.mjs fill prd\`.
+3. \`node scripts/keel.mjs verify\` → 0 FAIL gör.
 
-## Bu projede kit ile aynı olan
+## Bu projede keel ile aynı olan
 
 - \`.agents/\` (kurallar, personalar, şemalar)
 - \`templates/\` (anchor'lı şablonlar)
 - \`scripts/\` (ask, fill, verify, new-project)
 
-Kit tarafında bir düzeltme yaparsan **önce kit kökünde** yap; sonra bu projeye taşı.`;
+Keel tarafında bir düzeltme yaparsan **önce keel kökünde** yap; sonra bu projeye taşı.`;
 }
 
 // Künye: kart yazımı card.mjs'te (lite dışındaki tüm üreticiler aynı kodu kullanır).
-export function writeFullCard(target, { name, stack, kitRoot, templates, outputs, answers, action = 'init' }) {
+export function writeFullCard(target, { name, stack, keelRoot, templates, outputs, answers, action = 'init' }) {
   const versionFile = path.join(target, '.agents/VERSION');
-  const kitVersion = existsSync(versionFile) ? readText(versionFile).trim() : '0.0.0';
-  writeManifest(path.join(target, 'agent.config.json'), { kind: 'project', name, slug: path.basename(target), kitVersion,
-    templates, outputs, answers, action, profile: 'full', stack, sourceKit: kitRoot, parent: parentOf(kitRoot) });
+  const keelVersion = existsSync(versionFile) ? readText(versionFile).trim() : '0.0.0';
+  writeManifest(path.join(target, 'agent.config.json'), { kind: 'project', name, slug: path.basename(target), keelVersion,
+    templates, outputs, answers, action, profile: 'full', stack, sourceKeel: keelRoot, parent: parentOf(keelRoot) });
 }
 
-// Eski kilit, kitin yanlışlıkla kopyalanmış kendi kayıtlarını sayıyorsa el değmemiş olanı arşive kalkar; kilit yenilenince iz kaybolur.
-function retireKitRecords(target, local, log) {
+// Eski kilit, Keel’in yanlışlıkla kopyalanmış kendi kayıtlarını sayıyorsa el değmemiş olanı arşive kalkar; kilit yenilenince iz kaybolur.
+function retireKeelRecords(target, local, log) {
   let lock;
   try { lock = readLock(target); } catch { return; }
-  const rels = Object.entries(lock?.files ?? {}).filter(([rel, e]) => e.owner === 'kit' && local.test(rel) && existsSync(path.join(target, rel)) && sameOnDisk(path.join(target, rel), e)).map(([rel]) => rel);
+  const rels = Object.entries(lock?.files ?? {}).filter(([rel, e]) => e.owner === 'keel' && local.test(rel) && existsSync(path.join(target, rel)) && sameOnDisk(path.join(target, rel), e)).map(([rel]) => rel);
   if (!rels.length) return;
-  const dir = archiveDirFor(target, lock.kit?.version ?? 'eski', 'align');
+  const dir = archiveDirFor(target, lock.keel?.version ?? 'eski', 'align');
   for (const rel of rels) { const to = path.join(target, dir, rel); mkdirSync(path.dirname(to), { recursive: true }); renameSync(path.join(target, rel), to); }
-  log(`[arşiv]  kitin kendi kayıtları kaldırıldı (${rels.length}) → ${dir}`);
+  log(`[arşiv]  Keel’in kendi kayıtları kaldırıldı (${rels.length}) → ${dir}`);
 }
 
-export async function initFullProject(kitRoot, { name, target, stack = 'auto', initGit = false, force = false, docs = false, align = false,
+export async function initFullProject(keelRoot, { name, target, stack = 'auto', initGit = false, force = false, docs = false, align = false,
   answers = '', branchStrategy = '', sdlc = true, nonInteractive = true, prompt, log = console.log } = {}) {
   const slug = slugify(name ?? '');
   if (!slug) throw new Error(`Proje adı boş olamaz: '${name ?? ''}'`);
-  target = path.resolve(target || path.join(path.dirname(kitRoot), slug));
+  target = path.resolve(target || path.join(path.dirname(keelRoot), slug));
   const strategyIn = chooseStrategy({ explicit: branchStrategy, answersFile: answers ? path.resolve(target, answers) : '', previous: readStrategy(target).card?.branchStrategy });
   const card = path.join(target, 'agent.config.json');
-  if (existsSync(card) && JSON.parse(readText(card)).kind === 'kit') {
-    throw Object.assign(new Error(`hedef bir kit kopyası (kind=kit); proje kurulumu projeler içindir: ${target}`), { exitCode: 2 });
+  if (existsSync(card) && normalizeCard(JSON.parse(readText(card))).kind === 'keel') {
+    throw Object.assign(new Error(`hedef bir keel kopyası (kind=keel); proje kurulumu projeler içindir: ${target}`), { exitCode: 2 });
   }
-  // Profil kopyadan önce ölçülür: kitin mcp/ klasörü yeni projeyi MCP sunucusu gösterir.
+  // Profil kopyadan önce ölçülür: Keel’in mcp/ klasörü yeni projeyi MCP sunucusu gösterir.
   const prof = projectProfile(target);
   if (stack === 'auto') stack = prof.primaryStack;
   log(`[proje]  ${target}`);
   log(`[profil] full · stack=${stack} · tur=${prof.projectKind}`);
-  const before = (align || existsSync(card)) ? alignmentBaseline(kitRoot, target, 'full') : null;
+  const before = (align || existsSync(card)) ? alignmentBaseline(keelRoot, target, 'full') : null;
 
-  const payload = loadPayload(kitRoot);
+  const payload = loadPayload(keelRoot);
   const local = new RegExp(payload.local);
   const isNew = !existsSync(target);
   if (isNew) {
     mkdirSync(target, { recursive: true });
-    for (const item of [...PROJECT_OWNED, ...payload.full.dirs]) copyKitItem(kitRoot, target, item, local);
+    for (const item of [...PROJECT_OWNED, ...payload.full.dirs]) copyKeelItem(keelRoot, target, item, local);
     for (const dir of ['docs', 'docs/adr', 'docs/stories', 'specs']) mkdirSync(path.join(target, dir), { recursive: true });
-    log('[kit]    kit dosyaları kopyalandı');
+    log('[keel]    keel dosyaları kopyalandı');
   } else {
     for (const item of payload.full.dirs) {
-      if (copyKitItem(kitRoot, target, item, local)) log(`[kit] ${item} tazelendi`);
+      if (copyKeelItem(keelRoot, target, item, local)) log(`[keel] ${item} tazelendi`);
     }
     for (const item of PROJECT_OWNED) {
-      if (!existsSync(path.join(target, item)) && copyKitItem(kitRoot, target, item, local)) log(`[eklendi] ${item}`);
+      if (!existsSync(path.join(target, item)) && copyKeelItem(keelRoot, target, item, local)) log(`[eklendi] ${item}`);
     }
     for (const dir of ['docs', 'docs/adr', 'docs/stories', 'specs', 'research']) mkdirSync(path.join(target, dir), { recursive: true });
   }
-  writeSeeds(kitRoot, target, payload.full.seed ?? {});
-  // Projenin kendi kısa README'si: kitin README'si kiti anlatır, görselleri projede yoktur.
+  writeSeeds(keelRoot, target, payload.full.seed ?? {});
+  // Projenin kendi kısa README'si: Keel’in README'si Keel’i anlatır, görselleri projede yoktur.
   if (!existsSync(path.join(target, 'README.md'))) {
-    writeFileSync(path.join(target, 'README.md'), renderTemplate(kitRoot, 'README.md.tpl', docVars(name, stack, prof)));
+    writeFileSync(path.join(target, 'README.md'), renderTemplate(keelRoot, 'README.md.tpl', docVars(name, stack, prof)));
     log('[eklendi] README.md');
   }
   if (!existsSync(path.join(target, 'PROJE.md'))) {
@@ -165,10 +165,10 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
     log('[eklendi] PROJE.md');
   }
   // Ajan araçlarının tanımları (skill köprüleri, oturum hook'u), .gitignore ve hook izni (ADR 0018).
-  for (const c of reconcile(kitRoot, target)) log(`[araç]   ${c.path} — ${c.reason}`);
+  for (const c of reconcile(keelRoot, target)) log(`[araç]   ${c.path} — ${c.reason}`);
 
   // Proje dokümanları: yeni projede hepsi; var olanda yalnız eksik, başlangıç metninde kalmış
-  // veya kitin baytıyla aynı olanlar (--force hepsini yeniden yazar).
+  // veya Keel’in baytıyla aynı olanlar (--force hepsini yeniden yazar).
   const answersRel = answers ? path.relative(target, path.resolve(target, answers)) : '.answers/project.json';
   const schemaFile = path.join(target, '.agents/schemas/project.json');
   const schema = existsSync(schemaFile) ? loadSchema(schemaFile) : { outputs: [] };
@@ -177,7 +177,7 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
   let missing = outputs;
   if (!isNew) {
     missing = outputs.filter((o) => {
-      const dst = path.join(target, o), src = path.join(kitRoot, o);
+      const dst = path.join(target, o), src = path.join(keelRoot, o);
       if (!existsSync(dst)) return true;
       if (o === 'CONTEXT.md' && readText(dst).includes('İlk dolgu:')) return true;
       return existsSync(src) && sha(dst) === sha(src);
@@ -198,35 +198,27 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
   }
 
   // ADR listesi baştan yazılır; eskiden ilk yükseltmeye kalıyordu.
-  for (const [rel, text] of missingProjectDocs(kitRoot, target, { profile: 'full' })) { mkdirSync(path.dirname(path.join(target, rel)), { recursive: true }); writeFileSync(path.join(target, rel), text); }
-  initCoordination(kitRoot, target);
-  initWorkflow(kitRoot, target, stack, prof, log);
+  for (const [rel, text] of missingProjectDocs(keelRoot, target, { profile: 'full' })) { mkdirSync(path.dirname(path.join(target, rel)), { recursive: true }); writeFileSync(path.join(target, rel), text); }
+  initCoordination(keelRoot, target);
+  initWorkflow(keelRoot, target, stack, prof, log);
   if (docs || prof.hasMkDocs) docsInit(target, log);
 
-  if (initGit && !existsSync(path.join(target, '.git'))) {
-    git(target, ['init', '-b', 'master', '-q']);
-    log('[git]    git init -b master yapildi');
-  }
-  if (existsSync(path.join(target, '.git'))) {
-    const hooks = git(target, ['config', '--get', 'core.hooksPath']);
-    if (hooks.status === 0 && hooks.stdout.trim()) log('[git]    mevcut core.hooksPath korundu');
-    else { git(target, ['config', 'core.hooksPath', '.githooks']); log('[git]    core.hooksPath = .githooks ayarlandı'); }
-  }
+  setupGitHooks(target, { initGit, log });
 
   if (outputs.length) {
-    writeFullCard(target, { name, stack, kitRoot, templates, outputs, answers: '.answers/project.json' });
+    writeFullCard(target, { name, stack, keelRoot, templates, outputs, answers: '.answers/project.json' });
     log('[kart] agent.config.json yazıldı');
   }
   const strategy = writeStrategy(target, strategyIn) ?? strategyIn;
   enableSdlc(target, { value: sdlc !== false });
   log(`[dal]    strateji: ${strategy} (ADR 0017)`);
   log(`[bellek] ${memoryLine(findMem0({ root: target }))}`);
-  retireKitRecords(target, local, log);
-  const locked = lockProject(kitRoot, target, { profile: 'full' });
-  log(locked.ok ? '[kilit]  .agents/kit.lock.json yazıldı' : `[kilit]  yazılmadı: ${locked.mismatches.length} kit dosyası farklı`);
+  retireKeelRecords(target, local, log);
+  const locked = lockProject(keelRoot, target, { profile: 'full' });
+  log(locked.ok ? '[kilit]  .agents/keel.lock.json yazıldı' : `[kilit]  yazılmadı: ${locked.mismatches.length} keel dosyası farklı`);
 
   writeFileSync(path.join(target, 'INDEX.md'), buildIndex(target).markdown);
-  if (before) writeAlignmentNote(kitRoot, target, before, log);
+  if (before) writeAlignmentNote(keelRoot, target, before, log);
   const v = verify(target);
   log('');
   log(`verify: ${target}`);
@@ -238,7 +230,7 @@ export async function initFullProject(kitRoot, { name, target, stack = 'auto', i
     git(target, ['add', '-A']);
     makeHooksExecutable(target);
     const who = committerForBootstrap(target, { log });
-    git(target, [...who.args, 'commit', '-q', '-m', 'chore: scaffold from Keel kit'], { env: { ...process.env, ...who.env } });
+    git(target, [...who.args, 'commit', '-q', '-m', 'chore: scaffold from Keel keel'], { env: { ...process.env, ...who.env } });
     setupBranches(target, strategy, log);
   }
   return { target, stack, fail: v.fail, warn: v.warn };

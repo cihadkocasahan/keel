@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "kitVersion": "0.47.0",
+  "keelVersion": "0.47.0",
   "scannedAt": "2026-12-22T18:54:13",
   "kurulum": {
     "skill": {
-      "deger": "kit skill'leri",
-      "why": "kit kendi skill'lerini üretir; JS, shell ve PowerShell için paket skill'leri depoda",
+      "deger": "keel skill'leri",
+      "why": "keel kendi skill'lerini üretir; JS, shell ve PowerShell için paket skill'leri depoda",
       "by": "agent",
       "at": "2026-12-23",
       "kanit": [
@@ -16,14 +16,14 @@
     },
     "mcp": {
       "deger": "mcp/ sunucusu",
-      "why": "kit komutlarını MCP ile sunar (mcp.json); dış MCP bağımlılığı yok",
+      "why": "keel komutlarını MCP ile sunar (mcp.json); dış MCP bağımlılığı yok",
       "by": "agent",
       "at": "2026-12-23",
       "kanit": []
     },
     "ekip": {
-      "deger": "kit-gelistirme",
-      "why": "kit değişiklikleri için ekip teams/ altında tanımlı",
+      "deger": "keel-gelistirme",
+      "why": "keel değişiklikleri için ekip teams/ altında tanımlı",
       "by": "agent",
       "at": "2026-12-23",
       "kanit": [
@@ -85,7 +85,7 @@
     },
     "altajan": {
       "deger": "yok",
-      "why": "kit depo düzeyinde alt ajan tanımı taşımaz; araç kendi alt ajanını kullanır",
+      "why": "keel depo düzeyinde alt ajan tanımı taşımaz; araç kendi alt ajanını kullanır",
       "by": "agent",
       "at": "2026-12-23",
       "kanit": [
@@ -94,14 +94,14 @@
     },
     "plugin": {
       "deger": "yok",
-      "why": "kit LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
+      "why": "keel LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
       "by": "agent",
       "at": "2026-12-23",
       "kanit": []
     },
     "komut": {
       "deger": "yok",
-      "why": "yinelenen işler zaten kit.mjs komutu; araca özel slash komutu tek araca bağlar, skill'ler aynı işi görür",
+      "why": "yinelenen işler zaten keel.mjs komutu; araca özel slash komutu tek araca bağlar, skill'ler aynı işi görür",
       "by": "agent",
       "at": "2026-12-23",
       "kanit": [
@@ -110,49 +110,49 @@
     },
     "bilgi": {
       "deger": "yok",
-      "why": "kit LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
+      "why": "keel LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
       "by": "agent",
       "at": "2026-12-23",
       "kanit": []
     },
     "model": {
       "deger": "yok",
-      "why": "kit LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
+      "why": "keel LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
       "by": "agent",
       "at": "2026-12-23",
       "kanit": []
     },
     "izin": {
       "deger": "yok",
-      "why": "kit LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
+      "why": "keel LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
       "by": "agent",
       "at": "2026-12-23",
       "kanit": []
     },
     "zamanli": {
       "deger": "yok",
-      "why": "kit LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
+      "why": "keel LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
       "by": "agent",
       "at": "2026-12-23",
       "kanit": []
     },
     "eval": {
       "deger": "yok",
-      "why": "kit LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
+      "why": "keel LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
       "by": "agent",
       "at": "2026-12-23",
       "kanit": []
     },
     "butce": {
       "deger": "yok",
-      "why": "kit LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
+      "why": "keel LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
       "by": "agent",
       "at": "2026-12-23",
       "kanit": []
     },
     "gozlem": {
       "deger": "yok",
-      "why": "kit LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
+      "why": "keel LLM çağırmayan, bağımlılıksız bir komut satırı aracı; bugün ihtiyaç kanıtı yok",
       "by": "agent",
       "at": "2026-12-23",
       "kanit": []

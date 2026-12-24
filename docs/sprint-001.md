@@ -1,4 +1,4 @@
-<!-- template: sprint | schema: sprint | üretim: scripts/kit.mjs new-template -->
+<!-- template: sprint | schema: sprint | üretim: scripts/keel.mjs new-template -->
 # Sprint — SPR-001 · Her commit hangi oturumun ve işin olduğunu taşır; yarım kalan ve sahipsiz iş `open` açılışında görünür ve karar ister.
 
 - **Sprint numarası (ör. S1):** SPR-001
@@ -21,14 +21,14 @@
 ## 3. Kapılar
 <!-- @id:GATES @required:true -->
 - `node --test "tests/*.test.mjs"` → yeni testler yeşil (bilinen self-upgrade:65 dışında)
-- `node scripts/kit.mjs verify --strict` → 0 FAIL, 0 WARN
-- `node scripts/kit.mjs alignment-test` → HİZALAMA: TAMAM
-- `node scripts/kit.mjs upgrade <geçici lite proje> --dry-run` → 0 manual
+- `node scripts/keel.mjs verify --strict` → 0 FAIL, 0 WARN
+- `node scripts/keel.mjs alignment-test` → HİZALAMA: TAMAM
+- `node scripts/keel.mjs upgrade <geçici lite proje> --dry-run` → 0 manual
 <!-- @end -->
 
 ## 4. Demo
 <!-- @id:DEMO @required:true -->
-Geçici projede bir oturum açılır, commit atılır, oturum kapatılmadan bırakılır: `git log -1 --format=%B` → `Session: <kimlik>` ve `Work: Q-NNN` satırları; `node .agents/bin/kit.mjs open --stale-hours 0` → "Yarım kalan oturum" satırı, commit'i ve sürdür/devral/kapat komutları.
+Geçici projede bir oturum açılır, commit atılır, oturum kapatılmadan bırakılır: `git log -1 --format=%B` → `Session: <kimlik>` ve `Work: Q-NNN` satırları; `node .agents/bin/keel.mjs open --stale-hours 0` → "Yarım kalan oturum" satırı, commit'i ve sürdür/devral/kapat komutları.
 <!-- @end -->
 
 ## 5. Risk ve geri alma

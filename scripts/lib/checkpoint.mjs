@@ -1,6 +1,6 @@
 // checkpoint.mjs — kapıları koşar, sonra commit atar. "Bitti" ile "kaydedildi" arasındaki boşluğu kapatır.
 //
-//   node scripts/kit.mjs checkpoint --message "<tek satır özet>" (--files a,b | --files-from <dosya> | --all)
+//   node scripts/keel.mjs checkpoint --message "<tek satır özet>" (--files a,b | --files-from <dosya> | --all)
 //        [--project <klasör>] [--session-id <kimlik>] [--dry-run] [--skip-gates] [--no-handoff]
 //        [--milestone "<ad>"] [--evidence <review.json> | --acknowledge-critical] [--include-project-code]
 //        [--no-docs "<neden>"]   doküman kapısını gerekçeyle geçer (gerekçe commit gövdesine yazılır)
@@ -8,7 +8,7 @@
 //        [--trivial "<neden>"]  sdlc.enforce açıkken talimatsız küçük feat/fix (gövdeye `Trivial:` satırı; sdlc.mjs)
 //
 // Çıkış: 0 commit atıldı (veya değişiklik yok) · 1 kapı kırmızı / git hatası · 2 kullanım hatası veya
-// kritik yüzey duraklaması · 3 kit kökünde projelerin commit edilmemiş kodu var.
+// kritik yüzey duraklaması · 3 keel kökünde projelerin commit edilmemiş kodu var.
 // scripts/checkpoint.ps1 bu modüle devreden ince sarmalayıcıdır.
 import { sdlcFindings, sdlcSettings, WORK_TYPES } from './sdlc.mjs';
 import { closeProblems, openingProblem, testProblem, unfinishedProblem } from './adim.mjs';
@@ -180,12 +180,12 @@ export function scopeFindings(findings, selected) {
   });
 }
 
-function gates(kitRoot, target, selected, o, log) {
+function gates(keelRoot, target, selected, o, log) {
   const node = process.execPath;
-  const cli = path.join(...(hasTool(target, 'kit.mjs') ? [target, toolRel(target, 'kit.mjs')] : [kitRoot, toolRel(kitRoot, 'kit.mjs') ?? 'scripts/kit.mjs']));
+  const cli = path.join(...(hasTool(target, 'keel.mjs') ? [target, toolRel(target, 'keel.mjs')] : [keelRoot, toolRel(keelRoot, 'keel.mjs') ?? 'scripts/keel.mjs']));
   const run = (args) => spawnSync(node, args, { stdio: 'inherit', cwd: target }).status ?? 1;
 
-  if (hasTool(target, 'verify.ps1', 'kit.mjs')) {
+  if (hasTool(target, 'verify.ps1', 'keel.mjs')) {
     if (o.all) {
       if (run([cli, 'verify', '--root', target, '--strict']) !== 0) { log('CHECKPOINT: FAIL — verify kırmızı, commit atılmadı.'); throw new Exit(1); }
     } else {
@@ -245,17 +245,17 @@ function gates(kitRoot, target, selected, o, log) {
     }
   } else if (!o.acknowledgeCritical) {
     log(`[INTERRUPT] Kritik yuzey degisikligi tespit edildi: ${needed.join(', ')}`);
-    log('  Kayıtlı onay: node <bin>/kit.mjs karar add --class kullanici --what "<karar>" --kapsam <yol> --approved-by "<kullanıcı>" (onay verilince kapı tekrar sormaz).');
+    log('  Kayıtlı onay: node <bin>/keel.mjs karar add --class kullanici --what "<karar>" --kapsam <yol> --approved-by "<kullanıcı>" (onay verilince kapı tekrar sormaz).');
     log('  Devam etmek icin --evidence <review.json> veya kullanici onayiyla --acknowledge-critical verin.');
     throw new Exit(2);
   }
 }
 
-function resolveTarget(kitRoot, project, cwd) {
-  if (!project) return kitRoot;
-  // Göreli yol önce çağrılan dizine göre çözülür: proje içinden `--project .` kit kökünü değil projeyi göstersin.
+function resolveTarget(keelRoot, project, cwd) {
+  if (!project) return keelRoot;
+  // Göreli yol önce çağrılan dizine göre çözülür: proje içinden `--project .` keel kökünü değil projeyi göstersin.
   let candidate = path.resolve(cwd, project);
-  if (!existsSync(candidate)) candidate = path.resolve(kitRoot, project);
+  if (!existsSync(candidate)) candidate = path.resolve(keelRoot, project);
   if (!existsSync(candidate)) throw fail(`Hedef yok: ${candidate}`);
   return candidate;
 }
@@ -287,9 +287,9 @@ function commitWithModes(target, staged, msgFile, hasHead) {
   } finally { rmSync(index, { force: true }); }
 }
 
-export async function checkpoint(kitRoot, o, log = console.log) {
+export async function checkpoint(keelRoot, o, log = console.log) {
   const message = String(o.message ?? '');
-  const target = resolveTarget(kitRoot, o.project, o.cwd ?? process.cwd());
+  const target = resolveTarget(keelRoot, o.project, o.cwd ?? process.cwd());
   if (!message.trim()) { log('KULLANIM: --message zorunlu (tek satır İngilizce özet).'); return 2; }
   if (!/^(feat|fix|chore|docs|refactor|test|perf|ci|build|style|revert)(\([^)]+\))?!?:\s+\S/.test(message.trim()))
     log('  UYARI: commit konusu Conventional Commits değil — "type(scope): summary" bekleniyor (skills/checkpoint-commit).');
@@ -304,7 +304,7 @@ export async function checkpoint(kitRoot, o, log = console.log) {
   const ledger = [...own, ...loadLedger(sessionFiles(target).root).filter((e) => !own.some((x) => x.id === e.id))];
   const talimat = String(o.talimat ?? '').split(',').map((t) => t.trim()).filter(Boolean);
   const unknown = talimat.filter((t) => !ledger.some((e) => e.id === t));
-  if (unknown.length) { log(`  talimat defterde yok: ${unknown.join(', ')} — node <bin>/kit.mjs talimat list`); return 2; }
+  if (unknown.length) { log(`  talimat defterde yok: ${unknown.join(', ')} — node <bin>/keel.mjs talimat list`); return 2; }
   // Tek açık talimat varsa commit ona bağlanır; birden çoksa ajan seçer.
   const enforce = sdlcSettings(target).enforce;
   if (enforce && !talimat.length && !o.trivial && !o.milestone) {
@@ -320,7 +320,7 @@ export async function checkpoint(kitRoot, o, log = console.log) {
     const p = openingProblem(target);
     if (p) sdlc.push(p);
     const left = unfinishedProblem(target);
-    if (left) sdlc.push(`oturum: ${left} — kit.mjs adim devral --note "<ne yarım kalmış>" ya da kit.mjs kapat`);
+    if (left) sdlc.push(`oturum: ${left} — keel.mjs adim devral --note "<ne yarım kalmış>" ya da keel.mjs kapat`);
     if (o.milestone) sdlc.push(...closeProblems(target, { ignore: ['acilis', 'talimat', 'kapat'] }));
   }
   if (sdlc.length) {
@@ -399,7 +399,7 @@ export async function checkpoint(kitRoot, o, log = console.log) {
           log(`  milestone handoff: ${mh}`);
           // Not, dizinde bir satırdır: tazelenmezse az sonraki INDEX kapısı bu commit'i durdurur (Q-017).
           if (existsSync(path.join(target, 'INDEX.md'))) {
-            const r = spawnSync(process.execPath, [path.join(target, toolRel(target, 'kit.mjs') ?? 'scripts/kit.mjs'), 'index', '--root', target], { cwd: target, encoding: 'utf8' });
+            const r = spawnSync(process.execPath, [path.join(target, toolRel(target, 'keel.mjs') ?? 'scripts/keel.mjs'), 'index', '--root', target], { cwd: target, encoding: 'utf8' });
             if (r.status !== 0) throw fail(`INDEX.md tazelenemedi: ${(r.stderr || r.stdout || '').trim().split('\n').at(-1)}`);
             if (git(target, ['status', '--porcelain', '--', 'INDEX.md']).stdout.trim() && !selected.includes('INDEX.md')) { selected.push('INDEX.md'); log('  INDEX.md tazelendi'); }
           }
@@ -414,20 +414,20 @@ export async function checkpoint(kitRoot, o, log = console.log) {
         refreshGraph(target);
         if (git(target, ['status', '--porcelain', '--', GRAPH_PATH]).stdout.trim() && !selected.includes(GRAPH_PATH)) selected.push(GRAPH_PATH);
       }
-      if (!o.skipGates) gates(kitRoot, target, selected, { ...o, message }, log);
+      if (!o.skipGates) gates(keelRoot, target, selected, { ...o, message }, log);
       else if (enforce) {
         // --skip-gates yavaş denetimleri geçer; belge kapısı ucuzdur ve yalnız --no-docs ile geçilir.
         const p = docGate(target, selected, { message, session: !!o.sessionId, noDocs: o.noDocs ?? '' });
         if (p.length) { for (const x of p) log(`  [doküman] ${x}`); log('CHECKPOINT: FAIL — doküman kapısı kırmızı, commit atılmadı (skills/docs-sync/SKILL.md).'); throw new Exit(1); }
       }
 
-      // Kit kökünde çalışırken projelerde yarıda kalan kod yanlışlıkla alınmasın (ölçüt künyedir: kind=kit).
+      // Keel kökünde çalışırken projelerde yarıda kalan kod yanlışlıkla alınmasın (ölçüt künyedir: kind=keel).
       let kind = '';
-      const card = path.join(kitRoot, 'agent.config.json');
+      const card = path.join(keelRoot, 'agent.config.json');
       if (existsSync(card)) { try { kind = String(JSON.parse(readText(card)).kind ?? ''); } catch { /* künye okunamadı */ } }
-      if (kind === 'kit' && path.resolve(target) === path.resolve(kitRoot) && !o.includeProjectCode) {
+      if (kind === 'keel' && path.resolve(target) === path.resolve(keelRoot) && !o.includeProjectCode) {
         const code = lines(git(target, ['status', '--porcelain', '--', '.']).stdout)
-          .filter((l) => /(projects|kits)\/[^/]+\/(src\/|tests\/|Cargo\.(toml|lock))/.test(l));
+          .filter((l) => /(projects|keels)\/[^/]+\/(src\/|tests\/|Cargo\.(toml|lock))/.test(l));
         if (code.length) {
           log('  DİKKAT: projelerde commit edilmemiş kod var:');
           for (const l of code.slice(0, 10)) log('    ' + l);
@@ -523,25 +523,25 @@ export async function checkpoint(kitRoot, o, log = console.log) {
   if (o.sessionId) { try { sessionCommand(target, 'heartbeat', { id: o.sessionId }, () => {}); } catch { /* kayıt kapandıysa commit geçerlidir */ } }
   if (enforce && !o.internal) {
     const moved = abilityRows(target).filter((r) => r.durum === 'degismis').map((r) => `${r.id.slice(8)} (${r.not.split(';')[0]})`);
-    if (moved.length) log(`  yetenek: yeniden değerlendir — ${moved.join(', ')} (kit.mjs yetenek list)`);
+    if (moved.length) log(`  yetenek: yeniden değerlendir — ${moved.join(', ')} (keel.mjs yetenek list)`);
     try { const r = saveChat(target, { summary: false }); if (r.dump) log(`  sohbet : ${r.dump}`); }
     catch (e) { log(`  UYARI: sohbet dökümü yenilenemedi (${e.message})`); }
   }
 
   // Bellek notu: her kökte yerel (.agentwork/memory, git dışı), mem0 bulunursa oraya da (memory-sink.mjs).
   const { memorySink } = await import('./memory-sink.mjs');
-  await memorySink(kitRoot, { message, project: path.basename(target), sha, next: nextText });
+  await memorySink(keelRoot, { message, project: path.basename(target), sha, next: nextText });
   return 0;
 }
 
 export async function runCheckpointCli(o) {
-  const kitRoot = o.kitRoot;
+  const keelRoot = o.keelRoot;
   const str = (v) => (v === undefined || v === true ? undefined : String(v));
   let files;
   if (o['files-json'] !== undefined) files = JSON.parse(String(o['files-json']));
   else if (str(o.files)) files = String(o.files).split(',').map((f) => f.trim()).filter(Boolean);
   try {
-    return await checkpoint(kitRoot, {
+    return await checkpoint(keelRoot, {
       message: str(o.message), project: str(o.project), files, filesFrom: str(o['files-from']), all: !!o.all,
       sessionId: str(o['session-id']), dryRun: !!o['dry-run'], skipGates: !!o['skip-gates'], noHandoff: !!o['no-handoff'],
       includeProjectCode: !!o['include-project-code'], milestone: str(o.milestone), evidence: str(o.evidence),

@@ -9,19 +9,19 @@ import { fileURLToPath } from 'node:url';
 import { chooseStrategy, checkBranches, normalizeStrategy, readStrategy } from '../scripts/lib/branch.mjs';
 import { addMissingRules } from '../migrations/0.35.0.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const kitCli = path.join(kit, 'scripts/kit.mjs');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keelCli = path.join(keel, 'scripts/kit.mjs');
 const node = (cli, args, cwd) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', cwd });
 const git = (cwd, args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
 const branches = (root) => git(root, ['branch', '--format=%(refname:short)']).stdout.split('\n').filter(Boolean).sort();
 const current = (root) => git(root, ['branch', '--show-current']).stdout.trim();
 
 async function withTmp(fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-branch-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-branch-'));
   try { return await fn(tmp); } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 const initLite = (root, extra = []) => {
-  const r = node(kitCli, ['init', 'Dal Proje', '--path', root, '--git', '--non-interactive', ...extra], kit);
+  const r = node(keelCli, ['init', 'Dal Proje', '--path', root, '--git', '--non-interactive', ...extra], keel);
   assert.equal(r.status, 0, r.stdout + r.stderr);
 };
 const card = (root) => JSON.parse(readFileSync(path.join(root, 'agent.config.json'), 'utf8'));
@@ -44,7 +44,7 @@ test('init varsayılanı master + develop kurar, künyeye ve kilide yazar', () =
   const root = path.join(tmp, 'p');
   initLite(root);
   assert.equal(card(root).branchStrategy, 'develop-master');
-  assert.equal(JSON.parse(readFileSync(path.join(root, '.agents/kit.lock.json'), 'utf8')).answers.branchStrategy, 'develop-master');
+  assert.equal(JSON.parse(readFileSync(path.join(root, '.agents/keel.lock.json'), 'utf8')).answers.branchStrategy, 'develop-master');
   assert.deepEqual(branches(root), ['develop', 'master']);
   assert.equal(current(root), 'develop');
   assert.deepEqual(checkBranches(root), []);
@@ -55,10 +55,10 @@ test('trunk tek dal kurar; develop açılınca verify R34 uyarır', () => withTm
   initLite(root, ['--branch-strategy', 'trunk']);
   assert.deepEqual(branches(root), ['master']);
   assert.equal(current(root), 'master');
-  let r = node(path.join(root, '.agents/bin/kit.mjs'), ['verify', '--strict'], root);
+  let r = node(path.join(root, '.agents/bin/keel.mjs'), ['verify', '--strict'], root);
   assert.equal(r.status, 0, r.stdout + r.stderr);
   git(root, ['branch', 'develop']);
-  r = node(path.join(root, '.agents/bin/kit.mjs'), ['verify'], root);
+  r = node(path.join(root, '.agents/bin/keel.mjs'), ['verify'], root);
   assert.match(r.stdout, /R34 .*trunk stratejisinde 'develop'/);
 }));
 
@@ -68,16 +68,16 @@ test('gitflow master + develop kurar; geçersiz değer FAIL, eksik dal yalnız o
   assert.deepEqual(branches(root), ['develop', 'master']);
   git(root, ['checkout', '-q', 'master']);
   git(root, ['branch', '-D', 'develop']);
-  let r = node(path.join(root, '.agents/bin/kit.mjs'), ['verify', '--strict'], root);
+  let r = node(path.join(root, '.agents/bin/keel.mjs'), ['verify', '--strict'], root);
   assert.equal(r.status, 0, 'eksik dal sıkı denetimi durdurmaz\n' + r.stdout);
-  r = node(path.join(root, '.agents/bin/kit.mjs'), ['open'], root);
+  r = node(path.join(root, '.agents/bin/keel.mjs'), ['open'], root);
   assert.match(r.stdout, /Dal stratejisi: gitflow — gitflow stratejisi 'develop' dalını ister/);
 
   const c = card(root);
   c.branchStrategy = 'yanlis';
   writeFileSync(path.join(root, 'agent.config.json'), JSON.stringify(c, null, 2));
   assert.equal(readStrategy(root).invalid, 'yanlis');
-  r = node(path.join(root, '.agents/bin/kit.mjs'), ['verify'], root);
+  r = node(path.join(root, '.agents/bin/keel.mjs'), ['verify'], root);
   assert.notEqual(r.status, 0);
   assert.match(r.stdout, /\[FAIL\] R34 .*geçersiz: 'yanlis'/);
 }));
@@ -85,7 +85,7 @@ test('gitflow master + develop kurar; geçersiz değer FAIL, eksik dal yalnız o
 test('align --normalize-branches stratejiyi izler: trunk develop açmaz', () => withTmp((tmp) => {
   const root = path.join(tmp, 'p');
   initLite(root, ['--branch-strategy', 'trunk']);
-  const r = node(kitCli, ['align', root, '--apply', '--normalize-branches'], kit);
+  const r = node(keelCli, ['align', root, '--apply', '--normalize-branches'], keel);
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /Dal stratejisi: trunk/);
   assert.deepEqual(branches(root), ['master']);
@@ -98,9 +98,9 @@ test('0.35.0 göçü lite audit.rules dosyasına eksik kuralları ekler, olanı 
   const file = path.join(root, '.agents/rules/audit.rules');
   const full = readFileSync(file, 'utf8');
   writeFileSync(file, full.split(/\r?\n/).filter((l) => !l.startsWith('R34\t')).join('\n') + '\n');
-  assert.deepEqual(addMissingRules(kit, root, { dryRun: true }), ['.agents/rules/audit.rules']);
+  assert.deepEqual(addMissingRules(keel, root, { dryRun: true }), ['.agents/rules/audit.rules']);
   assert.doesNotMatch(readFileSync(file, 'utf8'), /^R34\t/m, 'dry-run yazmaz');
-  addMissingRules(kit, root);
+  addMissingRules(keel, root);
   assert.equal((readFileSync(file, 'utf8').match(/^R34\t/gm) ?? []).length, 1);
-  assert.deepEqual(addMissingRules(kit, root), []);
+  assert.deepEqual(addMissingRules(keel, root), []);
 }));

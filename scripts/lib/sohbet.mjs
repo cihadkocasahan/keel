@@ -1,10 +1,10 @@
 // sohbet.mjs — sohbet kaydı (ADR 0036): ajan aracının tuttuğu ham kayıttan okunur döküm çıkarır, özet iskeleti açar.
 //
-//   node <bin>/kit.mjs sohbet kaydet [--ad <kisa-ad>] [--kaynak <kayit.jsonl>] [--tz Europe/Istanbul]
-//   node <bin>/kit.mjs sohbet list | check      (0 temiz, 2 bulgu)
-//   node <bin>/kit.mjs sohbet yeni              özete işlenmemiş kullanıcı mesajları
-//   node <bin>/kit.mjs sohbet islendi [--neden "<özet neden değişmedi>"]   özet buraya kadar işlendi
-//   node <bin>/kit.mjs sohbet hook              araç hook'u (Stop, PreCompact, SessionEnd): stdin JSON, çıktı yok, çıkış hep 0
+//   node <bin>/keel.mjs sohbet kaydet [--ad <kisa-ad>] [--kaynak <kayit.jsonl>] [--tz Europe/Istanbul]
+//   node <bin>/keel.mjs sohbet list | check      (0 temiz, 2 bulgu)
+//   node <bin>/keel.mjs sohbet yeni              özete işlenmemiş kullanıcı mesajları
+//   node <bin>/keel.mjs sohbet islendi [--neden "<özet neden değişmedi>"]   özet buraya kadar işlendi
+//   node <bin>/keel.mjs sohbet hook              araç hook'u (Stop, PreCompact, SessionEnd): stdin JSON, çıktı yok, çıkış hep 0
 //
 // Özet  : docs/sohbet/<tarih>-<ad>-ozet.md — git'te; ajan yazar (skills/sohbet-kaydi/SKILL.md). Var olan özet ezilmez.
 // Döküm : .agentwork/sohbet/<tarih>-<ad>-dokum.md — yalnız bu bilgisayarda. Künyede `sohbet.dokum: "git"` ise
@@ -303,7 +303,7 @@ export function pendingMessages(root, { env = process.env, source = '' } = {}) {
 
 export function staleSummary(root, opts = {}) {
   const p = pendingMessages(root, opts);
-  return p?.pending.length ? [`${p.rel}: ${p.pending.length} kullanıcı mesajı özete işlenmemiş (kit.mjs sohbet yeni; özeti güncelle, sonra sohbet islendi)`] : [];
+  return p?.pending.length ? [`${p.rel}: ${p.pending.length} kullanıcı mesajı özete işlenmemiş (keel.mjs sohbet yeni; özeti güncelle, sonra sohbet islendi)`] : [];
 }
 
 function markProcessed(root, { env, source, neden }) {

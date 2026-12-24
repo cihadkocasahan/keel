@@ -16,7 +16,7 @@ Get-Help ./scripts/session.ps1 -Examples
 .EXAMPLE
 ./scripts/session.ps1 -Action Start -Agent devralan -FromHandoff <kimlik>
 .EXAMPLE
-./scripts/session.ps1 -Action Start -Agent kit-bakim -ScopeFrom ./kit-yollari.txt
+./scripts/session.ps1 -Action Start -Agent Keel-bakim -ScopeFrom ./Keel-yollari.txt
 #>
 [CmdletBinding()]
 param(
@@ -49,7 +49,7 @@ param(
     [switch]$All
 )
 
-# Uygulama: node scripts/kit.mjs session (scripts/lib/session.mjs). Bu betik yalnız argümanları aktarır.
+# Uygulama: node scripts/keel.mjs session (scripts/lib/session.mjs). Bu betik yalnız argümanları aktarır.
 $arguments = @('session', $Action.ToLowerInvariant())
 if ($Mode) { $arguments += $Mode.ToLowerInvariant() }
 $arguments += "--path=$Path"
@@ -73,7 +73,7 @@ if (-not $node) {
     Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
     exit 2
 }
-$cli = Join-Path $PSScriptRoot 'kit.mjs'
+$cli = Join-Path $PSScriptRoot 'keel.mjs'
 
 # Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
 [Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath

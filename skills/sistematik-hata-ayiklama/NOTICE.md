@@ -1,6 +1,6 @@
 # Kaynak ve lisans
 
-Bu skill obra/superpowers deposundaki `systematic-debugging` skill'inden uyarlanmıştır (Türkçeye çevrilip kit formatına dökülmüştür; destek notları SKILL.md içine damıtılmıştır).
+Bu skill obra/superpowers deposundaki `systematic-debugging` skill'inden uyarlanmıştır (Türkçeye çevrilip Keel formatına dökülmüştür; destek notları SKILL.md içine damıtılmıştır).
 
 - Kaynak: https://github.com/obra/superpowers/tree/main/skills/systematic-debugging
 - Telif: Jesse Vincent ve katkıda bulunanlar

@@ -9,7 +9,7 @@ metadata:
 
 # Güvenlik ve Sertleştirme
 
-> Şablon: `templates/skill.md` · Kaynak: addyosmani/agent-skills `security-and-hardening` (MIT, Addy Osmani) — Türkçeye uyarlanmış ve kit formatına dökülmüş sürüm.
+> Şablon: `templates/skill.md` · Kaynak: addyosmani/agent-skills `security-and-hardening` (MIT, Addy Osmani) — Türkçeye uyarlanmış ve Keel formatına dökülmüş sürüm.
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -88,8 +88,8 @@ Sınırları adlandıramıyorsan özelliği güvenli hale getirmeye hazır deği
 ## 7. Kaynaklar (mix)
 <!-- @id:SOURCES @required:false -->
 1. addyosmani/agent-skills `security-and-hardening` (MIT) — tehdit modeli, üç katman, OWASP eşlemeleri, supply-chain ve gizlilik bölümleri
-2. Kit `kod-incelemesi` — güvenlik ekseni bu skill'e yönlendirir
-3. Kit `komut-ciktisi-ayristirma` — dış komut çıktısı da güvenilmeyen veri olarak işlenebilir
+2. Keel `kod-incelemesi` — güvenlik ekseni bu skill'e yönlendirir
+3. Keel `komut-ciktisi-ayristirma` — dış komut çıktısı da güvenilmeyen veri olarak işlenebilir
 <!-- @end -->
 
 ## 8. Referanslar

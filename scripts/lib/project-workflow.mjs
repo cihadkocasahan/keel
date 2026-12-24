@@ -1,10 +1,10 @@
 // project-workflow.mjs — proje rollerini gösterir ve teslim kanıtını kapılara göre denetler.
 //
-//   node scripts/kit.mjs project-workflow inspect [--path <proje>] [--stack generic]
-//   node scripts/kit.mjs project-workflow verify --path <proje> --stage Review|Release --revision <tam SHA>
+//   node scripts/keel.mjs project-workflow inspect [--path <proje>] [--stack generic]
+//   node scripts/keel.mjs project-workflow verify --path <proje> --stage Review|Release --revision <tam SHA>
 //        --evidence <proje içi kanıt.json> [--candidate <dosya>] [--area a,b]
 //
-// Ekip ve kapı profilini yazmak init'in işidir (kit.mjs init / workflow-init); profil tablosu burada tek kaynaktır.
+// Ekip ve kapı profilini yazmak init'in işidir (keel.mjs init / workflow-init); profil tablosu burada tek kaynaktır.
 // scripts/project-workflow.ps1 bu modüle devreden ince sarmalayıcıdır.
 import { resolveMode } from './mode.mjs';
 import { createHash } from 'node:crypto';
@@ -49,7 +49,7 @@ export function workflowProfile(target, stack, prof) {
   try { mode = resolveMode(target).mode; } catch { mode = null; }
   if (mode) {
     for (const r of mode.roles ?? []) if (!roles.includes(r.id)) roles.push(r.id);
-    for (const g of mode.gates ?? []) gates.push({ id: `mode-${g.id}`, stages: [g.stage], area: `mode:${mode.id}`, independent: false, command: String(g.command).replace('node scripts/kit.mjs', `node ${binRel(target)}/kit.mjs`) });
+    for (const g of mode.gates ?? []) gates.push({ id: `mode-${g.id}`, stages: [g.stage], area: `mode:${mode.id}`, independent: false, command: String(g.command).replace('node scripts/keel.mjs', `node ${binRel(target)}/keel.mjs`) });
   }
   return { schema: 1, stack, projectKind: prof.projectKind, stacks: prof.stacks, mode: mode?.id ?? null, team: 'teams/project-delivery/TEAM.md', roles, signals, gates };
 }

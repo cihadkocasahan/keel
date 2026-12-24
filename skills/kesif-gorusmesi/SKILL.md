@@ -9,32 +9,32 @@ metadata:
 
 # Keşif görüşmesi — karar noktalarını seçenekleriyle sor, kaydet
 
-> Orkestratör: `skills/kit-akis/SKILL.md`. Sıra: `proje-tarifi` (algılanamayan temel bilgi) → **kesif-gorusmesi** (karar noktaları) → `coding-work-plan` → `plan-to-spec` → `spec-to-slices`.
+> Orkestratör: `skills/keel-akis/SKILL.md`. Sıra: `proje-tarifi` (algılanamayan temel bilgi) → **kesif-gorusmesi** (karar noktaları) → `coding-work-plan` → `plan-to-spec` → `spec-to-slices`.
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
 - Yeni ürün kurulurken ya da projenin modu ilk kez belirlenince
 - Büyük bir özellik planlanmadan önce (kapsam, sıralama ya da platform seçimi gerekiyorsa)
 - Kullanıcı "alternatifler neler", "nasıl bölelim" dediğinde
-- `kit.mjs discover` açık karar noktası gösterdiğinde
+- `keel.mjs discover` açık karar noktası gösterdiğinde
 <!-- @end -->
 
 ## 2. Girdiler
 <!-- @id:INPUTS @required:true -->
-- `node scripts/kit.mjs mode` çıktısı (mod, roller, kapılar)
-- `node scripts/kit.mjs discover` çıktısı (açık karar noktaları, seçenekler, öneri)
+- `node scripts/keel.mjs mode` çıktısı (mod, roller, kapılar)
+- `node scripts/keel.mjs discover` çıktısı (açık karar noktaları, seçenekler, öneri)
 - `CONTEXT.md` ve varsa mock ya da referanslar (algılanabilen bilgiyi sormamak için)
 <!-- @end -->
 
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
-1. Modu doğrula: `kit.mjs mode`. Algılanan mod yanlışsa bunu ilk soru yap; cevaba göre `kit.mjs mode --set <id>`.
-2. `kit.mjs discover` ile açık karar noktalarını al. Projeden algılanabilen ya da kullanıcının zaten söylediği bir noktayı sorma; onu `decidedBy: agent` ile kaydet ve gerekçesini yaz.
+1. Modu doğrula: `keel.mjs mode`. Algılanan mod yanlışsa bunu ilk soru yap; cevaba göre `keel.mjs mode --set <id>`.
+2. `keel.mjs discover` ile açık karar noktalarını al. Projeden algılanabilen ya da kullanıcının zaten söylediği bir noktayı sorma; onu `decidedBy: agent` ile kaydet ve gerekçesini yaz.
 3. Modda olmayan ama bu işe özgü karar noktası varsa (ör. veri saklama süresi) onu da 2-4 seçenek, bedel ve öneriyle ekle.
 4. Bir mesajda en çok 4 karar sor. Claude Code'da yapılandırılmış soru aracını (AskUserQuestion) kullan, önerilen seçenek ilk sırada ve "(Önerilen)" etiketli olsun. Diğer ajanlarda numaralı liste ver.
-5. Cevapları `{ "decidedBy": "user", "answers": { "<id>": "<değer>" } }` dosyasına yaz ve `kit.mjs discover --answers <dosya>` ile karar günlüğüne (`docs/decisions.md`) işle.
+5. Cevapları `{ "decidedBy": "user", "answers": { "<id>": "<değer>" } }` dosyasına yaz ve `keel.mjs discover --answers <dosya>` ile karar günlüğüne (`docs/decisions.md`) işle.
 6. Cevaba göre açılan yeni noktalar için en çok 3 tur yap; kalanı `[?]` ile `CONTEXT.md` → Açık sorular'a ertele.
-7. Önemli ve geri dönüşü pahalı karar (platform, veri modeli, dağıtım) için ayrıca ADR yaz (`kit.mjs adr new`).
+7. Önemli ve geri dönüşü pahalı karar (platform, veri modeli, dağıtım) için ayrıca ADR yaz (`keel.mjs adr new`).
 8. Açık karar noktası kalmadıysa `coding-work-plan` ile planı dilimlere böl.
 <!-- @end -->
 

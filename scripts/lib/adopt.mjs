@@ -1,31 +1,32 @@
 // adopt.mjs — kilitsiz (eski düzen) projeyi içeri alır, sonra yükseltir (ADR 0016, dilim 4).
 //
-//   node scripts/kit.mjs adopt <proje> [--dry-run] [--json]
+//   node scripts/keel.mjs adopt <proje> [--dry-run] [--json]
 //
-// 1. Geriye dönük kilit: projedeki her kit dosyası (yeni yerinde ya da payload.lite.retired'daki eski
-//    yerinde) kitin Git geçmişindeki herhangi bir sürümüyle birebir aynıysa "dokunulmamış" sayılır ve
-//    kilide o hash'le girer; değilse kilide girmez (yükseltme onu ezmez: .kit-new ya da manual).
-//    Kilidin sürümü agent.config.json → kitVersion; göçler bu sürümden sonrası için çalışır.
+// 1. Geriye dönük kilit: projedeki her keel dosyası (yeni yerinde ya da payload.lite.retired'daki eski
+//    yerinde) Keel’in Git geçmişindeki herhangi bir sürümüyle birebir aynıysa "dokunulmamış" sayılır ve
+//    kilide o hash'le girer; değilse kilide girmez (yükseltme onu ezmez: .keel-new ya da manual).
+//    Kilidin sürümü agent.config.json → keelVersion; göçler bu sürümden sonrası için çalışır.
 // 2. AGENTS.md (lite): yönetilen blok yoksa, bloğun başlıklarıyla aynı eski bölümler (§1, §2, §3, §6)
-//    bloğa çevrilir; §3'teki stack doğrulama komutları bloğun altına taşınır. Eski bölümlerde kit
-//    metninde olmayan satır varsa eski metin AGENTS.md.kit-old'a yazılır ve manual satırı açılır.
+//    bloğa çevrilir; §3'teki stack doğrulama komutları bloğun altına taşınır. Eski bölümlerde keel
+//    metninde olmayan satır varsa eski metin AGENTS.md.keel-old'a yazılır ve manual satırı açılır.
 //    Başlıklar bulunamazsa agent-conventions biçimi ("Evrensel Çekirdek", "## 1. Oturum Açılışı
 //    (sıralı oku)") denenir: numaralı çekirdek bölümler dosya sonuna (proje sahipli bölge) taşınır,
-//    kit-lite bölümleri varsa onlar bloğa çevrilir, blok başa yerleşir. O da olmazsa dosyaya
+//    keel-lite bölümleri varsa onlar bloğa çevrilir, blok başa yerleşir. O da olmazsa dosyaya
 //    dokunulmaz (manual).
 // 3. Kilit yazılır ve normal yükseltme (upgrade.mjs) çalışır. --dry-run hiçbir dosyaya yazmaz.
 //
-// Çıkış: 0 tamam, 2 ret (kilit zaten var, künye yok, hedef kit) veya hata.
+// Çıkış: 0 tamam, 2 ret (kilit zaten var, künye yok, hedef keel) veya hata.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { buildManifest, liteTransform, loadPayload, pathRewrites, rewritePaths, sha256 } from './manifest.mjs';
 import { readLock, validateLock, writeLock } from './lock.mjs';
-import { findBlock, kitBlock } from './block.mjs';
+import { findBlock, keelBlock } from './block.mjs';
 import { readText } from './util.mjs';
+import { normalizeCard } from './card.mjs';
 import { applyUpgrade, checkAfterUpgrade, planUpgrade, printCheck, printPlan, publicPlan } from './upgrade.mjs';
 
-export const KIT_OLD = '.kit-old';
+export const KEEL_OLD = '.keel-old';
 
 // Satır sonu normalize edilmiş içerik (CRLF → LF): projede yalnız EOL farkı olan eski kopya
 // "dokunulmamış" sayılabilsin diye hash kümesine ek varyant olarak girer.
@@ -51,16 +52,16 @@ export function gitVersions(root, src) {
   return out;
 }
 
-// Kitin bir kaynak dosyasının Git geçmişindeki ve çalışma ağacındaki tüm sürümlerinden, projeye
+// Keel’in bir kaynak dosyasının Git geçmişindeki ve çalışma ağacındaki tüm sürümlerinden, projeye
 // yazılmış olabilecek baytların hash kümesi (ham; lite .md için profil bölümü çıkarılmış, yol çevrilmiş;
 // her varyant için EOL-normalize hali de eklenir).
-function historyHashes(kitRoot, src, { lite, rewrites, cache }) {
+function historyHashes(keelRoot, src, { lite, rewrites, cache }) {
   const key = `${lite ? 'l' : 'f'}:${src}`;
   if (cache.has(key)) return cache.get(key);
   const versions = [];
-  const cur = path.join(kitRoot, src);
+  const cur = path.join(keelRoot, src);
   if (existsSync(cur)) versions.push(readFileSync(cur));
-  versions.push(...gitVersions(kitRoot, src));
+  versions.push(...gitVersions(keelRoot, src));
   const hashes = new Set();
   const add = (buf) => { hashes.add(sha256(buf)); hashes.add(sha256(eolNorm(buf))); };
   for (const buf of versions) {
@@ -79,7 +80,7 @@ const TEXT_EXT = /\.(md|ps1|psm1|mjs|cjs|js|jsx|ts|tsx|json|ya?ml|toml|txt|iss|s
 function usagesOf(target, loc) {
   const base = path.basename(loc);
   const hits = [];
-  const skipDir = /^(\.git|node_modules|target|dist|\.next|projects|kits)$/;
+  const skipDir = /^(\.git|node_modules|target|dist|\.next|projects|keels)$/;
   const LIMIT = 200; // tarama sınırı; rapora en çok 5 yazılır
   const walk = (rel) => {
     if (hits.length >= LIMIT) return;
@@ -90,7 +91,7 @@ function usagesOf(target, loc) {
     for (const e of entries) {
       if (hits.length >= LIMIT) return;
       const r = rel ? `${rel}/${e.name}` : e.name;
-      if (r === loc || r === loc + '.kit-old') continue;
+      if (r === loc || r === loc + '.keel-old') continue;
       if (e.isSymbolicLink()) continue;
       if (e.isDirectory()) { if (!skipDir.test(e.name)) walk(r); continue; }
       if (!e.isFile() || !TEXT_EXT.test(e.name)) continue;
@@ -103,22 +104,22 @@ function usagesOf(target, loc) {
     }
   };
   walk('');
-  // Önce projenin kendi dosyaları: kitin yönettiği yerleri (.agents/, AGENTS.md, INDEX.md) upgrade zaten günceller.
-  const kitManaged = (r) => r.startsWith('.agents/') || r === 'AGENTS.md' || r === 'INDEX.md';
-  hits.sort((a, b) => Number(kitManaged(a)) - Number(kitManaged(b)) || (a < b ? -1 : a > b ? 1 : 0));
+  // Önce projenin kendi dosyaları: Keel’in yönettiği yerleri (.agents/, AGENTS.md, INDEX.md) upgrade zaten günceller.
+  const keelManaged = (r) => r.startsWith('.agents/') || r === 'AGENTS.md' || r === 'INDEX.md';
+  hits.sort((a, b) => Number(keelManaged(a)) - Number(keelManaged(b)) || (a < b ? -1 : a > b ? 1 : 0));
   return hits.length > 5 ? [...hits.slice(0, 5), `(+${hits.length - 5} dosya)`] : hits;
 }
 
-// Tanınmayan kit dosyası için manual satırı: neyin korunacağı + projede kimlerin çağırdığı + karşılığı.
+// Tanınmayan keel dosyası için manual satırı: neyin korunacağı + projede kimlerin çağırdığı + karşılığı.
 function manualFor(target, loc, retired, core) {
   const uses = usagesOf(target, loc);
   const useText = uses.length ? `; projede kullanan: ${uses.join(', ')}` : '';
-  const repl = loc in retired ? ` — kitin güncel kopyası: ${retired[loc] ?? 'yok (kaldırıldı)'}` : '';
+  const repl = loc in retired ? ` — Keel’in güncel kopyası: ${retired[loc] ?? 'yok (kaldırıldı)'}` : '';
   return { path: loc, reason: `${core}; korundu${repl}${useText}` };
 }
 
-// Projede, verilen kit klasörlerinin altındaki dosyalar (proje kopyası projects/ ve kits/ hariç).
-function obsoleteCandidates(kitRoot, target, dirs) {
+// Projede, verilen keel klasörlerinin altındaki dosyalar (proje kopyası projects/ ve keels/ hariç).
+function obsoleteCandidates(keelRoot, target, dirs) {
   const out = [];
   const walk = (rel) => {
     let entries = [];
@@ -126,7 +127,7 @@ function obsoleteCandidates(kitRoot, target, dirs) {
     for (const e of entries) {
       const r = `${rel}/${e.name}`;
       if (e.isSymbolicLink()) continue;
-      if (e.isDirectory()) { if (!/^(node_modules|projects|kits|\.git)$/.test(e.name)) walk(r); }
+      if (e.isDirectory()) { if (!/^(node_modules|projects|keels|\.git)$/.test(e.name)) walk(r); }
       else if (e.isFile()) out.push(r);
     }
   };
@@ -134,15 +135,15 @@ function obsoleteCandidates(kitRoot, target, dirs) {
   return out.sort();
 }
 
-function kitHistoryHas(kitRoot, rel) {
-  const r = spawnSync('git', ['-C', kitRoot, 'log', '-1', '--format=%H', '--', rel], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+function keelHistoryHas(keelRoot, rel) {
+  const r = spawnSync('git', ['-C', keelRoot, 'log', '-1', '--format=%H', '--', rel], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   return r.status === 0 && r.stdout.trim().length > 0;
 }
 
 // Yönetilen blok şablonunun Git geçmişindeki tüm sürümleri.
-function blockHistory(kitRoot) {
+function blockHistory(keelRoot) {
   const src = 'payload/lite/agents-block.md.tpl';
-  return gitVersions(kitRoot, src).map((b) => b.toString('utf8'));
+  return gitVersions(keelRoot, src).map((b) => b.toString('utf8'));
 }
 
 const HEADING = /^## /;
@@ -161,9 +162,9 @@ function sections(text) {
   return out;
 }
 
-// Kit bölümlerinin satırlarını ikiye ayırır: "# Stack doğrulaması" bloğu içindeki komutlar stack'e,
+// Keel bölümlerinin satırlarını ikiye ayırır: "# Stack doğrulaması" bloğu içindeki komutlar stack'e,
 // geri kalanı removed'a (extra denetimi için).
-function kitSectionScan(parts, idx) {
+function keelSectionScan(parts, idx) {
   const stack = [];
   const removed = [];
   for (const i of idx) {
@@ -188,7 +189,7 @@ const stackBlock = (stack) => {
   return stackLines.length ? ['', 'Stack doğrulaması:', '', '```powershell', ...stackLines, '```'] : [];
 };
 
-// Kitin yazdığı satır: bugünkü blok ya da bloğun geçmişteki herhangi bir sürümü (metin değişince eski proje elle değişmiş sayılmaz).
+// Keel’in yazdığı satır: bugünkü blok ya da bloğun geçmişteki herhangi bir sürümü (metin değişince eski proje elle değişmiş sayılmaz).
 function knownLines(block, history) {
   const norm = (l) => l.replace(/\s+/g, ' ').trim();
   return new Set([block, ...history].flatMap((b) => String(b).split(/\r?\n/)).map(norm));
@@ -201,24 +202,24 @@ function extraOf(removed, rewrites, known) {
 }
 
 // agent-conventions biçimi ("Evrensel Çekirdek"): numaralı çekirdek bölümler (## 1. … ## 11.)
-// proje bölümünden önce gelir ve kit kurallarının eski sürümüdür. Dönüşüm: blok başa yerleşir,
+// proje bölümünden önce gelir ve keel kurallarının eski sürümüdür. Dönüşüm: blok başa yerleşir,
 // çekirdek bölümler olduğu gibi dosya sonuna taşınır (proje sahipli içerik), "## Proje Bölümü"
-// ve sonrası olduğu yerde kalır; kit-lite bölümleri (## 2./3./6.) varsa blok metnine çevrilir.
+// ve sonrası olduğu yerde kalır; keel-lite bölümleri (## 2./3./6.) varsa blok metnine çevrilir.
 function isLegacyAgents(text) {
   return /Evrensel Çekirdek/.test(text) || /^## 1\. Oturum Açılışı \(sıralı oku\)/m.test(text);
 }
 
 function convertLegacyAgents(text, block, rewrites, history, parts) {
   const blockHeadings = block.split('\n').filter((l) => HEADING.test(l));
-  const kitIdx = parts.map((p, i) => (p.heading && blockHeadings.includes(p.heading) ? i : -1)).filter((i) => i >= 0);
+  const keelIdx = parts.map((p, i) => (p.heading && blockHeadings.includes(p.heading) ? i : -1)).filter((i) => i >= 0);
   const numbered = (p) => p.heading && /^## \d+\.\s/.test(p.heading);
   const markerIdx = parts.findIndex((p) => p.heading && /proje\s*bölüm/i.test(p.heading));
-  const boundary = markerIdx >= 0 ? markerIdx : (kitIdx.length ? Math.min(...kitIdx) : parts.length);
-  const kitSet = new Set(kitIdx);
-  const coreIdx = parts.map((p, i) => (numbered(p) && !kitSet.has(i) && i < boundary ? i : -1)).filter((i) => i >= 0);
+  const boundary = markerIdx >= 0 ? markerIdx : (keelIdx.length ? Math.min(...keelIdx) : parts.length);
+  const keelSet = new Set(keelIdx);
+  const coreIdx = parts.map((p, i) => (numbered(p) && !keelSet.has(i) && i < boundary ? i : -1)).filter((i) => i >= 0);
   const coreSet = new Set(coreIdx);
 
-  const { stack, removed } = kitSectionScan(parts, kitIdx);
+  const { stack, removed } = keelSectionScan(parts, keelIdx);
   const extra = extraOf(removed, rewrites, knownLines(block, history));
 
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
@@ -226,7 +227,7 @@ function convertLegacyAgents(text, block, rewrites, history, parts) {
   out.push(...parts[0].lines);
   out.push(...block.split('\n'), ...stackBlock(stack), '');
   parts.forEach((p, i) => {
-    if (i === 0 || kitSet.has(i) || coreSet.has(i)) return;
+    if (i === 0 || keelSet.has(i) || coreSet.has(i)) return;
     out.push(...p.lines);
   });
   for (const i of coreIdx) out.push(...parts[i].lines);
@@ -236,7 +237,7 @@ function convertLegacyAgents(text, block, rewrites, history, parts) {
 }
 
 // Eski AGENTS.md'yi yönetilen bloklu biçime çevirir. Döner: { text, extra } ya da null (başlıklar yok).
-// extra: eski kit bölümlerinde olup yeni blokta karşılığı olmayan satırlar (projeye özgü olabilir).
+// extra: eski keel bölümlerinde olup yeni blokta karşılığı olmayan satırlar (projeye özgü olabilir).
 export function convertAgents(text, block, rewrites = [], history = []) {
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const src = text.replace(/\r\n/g, '\n');
@@ -248,7 +249,7 @@ export function convertAgents(text, block, rewrites = [], history = []) {
     return null;
   }
 
-  const { stack, removed } = kitSectionScan(parts, idx);
+  const { stack, removed } = keelSectionScan(parts, idx);
   const known = knownLines(block, history);
   const extra = extraOf(removed, rewrites, known);
 
@@ -270,22 +271,22 @@ export function convertAgents(text, block, rewrites = [], history = []) {
 function readCard(target) {
   const file = path.join(target, 'agent.config.json');
   if (!existsSync(file)) return null;
-  try { return JSON.parse(readText(file)); } catch { return null; }
+  try { return normalizeCard(JSON.parse(readText(file))); } catch { return null; }
 }
 
 // Geriye dönük kilit ve AGENTS.md dönüşümünün planı (diske yazmaz).
-export async function planAdopt(kitRoot, target, { git = true } = {}) {
+export async function planAdopt(keelRoot, target, { git = true } = {}) {
   if (!existsSync(target)) throw Object.assign(new Error(`klasör yok: ${target}`), { exitCode: 2 });
   const card = readCard(target);
-  if (!card) throw Object.assign(new Error(`agent.config.json yok ya da okunamıyor — kitle kurulmamış proje; hizalama: node <kit>/scripts/kit.mjs init "<Ad>" --path "${target}" --align`), { exitCode: 2 });
-  if (card.kind === 'kit') throw Object.assign(new Error(`hedef bir kit (kind=kit); adopt projeler içindir: ${target}`), { exitCode: 2 });
-  if (readLock(target)) throw Object.assign(new Error(`proje zaten kilitli; yükseltme: node <kit>/scripts/kit.mjs upgrade "${target}"`), { exitCode: 2 });
+  if (!card) throw Object.assign(new Error(`agent.config.json yok ya da okunamıyor — Keel’le kurulmamış proje; hizalama: node <keel>/scripts/keel.mjs init "<Ad>" --path "${target}" --align`), { exitCode: 2 });
+  if (card.kind === 'keel') throw Object.assign(new Error(`hedef bir keel (kind=keel); adopt projeler içindir: ${target}`), { exitCode: 2 });
+  if (readLock(target)) throw Object.assign(new Error(`proje zaten kilitli; yükseltme: node <keel>/scripts/keel.mjs upgrade "${target}"`), { exitCode: 2 });
 
   const profile = card.profile === 'full' || (!card.profile && Array.isArray(card.templates) && card.templates.includes('project-agents')) ? 'full' : 'lite';
-  const payload = loadPayload(kitRoot);
+  const payload = loadPayload(keelRoot);
   const lite = profile === 'lite';
   const rewrites = lite ? pathRewrites(payload) : [];
-  const manifest = buildManifest(kitRoot, { profile, git });
+  const manifest = buildManifest(keelRoot, { profile, git });
   const retired = lite ? (payload.lite.retired ?? {}) : {};
   const cache = new Map();
   const files = {};
@@ -297,33 +298,33 @@ export async function planAdopt(kitRoot, target, { git = true } = {}) {
     const buf = readFileSync(abs);
     const hash = sha256(buf);
     if (owner === 'seed') { files[loc] = { sha256: hash, owner: 'seed' }; return; }
-    const known = historyHashes(kitRoot, src, { lite, rewrites, cache });
+    const known = historyHashes(keelRoot, src, { lite, rewrites, cache });
     // Yalnız satır sonu farkı olan eski kopya da "dokunulmamış" sayılır (EOL-normalize hash eşleşmesi).
-    if (known.has(hash) || known.has(sha256(eolNorm(buf)))) files[loc] = { sha256: hash, owner: 'kit' };
+    if (known.has(hash) || known.has(sha256(eolNorm(buf)))) files[loc] = { sha256: hash, owner: 'keel' };
     else {
       unknown.push(loc);
-      if (loc in retired) manual.push(manualFor(target, loc, retired, 'eski düzendeki kit kopyası kitin hiçbir sürümüyle aynı değil'));
+      if (loc in retired) manual.push(manualFor(target, loc, retired, 'eski düzendeki keel kopyası Keel’in hiçbir sürümüyle aynı değil'));
     }
   };
   for (const [rel, entry] of Object.entries(manifest.files)) consider(rel, entry.source ?? rel, entry.owner);
-  for (const old of Object.keys(retired)) consider(old, old, 'kit');
-  // Kitin artık taşımadığı eski kit dosyaları (ör. scripts/_lib.ps1, kaldırılmış sarmalayıcılar): yolu kitin
-  // Git geçmişinde varsa ve baytı oradaki bir sürümle aynıysa kilide kit malı girer, yükseltme siler (ADR 0020).
+  for (const old of Object.keys(retired)) consider(old, old, 'keel');
+  // Keel’in artık taşımadığı eski keel dosyaları (ör. scripts/_lib.ps1, kaldırılmış sarmalayıcılar): yolu Keel’in
+  // Git geçmişinde varsa ve baytı oradaki bir sürümle aynıysa kilide keel malı girer, yükseltme siler (ADR 0020).
   // Geçmişte olup elle değiştirilmişse korunur ve manual yazılır; geçmişte olmayan dosya projenindir.
-  for (const loc of obsoleteCandidates(kitRoot, target, profile === 'full' ? payload.full.dirs : ['scripts'])) {
+  for (const loc of obsoleteCandidates(keelRoot, target, profile === 'full' ? payload.full.dirs : ['scripts'])) {
     if (files[loc] || manifest.files[loc] || loc in retired) continue;
-    if (!kitHistoryHas(kitRoot, loc)) continue;
+    if (!keelHistoryHas(keelRoot, loc)) continue;
     const before = unknown.length;
-    consider(loc, loc, 'kit');
-    if (unknown.length > before) manual.push(manualFor(target, loc, retired, 'kitin eski sürümündeki dosya, kit artık taşımıyor ama elle değiştirilmiş — gerekmiyorsa sil'));
+    consider(loc, loc, 'keel');
+    if (unknown.length > before) manual.push(manualFor(target, loc, retired, 'Keel’in eski sürümündeki dosya, keel artık taşımıyor ama elle değiştirilmiş — gerekmiyorsa sil'));
   }
 
-  const version = /^\d+\.\d+\.\d+/.test(String(card.kitVersion ?? '')) ? String(card.kitVersion).trim() : '0.0.0';
+  const version = /^\d+\.\d+\.\d+/.test(String(card.keelVersion ?? '')) ? String(card.keelVersion).trim() : '0.0.0';
   const answers = {};
   for (const k of ['name', 'slug', 'stack']) if (card[k]) answers[k] = card[k];
   const lock = {
     schema: 1,
-    kit: { name: manifest.kit.name, version, commit: null },
+    keel: { name: manifest.keel.name, version, commit: null },
     profile,
     answers,
     files: Object.fromEntries(Object.keys(files).sort().map((k) => [k, files[k]])),
@@ -338,12 +339,12 @@ export async function planAdopt(kitRoot, target, { git = true } = {}) {
     let found;
     try { found = findBlock(text); } catch (e) { manual.push({ path: 'AGENTS.md', reason: e.message }); found = undefined; }
     if (found === null) {
-      const conv = convertAgents(text, kitBlock(kitRoot), rewrites, blockHistory(kitRoot));
-      if (!conv) manual.push({ path: 'AGENTS.md', reason: 'kit bölümlerinin başlıkları bulunamadı; yönetilen bloğu elle ekle (metin: <kit>/payload/lite/agents-block.md.tpl)' });
+      const conv = convertAgents(text, keelBlock(keelRoot), rewrites, blockHistory(keelRoot));
+      if (!conv) manual.push({ path: 'AGENTS.md', reason: 'keel bölümlerinin başlıkları bulunamadı; yönetilen bloğu elle ekle (metin: <keel>/payload/lite/agents-block.md.tpl)' });
       else {
         agents = { text: conv.text, backup: conv.extra.length ? text : null, extra: conv.extra };
         if (conv.extra.length) {
-          manual.push({ path: 'AGENTS.md', reason: `eski kit bölümlerinde kit metninde olmayan ${conv.extra.length} satır vardı; eski metin AGENTS.md${KIT_OLD} — projeye özgü olanı bloğun dışına taşı, sonra AGENTS.md${KIT_OLD} dosyasını sil` });
+          manual.push({ path: 'AGENTS.md', reason: `eski keel bölümlerinde keel metninde olmayan ${conv.extra.length} satır vardı; eski metin AGENTS.md${KEEL_OLD} — projeye özgü olanı bloğun dışına taşı, sonra AGENTS.md${KEEL_OLD} dosyasını sil` });
         }
       }
     }
@@ -351,27 +352,27 @@ export async function planAdopt(kitRoot, target, { git = true } = {}) {
   return { target, profile, lock, unknown, manual, agents };
 }
 
-export async function adoptProject(kitRoot, target, { dryRun = false, git = true, check = true, allowDirty = false } = {}) {
-  const adopt = await planAdopt(kitRoot, target, { git });
+export async function adoptProject(keelRoot, target, { dryRun = false, git = true, check = true, allowDirty = false } = {}) {
+  const adopt = await planAdopt(keelRoot, target, { git });
   if (!dryRun) {
     if (adopt.agents) {
-      if (adopt.agents.backup !== null) writeFileSync(path.join(target, 'AGENTS.md' + KIT_OLD), adopt.agents.backup);
+      if (adopt.agents.backup !== null) writeFileSync(path.join(target, 'AGENTS.md' + KEEL_OLD), adopt.agents.backup);
       writeFileSync(path.join(target, 'AGENTS.md'), adopt.agents.text);
     }
     writeLock(target, adopt.lock);
   }
-  const plan = await planUpgrade(kitRoot, target, { git, lock: adopt.lock, agentsText: dryRun && adopt.agents ? adopt.agents.text : null });
+  const plan = await planUpgrade(keelRoot, target, { git, lock: adopt.lock, agentsText: dryRun && adopt.agents ? adopt.agents.text : null });
   if (!dryRun) {
-    await applyUpgrade(kitRoot, plan, { allowDirty });
-    if (check) plan.check = checkAfterUpgrade(kitRoot, target, { profile: plan.profile, skip: (rel) => plan._internal.manifest.files[rel]?.owner === 'kit' });
+    await applyUpgrade(keelRoot, plan, { allowDirty });
+    if (check) plan.check = checkAfterUpgrade(keelRoot, target, { profile: plan.profile, skip: (rel) => plan._internal.manifest.files[rel]?.owner === 'keel' });
   }
   return { adopt, plan };
 }
 
-export async function runAdoptCli({ kitRoot, target, dryRun, asJson, allowDirty = false }) {
-  if (!target) { console.error('adopt: proje klasörü gerekli — node scripts/kit.mjs adopt <proje> [--dry-run]'); return 2; }
+export async function runAdoptCli({ keelRoot, target, dryRun, asJson, allowDirty = false }) {
+  if (!target) { console.error('adopt: proje klasörü gerekli — node scripts/keel.mjs adopt <proje> [--dry-run]'); return 2; }
   let r;
-  try { r = await adoptProject(kitRoot, target, { dryRun, allowDirty }); }
+  try { r = await adoptProject(keelRoot, target, { dryRun, allowDirty }); }
   catch (e) { console.error(`adopt: ${e.message}`); return e.exitCode ?? 2; }
   const { adopt, plan } = r;
   if (asJson) {
@@ -380,9 +381,9 @@ export async function runAdoptCli({ kitRoot, target, dryRun, asJson, allowDirty 
     return 0;
   }
   console.log(`adopt: ${target}`);
-  console.log(`  geriye dönük kilit: kit ${adopt.lock.kit.version} · ${adopt.profile} · ${Object.keys(adopt.lock.files).length} dosya tanındı`);
-  for (const p of adopt.unknown) console.log(`  [tanınmadı] ${p} — kitin hiçbir sürümüyle aynı değil; ezilmez`);
-  if (adopt.agents) console.log('  [blok] AGENTS.md kit bölümleri yönetilen bloğa çevrildi');
+  console.log(`  geriye dönük kilit: keel ${adopt.lock.keel.version} · ${adopt.profile} · ${Object.keys(adopt.lock.files).length} dosya tanındı`);
+  for (const p of adopt.unknown) console.log(`  [tanınmadı] ${p} — Keel’in hiçbir sürümüyle aynı değil; ezilmez`);
+  if (adopt.agents) console.log('  [blok] AGENTS.md keel bölümleri yönetilen bloğa çevrildi');
   for (const m of adopt.manual) console.log(`  [manual] ${m.path} — ${m.reason}`);
   printPlan(plan, { dryRun });
   printCheck(plan.check);

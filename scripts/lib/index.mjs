@@ -56,8 +56,8 @@ function walk(dir, re, out = []) {
   return out;
 }
 
-// kit.mjs yardım metninden komut listesi: "  ad   iş (seçenekler)" satırı; seçenek parantezi ve [kit] etiketi atılır.
-function kitCommands(cli) {
+// keel.mjs yardım metninden komut listesi: "  ad   iş (seçenekler)" satırı; seçenek parantezi ve [keel] etiketi atılır.
+function keelCommands(cli) {
   if (!existsSync(cli)) return [];
   const text = readText(cli);
   const start = text.indexOf('komutlar:');
@@ -133,11 +133,11 @@ export function buildIndex(root) {
     teams.push({ name: d, title: h1(text), members: [...new Set(members)].join(', '), own: own.join(', ') });
   }
 
-  // Komut klasörü: üretilen projede .agents/bin (ADR 0016), kit deposunda scripts.
-  const bin = existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts';
-  // Komutlar tek girişten (kit.mjs) okunur: yardım metnindeki "  <komut>  <iş>" satırları. Aynı adlı .ps1
+  // Komut klasörü: üretilen projede .agents/bin (ADR 0016), keel deposunda scripts.
+  const bin = existsSync(path.join(root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts';
+  // Komutlar tek girişten (keel.mjs) okunur: yardım metnindeki "  <komut>  <iş>" satırları. Aynı adlı .ps1
   // dosyaları yalnız Windows sarmalayıcısıdır, dizine ayrı satır olarak girmez (ADR 0020).
-  const scripts = kitCommands(path.join(root, bin, 'kit.mjs'));
+  const scripts = keelCommands(path.join(root, bin, 'keel.mjs'));
 
   const docs = [];
   for (const group of ['docs', 'research']) {
@@ -165,8 +165,8 @@ export function buildIndex(root) {
   const L = [];
   const add = (s = '') => L.push(s);
   add('# INDEX — ' + indexName); add();
-  add('> Otomatik üretildi: `node ' + bin + '/kit.mjs index` · Sürüm `' + version + '` · **elle düzenlenmez**.');
-  add('> Güncellik kapısı: `node ' + bin + '/kit.mjs index --check` (0 = güncel, 1 = bayat).'); add();
+  add('> Otomatik üretildi: `node ' + bin + '/keel.mjs index` · Sürüm `' + version + '` · **elle düzenlenmez**.');
+  add('> Güncellik kapısı: `node ' + bin + '/keel.mjs index --check` (0 = güncel, 1 = bayat).'); add();
   add('## 1. Nerede ne var'); add();
   add('| Aranan | Yer |'); add('|---|---|');
   for (const [a, b] of [['Ajan sözleşmesi', 'AGENTS.md'], ['Canlı durum / açık iş', 'CONTEXT.md'], ['Devir notu', 'docs/handoff.md'], ['Kararlar', 'docs/adr/'],
@@ -178,7 +178,7 @@ export function buildIndex(root) {
   for (const t of templates) add(`| \`${t.id}\` | ${t.title} | \`${t.schema}\` | \`${t.output}\` | ${t.blocks} |`);
   add();
   add("## 3. Skill'ler"); add();
-  add('Tür `.agents/rules/skills.rules`ten gelir: **component** = kitin kendi bileşeni, **capability** = üretilmiş yetenek.'); add();
+  add('Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bileşeni, **capability** = üretilmiş yetenek.'); add();
   const table = (list) => {
     add('| Skill | Ne zaman / ne yapar (ilk 110) | Blok |'); add('|---|---|---:|');
     for (const s of list) {
@@ -190,7 +190,7 @@ export function buildIndex(root) {
     add();
   };
   const comp = skills.filter((s) => s.kind === 'component'), cap = skills.filter((s) => s.kind === 'capability');
-  add(`### 3.1 Kit bileşenleri (${comp.length})`); add(); table(comp);
+  add(`### 3.1 Keel bileşenleri (${comp.length})`); add(); table(comp);
   add(`### 3.2 Üretilen yetenekler (${cap.length})`); add(); table(cap);
   const undef = skills.filter((s) => s.kind !== 'component' && s.kind !== 'capability');
   if (undef.length) { add(`### 3.3 Tanımsız (${undef.length})`); add(); table(undef); }
@@ -200,7 +200,7 @@ export function buildIndex(root) {
   add();
   add('## 5. Komutlar'); add();
   add('| Komut | İş |'); add('|---|---|');
-  for (const s of scripts) add(`| \`node ${bin}/kit.mjs ${s.name}\` | ${s.purpose} |`);
+  for (const s of scripts) add(`| \`node ${bin}/keel.mjs ${s.name}\` | ${s.purpose} |`);
   add();
   add('## 6. Dokümanlar'); add();
   add('| Yol | Başlık |'); add('|---|---|');
@@ -220,7 +220,7 @@ export function buildIndex(root) {
   for (const [n, p] of [['Sözleşme', 'AGENTS.md'], ['Durum', 'CONTEXT.md'], ['Devir notu', 'docs/handoff.md'], ['Değişiklik kaydı', 'CHANGELOG.md'],
     ['Denetim kuralları', '.agents/rules/audit.rules'], ['Terminoloji', '.agents/rules/terminology.md'], ['Şablonlar', 'templates'], ['Şemalar', '.agents/schemas'],
     ['Komutlar', bin], ["Skill'ler", 'skills'], ['Ekipler', 'teams'], ['Personalar', '.agents/personas'], ['İş akışı', '.agents/workflows/lifecycle.md'],
-    ['Designer', 'designer/DESIGNER.md'], ['Dizin', 'INDEX.md'], ['CI', '.github/workflows/verify.yml'], ['MCP sunucusu', 'mcp/kit-server.mjs'],
+    ['Designer', 'designer/DESIGNER.md'], ['Dizin', 'INDEX.md'], ['CI', '.github/workflows/verify.yml'], ['MCP sunucusu', 'mcp/keel-server.mjs'],
     ['Hook (Claude Code)', '.claude/settings.json'], ['Steering (Kiro)', '.kiro/steering'], ['Rules (Cursor)', '.cursor/rules'],
     ['Instructions (Copilot)', '.github/copilot-instructions.md'], ['Context (Gemini)', 'GEMINI.md']]) {
     let state = existsSync(path.join(root, p)) || p === 'INDEX.md' ? 'var' : required.has(p) ? 'eksik' : 'yok — gerekmez';
@@ -237,7 +237,7 @@ export function buildIndex(root) {
   };
 }
 
-// node kit.mjs index [--root] [--check] [--json] [--out INDEX.md] — 0 güncel/yazıldı, 1 bayat.
+// node keel.mjs index [--root] [--check] [--json] [--out INDEX.md] — 0 güncel/yazıldı, 1 bayat.
 export function runIndexCli({ root, check = false, asJson = false, out = 'INDEX.md' }) {
   const { markdown, summary } = buildIndex(root);
   if (asJson) { process.stdout.write(JSON.stringify(summary) + '\n'); return 0; }
@@ -247,7 +247,7 @@ export function runIndexCli({ root, check = false, asJson = false, out = 'INDEX.
     // Satır sonu platforma göre (os.EOL) değişir; Windows'ta üretilen dizin Linux'ta da güncel sayılır.
     const eol = (s) => s.replace(/\r\n/g, '\n');
     if (eol(existing) === eol(markdown)) { console.log('INDEX: güncel'); return 0; }
-    console.log(`INDEX: BAYAT — \`node ${existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts'}/kit.mjs index\` çalıştır ve commit et.`);
+    console.log(`INDEX: BAYAT — \`node ${existsSync(path.join(root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts'}/keel.mjs index\` çalıştır ve commit et.`);
     return 1;
   }
   writeFileSync(outPath, markdown);

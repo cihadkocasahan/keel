@@ -7,11 +7,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = (...args) => spawnSync(process.execPath, [path.join(kit, 'scripts/kit.mjs'), ...args], { encoding: 'utf8' });
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const cli = (...args) => spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), ...args], { encoding: 'utf8' });
 
 function withTemp(fn) {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'kit-retro-'));
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'keel-retro-'));
   try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
@@ -72,7 +72,7 @@ test('boş proje: öneri sağlıklı; --run-checks doc-check ve verify bulgular�
   assert.deepEqual(clean.recommendations, ['Belirgin tekrarlayan anomali yok; oturum ve dogrulama disiplini saglikli.']);
 
   mkdirSync(path.join(root, 'scripts'));
-  writeFileSync(path.join(root, 'scripts/kit.mjs'), '');
+  writeFileSync(path.join(root, 'scripts/keel.mjs'), '');
   writeFileSync(path.join(root, 'README.md'), '- `scripts/hayali.ps1`\n');
   const live = JSON.parse(cli('session-retro', `--root=${root}`, '--json', '--run-checks').stdout);
   assert.ok(live.liveFindings.includes('[HAYALI/KIRIK REF] README.md -> scripts/hayali.ps1 (diskte yok)'));

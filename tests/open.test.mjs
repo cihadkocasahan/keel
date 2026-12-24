@@ -1,4 +1,4 @@
-// open.test.mjs — `kit.mjs open` skill seçimi ve rapor alanları (PowerShell gerekmez).
+// open.test.mjs — `keel.mjs open` skill seçimi ve rapor alanları (PowerShell gerekmez).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -19,14 +19,14 @@ test('stack ve görev sözcüğü eşleşen skill seçilir', () => {
 });
 
 test('uyan yoksa rapor "Skill: yok" der, uydurmaz', () => {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'kit-open-'));
-  const home = mkdtempSync(path.join(os.tmpdir(), 'kit-home-'));
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'keel-open-'));
+  const home = mkdtempSync(path.join(os.tmpdir(), 'keel-home-'));
   try {
     mkdirSync(path.join(dir, '.agents/rules'), { recursive: true });
     writeFileSync(path.join(dir, '.agents/rules/audit.rules'), 'R01\tFAIL\tfile-exists\tAGENTS.md\t\tyok\n');
     writeFileSync(path.join(dir, 'AGENTS.md'), '# a\n');
     writeFileSync(path.join(dir, 'CONTEXT.md'), '# c\n- **Sıradaki adım:** testleri yaz\n\n## Açık sorular\n\n- [?] müşteri kim\n');
-    writeFileSync(path.join(dir, 'agent.config.json'), JSON.stringify({ kind: 'project', profile: 'lite', stack: 'py', kitVersion: '0.0.0' }));
+    writeFileSync(path.join(dir, 'agent.config.json'), JSON.stringify({ kind: 'project', profile: 'lite', stack: 'py', keelVersion: '0.0.0' }));
     const r = open(dir, { task: 'Dockerfile ekle', env: {}, home });
     assert.equal(r.stack, 'py');
     assert.equal(r.skills.matches.length, 0);
@@ -40,14 +40,14 @@ test('uyan yoksa rapor "Skill: yok" der, uydurmaz', () => {
 });
 
 test('bayat aktif oturum open raporunda karar istemiyle listelenir (Q-007)', () => {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'kit-open-'));
-  const home = mkdtempSync(path.join(os.tmpdir(), 'kit-home-'));
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'keel-open-'));
+  const home = mkdtempSync(path.join(os.tmpdir(), 'keel-home-'));
   try {
     mkdirSync(path.join(dir, '.agents/rules'), { recursive: true });
     writeFileSync(path.join(dir, '.agents/rules/audit.rules'), 'R01\tFAIL\tfile-exists\tAGENTS.md\t\tyok\n');
     writeFileSync(path.join(dir, 'AGENTS.md'), '# a\n');
     writeFileSync(path.join(dir, 'CONTEXT.md'), '# c\n');
-    writeFileSync(path.join(dir, 'agent.config.json'), JSON.stringify({ kind: 'project', profile: 'lite', stack: 'py', kitVersion: '0.0.0' }));
+    writeFileSync(path.join(dir, 'agent.config.json'), JSON.stringify({ kind: 'project', profile: 'lite', stack: 'py', keelVersion: '0.0.0' }));
     const old = new Date(Date.now() - 10 * 3600e3).toISOString();
     const now = new Date().toISOString();
     writeFileSync(path.join(dir, '.agents/sessions.json'), JSON.stringify({ schema: 1, sessions: [
@@ -67,8 +67,8 @@ test('bayat aktif oturum open raporunda karar istemiyle listelenir (Q-007)', () 
 });
 
 test('aynı ad iki dizinde varsa proje skill kazanır', () => {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'kit-open-'));
-  const home = mkdtempSync(path.join(os.tmpdir(), 'kit-home-'));
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'keel-open-'));
+  const home = mkdtempSync(path.join(os.tmpdir(), 'keel-home-'));
   try {
     for (const [base, desc] of [[path.join(dir, 'skills'), 'proje sürümü'], [path.join(home, '.agents/skills'), 'global sürüm']]) {
       mkdirSync(path.join(base, 'x'), { recursive: true });

@@ -9,16 +9,16 @@ import { scanProject, runKesif } from '../scripts/lib/kesif.mjs';
 import { loadCapabilities, pendingSuggestions } from '../scripts/lib/capabilities.mjs';
 import { runAgentCli } from '../scripts/lib/agent.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = path.join(kit, 'scripts/kit.mjs');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const cli = path.join(keel, 'scripts/kit.mjs');
 
 function withTemp(fn) {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'kit-kesif-'));
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'keel-kesif-'));
   try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 const write = (root, rel, text) => { const p = path.join(root, rel); mkdirSync(path.dirname(p), { recursive: true }); writeFileSync(p, text); };
 const project = (root, { team = false, workflow = true } = {}) => {
-  write(root, 'agent.config.json', JSON.stringify({ kind: 'project', profile: 'lite', kitVersion: '0.47.0' }));
+  write(root, 'agent.config.json', JSON.stringify({ kind: 'project', profile: 'lite', keelVersion: '0.47.0' }));
   if (workflow) write(root, '.agents/project-workflow.json', JSON.stringify({
     schema: 1, stack: 'rust',
     team: team ? 'teams/x/TEAM.md' : '',
@@ -39,23 +39,23 @@ test('tarama: ekip yok + bağımsız inceleme → team önerisi, kanıtla', () =
 test('tarama: ekip tanımlıysa team önerisi yok; workflow yoksa da yok', () => withTemp((root) => {
   project(root, { team: true });
   assert.equal(scanProject(root, { env: {} }).suggestions.filter((s) => s.kind === 'team').length, 0);
-  const bare = mkdtempSync(path.join(os.tmpdir(), 'kit-kesif-'));
+  const bare = mkdtempSync(path.join(os.tmpdir(), 'keel-kesif-'));
   try { assert.equal(scanProject(bare, { env: {} }).suggestions.length, 0, 'kanıtsız dizin sessiz'); }
   finally { rmSync(bare, { recursive: true, force: true }); }
 }));
 
 test('runKesif: capabilities + kuyruk önerisi yazar, ikinci tarama dedup', () => withTemp((root) => {
   project(root);
-  const r1 = runKesif(root, { kitVersion: '0.47.0', env: {} });
+  const r1 = runKesif(root, { keelVersion: '0.47.0', env: {} });
   assert.ok(r1.added.includes('team:' + path.basename(root)));
   const cap = loadCapabilities(root);
-  assert.equal(cap.kitVersion, '0.47.0');
+  assert.equal(cap.keelVersion, '0.47.0');
   assert.ok(cap.scannedAt);
   assert.ok(pendingSuggestions(root).some((e) => e.kind === 'team'));
   const q = readFileSync(path.join(root, '.agents/queue.md'), 'utf8');
   assert.match(q, /\[kesif\] team:/);
   assert.match(q, /kaynak: keşif|keşif/);
-  const r2 = runKesif(root, { kitVersion: '0.47.0', env: {} });
+  const r2 = runKesif(root, { keelVersion: '0.47.0', env: {} });
   assert.equal(r2.added.length, 0, 'ikinci tarama yeni öneri üretmez');
   const q2 = readFileSync(path.join(root, '.agents/queue.md'), 'utf8');
   assert.equal((q2.match(/\[kesif\] team:/g) || []).length, 1, 'kuyrukta tek kayıt');
@@ -63,9 +63,9 @@ test('runKesif: capabilities + kuyruk önerisi yazar, ikinci tarama dedup', () =
 
 test('çözüm: ekip tanımlanınca bekleyen team önerisi kapanır', () => withTemp((root) => {
   project(root);
-  runKesif(root, { kitVersion: '0.47.0', env: {} });
+  runKesif(root, { keelVersion: '0.47.0', env: {} });
   project(root, { team: true });
-  runKesif(root, { kitVersion: '0.47.0', env: {} });
+  runKesif(root, { keelVersion: '0.47.0', env: {} });
   const e = loadCapabilities(root).entries.find((x) => x.kind === 'team');
   assert.equal(e.status, 'kullanildi');
   assert.ok(e.lastUsed);

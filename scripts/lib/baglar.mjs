@@ -1,5 +1,5 @@
 // baglar.mjs — komut bağları (ADR 0043): her komutun skill'i, kapısı ve sonraki adımı tek tabloda.
-// kit.mjs her komuttan önce ve sonra buraya uğrar; ajanın doğru skill'i kendisinin hatırlaması gerekmez:
+// keel.mjs her komuttan önce ve sonra buraya uğrar; ajanın doğru skill'i kendisinin hatırlaması gerekmez:
 //   önce : skill'in kontrol listesi, oturumda bir kez (stderr; --json, --hook ve iç çağrıda susar)
 //   sonra: başarılıysa sonraki adım, oturumda bir kez; komutun izi .agentwork/bag.json dosyasına (git dışı)
 // Yeni komut eklenince buraya satır yazılır: skill ya da neden skill'siz olduğu (`neden`). Eksik satır ve kopuk
@@ -31,7 +31,7 @@ export const BAGLAR = {
   'talimat add': { skill: 'session-openup', kapi: ['talimat'], sessiz: true, sonra: 'kod işiyse sıraya bağla: queue add, queue start' },
   ders: { skill: 'session-close', kapi: ['ders'], sessiz: true },
   queue: { skill: 'odak-sira', kapi: ['sira', 'odak'] },
-  karar: { skill: 'kit-akis', kapi: ['karar', 'kritik'], sessiz: true },
+  karar: { skill: 'keel-akis', kapi: ['karar', 'kritik'], sessiz: true },
   adim: { skill: 'checkpoint-commit', kapi: ['test', 'secim', 'gizli', 'sir', 'kucuk', 'ayrisma', 'hook'], sessiz: true },
   committer: { skill: 'checkpoint-commit', kapi: ['kimlik'], sessiz: true },
   toolbox: { skill: 'arac-disiplini', kapi: ['arac'] },
@@ -46,19 +46,19 @@ export const BAGLAR = {
   verify: { skill: 'audit-triage', sessiz: true },
   'session-retro': { skill: 'audit-triage', sessiz: true },
   conform: { skill: 'uyum-denetimi' },
-  upgrade: { skill: 'kit-upgrade', sonra: 'verify --strict, sonra ayrı bir hizalama commit\'i' },
-  adopt: { skill: 'kit-upgrade' },
-  align: { skill: 'kit-upgrade' },
-  sync: { skill: 'kit-upgrade' },
+  upgrade: { skill: 'keel-upgrade', sonra: 'verify --strict, sonra ayrı bir hizalama commit\'i' },
+  adopt: { skill: 'keel-upgrade' },
+  align: { skill: 'keel-upgrade' },
+  sync: { skill: 'keel-upgrade' },
   'new-skill': { skill: 'skill-uretici' },
   'new-skills': { skill: 'skill-uretici' },
   'extend-skill': { skill: 'skill-uretici' },
-  'new-team': { skill: 'kit-yonetimi' },
-  'new-kit': { skill: 'kit-yonetimi' },
+  'new-team': { skill: 'keel-yonetimi' },
+  'new-keel': { skill: 'keel-yonetimi' },
   'new-template': { skill: 'template-designer' },
   init: { skill: 'project-bootstrap', sonra: 'projede oturum aç; tarif eksikse proje-tarifi' },
-  install: { skill: 'kit-kurulum', sessiz: true },
-  uninstall: { skill: 'kit-kurulum', sessiz: true },
+  install: { skill: 'keel-kurulum', sessiz: true },
+  uninstall: { skill: 'keel-kurulum', sessiz: true },
   manifest: oku('kurulumun iç adımı'),
   lock: oku('kurulumun iç adımı'),
   'workflow-init': oku('kurulumun iç adımı'),
@@ -73,11 +73,11 @@ export const BAGLAR = {
   encoding: oku('yalnız ölçer; kural R12'),
   status: oku('yalnız okur'),
   help: oku('yalnız okur'),
-  'alignment-test': oku('kitin kendi testi'),
-  'flow-test': oku('kitin kendi testi'),
-  'flow-converge': oku('kitin kendi testi'),
-  rebuild: oku('kitin kendi testi'),
-  'production-converge': oku('kitin kendi testi'),
+  'alignment-test': oku('Keel’in kendi testi'),
+  'flow-test': oku('Keel’in kendi testi'),
+  'flow-converge': oku('Keel’in kendi testi'),
+  rebuild: oku('Keel’in kendi testi'),
+  'production-converge': oku('Keel’in kendi testi'),
 };
 
 export const bagOf = (cmd, sub = '') => BAGLAR[`${cmd} ${sub}`] ?? BAGLAR[cmd] ?? null;
@@ -97,7 +97,7 @@ export const readBag = (root) => { try { return JSON.parse(readFileSync(file(roo
 // Döner: komut bitince çağrılacak fonksiyon (rc). Bağlama hiçbir koşulda komutu bozmaz ve durdurmaz.
 export function bind(root, cmd, o = {}, { env = process.env, err = console.error, now = () => new Date().toISOString() } = {}) {
   const none = () => {};
-  const inner = env.KEEL_BAG_IC === '1'; // başka bir kit komutunun ya da git hook'unun çağırdığı komut
+  const inner = env.KEEL_BAG_IC === '1'; // başka bir keel komutunun ya da git hook'unun çağırdığı komut
   env.KEEL_BAG_IC = '1';
   try {
     const sub = String(o._?.[0] ?? '');

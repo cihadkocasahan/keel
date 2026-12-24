@@ -1,7 +1,7 @@
 // discover.mjs — keşif görüşmesi: projenin modundaki karar noktalarını seçenek, bedel ve öneriyle sunar;
 // cevaplar `docs/decisions.md` karar günlüğüne "kim karar verdi" bilgisiyle yazılır.
-//   node scripts/kit.mjs discover [--root <proje>] [--json]               açık karar noktaları (bir turda en çok 4)
-//   node scripts/kit.mjs discover --answers <cevap.json>                   cevapları günlüğe yazar
+//   node scripts/keel.mjs discover [--root <proje>] [--json]               açık karar noktaları (bir turda en çok 4)
+//   node scripts/keel.mjs discover --answers <cevap.json>                   cevapları günlüğe yazar
 // Cevap dosyası: { "decidedBy": "user" | "agent", "answers": { "<soru id>": "<seçenek değeri>" | { "value", "note" } } }
 // "user": kullanıcı seçti (soru aracı ya da numaralı liste). "agent": ajan kendisi seçti; kapsam kararıysa
 // kullanıcıya sonradan sunulmak üzere günlükte işaretli kalır. Algılanabilen bir şey burada sorulmaz.
@@ -12,7 +12,7 @@ import { isoLocal } from './util.mjs';
 
 export const DECISIONS = 'docs/decisions.md';
 export const ROUND_LIMIT = 4;
-const HEADER = '# Karar günlüğü\n\nKeşif görüşmesinin ve sonraki ürün kararlarının kaydı (`kit.mjs discover`). Her karar: soru, seçenekler, seçilen, kim seçti.\n';
+const HEADER = '# Karar günlüğü\n\nKeşif görüşmesinin ve sonraki ürün kararlarının kaydı (`keel.mjs discover`). Her karar: soru, seçenekler, seçilen, kim seçti.\n';
 
 // Günlükte kayıtlı karar kimlikleri → { value, decidedBy }.
 export function readDecisions(root) {
@@ -62,14 +62,14 @@ export function recordDecisions(root, { decidedBy, answers }, opts = {}) {
   return written;
 }
 
-export function runDiscoverCli({ root, answers = '', asJson = false, kitRoot = null, log = console.log, err = console.error }) {
+export function runDiscoverCli({ root, answers = '', asJson = false, keelRoot = null, log = console.log, err = console.error }) {
   try {
     if (answers) {
       const data = JSON.parse(readFileSync(path.resolve(answers), 'utf8').replace(/^﻿/, ''));
-      const w = recordDecisions(root, data, { kitRoot });
+      const w = recordDecisions(root, data, { keelRoot });
       log(`discover: ${w.length} karar ${DECISIONS} dosyasına yazıldı${w.length ? ` (${w.join(', ')})` : ''}`);
     }
-    const st = openQuestions(root, { kitRoot });
+    const st = openQuestions(root, { keelRoot });
     if (asJson) { process.stdout.write(JSON.stringify({ ...st, round: st.open.slice(0, ROUND_LIMIT) }, null, 2) + '\n'); return 0; }
     log(`Keşif: mod ${st.mode} · ${st.all} karar noktası · ${st.decided} karar verildi · ${st.open.length} açık`);
     if (st.agentDecided.length) log(`  Ajanın kendi verdiği kararlar (kullanıcıya sun): ${st.agentDecided.join(', ')}`);
@@ -79,7 +79,7 @@ export function runDiscoverCli({ root, answers = '', asJson = false, kitRoot = n
     });
     if (st.open.length > ROUND_LIMIT) log(`  … ${st.open.length - ROUND_LIMIT} soru sonraki turda`);
     if (!st.open.length) log('  Açık karar noktası yok; plan dilimlere bölünebilir.');
-    else log('  Sor: Claude Code\'da yapılandırılmış soru aracıyla, diğer ajanlarda numaralı listeyle. Cevap: kit.mjs discover --answers <dosya>');
+    else log('  Sor: Claude Code\'da yapılandırılmış soru aracıyla, diğer ajanlarda numaralı listeyle. Cevap: keel.mjs discover --answers <dosya>');
     return 0;
   } catch (e) { err(`discover: ${e.message}`); return 2; }
 }

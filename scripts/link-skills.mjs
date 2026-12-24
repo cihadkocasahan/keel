@@ -1,10 +1,10 @@
-// link-skills.mjs — kit/proje `skills/` klasörünü platformların okuduğu dizinlere köprüler.
+// link-skills.mjs — keel/proje `skills/` klasörünü platformların okuduğu dizinlere köprüler.
 // PowerShell GEREKMEZ; Windows (junction), Linux ve macOS (symlink) üzerinde çalışır.
 // Kopya yok: tek kaynak `skills/` kalır (ADR 0001). Var olan GERÇEK dizine dokunmaz. Kurulum ve `upgrade`
 // köprüleri kendisi kurar (scripts/lib/tools.mjs, ADR 0018); bu betik elle kurmak içindir.
 //
 //   node scripts/link-skills.mjs                       # bu klasör
-//   node scripts/link-skills.mjs --project <klasör>    # başka proje/kit
+//   node scripts/link-skills.mjs --project <klasör>    # başka proje/keel
 //   node scripts/link-skills.mjs --targets agents,claude,kiro   (varsayılan: üçü)
 //   node scripts/link-skills.mjs --dry-run
 //

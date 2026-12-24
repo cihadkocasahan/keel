@@ -8,10 +8,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { conform, rustReleaseFindings } from '../scripts/lib/conform.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (rel) => readFileSync(path.join(kit, rel), 'utf8');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (rel) => readFileSync(path.join(keel, rel), 'utf8');
 function withTmp(fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-rel-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-rel-'));
   return Promise.resolve(fn(tmp)).finally(() => rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 }
 const put = (root, rel, text) => { const f = path.join(root, rel); mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, text); };
@@ -52,21 +52,21 @@ test('Tauri: profil src-tauri/Cargo.toml içinde aranır', () => withTmp((root) 
   assert.deepEqual(rustReleaseFindings(root), []);
 }));
 
-test('conform: release bulgusu verilir, conformSkip ile bilinçli olarak kapatılır; kit kökünde yok', () => withTmp((root) => {
+test('conform: release bulgusu verilir, conformSkip ile bilinçli olarak kapatılır; keel kökünde yok', () => withTmp((root) => {
   put(root, 'Cargo.toml', PKG);
   put(root, 'src/main.rs', 'fn main() {}\n');
   put(root, 'agent.config.json', JSON.stringify({ kind: 'project', name: 'a' }));
   assert.ok(conform(root).findings.some((f) => f.kind === 'release'));
   put(root, 'agent.config.json', JSON.stringify({ kind: 'project', name: 'a', conformSkip: ['release'] }));
   assert.ok(!conform(root).findings.some((f) => f.kind === 'release'));
-  assert.ok(!conform(kit).findings.some((f) => f.kind === 'release'));
+  assert.ok(!conform(keel).findings.some((f) => f.kind === 'release'));
 }));
 
-test('kit: release-boyut temel pakette, kayıtlı, stack skill\'leri ona yönlendirir, bedelleri yazar', () => {
+test('keel: release-boyut temel pakette, kayıtlı, stack skill\'leri ona yönlendirir, bedelleri yazar', () => {
   const payload = JSON.parse(read('payload/payload.json'));
   assert.ok(payload.lite.packs.base.includes('release-boyut'));
   assert.match(read('.agents/rules/skills.rules'), /^release-boyut\tcapability\t/m);
-  assert.match(read('skills/kit-akis/SKILL.md'), /`release-boyut`/);
+  assert.match(read('skills/keel-akis/SKILL.md'), /`release-boyut`/);
   for (const s of ['rust-core', 'go-core', 'typescript-core', 'flutter-core']) assert.match(read(`skills/${s}/SKILL.md`), /release-boyut/, s);
   const skill = read('skills/release-boyut/SKILL.md');
   for (const k of ['codegen-units = 1', 'cargo bloat', 'panic = "abort"', 'catch_unwind', 'InvariantGlobalization', 'PublishTrimmed', '-trimpath', '--split-debug-info', 'nsis', 'UPX']) assert.ok(skill.includes(k), k);

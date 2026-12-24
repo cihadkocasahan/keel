@@ -2,9 +2,9 @@
 # Kullanım:
 #   .\scripts\init-project.ps1 -Name "Sipariş Servisi" -Path D:\projects\siparis-servisi -Profile lite -Stack rust -InitGit
 #   .\scripts\init-project.ps1 -Name "Sipariş Servisi" -Profile full -NonInteractive
-# Varsayılan profil lite. Uygulama Node'dadır: node scripts/kit.mjs init (ADR 0015/0016). -Path ve -Answers göreli
-# verilirse kit köküne göre çözülür. -Path yoksa lite kitin yanındaki <slug> klasörünü (etkileşimliyse sorar), full
-# kit içindeki projects/<slug> klasörünü kullanır. Hedef zaten projeyse (agent.config.json) kayıpsız hizalanır.
+# Varsayılan profil lite. Uygulama Node'dadır: node scripts/keel.mjs init (ADR 0015/0016). -Path ve -Answers göreli
+# verilirse Keel köküne göre çözülür. -Path yoksa lite Keel’in yanındaki <slug> klasörünü (etkileşimliyse sorar), full
+# Keel içindeki projects/<slug> klasörünü kullanır. Hedef zaten projeyse (agent.config.json) kayıpsız hizalanır.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true, Position = 0)]
@@ -30,13 +30,13 @@ param(
     [switch]$RecordAlignment
 )
 
-# Uygulama: node scripts/kit.mjs init (scripts/lib/init.mjs → runInitCommand). Bu betik yalnız argümanları aktarır.
+# Uygulama: node scripts/keel.mjs init (scripts/lib/init.mjs → runInitCommand). Bu betik yalnız argümanları aktarır.
 $root = Split-Path -Parent $PSScriptRoot
-function Get-KitPath([string]$p) { if ([System.IO.Path]::IsPathRooted($p)) { $p } else { Join-Path $root $p } }
+function Get-KeelPath([string]$p) { if ([System.IO.Path]::IsPathRooted($p)) { $p } else { Join-Path $root $p } }
 $arguments = @('init', $Name, ('--profile=' + $Profile), ('--stack=' + $Stack), '--align-if-project')
-if ($Path) { $arguments += ('--path=' + (Get-KitPath $Path)) }
+if ($Path) { $arguments += ('--path=' + (Get-KeelPath $Path)) }
 elseif ($Profile -eq 'full') { $arguments += ('--destination=' + (Join-Path $root 'projects')) }
-if ($Answers) { $arguments += ('--answers=' + (Get-KitPath $Answers)) }
+if ($Answers) { $arguments += ('--answers=' + (Get-KeelPath $Answers)) }
 if ($InitGit) { $arguments += '--git' }
 if ($Force) { $arguments += '--force' }
 if ($WithDocs) { $arguments += '--docs' }
@@ -48,7 +48,7 @@ if (-not $node) {
     Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
     exit 2
 }
-$cli = Join-Path $PSScriptRoot 'kit.mjs'
+$cli = Join-Path $PSScriptRoot 'keel.mjs'
 
 # Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
 [Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath

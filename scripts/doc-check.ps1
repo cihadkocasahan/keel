@@ -10,8 +10,8 @@ param(
     [switch]$Strict
 )
 
-# Uygulama: node scripts/kit.mjs doc-check (scripts/lib/doc-check.mjs). Bu betik yalnız argümanları aktarır.
-# Kök verilmezse kit.mjs kendi yerinden bulur (scripts/ veya .agents/bin/).
+# Uygulama: node scripts/keel.mjs doc-check (scripts/lib/doc-check.mjs). Bu betik yalnız argümanları aktarır.
+# Kök verilmezse keel.mjs kendi yerinden bulur (scripts/ veya .agents/bin/).
 $arguments = @('doc-check')
 if (-not [string]::IsNullOrWhiteSpace($Path)) { $arguments += "--root=$Path" }
 if ($Strict) { $arguments += '--strict' }
@@ -21,7 +21,7 @@ if (-not $node) {
     Write-Host '[ENGEL] Bu araç Node.js ister (ADR 0015). Node 18 veya üstünü kurun.' -ForegroundColor Red
     exit 2
 }
-$cli = Join-Path $PSScriptRoot 'kit.mjs'
+$cli = Join-Path $PSScriptRoot 'keel.mjs'
 
 # Göreli yollar PowerShell'in bulunduğu klasöre göre çözülsün.
 [Environment]::CurrentDirectory = (Get-Location -PSProvider FileSystem).ProviderPath

@@ -123,7 +123,7 @@ export function projectProfile(targetRoot) {
   if (paths.delphi.length) addCmd('# Delphi build: ' + (paths.delphi.find((p) => /\.groupproj$/.test(p)) ?? paths.delphi[0]));
   if (paths.go.length) { addCmd('go test ./...'); addCmd('go vet ./...'); }
   if (paths.dotnet.length) { addCmd('dotnet test'); addCmd('dotnet build'); }
-  if (hasMkDocs) addCmd('node scripts/kit.mjs docs-site build');
+  if (hasMkDocs) addCmd('node scripts/keel.mjs docs-site build');
 
   return { primaryStack, stacks, projectKind, isMonorepo, topDirs, verifyCommands: cmds, hasMkDocs, manifests };
 }

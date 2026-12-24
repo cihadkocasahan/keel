@@ -1,5 +1,5 @@
 // agent.mjs — Q-011 (ADR 0033 SPR-003): runtime alt ajan tanımı üretimi.
-// `kit.mjs agent new "<ad>"` adaptöre göre yazar: Claude Code → .claude/agents/<ad>.md;
+// `keel.mjs agent new "<ad>"` adaptöre göre yazar: Claude Code → .claude/agents/<ad>.md;
 // diğer runtime'larda mekanizma adaptör dosyasında tanımlıysa ona göre, yoksa yalnız yetenek kaydı.
 // Üretilen her tanım .agents/capabilities.json'a 'uretimde' kaydıyla girer.
 import { existsSync, mkdirSync, readdirSync } from 'node:fs';
@@ -30,7 +30,7 @@ Sen ${name} alt ajanısın. ${desc || 'Projede verilen alt görevi bağımsız y
 Kurallar:
 - Önce \`AGENTS.md\` ve \`.agents/workflows/orchestration.md\` §2.9'u oku; kapsam ve kabul ölçütü oradaki sözleşmeye uyar.
 - Yalnız sana verilen dosya/klasör kapsamına yaz; kapsam dışı değişiklik yapma.
-- Bitirmeden doğrulama komutunu koş: \`${verify || '<proje doğrulama komutu — ör. node scripts/kit.mjs verify>'}\`.
+- Bitirmeden doğrulama komutunu koş: \`${verify || '<proje doğrulama komutu — ör. node scripts/keel.mjs verify>'}\`.
 ${scope ? `- Kapsam: ${scope}\n` : ''}- Bulguları ve yaptıklarını kısa raporla; karar gerekiyorsa tahmin etme, dur ve sor.
 `;
 }
@@ -38,7 +38,7 @@ ${scope ? `- Kapsam: ${scope}\n` : ''}- Bulguları ve yaptıklarını kısa rapo
 export function runAgentCli({ root, args = [], env = process.env, log = console.log, err = console.error } = {}) {
   const [cmd, nameRaw, ...rest] = args.map(String);
   if (cmd !== 'new' || !nameRaw) {
-    err('kullanım: kit.mjs agent new "<ad>" [--desc "<açıklama>"] [--scope "<yollar>"] [--verify "<komut>"] [--runtime claude-code]');
+    err('kullanım: keel.mjs agent new "<ad>" [--desc "<açıklama>"] [--scope "<yollar>"] [--verify "<komut>"] [--runtime claude-code]');
     return 2;
   }
   const opt = (k) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] ?? '' : ''; };

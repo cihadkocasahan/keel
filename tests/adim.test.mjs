@@ -15,22 +15,22 @@ import { isLocalRemote } from '../scripts/lib/kapat.mjs';
 import { scanText } from '../scripts/lib/gizli.mjs';
 import { abilityRows, addAbility, AREAS, decide } from '../scripts/lib/yetenek.mjs';
 
-const kit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const git = (cwd, ...args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
-const ENV = { ...process.env, KEEL_SOHBET: '0', KEEL_KIT_DIR: kit, CLAUDE_CODE_SESSION_ID: 'test-a' };
+const ENV = { ...process.env, KEEL_SOHBET: '0', KEEL_HOME: keel, CLAUDE_CODE_SESSION_ID: 'test-a' };
 const put = (root, f, t) => { mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); writeFileSync(path.join(root, f), t); };
 
 function withProject(fn) {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-adim-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-adim-'));
   const root = path.join(tmp, 'p');
   try {
-    initProject(kit, { name: 'Adım Deneme', target: root, stack: 'generic', log: () => {} });
+    initProject(keel, { name: 'Adım Deneme', target: root, stack: 'generic', log: () => {} });
     git(root, 'init', '-q', '-b', 'master');
     for (const [k, v] of [['user.name', 'Deneme Kisi'], ['user.email', 'kisi@ornek.com'], ['core.autocrlf', 'false']]) git(root, 'config', k, v);
     git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'init');
     git(root, 'switch', '-q', '-c', 'develop');
     git(root, 'config', 'core.hooksPath', '.githooks');
-    const run = (...args) => { const r = spawnSync(process.execPath, [path.join(root, '.agents/bin/kit.mjs'), ...args], { cwd: root, encoding: 'utf8', env: ENV }); return { rc: r.status, out: r.stdout + r.stderr }; };
+    const run = (...args) => { const r = spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), ...args], { cwd: root, encoding: 'utf8', env: ENV }); return { rc: r.status, out: r.stdout + r.stderr }; };
     return fn({ root, run });
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
@@ -117,11 +117,11 @@ test('yarım oturum: yeni sohbet kapatılmamış işi görür; devral notu ister
 test('yerel depo ayrımı ve belge açığı', () => {
   for (const u of ['http://localhost:3000/a/b.git', 'ssh://git@127.0.0.1:22/a', 'C:\\depo\\a.git', '/srv/a.git', 'git@gitea.lan:a/b.git']) assert.ok(isLocalRemote(u), u);
   for (const u of ['https://github.com/a/b.git', 'git@github.com:a/b.git', 'https://10.example.com/a', 'https://localhost.example.com/a']) assert.ok(!isLocalRemote(u), u);
-  assert.equal(userDocGap(kit, ['src/a.js'], 'fix: a'), '');
-  assert.match(userDocGap(kit, ['src/a.js', 'CHANGELOG.md'], 'feat: a'), /README/);
-  assert.equal(userDocGap(kit, ['src/a.js', 'docs/calisma-duzeni.md'], 'feat: a'), '');
-  assert.match(userDocGap(kit, ['src/a.js', 'README.md'], 'feat: a'), /README\.en\.md/);
-  assert.equal(userDocGap(kit, ['tests/a.test.js'], 'feat: a'), '');
+  assert.equal(userDocGap(keel, ['src/a.js'], 'fix: a'), '');
+  assert.match(userDocGap(keel, ['src/a.js', 'CHANGELOG.md'], 'feat: a'), /README/);
+  assert.equal(userDocGap(keel, ['src/a.js', 'docs/calisma-duzeni.md'], 'feat: a'), '');
+  assert.match(userDocGap(keel, ['src/a.js', 'README.md'], 'feat: a'), /README\.en\.md/);
+  assert.equal(userDocGap(keel, ['tests/a.test.js'], 'feat: a'), '');
 });
 
 test('paylaşım taraması: proje adı, e-posta, kullanıcı klasörü; genel örnekler geçer', () => {
@@ -132,22 +132,22 @@ test('paylaşım taraması: proje adı, e-posta, kullanıcı klasörü; genel ö
   assert.deepEqual(t('a@example.com C:\\Users\\<ad>\\x /home/user/x çınaraltı git@github.com'), []);
 });
 
-test('kitte README komutları gerçek; her adım kendi düzeyini söyler', () => {
-  const src = readFileSync(path.join(kit, 'scripts/kit.mjs'), 'utf8');
+test('Keel’de README komutları gerçek; her adım kendi düzeyini söyler', () => {
+  const src = readFileSync(path.join(keel, 'scripts/keel.mjs'), 'utf8');
   for (const f of ['README.md', 'README.en.md', 'docs/calisma-duzeni.md']) {
-    for (const m of readFileSync(path.join(kit, f), 'utf8').matchAll(/kit\.mjs ([a-z][\w-]*)/g)) assert.match(src, new RegExp(`['\\s]${m[1]}'?: |^  ${m[1]} `, 'm'), `${f}: ${m[1]}`);
+    for (const m of readFileSync(path.join(keel, f), 'utf8').matchAll(/keel\.mjs ([a-z][\w-]*)/g)) assert.match(src, new RegExp(`['\\s]${m[1]}'?: |^  ${m[1]} `, 'm'), `${f}: ${m[1]}`);
   }
-  assert.ok(steps(kit).every((s) => ['kapi', 'uyari', 'beyan', 'kapali'].includes(s.seviye)));
+  assert.ok(steps(keel).every((s) => ['kapi', 'uyari', 'beyan', 'kapali'].includes(s.seviye)));
 });
 
-test('paylaşım kapısı: kit ve public işaretli proje; kit dosyası taşıyan özel proje değil', () => {
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'kit-paylasim-'));
+test('paylaşım kapısı: keel ve public işaretli proje; keel dosyası taşıyan özel proje değil', () => {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-paylasim-'));
   const card = (c) => writeFileSync(path.join(tmp, 'agent.config.json'), JSON.stringify(c));
   try {
-    // Full profilli proje kit kökünün işaret dosyalarını da taşır.
-    for (const f of ['payload/payload.json', 'scripts/kit.mjs', '.agents/VERSION', 'BOOTSTRAP.md']) { mkdirSync(path.dirname(path.join(tmp, f)), { recursive: true }); writeFileSync(path.join(tmp, f), '{}'); }
+    // Full profilli proje keel kökünün işaret dosyalarını da taşır.
+    for (const f of ['payload/payload.json', 'scripts/keel.mjs', '.agents/VERSION', 'BOOTSTRAP.md']) { mkdirSync(path.dirname(path.join(tmp, f)), { recursive: true }); writeFileSync(path.join(tmp, f), '{}'); }
     card({ kind: 'project' }); assert.equal(isShared(tmp), false);
     card({ kind: 'project', paylasim: 'public' }); assert.equal(isShared(tmp), true);
-    card({ kind: 'kit' }); assert.equal(isShared(tmp), true);
+    card({ kind: 'keel' }); assert.equal(isShared(tmp), true);
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 });

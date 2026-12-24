@@ -1,9 +1,9 @@
 // karar.mjs — çalışma zamanı karar/onay günlüğü (Q-008, ADR 0033 kapsamı).
 //
-//   node scripts/kit.mjs karar add --class ajan|kullanici --what "<metin>" [--why "<gerekçe>"] [--kapsam a,b]
+//   node scripts/keel.mjs karar add --class ajan|kullanici --what "<metin>" [--why "<gerekçe>"] [--kapsam a,b]
 //        [--approved-by <ad>] [--root <proje>]
-//   node scripts/kit.mjs karar list [--son N] [--json]
-//   node scripts/kit.mjs karar geri-al K-003 --why "<neden>"
+//   node scripts/keel.mjs karar list [--son N] [--json]
+//   node scripts/keel.mjs karar geri-al K-003 --why "<neden>"
 //
 // Kayıt `docs/decisions.md` sonuna eklenir — discover'ın keşif görüşmesi kayıtlarıyla aynı
 // dosya; bu modül `<!-- karar:K-NNN class:… -->` / `<!-- onay:K-NNN by:… -->` işaretli
@@ -24,7 +24,7 @@ import path from 'node:path';
 import { isoLocal } from './util.mjs';
 
 export const DECISIONS = 'docs/decisions.md';
-const HEADER = '# Karar günlüğü\n\nKeşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif kayıtları `kit.mjs discover`, çalışma kaydı `kit.mjs karar` yazar.\n';
+const HEADER = '# Karar günlüğü\n\nKeşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif kayıtları `keel.mjs discover`, çalışma kaydı `keel.mjs karar` yazar.\n';
 
 const AJAN = new Set(['ajan', 'yerel', 'geri-alinabilir', 'kapsam-ici', 'agent']);
 const KULLANICI = new Set(['kullanici', 'user', 'dis-yazma', 'dis', 'geri-alinamaz', 'kapsam', 'kullanici-bilgisi']);
@@ -187,7 +187,7 @@ export function runKararCli({ root, args = [], what = '', why = '', kapsam = '',
       // Kullanıcı sınıfı: onaysız yazılmaz; kullanıcı cevap verince --approved-by ile onay kaydı.
       if (!String(approvedBy).trim()) {
         err(`karar: ONAY GEREKİR — bu sınıf (${cls}) kullanıcıya sorulur (AGENTS.md §7).`);
-        err(`  Kullanıcı onaylarsa: kit.mjs karar add --class kullanici --what "<ne>" --kapsam <yol(lar)> --approved-by "<ad>"`);
+        err(`  Kullanıcı onaylarsa: keel.mjs karar add --class kullanici --what "<ne>" --kapsam <yol(lar)> --approved-by "<ad>"`);
         err(`  Onay yoksa karar verilmez; ajan alternatif ya da kapsam daraltmasıyla devam eder.`);
         return 2;
       }

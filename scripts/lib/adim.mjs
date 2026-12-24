@@ -1,14 +1,14 @@
-// adim.mjs — adım ve seçim denetimi (ADR 0037): kitin her adımı ve her seçimi tek listede; hangisi kapıyla
+// adim.mjs — adım ve seçim denetimi (ADR 0037): Keel’in her adımı ve her seçimi tek listede; hangisi kapıyla
 // zorlanıyor, hangisi yalnız uyarıyor, hangisi ajanın beyanına dayanıyor ve şu an durumu ne.
 //
-//   node <bin>/kit.mjs adim [list] [--json]         bütün adımlar ve seçim kırılımları
-//   node <bin>/kit.mjs adim check                   yalnız eksikler (0 temiz, 2 eksik var)
-//   node <bin>/kit.mjs adim onayla <seçim|hepsi> --by user|agent [--note "<neden>"]
-//   node <bin>/kit.mjs adim uygula                  modun rol ve kapılarını project-workflow.json'a işler
-//   node <bin>/kit.mjs adim kos -- <komut>          test/derleme komutunu koşar, sonucunu kanıt olarak yazar
-//   node <bin>/kit.mjs adim gizli [gecmis]          paylaşılan depoda proje adı, kişisel bilgi, yerel yol taraması
-//   node <bin>/kit.mjs adim devral --note "<…>"      kapatılmamış önceki oturumu sahiplenir
-//   node <bin>/kit.mjs adim commit-oncesi | commit-msg <dosya> | push-oncesi <uzak>   git hook'larının tek girişi
+//   node <bin>/keel.mjs adim [list] [--json]         bütün adımlar ve seçim kırılımları
+//   node <bin>/keel.mjs adim check                   yalnız eksikler (0 temiz, 2 eksik var)
+//   node <bin>/keel.mjs adim onayla <seçim|hepsi> --by user|agent [--note "<neden>"]
+//   node <bin>/keel.mjs adim uygula                  modun rol ve kapılarını project-workflow.json'a işler
+//   node <bin>/keel.mjs adim kos -- <komut>          test/derleme komutunu koşar, sonucunu kanıt olarak yazar
+//   node <bin>/keel.mjs adim gizli [gecmis]          paylaşılan depoda proje adı, kişisel bilgi, yerel yol taraması
+//   node <bin>/keel.mjs adim devral --note "<…>"      kapatılmamış önceki oturumu sahiplenir
+//   node <bin>/keel.mjs adim commit-oncesi | commit-msg <dosya> | push-oncesi <uzak>   git hook'larının tek girişi
 //
 // Zorlayan yerler: checkpoint (açılış, talimat, dal, test kanıtı), commit-msg hook'u (talimat, dal, imza),
 // session end / context close / sürüm kapanışı (closeProblems). Kapılar künyede `sdlc.enforce: true` iken çalışır.
@@ -33,7 +33,7 @@ import { commitMessageFindings, commitType, enableSdlc, sdlcSettings, startLesso
 import { unapprovedTags } from './surum.mjs';
 import { openTraces } from './ders.mjs';
 import { loadLedger, openEntries, unrecordedWork } from './talimat.mjs';
-import { beforeSince, binRel, findKit, isKitRoot, isoLocal } from './util.mjs';
+import { beforeSince, binRel, findKeel, isKeelRoot, isoLocal } from './util.mjs';
 import { workPath } from './workspace.mjs';
 
 const OPEN_HOURS = 24;
@@ -55,7 +55,7 @@ const hoursSince = (iso) => { const t = Date.parse(iso ?? ''); return Number.isN
 
 export function openingProblem(root) {
   if (hoursSince(readStamp(root).acilis) <= OPEN_HOURS) return '';
-  return `açılış: son ${OPEN_HOURS} saatte açılış raporu alınmamış — node ${binRel(root)}/kit.mjs open --task "<istek>"`;
+  return `açılış: son ${OPEN_HOURS} saatte açılış raporu alınmamış — node ${binRel(root)}/keel.mjs open --task "<istek>"`;
 }
 
 // Açılış: yeni sohbet, kapatılmamış önceki oturumun üstüne açılıyorsa bu iz bırakır (ADR 0038).
@@ -81,7 +81,7 @@ export function unfinishedProblem(root) {
 export function testProblem(root, codeFiles) {
   if (!codeFiles.length) return '';
   const k = readStamp(root).kanit;
-  const how = `node ${binRel(root)}/kit.mjs adim kos -- <test ya da derleme komutu> (gerçekten test yoksa checkpoint --no-tests "<neden>")`;
+  const how = `node ${binRel(root)}/keel.mjs adim kos -- <test ya da derleme komutu> (gerçekten test yoksa checkpoint --no-tests "<neden>")`;
   if (!k) return `test: bu değişiklik için koşulmuş test kanıtı yok — ${how}`;
   if (k.cikis !== 0) return `test: son koşu kırmızı (${k.komut} → ${k.cikis}) — düzelt, yeniden koş`;
   const t = Date.parse(k.bitis);
@@ -93,14 +93,14 @@ export function testProblem(root, codeFiles) {
 // Durumlar: tamam · ajan (ajan seçti, kullanıcıya sunulacak) · onaysiz · degismis · uygulanmamis · gecersiz
 const BLOCKING = new Set(['onaysiz', 'degismis', 'uygulanmamis', 'gecersiz']);
 
-export function choices(root, { kitRoot = null } = {}) {
+export function choices(root, { keelRoot = null } = {}) {
   const card = json(cardFile(root));
   if (!card) return [];
-  const isKit = card.kind === 'kit';
+  const isKeel = card.kind === 'keel';
   const confirmed = card.secimler ?? {};
   const rows = [];
-  const bin = `node ${binRel(root)}/kit.mjs`;
-  const kit = kitRoot ?? (isKitRoot(root) ? root : findKit(root));
+  const bin = `node ${binRel(root)}/keel.mjs`;
+  const keel = keelRoot ?? (isKeelRoot(root) ? root : findKeel(root));
   const add = (id, deger, { bad = '', unapplied = '', fix = '', declared = true } = {}) => {
     const c = confirmed[id];
     const value = String(deger ?? '');
@@ -126,13 +126,13 @@ export function choices(root, { kitRoot = null } = {}) {
     declared: st.declared, bad: st.invalid ? `geçersiz strateji: ${st.invalid}` : '',
     unapplied: missing.length ? `strateji dalı yok: ${missing.join(', ')}` : '', fix: 'skills/dal-stratejisi/SKILL.md',
   });
-  if (isKit) { rows.push(...abilityRows(root), ecosystemRow(root)); return rows; }
+  if (isKeel) { rows.push(...abilityRows(root), ecosystemRow(root)); return rows; }
 
   add('profil', card.profile ?? '', { bad: ['lite', 'full'].includes(card.profile) ? '' : `profil lite ya da full olmalı: ${card.profile ?? 'yok'}`, fix: 'agent.config.json → profile' });
 
   // Mod ve modun her kırılımı: paket, rol, kapı, doküman.
-  const modes = Object.keys(loadModes(root)).length ? loadModes(root) : (kit ? loadModes(kit) : {});
-  const m = resolveMode(root, { modes, kitRoot: kit });
+  const modes = Object.keys(loadModes(root)).length ? loadModes(root) : (keel ? loadModes(keel) : {});
+  const m = resolveMode(root, { modes, keelRoot: keel });
   add('mod', m.unknownChoice ?? m.id ?? '', { declared: m.source === 'card', bad: m.unknownChoice ? `tanımsız mod: ${m.unknownChoice}` : '', fix: `${bin} mode --set <id>` });
   const skipped = readSkippedPacks(root) ?? [];
   const part = (id, value, ok, why, fix) => rows.push({ id, deger: value, durum: ok ? 'tamam' : 'uygulanmamis', not: ok ? '' : why, duzelt: ok ? '' : fix });
@@ -156,7 +156,7 @@ export function choices(root, { kitRoot = null } = {}) {
     const unknown = list.filter((p) => !PACKS.includes(p));
     const detected = detectPacks(root, { stack: card.stack, profile: projectProfile(root) }).filter((p) => !list.includes(p) && !skipped.includes(p));
     add('paketler', list.join('+'), { bad: unknown.length ? `tanımsız paket: ${unknown.join(', ')}` : '', unapplied: detected.length ? `algılanan ama seçilmeyen paket: ${detected.join(', ')}` : '', fix: detected.length ? `${bin} packs --add ${detected.join(',')} ya da --remove ${detected.join(',')}` : `${bin} packs` });
-    const payload = kit ? json(path.join(kit, 'payload/payload.json')) : null;
+    const payload = keel ? json(path.join(keel, 'payload/payload.json')) : null;
     for (const p of payload ? list.filter((x) => PACKS.includes(x)) : []) {
       const lost = packSkills(payload, [p]).filter((s) => !existsSync(path.join(root, 'skills', s, 'SKILL.md')));
       part(`paket.${p}`, p, !lost.length, `skill dosyası yok: ${lost.join(', ')}`, `${bin} upgrade`);
@@ -168,7 +168,7 @@ export function choices(root, { kitRoot = null } = {}) {
   part('tarif', card.brief?.goal ? 'var' : '', !!card.brief?.goal, 'amaç, alan ve bitiş ölçütü kayıtlı değil', 'skills/proje-tarifi/SKILL.md');
 
   // Keşif: modun her karar noktası (koşullu sorular dahil).
-  const q = openQuestions(root, { modes, kitRoot: kit });
+  const q = openQuestions(root, { modes, keelRoot: keel });
   for (const [id, d] of Object.entries(readDecisions(root))) rows.push({ id: `kesif.${id}`, deger: d.value, durum: d.decidedBy === 'user' ? 'tamam' : 'ajan', not: d.decidedBy === 'user' ? '' : 'ajan seçti, kullanıcıya sun', duzelt: d.decidedBy === 'user' ? '' : `${bin} discover --answers <json> (decidedBy: user)` });
   for (const x of q.open) rows.push({ id: `kesif.${x.id}`, deger: '', durum: 'onaysiz', not: x.question, duzelt: `${bin} discover` });
   return rows;
@@ -178,7 +178,7 @@ export function confirmChoice(root, which, by, note = '') {
   if (!['user', 'agent'].includes(by)) return { error: '--by user ya da agent olmalı (user: kullanıcı söyledi; agent: ajan seçti, kullanıcıya sunulacak)' };
   const rows = choices(root).filter((r) => !r.id.includes('.') && r.id !== 'tarif');
   const pick = which === 'hepsi' ? rows.filter((r) => ['onaysiz', 'degismis', ...(by === 'user' ? ['ajan'] : [])].includes(r.durum)) : rows.filter((r) => r.id === which);
-  if (which !== 'hepsi' && !pick.length) return { error: `bilinmeyen seçim: ${which ?? '(ad ver)'} (${rows.map((r) => r.id).join(', ')}; kesif.* için kit.mjs discover)` };
+  if (which !== 'hepsi' && !pick.length) return { error: `bilinmeyen seçim: ${which ?? '(ad ver)'} (${rows.map((r) => r.id).join(', ')}; kesif.* için keel.mjs discover)` };
   const blocked = pick.find((r) => ['gecersiz', 'uygulanmamis'].includes(r.durum));
   if (blocked) return { error: `${blocked.id}: önce düzelt — ${blocked.not} (${blocked.duzelt})` };
   const raw = readFileSync(cardFile(root), 'utf8');
@@ -194,7 +194,7 @@ export function applyMode(root, { dryRun = false } = {}) {
   const file = path.join(root, WORKFLOW);
   const cur = json(file);
   const want = workflowProfile(root, cur?.stack ?? json(cardFile(root))?.stack ?? 'generic', projectProfile(root));
-  if (!cur) return { error: `${WORKFLOW} yok — kit.mjs workflow-init` };
+  if (!cur) return { error: `${WORKFLOW} yok — keel.mjs workflow-init` };
   const isMode = (g) => String(g.id).startsWith('mode-');
   const gates = [...(cur.gates ?? []).filter((g) => !isMode(g)), ...want.gates.filter(isMode)];
   const next = { ...cur, mode: want.mode, roles: [...new Set([...(cur.roles ?? []), ...want.roles])], gates };
@@ -206,8 +206,8 @@ export function applyMode(root, { dryRun = false } = {}) {
 // ── Adımlar ──
 // seviye: kapi (kod durdurur) · uyari (kod söyler, durdurmaz) · beyan (kod ölçemez; ajanın kaydına dayanır)
 export function steps(root) {
-  const bin = `node ${binRel(root)}/kit.mjs`;
-  const isKit = isKitRoot(root);
+  const bin = `node ${binRel(root)}/keel.mjs`;
+  const isKeel = isKeelRoot(root);
   const enforce = sdlcSettings(root).enforce;
   const since = json(cardFile(root))?.sdlc?.since ?? '';
   const ledger = loadLedger(root);
@@ -253,7 +253,7 @@ export function steps(root) {
   add('arac', 'kapanış', 'Tekrar eden betik araca çevrilir', 'uyari', 'toolbox scan');
   const ahead = git(root, 'rev-list', '--count', '@{upstream}..HEAD');
   add('push', 'kapanış', 'Commit\'ler uzak depoya gider', 'uyari', 'kullanıcı izni gerekir', Number(ahead) > 0 ? `${ahead} commit gönderilmemiş` : '');
-  if (!isKit) add('sunum', 'kapanış', 'Ajanın kendi kararları kullanıcıya sunulur', 'uyari', 'open raporu', pendingAgent(root));
+  if (!isKeel) add('sunum', 'kapanış', 'Ajanın kendi kararları kullanıcıya sunulur', 'uyari', 'open raporu', pendingAgent(root));
   return out;
 }
 
@@ -289,7 +289,7 @@ function choiceProblems(root) {
   const bad = choices(root).filter((r) => BLOCKING.has(r.durum));
   const wait = bad.filter((r) => r.durum === 'onaysiz' && r.id.startsWith('kurulum.'));
   const out = bad.filter((r) => !wait.includes(r)).map((r) => `${r.id}: ${r.not} — ${r.duzelt}`);
-  if (wait.length) out.push(`kurulum: ${wait.length} alan karara bağlanmamış (${wait.map((r) => r.id.slice(8)).join(', ')}) — node ${binRel(root)}/kit.mjs yetenek list, sonra yetenek karar`);
+  if (wait.length) out.push(`kurulum: ${wait.length} alan karara bağlanmamış (${wait.map((r) => r.id.slice(8)).join(', ')}) — node ${binRel(root)}/keel.mjs yetenek list, sonra yetenek karar`);
   return out;
 }
 

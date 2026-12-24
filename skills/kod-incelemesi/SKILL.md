@@ -9,7 +9,7 @@ metadata:
 
 # Kod İncelemesi ve Kalite
 
-> Şablon: `templates/skill.md` · Kaynak: addyosmani/agent-skills `code-review-and-quality` (MIT, Addy Osmani) — Türkçeye uyarlanmış ve kit formatına dökülmüş sürüm.
+> Şablon: `templates/skill.md` · Kaynak: addyosmani/agent-skills `code-review-and-quality` (MIT, Addy Osmani) — Türkçeye uyarlanmış ve Keel formatına dökülmüş sürüm.
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -86,13 +86,13 @@ metadata:
 ## 7. Kaynaklar (mix)
 <!-- @id:SOURCES @required:false -->
 1. addyosmani/agent-skills `code-review-and-quality` (MIT) — beş eksen, etiket şeması, mutasyon deneyi, bağımlılık disiplini, rasyonalizasyon tablosu
-2. Kit `quality-review` — kit/araç katmanına özgü denetim; bu skill genel kod incelemesidir, ikisi tamamlayıcı
-3. Kit `checkpoint-commit` + `dal-stratejisi` — inceleme çıktısının işlendiği akış
+2. Keel `quality-review` — Keel/araç katmanına özgü denetim; bu skill genel kod incelemesidir, ikisi tamamlayıcı
+3. Keel `checkpoint-commit` + `dal-stratejisi` — inceleme çıktısının işlendiği akış
 <!-- @end -->
 
 ## 8. Referanslar
 <!-- @id:REFS @required:false -->
-- `skills/quality-review/SKILL.md` — kit kalite denetimi
+- `skills/quality-review/SKILL.md` — Keel kalite denetimi
 - `skills/guvenlik-sikilastirma/SKILL.md` — güvenlik ekseninin ayrıntısı
 - Kaynak depo: https://github.com/addyosmani/agent-skills (MIT)
 <!-- @end -->

@@ -1,14 +1,13 @@
 # İş sırası
 
-> Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/kit.mjs queue`.
+> Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/keel.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 52 -->
+<!-- queue:last-id 56 -->
 
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-052 v0.51.0 sürümünü çıkar · eklendi 2026-12-24 · başladı 2026-12-24
 
 ## Sırada
 
@@ -17,8 +16,6 @@
 ## Değerlendirilecek
 
 <!-- arada söylenenler: zamanı gelince sıraya al ya da gerekçeyle bırak -->
-- [?] Q-047 Testler Keel'in kendi komut izine (.agentwork/bag.json) yazıyor · eklendi 2026-12-24
-- [?] Q-050 Büyük deponun alt klasöründeki projede git hook'ları bağlı değil · eklendi 2026-12-24
 
 ## Bitti
 

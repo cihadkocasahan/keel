@@ -1,12 +1,12 @@
-﻿# evals.ps1 — Kit davranışsal regresyon (Eval) senaryo seti (yalnız kit kökü için, projelere taşınmaz).
+﻿# evals.ps1 — Keel davranışsal regresyon (Eval) senaryo seti (yalnız Keel kökü için, projelere taşınmaz).
 # Kullanım:
 #   .\tests\evals.ps1
 [CmdletBinding()]
 param()
 
 $ErrorActionPreference = 'Stop'
-$kitRoot = (Resolve-Path -LiteralPath (Split-Path -Parent $PSScriptRoot)).Path
-$evalBase = Join-Path $env:TEMP ('agent-kit-evals-' + [guid]::NewGuid().ToString('N'))
+$keelRoot = (Resolve-Path -LiteralPath (Split-Path -Parent $PSScriptRoot)).Path
+$evalBase = Join-Path $env:TEMP ('agent-Keel-evals-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $evalBase -Force | Out-Null
 
 $passed = 0
@@ -24,7 +24,7 @@ try {
 
     # Eval 1: Açılışta tam görünürlük + R9 + zorunlu dokümantasyon düzeni
     Assert-Eval '1/5 Acilista ekip/orkestrasyon/R9/MkDocs gorunurlugu' {
-        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $kitRoot 'scripts/init-project.ps1') -Name 'Eval Proj' -Path $proj -Profile lite -Stack rust -InitGit -WithDocs -NonInteractive | Out-Null
+        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $keelRoot 'scripts/init-project.ps1') -Name 'Eval Proj' -Path $proj -Profile lite -Stack rust -InitGit -WithDocs -NonInteractive | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "init failed ($LASTEXITCODE)" }
         # Kurulum .agents/skills'i skills/'e köprüler (ADR 0018); bu eval o dizini gerçek klasör tutan projeyi sınar.
         $bridge = Get-Item -LiteralPath (Join-Path $proj '.agents/skills') -Force -ErrorAction SilentlyContinue
@@ -36,7 +36,7 @@ try {
         }
         New-Item -Path (Join-Path $proj 'skills/eval-empty') -ItemType Directory | Out-Null
         $open = (& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $proj '.agents/bin/sync-context.ps1') -Mode Open -Compact 2>&1 | Out-String)
-        foreach ($needle in @('ekipler:', 'orkestrasyon:', 'teams/project-delivery/TEAM.md', 'eval-local, eval-shared', 'kit-akis')) {
+        foreach ($needle in @('ekipler:', 'orkestrasyon:', 'teams/project-delivery/TEAM.md', 'eval-local, eval-shared', 'keel-akis')) {
             if (-not $open.Contains($needle)) { throw "Open ciktisinda eksik: $needle" }
         }
         $fullOpen = (& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $proj '.agents/bin/sync-context.ps1') -Mode Open 2>&1 | Out-String)
@@ -53,7 +53,7 @@ try {
         }
         Remove-Item -LiteralPath (Join-Path $proj 'skills/eval-empty')
         $ag = [IO.File]::ReadAllText((Join-Path $proj 'AGENTS.md'), [Text.Encoding]::UTF8)
-        foreach ($rule in @('Odak Kilidi', 'kit.mjs session start', 'kit.mjs doc-check', 'kit.mjs docs-site')) {
+        foreach ($rule in @('Odak Kilidi', 'keel.mjs session start', 'keel.mjs doc-check', 'keel.mjs docs-site')) {
             if (-not $ag.Contains($rule)) { throw "AGENTS.md icinde eksik kural: $rule" }
         }
         if (-not (Test-Path (Join-Path $proj 'mkdocs.yml'))) { throw 'mkdocs.yml olusmadi' }

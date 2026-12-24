@@ -1,0 +1,102 @@
+{
+  "id": "readme",
+  "title": "Project README (English)",
+  "output": "README.md",
+  "purpose": "Answer what, why, which stack and how to run for anyone opening the project (human or agent). Short, measurable, secret-free. Canonical README is English; other languages are optional extra files (e.g. README.tr.md via the readme-tr schema). The agent decides optional sections and extra languages itself — it asks the user only when the audience or language is genuinely unknown.",
+  "docTitle": "# {{ANS:PROJECT_NAME}}",
+  "meta": [
+    { "id": "PROJECT_NAME", "prompt": "Product/project name", "type": "text", "required": true },
+    { "id": "TAGLINE", "prompt": "One-line description (what it does)", "type": "text", "required": true },
+    { "id": "DATE", "prompt": "Last updated date", "type": "date", "required": true }
+  ],
+  "sections": [
+    {
+      "id": "ABOUT",
+      "heading": "About",
+      "required": true,
+      "type": "multiline",
+      "prompt": "1 paragraph: what, for whom, which problem; 'why this stack' in one sentence",
+      "hint": "keep it short; facts, not marketing"
+    },
+    {
+      "id": "FEATURES",
+      "heading": "Highlights and features",
+      "required": false,
+      "type": "multiline",
+      "prompt": "Bullet list: one feature per line; measurable claims (not 'fully responsive')",
+      "hint": "4-8 items; sub-groups with '### ' if needed; omit the whole section if empty"
+    },
+    {
+      "id": "STACK",
+      "heading": "Tech Stack",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Markdown table: | Category | Technology | — fixed category names: Frontend, Language, Styling, Routing, State, Data fetching, Forms, i18n, Animation, Realtime, Maps, Other",
+      "hint": "single table; add COTS/OSS/CUSTOM tags when a stack catalog exists"
+    },
+    {
+      "id": "ARCH",
+      "heading": "Architecture",
+      "required": false,
+      "type": "multiline",
+      "prompt": "One diagram (mermaid or ASCII flow) or a component→data-flow list",
+      "hint": "must be readable at a glance; omit if empty"
+    },
+    {
+      "id": "SHOTS",
+      "heading": "Screenshots",
+      "required": false,
+      "type": "multiline",
+      "prompt": "Image lines: ![name](assets/screenshots/<topic>-<n>.png) + bold name and one-sentence description below",
+      "hint": "no images → delete the whole section; mockup images carry a '[mockup]' tag"
+    },
+    {
+      "id": "SETUP",
+      "heading": "Getting Started",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Numbered steps: prerequisites (versions) → clone → dependencies → env (variable NAMES only) → run → production build",
+      "hint": "every step a verified command; never write passwords/tokens/IPs"
+    },
+    {
+      "id": "USAGE",
+      "heading": "Usage examples",
+      "required": false,
+      "type": "multiline",
+      "prompt": "Copy-paste examples: each block language-tagged code (bash/sh/ps1) + one-line explanation",
+      "hint": "3-4 examples max; CLI → core commands, library → typical call"
+    },
+    {
+      "id": "STRUCTURE",
+      "heading": "Project structure",
+      "required": false,
+      "type": "multiline",
+      "prompt": "src/ tree in a code block + one-line description per folder",
+      "hint": "tree under 15 lines"
+    },
+    {
+      "id": "FAQ",
+      "heading": "Troubleshooting",
+      "required": false,
+      "type": "multiline",
+      "prompt": "2-4 real problems and one-line fixes; FAQ form is fine",
+      "hint": "only issues actually hit; no generic advice"
+    },
+    {
+      "id": "DOCS",
+      "heading": "Documentation",
+      "required": true,
+      "type": "multiline",
+      "prompt": "Link list: docs/, AGENTS.md, CONTEXT.md, ADR, handoff — in the order a reader should follow",
+      "hint": "one line each: [title](path) — what it's for"
+    },
+    {
+      "id": "TEAM",
+      "heading": "Team and license",
+      "required": false,
+      "type": "multiline",
+      "prompt": "Team members (team/ profile links if any) + link to LICENSE file",
+      "hint": "delete the whole section if empty"
+    }
+  ]
+}

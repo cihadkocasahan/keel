@@ -11,7 +11,7 @@ import {
 } from '../scripts/lib/karar.mjs';
 
 function withRoot(fn) {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'kit-karar-'));
+  const root = mkdtempSync(path.join(os.tmpdir(), 'keel-karar-'));
   try { return fn(root); }
   finally { rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }

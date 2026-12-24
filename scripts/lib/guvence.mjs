@@ -3,7 +3,7 @@
 //   testLoss    zayıflatılan test: silinen test dosyası, azalan test sayısı, atlanan (skip) test
 //   trivialProblem  küçük iş istisnası büyük kod değişikliğinde geçmez (ADR 0052)
 //   pushProblems    push kapısı: uzaktaki commit'i ezen gönderim, gönderilecek commit'te anahtar (ADR 0052)
-//   linux       node <bin>/kit.mjs linux [--imaj <ad>] -- <test komutu>   testleri yerel Linux konteynerinde koşar
+//   linux       node <bin>/keel.mjs linux [--imaj <ad>] -- <test komutu>   testleri yerel Linux konteynerinde koşar
 // linux komutu commit edilmiş hâli konteynerin içine kopyalar; proje klasörü salt okunur bağlanır, imaj indirilmez.
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -25,7 +25,7 @@ const HIGH = [
 ];
 const TEST = /(^|\/)(tests?|__tests__|spec)\/|[._-](test|spec)\.[a-z]+$|(^|\/)test_[^/]+\.py$|_test\.(go|py|dart|rs)$/i;
 
-// Kitin yazdığı ve projede değişmemiş dosyalar kitte incelenmiştir; ürünün riski sayılmaz.
+// Keel’in yazdığı ve projede değişmemiş dosyalar Keel’de incelenmiştir; ürünün riski sayılmaz.
 export function ownFiles(root, files) {
   let lock = null;
   try { lock = readLock(root); } catch { /* bozuk kilit: hepsi projenin */ }
@@ -44,10 +44,10 @@ export function riskOf(files) {
 
 // Küçük iş istisnasının sınırı. Ölçü: kullanıldığı 31 commit'in hepsi 100 kod satırının altındaydı.
 export const TRIVIAL_MAX = 100;
-// Talimatsız geçen kit bakım commit'leri (sdlc.mjs AUTOMATIC) konuya bakılarak tanınır: aynı sınır onlarda da ölçülür.
-export const needsSizeCheck = (text) => /^Trivial: \S/m.test(text) || (/^(chore\(kit\)|chore\(release\)|chore: align project with agent kit)/.test(text) && !/^(Talimat|Milestone): \S/m.test(text));
+// Talimatsız geçen keel bakım commit'leri (sdlc.mjs AUTOMATIC) konuya bakılarak tanınır: aynı sınır onlarda da ölçülür.
+export const needsSizeCheck = (text) => /^Trivial: \S/m.test(text) || (/^(chore\(keel\)|chore\(release\)|chore: align project with agent keel)/.test(text) && !/^(Talimat|Milestone): \S/m.test(text));
 // files: checkpoint'in seçtiği dosyalar, geçici git dizininde ölçülür; yoksa sahne ölçülür (commit-msg).
-// upkeep: kit bakımı; yalnız eklenen satır sayılır, kitten kalkan dosya yükseltmeyi durdurmaz.
+// upkeep: keel bakımı; yalnız eklenen satır sayılır, Keel’den kalkan dosya yükseltmeyi durdurmaz.
 export function trivialProblem(root, { files = null, base = 'HEAD', upkeep = false } = {}) {
   if (git(root, 'rev-parse', '--verify', '--quiet', base).status !== 0) return ''; // ilk commit
   const index = files ? path.join(os.tmpdir(), `keel-olcum-${randomUUID()}`) : '';
@@ -91,7 +91,7 @@ export function trivialProblem(root, { files = null, base = 'HEAD', upkeep = fal
     }
   } catch (e) { return `küçük iş: değişikliğin boyutu ölçülemedi (${e.message})`; }
   finally { if (index) rmSync(index, { force: true }); }
-  return n > TRIVIAL_MAX ? `küçük iş: ${upkeep ? 'kit bakımı' : 'Trivial istisnası'} ${n} kod satırında geçmez (en çok ${TRIVIAL_MAX}; test ve belge sayılmaz) — talimata ve işe bağla (talimat add, queue add, queue start) ya da commit'i böl` : '';
+  return n > TRIVIAL_MAX ? `küçük iş: ${upkeep ? 'keel bakımı' : 'Trivial istisnası'} ${n} kod satırında geçmez (en çok ${TRIVIAL_MAX}; test ve belge sayılmaz) — talimata ve işe bağla (talimat add, queue add, queue start) ya da commit'i böl` : '';
 }
 
 // Diskte ya da dizinde olan yollar: sahnelenip sonra silinmiş dosya `git add`i bütünüyle düşürür.
@@ -202,7 +202,7 @@ export function runLinux({ root, raw = [], imaj = '', log = console.log, err = c
   const args = i >= 0 ? raw.slice(i + 1) : [];
   // Tek parça komut olduğu gibi, çok parça POSIX tırnağıyla geçer; tırnak kaybolursa test koşmadan yeşil dönebilir.
   const cmd = args.length === 1 ? args[0] : args.map((a) => (/^[\w@%+=:,./-]+$/.test(a) ? a : `'${a.replace(/'/g, `'\\''`)}'`)).join(' ');
-  if (!cmd) { err('linux: test komutunu -- sonrasına yaz: kit.mjs linux -- "npm test"'); return 2; }
+  if (!cmd) { err('linux: test komutunu -- sonrasına yaz: keel.mjs linux -- "npm test"'); return 2; }
   const has = (x) => run('docker', ['image', 'inspect', x], { encoding: 'utf8', stdio: 'ignore' }).status === 0;
   if (run('docker', ['version', '--format', '{{.Server.Version}}'], { encoding: 'utf8', stdio: 'ignore' }).status !== 0) {
     err('linux: Docker çalışmıyor ya da kurulu değil; Keel kurmaz. CI\'ın Linux koşusuna bak, sürüm kanıtına "linux: CI" yaz.');
@@ -231,19 +231,19 @@ export async function runLinuxCli(o) {
   return runLinux({ ...o, stamp: (x) => writeStamp(o.root, x) });
 }
 
-// Sürüm şartları: yüksek riskli değişiklik bağımsız inceleme, kitin kendisi Linux koşusu ister.
-export function assuranceProblems(root, { since, kanit = '', kit = false, linux } = {}) {
+// Sürüm şartları: yüksek riskli değişiklik bağımsız inceleme, Keel’in kendisi Linux koşusu ister.
+export function assuranceProblems(root, { since, kanit = '', keel = false, linux } = {}) {
   const out = [];
   // İlk sürümde etiket yoktur: bütün dosyalar yenidir.
   const d = since ? git(root, 'diff', '--name-only', '--relative', `${since}..HEAD`, '--', '.') : null;
   const files = (d?.status === 0 ? d : git(root, 'ls-files', '--', '.')).stdout.split('\n').filter(Boolean);
   const risk = riskOf(ownFiles(root, files));
   if (risk.duzey === 'yüksek' && !/inceleme\s*:\s*\S/i.test(kanit)) out.push(`inceleme: yüksek riskli değişiklik (${risk.neden}) — yazan dışında biri incelesin; --kanit "…; inceleme: <kim, ne buldu>"`);
-  if (kit && !/linux\s*:\s*\S/i.test(kanit)) {
+  if (keel && !/linux\s*:\s*\S/i.test(kanit)) {
     // Hook, yük listesi ve şablon da davranıştır: yalnız belge ve üretilen harita koşuyu bayatlatmaz.
     const x = linux?.cikis === 0 && linux.sha ? git(root, 'diff', '--name-only', linux.sha, 'HEAD', '--', '.') : null;
     const ok = x?.status === 0 && !x.stdout.split('\n').some((f) => f && !/\.md$|^\.agents\/graph\.json$/.test(f));
-    if (!ok) out.push(`linux: ${linux ? (linux.cikis ? 'son koşu kırmızı' : 'son koşudan sonra kod değişti') : 'yerel Linux koşusu yok'} — kit.mjs linux -- <test>; Docker yoksa --kanit "…; linux: CI <koşu>"`);
+    if (!ok) out.push(`linux: ${linux ? (linux.cikis ? 'son koşu kırmızı' : 'son koşudan sonra kod değişti') : 'yerel Linux koşusu yok'} — keel.mjs linux -- <test>; Docker yoksa --kanit "…; linux: CI <koşu>"`);
   }
   return out;
 }

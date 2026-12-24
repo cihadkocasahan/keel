@@ -1,4 +1,4 @@
-// reconcile.mjs — yükseltmenin sürümden bağımsız hizalama adımları. Kit dosya tablosu ve göçler sürüme bağlıdır;
+// reconcile.mjs — yükseltmenin sürümden bağımsız hizalama adımları. Keel dosya tablosu ve göçler sürüme bağlıdır;
 // buradakiler her `upgrade`/`adopt`ta denetlenir ve yalnız eksik olanı yazar (tekrar çalıştırılabilir):
 //   - .gitignore: oturum kayıtları ve yerel bellek (.agentwork/memory) git dışında
 //   - .githooks: hook'lar çalıştırılabilir (dosya izni + git dizini kipi)
@@ -11,7 +11,7 @@ import { makeHooksExecutable } from './util.mjs';
 import { BRIDGES, toolSurfaces } from './tools.mjs';
 
 // init.mjs → initCoordination ile aynı liste (yeni projede orası yazar).
-export const COORDINATION_IGNORES = ['.agents/sessions.json', '.agents/sessions.json.*.tmp', '.agents/logs/sessions.jsonl', '.agents/kit-alignment.json.*.tmp',
+export const COORDINATION_IGNORES = ['.agents/sessions.json', '.agents/sessions.json.*.tmp', '.agents/logs/sessions.jsonl', '.agents/keel-alignment.json.*.tmp', '.agents/kit-alignment.json.*.tmp',
   '/.devin/developer.local.json', '/.devin/developer.local.json.*.tmp'];
 // Çalışma alanının tamamı yereldir (workspace.mjs); eski ad .zwork da göç bitene dek git dışında kalır.
 export const WORKSPACE_IGNORES = ['/.agentwork/', '/.zwork/'];
@@ -37,7 +37,7 @@ function ignores(target, dryRun, planned = []) {
   return [{ path: '.gitignore', reason: `git dışı: ${missing.join(', ')}` }];
 }
 
-export function reconcile(kitRoot, target, { dryRun = false } = {}) {
+export function reconcile(keelRoot, target, { dryRun = false } = {}) {
   const tools = toolSurfaces(target, { dryRun });
   return [
     ...tools,

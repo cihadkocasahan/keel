@@ -28,7 +28,7 @@
 ## 5. Bitirme kriteri
 <!-- @id:DOD @required:true @static:true -->
 - [ ] Testler yeşil
-- [ ] `node scripts/kit.mjs verify` → 0 FAIL
+- [ ] `node scripts/keel.mjs verify` → 0 FAIL
 - [ ] `CONTEXT.md` güncel
 <!-- @end -->
 

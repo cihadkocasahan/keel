@@ -9,13 +9,13 @@ metadata:
 
 # Release Boyut — dağıtım derlemesini küçültme ve ölçme
 
-> Şablon: `templates/skill.md` · Üretim: `scripts/kit.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
+> Şablon: `templates/skill.md` · Üretim: `scripts/keel.mjs new-skill` · Standart: [SKILL.md](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (YAML frontmatter: `name`, `description`)
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
 - Proje ilk kez dağıtıma hazırlanırken (release derlemesi, kurulum paketi, mağaza paketi)
 - Kullanıcı exe/paket boyutunu sorduğunda ya da küçültmek istediğinde
-- `kit.mjs conform` `release` bulgusu verdiğinde
+- `keel.mjs conform` `release` bulgusu verdiğinde
 - Yeni bağımlılık eklendikten sonra boyut belirgin arttığında
 <!-- @end -->
 
@@ -85,6 +85,6 @@ metadata:
 
 ## 8. Referanslar
 <!-- @id:REFS @required:false -->
-- `kit.mjs conform` → `release` bulgusu (Rust `[profile.release]`)
+- `keel.mjs conform` → `release` bulgusu (Rust `[profile.release]`)
 - Stack skill'leri: `rust-core`, `go-core`, `typescript-core`, `flutter-core`
 <!-- @end -->
