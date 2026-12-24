@@ -616,7 +616,7 @@
       "id": "Q-047",
       "type": "queue",
       "title": "Testler Keel'in kendi komut izine (.agentwork/bag.json) yazıyor",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {

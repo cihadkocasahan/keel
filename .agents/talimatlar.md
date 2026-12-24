@@ -61,7 +61,7 @@
 - **Sonuç:** setupGitHooks helper init.mjs+init-full.mjs'de; ic ice depo icin WARN, kendi .git varsa hooksPath (gerekirse mutlak)
 - **Kanıt:** commit db18996; tests/init.test.mjs 10/10 yesil; verify 0 FAIL
 
-## T-20261224-15 · açık
+## T-20261224-15 · bitti
 
 - **Tarih:** 2026-12-24
 - **Söylenen:** Testler Keel'in kendi .agentwork/bag.json dosyasına yazıyor (Q-047)
@@ -69,3 +69,5 @@
 - **Plan:** yalit.mjs'e KEEL_BAG_IC=1 ekle; npm test ve CI verify.yml'e --import ./tests/yalit.mjs ver; R39/R40 WARN'ına takılan checkpoint.test fikstürünü düzelt
 - **Bitti ölçütü:** npm test 0 fail; verify 0 FAIL; kök .agentwork/bag.json testte kirlenmiyor
 - **Mod:** tek ajan — tek kapsam
+- **Sonuç:** yalit.mjs'e KEEL_BAG_IC=1; npm test ve CI verify.yml'e --import ./tests/yalit.mjs; checkpoint.test fikstürüne R39/R40 başlıkları
+- **Kanıt:** commit 3e80f2c; npm test 386/386; verify 0 FAIL
