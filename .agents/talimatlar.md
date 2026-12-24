@@ -63,3 +63,15 @@
 - **Sohbet:** fbf5fa9a · 2026-12-24 06:24
 - **Sonuç:** İki tur bağımsız inceleme; doğrulanan bulgular düzeltildi, kalan üçü sırada; sürüm ve push yok
 - **Kanıt:** 068b25a; 366/366 Windows
+
+## T-20261224-05 · bitti
+
+- **Tarih:** 2026-12-24
+- **Söylenen:** Testleri yerel Linux konteynerinde koş, çıkanı düzelt; push yok
+- **Anlaşılan:** Commit edilmiş hâl Linux'ta tüm testlerden geçer; çıkan sorun düzeltilir
+- **Plan:** kit.mjs linux ile tam koşu, düzeltme, yeniden koşu
+- **Bitti ölçütü:** Linux koşusu yeşil
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** fbf5fa9a · 2026-12-24 06:56
+- **Sonuç:** Linux koşusu yeşil, düzeltme gerekmedi; push yok
+- **Kanıt:** a2af397; 366/366 Ubuntu 22.04 Node 24; gerçek kurulum ve commit denemesi
