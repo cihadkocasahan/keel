@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.51.0] - 2026-12-24
+
 - **Yeni — push kapısı:** `pre-push` hook'u uzakta bizde olmayan commit varken ortak dalı (`master`, `develop`, `main`) göndermez, bu dalların uzaktan silinmesini durdurur ve gönderilecek commit'lerde anahtar arar. Projenin kendi push adımı `.githooks/pre-push.local` dosyasında çalışır. (T-20261224-07)
 - **Güvenlik — birleştirme:** `git merge` ile gelen dalda anahtar ya da paylaşılmaz bilgi varsa birleştirme commit'i atılmaz. (T-20261224-07)
 - **Düzeltme — hook izni:** Keel deposundaki `commit-msg` ve yükseltmeyle gelen yeni hook çalıştırma izniyle yazılır, `checkpoint` bu izni Windows'ta da commit'e taşır; izinsiz hook Linux ve macOS klonunda atlanıyordu. (T-20261224-07)
