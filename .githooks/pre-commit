@@ -4,9 +4,10 @@
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$ROOT" || exit 1
 
-# 1. Staged diff icinde yuksek riskli sir kaliplari taramasi
-STAGED_DIFF="$(git diff --cached -U0 -- . ':!*.example' ':!.agents/rules/audit.rules' ':!.agents/audit.rules' 2>/dev/null)"
-if printf '%s' "$STAGED_DIFF" | grep -qE 'SUA[A-Z0-9]{40,}|eyJ[A-Za-z0-9_-]{60,}|BEGIN ([A-Z0-9]+ )*PRIVATE KEY'; then
+# 1. Staged diff icinde yuksek riskli sir kaliplari taramasi (Node'suz da calisir). Yalniz eklenen satirlar:
+#    anahtari silen commit durmaz. Genis tarama adim commit-oncesi icindedir (gizli.mjs).
+STAGED_DIFF="$(git diff --cached --no-color --no-ext-diff -U0 -- . ':!*.example' ':!.agents/rules/audit.rules' ':!.agents/audit.rules' 2>/dev/null)"
+if printf '%s' "$STAGED_DIFF" | grep -a '^+' | grep -av 'gitleaks:allow' | grep -aqE 'SUA[A-Z0-9]{40,}|eyJ[A-Za-z0-9_-]{60,}|BEGIN ([A-Z0-9]+ )*PRIVATE KEY'; then
     echo "[BLOCKED] Staged degisikliklerde gizli anahtar/JWT/seed kalibi tespit edildi! Commit engellendi."
     exit 1
 fi

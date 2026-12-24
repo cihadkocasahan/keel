@@ -5,6 +5,9 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Güvenlik — bağımsız inceleme düzeltmeleri:** sır taraması UTF-16 ve git'in ikili saydığı dosyayı, yeniden adlandırılan örnek dosyayı ve daha çok anahtar biçimini de okur; git okunamazsa commit geçmez, durur. Anahtarı silen commit artık engellenmez. (T-20261224-04)
+- **`keel` komutu:** verilen yolun projesini hedefler, alt klasörde ikinci oturum kaydı açmaz. Kurulum hiçbir sistemde başka programın `kit` ya da `keel` dosyasını ezmez, kaldırma silmez; Türkçe harfli kit klasöründe de çalışır; bozuk makine kaydının kopyasını saklar. (T-20261224-04)
+- **Bağ haritası:** aynı kimliği taşıyan iki spec söylenir ve gerçek kopuk bağı gizlemez. (T-20261224-04)
 - **`keel` komutu Windows'ta:** `install` artık `keel` ve `kit` komutunu Windows'a da kurar; PowerShell, cmd ve Git Bash'te çalışır. Komut her sistemde bulunduğun projeyi hedefler; önce Keel'in kendi kayıtlarına yazabiliyordu. (T-20261224-02, T-20261224-03)
 - **Güvenlik — sır taraması:** pre-commit GitHub, OpenAI, Anthropic, AWS, Google, GitLab, npm, Slack ve Stripe anahtarlarını her projede durdurur. `RSA` ve `OPENSSH` özel anahtar başlıkları da artık yakalanır; eski kalıp bunları kaçırıyordu. (T-20261224-03)
 - **Düzeltme — kurulum:** `install` yeniden koşunca makine kaydındaki commit kimliği ve gizli ad listesi silinmez. (T-20261224-03)

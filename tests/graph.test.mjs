@@ -129,6 +129,26 @@ test('klasörlü spec ve plan: skill\'lerin yazdığı specs/NNN-ad/ dosyaları 
   assert.deepEqual(warns, ['SPEC-002-cikis → SPEC-099-eski-depo kopuk bağ (refs): böyle bir öğe yok']);
 }));
 
+test('aynı kimlikli iki spec gerçek kopuk bağı gizlemez ve söylenir; Türkçe ad okunur kimlik verir', () => withTmp((root) => {
+  put(root, 'docs/spec-a.md', `# Spec\n${refs('ADR-0099')}`);
+  put(root, 'specs/a/spec.md', '# Spec\n');
+  put(root, 'specs/ödeme/spec.md', '# Spec\n');
+  const g = buildGraph(root);
+  const { fails, warns } = checkGraph(g);
+  assert.deepEqual(fails, ['SPEC-a → ADR-0099 kopuk bağ (refs): böyle bir öğe yok']);
+  assert.ok(warns.some((w) => /SPEC-a kimliği iki dosyada: docs\/spec-a\.md, specs\/a\/spec\.md/.test(w)), warns.join('\n'));
+  assert.ok(g.nodes.some((n) => n.id === 'SPEC-odeme'));
+}));
+
+test('Türkçe adlı spec: eski biçimdeki kimlik projeyi kırmızıya çevirmez, yenisi söylenir', () => withTmp((root) => {
+  put(root, 'docs/spec-giriş.md', '# Spec\n');
+  put(root, 'specs/çıkış/tasks.md', '# Plan\n');
+  q(root, ['add', 'iş'], { refs: 'SPEC-giri, PLAN-k' });
+  const { fails, warns } = checkGraph(buildGraph(root));
+  assert.deepEqual(fails, []);
+  assert.deepEqual(warns, ['Q-001 → PLAN-k eski kimlik; yenisi PLAN-cikis', 'Q-001 → SPEC-giri eski kimlik; yenisi SPEC-giris']);
+}));
+
 test('denetim: yalnız açık refs kopukluğu FAIL; örtük kopukluk ve hiza belirtileri tavsiye', () => withTmp((root) => {
   sample(root);
   const { fails, warns } = checkGraph(buildGraph(root));

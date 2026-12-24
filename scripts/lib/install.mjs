@@ -20,6 +20,7 @@ import { spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { KIT_ENV_VARS, KIT_NAME, LEGACY_KIT_NAME, configPath, isKitRoot, kitVersionAt, legacyConfigPath, readConfig, versionNewer } from './util.mjs';
 
 export { configPath, readConfig };
@@ -102,14 +103,28 @@ function winShimDir(home, env) {
   return { dir: found ?? local, onPath: !!found };
 }
 
-// cmd dosyayı OEM kod sayfasıyla okur: Türkçe harfli yol, komutun kendi klasörüne göre yazılır.
-function cmdShim(kitDir, dir) {
+// Komut dosyaları: [yol, içerik]. cmd dosyayı OEM kod sayfasıyla okur; ASCII dışı kit yolu bu yüzden .cmd içine
+// değil, yanındaki başlatıcıya yüzde kodlu adres olarak yazılır.
+// keel.ps1 bilerek yazılmaz: betik izni kapalı PowerShell (Windows varsayılanı) onu seçip reddeder, komut hiç çalışmaz.
+function shimFiles(dir, kitDir, platform) {
   const abs = path.join(kitDir, 'scripts', 'keel.mjs');
-  const rel = path.relative(dir, abs);
-  const file = /[^\x20-\x7e]/.test(abs) && !path.isAbsolute(rel) ? `%~dp0${rel.replace(/%/g, '%%')}` : abs.replace(/%/g, '%%');
-  return `@echo off\r\nrem ${KIT_NAME}: kit komutu. Kaldirmak: ${KIT_NAME} uninstall\r\nnode "${file}" %*\r\n`;
+  const sh = (platform === 'win32' ? abs.replace(/\\/g, '/') : abs).replace(/'/g, "'\\''");
+  const shBody = `#!/bin/sh\n# ${KIT_NAME}: kit komutu. Kaldırmak: ${KIT_NAME} uninstall\nexec node '${sh}' "$@"\n`;
+  const out = [];
+  let target = abs.replace(/%/g, '%%');
+  if (platform === 'win32' && /[^\x20-\x7e]/.test(abs)) {
+    out.push([path.join(dir, `${KIT_NAME}-baslat.mjs`), `// ${KIT_NAME}: kit komutu. Kaldırmak: ${KIT_NAME} uninstall\nimport '${pathToFileURL(abs).href.replace(/'/g, '%27')}';\n`]);
+    target = `%~dp0${KIT_NAME}-baslat.mjs`;
+  }
+  for (const name of SHIMS) {
+    if (platform === 'win32') out.push([path.join(dir, `${name}.cmd`), `@echo off\r\nrem ${KIT_NAME}: kit komutu. Kaldirmak: ${KIT_NAME} uninstall\r\nnode "${target}" %*\r\n`]);
+    out.push([path.join(dir, name), shBody]);
+  }
+  return out;
 }
-const OURS = /^(?:#|rem) (?:keel|agent-env-setup): kit komutu/m;
+// Yalnız bizim yazdığımız dosya ezilir ve silinir; npm ya da başka bir program aynı adı kullanabilir.
+const OURS = /^(?:#|rem|\/\/) (?:keel|agent-env-setup): kit komutu/m;
+const isOurs = (p) => { try { return OURS.test(readFileSync(p, 'utf8')); } catch { return false; } };
 
 function winEnv(name, value) {
   const r = value === null
@@ -117,6 +132,8 @@ function winEnv(name, value) {
     : spawnSync('setx', [name, value], { encoding: 'utf8' });
   return r.status === 0;
 }
+
+const validJson = (f) => { try { JSON.parse(readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); return true; } catch { return false; } };
 
 export function install(kitRoot, {
   tools = [], all = false, kitDir = '', env = process.env, home = os.homedir(), platform = process.platform,
@@ -136,6 +153,11 @@ export function install(kitRoot, {
   if (unknown.length) throw Object.assign(new Error(`bilinmeyen araç: ${unknown.join(', ')} (seçenekler: ${Object.keys(TOOLS).join(', ')})`), { exitCode: 2 });
 
   const previous = readConfig({ env, home, platform });
+  const broken = configPath({ env, home, platform });
+  if (existsSync(broken) && !validJson(broken)) {
+    actions.push({ kind: 'uyarı', path: `${broken}.bozuk`, note: 'makine kaydı okunamadı; kopyası saklandı, commit kimliğini committer ile yeniden kaydet' });
+    if (!dryRun) writeFileSync(`${broken}.bozuk`, readFileSync(broken));
+  }
   const files = [];
   for (const t of chosen) {
     for (const s of GLOBAL_SKILLS) {
@@ -149,34 +171,19 @@ export function install(kitRoot, {
     }
   }
 
-  let shim = '';
   const shims = [];
-  const shBody = `#!/bin/sh\n# ${KIT_NAME}: kit komutu (node scripts/kit.mjs). Kaldırmak: ${KIT_NAME} uninstall\nexec node "${platform === 'win32' ? kit.dir.replace(/\\/g, '/') : kit.dir}/scripts/keel.mjs" "$@"\n`;
-  if (platform === 'win32' && !noShim) {
-    const { dir, onPath: visible } = winShimDir(home, env);
-    for (const name of SHIMS) {
-      for (const [p, body] of [[path.join(dir, `${name}.cmd`), cmdShim(kit.dir, dir)], [path.join(dir, name), shBody]]) {
-        const old = existsSync(p) ? readFileSync(p, 'utf8') : null;
-        // npm i -g keel-kit ya da başka bir program aynı adı kullanıyor olabilir.
-        if (old !== null && !OURS.test(old)) { actions.push({ kind: 'komut', path: p, note: 'başka bir kurulumun dosyası, dokunulmadı' }); continue; }
-        actions.push({ kind: 'komut', path: p, note: old === body ? 'güncel' : old === null ? 'kuruldu' : 'güncellendi' });
-        if (!dryRun && old !== body) { mkdirSync(dir, { recursive: true }); writeFileSync(p, body); }
-        shims.push(p);
-      }
+  if (!noShim) {
+    const { dir, onPath: visible } = platform === 'win32' ? winShimDir(home, env) : { dir: path.join(home, '.local/bin'), onPath: true };
+    for (const [p, body] of shimFiles(dir, kit.dir, platform)) {
+      const old = existsSync(p) ? readFileSync(p, 'utf8') : null;
+      if (old !== null && !OURS.test(old)) { actions.push({ kind: 'komut', path: p, note: 'başka bir programın dosyası, dokunulmadı' }); continue; }
+      actions.push({ kind: 'komut', path: p, note: old === body ? 'güncel' : old === null ? 'kuruldu' : 'güncellendi' });
+      if (!dryRun && old !== body) { mkdirSync(dir, { recursive: true }); writeFileSync(p, body); if (platform !== 'win32') chmodSync(p, 0o755); }
+      shims.push(p);
     }
     if (!visible) actions.push({ kind: 'uyarı', path: dir, note: `PATH üzerinde değil; ekleyene kadar ${KIT_NAME} yerine node scripts/kit.mjs kullan` });
   }
-  if (platform !== 'win32' && !noShim) {
-    const body = shBody;
-    for (const name of SHIMS) {
-      const p = path.join(home, '.local/bin', name);
-      const same = existsSync(p) && readFileSync(p, 'utf8') === body;
-      actions.push({ kind: 'komut', path: p, note: same ? 'güncel' : 'kuruldu' });
-      if (!dryRun && !same) { mkdirSync(path.dirname(p), { recursive: true }); writeFileSync(p, body); chmodSync(p, 0o755); }
-      shims.push(p);
-    }
-    shim = shims[0];
-  }
+  const shim = shims[0] ?? '';
 
   if (!noEnv) {
     if (platform === 'win32') {
@@ -198,10 +205,10 @@ export function install(kitRoot, {
 
   const cfgFile = configPath({ env, home, platform });
   // Makine kaydının öbür alanları (committer, gizli) kalır; --no-shim önceki komutun kaydını silmez.
-  const allShims = [...new Set([...(previous?.shims ?? []), ...shims])];
+  const allShims = [...new Set([...(previous?.shims ?? []).filter(isOurs), ...shims])];
   const config = {
     ...previous, schema: 1, kitDir: kit.dir, tools: chosen, skills: GLOBAL_SKILLS, files: [...new Set([...(previous?.files ?? []), ...files])],
-    shim: shim || previous?.shim, shims: allShims.length ? allShims : undefined, env: !noEnv, installedAt: previous?.installedAt ?? new Date().toISOString(), updatedAt: new Date().toISOString(),
+    shim: allShims[0], shims: allShims.length ? allShims : undefined, env: !noEnv, installedAt: previous?.installedAt ?? new Date().toISOString(), updatedAt: new Date().toISOString(),
   };
   actions.push({ kind: 'yapılandırma', path: cfgFile, note: previous ? 'güncellendi' : 'yazıldı' });
   const legacy = legacyConfigPath({ env, home, platform });
@@ -224,7 +231,7 @@ export function uninstall({ env = process.env, home = os.homedir(), platform = p
     }
   }
   for (const p of new Set([...(config?.shims ?? []), config?.shim].filter(Boolean))) {
-    if (!existsSync(p) || !/agent-env-setup|keel/.test(readFileSync(p, 'utf8'))) continue;
+    if (!isOurs(p)) continue;
     actions.push({ kind: 'komut', path: p, note: 'silindi' });
     if (!dryRun) rmSync(p, { force: true });
   }

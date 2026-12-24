@@ -53,6 +53,7 @@ metadata:
 ## 6. Yapma
 <!-- @id:ANTI @required:false -->
 - Kabuk profiline ya da kullanıcı ortamına elle satır eklemek (tekrar kurulumda çift kayıt olur)
+- PowerShell'de boşluksuz `&`, `|`, `<`, `>` ya da `%` içeren metni `keel` ile vermek: `.cmd` dosyası bunları komut sayar. Böyle metinde `node <proje kiti>/kit.mjs` kullan
 - Sır, token ya da parola yazmak; kurulum hiçbirine ihtiyaç duymaz
 - Kullanıcının istemediği araca skill kurmak
 <!-- @end -->

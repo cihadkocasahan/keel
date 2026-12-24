@@ -371,9 +371,10 @@ export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', j
     return 0;
   }
   if (cmd === 'commit-oncesi') {
-    const leak = scanStaged(root);
+    let leak, secret;
+    try { leak = scanStaged(root); secret = stagedSecrets(root); }
+    catch (e) { err(`[BLOCKED] sır: ${e.message}`); return 1; }
     for (const x of leak) err(`[BLOCKED] gizli: ${x}`);
-    const secret = stagedSecrets(root);
     for (const x of secret) err(`[BLOCKED] sır: ${x}`);
     if (secret.length) err('  Değeri dosyadan çıkar, env değişkeni adıyla an (R7). Gerçekse anahtarı yenile. Örnek değerse satıra gitleaks:allow yaz.');
     const id = await runCommitterCli({ root, check: true, log });

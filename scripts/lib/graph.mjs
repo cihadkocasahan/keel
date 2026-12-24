@@ -13,6 +13,7 @@
 // kimlikler, hikâye/plan "spec" satırındaki yol, ADR durumundaki "yerine geçti" ve ADR metnindeki "ADR NNNN" anışları.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { slugify } from './util.mjs';
 
 export const GRAPH_PATH = '.agents/graph.json';
 const QUEUE = '.agents/queue.md';
@@ -22,7 +23,7 @@ const SPRINTS = '.agents/sprints.json';
 const readText = (p) => readFileSync(p, 'utf8').replace(/^﻿/, '');
 const lsMd = (dir, re) => (existsSync(dir) ? readdirSync(dir).filter((n) => re.test(n)).sort() : []);
 const lsDirs = (dir) => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort() : []);
-const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const slug = slugify;
 
 // Serbest yazımı kimliğe çevirir: "ADR 23" → ADR-0023, "sprint 3" / "S3" → SPR-003, "q-5" → Q-005.
 export function normRef(raw) {
@@ -173,6 +174,9 @@ export function buildGraph(root) {
   return { schema: 1, source: 'node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown', queueLastId: lastId, nodes, edges };
 }
 
+// Türkçe harfi atan önceki kimlik üretimi ("giriş" → giri): yazılmış bağlar kırmızıya dönmesin diye tanınır.
+const oldId = (n) => `${n.type.toUpperCase()}-${n.path.replace(/^docs\/(?:spec|tasks)-|^specs\//, '').replace(/\/(?:spec|tasks)\.md$|\.md$/i, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`;
+
 const IN_SPEC_DIR = /^specs\/[^/]+\//;
 
 // Denetim. fails: açıkça yazılmış bağ (queue refs, @id:REFS) olmayan kimliğe gidiyor — verify bunu FAIL sayar.
@@ -183,14 +187,22 @@ export function checkGraph(g) {
   const byId = new Map(g.nodes.map((n) => [n.id, n]));
   const fails = [];
   const warns = [];
+  const pathsOf = (id) => g.nodes.filter((n) => n.id === id).map((n) => n.path);
+  const onlyInSpecDir = (id) => pathsOf(id).every((p) => IN_SPEC_DIR.test(p));
+  for (const id of new Set(g.nodes.filter((n) => n.type === 'spec' || n.type === 'plan').map((n) => n.id))) {
+    const p = pathsOf(id);
+    if (p.length > 1) warns.push(`${id} kimliği iki dosyada: ${p.join(', ')}; birini yeniden adlandır`);
+  }
   const archivedQ = (id) => /^Q-\d+$/.test(id) && Number(id.slice(2)) <= (g.queueLastId ?? 0);
   for (const e of g.edges) {
     if (byId.has(e.to)) continue;
     if (archivedQ(e.to)) continue; // bitti listesinden düşmüş eski iş: kimliği geçerli, kaydı arşivde
     // Metindeki "ADR NNNN" anışı açık bağ değildir: projede kitin kendi kararlarına da anılır; hedef yoksa yok sayılır.
     if (e.kind === 'mentions') continue;
+    const renamed = g.nodes.find((n) => (n.type === 'spec' || n.type === 'plan') && oldId(n) === e.to);
+    if (renamed) { warns.push(`${e.from} → ${e.to} eski kimlik; yenisi ${renamed.id}`); continue; }
     if (e.to.startsWith('path:')) warns.push(`${e.from} → spec yolu bulunamadı: ${e.to.slice(5)}`);
-    else (e.kind === 'refs' && !IN_SPEC_DIR.test(byId.get(e.from)?.path ?? '') ? fails : warns).push(`${e.from} → ${e.to} kopuk bağ (${e.kind}): böyle bir öğe yok`);
+    else (e.kind === 'refs' && !onlyInSpecDir(e.from) ? fails : warns).push(`${e.from} → ${e.to} kopuk bağ (${e.kind}): böyle bir öğe yok`);
   }
   for (const e of g.edges) {
     const a = byId.get(e.from), b = byId.get(e.to);

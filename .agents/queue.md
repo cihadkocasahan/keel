@@ -3,20 +3,21 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/kit.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 47 -->
+<!-- queue:last-id 48 -->
 
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
+- [P1] Q-044 Bağımsız inceleme: sır taraması ve pre-commit değişikliği (0ace3db) sürümden önce · eklendi 2026-12-24 · başladı 2026-12-24
 
 ## Sırada
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
+- [P1] Q-048 x · eklendi 2026-12-24
 
 ## Değerlendirilecek
 
 <!-- arada söylenenler: zamanı gelince sıraya al ya da gerekçeyle bırak -->
-- [?] Q-044 Bağımsız inceleme: sır taraması ve pre-commit değişikliği (0ace3db) sürümden önce · eklendi 2026-12-24
 - [?] Q-045 Küçük iş istisnası (Trivial) büyük özellikte de geçiyor: oranı göster ya da sınırla · eklendi 2026-12-24
 - [?] Q-046 Push öncesi uzak depo ayrışması (R11) yalnız yazıda; pre-push hook değerlendir · eklendi 2026-12-24
 - [?] Q-047 Testler Keel'in kendi komut izine (.agentwork/bag.json) yazıyor · eklendi 2026-12-24

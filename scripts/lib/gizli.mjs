@@ -56,10 +56,31 @@ export function scanText(text, names = []) {
 }
 
 // ── Sır ──
-export const TOKEN_PATTERN = /\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|xox[abprs]-[\w-]{10,}|AKIA[0-9A-Z]{16}|eyJ[\w-]{20,}\.[\w-]+(?:\.[\w-]+)?|SUA[A-Z0-9]{40,}|AIza[\w-]{30,}|glpat-[\w-]{16,}|npm_[A-Za-z0-9]{30,}|[rs]k_(?:live|test)_[A-Za-z0-9]{16,})/g;
+// Önünde harf ya da rakam olan metin anahtar değildir; "\n" kaçışı ve %20 gibi kodlar bitişik yazılmış sayılır.
+const EDGE = String.raw`(?:(?<![A-Za-z0-9])|(?<=\\[nrt])|(?<=%[0-9A-Fa-f]{2})|(?<=\\u[0-9A-Fa-f]{4}))`;
+export const TOKEN_PATTERN = new RegExp(EDGE + '(?:' + [
+  String.raw`sk-[A-Za-z0-9_-]{16,}`, // OpenAI, Anthropic ve uyumlu servisler
+  String.raw`gh[pousr]_[A-Za-z0-9]{20,}`, String.raw`ghs_[\w-]{0,40}eyJ[\w.-]{20,}`, String.raw`github_pat_\w{20,}`,
+  String.raw`(?:AKIA|ASIA)[0-9A-Z]{16}(?![0-9A-Za-z])`,
+  String.raw`AIza[\w-]{30,}`, String.raw`GOCSPX-[\w-]{20,}`, String.raw`ya29\.[\w-]{20,}`, String.raw`AQ\.Ab[\w-]{30,}`,
+  String.raw`gl(?:pat|dt|rt|cbt|ptt|ft|oas|soat|agent|imt)-[\w.-]{16,}`,
+  String.raw`npm_[A-Za-z0-9]{30,}`,
+  String.raw`xox[a-z](?:\.xox[a-z])?-[\w-]{10,}`, String.raw`xapp-\d-[\w-]{10,}`, String.raw`hooks\.slack\.com/(?:services|workflows|triggers)/T\w{6,}/[\w/]{16,}`,
+  String.raw`[rs]k_(?:org_)?(?:live|test)_[A-Za-z0-9]{16,}`, String.raw`whsec_[A-Za-z0-9+/=]{20,}`,
+  String.raw`eyJ[\w-]{20,4000}\.[\w-]+(?:\.[\w-]+)?`, // JWT; üst sınır tekrarlı satırda süreyi doğrusal tutar
+  String.raw`SUA[A-Z0-9]{40,}`, String.raw`S[UAONCX][A-Z2-7]{56}(?![A-Z0-9])`, // NATS seed
+].join('|') + ')', 'g');
 const KEY_HEADER = /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----/g;
-// Örnek değer (xxxx, AWS'nin EXAMPLE anahtarı) ve sk- ile başlayan CSS sınıfı sır değildir.
-const looksReal = (v) => /\d/.test(v) && !/EXAMPLE/i.test(v) && (!v.startsWith('sk-') || /[A-Z]/.test(v));
+// Örnek değer (xxxx, AWS'nin EXAMPLE anahtarı), sk- ile başlayan CSS sınıfı ve "xoxb-your-token" sır değildir.
+const WORD = /^(?:[A-Za-z][a-z]*(?:[A-Z][a-z]+)*\d*[a-z]?|[A-Z]+|\d+|)$/;
+function looksReal(v) {
+  if (/^A[KS]IA/.test(v) && v.endsWith('EXAMPLE')) return false;
+  if (new Set(v.replace(/^[A-Za-z]+[-_.]?/, (p) => (/[-_.]$/.test(p) ? '' : p.slice(4)))).size < 8) return false;
+  if (/your|goes.?here|placeholder/i.test(v)) return false;
+  if (v.startsWith('sk-')) return /^sk-(?:ant|proj|admin|svcacct|or)-/.test(v) ? /\d/.test(v) : /(?=[A-Za-z]*\d)[A-Za-z0-9]{20}/.test(v) || (/\d/.test(v) && /[A-Z]/.test(v) && !v.slice(3).split(/[-_]/).every((w) => WORD.test(w)));
+  if (v.startsWith('xox')) return /[A-Za-z0-9]{16}/.test(v);
+  return /[\dA-Z]/.test(v.slice(5));
+}
 
 // Döner: gizlenmiş değerler. Satırda `gitleaks:allow` varsa atlanır (gitleaks ile aynı işaret).
 export function findSecrets(line) {
@@ -84,17 +105,32 @@ export function scanRepo(root, opts = {}) {
   });
 }
 
-// Commit'e giren satırlar (pre-commit hook'u): [{ file, no, text }]
-function stagedLines(root) {
+// Commit'e giren satırlar (pre-commit hook'u): fn({ file, no, text }) döndürdüğü bulgular toplanır. Git okunamazsa boş liste "temiz" demek olurdu: durur.
+// all: git'in ikili saydığı (UTF-16, -diff özniteliği) ve yeniden adlandırılan dosyanın içeriği de okunur.
+function stagedLines(root, all, fn) {
+  const r = spawnSync('git', ['-C', root, '-c', 'core.quotePath=false', '-c', 'diff.relative=false', 'diff', '--cached', '--no-color', '--no-ext-diff', '--no-textconv',
+    '--src-prefix=a/', '--dst-prefix=b/', '-U0', ...(all ? ['--text', '--no-renames', '--diff-filter=ACMRT'] : ['--diff-filter=ACMR'])], { maxBuffer: 1024 ** 3 });
+  if (r.error || r.status !== 0) {
+    const why = r.error?.code === 'ENOBUFS' ? 'fark 1 GB sınırını aşıyor; commit\'i böl' : String(r.stderr ?? r.error?.message ?? '').trim().split('\n')[0];
+    throw new Error(`commit içeriği taranamadı: ${why || 'git diff başarısız'}`);
+  }
   const out = [];
   let file = '', no = 0, header = true;
-  for (const l of git(root, 'diff', '--cached', '--no-color', '--no-ext-diff', '--no-textconv', '--src-prefix=a/', '--dst-prefix=b/', '-U0', '--diff-filter=ACMR').split('\n')) {
-    if (l.startsWith('diff --git ')) { header = true; continue; }
-    // "++ " ile başlayan içerik satırı da "+++ " görünür: dosya adı yalnız başlıkta aranır.
-    if (header && l.startsWith('+++ ')) { file = l.slice(6).trim(); continue; }
-    const h = /^@@ -\S+ \+(\d+)/.exec(l);
-    if (h) { header = false; no = Number(h[1]) - 1; continue; }
-    if (!header && l.startsWith('+')) out.push({ file, no: ++no, text: l.slice(1) });
+  for (let at = 0; at < r.stdout.length;) {
+    let end = r.stdout.indexOf(10, at);
+    if (end < 0) end = r.stdout.length;
+    const c = r.stdout[at];
+    // Silinen ve bağlam satırları metne çevrilmez.
+    if (header || c === 43 || c === 64 || c === 100) {
+      const l = r.stdout.toString('utf8', at, end);
+      const h = /^@@ -\S+ \+(\d+)/.exec(l);
+      if (l.startsWith('diff --git ')) header = true;
+      // "++ " ile başlayan içerik satırı da "+++ " görünür: dosya adı yalnız başlıkta aranır.
+      else if (header && l.startsWith('+++ ')) file = l.slice(6).trim();
+      else if (h) { header = false; no = Number(h[1]) - 1; }
+      else if (!header && c === 43) for (const f of fn({ file, no: ++no, text: l.slice(1).replaceAll('\0', '') })) out.push(f);
+    }
+    at = end + 1;
   }
   return out;
 }
@@ -102,12 +138,11 @@ function stagedLines(root) {
 export function scanStaged(root, opts = {}) {
   if (!isShared(root)) return [];
   const names = privateNames(root, opts);
-  return stagedLines(root).flatMap((x) => scanText(x.text, names).map((f) => fmt(x.file, { ...f, satir: x.no })));
+  return stagedLines(root, false, (x) => scanText(x.text, names).map((f) => fmt(x.file, { ...f, satir: x.no })));
 }
 
 // Sır her projede aranır; örnek dosyalar (.env.example) hook'taki gibi dışarıda kalır.
-export const stagedSecrets = (root) => stagedLines(root).filter((x) => !x.file.endsWith('.example'))
-  .flatMap((x) => findSecrets(x.text).map((v) => `${x.file}:${x.no} ${v}`));
+export const stagedSecrets = (root) => stagedLines(root, true, (x) => (x.file.endsWith('.example') ? [] : findSecrets(x.text).map((v) => `${x.file}:${x.no} ${v}`)));
 
 // Geçmiş: bütün dallardaki dosya içerikleri ve commit mesajları. Aynı değer bir kez sayılır.
 export function scanHistory(root, opts = {}) {
