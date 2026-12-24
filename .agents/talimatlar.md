@@ -15,3 +15,23 @@
 - **Sohbet:** 37954230 · 2026-12-23 15:22
 - **Sonuç:** v0.50.1 yayımlandı: develop, master ve etiket iki uzak depoda
 - **Kanıt:** 5cb1cf2; CI 51339081694 yeşil; linux ve windows 347/347
+
+## T-20261224-01 · açık
+
+- **Tarih:** 2026-12-24
+- **Söylenen:** Spec hattını onar: yol uyuşmazlığını düzelt, testini yaz; yeni kapı ekleme
+- **Anlaşılan:** Harita, skill'lerin yazdığı specs/NNN-ad/spec.md ve tasks.md dosyalarını görsün; eski yollar çalışmaya devam etsin; yeni kapı eklenmesin
+- **Plan:** Önce başarısız test, sonra graph.mjs, sonra belge ve gerçek projede salt okunur deneme
+- **Bitti ölçütü:** Yeni testler ve tüm testler yeşil, verify 0 FAIL, klasörlü spec kullanan projede kopuk bağ çıkmıyor
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** fbf5fa9a · 2026-12-24 05:42
+
+## T-20261224-02 · açık
+
+- **Tarih:** 2026-12-24
+- **Söylenen:** Eskiden beri eklenenleri koddan bakarak akış şemasına dök; sahipsiz ve kırık olanları, yapılandırmaları gerçekle karşılaştır
+- **Anlaşılan:** Komut, modül, hook, kapı, skill, kural, şablon ve ayar bağları koddan çıkarılır, belgelerle karşılaştırılır; bu turda yalnız tespit, silme yok
+- **Plan:** Çağrı haritası, sahipsiz taraması, yazılı kural ile davranış karşılaştırması, rapor
+- **Bitti ölçütü:** Her bulgu dosya ve satırla ya da koşulan komutla kanıtlı
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** fbf5fa9a · 2026-12-24 05:50

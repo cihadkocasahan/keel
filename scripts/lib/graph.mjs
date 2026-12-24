@@ -7,8 +7,8 @@
 //   node <bin>/kit.mjs graph check                yalnız denetim (yazmaz): 0 temiz · 1 kopuk bağ ya da bayat harita
 //
 // Kimlikler: Q-NNN (iş sırası) · SPR-NNN (docs/sprint-NNN.md) · ADR-NNNN (docs/adr/NNNN-*.md) ·
-// SPEC-<ad> (docs/spec.md → SPEC-main, docs/spec-<ad>.md, specs/<ad>.md) · PLAN-<ad> (docs/tasks.md → PLAN-main,
-// docs/tasks-<ad>.md) · STORY-NNN (docs/stories/STORY-NNN*.md).
+// SPEC-<ad> (docs/spec.md → SPEC-main, docs/spec-<ad>.md, specs/<ad>.md, specs/<ad>/spec.md) · PLAN-<ad>
+// (docs/tasks.md → PLAN-main, docs/tasks-<ad>.md, specs/<ad>/tasks.md) · STORY-NNN (docs/stories/STORY-NNN*.md).
 // Bağ kaynakları: iş sırası satırındaki `refs` alanı, dokümanlardaki `@id:REFS` bloğu, sprint SCOPE bloğundaki
 // kimlikler, hikâye/plan "spec" satırındaki yol, ADR durumundaki "yerine geçti" ve ADR metnindeki "ADR NNNN" anışları.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -21,6 +21,7 @@ const SPRINTS = '.agents/sprints.json';
 
 const readText = (p) => readFileSync(p, 'utf8').replace(/^﻿/, '');
 const lsMd = (dir, re) => (existsSync(dir) ? readdirSync(dir).filter((n) => re.test(n)).sort() : []);
+const lsDirs = (dir) => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort() : []);
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 // Serbest yazımı kimliğe çevirir: "ADR 23" → ADR-0023, "sprint 3" / "S3" → SPR-003, "q-5" → Q-005.
@@ -85,6 +86,11 @@ function docNodes(root) {
   for (const n of lsMd(path.join(root, 'docs'), /^sprint-\d{1,3}\.md$/)) add(`SPR-${/\d+/.exec(n)[0].padStart(3, '0')}`, 'sprint', `docs/${n}`);
   for (const n of lsMd(path.join(root, 'docs'), /^spec(-.+)?\.md$/)) add(`SPEC-${n === 'spec.md' ? 'main' : slug(n.slice(5, -3))}`, 'spec', `docs/${n}`);
   for (const n of lsMd(path.join(root, 'specs'), /\.md$/i)) if (!/^readme\.md$/i.test(n)) add(`SPEC-${slug(n.slice(0, -3))}`, 'spec', `specs/${n}`);
+  // Klasörlü biçim: plan-to-spec ve spec-to-slices skill'leri specs/NNN-<slug>/ altına yazar.
+  for (const d of lsDirs(path.join(root, 'specs'))) {
+    if (existsSync(path.join(root, 'specs', d, 'spec.md'))) add(`SPEC-${slug(d)}`, 'spec', `specs/${d}/spec.md`);
+    if (existsSync(path.join(root, 'specs', d, 'tasks.md'))) add(`PLAN-${slug(d)}`, 'plan', `specs/${d}/tasks.md`);
+  }
   for (const n of lsMd(path.join(root, 'docs'), /^tasks(-.+)?\.md$/)) add(`PLAN-${n === 'tasks.md' ? 'main' : slug(n.slice(6, -3))}`, 'plan', `docs/${n}`);
   for (const n of lsMd(path.join(root, 'docs/stories'), /^STORY-\d+.*\.md$/i)) add(`STORY-${/\d+/.exec(n)[0].padStart(3, '0')}`, 'story', `docs/stories/${n}`);
   return out;
@@ -148,7 +154,11 @@ export function buildGraph(root) {
     if (d.type === 'story' || d.type === 'plan') {
       const sp = specPathRef(text);
       if (sp?.id) edge(d.id, sp.id, 'spec');
-      else if (sp?.path) edge(d.id, byPath.get(sp.path) ?? `path:${sp.path}`, 'spec');
+      else if (sp?.path) {
+        // Yol depo köküne ya da dokümanın kendi klasörüne göre yazılmış olabilir.
+        const near = path.posix.join(path.posix.dirname(d.path), sp.path);
+        edge(d.id, byPath.get(sp.path) ?? byPath.get(near) ?? `path:${sp.path}`, 'spec');
+      }
     }
     if (d.type === 'adr') {
       const statusLine = /^-\s*\*\*Durum:\*\*\s*(.+)$/m.exec(text)?.[1] ?? '';
@@ -163,9 +173,12 @@ export function buildGraph(root) {
   return { schema: 1, source: 'node <bin>/kit.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown', queueLastId: lastId, nodes, edges };
 }
 
+const IN_SPEC_DIR = /^specs\/[^/]+\//;
+
 // Denetim. fails: açıkça yazılmış bağ (queue refs, @id:REFS) olmayan kimliğe gidiyor — verify bunu FAIL sayar.
 // warns: hiza kaybı belirtisi ve örtük kopuk bağ (SCOPE kimliği, spec yolu) — yalnız graph check ve open gösterir;
-// verify'a girmez, böylece eski projeler kırmızıya dönmez ve sprint close (0 WARN kapısı) bunlara takılmaz.
+// klasörlü spec ve plandaki kopuk refs de uyarıdır: bu dosyalar eskiden okunmuyordu.
+// Uyarı verify'a girmez, böylece eski projeler kırmızıya dönmez ve sprint close (0 WARN kapısı) bunlara takılmaz.
 export function checkGraph(g) {
   const byId = new Map(g.nodes.map((n) => [n.id, n]));
   const fails = [];
@@ -177,7 +190,7 @@ export function checkGraph(g) {
     // Metindeki "ADR NNNN" anışı açık bağ değildir: projede kitin kendi kararlarına da anılır; hedef yoksa yok sayılır.
     if (e.kind === 'mentions') continue;
     if (e.to.startsWith('path:')) warns.push(`${e.from} → spec yolu bulunamadı: ${e.to.slice(5)}`);
-    else (e.kind === 'refs' ? fails : warns).push(`${e.from} → ${e.to} kopuk bağ (${e.kind}): böyle bir öğe yok`);
+    else (e.kind === 'refs' && !IN_SPEC_DIR.test(byId.get(e.from)?.path ?? '') ? fails : warns).push(`${e.from} → ${e.to} kopuk bağ (${e.kind}): böyle bir öğe yok`);
   }
   for (const e of g.edges) {
     const a = byId.get(e.from), b = byId.get(e.to);

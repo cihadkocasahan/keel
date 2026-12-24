@@ -3,15 +3,18 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/kit.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 39 -->
+<!-- queue:last-id 42 -->
 
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
+- [P1] Q-040 Bağ haritası klasörlü spec ve planı görmüyor (specs/NNN-ad/spec.md, tasks.md) · eklendi 2026-12-24 · başladı 2026-12-24 · refs ADR-0029
 
 ## Sırada
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
+- [P1] Q-041 Git durumunu denetle: dal, uzak depo farkı, hook, bütünlük, projelerdeki kırıklar · eklendi 2026-12-24
+- [P1] Q-042 Keel akış şemasını koddan çıkar: sahipsiz, kırık ve yazılı olup çalışmayan yerleri tespit et (yalnız tespit) · eklendi 2026-12-24
 
 ## Değerlendirilecek
 

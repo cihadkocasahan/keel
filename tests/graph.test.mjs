@@ -100,6 +100,35 @@ test('harita: düğüm türleri, kenarlar ve durumlar kaynaklardan çıkar', () 
   assert.ok(has('Q-001', 'SPR-001', 'refs'));
 }));
 
+test('klasörlü spec ve plan: skill\'lerin yazdığı specs/NNN-ad/ dosyaları haritaya girer', () => withTmp((root) => {
+  put(root, 'specs/001-giris/spec.md', `# Spec — Giriş\n${refs('SPEC-002-cikis')}`);
+  put(root, 'specs/002-cikis/spec.md', `# Spec — Çıkış\n${refs('SPEC-099-eski-depo')}`);
+  put(root, 'specs/001-giris/tasks.md', '# Uygulama Planı — Giriş\n\n- **Kaynak spec yolu:** spec.md\n');
+  put(root, 'specs/002-cikis/tasks.md', '# Uygulama Planı — Çıkış\n\n- **Kaynak spec yolu:** `specs/002-cikis/spec.md`\n');
+  put(root, 'specs/tek.md', '# Spec — Tek dosya\n');
+  put(root, 'specs/README.md', '# Dizin\n');
+  put(root, 'specs/003-bos/notlar.md', '# Spec değil\n');
+  put(root, 'docs/stories/STORY-001.md', '# Story\n\n- **İlgili spec:** [Spec](../../specs/001-giris/spec.md)\n');
+  q(root, ['add', 'iş'], { refs: 'SPEC-001-giris, PLAN-001-giris' });
+  const g = buildGraph(root);
+  assert.deepEqual(g.nodes.filter((n) => n.type === 'spec' || n.type === 'plan').map((n) => [n.id, n.path]), [
+    ['PLAN-001-giris', 'specs/001-giris/tasks.md'],
+    ['PLAN-002-cikis', 'specs/002-cikis/tasks.md'],
+    ['SPEC-001-giris', 'specs/001-giris/spec.md'],
+    ['SPEC-002-cikis', 'specs/002-cikis/spec.md'],
+    ['SPEC-tek', 'specs/tek.md'],
+  ]);
+  const has = (from, to, kind) => g.edges.some((e) => e.from === from && e.to === to && e.kind === kind);
+  assert.ok(has('PLAN-001-giris', 'SPEC-001-giris', 'spec'), 'aynı klasöre göreli yol');
+  assert.ok(has('PLAN-002-cikis', 'SPEC-002-cikis', 'spec'), 'depo köküne göreli yol');
+  assert.ok(has('STORY-001', 'SPEC-001-giris', 'spec'), 'hikâyeden göreli bağlantı');
+  assert.ok(has('Q-001', 'SPEC-001-giris', 'refs'));
+  // Bu dosyalar eskiden okunmuyordu: içlerindeki kopuk bağ yükseltmede projeyi kırmızıya çevirmez.
+  const { fails, warns } = checkGraph(g);
+  assert.deepEqual(fails, []);
+  assert.deepEqual(warns, ['SPEC-002-cikis → SPEC-099-eski-depo kopuk bağ (refs): böyle bir öğe yok']);
+}));
+
 test('denetim: yalnız açık refs kopukluğu FAIL; örtük kopukluk ve hiza belirtileri tavsiye', () => withTmp((root) => {
   sample(root);
   const { fails, warns } = checkGraph(buildGraph(root));
