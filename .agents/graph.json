@@ -770,7 +770,7 @@
       "id": "Q-069",
       "type": "queue",
       "title": "profil hijyeni: 18 capability alani kararsiz + SessionStart hook kaydi + first-release siniri + sistem-analiz skill kaydi (kapat denetimi bulgulari, kullanici kararlari gerekir)",
-      "status": "queued",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {

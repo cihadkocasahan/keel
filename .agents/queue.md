@@ -12,7 +12,6 @@
 ## Sırada
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
-- [P2] Q-069 profil hijyeni: 18 capability alani kararsiz + SessionStart hook kaydi + first-release siniri + sistem-analiz skill kaydi (kapat denetimi bulgulari, kullanici kararlari gerekir) · eklendi 2026-12-25
 
 ## Değerlendirilecek
 
@@ -21,6 +20,7 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-069 profil hijyeni: 18 capability alani kararsiz + SessionStart hook kaydi + first-release siniri + sistem-analiz skill kaydi (kapat denetimi bulgulari, kullanici kararlari gerekir) · eklendi 2026-12-25 · bitti 2026-12-25 · not: hepsi kapali: 18 capability alani tamam (ajan karari kayitli), SessionStart/SessionEnd hook .devin/hooks.v1.json ile kuruldu (f09abdc), sistem-analiz skills.rules+INDEX+README'de kayitli, closeProblems=0
 - [-] Q-068 [P2] profil hijyeni: 18 capability alani kararsiz + SessionStart hook kaydi + first-release siniri + sistem-analiz skill kaydi (kapat denetimi bulgulari, kullanici kararlari gerekir) · eklendi 2026-12-25 · bırakıldı 2026-12-25
 - [x] Q-066 Hook'lar .agents/bin eski surumle calisabilir - surum karisimi davranis farki dokumante/test · eklendi 2026-12-25 · bitti 2026-12-25
 - [x] Q-065 Devin history_*.md maskesiz ham dosya diskte - saglayici davranisi dokumante edilsin · eklendi 2026-12-25 · bitti 2026-12-25
