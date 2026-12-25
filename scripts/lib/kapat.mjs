@@ -1,10 +1,10 @@
 // kapat.mjs — "oturumu kapat" zinciri (ADR 0038): sabit sıra, tek komut. Bir halka kırmızıysa orada durur;
 // düzeltip aynı komutu yeniden çalıştırınca kaldığı yerden sürer (.agentwork/kapat.json).
 //
-//   node <bin>/keel.mjs kapat [--id <oturum>] [--ozet "<biten ve kalan>"] [--sonraki "<ilk komut>"]
-//        [--devret "<neden>"]        açık talimat bir sonraki oturuma kalır
-//        [--sohbet-yok "<neden>"]    bu oturumda özetlenecek karar konuşulmadı
-//        [--push <remote,...>] [--push-yok "<neden>"] [--dry-run]
+//   node <bin>/keel.mjs close [--id <oturum>] [--summary "<biten ve kalan>"] [--next "<ilk komut>"]
+//        [--handoff "<neden>"]        açık talimat bir sonraki oturuma kalır
+//        [--no-chat "<neden>"]    bu oturumda özetlenecek karar konuşulmadı
+//        [--push <remote,...>] [--no-push "<neden>"] [--dry-run]
 //
 // Sıra: denetim → talimat → iş commit'i → birleştir ve oturum kaydı → sohbet → durum dosyaları → durum commit'i → gönder
 // Durum dosyaları (CONTEXT, CHANGELOG, handoff) izole oturumun dalında yazılmaz (ADR 0025); bu yüzden birleştirmeden sonra gelir.
@@ -54,7 +54,7 @@ export async function closeSession(rootIn, o = {}, log = console.log) {
   const env = o.env ?? process.env;
   const root = coordRoot(rootIn);
   if (!samePath(root, rootIn) && !readSessions(root).some((s) => s.status === 'active' && s.worktree && samePath(s.worktree, rootIn)) && !readClosing(root)) {
-    log('kapat: bu çalışma ağacı bir oturuma ait değil (elle açılmış git worktree); oturumu ana ağaçtan --id ile kapat.');
+    log('close: bu çalışma ağacı bir oturuma ait değil (elle açılmış git worktree); oturumu ana ağaçtan --id ile kapat.');
     return 2;
   }
   const bin = `node ${binRel(root)}/keel.mjs`;
@@ -65,11 +65,11 @@ export async function closeSession(rootIn, o = {}, log = console.log) {
     const me = detectAgent(env);
     const here = active.filter((s) => samePath(s.worktree || root, rootIn) && (!me || s.agent.toLowerCase().includes(me.split('-')[0]) || me.includes(s.agent.toLowerCase())));
     const own = o.id ? active.find((s) => s.id === o.id) : here.length === 1 ? here[0] : null;
-    if (o.id && !own) { log(`kapat: aktif oturum yok: ${o.id}`); return 2; }
-    if (!own && active.length) { log(`kapat: bu ajanın oturumu bulunamadı, başkasının oturumu kendiliğinden kapatılmaz. Senin ise --id <kimlik> ver: ${active.map((s) => `${s.id} (${s.agent})`).join(', ')}`); return 2; }
+    if (o.id && !own) { log(`close: aktif oturum yok: ${o.id}`); return 2; }
+    if (!own && active.length) { log(`close: bu ajanın oturumu bulunamadı, başkasının oturumu kendiliğinden kapatılmaz. Senin ise --id <kimlik> ver: ${active.map((s) => `${s.id} (${s.agent})`).join(', ')}`); return 2; }
     st = { id: own?.id ?? '', tree: own?.worktree ?? '', since: own?.startedAt ?? readStamp(root).basla ?? '', basladi: isoLocal(), bitti: [] };
   } else if (o.id && st.id && o.id !== st.id) {
-    log(`kapat: yarım kalan başka kapanış var (${st.id}); önce onu bitir: ${bin} kapat --id ${st.id}`);
+    log(`close: yarım kalan başka kapanış var (${st.id}); önce onu bitir: ${bin} close --id ${st.id}`);
     return 2;
   }
   const tree = st.tree && existsSync(st.tree) ? st.tree : root;
@@ -81,7 +81,7 @@ export async function closeSession(rootIn, o = {}, log = console.log) {
   };
   const done = (link, note) => { if (!st.bitti.includes(link)) st.bitti.push(link); if (!o.dryRun) save(root, st); log(`  [ok]  ${link}${note ? ` — ${note}` : ''}`); };
   const skip = (link) => st.bitti.includes(link);
-  log(`kapat: ${st.id || 'oturum kaydı yok'}${st.bitti.length ? ` · sürüyor (${st.bitti.length}/${LINKS.length})` : ''}`);
+  log(`close: ${st.id || 'oturum kaydı yok'}${st.bitti.length ? ` · sürüyor (${st.bitti.length}/${LINKS.length})` : ''}`);
 
   // 1) Denetim her çağrıda yeniden koşar: düzeltirken bozulan şey sessiz geçmesin.
   const quiet = [];
@@ -93,14 +93,14 @@ export async function closeSession(rootIn, o = {}, log = console.log) {
   const docBad = docRc ? docs.filter((l) => /KIRIK|CHANGELOG\]|ADR LISTESI/.test(l)) : [];
   if (docBad.length) return stop('denetim', 'doc-check bulgusu', docBad.slice(0, 8));
   const kanit = readStamp(tree).kanit;
-  if (kanit && kanit.cikis !== 0) return stop('denetim', `son test koşusu kırmızı: ${kanit.komut}`, `${bin} adim kos -- <komut>`);
+  if (kanit && kanit.cikis !== 0) return stop('denetim', `son test koşusu kırmızı: ${kanit.komut}`, `${bin} step run -- <komut>`);
   const missing = closeProblems(tree, { ignore: ['kapat', 'acilis', 'onceki', 'sohbet', ...(o.devret ? ['secim'] : [])] });
   if (missing.length) return stop('denetim', `${missing.length} atlanan adım`, missing);
   done('denetim', kanit ? `test: ${kanit.komut}` : 'verify, doc-check, adim');
 
   // 2) Talimat
   const open = [...new Set([tree, root].flatMap((r) => openEntries(loadLedger(r))).map((e) => e.id))];
-  if (open.length && !o.devret && !st.devret) return stop('talimat', `açık: ${open.join(', ')}`, [`${bin} talimat done <T-…> --result "…" --evidence "…"`, 'iş yarım kalıyorsa: kapat --devret "<neden>"']);
+  if (open.length && !o.devret && !st.devret) return stop('talimat', `açık: ${open.join(', ')}`, [`${bin} instruction done <T-…> --result "…" --evidence "…"`, 'iş yarım kalıyorsa: kapat --handoff "<neden>"']);
   if (o.devret) st.devret = String(o.devret);
   done('talimat', open.length ? `devrediliyor: ${open.join(', ')} (${st.devret})` : 'hepsi kapalı');
 
@@ -130,9 +130,9 @@ export async function closeSession(rootIn, o = {}, log = console.log) {
   if (o.sohbetYok) st.sohbetYok = String(o.sohbetYok);
   const unwritten = chatProblems(root);
   const behind = st.sohbetYok ? [] : staleSummary(root, { env });
-  if (chat?.missing) return stop('sohbet', `${chat.missing} mesaj dökümde yok`, `${bin} sohbet kaydet`);
-  if (unwritten.length) return stop('sohbet', 'özet yazılmamış', [...unwritten, 'skills/sohbet-kaydi/SKILL.md; konuşulan karar yoksa iskeleti sil ve kapat --sohbet-yok "<neden>"']);
-  if (behind.length) return stop('sohbet', 'özet geride kaldı', [...behind, `${bin} sohbet yeni → özeti güncelle → ${bin} sohbet islendi`]);
+  if (chat?.missing) return stop('sohbet', `${chat.missing} mesaj dökümde yok`, `${bin} chat save`);
+  if (unwritten.length) return stop('sohbet', 'özet yazılmamış', [...unwritten, 'skills/sohbet-kaydi/SKILL.md; konuşulan karar yoksa iskeleti sil ve kapat --no-chat "<neden>"']);
+  if (behind.length) return stop('sohbet', 'özet geride kaldı', [...behind, `${bin} chat new → özeti güncelle → ${bin} chat processed`]);
   done('sohbet', st.sohbetYok ? `özet gerekmedi: ${st.sohbetYok}` : chat?.summary || 'ham kayıt yok');
 
   // 6) Durum dosyaları: bu oturumda iş yapıldıysa CONTEXT ve handoff bu oturumda güncellenmiş olmalı.
@@ -167,14 +167,14 @@ export async function closeSession(rootIn, o = {}, log = console.log) {
   else {
     for (const r of pick) {
       const f = git(root, 'fetch', '--quiet', r.name);
-      if (!f.ok) return stop('gonder', `${r.name} okunamadı: ${f.err.split('\n')[0]}`, 'depo kapalıysa: kapat --push-yok "<neden>"');
+      if (!f.ok) return stop('gonder', `${r.name} okunamadı: ${f.err.split('\n')[0]}`, 'depo kapalıysa: kapat --no-push "<neden>"');
       const ref = `refs/remotes/${r.name}/${branch}`;
       if (git(root, 'rev-parse', '--verify', '--quiet', ref).ok) {
         const behind = Number(git(root, 'rev-list', '--count', `HEAD..${ref}`).out);
         if (behind) return stop('gonder', `${r.name}/${branch} dalında bizde olmayan ${behind} commit var`, `git merge ${r.name}/${branch}, sonra yeniden`);
       }
       const p = git(root, 'push', r.name, `HEAD:refs/heads/${branch}`);
-      if (!p.ok) return stop('gonder', `${r.name}: ${p.err.split('\n').filter((l) => l.includes('[BLOCKED]')).slice(0, 3).join('; ') || p.err.split('\n').at(-1)}`, 'kapat --push-yok "<neden>" ile gönderilmeden kapanabilir');
+      if (!p.ok) return stop('gonder', `${r.name}: ${p.err.split('\n').filter((l) => l.includes('[BLOCKED]')).slice(0, 3).join('; ') || p.err.split('\n').at(-1)}`, 'kapat --no-push "<neden>" ile gönderilmeden kapanabilir');
     }
     done('gonder', `${branch} → ${pick.map((r) => r.name).join(', ')}`);
   }
@@ -186,5 +186,5 @@ export async function closeSession(rootIn, o = {}, log = console.log) {
 }
 
 export async function runKapatCli({ root, ...o }) {
-  try { return await closeSession(root, o); } catch (e) { console.error(`kapat: ${e.message}`); return e.exitCode ?? 1; }
+  try { return await closeSession(root, o); } catch (e) { console.error(`close: ${e.message}`); return e.exitCode ?? 1; }
 }

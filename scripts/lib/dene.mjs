@@ -1,7 +1,7 @@
 // dene.mjs — yetenek denemeleri (ADR 0049). Keel model çağırmaz; soruyu hazırlar, cevabı ölçer.
-//   node <bin>/keel.mjs yetenek dene skill [--cevap <json>]   doğru anda doğru skill seçiliyor mu
-//   node <bin>/keel.mjs yetenek dene mcp [<ad>]               projede tanımlı stdio MCP sunucusu cevap veriyor mu
-//   node <bin>/keel.mjs yetenek tara <klasör>                 dışarıdan gelen skill'de şüpheli içerik
+//   node <bin>/keel.mjs capability try skill [--answer <json>]   doğru anda doğru skill seçiliyor mu
+//   node <bin>/keel.mjs capability try mcp [<ad>]               projede tanımlı stdio MCP sunucusu cevap veriyor mu
+//   node <bin>/keel.mjs capability scan <klasör>                 dışarıdan gelen skill'de şüpheli içerik
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -33,12 +33,12 @@ export function gradeSkills(root, answers) {
 }
 function denSkill({ root, cevap, log, err }) {
   const answers = cevap ? json(path.resolve(String(cevap))) : null;
-  if (cevap && (!answers || typeof answers !== 'object')) { err(`yetenek dene skill: cevap dosyası okunamadı: ${cevap}`); return 2; }
+  if (cevap && (!answers || typeof answers !== 'object')) { err(`capability try skill: cevap dosyası okunamadı: ${cevap}`); return 2; }
   const g = gradeSkills(root, answers);
-  if (!g.cases.length) { err(`yetenek dene skill: soru yok. ${CASES} yaz: {"sorular":[{"istek":"<kullanıcı cümlesi>","skill":"<ad ya da yok>"}]}`); return 2; }
+  if (!g.cases.length) { err(`capability try skill: soru yok. ${CASES} yaz: {"sorular":[{"istek":"<kullanıcı cümlesi>","skill":"<ad ya da yok>"}]}`); return 2; }
   if (g.kopuk.length) { for (const k of g.kopuk) err(`  ${k}`); return 2; }
   if (!answers) {
-    log(`Bu metni işi bilmeyen yeni bir ajana ver; başka dosya okumasın. Cevabı dosyaya yaz: {"1":"<skill ya da yok>", …}\nSonra: keel.mjs yetenek dene skill --cevap <dosya>\n\nHer istek için ilk açacağın skill'i seç. Uyan yoksa "yok" yaz.\n\nSkill'ler:`);
+    log(`Bu metni işi bilmeyen yeni bir ajana ver; başka dosya okumasın. Cevabı dosyaya yaz: {"1":"<skill ya da yok>", …}\nSonra: keel.mjs capability try skill --answer <dosya>\n\nHer istek için ilk açacağın skill'i seç. Uyan yoksa "yok" yaz.\n\nSkill'ler:`);
     for (const [n, d] of g.skills) log(`- ${n}: ${d}`);
     log('\nİstekler:');
     for (const q of g.cases) log(`${q.no}. ${q.istek}`);
@@ -106,7 +106,7 @@ export function tryMcp(root, s, { timeout = 20000 } = {}) {
 }
 async function denMcp({ root, ad, log, err }) {
   const all = [...mcpServers(root)].filter(([n]) => !ad || n === ad);
-  if (!all.length) { err(`yetenek dene mcp: ${ad ? `tanımlı değil: ${ad}` : 'projede tanımlı MCP sunucusu yok'}`); return 2; }
+  if (!all.length) { err(`capability try mcp: ${ad ? `tanımlı değil: ${ad}` : 'projede tanımlı MCP sunucusu yok'}`); return 2; }
   let bad = 0;
   for (const [n, s] of all) {
     const r = await tryMcp(root, s);
@@ -147,19 +147,19 @@ export function scanSkill(dir) {
 
 export async function runDene({ root, _ = [], cevap = '', json: asJson = false, log = console.log, err = console.error }) {
   const [cmd, a, b] = _.map(String);
-  if (cmd === 'tara') {
+  if (cmd === 'tara' || cmd === 'scan') {
     const dir = a ? path.resolve(a) : '';
-    if (!dir || !existsSync(dir) || !statSync(dir).isDirectory()) { err('yetenek tara <klasör>'); return 2; }
+    if (!dir || !existsSync(dir) || !statSync(dir).isDirectory()) { err('capability scan <klasör>'); return 2; }
     const f = scanSkill(dir);
     if (asJson) log(JSON.stringify(f, null, 2));
     else {
       for (const x of f) log(`  [bak] ${x.dosya}${x.satir ? `:${x.satir}` : ''} ${x.ne}`);
-      log(f.length ? `yetenek tara: ${f.length} şüpheli yer; kurmadan önce oku, kullanıcıya söyle` : 'yetenek tara: bilinen kalıp yok (güvence değil; kaynağı ve lisansı yine kontrol et)');
+      log(f.length ? `capability scan: ${f.length} şüpheli yer; kurmadan önce oku, kullanıcıya söyle` : 'capability scan: bilinen kalıp yok (güvence değil; kaynağı ve lisansı yine kontrol et)');
     }
     return f.length ? 2 : 0;
   }
   if (a === 'skill') return denSkill({ root, cevap, log, err });
   if (a === 'mcp') return denMcp({ root, ad: b, log, err });
-  err('yetenek dene <skill [--cevap <json>] | mcp [<ad>]>');
+  err('capability try <skill [--answer <json>] | mcp [<ad>]> · scan <klasör>');
   return 2;
 }

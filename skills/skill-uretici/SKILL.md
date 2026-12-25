@@ -42,7 +42,7 @@ metadata:
    Kuralın nedenini aynı satırda kısaca yaz; nedeni bilinmeyen kuralı sonraki ajan yanlışlıkla geri alır.
    Kontrol listesine yaşanmış bir hata varsa "Sık atlanan:" diye bir satır ekle; tahminle doldurma, yoksa yazma.
 9. Ekip kapılarını koş: `node scripts/keel.mjs team <ekip> --run` (kapılar TEAM.md §5'ten okunur, sonuç ekip defterine yazılır).
-   Dışarıdan alınan skill'i kurmadan önce `node scripts/keel.mjs yetenek tara <klasör>` ile tara. Açıklama eklendi ya da değiştiyse `yetenek dene skill` ile yeni bir ajanın doğru seçtiğini ölç.
+   Dışarıdan alınan skill'i kurmadan önce `node scripts/keel.mjs capability scan <klasör>` ile tara. Açıklama eklendi ya da değiştiyse `capability try skill` ile yeni bir ajanın doğru seçtiğini ölç.
 10. Bitirmeden `node scripts/keel.mjs index` ve `node scripts/keel.mjs verify --strict` çalıştır; skill bağlantıları için gerekiyorsa `node scripts/link-skills.mjs --project . --targets agents`.
 <!-- @end -->
 

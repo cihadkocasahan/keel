@@ -32,9 +32,12 @@
 //   node scripts/keel.mjs queue [list|add|start|done|prio|move|drop|link|import] ... (queue.mjs, ADR 0023)
 //   node scripts/keel.mjs encoding [--baseline] [--fix-bom] [--files a,b] [--json]   (encoding.mjs, ADR 0030)
 //   node scripts/keel.mjs graph [check] [--format json|toon] [--focus <kimlik>] [--depth <n>]   (graph.mjs, ADR 0029)
-//   node scripts/keel.mjs talimat [list|add|duzelt|done|drop|check] ... (talimat.mjs; talimat defteri)
-//   node scripts/keel.mjs sohbet [kaydet|yeni|islendi|list|check|hook] ... (sohbet.mjs; sohbet dökümü ve özeti)
-//   node scripts/keel.mjs committer [--root <klasör>] [--name <ad> --email <eposta>] [--apply] [--check] [--onayla ["Ad <eposta>"] --by <kullanıcı>] [--clear] [--json]
+//   node scripts/keel.mjs release [--tag <v>] [--evidence ".."] [--json]        (eski: surum)
+//   node scripts/keel.mjs decision ... (eski: karar) · instruction ... (eski: talimat) · chat ... (eski: sohbet)
+//   node scripts/keel.mjs capability ... (eski: yetenek) · close ... (eski: kapat) · step ... (eski: adim)
+//   node scripts/keel.mjs identity ... (eski: kimlik) · lesson ... (eski: ders) · load ... (eski: yuk)
+//   node scripts/keel.mjs archive ... (eski: arsiv) · recon ... (eski: kesif)
+//   node scripts/keel.mjs committer [--root <klasör>] [--name <ad> --email <eposta>] [--apply] [--check] [--approve ["Ad <eposta>"] --by <kullanıcı>] [--clear] [--json]
 //   node scripts/keel.mjs toolbox [list|new|add|remove|run|scan] ... (toolbox.mjs, ADR 0023)
 //   node scripts/keel.mjs help
 //
@@ -52,6 +55,7 @@ import { fileURLToPath } from 'node:url';
 import { runVerifyCli } from './lib/verify.mjs';
 import { runOpenCli } from './lib/open.mjs';
 import { bind } from './lib/baglar.mjs';
+import { canonCommand, normalizeOpts } from './lib/aliases.mjs';
 import { findKeel, isKeelRoot, rootFromBin } from './lib/util.mjs';
 
 // Keel kökünde çalışan komutlar (manifest, lock) projeye kopyalanmayan modülleri kullanır;
@@ -159,25 +163,25 @@ const COMMANDS = {
   packs: (o) => lazy('./lib/packs.mjs', 'runPacksCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, add: o.add && o.add !== true ? String(o.add) : '', remove: o.remove && o.remove !== true ? String(o.remove) : '', set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json }),
   mode: (o) => lazy('./lib/mode.mjs', 'runModeCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json, keelRoot: findKeel(defaultRoot) ?? defaultRoot }),
   discover: (o) => lazy('./lib/discover.mjs', 'runDiscoverCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, answers: o.answers && o.answers !== true ? String(o.answers) : '', asJson: !!o.json, keelRoot: findKeel(defaultRoot) ?? defaultRoot }),
-  committer: (o) => lazy('./lib/committer.mjs', 'runCommitterCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, name: o.name === true ? '' : String(o.name ?? ''), email: o.email === true ? '' : String(o.email ?? ''), apply: !!o.apply, onayla: o.onayla ?? false, by: o.by === true ? '' : String(o.by ?? ''), check: !!o.check, clear: !!o.clear, asJson: !!o.json }),
-  surum: (o) => lazy('./lib/surum.mjs', 'runSurumCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, tag: o.tag === true ? '' : String(o.tag ?? ''), kanit: o.kanit === true ? '' : String(o.kanit ?? ''), json: !!o.json }),
-  karar: (o) => lazy('./lib/karar.mjs', 'runKararCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, what: o.what === true ? '' : String(o.what ?? ''), why: o.why === true ? '' : String(o.why ?? ''), kapsam: o.kapsam === true ? '' : String(o.kapsam ?? ''), cls: o.class === true ? '' : String(o.class ?? o.cls ?? ''), approvedBy: o['approved-by'] === true ? '' : String(o['approved-by'] ?? ''), son: o.son === true ? 5 : Number(o.son ?? 5), asJson: !!o.json }),
-  talimat: (o) => lazy('./lib/talimat.mjs', 'runTalimatCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, said: o.said, understood: o.understood, plan: o.plan, doneWhen: o['done-when'], session: o.session, result: o.result, evidence: o.evidence, note: o.note, open: !!o.open, json: !!o.json }),
-  sohbet: (o) => lazy('./lib/sohbet.mjs', 'runSohbetCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, ad: o.ad === true ? '' : String(o.ad ?? ''), kaynak: o.kaynak === true ? '' : String(o.kaynak ?? ''), neden: o.neden === true ? '' : String(o.neden ?? ''), tz: o.tz === true ? '' : String(o.tz ?? ''), json: !!o.json }),
-  yetenek: (o) => { const s = (k) => (o[k] === undefined || o[k] === true ? '' : String(o[k])); return lazy('./lib/yetenek.mjs', 'runYetenekCli')({ root: path.resolve(String(o.path ?? o.root ?? defaultRoot)), _: o._ ?? [], json: !!o.json, cevap: s('cevap'), deger: s('deger'), why: s('why'), by: s('by'), kaynak: s('kaynak'), kaynaklar: s('kaynaklar'), ne: s('ne'), adres: s('adres'), surum: s('surum'), lisans: s('lisans') }); },
-  kapat: (o) => { const s = (k) => (o[k] === undefined || o[k] === true ? '' : String(o[k])); return lazy('./lib/kapat.mjs', 'runKapatCli')({ root: path.resolve(String(o.path ?? o.root ?? defaultRoot)), id: s('id'), ozet: s('ozet'), sonraki: s('sonraki'), devret: s('devret'), sohbetYok: s('sohbet-yok'), push: s('push'), pushYok: s('push-yok'), dryRun: !!o['dry-run'] }); },
-  adim: (o) => lazy('./lib/adim.mjs', 'runAdimCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, by: o.by === true ? '' : String(o.by ?? ''), note: o.note === true ? '' : String(o.note ?? ''), json: !!o.json }),
+  committer: (o) => lazy('./lib/committer.mjs', 'runCommitterCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, name: o.name === true ? '' : String(o.name ?? ''), email: o.email === true ? '' : String(o.email ?? ''), apply: !!o.apply, onayla: o.approve ?? o.onayla ?? false, by: o.by === true ? '' : String(o.by ?? ''), check: !!o.check, clear: !!o.clear, asJson: !!o.json }),
+  release: (o) => lazy('./lib/surum.mjs', 'runSurumCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, tag: o.tag === true ? '' : String(o.tag ?? ''), kanit: o.evidence === true || o.evidence === undefined ? (o.kanit === true ? '' : String(o.kanit ?? '')) : String(o.evidence), json: !!o.json }),
+  decision: (o) => lazy('./lib/karar.mjs', 'runKararCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, what: o.what === true ? '' : String(o.what ?? ''), why: o.why === true ? '' : String(o.why ?? ''), kapsam: o.scope === true || o.scope === undefined ? (o.kapsam === true ? '' : String(o.kapsam ?? '')) : String(o.scope), cls: o.class === true ? '' : String(o.class ?? o.cls ?? ''), approvedBy: o['approved-by'] === true ? '' : String(o['approved-by'] ?? ''), son: o.son === true ? 5 : Number(o.son ?? 5), asJson: !!o.json }),
+  instruction: (o) => lazy('./lib/talimat.mjs', 'runTalimatCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, said: o.said, understood: o.understood, plan: o.plan, doneWhen: o['done-when'], session: o.session, result: o.result, evidence: o.evidence, note: o.note, open: !!o.open, json: !!o.json }),
+  chat: (o) => lazy('./lib/sohbet.mjs', 'runSohbetCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, ad: o.name === true || o.name === undefined ? (o.ad === true ? '' : String(o.ad ?? '')) : String(o.name), kaynak: o.source === true || o.source === undefined ? (o.kaynak === true ? '' : String(o.kaynak ?? '')) : String(o.source), neden: o.reason === true || o.reason === undefined ? (o.neden === true ? '' : String(o.neden ?? '')) : String(o.reason), tz: o.tz === true ? '' : String(o.tz ?? ''), json: !!o.json }),
+  capability: (o) => { const s = (k) => (o[k] === undefined || o[k] === true ? '' : String(o[k])); return lazy('./lib/yetenek.mjs', 'runYetenekCli')({ root: path.resolve(String(o.path ?? o.root ?? defaultRoot)), _: o._ ?? [], json: !!o.json, cevap: s('answer') || s('cevap'), deger: s('value') || s('deger'), why: s('why'), by: s('by'), kaynak: s('source') || s('kaynak'), kaynaklar: s('sources') || s('kaynaklar'), ne: s('what') || s('ne'), adres: s('url') || s('adres'), surum: s('version') || s('surum'), lisans: s('license') || s('lisans') }); },
+  close: (o) => { const s = (k) => (o[k] === undefined || o[k] === true ? '' : String(o[k])); return lazy('./lib/kapat.mjs', 'runKapatCli')({ root: path.resolve(String(o.path ?? o.root ?? defaultRoot)), id: s('id'), ozet: s('summary') || s('ozet'), sonraki: s('next') || s('sonraki'), devret: s('handoff') || s('devret'), sohbetYok: s('no-chat') || s('sohbet-yok'), push: s('push'), pushYok: s('no-push') || s('push-yok'), dryRun: !!o['dry-run'] }); },
+  step: (o) => lazy('./lib/adim.mjs', 'runAdimCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, by: o.by === true ? '' : String(o.by ?? ''), note: o.note === true ? '' : String(o.note ?? ''), json: !!o.json }),
   queue: (o) => lazy('./lib/queue.mjs', 'runQueueCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, p: o.p ?? o.prio, later: !!o.later, note: o.note, refs: o.refs, clear: !!o.clear, force: !!o.force, json: !!o.json, dryRun: !!o['dry-run'] }),
-  kimlik: (o) => lazy('./lib/kimlik.mjs', 'runKimlikCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, json: !!o.json }),
-  ders: (o) => lazy('./lib/ders.mjs', 'runDersCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, ne: o.ne, neden: o.neden, duzey: o.duzey, cozum: o.cozum, kanit: o.kanit, iz: o.iz, keel: !!o.keel, by: o.by === true ? '' : String(o.by ?? ''), why: o.why === true ? '' : String(o.why ?? ''), note: o.note === true ? '' : String(o.note ?? ''), json: !!o.json }),
+  identity: (o) => lazy('./lib/kimlik.mjs', 'runKimlikCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, json: !!o.json }),
+  lesson: (o) => lazy('./lib/ders.mjs', 'runDersCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, ne: o.what ?? o.ne, neden: o.reason ?? o.neden, duzey: o.level ?? o.duzey, cozum: o.solution ?? o.cozum, kanit: o.evidence ?? o.kanit, iz: o.trace ?? o.iz, keel: !!o.keel, by: o.by === true ? '' : String(o.by ?? ''), why: o.why === true ? '' : String(o.why ?? ''), note: o.note === true ? '' : String(o.note ?? ''), json: !!o.json }),
   linux: (o) => lazy('./lib/guvence.mjs', 'runLinuxCli')({ root: o.root && !o.__raw.slice(o.__raw.indexOf('--')).includes('--root') ? path.resolve(String(o.root)) : defaultRoot, raw: o.__raw, imaj: o.imaj === true ? '' : String(o.imaj ?? '') }),
-  yuk: (o) => lazy('./lib/yuk.mjs', 'runYukCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, json: !!o.json }),
-  arsiv: (o) => lazy('./lib/arsiv.mjs', 'runArsivCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, dryRun: !!o['dry-run'] }),
+  load: (o) => lazy('./lib/yuk.mjs', 'runYukCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, json: !!o.json }),
+  archive: (o) => lazy('./lib/arsiv.mjs', 'runArsivCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, dryRun: !!o['dry-run'] }),
   encoding: (o) => lazy('./lib/encoding.mjs', 'runEncodingCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, baseline: !!o.baseline, fixBom: !!o['fix-bom'], files: o.files, json: !!o.json }),
   graph: (o) => lazy('./lib/graph.mjs', 'runGraphCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, format: o.format, focus: o.focus, depth: o.depth, json: !!o.json }),
   toolbox: (o) => lazy('./lib/toolbox.mjs', 'runToolboxCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, desc: o.desc, run: o.run, file: o.file, force: !!o.force, json: !!o.json }),
   agent: (o) => lazy('./lib/agent.mjs', 'runAgentCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, env: process.env }),
-  kesif: (o) => lazy('./lib/kesif.mjs', 'runKesifCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, write: !o['dry-run'], asJson: !!o.json, env: process.env }),
+  recon: (o) => lazy('./lib/kesif.mjs', 'runKesifCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, write: !o['dry-run'], asJson: !!o.json, env: process.env }),
   conform: (o) => lazy('./lib/conform.mjs', 'runConformCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, fix: !!o.fix, asJson: !!o.json }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
   help: (o) => {
@@ -200,8 +204,8 @@ komutlar:
            --project --session-id --dry-run --milestone --evidence|--acknowledge-critical
            --no-docs "<neden>": doküman kapısını, --no-tests "<neden>": test kanıtını gerekçeyle geçer; --work Q-NNN|SPR-NNN: iş birimi, verilmezse aktif iş ve açık sprint)
   sprint   sprint aç/kapat: kapanışta kapılar, milestone checkpoint, dal stratejisine göre merge + tag  (open <NNN> | close <NNN>
-           --dry-run --no-release --tag <vX.Y.Z> --kanit "CI: …; yükseltme: …" --message | status --root)
-  surum    yayımlanmamış iş, önerilen numara ve eksik şartlar; kararı kullanıcı verir (ADR 0041)  (--tag --kanit --json)
+           --dry-run --no-release --tag <vX.Y.Z> --evidence "CI: …; yükseltme: …" --message | status --root)
+  release  yayımlanmamış iş, önerilen numara ve eksik şartlar; kararı kullanıcı verir (ADR 0041)  (--tag --evidence --json; eski: surum --evidence)
   context  oturum açılış/kapanış kontrolü; çıkış sorun sayısı  (open|close --root --compact --handoff-id --skip-verify)
   doc-check  dokümandaki yolları (docs/** dahil), kod-doküman sapmasını, CHANGELOG ve ADR listesini denetler  (--root --strict)
   adr      mimari karar kaydı: numarayı verir, şablondan yazar, docs/adr/README.md listesini yeniler  (next | new --title "<başlık>" --slug --answers --status | index --check | list)
@@ -234,7 +238,7 @@ komutlar:
   packs    stack skill paketleri: seçili, algılanan, eksik; künyeyi değiştirir, dosyaları upgrade yazar  (--root <proje> --add a,b --remove a --set auto|a,b --json)
   mode     proje modu (arketip): türüne göre paket, rol, kapı, doküman, sürüm çıktısı ve keşif soruları  (--root <proje> --set <id>|auto --json)
   discover keşif görüşmesi: modun karar noktaları seçenek ve öneriyle; cevaplar docs/decisions.md karar günlüğüne  (--root <proje> --answers <json> --json)
-  karar    çalışma zamanı karar/onay günlüğü (Q-008): ajan sınıfı anında yazılır, kullanıcı sınıfı onaysız durur  (add --class ajan|kullanici --what "<metin>" --why --kapsam a,b --approved-by <ad> | list [--son N] | geri-al K-NNN)
+  decision çalışma zamanı karar/onay günlüğü (Q-008): ajan sınıfı anında yazılır, kullanıcı sınıfı onaysız durur  (add --class ajan|kullanici --what "<metin>" --why --scope a,b --approved-by <ad> | list [--son N] | revert K-NNN; eski: karar --scope, geri-al)
            paketler: base rust ts js react web webtest py go flutter kotlin swift sql shell powershell docker
   queue    iş sırası (odak kilidi): tek aktif iş, öncelikli sıra, değerlendirilecekler; .agents/queue.md  (list | add "<iş>" --p P0|P1|P2 --later --note
            | start [<n>|Q-NNN] --force | done [<n>|Q-NNN] --note | prio <n|Q-NNN> <P0|P1|P2|?> | move <n> <m> | drop <n> --note | link <n|aktif> <kimlik...> --clear | import; add --refs)
@@ -245,25 +249,25 @@ komutlar:
   committer commit kimliği bekçisi (ADR 0034): ajan adıyla commit atılmaz; kimlik makine geneline bir kez kaydedilir
            (--root <klasör> --name <ad> --email <eposta> | --apply depoya yazar | --check hook/kapı: 0 temiz, 1 ajan/eksik | --clear | --json;
            acil geçiş: KEEL_ALLOW_AGENT_COMMITTER=1)
-  talimat  talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/talimatlar.md
-           (list --open | add --said --understood --plan --done-when [--session] | duzelt <T-…> --understood | ac <T-…> --note | done <T-…> --result --evidence | drop <T-…> --note | check: 0 temiz, 2 bulgu)
-  kapat    "oturumu kapat" zinciri (ADR 0038): denetim → talimat → iş commit'i → birleştir → sohbet → durum → durum commit'i → gönder
-           (--id <oturum> --ozet --sonraki --devret "<neden>" --sohbet-yok "<neden>" --push <remote> --push-yok "<neden>" --dry-run); durursa aynı komut kaldığı yerden sürer
-  adim     adım ve seçim denetimi (ADR 0037): hangi adım kapıyla zorlanıyor, hangi seçim onaysız ya da uygulanmamış
-           (list | check: 0 temiz, 2 eksik | onayla <seçim|hepsi> --by user|agent | devral --note | uygula | kos -- <test komutu> | gizli [gecmis])
-  yetenek  yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json
-           arac [<ihtiyaç> --deger <ad|keel|yok> --why --by user]: isteğe bağlı hazır araçlar (ADR 0051)
-           dene skill [--cevap <json>] · dene mcp [<ad>]: deneme · tara <klasör>: dışarıdan gelen skill'de şüpheli içerik (ADR 0049)
-           (list | karar <alan[,alan]> --deger "<ad | yok>" --why --by agent|user | ekle <alan> <ad> --kaynak proje|keel|makine|uretim|resmi|topluluk --why --by [--adres --surum --lisans]
-           | alan <yeni başlık> --ne --why | ekosistem --kaynaklar <url,…> --why: keel sürümü öncesi tarama kaydı | check)
-  arsiv    kapanmış talimat ve işleri sürüm klasörüne taşır; sprint close kendisi çağırır (ADR 0050)  (<sürüm> --dry-run --root)
-  yuk      oturum başında okunan metnin boyu ve sınırı (ADR 0048)  (--root --json; aşıldıysa 2)
+  instruction talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/talimatlar.md
+           (list --open | add --said --understood --plan --done-when [--session] | correct <T-…> --understood | reopen <T-…> --note | done <T-…> --result --evidence | drop <T-…> --note | check: 0 temiz, 2 bulgu; eski: duzelt, ac)
+  close    "oturumu kapat" zinciri (ADR 0038): denetim → talimat → iş commit'i → birleştir → sohbet → durum → durum commit'i → gönder
+           (--id <oturum> --summary --next --handoff "<neden>" --no-chat "<neden>" --push <remote> --no-push "<neden>" --dry-run); durursa aynı komut kaldığı yerden sürer (eski: kapat --summary --next --handoff --no-chat --no-push)
+  step     adım ve seçim denetimi (ADR 0037): hangi adım kapıyla zorlanıyor, hangi seçim onaysız ya da uygulanmamış
+           (list | check: 0 temiz, 2 eksik | approve <seçim|hepsi> --by user|agent | takeover --note | apply | run -- <test komutu> | secrets [gecmis] | commit-msg | commit-oncesi | push-oncesi; eski: onayla, devral, uygula, kos, gizli)
+  capability yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json
+           tool [<ihtiyaç> --value <ad|keel|yok> --why --by user]: isteğe bağlı hazır araçlar (ADR 0051)
+           try skill [--answer <json>] · try mcp [<ad>]: deneme · scan <klasör>: dışarıdan gelen skill'de şüpheli içerik (ADR 0049)
+           (list | decide <alan[,alan]> --value "<ad | yok>" --why --by agent|user | add <alan> <ad> --source proje|keel|makine|uretim|resmi|topluluk --why --by [--url --version --license]
+           | field <yeni başlık> --what --why | ecosystem --sources <url,…> --why: keel sürümü öncesi tarama kaydı | check; eski: karar, ekle, alan, ekosistem, arac, dene, tara)
+  archive  kapanmış talimat ve işleri sürüm klasörüne taşır; sprint close kendisi çağırır (ADR 0050)  (<sürüm> --dry-run --root; eski: arsiv)
+  load     oturum başında okunan metnin boyu ve sınırı (ADR 0048)  (--root --json; aşıldıysa 2; eski: yuk)
   linux    testleri yerel Linux konteynerinde koşar (ADR 0046): linux [--imaj <ad>] -- "<test>"; Docker isteğe bağlı, imaj indirmez
-  ders     hatadan çıkan ders ve çözümü (ADR 0045): add --ne --neden --duzey --cozum --kanit --iz | yok --iz --why | onayla <D-…> --by user | al <ürün> | list | check
-  kimlik   burası keel mi ürün mü, kökeni, o anki durum ve zaman çizgisi (ADR 0044; --json)
-  sohbet   sohbet kaydı (ADR 0036): özet docs/sohbet/ (git), tam döküm .agentwork/sohbet/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır
-           (kaydet --ad <kisa-ad> --kaynak <kayit.jsonl> --tz | list | check: 0 temiz, 2 bulgu)
-  kesif    repo taraması (Q-011): eksik ekip/alt-ajan/pack önerilerini kanıtla kuyruğa ve capabilities.json'a yazar  (scan | list [--dry-run] [--json])
+  lesson   hatadan çıkan ders ve çözümü (ADR 0045): add --what --reason --level --solution --evidence --trace | none --trace --why | approve <D-…> --by user | apply <ürün> | list | check (eski: yok, onayla, al)
+  identity burası keel mi ürün mü, kökeni, o anki durum ve zaman çizgisi (ADR 0044; --json; eski: kimlik)
+  chat     sohbet kaydı (ADR 0036): özet docs/sohbet/ (git), tam döküm .agentwork/sohbet/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır
+           (save --name <kisa-ad> --source <kayit.jsonl> --tz | list | check: 0 temiz, 2 bulgu | new | processed; eski: kaydet, yeni, islendi)
+  recon    repo taraması (Q-011): eksik ekip/alt-ajan/pack önerilerini kanıtla kuyruğa ve capabilities.json'a yazar  (scan | list [--dry-run] [--json]; eski: kesif)
   agent    runtime alt ajan tanımı üretir (.claude/agents/<ad>.md) ve yetenek kaydına girer  (new "<ad>" --desc --scope --verify --runtime)
   toolbox  araç disiplini: araç sırası, projenin kayıtlı araçları (.agents/toolbox.json), tekrar eden betiği kalıcı araca çevirme
            (list | new <ad> --desc | add <ad> --run|--file --desc | remove <ad> | run <ad> [arg] | scan: 0 temiz, 2 bulgu)
@@ -349,12 +353,13 @@ if (Number(process.versions.node.split('.')[0]) < 18) { console.error(`keel: Nod
 let argv = process.argv.slice(2);
 const b64 = argv.find((a) => a.startsWith('--powershell-args='));
 if (b64) argv = JSON.parse(Buffer.from(b64.slice('--powershell-args='.length), 'base64').toString('utf8')).map(String);
-const [cmd = 'help', ...rest] = argv;
-const fn = COMMANDS[cmd.toLowerCase()];
-if (!fn) { console.error(`bilinmeyen komut: ${cmd}  (node ${self} help)`); process.exit(2); }
-const opts = parseArgs(rest);
+const [rawCmd = 'help', ...rest] = argv;
+const cmd = canonCommand(rawCmd);
+const fn = COMMANDS[cmd];
+if (!fn) { console.error(`bilinmeyen komut: ${rawCmd}  (node ${self} help)`); process.exit(2); }
+const opts = normalizeOpts(cmd, parseArgs(rest));
 const at = opts.root ?? opts.path;
-const done = bind(typeof at === 'string' ? path.resolve(at) : defaultRoot, cmd.toLowerCase(), opts);
+const done = bind(typeof at === 'string' ? path.resolve(at) : defaultRoot, cmd, opts);
 const rc = await fn(opts);
 done(rc);
 process.exit(rc);

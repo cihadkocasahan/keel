@@ -18,7 +18,7 @@ for d in .agents/bin scripts; do
 done
 if [ -n "$BIN" ] && command -v node >/dev/null 2>&1; then
     CLI="$BIN/keel.mjs"; [ -f "$CLI" ] || CLI="$BIN/kit.mjs"
-    node "$CLI" adim commit-msg "$MSG" --root "$(git rev-parse --show-toplevel)" || exit 1
+    node "$CLI" step commit-msg "$MSG" --root "$(git rev-parse --show-toplevel)" || exit 1
 fi
 
 # Ajan imzasi/trailer'i kullanilmaz (ADR 0034): commit'i durdurur.

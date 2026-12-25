@@ -9,7 +9,7 @@ metadata:
 
 # Sohbet Kaydı — ne dendi, ne anlaşıldı
 
-> Orkestratör: `skills/keel-akis/SKILL.md`. Tek tek talimatın kaydı talimat defteridir (`keel.mjs talimat`); bu skill sohbetin bütününü kaydeder.
+> Orkestratör: `skills/keel-akis/SKILL.md`. Tek tek talimatın kaydı talimat defteridir (`keel.mjs instruction`); bu skill sohbetin bütününü kaydeder.
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
@@ -26,7 +26,7 @@ metadata:
 
 ## 3. Adımlar
 <!-- @id:STEPS @required:true -->
-1. `node scripts/keel.mjs sohbet kaydet --ad <konu>` çalıştır. Komut dökümü yazar, her mesajın dökümde olduğunu denetler ve özet iskeletini açar. Aynı sohbette yeniden çalıştırmak dökümü yeniler, özete dokunmaz.
+1. `node scripts/keel.mjs chat save --name <konu>` çalıştır. Komut dökümü yazar, her mesajın dökümde olduğunu denetler ve özet iskeletini açar. Aynı sohbette yeniden çalıştırmak dökümü yeniler, özete dokunmaz.
 2. Dökümü baştan oku. Hafızadan özetleme: bağlam sıkıştırıldıysa ilk bölümler sende eksiktir.
 3. Özeti doldur, her `(doldurulacak)` işaretini kaldır:
    - **Karar** yalnız kullanıcının söylediği ya da açıkça onayladığıdır. Kullanıcının itiraz etmemesi onay değildir.
@@ -34,10 +34,10 @@ metadata:
    - **Vazgeçilen** fikri nedeniyle yaz; sonraki ajan aynı fikri yeniden önermesin.
    - Kullanıcının verdiği örnekleri, sayıları ve kendi terimlerini koru. Ölçülmeyen sayıya "tahmin" de.
 4. Her kullanıcı mesajı için sor: özette karşılığı var mı? Yoksa ekle.
-5. Talimat defterini tamamla: yazılmamış talimat varsa `talimat add`; yanlış anlaşılıp düzeltilen varsa `talimat duzelt <T-…> --understood "<doğrusu>"` (ilk anlayış silinmez).
-6. Kalıcı kararları yerine taşı: `karar add` ya da ADR. Özet tarihçedir, kuralın kaynağı değildir.
-7. Özet hazırsa `node scripts/keel.mjs sohbet islendi`. Sonradan mesaj gelirse yalnız yenileri oku: `sohbet yeni`, özeti güncelle, yeniden `sohbet islendi`. Güncellemeden işaretleme; yeni mesajda karar yoksa `--neden "<neden>"`.
-8. Doğrula: `node scripts/keel.mjs sohbet check` ve `verify`. Sonra özeti commitle (`checkpoint-commit`).
+5. Talimat defterini tamamla: yazılmamış talimat varsa `instruction add`; yanlış anlaşılıp düzeltilen varsa `instruction correct <T-…> --understood "<doğrusu>"` (ilk anlayış silinmez).
+6. Kalıcı kararları yerine taşı: `decision add` ya da ADR. Özet tarihçedir, kuralın kaynağı değildir.
+7. Özet hazırsa `node scripts/keel.mjs chat processed`. Sonradan mesaj gelirse yalnız yenileri oku: `chat new`, özeti güncelle, yeniden `chat processed`. Güncellemeden işaretleme; yeni mesajda karar yoksa `--reason "<neden>"`.
+8. Doğrula: `node scripts/keel.mjs chat check` ve `verify`. Sonra özeti commitle (`checkpoint-commit`).
 <!-- @end -->
 
 ## 4. Çıktılar
@@ -50,7 +50,7 @@ metadata:
 <!-- @id:CHECKLIST @required:true -->
 - [ ] Komut eksik mesaj bildirmedi
 - [ ] Kararlar ile öneriler ayrı; onaysız öneri karar gibi yazılmadı
-- [ ] `sohbet check` temiz
+- [ ] `chat check` temiz
 - [ ] Döküm git'e gidecekse baştan sona okundu; sır ve kişisel bilgi yok
 <!-- @end -->
 

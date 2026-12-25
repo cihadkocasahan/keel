@@ -4,7 +4,7 @@
 //   talimat : her commit talimat defterindeki açık bir kayda bağlanır (--talimat T-…); küçük iş --trivial "<neden>" (ADR 0037, 0041).
 //   iş      : feat, fix, refactor, perf sıradaki bir işe ya da açık sprint'e bağlanır (`Work: Q-…|SPR-…`, ADR 0041).
 // Yalnız Keel’in kendi bakım commit'leri (chore(keel), keel hizalaması), birleştirme, geri alma ve ilk commit talimatsız geçer.
-// Aynı kural .githooks/commit-msg'de de çalışır (adim commit-msg); düz git commit kapıyı atlayamaz.
+// Aynı kural .githooks/commit-msg'de de çalışır (step commit-msg); düz git commit kapıyı atlayamaz.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -55,11 +55,11 @@ export function commitMessageFindings(text, { root = '', hook = false } = {}) {
   }
   if (AUTOMATIC.test(body)) return out;
   if (hook && !/^Milestone: \S/m.test(body)) { const b = branchFinding(root); if (b) out.push(b); }
-  if (!LINKED.test(body)) out.push('talimat: commit talimat defterine bağlanmalı — keel.mjs talimat add, sonra gövdeye "Talimat: T-YYYYMMDD-NN" (checkpoint --talimat yazar); küçük iş için "Trivial: <neden>"');
+  if (!LINKED.test(body)) out.push('instruction: commit talimat defterine bağlanmalı — keel.mjs instruction add, sonra gövdeye "Talimat: T-YYYYMMDD-NN" (checkpoint --talimat yazar); küçük iş için "Trivial: <neden>"');
   return out;
 }
 
-// Kapı bulguları (boşsa geçer). o: { message, talimat: [], work: [], trivial, milestone }
+// Kapı bulguları (boşsa geçer). o: { message, instruction: [], work: [], trivial, milestone }
 export function sdlcFindings(root, o) {
   if (!sdlcSettings(root).enforce) return [];
   const out = [];
@@ -67,7 +67,7 @@ export function sdlcFindings(root, o) {
   const message = String(o.message ?? '');
   if (!o.milestone && !(o.talimat ?? []).length && !String(o.trivial ?? '').trim() && !AUTOMATIC.test(message)) {
     const type = commitType(message) || 'bu';
-    out.push(`talimat: "${type}" commit'i talimat defterine bağlanır — önce keel.mjs talimat add, sonra --talimat T-…; küçük iş için --trivial "<neden>"`);
+    out.push(`instruction: "${type}" commit'i talimat defterine bağlanır — önce keel.mjs instruction add, sonra --talimat T-…; küçük iş için --trivial "<neden>"`);
   }
   out.push(...talimatFindings(root, o.talimat ?? []));
   if (!o.milestone && !String(o.trivial ?? '').trim() && WORK_TYPES.includes(commitType(message))) out.push(...workFindings(root, o.work ?? []));
@@ -99,7 +99,7 @@ export function enableSdlc(root, { dryRun = false, value = true } = {}) {
   if (card.kind === 'keel' || (value === true && card.sdlc && typeof card.sdlc.enforce === 'boolean')) return false;
   if (!dryRun) {
     const now = startMoment(root);
-    card.sdlc = { ...(card.sdlc ?? {}), enforce: value, ...(value ? { since: now, isBirimi: now, ders: now } : {}) };
+    card.sdlc = { ...(card.sdlc ?? {}), enforce: value, ...(value ? { since: now, isBirimi: now, lesson: now } : {}) };
     writeFileSync(file, JSON.stringify(card, null, 2) + (raw.includes('\r\n') ? '\r\n' : '\n'));
   }
   return true;

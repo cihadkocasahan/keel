@@ -4,7 +4,7 @@
 //   karar  : ajan hazırlar ve önerir, kullanıcı onaylar; onay karar günlüğünde `surum/vX.Y.Z` kapsamıyla durur
 //   şart   : onay, doğru numara, dolu CHANGELOG, yeşil test kanıtı, eksiksiz adımlar, CI ve yükseltme beyanı
 //
-//   node <bin>/keel.mjs surum [--tag vX.Y.Z] [--kanit "<CI koşusu; yükseltme denemesi>"] [--json]
+//   node <bin>/keel.mjs release [--tag vX.Y.Z] [--evidence "<CI koşusu; yükseltme denemesi>"] [--json]
 //
 // Salt okunur; birleştirme ve etiketi `sprint close` yapar ve aynı şartları kapı olarak uygular.
 import { spawnSync } from 'node:child_process';
@@ -67,13 +67,13 @@ export const describeCounts = (n) => [`${n.feat} özellik`, `${n.fix} düzeltme`
 export function formatUnreleased(u, bin = 'scripts') {
   if (!u) return '';
   // Sürüm dalına elle birleştirilmiş ama etiketlenmemiş iş de görünür kalır.
-  if (!Object.values(u.bekleyen).some(Boolean)) return u.oneri ? `Etiketsiz: ${describeCounts(u.toplam)} ${u.release} dalında ama sürüm etiketi yok → öneri ${u.oneri}; kararı kullanıcı verir (node ${bin}/keel.mjs surum)` : '';
-  return `Yayımlanmamış: ${describeCounts(u.bekleyen)} (${u.tag ? `${u.tag} sonrası` : 'sürüm etiketi yok'}) → öneri ${u.oneri}; kararı kullanıcı verir (node ${bin}/keel.mjs surum)`;
+  if (!Object.values(u.bekleyen).some(Boolean)) return u.oneri ? `Etiketsiz: ${describeCounts(u.toplam)} ${u.release} dalında ama sürüm etiketi yok → öneri ${u.oneri}; kararı kullanıcı verir (node ${bin}/keel.mjs release)` : '';
+  return `Yayımlanmamış: ${describeCounts(u.bekleyen)} (${u.tag ? `${u.tag} sonrası` : 'sürüm etiketi yok'}) → öneri ${u.oneri}; kararı kullanıcı verir (node ${bin}/keel.mjs release)`;
 }
 
 // Kullanıcı onayı her sürüm için ayrıdır; geri alınmış ya da ajan adıyla yazılmış onay sayılmaz.
 export const releaseApproval = (root, tag) => [...new Set([root, coordRoot(root)])].flatMap((r) => loadEntries(r)).find((e) => e.kind === 'onay' && !e.reversed && e.kapsam.includes(`surum/${tag}`) && e.by && !/^(ajan|agent)$/i.test(e.by) && !isAgentIdentity(e.by, '')) ?? null;
-const approvalHint = (root, tag) => `kullanıcıya sor; onaylarsa node ${binRel(root)}/keel.mjs karar add --class kullanici --what "${tag} sürümü" --kapsam surum/${tag} --approved-by "<ad>"`;
+const approvalHint = (root, tag) => `kullanıcıya sor; onaylarsa node ${binRel(root)}/keel.mjs decision add --class kullanici --what "${tag} sürümü" --scope surum/${tag} --approved-by "<ad>"`;
 
 // Kapı açıldıktan sonra atılmış onaysız sürüm etiketleri (elle git tag ve ön sürümler dahil).
 // Etiketler bütün deponundur: alt klasördeki proje kardeşinin etiketinden sorumlu tutulmaz.
@@ -103,8 +103,8 @@ export function releaseProblems(root, { tag = '', kanit = '' } = {}) {
   if (!releaseApproval(root, t)) out.push(`onay: ${t} için kullanıcı onayı yok${u.toplam.bozan ? ' (bozan değişiklik var, kullanıcıya açıkça söyle)' : ''} — ${approvalHint(root, t)}`);
   if (!changelogReady(root, t)) out.push('belge: CHANGELOG [Unreleased] boş');
   const k = readStamp(root).kanit;
-  if (!k || k.cikis !== 0) out.push(`test: ${k ? `son koşu kırmızı (${k.komut})` : 'koşulmuş test kanıtı yok'} — node ${binRel(root)}/keel.mjs adim kos -- <test>`);
-  if (!/\bCI\b/i.test(kanit) || !/yükselt|yukselt|upgrade/i.test(kanit)) out.push('kanıt: CI sonucu ve yükseltme denemesi yazılmamış — --kanit "CI: <koşu ya da yok>; yükseltme: <deneme ya da gerekmez, neden>"');
+  if (!k || k.cikis !== 0) out.push(`test: ${k ? `son koşu kırmızı (${k.komut})` : 'koşulmuş test kanıtı yok'} — node ${binRel(root)}/keel.mjs step run -- <test>`);
+  if (!/\bCI\b/i.test(kanit) || !/yükselt|yukselt|upgrade/i.test(kanit)) out.push('kanıt: CI sonucu ve yükseltme denemesi yazılmamış — --evidence "CI: <koşu ya da yok>; yükseltme: <deneme ya da gerekmez, neden>"');
   if (isKeelRoot(root)) {
     const v = readFileSync(path.join(root, '.agents/VERSION'), 'utf8').trim();
     if (v !== t.replace(/^v/, '')) out.push(`numara: .agents/VERSION ${v}, sürüm ${t}`);
@@ -117,7 +117,7 @@ export function releaseProblems(root, { tag = '', kanit = '' } = {}) {
 
 export function runSurumCli({ root, tag = '', kanit = '', json = false, log = console.log } = {}) {
   const u = unreleased(root);
-  if (!u) { log('surum: commit\'i olan bir git deposu değil'); return 2; }
+  if (!u) { log('release: commit\'i olan bir git deposu değil'); return 2; }
   const problems = releaseProblems(root, { tag, kanit });
   if (json) { log(JSON.stringify({ ...u, eksik: problems }, null, 2)); return 0; }
   log(`son sürüm etiketi: ${u.tag || 'yok'}`);
@@ -126,7 +126,7 @@ export function runSurumCli({ root, tag = '', kanit = '', json = false, log = co
   if (u.oneri) {
     log(problems.length ? 'eksik şartlar:' : 'şartlar tamam');
     for (const p of problems) log(`  - ${p}`);
-    log('Kararı kullanıcı verir. Çıkarma: sprint close <NNN> --tag <numara> --kanit "…" (önce --dry-run).');
+    log('Kararı kullanıcı verir. Çıkarma: sprint close <NNN> --tag <numara> --evidence "…" (önce --dry-run).');
   }
   return 0;
 }

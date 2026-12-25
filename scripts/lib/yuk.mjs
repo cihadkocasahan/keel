@@ -1,5 +1,5 @@
 // yuk.mjs — oturum başı yük (ADR 0048): ajanın işe başlamadan okuduğu metin ölçülür, sınırı aşan açılışta söylenir.
-//   node <bin>/keel.mjs yuk [--json]      0 sınır içinde, 2 aşıldı
+//   node <bin>/keel.mjs load [--json]      0 sınır içinde, 2 aşıldı
 // Bayt ölçülür: kesin ve araçtan bağımsızdır. Türkçe metinde yaklaşık 3 bayt bir token eder (tahmin, sayaç değil).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -40,7 +40,7 @@ export function runYukCli({ root, json = false, log = console.log } = {}) {
   if (json) log(JSON.stringify(l, null, 2));
   else {
     for (const r of l.rows) log(`  ${r.asan ? '[AŞTI]' : '[tamam]'} ${r.ad}: ${kb(r.bayt)} / ${kb(r.sinir)}${r.asan ? ` — ${r.cozum}` : ''}`);
-    log(`yuk: ${kb(l.toplam)}, yaklaşık ${Math.round(l.toplam / 3000)} bin token (tahmin)`);
+    log(`load: ${kb(l.toplam)}, yaklaşık ${Math.round(l.toplam / 3000)} bin token (tahmin)`);
   }
   return l.asan.length ? 2 : 0;
 }

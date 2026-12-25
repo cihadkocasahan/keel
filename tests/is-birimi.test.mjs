@@ -87,7 +87,7 @@ test('talimat: kapalı ve olmayan kayda bağlanan commit iki kapıda da durur; k
   const amend = git(root, 'commit', '--amend', '--no-edit');
   assert.equal(amend.status, 0, amend.stderr);
   let r = commit(`docs: geç kalan\n\nTalimat: ${t}`, 'c.txt');
-  assert.notEqual(r.rc, 0); assert.match(r.out, new RegExp(`${t} kapalı[\\s\\S]*talimat ac ${t}`));
+  assert.notEqual(r.rc, 0); assert.match(r.out, new RegExp(`${t} kapalı[\\s\\S]*instruction reopen ${t}`));
   r = cp('docs: geç kalan', 'c.txt', `--talimat=${t}`);
   assert.equal(r.rc, 1); assert.match(r.out, /kapalı, yeni commit bağlanamaz/);
   r = commit('docs: uydurma\n\nTalimat: T-20200101-01', 'c.txt');

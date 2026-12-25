@@ -465,10 +465,10 @@ function endGuard(coord, s, o, log) {
   const root = tree && existsSync(tree) ? tree : coord;
   // İzole oturumda defter kendi ağacında da yazılmış olabilir.
   const openT = [...new Set([coord, root].flatMap((r) => openEntries(loadLedger(r), s.id)).map((e) => e.id))];
-  if (openT.length) throw fail(`Bu oturumun açık talimatı var: ${openT.join(', ')} — talimat done <kimlik> --result --evidence, talimat drop <kimlik> --note ya da --allow-open "<neden>"`, 2);
+  if (openT.length) throw fail(`Bu oturumun açık talimatı var: ${openT.join(', ')} — instruction done <kimlik> --result --evidence, instruction drop <kimlik> --note ya da --allow-open "<neden>"`, 2);
   const work = unrecordedWork(root, { since: s.startedAt, session: s.id });
   if (!sdlcSettings(root).enforce) { if (work) log(`[UYARI] ${work}`); return; }
-  const missing = [...(work ? [`talimat: ${work}`] : []), ...closeProblems(root, { ignore: ['kapat', 'acilis', 'talimat'] })];
+  const missing = [...(work ? [`instruction: ${work}`] : []), ...closeProblems(root, { ignore: ['kapat', 'acilis', 'talimat'] })];
   if (missing.length) throw fail(`Atlanan adım var:\n  ${missing.join('\n  ')}\n  Düzelt ya da --allow-open "<neden>"`, 2);
 }
 

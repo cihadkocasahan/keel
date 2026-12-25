@@ -56,13 +56,13 @@ test('feat/fix talimatsız reddedilir; --talimat ya da --trivial ile geçer, gö
   writeFileSync(path.join(root, 'b.txt'), 'b\n');
   const bare = run('--message=feat: b', '--files=b.txt', '--skip-gates');
   assert.equal(bare.status, 1);
-  assert.match(bare.stdout, /talimat: "feat"/);
+  assert.match(bare.stdout, /instruction: "feat"/);
   assert.equal(sdlcFindings(root, { message: 'chore: b' }).length, 1, 'bakım commit\'i de talimat ister');
   assert.equal(sdlcFindings(root, { message: 'chore(keel): b' }).length, 0, 'keel yükseltmesi geçer');
   const trivial = run('--message=feat: b', '--files=b.txt', '--skip-gates', '--trivial=tek satır metin');
   assert.equal(trivial.status, 0, trivial.stdout + trivial.stderr);
   assert.match(git(root, 'log', '-1', '--format=%B').stdout, /Trivial: tek satır metin/);
-  const add = spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), 'talimat', 'add', '--said', 's', '--understood', 'u', '--plan', 'p', '--done-when', 'd'], { cwd: root, encoding: 'utf8' });
+  const add = spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), 'instruction', 'add', '--said', 's', '--understood', 'u', '--plan', 'p', '--done-when', 'd'], { cwd: root, encoding: 'utf8' });
   assert.equal(add.status, 0, add.stdout + add.stderr);
   const id = (add.stdout.match(/T-\d{8}-\d{2}/) ?? [])[0];
   assert.ok(id, add.stdout);

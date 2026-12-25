@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { writeAtomic } from './util.mjs';
 import { workPath } from './workspace.mjs';
+import { canonCommand } from './aliases.mjs';
 
 // skill: kontrol listesi basılacak skill · kapi: adim.mjs adım kimlikleri · sonra: başarıdan sonraki adım
 // sessiz: açılış ve okuma komutu; skill bağlıdır ama listesi basılmaz · neden: skill'siz komutun gerekçesi
@@ -16,28 +17,28 @@ export const BAGLAR = {
   open: { skill: 'session-openup', kapi: ['acilis', 'onceki'], sessiz: true },
   session: { skill: 'session-openup', kapi: ['oturum'], sessiz: true },
   'session end': { skill: 'session-close', kapi: ['kapat'] },
-  checkpoint: { skill: 'checkpoint-commit', kapi: ['talimat', 'sira', 'test', 'belge', 'dal', 'kimlik'], sonra: 'iş bittiyse talimat done ve queue done; bitmediyse aynı işe devam' },
+  checkpoint: { skill: 'checkpoint-commit', kapi: ['talimat', 'sira', 'test', 'belge', 'dal', 'kimlik'], sonra: 'iş bittiyse instruction done ve queue done; bitmediyse aynı işe devam' },
   sprint: { skill: 'sprint-plan', kapi: ['sira'] },
   'sprint close': { skill: 'dal-stratejisi', kapi: ['surum'], sonra: 'uzak depoya gönderim kullanıcı izni ister; önce git fetch ve ayrışma (R11)' },
-  surum: { skill: 'dal-stratejisi', kapi: ['surum'], sonra: 'kararı kullanıcı verir; onayı karar add ile yaz' },
-  kapat: { skill: 'session-close', kapi: ['kapat', 'sohbet', 'iz'] },
+  release: { skill: 'dal-stratejisi', kapi: ['surum'], sonra: 'kararı kullanıcı verir; onayı decision add ile yaz' },
+  close: { skill: 'session-close', kapi: ['kapat', 'sohbet', 'iz'] },
   context: { skill: 'session-close', kapi: ['kapat'] },
-  yuk: { skill: 'session-openup', kapi: ['acilis'], sessiz: true },
-  arsiv: { skill: 'dal-stratejisi', kapi: ['surum'], sessiz: true },
+  load: { skill: 'session-openup', kapi: ['acilis'], sessiz: true },
+  archive: { skill: 'dal-stratejisi', kapi: ['surum'], sessiz: true },
   linux: { skill: 'dal-stratejisi', kapi: ['surum'], sessiz: true },
-  sohbet: { skill: 'sohbet-kaydi', kapi: ['sohbet'] },
-  kimlik: { skill: 'session-openup', kapi: ['acilis'], sessiz: true },
-  talimat: { skill: 'session-openup', kapi: ['talimat', 'duzeltme'], sessiz: true },
-  'talimat add': { skill: 'session-openup', kapi: ['talimat'], sessiz: true, sonra: 'kod işiyse sıraya bağla: queue add, queue start' },
-  ders: { skill: 'session-close', kapi: ['ders'], sessiz: true },
+  chat: { skill: 'sohbet-kaydi', kapi: ['sohbet'] },
+  identity: { skill: 'session-openup', kapi: ['acilis'], sessiz: true },
+  instruction: { skill: 'session-openup', kapi: ['talimat', 'duzeltme'], sessiz: true },
+  'instruction add': { skill: 'session-openup', kapi: ['talimat'], sessiz: true, sonra: 'kod işiyse sıraya bağla: queue add, queue start' },
+  lesson: { skill: 'session-close', kapi: ['ders'], sessiz: true },
   queue: { skill: 'odak-sira', kapi: ['sira', 'odak'] },
-  karar: { skill: 'keel-akis', kapi: ['karar', 'kritik'], sessiz: true },
-  adim: { skill: 'checkpoint-commit', kapi: ['test', 'secim', 'gizli', 'sir', 'kucuk', 'ayrisma', 'hook'], sessiz: true },
+  decision: { skill: 'keel-akis', kapi: ['karar', 'kritik'], sessiz: true },
+  step: { skill: 'checkpoint-commit', kapi: ['test', 'secim', 'gizli', 'sir', 'kucuk', 'ayrisma', 'hook'], sessiz: true },
   committer: { skill: 'checkpoint-commit', kapi: ['kimlik'], sessiz: true },
   toolbox: { skill: 'arac-disiplini', kapi: ['arac'] },
-  yetenek: { skill: 'proje-tarifi', kapi: ['secim'] },
+  capability: { skill: 'proje-tarifi', kapi: ['secim'] },
   agent: { skill: 'proje-tarifi', kapi: ['secim'] },
-  kesif: { skill: 'proje-tarifi', kapi: ['secim'], sessiz: true },
+  recon: { skill: 'proje-tarifi', kapi: ['secim'], sessiz: true },
   packs: { skill: 'proje-tarifi', kapi: ['secim'], sessiz: true },
   mode: { skill: 'kesif-gorusmesi', kapi: ['secim'] },
   discover: { skill: 'kesif-gorusmesi', kapi: ['secim'] },
@@ -96,6 +97,7 @@ export const readBag = (root) => { try { return JSON.parse(readFileSync(file(roo
 
 // Döner: komut bitince çağrılacak fonksiyon (rc). Bağlama hiçbir koşulda komutu bozmaz ve durdurmaz.
 export function bind(root, cmd, o = {}, { env = process.env, err = console.error, now = () => new Date().toISOString() } = {}) {
+  cmd = canonCommand(cmd);
   const none = () => {};
   const inner = env.KEEL_BAG_IC === '1'; // başka bir keel komutunun ya da git hook'unun çağırdığı komut
   env.KEEL_BAG_IC = '1';
@@ -122,8 +124,8 @@ export function bind(root, cmd, o = {}, { env = process.env, err = console.error
         if (rc === 0 && bag.sonra && once(`${cmd} ${sub}:sonra`)) err(`[bağ] sonraki: ${bag.sonra}`);
         // Aynı komut üst üste kırılıyorsa yeniden denemek yerine nedenini arat (kapat eksikte durarak ilerler, sayılmaz).
         const komut = `${cmd} ${sub}`.trim();
-        const fails = rc && cmd !== 'kapat' ? st.iz.slice(-2).filter((x) => x.komut === komut && x.rc).length : 0;
-        if (fails === 2 && !quiet) err(`[bağ] ${komut} art arda 3. kez başarısız: yeniden deneme, nedenini bul (skills/sistematik-hata-ayiklama/SKILL.md); çözünce ders add`);
+        const fails = rc && cmd !== 'close' ? st.iz.slice(-2).filter((x) => x.komut === komut && x.rc).length : 0;
+        if (fails === 2 && !quiet) err(`[bağ] ${komut} art arda 3. kez başarısız: yeniden deneme, nedenini bul (skills/sistematik-hata-ayiklama/SKILL.md); çözünce lesson add`);
         if (cmd !== 'help' && sub !== 'hook') st.iz = [...st.iz, { at: now(), komut, rc }].slice(-KEEP);
         mkdirSync(path.dirname(file(root)), { recursive: true });
         writeAtomic(file(root), JSON.stringify(st, null, 1) + '\n');

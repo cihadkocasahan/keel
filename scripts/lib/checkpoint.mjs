@@ -245,7 +245,7 @@ function gates(keelRoot, target, selected, o, log) {
     }
   } else if (!o.acknowledgeCritical) {
     log(`[INTERRUPT] Kritik yuzey degisikligi tespit edildi: ${needed.join(', ')}`);
-    log('  Kayıtlı onay: node <bin>/keel.mjs karar add --class kullanici --what "<karar>" --kapsam <yol> --approved-by "<kullanıcı>" (onay verilince kapı tekrar sormaz).');
+    log('  Kayıtlı onay: node <bin>/keel.mjs decision add --class kullanici --what "<karar>" --scope <yol> --approved-by "<kullanıcı>" (onay verilince kapı tekrar sormaz).');
     log('  Devam etmek icin --evidence <review.json> veya kullanici onayiyla --acknowledge-critical verin.');
     throw new Exit(2);
   }
@@ -304,13 +304,13 @@ export async function checkpoint(keelRoot, o, log = console.log) {
   const ledger = [...own, ...loadLedger(sessionFiles(target).root).filter((e) => !own.some((x) => x.id === e.id))];
   const talimat = String(o.talimat ?? '').split(',').map((t) => t.trim()).filter(Boolean);
   const unknown = talimat.filter((t) => !ledger.some((e) => e.id === t));
-  if (unknown.length) { log(`  talimat defterde yok: ${unknown.join(', ')} — node <bin>/keel.mjs talimat list`); return 2; }
+  if (unknown.length) { log(`  talimat defterde yok: ${unknown.join(', ')} — node <bin>/keel.mjs instruction list`); return 2; }
   // Tek açık talimat varsa commit ona bağlanır; birden çoksa ajan seçer.
   const enforce = sdlcSettings(target).enforce;
   if (enforce && !talimat.length && !o.trivial && !o.milestone) {
     const own = openEntries(ledger, o.sessionId || undefined);
     const only = own.length ? own : openEntries(ledger);
-    if (only.length === 1) { talimat.push(only[0].id); log(`  talimat: ${only[0].id} (tek açık kayıt, kendiliğinden bağlandı)`); }
+    if (only.length === 1) { talimat.push(only[0].id); log(`  instruction: ${only[0].id} (tek açık kayıt, kendiliğinden bağlandı)`); }
   }
   // İş birimi (ADR 0041): --work verilmediyse aktif iş ve açık sprint yazılır.
   const workRefs = o.work ? workIds(o.work) : currentWork(target);
@@ -320,7 +320,7 @@ export async function checkpoint(keelRoot, o, log = console.log) {
     const p = openingProblem(target);
     if (p) sdlc.push(p);
     const left = unfinishedProblem(target);
-    if (left) sdlc.push(`oturum: ${left} — keel.mjs adim devral --note "<ne yarım kalmış>" ya da keel.mjs kapat`);
+    if (left) sdlc.push(`oturum: ${left} — keel.mjs step takeover --note "<ne yarım kalmış>" ya da keel.mjs close`);
     if (o.milestone) sdlc.push(...closeProblems(target, { ignore: ['acilis', 'talimat', 'kapat'] }));
   }
   if (sdlc.length) {
@@ -523,7 +523,7 @@ export async function checkpoint(keelRoot, o, log = console.log) {
   if (o.sessionId) { try { sessionCommand(target, 'heartbeat', { id: o.sessionId }, () => {}); } catch { /* kayıt kapandıysa commit geçerlidir */ } }
   if (enforce && !o.internal) {
     const moved = abilityRows(target).filter((r) => r.durum === 'degismis').map((r) => `${r.id.slice(8)} (${r.not.split(';')[0]})`);
-    if (moved.length) log(`  yetenek: yeniden değerlendir — ${moved.join(', ')} (keel.mjs yetenek list)`);
+    if (moved.length) log(`  capability: yeniden değerlendir — ${moved.join(', ')} (keel.mjs capability list)`);
     try { const r = saveChat(target, { summary: false }); if (r.dump) log(`  sohbet : ${r.dump}`); }
     catch (e) { log(`  UYARI: sohbet dökümü yenilenemedi (${e.message})`); }
   }

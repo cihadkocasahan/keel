@@ -1,11 +1,11 @@
 // ders.mjs — ders defteri (ADR 0045): hatadan çıkan ders `.agents/dersler.md` dosyasına yazılır, çözüme bağlanır.
 //
-//   node <bin>/keel.mjs ders [list | check]            check: 0 temiz, 2 cevap bekleyen iz
-//   node <bin>/keel.mjs ders add --ne "<ne oldu>" --neden "<neden yakalanmadı>" --duzey <otomatik|kapi|uyari|kural>
-//        --cozum "<ne değişti>" --kanit "<çözüm sökülünce kırmızı olan test ya da yer>" [--iz <iz,iz>] [--keel]
-//   node <bin>/keel.mjs ders yok --iz <iz,iz> --why "<neden ders değil>"
-//   node <bin>/keel.mjs ders onayla <D-…> --by user [--note "<yer>"]   genel ders kurala dönüşür
-//   node <bin>/keel.mjs ders al <ürün klasörü>         [keel] ürünün Keel’e önerdiği dersleri öneri olarak alır
+//   node <bin>/keel.mjs lesson [list | check]            check: 0 temiz, 2 cevap bekleyen iz
+//   node <bin>/keel.mjs lesson add --what "<ne oldu>" --reason "<neden yakalanmadı>" --level <otomatik|kapi|uyari|kural>
+//        --solution "<ne değişti>" --evidence "<çözüm sökülünce kırmızı olan test ya da yer>" [--trace <iz,iz>] [--keel]
+//   node <bin>/keel.mjs lesson none --trace <iz,iz> --why "<neden ders değil>"
+//   node <bin>/keel.mjs lesson approve <D-…> --by user [--note "<yer>"]   genel ders kurala dönüşür
+//   node <bin>/keel.mjs lesson apply <ürün klasörü>         [keel] ürünün Keel’e önerdiği dersleri öneri olarak alır
 //
 // İz: kodun görebildiği hata belirtisi. Düzeltilen ya da yeniden açılan talimat (T-…#n) ve geri alınan commit (sha).
 // Her iz bir ders ya da "ders değil, çünkü…" cevabı ister; cevapsız iz kapanışı durdurur. Denetim künyedeki
@@ -20,7 +20,7 @@ export const LESSONS = '.agents/dersler.md';
 export const DUZEYLER = { otomatik: 'kod kendisi yapar', kapi: 'yapılmadan geçilmez', uyari: 'doğru anda hatırlatır', kural: 'yalnız yazılı kural' };
 const HEAD = `# Ders defteri
 
-> Hatadan çıkan ders ve çözümü (\`keel.mjs ders\`). Çözüm düzeyi yukarıdan seçilir: otomatik, kapı, uyarı, kural.
+> Hatadan çıkan ders ve çözümü (\`keel.mjs lesson\`). Çözüm düzeyi yukarıdan seçilir: otomatik, kapı, uyarı, kural.
 > Ders çözümüyle birlikte yazılır ve kapanır; yeni kural yığını değildir. Proje adı, kişisel bilgi ve sır yazılmaz.
 `;
 const read = (p) => { try { return readFileSync(p, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n'); } catch { return ''; } };
@@ -67,7 +67,7 @@ export const pendingLessons = (root) => loadLessons(root).filter((d) => d.durum 
 export function addLesson(root, o) {
   const bad = ['ne', 'neden', 'duzey', 'cozum', 'kanit'].filter((k) => !one(o[k]) || o[k] === true);
   if (bad.length) return { error: `eksik: ${bad.map((k) => `--${k}`).join(' ')}` };
-  if (!DUZEYLER[o.duzey]) return { error: `--duzey şunlardan biri: ${Object.keys(DUZEYLER).join(', ')}` };
+  if (!DUZEYLER[o.duzey]) return { error: `--level şunlardan biri: ${Object.keys(DUZEYLER).join(', ')}` };
   const all = loadLessons(root);
   const d = { id: nextId(all), durum: o.keel ? 'öneri' : 'kapalı', ...Object.fromEntries(['ne', 'neden', 'duzey', 'cozum', 'kanit', 'iz'].map((k) => [k, one(o[k] === true ? '' : o[k])])) };
   append(root, d);
@@ -75,27 +75,34 @@ export function addLesson(root, o) {
 }
 
 export function runDersCli({ root, _ = [], by = '', why = '', note = '', json = false, log = console.log, err = console.error, ...o } = {}) {
-  const cmd = String(_[0] ?? 'list');
+  // Kanonik adlar İngilizce; Türkçe adlar takma ad (Q-057).
+  const ALIAS = { yok: 'none', onayla: 'approve', al: 'apply' };
+  let cmd = String(_[0] ?? 'list');
+  cmd = ALIAS[cmd] ?? cmd;
+  // İngilizce bayrak takma adları (doğrudan çağrıda da çalışsın).
+  for (const [a, b] of [['what', 'ne'], ['reason', 'neden'], ['level', 'duzey'], ['solution', 'cozum'], ['evidence', 'kanit'], ['trace', 'iz']]) {
+    if (o[a] !== undefined && o[b] === undefined) { o[b] = o[a]; delete o[a]; }
+  }
   const bin = `node ${binRel(root)}/keel.mjs`;
   if (cmd === 'add') {
     const r = addLesson(root, o);
-    if (r.error) { err(`ders add: ${r.error}`); return 2; }
+    if (r.error) { err(`lesson add: ${r.error}`); return 2; }
     log(`${r.id}: ${r.durum}${r.durum === 'öneri' ? ' — herkesi ilgilendiriyor; kurala dönüşmesini kullanıcı onaylar' : ''}${o.duzey === 'kural' ? '\n  yalnız yazılı kural en zayıf çözümdür: otomatik, kapı ya da uyarı mümkün değil mi?' : ''}`);
     return 0;
   }
-  if (cmd === 'yok') {
+  if (cmd === 'none') {
     const ids = list(o.iz === true ? '' : o.iz);
-    if (!ids.length || !one(why)) { err('ders yok --iz <iz,iz> --why "<neden ders değil>"'); return 2; }
+    if (!ids.length || !one(why)) { err('lesson none --trace <iz,iz> --why "<neden ders değil>"'); return 2; }
     const all = loadLessons(root);
     append(root, { id: nextId(all), durum: 'yok', ne: `ders değil: ${why}`, iz: ids.join(', ') });
     log(`${ids.join(', ')}: ders değil (${one(why)})`);
     return 0;
   }
-  if (cmd === 'onayla') {
+  if (cmd === 'approve') {
     const all = loadLessons(root);
     const d = all.find((x) => x.id === _[1]);
-    if (!d || d.durum !== 'öneri') { err(`ders onayla: onay bekleyen ders değil: ${_[1] ?? ''}`); return 2; }
-    if (by !== 'user') { err('ders onayla: genel dersi yalnız kullanıcı onaylar (--by user)'); return 2; }
+    if (!d || d.durum !== 'öneri') { err(`lesson approve: onay bekleyen ders değil: ${_[1] ?? ''}`); return 2; }
+    if (by !== 'user') { err('lesson approve: genel dersi yalnız kullanıcı onaylar (--by user)'); return 2; }
     const onay = `- **Onay:** kullanıcı, ${today()}${note ? ` — ${one(note)}` : ''}`;
     const text = read(path.join(root, LESSONS));
     const at = text.indexOf(`## ${d.id} · öneri`), next = text.indexOf('\n## ', at);
@@ -104,9 +111,9 @@ export function runDersCli({ root, _ = [], by = '', why = '', note = '', json = 
     log(`${d.id}: onaylandı`);
     return 0;
   }
-  if (cmd === 'al') {
+  if (cmd === 'apply') {
     const from = _[1] ? path.resolve(String(_[1])) : '';
-    if (!from || !existsSync(path.join(from, LESSONS))) { err('ders al <ürün klasörü>: ders defteri yok'); return 2; }
+    if (!from || !existsSync(path.join(from, LESSONS))) { err('lesson apply <ürün klasörü>: ders defteri yok'); return 2; }
     let all = loadLessons(root), n = 0;
     const added = [];
     for (const d of pendingLessons(from)) {
@@ -114,7 +121,7 @@ export function runDersCli({ root, _ = [], by = '', why = '', note = '', json = 
       added.push({ ...d, id: nextId(all), iz: '' }); all = [...all, added.at(-1)]; n++;
     }
     if (n) append(root, ...added);
-    log(`ders al: ${n} öneri alındı (ürün adı yazılmaz; commit'ten önce metni oku)`);
+    log(`lesson apply: ${n} öneri alındı (ürün adı yazılmaz; commit'ten önce metni oku)`);
     return 0;
   }
   if (cmd === 'check' || cmd === 'list') {
@@ -122,10 +129,10 @@ export function runDersCli({ root, _ = [], by = '', why = '', note = '', json = 
     if (json) { log(JSON.stringify({ bekleyen: open, oneri: wait, dersler: loadLessons(root) }, null, 2)); return cmd === 'check' && open.length ? 2 : 0; }
     if (cmd === 'list') for (const d of loadLessons(root)) log(`  ${d.id} [${d.durum}${d.duzey ? `, ${d.duzey}` : ''}] ${d.ne}`);
     for (const t of open) log(`  [DERS] ${t.iz}: ${t.ne}`);
-    if (open.length) log(`  cevapla: ${bin} ders add … --iz <iz> ya da ders yok --iz <iz> --why "<neden>"`);
-    log(`ders: ${open.length} cevap bekleyen iz, ${wait.length} onay bekleyen öneri`);
+    if (open.length) log(`  cevapla: ${bin} lesson add … --trace <iz> ya da lesson none --trace <iz> --why "<neden>"`);
+    log(`lesson: ${open.length} cevap bekleyen iz, ${wait.length} onay bekleyen öneri`);
     return cmd === 'check' && open.length ? 2 : 0;
   }
-  err(`ders: bilinmeyen alt komut: ${cmd} (list | add | yok | onayla | al | check)`);
+  err(`lesson: bilinmeyen alt komut: ${cmd} (list | add | none | approve | apply | check)`);
   return 2;
 }

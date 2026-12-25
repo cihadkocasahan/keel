@@ -188,7 +188,7 @@ test('kayıtlı kimlikten farklı insan adı durur; yalnız kullanıcı onayı o
     const cli = (o) => runCommitterCli({ root: s.repo, env: s.env, log: () => {}, ...o });
 
     const g = guardCommitter(s.repo, { env: s.env });
-    assert.equal(g.ok, false); assert.match(g.problem, /Fatma Örnek.*Cihan Örnek.*--onayla/);
+    assert.equal(g.ok, false); assert.match(g.problem, /Fatma Örnek.*Cihan Örnek.*--approve/);
     assert.equal(committerStatus(s.repo, { env: s.env }).name, 'Fatma Örnek', 'kimlik kendiliğinden değişmez');
     assert.equal(await cli({ check: true }), 1);
     assert.equal(await cli({ onayla: true }), 2, 'onaylayan adsız olmaz');
@@ -249,7 +249,7 @@ test('birleştirme ve geri alma da yabancı kimlikle sessiz geçmez; kaydı yaln
     writeFileSync(path.join(s.tmp, 'msg'), 'Merge');
     const e = [];
     assert.equal(await runAdimCli({ root: s.repo, _: ['commit-msg', path.join(s.tmp, 'msg')], err: (x) => e.push(x) }), 1);
-    assert.match(e.join(), /kimlik: commit kimliği Baska Biri/);
+    assert.match(e.join(), /identity: commit kimliği Baska Biri/);
     rmSync(path.join(s.repo, '.git/MERGE_HEAD'));
     const cli = (o) => runCommitterCli({ root: s.repo, env: s.env, log: () => {}, ...o });
     assert.equal(await cli({ name: 'Baska Biri', email: 'baska@ornek.com' }), 2);

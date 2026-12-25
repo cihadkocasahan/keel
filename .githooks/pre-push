@@ -26,7 +26,7 @@ fi
 for d in .agents/bin scripts; do
     if [ -f "$d/lib/adim.mjs" ]; then
         CLI="$d/keel.mjs"; [ -f "$CLI" ] || CLI="$d/kit.mjs"
-        refs | node "$CLI" adim push-oncesi "$1" "$2" --root "$ROOT" || exit 1
+        refs | node "$CLI" step push-oncesi "$1" "$2" --root "$ROOT" || exit 1
         break
     fi
 done

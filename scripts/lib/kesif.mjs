@@ -122,7 +122,7 @@ export function kesifIfStale(root, { keelVersion = '', env = process.env, log = 
   return runKesif(root, { keelVersion, env, log });
 }
 
-// CLI: node scripts/keel.mjs kesif [scan|list] [--root] [--write|--dry-run] [--json]
+// CLI: node scripts/keel.mjs recon [scan|list] [--root] [--write|--dry-run] [--json]
 export function runKesifCli({ root, args = [], write = true, asJson = false, env = process.env, log = console.log, err = console.error } = {}) {
   const [cmd = 'scan'] = args.map(String);
   if (cmd === 'list') {
@@ -135,9 +135,9 @@ export function runKesifCli({ root, args = [], write = true, asJson = false, env
   }
   const card = json(path.join(root, 'agent.config.json')) || {};
   const keelVersion = String(card.keelVersion || '');
-  const r = cmd === 'scan' ? runKesif(root, { write, keelVersion, env, log }) : (err(`kesif: bilinmeyen komut '${cmd}' (scan|list)`), null);
+  const r = cmd === 'scan' ? runKesif(root, { write, keelVersion, env, log }) : (err(`recon: bilinmeyen komut '${cmd}' (scan|list)`), null);
   if (!r) return 2;
   if (asJson) { log(JSON.stringify(r, null, 2)); return 0; }
-  log(`kesif: tarandı — ${r.added.length ? `${r.added.length} yeni öneri` : 'yeni öneri yok'} · bekleyen ${r.pending.length}`);
+  log(`recon: tarandı — ${r.added.length ? `${r.added.length} yeni öneri` : 'yeni öneri yok'} · bekleyen ${r.pending.length}`);
   return 0;
 }

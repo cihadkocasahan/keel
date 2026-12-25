@@ -1,13 +1,13 @@
 // karar.mjs — çalışma zamanı karar/onay günlüğü (Q-008, ADR 0033 kapsamı).
 //
-//   node scripts/keel.mjs karar add --class ajan|kullanici --what "<metin>" [--why "<gerekçe>"] [--kapsam a,b]
+//   node scripts/keel.mjs decision add --class ajan|kullanici --what "<metin>" [--why "<gerekçe>"] [--scope a,b]
 //        [--approved-by <ad>] [--root <proje>]
-//   node scripts/keel.mjs karar list [--son N] [--json]
-//   node scripts/keel.mjs karar geri-al K-003 --why "<neden>"
+//   node scripts/keel.mjs decision list [--son N] [--json]
+//   node scripts/keel.mjs decision revert K-003 --why "<neden>"
 //
 // Kayıt `docs/decisions.md` sonuna eklenir — discover'ın keşif görüşmesi kayıtlarıyla aynı
 // dosya; bu modül `<!-- karar:K-NNN class:… -->` / `<!-- onay:K-NNN by:… -->` işaretli
-// bölümler yazar, discover'ın `<!-- decision:… -->` kayıtlarına dokunmaz.
+// bölümler yazar, discover'ın `<!-- karar:… -->` kayıtlarına dokunmaz.
 //
 // Sınıflar (AGENTS.md §7 ile aynı sınır):
 //   ajan       yerel, geri alınabilir, kapsam içi karar — ajan verir, kayda `karar: ajan` düşer
@@ -16,15 +16,15 @@
 //              `onay: kullanıcı` kaydı yazılır. Onaysız `add` hiçbir şey yazmaz, çıkış 2.
 //
 // Kapılar: checkpoint kritik yüzey duraklaması (`criticalHits`) docs/decisions.md'de
-// `--kapsam` ile eşleşen kullanıcı onayı bulursa aynı kararı tekrar sormaz (onayKapsar).
-// Kullanıcı geri çevirmek için `karar geri-al <K-NNN>` kaydı düşer; onayKapsar geri
+// `--scope` ile eşleşen kullanıcı onayı bulursa aynı kararı tekrar sormaz (onayKapsar).
+// Kullanıcı geri çevirmek için `decision revert <K-NNN>` kaydı düşer; onayKapsar geri
 // alınmış onayı saymaz.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { isoLocal } from './util.mjs';
 
 export const DECISIONS = 'docs/decisions.md';
-const HEADER = '# Karar günlüğü\n\nKeşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif kayıtları `keel.mjs discover`, çalışma kaydı `keel.mjs karar` yazar.\n';
+const HEADER = '# Karar günlüğü\n\nKeşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif kayıtları `keel.mjs discover`, çalışma kaydı `keel.mjs decision` yazar.\n';
 
 const AJAN = new Set(['ajan', 'yerel', 'geri-alinabilir', 'kapsam-ici', 'agent']);
 const KULLANICI = new Set(['kullanici', 'user', 'dis-yazma', 'dis', 'geri-alinamaz', 'kapsam', 'kullanici-bilgisi']);
@@ -98,7 +98,7 @@ function append(root, section) {
 }
 
 export function recordKarar(root, { cls, what, why = '', kapsam = [] }) {
-  if (!String(what ?? '').trim()) throw new Error('karar: --what gerekli');
+  if (!String(what ?? '').trim()) throw new Error('decision: --what gerekli');
   const entries = loadEntries(root);
   const id = nextId(entries);
   const lines = [
@@ -136,8 +136,8 @@ export function recordOnay(root, { what, kapsam = [], by = 'kullanıcı', forId 
 export function revertKarar(root, id, { why = '', by = 'kullanıcı' } = {}) {
   const entries = loadEntries(root);
   const e = entries.find((x) => x.id === id);
-  if (!e) throw new Error(`karar: ${id} günlükte yok`);
-  if (e.reversed) throw new Error(`karar: ${id} zaten geri alınmış`);
+  if (!e) throw new Error(`decision: ${id} günlükte yok`);
+  if (e.reversed) throw new Error(`decision: ${id} zaten geri alınmış`);
   // Karar geri alınırsa ona bağlı onay da düşer (onayKapsar onay kaydına bakar).
   const linked = entries.filter((x) => x.kind === 'onay' && x.forId === id && !x.reversed).map((x) => x.id);
   const marks = [id, ...linked].map((k) => `<!-- geri-al:${k} by:${by} -->`).join('\n');
@@ -172,28 +172,31 @@ export function formatEntries(entries) {
   ).join('\n');
 }
 
-export function runKararCli({ root, args = [], what = '', why = '', kapsam = '', cls = '', approvedBy = '', son = 5, asJson = false, log = console.log, err = console.error }) {
-  const cmd = String(args[0] ?? 'list');
+export function runKararCli({ root, args = [], what = '', why = '', kapsam = '', cls = '', approvedBy = '', son = 5, asJson = false, log = console.log, err = console.error, scope } = {}) {
+  // Kanonik adlar İngilizce; Türkçe adlar takma ad (Q-057).
+  if (scope !== undefined && kapsam === '') kapsam = scope;
+  const ALIAS = { 'geri-al': 'revert' };
+  const cmd = ALIAS[String(args[0] ?? 'list')] ?? String(args[0] ?? 'list');
   try {
     if (cmd === 'add') {
       const kls = normalizeClass(cls);
-      if (!kls) { err(`karar: --class ajan|kullanici bekleniyor (verilen: ${cls || '[yok]'}; takma adlar: yerel/geri-alinabilir, dis-yazma/geri-alinamaz/kapsam)`); return 2; }
+      if (!kls) { err(`decision: --class ajan|kullanici bekleniyor (verilen: ${cls || '[yok]'}; takma adlar: yerel/geri-alinabilir, dis-yazma/geri-alinamaz/kapsam)`); return 2; }
       const kp = parseList(kapsam);
       if (kls === 'ajan') {
         const id = recordKarar(root, { cls: kls, what, why, kapsam: kp });
-        log(`karar: ${id} ajan kararı olarak yazıldı — ${DECISIONS}`);
+        log(`decision: ${id} ajan kararı olarak yazıldı — ${DECISIONS}`);
         return 0;
       }
       // Kullanıcı sınıfı: onaysız yazılmaz; kullanıcı cevap verince --approved-by ile onay kaydı.
       if (!String(approvedBy).trim()) {
-        err(`karar: ONAY GEREKİR — bu sınıf (${cls}) kullanıcıya sorulur (AGENTS.md §7).`);
-        err(`  Kullanıcı onaylarsa: keel.mjs karar add --class kullanici --what "<ne>" --kapsam <yol(lar)> --approved-by "<ad>"`);
+        err(`decision: ONAY GEREKİR — bu sınıf (${cls}) kullanıcıya sorulur (AGENTS.md §7).`);
+        err(`  Kullanıcı onaylarsa: keel.mjs decision add --class kullanici --what "<ne>" --scope <yol(lar)> --approved-by "<ad>"`);
         err(`  Onay yoksa karar verilmez; ajan alternatif ya da kapsam daraltmasıyla devam eder.`);
         return 2;
       }
       const kid = recordKarar(root, { cls: 'kullanici', what, why, kapsam: kp });
       const oid = recordOnay(root, { what, kapsam: kp, by: approvedBy, forId: kid });
-      log(`karar: ${kid} + onay ${oid} yazıldı (${approvedBy}) — ${DECISIONS}`);
+      log(`decision: ${kid} + onay ${oid} yazıldı (${approvedBy}) — ${DECISIONS}`);
       return 0;
     }
     if (cmd === 'list') {
@@ -203,14 +206,14 @@ export function runKararCli({ root, args = [], what = '', why = '', kapsam = '',
       if (entries.length) log(formatEntries(entries));
       return 0;
     }
-    if (cmd === 'geri-al') {
+    if (cmd === 'revert') {
       const id = String(args[1] ?? '');
-      if (!id) { err('karar: geri-al <K-NNN> gerekli'); return 2; }
+      if (!id) { err('decision: geri-al <K-NNN> gerekli'); return 2; }
       const rid = revertKarar(root, id, { why, by: approvedBy || 'kullanıcı' });
-      log(`karar: ${rid} geri alındı — ${DECISIONS}`);
+      log(`decision: ${rid} geri alındı — ${DECISIONS}`);
       return 0;
     }
-    err(`karar: bilinmeyen komut "${cmd}" (add | list | geri-al)`);
+    err(`decision: bilinmeyen komut "${cmd}" (add | list | revert)`);
     return 2;
-  } catch (e) { err(`karar: ${e.message}`); return 2; }
+  } catch (e) { err(`decision: ${e.message}`); return 2; }
 }

@@ -1,13 +1,13 @@
 // yetenek.mjs — projenin yetenek kurulumu (ADR 0040): skill, plugin, MCP, ekip, hook, izin, eval… (AREAS) için
 // karar tek yerde verilir ve hangi ajan aracı çalışırsa çalışsın aynı kaynaktan okunur (.agents/capabilities.json).
 //
-//   node <bin>/keel.mjs yetenek [list] [--json]
-//   node <bin>/keel.mjs yetenek karar <alan[,alan…]> --deger "<ad, ad | yok>" --why "<gerekçe>" --by agent|user
-//   node <bin>/keel.mjs yetenek ekle <alan> <ad> --kaynak proje|keel|makine|uretim|resmi|topluluk --why "…" --by agent|user
-//        dış kaynakta (resmi, topluluk) ayrıca: --adres <url> --surum <sabit sürüm ya da commit> --lisans <ad>
-//   node <bin>/keel.mjs yetenek check          0 temiz, 2 eksik
-//   node <bin>/keel.mjs yetenek dene skill|mcp · tara <klasör>   deneme ve dış skill taraması (dene.mjs)
-//   node <bin>/keel.mjs yetenek bosluk         Keel her alanda ne üretiyor, denetliyor, deniyor (bosluk.mjs)
+//   node <bin>/keel.mjs capability [list] [--json]
+//   node <bin>/keel.mjs capability decide <alan[,alan…]> --value "<ad, ad | yok>" --why "<gerekçe>" --by agent|user
+//   node <bin>/keel.mjs capability add <alan> <ad> --source proje|keel|makine|uretim|resmi|topluluk --why "…" --by agent|user
+//        dış kaynakta (resmi, topluluk) ayrıca: --url <url> --version <sabit sürüm ya da commit> --license <ad>
+//   node <bin>/keel.mjs capability check          0 temiz, 2 eksik
+//   node <bin>/keel.mjs capability try skill|mcp · tara <klasör>   deneme ve dış skill taraması (dene.mjs)
+//   node <bin>/keel.mjs capability gap         Keel her alanda ne üretiyor, denetliyor, deniyor (bosluk.mjs)
 //
 // Ajan önce kendi karar verir; kullanıcıya yalnız dış kaynak, yetki, ücret ve geri alınması zor kurulum sorulur.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -39,11 +39,11 @@ export const AREAS = {
   a2a: 'ajanlar arası iletişim ve devir',
   tedarik: 'dışarıdan alınan skill, plugin ve MCP sunucusunun güvenlik incelemesi',
 };
-// Liste kapalı değildir: projeye özel başlık `yetenek alan <ad> --ne --why` ile eklenir (capabilities.json → ekAlanlar),
+// Liste kapalı değildir: projeye özel başlık `capability field <ad> --what --why` ile eklenir (capabilities.json → ekAlanlar),
 // her projeyi ilgilendiren yeni başlık Keel’de buraya eklenir ve upgrade ile yayılır.
 export const areasOf = (root) => ({ ...AREAS, ...(json(path.join(root, '.agents/capabilities.json'))?.ekAlanlar ?? {}) });
 
-// Keel sürümü çıkmadan önce ekosistem taranır: `yetenek ekosistem` sonucu kaynaklarıyla yazar (yalnız keel).
+// Keel sürümü çıkmadan önce ekosistem taranır: `capability ecosystem` sonucu kaynaklarıyla yazar (yalnız keel).
 const ECO = '.agents/ekosistem.json';
 export function ecosystemRow(root) {
   const v = json(path.join(root, 'agent.config.json'))?.keelVersion ?? '';
@@ -51,7 +51,7 @@ export function ecosystemRow(root) {
   // Yama sürümü yeni özellik taşımaz: tarama ana.ara sürüm başına bir kez istenir.
   const minor = (x) => String(x ?? '').split('.').slice(0, 2).join('.');
   const ok = minor(last?.surum) === minor(v);
-  return { id: 'ekosistem', deger: last?.surum ?? '', durum: ok ? 'tamam' : 'onaysiz', not: ok ? '' : `${v} için ajan ekosistemi taranmamış (yeni standart, başlık, araç özelliği)`, duzelt: ok ? '' : 'güncel kaynaklardan ara, sonra node scripts/keel.mjs yetenek ekosistem --kaynaklar <url,url> --why "<ne bulundu, ne eklendi, ne ertelendi>"' };
+  return { id: 'ekosistem', deger: last?.surum ?? '', durum: ok ? 'tamam' : 'onaysiz', not: ok ? '' : `${v} için ajan ekosistemi taranmamış (yeni standart, başlık, araç özelliği)`, duzelt: ok ? '' : 'güncel kaynaklardan ara, sonra node scripts/keel.mjs capability ecosystem --sources <url,url> --why "<ne bulundu, ne eklendi, ne ertelendi>"' };
 }
 
 // Kararı yeniden açan kanıtlar: projede ölçülen izler. Karar verilirken görülen izler kayda yazılır;
@@ -112,7 +112,7 @@ export function detected(root) {
   }
   for (const f of ['.claude/settings.json', '.codex/hooks.json']) {
     for (const [event, list] of Object.entries(json(path.join(root, f))?.hooks ?? {})) {
-      const own = (Array.isArray(list) ? list : []).flatMap((x) => x?.hooks ?? [x]).filter((h) => h?.command && !/keel\.mjs["']?\s+(open|session|sohbet)\b/.test(h.command));
+      const own = (Array.isArray(list) ? list : []).flatMap((x) => x?.hooks ?? [x]).filter((h) => h?.command && !/keel\.mjs["']?\s+(open|session|sohbet|chat)\b/.test(h.command));
       if (own.length) add('hook', event, f);
     }
   }
@@ -135,14 +135,14 @@ export function abilityRows(root) {
     const d = setup(cap)[alan];
     const unknown = found.filter((f) => f.alan === alan && !entriesOf(cap, alan).some((e) => e.name === f.ad));
     const id = `kurulum.${alan}`;
-    if (unknown.length) rows.push({ id, deger: d?.deger ?? '', durum: 'uygulanmamis', not: `kayıtsız: ${unknown.map((x) => `${x.ad} (${x.yer})`).join(', ')}`, duzelt: `${bin} yetenek ekle ${alan} ${unknown[0].ad} --kaynak <…> --why "…" --by agent|user` });
-    else if (!d) rows.push({ id, deger: '', durum: 'onaysiz', not: `karar verilmemiş: ${ne}${now[alan].length ? ` · kanıt: ${now[alan].join(', ')}` : ''}`, duzelt: `${bin} yetenek karar ${alan} --deger "<ad | yok>" --why "<gerekçe>" --by agent` });
-    else if (newSignals(d, now[alan]).length) rows.push({ id, deger: d.deger, durum: 'degismis', not: `yeni kanıt: ${newSignals(d, now[alan]).join(', ')}; karar (${d.why}) yeniden değerlendirilmeli`, duzelt: `${bin} yetenek karar ${alan} --deger "<ad | yok>" --why "<gerekçe>" --by agent` });
+    if (unknown.length) rows.push({ id, deger: d?.deger ?? '', durum: 'uygulanmamis', not: `kayıtsız: ${unknown.map((x) => `${x.ad} (${x.yer})`).join(', ')}`, duzelt: `${bin} capability add ${alan} ${unknown[0].ad} --source <…> --why "…" --by agent|user` });
+    else if (!d) rows.push({ id, deger: '', durum: 'onaysiz', not: `karar verilmemiş: ${ne}${now[alan].length ? ` · kanıt: ${now[alan].join(', ')}` : ''}`, duzelt: `${bin} capability decide ${alan} --value "<ad | yok>" --why "<gerekçe>" --by agent` });
+    else if (newSignals(d, now[alan]).length) rows.push({ id, deger: d.deger, durum: 'degismis', not: `yeni kanıt: ${newSignals(d, now[alan]).join(', ')}; karar (${d.why}) yeniden değerlendirilmeli`, duzelt: `${bin} capability decide ${alan} --value "<ad | yok>" --why "<gerekçe>" --by agent` });
     else rows.push({ id, deger: d.deger, durum: 'tamam', not: d.by === 'user' ? '' : `ajan kararı: ${d.why}`, duzelt: '' });
   }
   for (const e of cap.entries.filter((x) => SOURCES[x.source]?.dis && x.status !== 'kaldirildi')) {
     const bad = sourceProblem(e);
-    if (bad) rows.push({ id: `kurulum.${e.kind}.${e.name}`, deger: e.source, durum: 'gecersiz', not: bad, duzelt: `${bin} yetenek ekle …` });
+    if (bad) rows.push({ id: `kurulum.${e.kind}.${e.name}`, deger: e.source, durum: 'gecersiz', not: bad, duzelt: `${bin} capability add …` });
   }
   return rows;
 }
@@ -150,9 +150,9 @@ export function abilityRows(root) {
 function sourceProblem(e) {
   if (!SOURCES[e.source]?.dis) return '';
   if (e.by !== 'user') return 'dış kaynak kullanıcı onayı ister: ne kurulacak, hangi yetkiyi alacak, ücreti var mı sor; sonra --by user';
-  if (!/^https?:\/\//.test(e.adres ?? '')) return 'dış kaynağın adresi yok (--adres https://…)';
-  if (!e.surum || /^(latest|main|master|head|\*)$/i.test(e.surum)) return 'sabit sürüm ya da commit gerekir (--surum); latest ve dal adı olmaz';
-  if (!e.lisans) return 'lisans yazılmamış (--lisans)';
+  if (!/^https?:\/\//.test(e.adres ?? '')) return 'dış kaynağın adresi yok (--url https://…)';
+  if (!e.surum || /^(latest|main|master|head|\*)$/i.test(e.surum)) return 'sabit sürüm ya da commit gerekir (--version); latest ve dal adı olmaz';
+  if (!e.lisans) return 'lisans yazılmamış (--license)';
   return '';
 }
 
@@ -161,7 +161,7 @@ export function decide(root, alan, { deger = '', why = '', by = '' } = {}) {
   const all = areasOf(root);
   const unknown = list.filter((x) => !all[x]);
   if (!list.length || unknown.length) return `bilinmeyen alan: ${unknown.join(', ')} (${Object.keys(all).join(', ')})`;
-  if (!deger || !why || !['agent', 'user'].includes(by)) return '--deger "<ad | yok>" --why "<gerekçe>" --by agent|user zorunlu';
+  if (!deger || !why || !['agent', 'user'].includes(by)) return '--value "<ad | yok>" --why "<gerekçe>" --by agent|user zorunlu';
   const cap = load(root);
   const now = signals(root);
   for (const a of list) {
@@ -176,8 +176,8 @@ export function decide(root, alan, { deger = '', why = '', by = '' } = {}) {
 }
 
 export function addAbility(root, alan, ad, { kaynak = '', why = '', by = '', adres = '', surum = '', lisans = '' } = {}) {
-  if (!areasOf(root)[alan] || !ad) return `yetenek ekle <${Object.keys(areasOf(root)).join('|')}> <ad>`;
-  if (!SOURCES[kaynak]) return `--kaynak şunlardan biri: ${Object.keys(SOURCES).join(', ')}`;
+  if (!areasOf(root)[alan] || !ad) return `capability add <${Object.keys(areasOf(root)).join('|')}> <ad>`;
+  if (!SOURCES[kaynak]) return `--source şunlardan biri: ${Object.keys(SOURCES).join(', ')}`;
   if (!why || !['agent', 'user'].includes(by)) return '--why "<gerekçe>" --by agent|user zorunlu';
   const cap = load(root);
   const e = { id: `cap-${alan}-${ad}`, kind: alan, name: ad, why, evidence: '', source: kaynak, status: 'kullanildi', created: today(), lastUsed: today(), by, ...(adres ? { adres } : {}), ...(surum ? { surum } : {}), ...(lisans ? { lisans } : {}) };
@@ -191,36 +191,42 @@ export function addAbility(root, alan, ad, { kaynak = '', why = '', by = '', adr
 }
 
 export function runYetenekCli({ root, _ = [], json: asJson = false, log = console.log, err = console.error, ...o }) {
-  const [cmd = 'list', alan, ad] = _.map(String);
-  if (cmd === 'karar' || cmd === 'ekle') {
-    const bad = cmd === 'karar' ? decide(root, alan, o) : addAbility(root, alan, ad, o);
-    if (bad) { err(`yetenek ${cmd}: ${bad}`); return 2; }
-    log(`yetenek: ${alan}${ad ? ` ${ad}` : ''} kaydedildi`);
+  // Kanonik adlar İngilizce; Türkçe adlar takma ad (Q-057).
+  const ALIAS = { decision: 'decide', ekle: 'add', alan: 'field', ekosistem: 'ecosystem', arac: 'tool', dene: 'try', tara: 'scan', bosluk: 'gap' };
+  const [cmd0 = 'list', alan, ad] = _.map(String);
+  const cmd = ALIAS[cmd0] ?? cmd0;
+  for (const [a, b] of [['answer', 'cevap'], ['value', 'deger'], ['source', 'kaynak'], ['sources', 'kaynaklar'], ['what', 'ne'], ['url', 'adres'], ['version', 'surum'], ['license', 'lisans']]) {
+    if (o[a] !== undefined && o[b] === undefined) { o[b] = o[a]; delete o[a]; }
+  }
+  if (cmd === 'decide' || cmd === 'add') {
+    const bad = cmd === 'decide' ? decide(root, alan, o) : addAbility(root, alan, ad, o);
+    if (bad) { err(`capability ${cmd}: ${bad}`); return 2; }
+    log(`capability: ${alan}${ad ? ` ${ad}` : ''} kaydedildi`);
     return 0;
   }
-  if (cmd === 'alan') {
-    if (!/^[a-z][a-z0-9-]*$/.test(alan ?? '') || !o.ne || !o.why) { err('yetenek alan <ad> --ne "<neyi karşılar>" --why "<neden yeni başlık>" (ad: küçük harf, rakam, tire)'); return 2; }
-    if (areasOf(root)[alan]) { err(`yetenek alan: zaten var: ${alan}`); return 2; }
+  if (cmd === 'field') {
+    if (!/^[a-z][a-z0-9-]*$/.test(alan ?? '') || !o.ne || !o.why) { err('capability field <ad> --what "<neyi karşılar>" --why "<neden yeni başlık>" (ad: küçük harf, rakam, tire)'); return 2; }
+    if (areasOf(root)[alan]) { err(`capability field: zaten var: ${alan}`); return 2; }
     const cap = load(root);
     cap.ekAlanlar = { ...(cap.ekAlanlar ?? {}), [alan]: `${o.ne} (${o.why})` };
     saveCapabilities(root, cap);
-    log(`yetenek: yeni başlık ${alan}; şimdi karar ver (yetenek karar ${alan} …). Her projeyi ilgilendiriyorsa Keel’e de öner.`);
+    log(`capability: yeni başlık ${alan}; şimdi karar ver (capability decide ${alan} …). Her projeyi ilgilendiriyorsa Keel’e de öner.`);
     return 0;
   }
-  if (cmd === 'ekosistem') {
+  if (cmd === 'ecosystem') {
     const card = json(path.join(root, 'agent.config.json'));
-    if (card?.kind !== 'keel') { err('yetenek ekosistem yalnız keel deposunda çalışır'); return 2; }
+    if (card?.kind !== 'keel') { err('capability ecosystem yalnız keel deposunda çalışır'); return 2; }
     const src = String(o.kaynaklar ?? '').split(',').map((x) => x.trim()).filter((x) => /^https:\/\//.test(x));
-    if (!src.length || !o.why) { err('yetenek ekosistem --kaynaklar <https://…,https://…> --why "<ne bulundu, ne eklendi, ne ertelendi>"'); return 2; }
+    if (!src.length || !o.why) { err('capability ecosystem --sources <https://…,https://…> --why "<ne bulundu, ne eklendi, ne ertelendi>"'); return 2; }
     const cur = json(path.join(root, ECO))?.taramalar ?? [];
     writeAtomic(path.join(root, ECO), JSON.stringify({ schema: 1, taramalar: [{ surum: card.keelVersion, tarih: today(), sonuc: o.why, kaynaklar: src }, ...cur.filter((x) => x.surum !== card.keelVersion)] }, null, 2) + '\n');
-    log(`yetenek: ${card.keelVersion} ekosistem taraması yazıldı (${src.length} kaynak)`);
+    log(`capability: ${card.keelVersion} ekosistem taraması yazıldı (${src.length} kaynak)`);
     return 0;
   }
-  if (cmd === 'bosluk') return import('./bosluk.mjs').then((m) => m.runBosluk({ root, json: asJson, log }));
-  if (cmd === 'arac') return import('./araclar.mjs').then((m) => m.runArac({ root, id: alan, json: asJson, log, err, ...o }));
-  if (cmd === 'dene' || cmd === 'tara') return import('./dene.mjs').then((m) => m.runDene({ root, _, cevap: o.cevap, json: asJson, log, err }));
-  if (!['list', 'check'].includes(cmd)) { err(`yetenek: bilinmeyen alt komut: ${cmd} (list | karar | ekle | alan | bosluk | arac | dene | tara | ekosistem | check)`); return 2; }
+  if (cmd === 'gap') return import('./bosluk.mjs').then((m) => m.runBosluk({ root, json: asJson, log }));
+  if (cmd === 'tool') return import('./araclar.mjs').then((m) => m.runArac({ root, id: alan, json: asJson, log, err, ...o }));
+  if (cmd === 'try' || cmd === 'scan') return import('./dene.mjs').then((m) => m.runDene({ root, _, cevap: o.cevap, json: asJson, log, err }));
+  if (!['list', 'check'].includes(cmd)) { err(`capability: bilinmeyen alt komut: ${cmd} (list | decide | add | field | gap | tool | try | scan | ecosystem | check)`); return 2; }
   const rows = abilityRows(root);
   const bad = rows.filter((r) => r.durum !== 'tamam');
   if (asJson) log(JSON.stringify(rows, null, 2));
@@ -230,7 +236,7 @@ export function runYetenekCli({ root, _ = [], json: asJson = false, log = consol
       for (const [k, s] of Object.entries(SOURCES)) log(`  ${s.sira}. ${k}: ${s.ne}${s.dis ? ' — kullanıcı onayı, sabit sürüm, lisans' : ''}`);
     }
     for (const r of cmd === 'check' ? bad : rows) log(`  [${r.durum}] ${r.id}${r.deger ? ` = ${r.deger}` : ''}${r.not ? ` — ${r.not}` : ''}${r.duzelt ? `\n      ${r.duzelt}` : ''}`);
-    log(bad.length ? `yetenek: ${bad.length} eksik` : 'yetenek: TAMAM');
+    log(bad.length ? `capability: ${bad.length} eksik` : 'capability: TAMAM');
   }
   return cmd === 'check' && bad.length ? 2 : 0;
 }

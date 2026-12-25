@@ -8,7 +8,7 @@
 - **Kök yönlendirme dosyası:** `AGENTS.md` veya `GEMINI.md` (her dizinde, dizin kapsamlı); frontmatter kullanmaz, sürekli aktiftir (`always_on`). Ek kurallar: `.agents/rules/*.md` (frontmatter `trigger`).
 - **Yetenek keşfi:** `.agents/skills/` ve `~/.gemini/config/skills/`. Keel için: `node scripts/link-skills.mjs --targets agents`.
 - **Otomatik Hook / Steering:** Rules + Skills; ayrı hook dosyası bu araştırmada kayıtlı değil.
-- **Sohbet kaydı:** `hatırlatmalı` — hook dosyası bu araştırmada kayıtlı değil; kararları özete ajan yazar, `kapat` boş özeti geçirmez.
+- **Sohbet kaydı:** `hatırlatmalı` — hook dosyası bu araştırmada kayıtlı değil; kararları özete ajan yazar, `close` boş özeti geçirmez.
 
 ## 2. Bu Runtime'a Özel İhtiyaçlar ve Kısıtlar
 

@@ -28,7 +28,7 @@
 
 ## 4. Demo
 <!-- @id:DEMO @required:true -->
-`node scripts/keel.mjs surum` → son sürüm etiketi v0.50.0
+`node scripts/keel.mjs release` → son sürüm etiketi v0.50.0
 <!-- @end -->
 
 ## 5. Risk ve geri alma

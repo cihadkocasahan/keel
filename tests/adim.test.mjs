@@ -41,7 +41,7 @@ test('checkpoint: açılış, talimat, test kanıtı ve kullanıcı belgesi olma
   put(root, 'src/a.js', 'export const a = 1;\n');
   put(root, 'CHANGELOG.md', readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8').replace(/(## \[Unreleased\][^\n]*\n)/, '$1\n- a eklendi\n'));
   let r = cp(run, 'feat: a', 'src/a.js,CHANGELOG.md');
-  assert.equal(r.rc, 1); assert.match(r.out, /açılış raporu alınmamış/); assert.match(r.out, /talimat:/);
+  assert.equal(r.rc, 1); assert.match(r.out, /açılış raporu alınmamış/); assert.match(r.out, /instruction:/);
   run('open', '--task', 'a');
   const id = talimat(run);
   run('queue', 'add', 'a'); run('queue', 'start');

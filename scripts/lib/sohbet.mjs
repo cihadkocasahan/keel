@@ -1,10 +1,10 @@
 // sohbet.mjs — sohbet kaydı (ADR 0036): ajan aracının tuttuğu ham kayıttan okunur döküm çıkarır, özet iskeleti açar.
 //
-//   node <bin>/keel.mjs sohbet kaydet [--ad <kisa-ad>] [--kaynak <kayit.jsonl>] [--tz Europe/Istanbul]
-//   node <bin>/keel.mjs sohbet list | check      (0 temiz, 2 bulgu)
-//   node <bin>/keel.mjs sohbet yeni              özete işlenmemiş kullanıcı mesajları
-//   node <bin>/keel.mjs sohbet islendi [--neden "<özet neden değişmedi>"]   özet buraya kadar işlendi
-//   node <bin>/keel.mjs sohbet hook              araç hook'u (Stop, PreCompact, SessionEnd): stdin JSON, çıktı yok, çıkış hep 0
+//   node <bin>/keel.mjs chat save [--name <kisa-ad>] [--source <kayit.jsonl>] [--tz Europe/Istanbul]
+//   node <bin>/keel.mjs chat list | check      (0 temiz, 2 bulgu)
+//   node <bin>/keel.mjs chat new              özete işlenmemiş kullanıcı mesajları
+//   node <bin>/keel.mjs chat processed [--reason "<özet neden değişmedi>"]   özet buraya kadar işlendi
+//   node <bin>/keel.mjs chat hook              araç hook'u (Stop, PreCompact, SessionEnd): stdin JSON, çıktı yok, çıkış hep 0
 //
 // Özet  : docs/sohbet/<tarih>-<ad>-ozet.md — git'te; ajan yazar (skills/sohbet-kaydi/SKILL.md). Var olan özet ezilmez.
 // Döküm : .agentwork/sohbet/<tarih>-<ad>-dokum.md — yalnız bu bilgisayarda. Künyede `sohbet.dokum: "git"` ise
@@ -303,16 +303,16 @@ export function pendingMessages(root, { env = process.env, source = '' } = {}) {
 
 export function staleSummary(root, opts = {}) {
   const p = pendingMessages(root, opts);
-  return p?.pending.length ? [`${p.rel}: ${p.pending.length} kullanıcı mesajı özete işlenmemiş (keel.mjs sohbet yeni; özeti güncelle, sonra sohbet islendi)`] : [];
+  return p?.pending.length ? [`${p.rel}: ${p.pending.length} kullanıcı mesajı özete işlenmemiş (keel.mjs chat new; özeti güncelle, sonra chat processed)`] : [];
 }
 
 function markProcessed(root, { env, source, neden }) {
   const p = pendingMessages(root, { env, source });
-  if (!p) return { error: 'bu sohbetin özeti ya da ham kaydı yok (önce sohbet kaydet)' };
+  if (!p) return { error: 'bu sohbetin özeti ya da ham kaydı yok (önce chat save)' };
   const text = read(p.file);
   if (text.includes(TODO)) return { error: `${p.rel}: yazılmamış bölüm var` };
   const old = DONE.exec(text);
-  if (p.pending.length && old && old[2] === bodyHash(text) && !neden) return { error: `${p.pending.length} yeni mesaj var ama özet değişmedi; özeti güncelle ya da --neden "<neden>"` };
+  if (p.pending.length && old && old[2] === bodyHash(text) && !neden) return { error: `${p.pending.length} yeni mesaj var ama özet değişmedi; özeti güncelle ya da --reason "<neden>"` };
   const body = text.replace(DONE, '');
   writeAtomic(p.file, body.replace(MARK, (m) => `${m}\n<!-- islendi:${p.last} ${bodyHash(body)} -->`));
   return { rel: p.rel, count: p.pending.length };
@@ -346,17 +346,23 @@ export function latestSummary(root) {
   return last ? path.relative(root, last).split(path.sep).join('/') : '';
 }
 
-export function runSohbetCli({ root, _ = [], ad = '', kaynak = '', tz = '', neden = '', input, json = false, env = process.env, log = console.log, err = console.error } = {}) {
-  const cmd = String(_[0] ?? 'list');
-  if (cmd === 'kaydet') {
+export function runSohbetCli({ root, _ = [], ad = '', kaynak = '', tz = '', neden = '', input, json = false, env = process.env, log = console.log, err = console.error, name, source, reason } = {}) {
+  // Kanonik adlar İngilizce; Türkçe adlar takma ad (Q-057).
+  const ALIAS = { kaydet: 'save', yeni: 'new', islendi: 'processed' };
+  let cmd = String(_[0] ?? 'list');
+  cmd = ALIAS[cmd] ?? cmd;
+  if (name !== undefined && ad === '') ad = name;
+  if (source !== undefined && kaynak === '') kaynak = source;
+  if (reason !== undefined && neden === '') neden = reason;
+  if (cmd === 'save') {
     let r;
     try { r = saveChat(root, { name: ad, source: kaynak, tz: tz || 'Europe/Istanbul', env }); }
     catch (e) { r = { error: e.message }; }
-    if (r.error) { err(`sohbet kaydet: ${r.error}`); return 2; }
+    if (r.error) { err(`chat save: ${r.error}`); return 2; }
     if (json) log(JSON.stringify(r, null, 2));
     else {
       if (r.dump) log(`döküm: ${r.dump} (${r.users} kullanıcı, ${r.agents} ajan mesajı)${r.dump.startsWith('.agentwork/') ? ' — yalnız bu bilgisayarda' : ''}`);
-      else log('döküm: yok — bu aracın ham kaydı bulunamadı; yalnız özet yazılır (Claude Code ya da Codex kaydı için --kaynak <dosya>)');
+      else log('döküm: yok — bu aracın ham kaydı bulunamadı; yalnız özet yazılır (Claude Code ya da Codex kaydı için --source <dosya>)');
       if (r.broken) log(`  [UYARI] ham kayıtta okunamayan ${r.broken} satır atlandı`);
       if (r.missing) log(`  [HATA] ${r.missing} mesaj dökümde yok`);
       log(`özet: ${r.summary}${r.created ? ' — iskelet açıldı, skills/sohbet-kaydi/SKILL.md adımlarıyla doldur' : ' — duruyor; yeni konuşmayı ekle'}`);
@@ -369,23 +375,23 @@ export function runSohbetCli({ root, _ = [], ad = '', kaynak = '', tz = '', nede
     chatHook(root, data, env);
     return 0;
   }
-  if (cmd === 'yeni') {
+  if (cmd === 'new') {
     const p = pendingMessages(root, { env, source: kaynak });
-    if (!p) { log('sohbet yeni: bu sohbetin özeti ya da ham kaydı yok'); return 0; }
+    if (!p) { log('chat new: bu sohbetin özeti ya da ham kaydı yok'); return 0; }
     for (const x of p.pending) { const t = maskChat(x.text).replace(/\s+/g, ' '); log(`  ${stamp(x.at, tz || 'Europe/Istanbul').slice(11)} ${t.slice(0, 400)}${t.length > 400 ? ' …' : ''}`); }
     log(`${p.rel}: ${p.pending.length} işlenmemiş mesaj`);
     return 0;
   }
-  if (cmd === 'islendi') {
+  if (cmd === 'processed') {
     const r = markProcessed(root, { env, source: kaynak, neden });
-    if (r.error) { err(`sohbet islendi: ${r.error}`); return 2; }
+    if (r.error) { err(`chat processed: ${r.error}`); return 2; }
     log(`${r.rel}: ${r.count} mesaj işlendi sayıldı${neden ? ` (özet değişmedi: ${neden})` : ''}`);
     return 0;
   }
   if (cmd === 'check') {
     const p = [...chatProblems(root), ...staleSummary(root, { env })];
     for (const x of p) log(`  [SOHBET] ${x}`);
-    log(p.length ? `sohbet check: ${p.length} bulgu` : 'sohbet check: TAMAM');
+    log(p.length ? `chat check: ${p.length} bulgu` : 'chat check: TAMAM');
     return p.length ? 2 : 0;
   }
   if (cmd === 'list') {
@@ -394,6 +400,6 @@ export function runSohbetCli({ root, _ = [], ad = '', kaynak = '', tz = '', nede
     if (!all.length) log(`  (kayıt yok) — ${SUMMARY_DIR}/, ${workRel('sohbet')}/`);
     return 0;
   }
-  err(`sohbet: bilinmeyen alt komut: ${cmd} (kaydet | yeni | islendi | list | check | hook)`);
+  err(`chat: bilinmeyen alt komut: ${cmd} (save | new | processed | list | check | hook)`);
   return 2;
 }

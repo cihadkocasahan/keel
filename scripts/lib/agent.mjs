@@ -66,6 +66,6 @@ export function runAgentCli({ root, args = [], env = process.env, log = console.
     source: 'uretim', status: runtime === 'claude-code' ? 'uretimde' : 'onerildi',
   });
   if (runtime === 'claude-code') setCapabilityStatus(root, r.entry.id, 'uretimde', { kind: 'agent' });
-  log(`yetenek: ${r.duplicate ? 'zaten kayıtlı' : r.entry.id} (${r.entry.status})`);
+  log(`capability: ${r.duplicate ? 'zaten kayıtlı' : r.entry.id} (${r.entry.status})`);
   return 0;
 }

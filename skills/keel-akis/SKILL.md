@@ -38,8 +38,8 @@ metadata:
 | Bir adım ya da dilim bitti; commit, milestone | `checkpoint-commit` |
 | İş/oturum bitiyor, başka ajana devrediliyor | `session-close` |
 | Plan sohbeti kapanıyor, "sohbeti kaydet", "ne konuştuk" | `sohbet-kaydi` |
-| Skill, plugin, MCP, ekip, persona, alt ajan, hook seçimi | `proje-tarifi` adım 5a · `keel.mjs yetenek` (ADR 0040) |
-| "Hangi adım atlandı", kapanışta `[ADIM]` satırı, seçim onayı | `keel.mjs adim list` · `adim check` (ADR 0037) |
+| Skill, plugin, MCP, ekip, persona, alt ajan, hook seçimi | `proje-tarifi` adım 5a · `keel.mjs capability` (ADR 0040) |
+| "Hangi adım atlandı", kapanışta `[ADIM]` satırı, seçim onayı | `keel.mjs step list` · `step check` (ADR 0037) |
 | `open` "Keel hizası" geride ya da "Keel klasörü bilinmiyor" diyor; kullanıcı yükseltme istiyor | `keel-upgrade` |
 | Kod/kontrat değişti; doküman, ADR, doküman sitesi | `docs-sync` |
 | Sprint planı, sprint açma/kapama | `sprint-plan` |

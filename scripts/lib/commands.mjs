@@ -4,7 +4,7 @@
 // Talimat metinleri (skill, şablon, AGENTS, proje dokümanı) yine de `powershell -File scripts/verify.ps1 -Strict`
 // gibi satırlar taşıyabilir. Bu modül onları `node scripts/keel.mjs verify --strict` biçimine çevirir:
 //   - Keel’de ve full projede yol `scripts/keel.mjs`, lite projede `.agents/bin/keel.mjs` (bin seçeneği)
-//   - `-Strict` gibi anahtarlar `--strict`, değerli parametreler `--ad deger`
+//   - `-Strict` gibi anahtarlar `--strict`, değerli parametreler `--name deger`
 //   - fiil parametresi (session -Action Start, sync-context -Mode Open) alt komuta, konum parametresi
 //     (init-project -Name "X", team -Team ad) komutun ardına geçer
 // Node karşılığı olmayan betikler (install.ps1, install-global-bootstrap.ps1, tests/*.ps1) dokunulmadan kalır.

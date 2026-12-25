@@ -23,7 +23,7 @@ metadata:
 <!-- @id:INPUTS @required:true -->
 - `agent.config.json` → `branchStrategy` (yoksa `develop-master`)
 - `git branch --list` ve çalışılan dal
-- `node scripts/keel.mjs surum`: son etiketten beri giren işler, önerilen numara, eksik şartlar
+- `node scripts/keel.mjs release`: son etiketten beri giren işler, önerilen numara, eksik şartlar
 <!-- @end -->
 
 ## 3. Adımlar
@@ -38,7 +38,7 @@ metadata:
 
 2. Eksik dal varsa `open` bunu gösterir; dalı stratejinin dediği yerden aç (`develop`, `master`'dan).
 2b. Agent kendi kararıyla dal açmaz: oturum dalı `keel.mjs session start` üretir (`feature/<ajan>-<kısa-kimlik>`, ADR 0025), birleştirme `session end --merge` ile yapılır; standart dışı dal (deney, hotfix) önce `queue`/`kesif-gorusmesi`'ne girer, `git checkout -b` ile doğrudan açılmaz.
-3. Sürüm numarasını `keel.mjs surum` önerir; kural commit tiplerinden okunur:
+3. Sürüm numarasını `keel.mjs release` önerir; kural commit tiplerinden okunur:
 
 | Son etiketten beri | Numara |
 |---|---|
@@ -47,9 +47,9 @@ metadata:
 | Bozan değişiklik (`feat!:`, `BREAKING CHANGE:`) | 0.x'te ara, 1.0 sonrasında ana: 1.4.2 → 2.0.0 |
 | Yalnız belge, not, test, oturum kaydı | sürüm yok |
 
-3b. Ajan hazırlar ve önerir, kullanıcı onaylar; bozan değişiklikte bunu açıkça söyle. Onayı kendin verme. Kullanıcı onayladıysa kaydet: `node scripts/keel.mjs karar add --class kullanici --what "vX.Y.Z sürümü" --kapsam surum/vX.Y.Z --approved-by "<ad>"`. Onay yalnız o numara içindir.
-3c. Şartlar: testler ve CI yeşil, `CHANGELOG.md` ve README güncel, yükseltme denenmiş. CI ve yükseltme sonucunu `--kanit "CI: …; yükseltme: …"` ile yaz; bakmadığın şeyi yazma. Yüksek riskli değişiklikte (kapı, yetki, veri, altyapı) `inceleme: <kim, ne buldu>` da ister: yazan dışında biri incelesin. Yerel Linux denemesi: `node scripts/keel.mjs linux -- "<test>"`; Docker yoksa CI'ın Linux koşusuna bak.
-3d. Birleştirme ve etiketi elle yapma: `node scripts/keel.mjs sprint close <NNN> --kanit "…" --dry-run`, sonra `--dry-run` olmadan (`sprint-plan`). Kullanıcı henüz onaylamadıysa sprint `--no-release` ile kapanır; onay gelince aynı komut `--tag vX.Y.Z` ile sürümü çıkarır.
+3b. Ajan hazırlar ve önerir, kullanıcı onaylar; bozan değişiklikte bunu açıkça söyle. Onayı kendin verme. Kullanıcı onayladıysa kaydet: `node scripts/keel.mjs decision add --class kullanici --what "vX.Y.Z sürümü" --scope surum/vX.Y.Z --approved-by "<ad>"`. Onay yalnız o numara içindir.
+3c. Şartlar: testler ve CI yeşil, `CHANGELOG.md` ve README güncel, yükseltme denenmiş. CI ve yükseltme sonucunu `--evidence "CI: …; yükseltme: …"` ile yaz; bakmadığın şeyi yazma. Yüksek riskli değişiklikte (kapı, yetki, veri, altyapı) `inceleme: <kim, ne buldu>` da ister: yazan dışında biri incelesin. Yerel Linux denemesi: `node scripts/keel.mjs linux -- "<test>"`; Docker yoksa CI'ın Linux koşusuna bak.
+3d. Birleştirme ve etiketi elle yapma: `node scripts/keel.mjs sprint close <NNN> --evidence "…" --dry-run`, sonra `--dry-run` olmadan (`sprint-plan`). Kullanıcı henüz onaylamadıysa sprint `--no-release` ile kapanır; onay gelince aynı komut `--tag vX.Y.Z` ile sürümü çıkarır.
 4. Stratejiyi değiştirmek bir karardır: kullanıcıya sor, `agent.config.json` → `branchStrategy` alanını değiştir ve ADR yaz (`docs-sync`).
 5. Uzak depoya push, force-push ve korumalı dala yazma kullanıcının iznine bağlıdır.
 <!-- @end -->

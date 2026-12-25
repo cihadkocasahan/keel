@@ -1,7 +1,7 @@
 // sprint.mjs — sprint yaşam döngüsü: aç, kapat (kapılar → milestone checkpoint → stratejiye göre sürüm), durum.
 //
 //   node keel.mjs sprint open <NNN>      docs/sprint-NNN.md (sprint-plan ile yazılmış) açık sprint olur; tek açık sprint
-//   node keel.mjs sprint close <NNN> [--dry-run] [--no-release] [--tag <vX.Y.Z>] [--kanit "CI: …; yükseltme: …"] [--message "<özet>"]
+//   node keel.mjs sprint close <NNN> [--dry-run] [--no-release] [--tag <vX.Y.Z>] [--evidence "CI: …; yükseltme: …"] [--message "<özet>"]
 //        0) sürüm şartları (ADR 0041, kapılar açıksa): kullanıcı onayı, numara, CHANGELOG, test ve kanıt; --no-release sürüm istemez
 //        1) kapılar: sprint dosyasının GATES bloğundaki her `komut` (çıkış 0 beklenir) + verify --strict
 //        2) .agents/sprints.json kapandı yazılır; CHANGELOG [Unreleased] girdileri [<tag>] - <tarih> bölümüne taşınır;
@@ -307,7 +307,7 @@ export async function runSprintCli(o) {
   const str = (v) => (v === undefined || v === true ? '' : String(v));
   try {
     if (action === 'open') return openSprint(root, o._[1] ?? str(o.no));
-    if (action === 'close') return await closeSprint(o.keelRoot, root, o._[1] ?? str(o.no), { dryRun: !!o['dry-run'], noRelease: !!o['no-release'], tag: str(o.tag), kanit: str(o.kanit), message: str(o.message) });
+    if (action === 'close') return await closeSprint(o.keelRoot, root, o._[1] ?? str(o.no), { dryRun: !!o['dry-run'], noRelease: !!o['no-release'], tag: str(o.tag), kanit: str(o.evidence ?? o.kanit), message: str(o.message) });
     if (action === 'status') return sprintStatus(root);
     console.error('sprint: kullanım — sprint open <NNN> | close <NNN> [--dry-run] [--no-release] [--tag <ad>] [--message ..] | status');
     return 2;
