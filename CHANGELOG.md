@@ -5,6 +5,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Düzeltme — MCP:** `keel-server`'da `spawnSync` zaman aşımı artık sessiz `exit=1` değil `exit=124` + "zaman aşımı" mesajı döndürüyor; `tools/call` çıktısında sebep görünür. (Q-064)
 - **Düzeltme — kuyruk:** `queue done Q-NNN` artık aktif işle de çalışır; kimlik araması `Aktif` bölümü de kapsar (önceden yalnız `Sırada`/`Değerlendirilecek` taranıyordu). (Q-063 kapanışı sırasında yakalandı)
 - **Düzeltme — npm paketi kimliği:** `package.json` açıklaması ve `verify` betiği kanonik `keel.mjs` adına geçti, `repository.url` gerçek depoya (`cihadkocasahan/keel`) bağlandı; `USER/keel.git` placeholder'ı kalktı. `bin.kit` eski-ad takma adı olarak duruyor. (Q-063)
 - **Düzeltme — commit kimliği:** makine kaydı olmayan bir makinede genel git config'deki insan kimliği ilk checkpoint'te kendiliğinden makine kaydına işlenir; önceden `committer --name` koşulmadıkça yabancı-kimlik denetimi kapalı kalıyordu. Ajan kimliği asla kayda geçmez. (T-20261225-10, Q-067)

@@ -22,7 +22,11 @@ function runKeel(args = [], timeout = 180000) {
   const cli = path.join(ROOT, 'scripts', 'keel.mjs');
   if (!existsSync(cli)) return { code: 1, out: 'scripts/keel.mjs yok' };
   const r = spawnSync(process.execPath, [cli, ...args.map(String)], { cwd: ROOT, encoding: 'utf8', timeout, windowsHide: true });
-  return { code: r.status === null ? 1 : r.status, out: (r.stdout || '') + (r.stderr || '') };
+  if (r.status === null) {
+    // Zaman aşımı ya da sinyal: çıkış kodu değil, açık hata zarfı döndür (sessiz code:1 yerine).
+    return { code: 124, out: `keel.mjs ${args.join(' ')} ${Math.round(timeout / 1000)} sn içinde bitmedi${r.signal ? ` (sinyal: ${r.signal})` : ''} — zaman aşımı` };
+  }
+  return { code: r.status, out: (r.stdout || '') + (r.stderr || '') };
 }
 
 // Yazma işlemleri için kütük: docs/team/mcp-ledger.json (yerel, gitignore)
