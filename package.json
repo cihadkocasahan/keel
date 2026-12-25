@@ -1,12 +1,12 @@
 {
   "name": "keel-kit",
   "version": "0.53.0",
-  "description": "Keel — agent kit: project scaffold, skills, teams and lifecycle commands for AI coding agents (Claude Code, Codex, Kiro, Antigravity). One command language: node scripts/kit.mjs.",
+  "description": "Keel — agent kit: project scaffold, skills, teams and lifecycle commands for AI coding agents (Claude Code, Codex, Kiro, Antigravity, Devin). One command language: node scripts/keel.mjs.",
   "license": "MIT",
   "author": "Keel contributors",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/USER/keel.git"
+    "url": "git+https://github.com/cihadkocasahan/keel.git"
   },
   "keywords": [
     "keel",
@@ -53,6 +53,6 @@
   ],
   "scripts": {
     "test": "node --test --import ./tests/yalit.mjs \"tests/*.test.mjs\"",
-    "verify": "node scripts/kit.mjs verify --strict"
+    "verify": "node scripts/keel.mjs verify --strict"
   }
 }

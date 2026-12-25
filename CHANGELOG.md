@@ -5,6 +5,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Düzeltme — npm paketi kimliği:** `package.json` açıklaması ve `verify` betiği kanonik `keel.mjs` adına geçti, `repository.url` gerçek depoya (`cihadkocasahan/keel`) bağlandı; `USER/keel.git` placeholder'ı kalktı. `bin.kit` eski-ad takma adı olarak duruyor. (Q-063)
 - **Düzeltme — commit kimliği:** makine kaydı olmayan bir makinede genel git config'deki insan kimliği ilk checkpoint'te kendiliğinden makine kaydına işlenir; önceden `committer --name` koşulmadıkça yabancı-kimlik denetimi kapalı kalıyordu. Ajan kimliği asla kayda geçmez. (T-20261225-10, Q-067)
 - **Yeni — kuyruk toplu içe aktarım:** `queue add --file <yol>` satır başına bir iş ekler (`[Pn]` öneki, `#`/boş satır atlanır, tekrar tekilleşir); sprint kapanış analizindeki risk kuyruğu tek komutla sıraya girer. (T-20261225-10, Q-067)
 - **Yeni — Devin sohbet kaydı:** Devin hook yükü `transcript_path` göndermez; SessionEnd'de `%APPDATA%/devin/cli/summaries/history_*.md` bulunur, `=== MESSAGE N - Role ===` biçimi jsonl'e çevrilip `sohbet hook`'a akar. Devin projelerine `.devin/hooks.v1.json` (SessionStart + SessionEnd) yazılır; `chat: otomatik`. Devin SessionStart hook'u bağlamı JSON `hookSpecificOutput` ile ister, `open --hook` bu biçimde yanıtlar. (T-20261225-09)
