@@ -1,7 +1,7 @@
 # Talimat defteri
 
-> Kullanıcı talimatlarının niyet kaydı. Ajan işe başlamadan önce her talimatı buraya yazar: söylenen, anlaşılan, plan ve bitti ölçütü (`keel.mjs talimat add`).
-> İş bitince kayda sonuç ve kanıt eklenir (`talimat done`). Commit ve CHANGELOG satırı kimliği (`T-YYYYMMDD-NN`) taşır.
+> Kullanıcı talimatlarının niyet kaydı. Ajan işe başlamadan önce her talimatı buraya yazar: söylenen, anlaşılan, plan ve bitti ölçütü (`keel.mjs instruction add`).
+> İş bitince kayda sonuç ve kanıt eklenir (`instruction done`). Commit ve CHANGELOG satırı kimliği (`T-YYYYMMDD-NN`) taşır.
 > Söylenen alanı kullanıcının sözünün niyet aktarımıdır (kelime kelime alıntı değil); sır, token, parola ve kişisel yol yazılmaz.
 
 ## T-20261224-17 · bitti
@@ -26,3 +26,12 @@
 - **Oturum:** tidal-urchin-98f3
 - **Sonuç:** setupGitHooks artik git --show-cdup ile kok kontrolu yapiyor; init.test 10/10 yesil, 8.3 kisa ad repro'su PASS, verify 0 FAIL; f7b59b7 github+gitea develop'a pushlandi
 - **Kanıt:** node --test tests/init.test.mjs
+
+## T-20261225-02 · açık
+
+- **Tarih:** 2026-12-25
+- **Söylenen:** Keel icindeki tum komut adlari Ingilizce olsun; Turkce alias'lar geriye uyumlu kalsin
+- **Anlaşılan:** ust komutlar (kapat->close, talimat->instruction, adim->step, sohbet->chat, yetenek->capability, ders->lesson, karar->decision, kimlik->identity, yuk->load, arsiv->archive, kesif->recon, surum->release) ve alt komutlar Ingilizce kanonik; eski Turkce adlar alias
+- **Plan:** aliases.mjs + dispatch + lib alt komutlar + hook'lar + payload + dokuman/skill/test supurmesi
+- **Bitti ölçütü:** node --test yesil, verify 0 FAIL, eski komut adlari calismaya devam eder
+- **Mod:** tek ajan — tek kapsam

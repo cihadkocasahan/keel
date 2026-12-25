@@ -99,7 +99,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-Q-057: Keel komut adları İngilizce'ye çevrilsin (`kapat`, `talimat`, `adim`, `sohbet`, `yetenek`, `ders`…) — geriye uyum alias + payload + testler + skill metinleri; `keel.mjs queue start` ile başla.
+Q-057: Keel komut adları İngilizce'ye çevrilsin (`close`, `instruction`, `step`, `chat`, `capability`, `ders`…) — geriye uyum alias + payload + testler + skill metinleri; `keel.mjs queue start` ile başla.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->
