@@ -161,6 +161,10 @@ function numbered(q) {
 function take(q, n) {
   const list = numbered(q);
   const byId = /^Q-\d+$/i.test(String(n)) ? list.findIndex((x) => x.it.id === String(n).toUpperCase()) : -1;
+  if (byId < 0 && /^Q-\d+$/i.test(String(n))) {
+    const it = q.sections['Aktif'].items.find((x) => x.id === String(n).toUpperCase());
+    if (it) { q.sections['Aktif'].items.splice(q.sections['Aktif'].items.indexOf(it), 1); return { it, sec: 'Aktif' }; }
+  }
   const i = byId >= 0 ? byId : Number(n) - 1;
   if (!Number.isInteger(i) || i < 0 || i >= list.length) return null;
   const { it, sec } = list[i];

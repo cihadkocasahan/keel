@@ -121,6 +121,10 @@ test('start/done/prio sıra numarası yerine Q-NNN kimliği de alır', () => wit
   assert.equal(r.code, 0, r.out);
   assert.equal(loadQueue(root).sections['Aktif'].items[0].text, 'ikinci');
   assert.equal(cli(root, ['start', 'Q-999'], { force: true }).code, 2);
+  // Aktif iş de Q-NNN kimliğiyle done/drop alabilir (numbered yalnız Sırada'yı kapsar).
+  assert.equal(cli(root, ['done', id]).code, 0);
+  assert.equal(loadQueue(root).sections['Aktif'].items.length, 0);
+  assert.equal(loadQueue(root).sections['Bitti'].items[0].text, 'ikinci');
 }));
 
 test('queue add --file: satır başına iş, [Pn] öneki, # ve boş satır atlanır, tekrar tekilleşir', () => withTmp((root) => {
