@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 56,
+  "queueLastId": 57,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -681,6 +681,13 @@
       "title": "Keel README'sine karar matrisi ekle: topoloji + iş akışı + komut/karar matrisi (keel'e özel, zorunlu)",
       "status": "done",
       "path": ".agents/arsiv/v0.52.0/isler.md"
+    },
+    {
+      "id": "Q-057",
+      "type": "queue",
+      "title": "Keel komut adlari Ingilizce'ye cevrilsin (kapat->close-session vb.); geriye uyum alias + payload + testler + skill metinleri",
+      "status": "queued",
+      "path": ".agents/queue.md"
     },
     {
       "id": "SPR-001",

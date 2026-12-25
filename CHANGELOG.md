@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Düzeltme — hook yolu (CI):** `init --git` ile açılan projede `core.hooksPath` karşılaştırması git'in `--show-cdup` çıktısına taşındı; Windows'ta hedef yol 8.3 kısa adla (`RUNNER~1`) verildiğinde git'in döndürdüğü uzun `--show-toplevel` ile metin olarak eşleşmediği için göreli `.githooks` yerine mutlak yol yazılıyor, `init.test.mjs` CI'da düşüyordu. (T-20261225-01)
+
 ## [0.52.0] - 2026-12-25
 
 - **Marka — kit → keel tam geçişi:** iç tanım, dosya ve komut adları keel'e çevrildi; `kit.mjs`/`kit.lock.json`/`kit:` blok işaretleri geriye uyumlu okunur, `keel.mjs` yeni kanonik giriş, npm paketi `keel-kit` kalır. Eski proje metinleri 0.52.0 göçüyle yeni adlara çevrilir; R33 bilinen yolları genişler. (Q-055)

@@ -1,10 +1,12 @@
 # CONTEXT — keel
 
 > Canlı durum dosyası. Her oturum açılışında okunur, her dilim kapanışında güncellenir.
-> Son güncelleme: 2026-12-24 · Sürüm: 0.51.0
+> Son güncelleme: 2026-12-25 · Sürüm: 0.52.0
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **CI düzeltmesi + kapı onarımı (2026-12-25, T-20261225-01):** GitHub `verify / keel` işi `init.test.mjs:122`'de düşüyordu — `setupGitHooks` git `--show-toplevel` ile hedefi metin olarak karşılaştırıyor, Windows CI'da 8.3 kısa ad (`RUNNER~1`) yüzünden aynı depo farklı sanılıp `core.hooksPath`'e mutlak yol yazılıyordu. Karşılaştırma `git rev-parse --show-cdup`'a taşındı (yol yazımından bağımsız). `f7b59b7` develop'a, `794ab52` merge ile master'a; iki depoda da push, GitHub CI yeşil. `agent.config.json`'daki `sdlc.enforce` bloğu kit→keel geçişinde düşmüştü, eski damgalarıyla geri eklendi; sprint-009 commit bağları T-20261224-17 kanıtına işlendi; 0.52.0 ekosistem taraması (Skills over MCP GA, SDK 2.6.0) kaydedildi. Projelerde upgrade gerekmez — `init.mjs` payload'da yok.
+- **Q-057 (P1, kullanıcı isteği):** Keel komut adları İngilizce'ye çevrilecek (`kapat`, `talimat`, `adim`, `sohbet`, `yetenek`, `ders`…); geriye uyum alias + payload + testler + skill metinleri.
 - **0.51.0 (2026-12-24, ADR 0052, sprint 008, kullanıcı onayıyla):** push, birleştirme ve Trivial kapıları; `keel` komutu Windows'ta; daha geniş sır taraması; klasörlü spec bağ haritasında. Projeler henüz 0.51.0'a yükseltilmedi; 19 projede `upgrade --dry-run` elle iş çıkarmadı.
 - **Push, birleştirme ve Trivial kapıları (2026-12-24, ADR 0052, Q-045, Q-046, Q-049, Q-051, 0.51.0):** `pre-push` ortak dalın ezilmesini ve anahtar içeren commit'i durdurur; `git merge` sır için taranır; `Trivial` en çok 100 kod satırında geçer. İki tur bağımsız inceleme yapıldı. Açık: alt klasördeki projede hook bağlı değil (Q-050), testler `.agentwork/bag.json` dosyasına yazıyor (Q-047).
 - **`keel` komutu ve sır taraması (2026-12-24, Q-043, ADR 0021 eki, 0.51.0):** `install` komutu Windows'a da kurar; `scripts/keel.mjs` bulunulan projenin keel kopyasını çalıştırır. pre-commit bilinen anahtar biçimlerini her projede durdurur. `install` kayıtlı commit kimliğini korur.
@@ -84,5 +86,5 @@
 
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
-Q-050 commit'i sonrası Q-047: testler keel komut izine (.agentwork/bag.json) yazıyor — test izolasyonu.
+Q-057: Keel komut adları İngilizce'ye çevrilsin (`kapat`, `talimat`, `adim`, `sohbet`, `yetenek`, `ders`…) — geriye uyum alias + payload + testler + skill metinleri; `keel.mjs queue start` ile başla.
 <!-- @end -->

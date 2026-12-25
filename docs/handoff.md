@@ -2,8 +2,8 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-25
-- **Son iş:** [milestone sprint-009] chore: close sprint 009
-- **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; Keel'in kendi kapıları açık (`sdlc.enforce`).
+- **Son iş:** fix: init `core.hooksPath` CI düzeltmesi (`--show-cdup`) + oturum kapanışı
+- **Durum:** develop ve master 0.52.0 (kit→keel), etiket `v0.52.0`; `sdlc.enforce` açık (ajan.config.json'a geri eklendi).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
 - `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `keel.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.
@@ -87,17 +87,19 @@
 - 2026-12-24 — docs: rebuild the README around topology and process flow
 - 2026-12-24 — test: keep keel.mjs subprocesses from writing the real bag trace (Q-047)
 - 2026-12-25 — [milestone sprint-009] chore: close sprint 009
+- 2026-12-25 — fix(init): core.hooksPath karşılaştırması `git rev-parse --show-cdup` ile (Windows 8.3 kısa ad `RUNNER~1` CI hatası); develop→master merge, GitHub CI yeşil
+- 2026-12-25 — chore: agent.config.json `sdlc.enforce` bloğu geri eklendi (kit→keel geçişinde düşmüştü); sprint-009 commit'leri T-20261224-17 kanıtına bağlandı; 0.52.0 ekosistem taraması kaydedildi; Q-057 (komut adları İngilizce) kuyruğa girdi
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
 - CHANGELOG'da 0.34.0 ile 0.48.3 arasındaki sürümlerin ayrı başlığı yok; hepsi `[0.48.3]` altında, ara sürüm numaraları maddelerin içinde yazılı.
 - Projelerde kullanıcı kararı bekleyenler: eski `scripts/*.ps1` Keel kopyaları (silme adayı), bazı projelerde açık Devin oturumu, `branchStrategy` farkı (master'da çalışılıyor), eski mutlak yol referansı ve başka işle karışık commit'siz çalışma ağaçları (adlar genelleştirildi).
-- Keel eksikleri sırada: Q-013 (bayat sourceKeel yolu — Değerlendirilecek), `queue done Q-NNN` aktif işte çalışmıyor.
+- Keel eksikleri sırada: Q-013 (bayat sourceKeel yolu — Değerlendirilecek), `queue done Q-NNN` aktif işte çalışmıyor, Q-057 komut adlarının İngilizce'ye çevrilmesi (P1, kullanıcı isteği).
 - Q-016 eklendi (Değerlendirilecek): ölü/sahipsiz yer taraması — codedna dead-code + knip/vulture.
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-Q-050 commit'i sonrası Q-047: testler keel komut izine (.agentwork/bag.json) yazıyor — test izolasyonu.
+Q-057: Keel komut adları İngilizce'ye çevrilsin (`kapat`, `talimat`, `adim`, `sohbet`, `yetenek`, `ders`…) — geriye uyum alias + payload + testler + skill metinleri; `keel.mjs queue start` ile başla.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->

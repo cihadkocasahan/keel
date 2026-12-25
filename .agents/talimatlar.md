@@ -3,3 +3,26 @@
 > Kullanıcı talimatlarının niyet kaydı. Ajan işe başlamadan önce her talimatı buraya yazar: söylenen, anlaşılan, plan ve bitti ölçütü (`keel.mjs talimat add`).
 > İş bitince kayda sonuç ve kanıt eklenir (`talimat done`). Commit ve CHANGELOG satırı kimliği (`T-YYYYMMDD-NN`) taşır.
 > Söylenen alanı kullanıcının sözünün niyet aktarımıdır (kelime kelime alıntı değil); sır, token, parola ve kişisel yol yazılmaz.
+
+## T-20261224-17 · bitti
+
+- **Tarih:** 2026-12-24
+- **Söylenen:** v0.52.0'i keel surum akisiyla yayinla: sprint 009'u ac, linux testini yesile cevir, sprint close ile v0.52.0 etiketi at
+- **Anlaşılan:** Goc acik (kit→keel, T-20261224-16); kalan is sprint kapanis kapilari: INDEX bayatligi ve surum onayi
+- **Plan:** INDEX tazele, linux npm test yesil, sprint close 009 --tag v0.52.0
+- **Bitti ölçütü:** v0.52.0 etiketi master'da, iki uzak depoda
+- **Mod:** tek ajan — tek kapsam
+- **Sonuç:** INDEX.md tazelendi; linux npm test yesil; sprint close 009 ile v0.52.0 kapandi; sprint-009 kapanis commit'lerinin defter bagi geriye donuk tamamlandi
+- **Kanıt:** linux: YESIL; verify --strict 0 FAIL; ~20 proje 0.52.0 upgrade; baglanan commit'ler: 4ca699f ddb770a 07b6ecd bdb8eae ee54be3 ef8c22f e412870 75f2524 3b432a5 ab98418 d96f7b7
+
+## T-20261225-01 · bitti
+
+- **Tarih:** 2026-12-25
+- **Söylenen:** GitHub CI 'verify / keel (push)' hatasını düzelt
+- **Anlaşılan:** init.test.mjs:122 Windows CI'da düşüyor: setupGitHooks core.hooksPath'e mutlak yol yazıyor, test .githooks bekliyor
+- **Plan:** setupGitHooks'ta git toplevel ile target karşılaştırmasını gerçek yol (realpath + win32 case-insensitive) ile yap
+- **Bitti ölçütü:** node --test tests/init.test.mjs yeşil; verify 0 FAIL
+- **Mod:** tek ajan — tek kapsam
+- **Oturum:** tidal-urchin-98f3
+- **Sonuç:** setupGitHooks artik git --show-cdup ile kok kontrolu yapiyor; init.test 10/10 yesil, 8.3 kisa ad repro'su PASS, verify 0 FAIL; f7b59b7 github+gitea develop'a pushlandi
+- **Kanıt:** node --test tests/init.test.mjs
