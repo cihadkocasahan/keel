@@ -749,7 +749,7 @@
       "id": "Q-066",
       "type": "queue",
       "title": "Hook'lar .agents/bin eski surumle calisabilir - surum karisimi davranis farki dokumante/test",
-      "status": "queued",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
