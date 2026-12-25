@@ -28,7 +28,7 @@
 - **Sonuç:** GitHub'da v0.53.0 + master + develop yayimda; filonun geri kalanı 0.53.0'da. Kalan 4 projeden 2'si yukseltip commit'lendi, 1'i git deposu olmadigi icin commit'siz, 1'i kullanicinin surmekte olan calisma agaci yuzunden atlandi
 - **Kanıt:** git ls-remote github: v0.53.0 + master 5c71207; agent.config.json keelVersion olcumleri; iki projede chore(keel) upgrade commit'i
 
-## T-20261225-08 · açık
+## T-20261225-08 · bitti
 
 - **Tarih:** 2026-12-25
 - **Söylenen:** sistem-analiz skill'ini keel base paketine ekle, default dagitilsin
@@ -36,6 +36,8 @@
 - **Plan:** skill klasoru, payload packs, README, skills.rules
 - **Bitti ölçütü:** verify yesil ve commit'li
 - **Mod:** tek ajan — tek kapsam
+- **Sonuç:** sistem-analiz skill'i base paketinde; init/upgrade ile her projeye dagitiliyor; kopru dizinlerinde (.agents/.claude/.kiro) yayinda
+- **Kanıt:** commit 7ca8cc4; payload packs.base; INDEX 60 skill
 
 ## T-20261225-09 · bitti
 
