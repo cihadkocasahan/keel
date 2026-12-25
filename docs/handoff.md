@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-25
-- **Son iş:** Q-057 bitti (komut adları İngilizce, Türkçe adlar takma ad) + topoloji ve iş akışı bakımı (T-20261225-03); hook ve kapı incelemesinin bulguları düzeltildi (T-20261225-04)
+- **Son iş:** Q-057 bitti (komut adları İngilizce, Türkçe adlar takma ad) + topoloji ve iş akışı bakımı (T-20261225-03); hook ve kapı incelemesinin bulguları düzeltildi (T-20261225-04); bağımsız incelemenin altı bulgusu düzeltildi (T-20261225-05)
 - **Durum:** son yayın `v0.52.0`; bu iş develop'ta, yayımlanmadı, projelere dağıtılmadı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
