@@ -145,7 +145,8 @@
         "test-gudumlu-gelistirme",
         "kod-incelemesi",
         "guvenlik-sikilastirma",
-        "api-tasarimi"
+        "api-tasarimi",
+        "sistem-analiz"
       ],
       "rust": [
         "rust-core",

@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Yeni skill — sistem-analiz (base paketi):** bilinmeyen ajan/sistem mimarisini E0-E8 eksen taksonomisiyle (zoom, topoloji, akış, sözleşme, güven sınırı, veri sınıfı, yaşam döngüsü, hata, sürüm) analiz eder; `scripts/analiz.py` dizini tarayıp normalize nodes/edges JSONL üretir (plugin/skill/app/mcp-server/deployment düğümleri). Her projeye default dağıtılır. (T-20261225-08, Q-061)
+
 ## [0.53.0] - 2026-12-25
 
 - **Komut adları İngilizce:** `close`, `instruction`, `step`, `chat`, `capability`, `lesson`, `decision`, `identity`, `load`, `archive`, `recon`, `release` ile alt komut ve bayrakları kanonik addır (`step pre-commit`, `step secrets history`, `checkpoint --instruction`, `linux --image`, `help --full` dahil). Eski Türkçe adlar takma ad olarak çalışır; eşleme tek dosyadadır (`scripts/lib/aliases.mjs`). Global `keel` komutu, 0.52.0 ve öncesindeki proje kopyasına onun bildiği adlarla konuşur. (T-20261225-02, Q-057)
