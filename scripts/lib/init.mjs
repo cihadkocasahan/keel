@@ -195,8 +195,10 @@ export function setupGitHooks(target, { initGit = false, log = console.log } = {
     }
     return;
   }
-  const top = git(target, ['rev-parse', '--show-toplevel']);
-  const hooksPath = top.status === 0 && path.resolve(top.stdout.trim()) !== path.resolve(target)
+  // Hedef depo kökü mü? --show-cdup yol yazımından (8.3 kısa ad, büyük/küçük harf,
+  // worktree) bağımsız olarak bunu söyler: kökte boş, alt klasörde '../' döner.
+  const cdup = git(target, ['rev-parse', '--show-cdup']);
+  const hooksPath = cdup.status === 0 && cdup.stdout.trim()
     ? path.join(target, '.githooks')
     : '.githooks';
   const hooks = git(target, ['config', '--get', 'core.hooksPath']);
