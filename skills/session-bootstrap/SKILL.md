@@ -3,7 +3,7 @@ name: session-bootstrap
 description: "Her oturum başında hangi AI platformunda (Claude Code, Codex, Copilot, Gemini, Kiro, Cursor, Windsurf, Zed, Trae, Qoder, Antigravity, CodeBuddy, Devin, AutoClaw) çalıştığını klasör/env imzalarıyla tespit eder, evrensel Keel yapısının yerinde olup olmadığını denetler, eksikse kurar ve oturumu hizalı başlatır; “nerede çalışıyorum”, “yapı hazır mı”, oturum açılışı dendiğinde kullanılır."
 metadata:
   version: 0.1.0
-  updated: 2026-11-16
+  updated: 2026-12-25
   based_on: session-openup, keel-yonetimi
 ---
 
@@ -36,8 +36,8 @@ metadata:
 4. Yapıyı denetle: `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `.agents/VERSION`, `.agents/rules/audit.rules`, `templates/`, `node scripts/keel.mjs verify`, `skills/`, `teams/`, `agent.config.json`. Eksikleri listele; var olanı okumadan ezme.
 5. Eksikse kur: klasör boşsa `node scripts/keel.mjs init`; Keel'le kurulmuş projeyse `node .agents/bin/keel.mjs upgrade --dry-run` (ayrıntı: `skills/project-bootstrap/SKILL.md` Mod D); yalnız tek dosya eksikse şablonundan üret (`node scripts/keel.mjs fill`).
 6. Hizala: `keel session open` "Keel hizası" satırı bekleyen değişiklik ya da "Keel güncellemesi" gösteriyorsa ya da künyedeki `keelVersion` Keel'in `.agents/VERSION` değerinden geriyse `keel.mjs upgrade` ile yükselt (önce `--dry-run`, kilitsizse adopt yapar; `[manual]` satırlarını çöz). "Keel hizası: Keel klasörü bilinmiyor" ise kullanıcıya Keel klasörünü sor ve `KEEL_HOME=<Keel>` ile tekrarla. `node scripts/keel.mjs verify` 0 FAIL olmalı.
-7. Skill keşfi: platformların ortak skill kökü `.agents/skills`; Keel `skills/` kullanıyor. `Test-Path .agents/skills` sonucunu raporla; istenirse tek kaynak korunarak junction öner (`New-Item -ItemType Junction -Path .agents\skills -Target ..\skills`), kopyalama yapma.
-8. Raporu yaz (dört satır): `Platform:` kanıt · `Yapı:` tam/eksik · `Kurulan:` dosya yok · `Sonraki:` `session-openup`.
+7. Skill keşfi: tek kaynak `skills/`. Köprüleri (`.claude/skills`, `.agents/skills`, `.kiro/skills`) `init` ve `upgrade` kendisi kurar; köprü yoksa projede `node scripts/keel.mjs upgrade`, Keel kökünde `node scripts/link-skills.mjs` çalıştır. Elle kopya ya da elle junction yapma.
+8. Raporu yaz (dört satır): `Platform:` kanıt · `Yapı:` tam/eksik · `Kurulan:` dosya listesi ya da yok · `Sonraki:` `session-openup`.
 9. Oturum açılışına devret: `skills/session-openup/SKILL.md` (dört satırlık açılış raporu + başlangıç verify).
 10. Bir sonraki oturumda 1–7'yi tekrar çalıştır; adım idempotenttir, var olan dosyayı değiştirmez.
 <!-- @end -->
@@ -59,7 +59,7 @@ metadata:
 - [ ] Künye sürümü = `.agents/VERSION`
 - [ ] `node scripts/keel.mjs verify` → 0 FAIL
 - [ ] Dört satırlık rapor yazıldı ve `session-openup`a devredildi
-- [ ] `.agents/skills` durumu raporlandı (kopya değil, junction önerisi)
+- [ ] Skill köprüsü yerinde (kopya değil)
 <!-- @end -->
 
 ## 6. Yapma

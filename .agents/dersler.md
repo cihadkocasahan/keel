@@ -107,3 +107,11 @@
 - **Çözüm düzeyi:** kapi
 - **Çözüm:** Geçici dizin yolu birleştirmede devre dışı, gerçek dizin reset ile eşitlenir ve sonucu denetlenir
 - **Kanıt:** tests/gonderim-kenar.test.mjs
+
+## D-20261225-01 · kapalı
+
+- **Ne oldu:** Toplu ad değiştirme komut adıyla birlikte dosya alanlarını (sdlc.ders, yarim.sohbet), kabuk değişkenini ($$) ve Türkçe iletileri de değiştirdi
+- **Neden yakalanmadı:** Değiştirme sözcüğe göre yapıldı; yazan ve okuyan tarafın aynı alan adını kullandığını ölçen test yoktu
+- **Çözüm düzeyi:** otomatik
+- **Çözüm:** Eşleme tek dosyada (scripts/lib/aliases.mjs), belge ve hook bağlarını koddan ölçen topoloji testi
+- **Kanıt:** tests/topoloji.test.mjs

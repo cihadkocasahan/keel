@@ -1,7 +1,7 @@
 // sdlc.mjs — zorunlu SDLC kapıları (künyede `sdlc.enforce: true` iken; 0.43.0 göçü var olan projelerde açar).
 // checkpoint her commit'ten önce çağırır; kapı kırmızıysa commit atılmaz.
 //   dal     : develop-master ve gitflow'da günlük commit sürüm dalına (master) gitmez; sürüm kapanışı --milestone ile.
-//   talimat : her commit talimat defterindeki açık bir kayda bağlanır (--talimat T-…); küçük iş --trivial "<neden>" (ADR 0037, 0041).
+//   talimat : her commit talimat defterindeki açık bir kayda bağlanır (--instruction T-…); küçük iş --trivial "<neden>" (ADR 0037, 0041).
 //   iş      : feat, fix, refactor, perf sıradaki bir işe ya da açık sprint'e bağlanır (`Work: Q-…|SPR-…`, ADR 0041).
 // Yalnız Keel’in kendi bakım commit'leri (chore(keel), keel hizalaması), birleştirme, geri alma ve ilk commit talimatsız geçer.
 // Aynı kural .githooks/commit-msg'de de çalışır (step commit-msg); düz git commit kapıyı atlayamaz.
@@ -55,11 +55,11 @@ export function commitMessageFindings(text, { root = '', hook = false } = {}) {
   }
   if (AUTOMATIC.test(body)) return out;
   if (hook && !/^Milestone: \S/m.test(body)) { const b = branchFinding(root); if (b) out.push(b); }
-  if (!LINKED.test(body)) out.push('instruction: commit talimat defterine bağlanmalı — keel.mjs instruction add, sonra gövdeye "Talimat: T-YYYYMMDD-NN" (checkpoint --talimat yazar); küçük iş için "Trivial: <neden>"');
+  if (!LINKED.test(body)) out.push('talimat: commit talimat defterine bağlanmalı — keel.mjs instruction add, sonra gövdeye "Talimat: T-YYYYMMDD-NN" (checkpoint --instruction yazar); küçük iş için "Trivial: <neden>"');
   return out;
 }
 
-// Kapı bulguları (boşsa geçer). o: { message, instruction: [], work: [], trivial, milestone }
+// Kapı bulguları (boşsa geçer). o: { message, talimat: [], work: [], trivial, milestone }
 export function sdlcFindings(root, o) {
   if (!sdlcSettings(root).enforce) return [];
   const out = [];
@@ -67,14 +67,12 @@ export function sdlcFindings(root, o) {
   const message = String(o.message ?? '');
   if (!o.milestone && !(o.talimat ?? []).length && !String(o.trivial ?? '').trim() && !AUTOMATIC.test(message)) {
     const type = commitType(message) || 'bu';
-    out.push(`instruction: "${type}" commit'i talimat defterine bağlanır — önce keel.mjs instruction add, sonra --talimat T-…; küçük iş için --trivial "<neden>"`);
+    out.push(`talimat: "${type}" commit'i talimat defterine bağlanır — önce keel.mjs instruction add, sonra --instruction T-…; küçük iş için --trivial "<neden>"`);
   }
   out.push(...talimatFindings(root, o.talimat ?? []));
   if (!o.milestone && !String(o.trivial ?? '').trim() && WORK_TYPES.includes(commitType(message))) out.push(...workFindings(root, o.work ?? []));
   return out;
 }
-
-export const sdlcEnabledHint = (root) => existsSync(path.join(root, 'agent.config.json')) && sdlcSettings(root).enforce;
 
 // Denetimin başlangıç anı. Git tarihi saniyeye yuvarlıdır: son commit bu saniyedeyse sonraki saniye yazılır.
 // Böylece beforeSince eski commit'i sormaz. Aynı saniyede hem önce hem sonra commit varsa sonraki ayırt edilemez, sorulmaz.
@@ -99,7 +97,7 @@ export function enableSdlc(root, { dryRun = false, value = true } = {}) {
   if (card.kind === 'keel' || (value === true && card.sdlc && typeof card.sdlc.enforce === 'boolean')) return false;
   if (!dryRun) {
     const now = startMoment(root);
-    card.sdlc = { ...(card.sdlc ?? {}), enforce: value, ...(value ? { since: now, isBirimi: now, lesson: now } : {}) };
+    card.sdlc = { ...(card.sdlc ?? {}), enforce: value, ...(value ? { since: now, isBirimi: now, ders: now } : {}) };
     writeFileSync(file, JSON.stringify(card, null, 2) + (raw.includes('\r\n') ? '\r\n' : '\n'));
   }
   return true;

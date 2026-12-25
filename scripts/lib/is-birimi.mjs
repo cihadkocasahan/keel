@@ -82,8 +82,8 @@ export function talimatFindings(root, ids, o = {}) {
     const s = recordState(root, id, o);
     if (s === 'acik') return [];
     return [s === 'kapali'
-      ? `instruction: ${id} kapalı, yeni commit bağlanamaz — aynı iş sürüyorsa ${bin} instruction reopen ${id} --note "<neden>", ayrı istekse ${bin} instruction add`
-      : `instruction: ${id} defterde yok — ${bin} instruction add`];
+      ? `talimat: ${id} kapalı, yeni commit bağlanamaz — aynı iş sürüyorsa ${bin} instruction reopen ${id} --note "<neden>", ayrı istekse ${bin} instruction add`
+      : `talimat: ${id} defterde yok — ${bin} instruction add`];
   });
 }
 

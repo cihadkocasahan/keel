@@ -24,6 +24,7 @@ import { maskSecrets } from './session.mjs';
 import { loadLedger } from './talimat.mjs';
 import { writeAtomic } from './util.mjs';
 import { workPath, workRel } from './workspace.mjs';
+import { canonSub } from './aliases.mjs';
 
 export const SUMMARY_DIR = 'docs/sohbet';
 export const TODO = '(doldurulacak)';
@@ -348,9 +349,7 @@ export function latestSummary(root) {
 
 export function runSohbetCli({ root, _ = [], ad = '', kaynak = '', tz = '', neden = '', input, json = false, env = process.env, log = console.log, err = console.error, name, source, reason } = {}) {
   // Kanonik adlar İngilizce; Türkçe adlar takma ad (Q-057).
-  const ALIAS = { kaydet: 'save', yeni: 'new', islendi: 'processed' };
-  let cmd = String(_[0] ?? 'list');
-  cmd = ALIAS[cmd] ?? cmd;
+  const cmd = canonSub('chat', _[0] ?? 'list');
   if (name !== undefined && ad === '') ad = name;
   if (source !== undefined && kaynak === '') kaynak = source;
   if (reason !== undefined && neden === '') neden = reason;

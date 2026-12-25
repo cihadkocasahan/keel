@@ -17,6 +17,8 @@ Bu kılavuz Keel kurulu bir projede işin nasıl ilerlediğini ve hangi adımın
 
 Yanlış anlaşılan istek silinmez, düzeltilir: `keel.mjs instruction correct <T-…> --understood "<doğrusu>"`. Kapanan talimatın işi sürüyorsa yeniden açılır: `keel.mjs instruction reopen <T-…> --note "<neden>"`. Ayrı bir istek için yeni kayıt yaz.
 
+Komut adları İngilizcedir. Eski Türkçe adlar (`kapat`, `talimat`, `adim`, `sohbet`, `yetenek`, `ders`, `karar` …) takma ad olarak çalışmaya devam eder.
+
 ## Hangi adım durdurur
 
 Yeni projelerde kapılar açıktır (`agent.config.json` → `sdlc.enforce`). Tam liste ve şu anki durum: `keel.mjs step list`; yalnız eksikler: `keel.mjs step check`.

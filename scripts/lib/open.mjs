@@ -306,7 +306,7 @@ export function formatOpen(r) {
     lines.push(`Keel güncellemesi: ${r.keelUpdate.from || '?'} → ${r.keelUpdate.to} — node ${bin}/keel.mjs upgrade --dry-run, sonra --dry-run olmadan; manual / .keel-new satırlarını çöz`);
   }
   if (r.yuk) lines.push(r.yuk);
-  if (r.yeniSurum) lines.push(`Yeni Keel sürümü: ${r.yeniSurum.from} → ${r.yeniSurum.to} — kullanıcıya söyle; isterse keel klasöründe git pull, sonra projede upgrade --dry-run (close: KEEL_SURUM_KONTROL=0)`);
+  if (r.yeniSurum) lines.push(`Yeni Keel sürümü: ${r.yeniSurum.from} → ${r.yeniSurum.to} — kullanıcıya söyle; isterse keel klasöründe git pull, sonra projede upgrade --dry-run (kapatmak için: KEEL_SURUM_KONTROL=0)`);
   if (r.memory) lines.push(memoryLine(r.memory));
   if (r.branch) lines.push(`Dal stratejisi: ${r.branch.strategy}${r.branch.notes.length ? ' — ' + r.branch.notes.join('; ') + ' (align --apply --normalize-branches)' : ''}`);
   const waiting = formatUnreleased(r.yayim, existsSync(path.join(r.root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts');
@@ -336,7 +336,7 @@ export function formatOpen(r) {
     if (r.stale.length > 3) lines.push(`  … ${r.stale.length - 3} bayat oturum daha (session list)`);
   }
   if (r.talimat !== undefined) lines.push(formatTalimatSummary(r.talimat, existsSync(path.join(r.root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts'));
-  if (r.yarim) lines.push(`Yarım oturum: ${r.yarim} — dökümü (.agentwork/sohbet/), açık talimatları ve git log'u oku; sonra step takeover --note "<ne yarım kalmış>" ya da kapat. Karar verilmeden checkpoint geçmez`);
+  if (r.yarim) lines.push(`Yarım oturum: ${r.yarim} — dökümü (.agentwork/sohbet/), açık talimatları ve git log'u oku; sonra step takeover --note "<ne yarım kalmış>" ya da keel.mjs close. Karar verilmeden checkpoint geçmez`);
   if (r.kapanis) lines.push(`Yarım kapanış: ${r.kapanis.bitti.length} halka tamam (${r.kapanis.bitti.at(-1) ?? 'başta'}) — sürdür: keel.mjs close`);
   if (r.adim?.open.length) lines.push(`Seçimler: ${r.adim.open.length} eksik / ${r.adim.choices} — ${r.adim.open.slice(0, 6).join(', ')}${r.adim.open.length > 6 ? ' …' : ''}. Kullanıcıya sor, kaydet (keel.mjs step list); kapanış ve sürüm bunlarla kapanmaz`);
   if (r.adim?.agent.length) lines.push(`Ajanın seçtiği, kullanıcıya sunulacak: ${r.adim.agent.join(', ')} (onay: keel.mjs step approve <ad> --by user)`);

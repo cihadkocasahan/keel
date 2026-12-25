@@ -307,7 +307,7 @@ export function initProject(keelRoot, { name, target, stack = 'auto', packs: pac
     git(target, ['add', '-A']);
     makeHooksExecutable(target);
     const who = committerForBootstrap(target, { log });
-    git(target, [...who.args, 'commit', '-q', '-m', 'chore: bootstrap lite harness from Keel keel-setup'], { env: { ...process.env, ...who.env } });
+    git(target, [...who.args, 'commit', '-q', '-m', 'chore: bootstrap lite harness from Keel'], { env: { ...process.env, ...who.env } });
     setupBranches(target, strategy, log);
   }
   return { target, stack, fail: v.fail, warn: v.warn };

@@ -11,7 +11,7 @@
 <text x="22" y="161" fill="#e3b341">Sıradaki adım: İlk özelliği/hedefi belirle ve `CONTEXT.md` içine işle.</text>
 <text x="22" y="182" fill="#e6edf3">İş sırası: boş — yeni istek gelince node .agents/bin/kit.mjs queue add &quot;&lt;iş&gt;&quot;</text>
 <text x="22" y="203" fill="#e6edf3">  (skills/odak-sira/SKILL.md)</text>
-<text x="22" y="224" fill="#e3b341">Talimat defteri: yok — işe başlamadan talimatı yaz: node .agents/bin/kit.mjs talimat add --said …</text>
+<text x="22" y="224" fill="#e3b341">Talimat defteri: yok — işe başlamadan talimatı yaz: node .agents/bin/keel.mjs instruction add --said …</text>
 <text x="22" y="245" fill="#e3b341">  --understood … --plan … --done-when …</text>
 <text x="22" y="266" fill="#e6edf3">Akış: skills/kit-akis/SKILL.md — duruma uyan skill&#x27;i seç (AGENTS.md §3 dizini); araç skill</text>
 <text x="22" y="287" fill="#e6edf3">  yüklemiyorsa SKILL.md dosyasını oku</text>

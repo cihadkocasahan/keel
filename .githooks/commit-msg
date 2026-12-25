@@ -1,6 +1,6 @@
 #!/bin/sh
 # Keel commit-msg hook: her commit talimat defterine baglanir, gunluk is surum dalina gitmez (ADR 0027, 0037).
-# checkpoint --talimat govdeye 'Talimat: T-…', --trivial 'Trivial: <neden>' yazar;
+# checkpoint --instruction govdeye 'Talimat: T-…', --trivial 'Trivial: <neden>' yazar;
 # dogrudan 'git commit' de ayni sozlesmeye tabidir, boylece kapi checkpoint disinda da calisir.
 
 MSG="$1"
@@ -11,7 +11,7 @@ if ! command -v node >/dev/null 2>&1 && grep -qE '"enforce"[[:space:]]*:[[:space
     exit 1
 fi
 
-# Kural tek yerdedir: scripts/lib/sdlc.mjs (adim commit-msg). Kapi yalniz sdlc.enforce acikken calisir.
+# Kural tek yerdedir: scripts/lib/sdlc.mjs (step commit-msg). Kapi yalniz sdlc.enforce acikken calisir.
 BIN=""
 for d in .agents/bin scripts; do
     if [ -f "$d/lib/adim.mjs" ]; then BIN="$d"; break; fi

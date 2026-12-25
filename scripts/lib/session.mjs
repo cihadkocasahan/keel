@@ -468,7 +468,7 @@ function endGuard(coord, s, o, log) {
   if (openT.length) throw fail(`Bu oturumun açık talimatı var: ${openT.join(', ')} — instruction done <kimlik> --result --evidence, instruction drop <kimlik> --note ya da --allow-open "<neden>"`, 2);
   const work = unrecordedWork(root, { since: s.startedAt, session: s.id });
   if (!sdlcSettings(root).enforce) { if (work) log(`[UYARI] ${work}`); return; }
-  const missing = [...(work ? [`instruction: ${work}`] : []), ...closeProblems(root, { ignore: ['kapat', 'acilis', 'talimat'] })];
+  const missing = [...(work ? [`talimat: ${work}`] : []), ...closeProblems(root, { ignore: ['kapat', 'acilis', 'talimat'] })];
   if (missing.length) throw fail(`Atlanan adım var:\n  ${missing.join('\n  ')}\n  Düzelt ya da --allow-open "<neden>"`, 2);
 }
 

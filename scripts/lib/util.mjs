@@ -91,7 +91,6 @@ export const KEEL_ENV_VARS = ['KEEL_HOME', 'KEEL_KIT_DIR', 'AGENT_KIT_DIR'];
 // Kurulumun yazdığı/sildiği değişkenler: ara ad KEEL_KIT_DIR (0.47-0.50) artık yalnız okunur.
 export const KEEL_ENV_WRITE = ['KEEL_HOME', 'AGENT_KIT_DIR'];
 export const KEEL_ENV_CLEAR = ['KEEL_KIT_DIR', ...KEEL_ENV_WRITE];
-export const envKeelDir = (env = process.env) => KEEL_ENV_VARS.map((k) => String(env[k] ?? '').trim()).find(Boolean) ?? '';
 
 // Makine kurulumunun yapılandırması (ADR 0021, keel.mjs install): keelDir burada kayıtlıdır.
 function configIn(name, { env, home, platform }) {

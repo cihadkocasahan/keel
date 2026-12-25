@@ -72,7 +72,7 @@ export function adrIndex(root, { check = false, log = console.log } = {}) {
   if (st.want === null) {
     if (check) { log(`adr index: ${ADR_README} yok (liste beklenmiyor)`); return 0; }
     mkdirSync(path.join(root, ADR_DIR), { recursive: true });
-    writeFileSync(path.join(root, ADR_README), `# Mimari Karar Kayıtları (ADR)\n\nKilitli kararlar bu klasörde numaralı olarak tutulur. Yeni decision: \`node <bin>/keel.mjs adr new --title "<başlık>"\`; liste kendiliğinden yenilenir.\n\n## Liste\n\n${BEGIN}\n${renderAdrList(listAdrs(root))}\n${END}\n`);
+    writeFileSync(path.join(root, ADR_README), `# Mimari Karar Kayıtları (ADR)\n\nKilitli kararlar bu klasörde numaralı olarak tutulur. Yeni karar: \`node <bin>/keel.mjs adr new --title "<başlık>"\`; liste kendiliğinden yenilenir.\n\n## Liste\n\n${BEGIN}\n${renderAdrList(listAdrs(root))}\n${END}\n`);
     log(`adr index: ${ADR_README} yazıldı`);
     return 0;
   }

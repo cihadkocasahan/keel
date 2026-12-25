@@ -119,7 +119,7 @@ test('commit-oncesi: tarama yapılamıyorsa commit durur', async () => {
     const lines = [];
     assert.equal(await runAdimCli({ root, _: ['commit-oncesi'], log: () => {}, err: (l) => lines.push(l) }), 1);
     assert.match(lines.join('\n'), /\[BLOCKED\] .*taranamadı/);
-  } finally { rmSync(root, { recursive: true, force: true }); }
+  } finally { rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });
 
 test('Node olmadan da hook özel anahtar başlığını durdurur', { skip: process.platform === 'win32' && !process.env.MSYSTEM && 'sh yok' }, () => {

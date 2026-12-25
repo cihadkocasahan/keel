@@ -56,7 +56,7 @@ test('feat/fix talimatsız reddedilir; --talimat ya da --trivial ile geçer, gö
   writeFileSync(path.join(root, 'b.txt'), 'b\n');
   const bare = run('--message=feat: b', '--files=b.txt', '--skip-gates');
   assert.equal(bare.status, 1);
-  assert.match(bare.stdout, /instruction: "feat"/);
+  assert.match(bare.stdout, /talimat: "feat"/);
   assert.equal(sdlcFindings(root, { message: 'chore: b' }).length, 1, 'bakım commit\'i de talimat ister');
   assert.equal(sdlcFindings(root, { message: 'chore(keel): b' }).length, 0, 'keel yükseltmesi geçer');
   const trivial = run('--message=feat: b', '--files=b.txt', '--skip-gates', '--trivial=tek satır metin');

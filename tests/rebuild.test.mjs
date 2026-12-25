@@ -55,7 +55,7 @@ test('rebuild: plan, güvenlik, geçici hedefe ve yerinde yeniden üretim', asyn
     assert.ok(existsSync(path.join(x, 'skills/tarif-review/SKILL.md')));
     assert.match(readFileSync(path.join(x, 'docs/prd.md'), 'utf8'), /Tekrar üretim sınanır/);
     assert.ok(existsSync(path.join(x, 'recipe/manifest.json')));
-    rmSync(x, { recursive: true, force: true });
+    rmSync(x, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 
     assert.equal(await rebuildProject(root, { project: 'projects/tarif-demo', force: true }, quiet), 0);
     assert.equal(readFileSync(path.join(proj, 'src/main.txt'), 'utf8'), 'kod\n', 'yerinde üretimde carry yedekten gelir');

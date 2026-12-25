@@ -16,7 +16,7 @@ const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const put = (root, rel, text = '') => { const a = path.join(root, rel); mkdirSync(path.dirname(a), { recursive: true }); writeFileSync(a, text); };
 function withTmp(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-mode-'));
-  try { return fn(tmp); } finally { rmSync(tmp, { recursive: true, force: true }); }
+  try { return fn(tmp); } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 function mobileProject(root) {
   put(root, 'pubspec.yaml', 'name: app\n');

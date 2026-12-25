@@ -2,7 +2,7 @@
   <img src="assets/logo.svg" alt="Keel" width="160">
 </p>
 
-<h1 align="center">Keel Keel</h1>
+<h1 align="center">Keel</h1>
 
 <p align="center">
   <b>Yapay zekâ ajanlarıyla yürüyen projeler için hazır çalışma düzeni.</b><br>

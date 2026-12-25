@@ -4,7 +4,7 @@
 //        [--project <klasör>] [--session-id <kimlik>] [--dry-run] [--skip-gates] [--no-handoff]
 //        [--milestone "<ad>"] [--evidence <review.json> | --acknowledge-critical] [--include-project-code]
 //        [--no-docs "<neden>"]   doküman kapısını gerekçeyle geçer (gerekçe commit gövdesine yazılır)
-//        [--talimat T-…[,T-…]]  commit'i talimat defteri kaydına bağlar (gövdeye `Talimat:` satırı; kimlik defterde olmalı)
+//        [--instruction T-…[,T-…]]  commit'i talimat defteri kaydına bağlar (gövdeye `Talimat:` satırı; kimlik defterde olmalı)
 //        [--trivial "<neden>"]  sdlc.enforce açıkken talimatsız küçük feat/fix (gövdeye `Trivial:` satırı; sdlc.mjs)
 //
 // Çıkış: 0 commit atıldı (veya değişiklik yok) · 1 kapı kırmızı / git hatası · 2 kullanım hatası veya
@@ -310,7 +310,7 @@ export async function checkpoint(keelRoot, o, log = console.log) {
   if (enforce && !talimat.length && !o.trivial && !o.milestone) {
     const own = openEntries(ledger, o.sessionId || undefined);
     const only = own.length ? own : openEntries(ledger);
-    if (only.length === 1) { talimat.push(only[0].id); log(`  instruction: ${only[0].id} (tek açık kayıt, kendiliğinden bağlandı)`); }
+    if (only.length === 1) { talimat.push(only[0].id); log(`  talimat: ${only[0].id} (tek açık kayıt, kendiliğinden bağlandı)`); }
   }
   // İş birimi (ADR 0041): --work verilmediyse aktif iş ve açık sprint yazılır.
   const workRefs = o.work ? workIds(o.work) : currentWork(target);
@@ -328,7 +328,7 @@ export async function checkpoint(keelRoot, o, log = console.log) {
     for (const f of sdlc) log(`    - ${f}`);
     return 1;
   }
-  if (!talimat.length && openEntries(ledger).length) log(`  not: açık talimat var (${openEntries(ledger).map((e) => e.id).join(', ')}); commit'i bağlamak için --talimat <kimlik>`);
+  if (!talimat.length && openEntries(ledger).length) log(`  not: açık talimat var (${openEntries(ledger).map((e) => e.id).join(', ')}); commit'i bağlamak için --instruction <kimlik>`);
 
   let files = o.files ?? null;
   if (o.filesFrom) {
@@ -523,7 +523,7 @@ export async function checkpoint(keelRoot, o, log = console.log) {
   if (o.sessionId) { try { sessionCommand(target, 'heartbeat', { id: o.sessionId }, () => {}); } catch { /* kayıt kapandıysa commit geçerlidir */ } }
   if (enforce && !o.internal) {
     const moved = abilityRows(target).filter((r) => r.durum === 'degismis').map((r) => `${r.id.slice(8)} (${r.not.split(';')[0]})`);
-    if (moved.length) log(`  capability: yeniden değerlendir — ${moved.join(', ')} (keel.mjs capability list)`);
+    if (moved.length) log(`  yetenek: yeniden değerlendir — ${moved.join(', ')} (keel.mjs capability list)`);
     try { const r = saveChat(target, { summary: false }); if (r.dump) log(`  sohbet : ${r.dump}`); }
     catch (e) { log(`  UYARI: sohbet dökümü yenilenemedi (${e.message})`); }
   }
@@ -545,7 +545,7 @@ export async function runCheckpointCli(o) {
       message: str(o.message), project: str(o.project), files, filesFrom: str(o['files-from']), all: !!o.all,
       sessionId: str(o['session-id']), dryRun: !!o['dry-run'], skipGates: !!o['skip-gates'], noHandoff: !!o['no-handoff'],
       includeProjectCode: !!o['include-project-code'], milestone: str(o.milestone), evidence: str(o.evidence),
-      acknowledgeCritical: !!o['acknowledge-critical'], noDocs: str(o['no-docs']) ?? '', talimat: str(o.talimat) ?? '', trivial: str(o.trivial) ?? '', work: str(o.work) ?? '', noTests: str(o['no-tests']) ?? '',
+      acknowledgeCritical: !!o['acknowledge-critical'], noDocs: str(o['no-docs']) ?? '', talimat: str(o.instruction ?? o.talimat) ?? '', trivial: str(o.trivial) ?? '', work: str(o.work) ?? '', noTests: str(o['no-tests']) ?? '',
     });
   } catch (e) {
     console.error(`checkpoint: ${e.message}`);

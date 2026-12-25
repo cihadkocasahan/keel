@@ -29,6 +29,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { decideMode } from './modplan.mjs';
+import { canonSub } from './aliases.mjs';
 
 export const LEDGER_PATH = '.agents/talimatlar.md';
 export const ID_RE = /\bT-\d{8}-\d{2,3}\b/g;
@@ -204,7 +205,8 @@ function show(entries, log) {
 }
 
 export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, session, result, evidence, note, open = false, json = false, log = console.log, err = console.error } = {}) {
-  const [cmd = 'list', id] = _.map(String);
+  const [cmd0 = 'list', id] = _.map(String);
+  const cmd = canonSub('instruction', cmd0);
   const entries = loadLedger(root);
   const str = (v) => (v === undefined || v === true ? '' : String(v));
   const find = () => { const e = entries.find((x) => x.id === id); if (e) delete e.arsiv; return e; };
@@ -226,10 +228,10 @@ export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, 
       const r = addEntry(entries, { said: str(said), understood: str(understood), plan: str(plan), doneWhen: str(doneWhen), session: str(session), mod, chat: chatRef() });
       if (r.error) { err(`instruction add: ${r.error}`); return 2; }
       saveLedger(root, entries);
-      log(`eklendi: ${r.entry.id} — commit ve CHANGELOG satırında bu kimliği an (checkpoint --talimat ${r.entry.id})`);
+      log(`eklendi: ${r.entry.id} — commit ve CHANGELOG satırında bu kimliği an (checkpoint --instruction ${r.entry.id})`);
       return 0;
     }
-    case 'duzelt': case 'correct': {
+    case 'correct': {
       const e = find();
       if (!e) { err(`instruction correct: kayıt yok: ${id ?? '(kimlik ver)'}`); return 2; }
       if (!str(understood)) { err('instruction correct: --understood "<doğru anlam>" zorunlu'); return 2; }
@@ -238,7 +240,7 @@ export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, 
       log(`${e.id}: düzeltme eklendi (ilk anlayış duruyor)`);
       return 0;
     }
-    case 'ac': case 'reopen': {
+    case 'reopen': {
       const e = find();
       if (!e) { err(`instruction reopen: kayıt yok: ${id ?? '(kimlik ver)'}`); return 2; }
       if (e.state === 'açık') { log(`${e.id}: zaten açık`); return 0; }
@@ -251,7 +253,7 @@ export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, 
     }
     case 'done': case 'drop': {
       const e = find();
-      if (!e) { err(`talimat ${cmd}: kayıt yok: ${id ?? '(kimlik ver)'}`); return 2; }
+      if (!e) { err(`instruction ${cmd}: kayıt yok: ${id ?? '(kimlik ver)'}`); return 2; }
       if (cmd === 'done') {
         if (!str(result) || !str(evidence)) { err('instruction done: --result ve --evidence zorunlu (ne yapıldı, kanıt: commit/CI/test)'); return 2; }
         Object.assign(e, { state: 'bitti', result: one(result), evidence: one(evidence) });
@@ -273,7 +275,7 @@ export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, 
       return p.length ? 2 : 0;
     }
     default:
-      err(`instruction: bilinmeyen alt komut: ${cmd} (list | add | duzelt | ac | done | drop | check)`);
+      err(`instruction: bilinmeyen alt komut: ${cmd} (list | show | add | correct | reopen | done | drop | check)`);
       return 2;
   }
 }

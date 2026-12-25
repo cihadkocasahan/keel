@@ -195,11 +195,11 @@ export function scanHistory(root, opts = {}) {
 
 export function runGizliCli({ root, _ = [], json: asJson = false, log = console.log }) {
   if (!isShared(root)) { log('gizli: bu depo paylaşılan olarak işaretli değil (künyede paylasim: "public")'); return 0; }
-  if (String(_[0] ?? '') === 'gecmis') {
+  if (['history', 'gecmis'].includes(String(_[0] ?? ''))) {
     const h = scanHistory(root);
     if (asJson) log(JSON.stringify(h, null, 2));
     else for (const x of h) log(`  ${x.bulgu} — ${x.yer.length} yerde (${x.yer.slice(0, 2).join('; ')})`);
-    log(`gizli gecmis: ${h.length ? `${h.length} değer` : 'TEMİZ'}`);
+    log(`step secrets history: ${h.length ? `${h.length} değer` : 'TEMİZ'}`);
     return h.length ? 2 : 0;
   }
   const p = scanRepo(root);

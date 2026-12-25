@@ -100,7 +100,7 @@ export async function closeSession(rootIn, o = {}, log = console.log) {
 
   // 2) Talimat
   const open = [...new Set([tree, root].flatMap((r) => openEntries(loadLedger(r))).map((e) => e.id))];
-  if (open.length && !o.devret && !st.devret) return stop('talimat', `açık: ${open.join(', ')}`, [`${bin} instruction done <T-…> --result "…" --evidence "…"`, 'iş yarım kalıyorsa: kapat --handoff "<neden>"']);
+  if (open.length && !o.devret && !st.devret) return stop('talimat', `açık: ${open.join(', ')}`, [`${bin} instruction done <T-…> --result "…" --evidence "…"`, 'iş yarım kalıyorsa: close --handoff "<neden>"']);
   if (o.devret) st.devret = String(o.devret);
   done('talimat', open.length ? `devrediliyor: ${open.join(', ')} (${st.devret})` : 'hepsi kapalı');
 
@@ -131,7 +131,7 @@ export async function closeSession(rootIn, o = {}, log = console.log) {
   const unwritten = chatProblems(root);
   const behind = st.sohbetYok ? [] : staleSummary(root, { env });
   if (chat?.missing) return stop('sohbet', `${chat.missing} mesaj dökümde yok`, `${bin} chat save`);
-  if (unwritten.length) return stop('sohbet', 'özet yazılmamış', [...unwritten, 'skills/sohbet-kaydi/SKILL.md; konuşulan karar yoksa iskeleti sil ve kapat --no-chat "<neden>"']);
+  if (unwritten.length) return stop('sohbet', 'özet yazılmamış', [...unwritten, 'skills/sohbet-kaydi/SKILL.md; konuşulan karar yoksa iskeleti sil ve close --no-chat "<neden>"']);
   if (behind.length) return stop('sohbet', 'özet geride kaldı', [...behind, `${bin} chat new → özeti güncelle → ${bin} chat processed`]);
   done('sohbet', st.sohbetYok ? `özet gerekmedi: ${st.sohbetYok}` : chat?.summary || 'ham kayıt yok');
 
@@ -167,14 +167,14 @@ export async function closeSession(rootIn, o = {}, log = console.log) {
   else {
     for (const r of pick) {
       const f = git(root, 'fetch', '--quiet', r.name);
-      if (!f.ok) return stop('gonder', `${r.name} okunamadı: ${f.err.split('\n')[0]}`, 'depo kapalıysa: kapat --no-push "<neden>"');
+      if (!f.ok) return stop('gonder', `${r.name} okunamadı: ${f.err.split('\n')[0]}`, 'depo kapalıysa: close --no-push "<neden>"');
       const ref = `refs/remotes/${r.name}/${branch}`;
       if (git(root, 'rev-parse', '--verify', '--quiet', ref).ok) {
         const behind = Number(git(root, 'rev-list', '--count', `HEAD..${ref}`).out);
         if (behind) return stop('gonder', `${r.name}/${branch} dalında bizde olmayan ${behind} commit var`, `git merge ${r.name}/${branch}, sonra yeniden`);
       }
       const p = git(root, 'push', r.name, `HEAD:refs/heads/${branch}`);
-      if (!p.ok) return stop('gonder', `${r.name}: ${p.err.split('\n').filter((l) => l.includes('[BLOCKED]')).slice(0, 3).join('; ') || p.err.split('\n').at(-1)}`, 'kapat --no-push "<neden>" ile gönderilmeden kapanabilir');
+      if (!p.ok) return stop('gonder', `${r.name}: ${p.err.split('\n').filter((l) => l.includes('[BLOCKED]')).slice(0, 3).join('; ') || p.err.split('\n').at(-1)}`, 'close --no-push "<neden>" ile gönderilmeden kapanabilir');
     }
     done('gonder', `${branch} → ${pick.map((r) => r.name).join(', ')}`);
   }

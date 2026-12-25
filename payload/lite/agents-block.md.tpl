@@ -16,7 +16,7 @@
 - **Orkestrasyon (Ekip / Subagent / Loop):** [.agents/workflows/orchestration.md](.agents/workflows/orchestration.md) ve `teams/project-delivery/TEAM.md`: 2+ bağımsız modülde alt ajan (derinlik max 2), `Review`/`Release` için bağımsız inceleyici (`implementer != reviewer`), hatada 2 tekrar kilitli doğrulama döngüsü.
 - **Kullanıcı Profili ve İsterler:** `.agents/user-profile.md` içindeki tarz ve öncelikleri (`P0`/`P1`) işe başlarken oku; yeni tercih veya ister gelince güncelle.
 - **Kesintisiz Bitir, Kısa Yaz:** Teknik adımda onay isteme; uçtan uca bitir, doğrula, kısa raporla. Yalnız geri alınamaz işlem, kapsam değişikliği ya da iş kararında tek soru sor.
-- **Talimat Defteri:** Talimatı işe başlamadan `keel.mjs instruction add` ile yaz; her commit açık bir `T-…` anar (`duzelt`, `ac`).
+- **Talimat Defteri:** Talimatı işe başlamadan `keel.mjs instruction add` ile yaz; her commit açık bir `T-…` anar (`correct`, `reopen`).
 - **Adım Atlanmaz:** Kod `keel.mjs step run -- <test>` kanıtı, yeni özellik README/kılavuz ister; seçimleri `step approve` ile kaydet. Eksikler: `step check`.
 - **Odak Kilidi ve İş Sırası:** Tek aktif iş; bitmeden başka konuya geçme ("elindekini durdur" denmedikçe). Araya giren istek `keel.mjs queue add "<iş>" --p P0|P1|P2` (belirsizse `--later`); iş bitince sırayı yeniden düzenle (`odak-sira`). Kod commit'i `Q-…` ya da `SPR-…` anar.
 - **Sürüm:** Sen öner (`keel.mjs release`), kullanıcı onaylar.

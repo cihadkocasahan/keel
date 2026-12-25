@@ -17,7 +17,7 @@ const state = (root) => JSON.parse(readFileSync(path.join(root, '.agents/session
 
 function withTemp(fn) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'keel-session-'));
-  try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
+  try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
 test('start: kayıt, kimlik son satırda, kapsam normalize edilir', () => withTemp((root) => {

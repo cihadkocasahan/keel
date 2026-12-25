@@ -47,7 +47,7 @@ export function archiveRecords(root, version, { dryRun = false } = {}) {
 }
 
 export function runArsivCli({ root, _ = [], dryRun = false, log = console.log, err = console.error } = {}) {
-  if (!_[0]) { err('arsiv <sürüm> [--dry-run]'); return 2; }
+  if (!_[0]) { err('archive <sürüm> [--dry-run]'); return 2; }
   const r = archiveRecords(root, _[0], { dryRun });
   if (r.error) { err(`archive: ${r.error}`); return 2; }
   log(`archive: ${r.talimat} talimat, ${r.is} iş → ${r.klasor}${dryRun ? ' (DRY-RUN, yazılmadı)' : ''}`);

@@ -53,7 +53,7 @@ test('lite manifest: sıralı, eksik dosya atlanır, profil bölümü hash önce
     assert.equal(liteBytes(path.join(keel, '.agents/workflows/flow.md')).toString('utf8'), stripped);
     assert.equal(m.files['.agents/workflows/flow.md'].sha256, sha256(Buffer.from(stripped)));
     assert.deepEqual(buildManifest(keel, { profile: 'lite', git: false }), m, 'aynı girdi aynı manifest');
-  } finally { rmSync(keel, { recursive: true, force: true }); }
+  } finally { rmSync(keel, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });
 
 test('full manifest: klasörler gezilir, yerel dosyalar (sessions, claims) dışarıda, profil bölümü korunur', () => {
@@ -64,7 +64,7 @@ test('full manifest: klasörler gezilir, yerel dosyalar (sessions, claims) dış
     assert.ok(keys.includes('.gitignore') && keys.includes('payload/payload.json'));
     assert.ok(!keys.includes('.agents/sessions.json') && !keys.includes('.agents/claims.md'));
     assert.equal(m.files['.agents/workflows/flow.md'].sha256, sha256(readFileSync(path.join(keel, '.agents/workflows/flow.md'))));
-  } finally { rmSync(keel, { recursive: true, force: true }); }
+  } finally { rmSync(keel, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });
 
 test('kilit: biçim denetimi kötü girdiyi reddeder', () => {
@@ -98,8 +98,8 @@ test('lockProject: birebir aynıysa yazar; status elle değişikliği ve yokluğ
     assert.equal(again.ok, false);
     assert.equal(again.mismatches.length, 2);
   } finally {
-    rmSync(keel, { recursive: true, force: true });
-    rmSync(project, { recursive: true, force: true });
+    rmSync(keel, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    rmSync(project, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
 });
 
@@ -110,7 +110,7 @@ test('writeLock geçersiz kilidi diske yazmaz', () => {
     assert.throws(() => writeLock(project, createLock(manifest)), /kilit geçersiz/);
     assert.equal(readLock(project), null);
     assert.equal(LOCK_PATH, '.agents/keel.lock.json');
-  } finally { rmSync(project, { recursive: true, force: true }); }
+  } finally { rmSync(project, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });
 
 test('yük şeması 2: eski dizi biçimi reddedilir', () => {
@@ -118,7 +118,7 @@ test('yük şeması 2: eski dizi biçimi reddedilir', () => {
   try {
     put(keel, 'payload/payload.json', JSON.stringify({ schema: 1, lite: { files: ['scripts/a.ps1'] }, full: { dirs: [] } }));
     assert.throws(() => loadPayload(keel), /schema 2/);
-  } finally { rmSync(keel, { recursive: true, force: true }); }
+  } finally { rmSync(keel, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });
 
 test('yol çevirisi: proje komutları .agents/bin olur, keel deposunu gösteren yollar kalır', () => {

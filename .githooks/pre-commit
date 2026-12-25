@@ -5,7 +5,7 @@ ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$ROOT" || exit 1
 
 # 1. Staged diff icinde yuksek riskli sir kaliplari taramasi (Node'suz da calisir). Yalniz eklenen satirlar:
-#    anahtari silen commit durmaz. Genis tarama step commit-oncesi icindedir (gizli.mjs).
+#    anahtari silen commit durmaz. Genis tarama step pre-commit icindedir (gizli.mjs).
 STAGED_DIFF="$(git diff --cached --no-color --no-ext-diff -U0 -- . ':!*.example' ':!.agents/rules/audit.rules' ':!.agents/audit.rules' 2>/dev/null)"
 if printf '%s' "$STAGED_DIFF" | grep -a '^+' | grep -av 'gitleaks:allow' | grep -aqE 'SUA[A-Z0-9]{40,}|eyJ[A-Za-z0-9_-]{60,}|BEGIN ([A-Z0-9]+ )*PRIVATE KEY'; then
     echo "[BLOCKED] Staged degisikliklerde gizli anahtar/JWT/seed kalibi tespit edildi! Commit engellendi."
@@ -26,7 +26,7 @@ for d in .agents/bin scripts; do
 done
 
 if [ -n "$BIN" ]; then
-    LOG="${TMPDIR:-/tmp}/keel_verify_precommit.$.log"
+    LOG="${TMPDIR:-/tmp}/keel_verify_precommit.$$.log"
     RC=0
     RAN=0
     CLI=""
@@ -61,7 +61,7 @@ fi
 #    --check gerekiyorsa makine kaydiyla duzeltir; cozulemezse commit durur.
 #    Acil gecis: KEEL_ALLOW_AGENT_COMMITTER=1. Node yoksa ya da eski Keel kopyasinda komut yoksa atlanir.
 if [ -n "$CLI" ] && command -v node >/dev/null 2>&1 && grep -q 'committer' "$CLI"; then
-    if [ -f "$BIN/lib/adim.mjs" ]; then node "$CLI" step commit-oncesi --root "$ROOT" || exit 1
+    if [ -f "$BIN/lib/adim.mjs" ]; then node "$CLI" step pre-commit --root "$ROOT" || exit 1
     else node "$CLI" committer --check --root "$ROOT" || exit 1; fi
 fi
 

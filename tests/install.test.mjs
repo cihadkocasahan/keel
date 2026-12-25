@@ -15,7 +15,7 @@ const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function withHome(fn) {
   const home = mkdtempSync(path.join(os.tmpdir(), 'keel-home-'));
-  return Promise.resolve(fn(home)).finally(() => rmSync(home, { recursive: true, force: true }));
+  return Promise.resolve(fn(home)).finally(() => rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 }
 const unix = (home, extra = {}) => ({ home, env: { HOME: home, PATH: '' }, platform: 'linux', ...extra });
 
@@ -31,7 +31,7 @@ test('install keel klasörünü kaydeder, seçilen araçlara skill kurar; ikinci
   assert.ok(!existsSync(path.join(home, '.kiro')), 'seçilmeyen araca dokunulmaz');
   for (const f of ['.profile', '.bashrc']) for (const v of ['KEEL_HOME', 'AGENT_KIT_DIR']) assert.match(readFileSync(path.join(home, f), 'utf8'), new RegExp(`export ${v}="${keel.replace(/[\\]/g, '\\\\')}"`));
   assert.match(readFileSync(path.join(home, '.bashrc'), 'utf8'), /^export X=1\n/, 'mevcut satırlar korunur');
-  for (const b of ['keel', 'keel']) assert.match(readFileSync(path.join(home, '.local/bin', b), 'utf8'), /exec node '.*scripts[\\/]keel\.mjs' "\$@"/);
+  for (const b of ['keel', 'kit']) assert.match(readFileSync(path.join(home, '.local/bin', b), 'utf8'), /exec node '.*scripts[\\/]keel\.mjs' "\$@"/);
   const cfg = JSON.parse(readFileSync(configPath(unix(home)), 'utf8'));
   assert.equal(cfg.keelDir, keel);
   assert.equal(cfg.files.length, 6);
@@ -156,7 +156,7 @@ test('komutun yerine sonradan npm dosyası geçtiyse uninstall onu silmez', () =
 
 test('Türkçe ve özel karakterli keel klasöründe komut çalışır', () => withHome((home) => {
   const dir = path.join(home, "kıt şğ `x' &");
-  for (const f of ['payload/payload.json', '.agents/VERSION', 'scripts/keel.mjs', 'scripts/keel.mjs', 'skills/project-bootstrap/SKILL.md', 'skills/keel-kurulum/SKILL.md']) {
+  for (const f of ['payload/payload.json', '.agents/VERSION', 'scripts/keel.mjs', 'skills/project-bootstrap/SKILL.md', 'skills/keel-kurulum/SKILL.md']) {
     mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
     writeFileSync(path.join(dir, f), f === 'scripts/keel.mjs' ? "console.log('KEEL', ...process.argv.slice(2));" : readFileSync(path.join(keel, f)));
   }
@@ -245,7 +245,7 @@ test('install/uninstall bilinmeyen bayrak ve konumsal argümanda hiçbir şey ya
       assert.match(r.stderr, /bilinmeyen argüman/);
     }
     assert.ok(!existsSync(path.join(home, 'AppData')) && !existsSync(path.join(home, '.claude')), 'hiçbir şey yazılmadı');
-  } finally { rmSync(home, { recursive: true, force: true }); }
+  } finally { rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });
 
 test('Keel geçişi: eski adlı kabuk bloğu yenisiyle değişir, eski yapılandırma ve AGENT_KIT_DIR hâlâ okunur', () => withHome((home) => {

@@ -15,6 +15,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { loadLedger } from './talimat.mjs';
 import { beforeSince, binRel, today, writeAtomic } from './util.mjs';
+import { canonSub } from './aliases.mjs';
 
 export const LESSONS = '.agents/dersler.md';
 export const DUZEYLER = { otomatik: 'kod kendisi yapar', kapi: 'yapılmadan geçilmez', uyari: 'doğru anda hatırlatır', kural: 'yalnız yazılı kural' };
@@ -76,9 +77,7 @@ export function addLesson(root, o) {
 
 export function runDersCli({ root, _ = [], by = '', why = '', note = '', json = false, log = console.log, err = console.error, ...o } = {}) {
   // Kanonik adlar İngilizce; Türkçe adlar takma ad (Q-057).
-  const ALIAS = { yok: 'none', onayla: 'approve', al: 'apply' };
-  let cmd = String(_[0] ?? 'list');
-  cmd = ALIAS[cmd] ?? cmd;
+  const cmd = canonSub('lesson', _[0] ?? 'list');
   // İngilizce bayrak takma adları (doğrudan çağrıda da çalışsın).
   for (const [a, b] of [['what', 'ne'], ['reason', 'neden'], ['level', 'duzey'], ['solution', 'cozum'], ['evidence', 'kanit'], ['trace', 'iz']]) {
     if (o[a] !== undefined && o[b] === undefined) { o[b] = o[a]; delete o[a]; }

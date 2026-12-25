@@ -249,7 +249,7 @@ test('birleştirme ve geri alma da yabancı kimlikle sessiz geçmez; kaydı yaln
     writeFileSync(path.join(s.tmp, 'msg'), 'Merge');
     const e = [];
     assert.equal(await runAdimCli({ root: s.repo, _: ['commit-msg', path.join(s.tmp, 'msg')], err: (x) => e.push(x) }), 1);
-    assert.match(e.join(), /identity: commit kimliği Baska Biri/);
+    assert.match(e.join(), /kimlik: commit kimliği Baska Biri/);
     rmSync(path.join(s.repo, '.git/MERGE_HEAD'));
     const cli = (o) => runCommitterCli({ root: s.repo, env: s.env, log: () => {}, ...o });
     assert.equal(await cli({ name: 'Baska Biri', email: 'baska@ornek.com' }), 2);

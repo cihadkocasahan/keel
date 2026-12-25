@@ -41,7 +41,7 @@ test('checkpoint: açılış, talimat, test kanıtı ve kullanıcı belgesi olma
   put(root, 'src/a.js', 'export const a = 1;\n');
   put(root, 'CHANGELOG.md', readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8').replace(/(## \[Unreleased\][^\n]*\n)/, '$1\n- a eklendi\n'));
   let r = cp(run, 'feat: a', 'src/a.js,CHANGELOG.md');
-  assert.equal(r.rc, 1); assert.match(r.out, /açılış raporu alınmamış/); assert.match(r.out, /instruction:/);
+  assert.equal(r.rc, 1); assert.match(r.out, /açılış raporu alınmamış/); assert.match(r.out, /talimat:/);
   run('open', '--task', 'a');
   const id = talimat(run);
   run('queue', 'add', 'a'); run('queue', 'start');
@@ -149,5 +149,5 @@ test('paylaşım kapısı: keel ve public işaretli proje; keel dosyası taşıy
     card({ kind: 'project' }); assert.equal(isShared(tmp), false);
     card({ kind: 'project', paylasim: 'public' }); assert.equal(isShared(tmp), true);
     card({ kind: 'keel' }); assert.equal(isShared(tmp), true);
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });

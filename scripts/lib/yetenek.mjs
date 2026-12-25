@@ -16,6 +16,7 @@ import { loadLedger } from './talimat.mjs';
 import { loadCapabilities, saveCapabilities } from './capabilities.mjs';
 import { detectPacks } from './packs.mjs';
 import { binRel, today, writeAtomic } from './util.mjs';
+import { canonSub } from './aliases.mjs';
 
 export const AREAS = {
   skill: 'tekrar eden iş ya da alan bilgisi',
@@ -192,9 +193,8 @@ export function addAbility(root, alan, ad, { kaynak = '', why = '', by = '', adr
 
 export function runYetenekCli({ root, _ = [], json: asJson = false, log = console.log, err = console.error, ...o }) {
   // Kanonik adlar İngilizce; Türkçe adlar takma ad (Q-057).
-  const ALIAS = { decision: 'decide', ekle: 'add', alan: 'field', ekosistem: 'ecosystem', arac: 'tool', dene: 'try', tara: 'scan', bosluk: 'gap' };
   const [cmd0 = 'list', alan, ad] = _.map(String);
-  const cmd = ALIAS[cmd0] ?? cmd0;
+  const cmd = canonSub('capability', cmd0);
   for (const [a, b] of [['answer', 'cevap'], ['value', 'deger'], ['source', 'kaynak'], ['sources', 'kaynaklar'], ['what', 'ne'], ['url', 'adres'], ['version', 'surum'], ['license', 'lisans']]) {
     if (o[a] !== undefined && o[b] === undefined) { o[b] = o[a]; delete o[a]; }
   }

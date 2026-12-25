@@ -12,7 +12,7 @@ const cli = (...args) => spawnSync(process.execPath, [path.join(keel, 'scripts/k
 
 function withTemp(fn) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'keel-retro-'));
-  try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
+  try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
 function fixture(root) {

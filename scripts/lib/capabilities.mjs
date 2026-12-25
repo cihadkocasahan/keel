@@ -66,16 +66,6 @@ export function setCapabilityStatus(root, idOrName, status, { kind } = {}) {
   return e;
 }
 
-export function touchCapability(root, name, { kind } = {}) {
-  const cap = loadCapabilities(root);
-  const e = cap.entries.find((x) => x.name === name && (!kind || x.kind === kind) && x.status !== 'kaldirildi');
-  if (!e) return null;
-  e.lastUsed = today();
-  if (e.status === 'onerildi') e.status = 'kullanildi';
-  saveCapabilities(root, cap);
-  return e;
-}
-
 export function markScanned(root, { keelVersion = '' } = {}) {
   const cap = loadCapabilities(root);
   cap.scannedAt = isoLocal();

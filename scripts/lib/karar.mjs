@@ -2,7 +2,7 @@
 //
 //   node scripts/keel.mjs decision add --class ajan|kullanici --what "<metin>" [--why "<gerekçe>"] [--scope a,b]
 //        [--approved-by <ad>] [--root <proje>]
-//   node scripts/keel.mjs decision list [--son N] [--json]
+//   node scripts/keel.mjs decision list [--last N] [--json]
 //   node scripts/keel.mjs decision revert K-003 --why "<neden>"
 //
 // Kayıt `docs/decisions.md` sonuna eklenir — discover'ın keşif görüşmesi kayıtlarıyla aynı
@@ -22,6 +22,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { isoLocal } from './util.mjs';
+import { canonSub } from './aliases.mjs';
 
 export const DECISIONS = 'docs/decisions.md';
 const HEADER = '# Karar günlüğü\n\nKeşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif kayıtları `keel.mjs discover`, çalışma kaydı `keel.mjs decision` yazar.\n';
@@ -175,8 +176,7 @@ export function formatEntries(entries) {
 export function runKararCli({ root, args = [], what = '', why = '', kapsam = '', cls = '', approvedBy = '', son = 5, asJson = false, log = console.log, err = console.error, scope } = {}) {
   // Kanonik adlar İngilizce; Türkçe adlar takma ad (Q-057).
   if (scope !== undefined && kapsam === '') kapsam = scope;
-  const ALIAS = { 'geri-al': 'revert' };
-  const cmd = ALIAS[String(args[0] ?? 'list')] ?? String(args[0] ?? 'list');
+  const cmd = canonSub('decision', args[0] ?? 'list');
   try {
     if (cmd === 'add') {
       const kls = normalizeClass(cls);
@@ -208,7 +208,7 @@ export function runKararCli({ root, args = [], what = '', why = '', kapsam = '',
     }
     if (cmd === 'revert') {
       const id = String(args[1] ?? '');
-      if (!id) { err('decision: geri-al <K-NNN> gerekli'); return 2; }
+      if (!id) { err('decision revert: <K-NNN> gerekli'); return 2; }
       const rid = revertKarar(root, id, { why, by: approvedBy || 'kullanıcı' });
       log(`decision: ${rid} geri alındı — ${DECISIONS}`);
       return 0;

@@ -43,7 +43,7 @@ const gitOut = (cwd, args) => { const r = git(cwd, args); return r.status === 0 
 
 const ENV_KEYS = ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL'];
 
-// Etkin identity: env (GIT_AUTHOR_*/GIT_COMMITTER_*) git config'i ezer; git config --get yerel+genel+genel sistem sırasıyla çözer.
+// Etkin kimlik: env (GIT_AUTHOR_*/GIT_COMMITTER_*) git config'i ezer; git config --get yerel+genel+genel sistem sırasıyla çözer.
 export function committerStatus(root, { env = process.env } = {}) {
   const localName = gitOut(root, ['config', '--local', '--get', 'user.name']);
   const localEmail = gitOut(root, ['config', '--local', '--get', 'user.email']);
@@ -166,7 +166,7 @@ export function guardCommitter(root, { env = process.env, log = () => {} } = {})
   const who = resolveCommitter(root, { env });
   if (who) {
     applyCommitter(root, who);
-    log(`  committer: ${st.agent ? 'ajan kimliği' : 'identity none'} yerine ${who.name} <${who.email}> (${who.source}) yazıldı`);
+    log(`  committer: ${st.agent ? 'ajan kimliği' : 'kimlik yok'} yerine ${who.name} <${who.email}> (${who.source}) yazıldı`);
     return { ok: true, fixed: who, status: st };
   }
   return {
@@ -186,7 +186,7 @@ export function committerForBootstrap(root, { env = process.env, log = () => {} 
     const who = resolveCommitter(root, { env });
     if (who) {
       applyCommitter(root, who);
-      log(`committer: ${st.agent ? 'ajan kimliği' : 'identity none'} yerine ${who.name} <${who.email}> (${who.source})`);
+      log(`committer: ${st.agent ? 'ajan kimliği' : 'kimlik yok'} yerine ${who.name} <${who.email}> (${who.source})`);
       return { args: [], env: {} };
     }
   }
@@ -254,7 +254,7 @@ export async function runCommitterCli({ root = process.cwd(), name = '', email =
     const named = typeof onayla === 'string' ? onayla.trim() : '';
     const pick = named ? [...(f ? [f.who] : []), ...past].find((w) => show(w) === named) : f?.who;
     if (!pick) {
-      if (!past.length && !named) { log('committer: onaylanacak farklı identity none'); return 0; }
+      if (!past.length && !named) { log('committer: onaylanacak farklı kimlik yok'); return 0; }
       console.error(`committer: ${named ? `${named} onay bekleyenler arasında yok` : 'hangi kimlik? adıyla yaz'}: ${[...(f ? [f.who] : []), ...past].map((w) => `--approve "${show(w)}"`).join(' | ') || 'bekleyen yok'}`);
       return 2;
     }
@@ -293,7 +293,7 @@ export async function runCommitterCli({ root = process.cwd(), name = '', email =
 
   if (apply) {
     const who = resolveCommitter(root, opts);
-    if (!who) { console.error('committer: uygulanacak identity none (makine kaydı ve genel git config boş). Önce --name/--email ile kaydet.'); return 1; }
+    if (!who) { console.error('committer: uygulanacak kimlik yok (makine kaydı ve genel git config boş). Önce --name/--email ile kaydet.'); return 1; }
     if (!inRepo) { console.error(`committer: git deposu değil: ${root}`); return 1; }
     applyCommitter(root, who);
     log(`committer: ${who.name} <${who.email}> (${who.source}) → ${root} yerel git config`);

@@ -35,3 +35,13 @@
 - **Plan:** aliases.mjs + dispatch + lib alt komutlar + hook'lar + payload + dokuman/skill/test supurmesi
 - **Bitti ölçütü:** node --test yesil, verify 0 FAIL, eski komut adlari calismaya devam eder
 - **Mod:** tek ajan — tek kapsam
+
+## T-20261225-03 · açık
+
+- **Tarih:** 2026-12-25
+- **Söylenen:** keele bakım yap kopuk kırık hata topoloji ve iş akışları başlıklarında ana ekseninde baştan değerlendir düzelt
+- **Anlaşılan:** Keel'i topoloji (dosya, komut, skill, payload bağları) ve iş akışı (açılış, adım, commit, kapanış, sürüm) ekseninde baştan denetle; kopuk, kırık ve hatalı yerleri düzelt; yarım kalan Q-057 komut adı geçişi bu kırıkların kaynağı olduğu için birlikte bitirilir
+- **Plan:** yarım işi devral; testleri yeşile çek; statik bağ taraması; akışı uçtan uca dene; düzelt; kaydet
+- **Bitti ölçütü:** node --test yeşil, verify 0 FAIL, doc-check ve graph check temiz
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 2c085565 · 2026-12-25 06:16

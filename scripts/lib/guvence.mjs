@@ -3,7 +3,7 @@
 //   testLoss    zayıflatılan test: silinen test dosyası, azalan test sayısı, atlanan (skip) test
 //   trivialProblem  küçük iş istisnası büyük kod değişikliğinde geçmez (ADR 0052)
 //   pushProblems    push kapısı: uzaktaki commit'i ezen gönderim, gönderilecek commit'te anahtar (ADR 0052)
-//   linux       node <bin>/keel.mjs linux [--imaj <ad>] -- <test komutu>   testleri yerel Linux konteynerinde koşar
+//   linux       node <bin>/keel.mjs linux [--image <ad>] -- <test komutu>   testleri yerel Linux konteynerinde koşar
 // linux komutu commit edilmiş hâli konteynerin içine kopyalar; proje klasörü salt okunur bağlanır, imaj indirilmez.
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
