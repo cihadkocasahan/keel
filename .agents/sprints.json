@@ -140,6 +140,13 @@
       ],
       "tag": "v0.52.0",
       "kanit": "linux npm test yesil (385/0/1) @75f2524; verify --strict 0 FAIL; ~20 proje 0.52.0'a yukseltildi"
+    },
+    {
+      "no": "010",
+      "file": "docs/sprint-010.md",
+      "status": "open",
+      "openedAt": "2026-12-25T13:31:30",
+      "strategy": "develop-master"
     }
   ]
 }

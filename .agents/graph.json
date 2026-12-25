@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 59,
+  "queueLastId": 60,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -704,6 +704,13 @@
       "path": ".agents/queue.md"
     },
     {
+      "id": "Q-060",
+      "type": "queue",
+      "title": "v0.53.0 sürümü",
+      "status": "active",
+      "path": ".agents/queue.md"
+    },
+    {
       "id": "SPR-001",
       "type": "sprint",
       "title": "SPR-001 · Her commit hangi oturumun ve işin olduğunu taşır; yarım kalan ve sahipsiz iş `open` açılışında görünür ve karar ister.",
@@ -765,6 +772,13 @@
       "title": "SPR-009 · v0.52.0 kit→keel tam geçişi kullanıcı onayıyla ve iki sistemde yeşil testle çıkar.",
       "status": "closed",
       "path": "docs/sprint-009.md"
+    },
+    {
+      "id": "SPR-010",
+      "type": "sprint",
+      "title": "SPR-010 · v0.53.0 İngilizce komut adları ve kapı düzeltmeleriyle, kullanıcı onayıyla ve iki sistemde yeşil testle çıkar.",
+      "status": "open",
+      "path": "docs/sprint-010.md"
     }
   ],
   "edges": [
@@ -1806,6 +1820,56 @@
     {
       "from": "SPR-009",
       "to": "Q-055",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-010",
+      "to": "ADR-0037",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-010",
+      "to": "ADR-0052",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-010",
+      "to": "Q-057",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-010",
+      "to": "Q-057",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-010",
+      "to": "Q-058",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-010",
+      "to": "Q-058",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-010",
+      "to": "Q-059",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-010",
+      "to": "Q-059",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-010",
+      "to": "Q-060",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-010",
+      "to": "Q-060",
       "kind": "scope"
     }
   ]

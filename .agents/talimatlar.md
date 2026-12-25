@@ -73,3 +73,13 @@
 - **Sohbet:** 2c085565 · 2026-12-25 13:13
 - **Sonuç:** Altı bulgu düzeltildi, her birinin testi var; eski ve yeni projede denendi
 - **Kanıt:** 491dddf; pass=397 kirmizi-is=0; verify --strict 0 FAIL; flow, alignment, conform, mcp-smoke TAMAM
+
+## T-20261225-06 · açık
+
+- **Tarih:** 2026-12-25
+- **Söylenen:** v0.53.0, önce CI
+- **Anlaşılan:** v0.53.0 çıksın: develop GitHub'a gider, CI yeşilse yerelde birleştirme ve etiket, sonra yerel Gitea'ya gönderim; GitHub master ve etiket ile proje yükseltmeleri dahil değil
+- **Plan:** bağımsız inceleme, ekosistem taraması, numara, sprint 010, Windows ve Linux testleri, CI, sprint close
+- **Bitti ölçütü:** v0.53.0 etiketi yerelde ve Gitea'da, CI yeşil
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 2c085565 · 2026-12-25 13:31

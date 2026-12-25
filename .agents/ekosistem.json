@@ -2,6 +2,18 @@
   "schema": 1,
   "taramalar": [
     {
+      "surum": "0.53.0",
+      "tarih": "2026-12-25",
+      "sonuc": "Beş resmî sayfa okundu. MCP: kararlı sürüm hâlâ 2026-07-28, Keel uyumlu. Agent Skills: altı alan, değişiklik yok. Claude Code: Keel'in kullandığı hook adları duruyor; Stop hook'u çıkış 2 ile durmayı engeller, sohbet hook'u bu yüzden eski kopyanın da bildiği adla yazılıyor. disableAllHooks kullanıcı ayarında artık projeyi ezer: hook'u kapatan kullanıcıda açılış raporu ve döküm çalışmaz, git kapıları etkilenmez. Codex: SessionEnd üst sınırı 3 sn, Keel uyuyor. Yeni başlık eklenmedi. Sınır: Claude Code listesinin yalnız son sürümleri tarandı; öbür araçlar okunmadı.",
+      "kaynaklar": [
+        "https://modelcontextprotocol.io/specification/versioning",
+        "https://agentskills.io/specification",
+        "https://code.claude.com/docs/en/changelog",
+        "https://code.claude.com/docs/en/hooks",
+        "https://developers.openai.com/codex/hooks"
+      ]
+    },
+    {
       "surum": "0.52.0",
       "tarih": "2026-12-25",
       "sonuc": "0.52.0 taramasi: Skills over MCP (SEP-2640) GA oldu — MCP sunucusu artik SKILL.md tasiyabiliyor; TS SDK 2.6.0 Events/Tasks/Skills genisletmeleri, conformance 0.2.0. Keel'in mcp/ sunucusu salt-okunur; skill servis etmek ileride degerlendirilecek, simdilik eklenmedi (kapsam disi). Events/Tasks takibi acik soruya birakildi.",

@@ -89,3 +89,21 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** v0.52.0 sürümü
 - **Kapsam:** surum/v0.52.0
 - **Onaylayan:** Cihad
+
+## 2026-12-25T13:31:22 — v0.53.0 sürümü
+
+<!-- karar:K-011 class:kullanici -->
+- **Tarih:** 2026-12-25T13:31:22
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.53.0 sürümü
+- **Gerekçe:** kullanıcı 'v0.53.0, önce CI' seçeneğini seçti; kapsam: develop GitHub'a, etiket yerelde ve Gitea'da
+- **Kapsam:** surum/v0.53.0
+
+## 2026-12-25T13:31:22 — onay: v0.53.0 sürümü
+
+<!-- onay:K-012 by:Cihad Kocaşahan for:K-011 -->
+- **Tarih:** 2026-12-25T13:31:22
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.53.0 sürümü
+- **Kapsam:** surum/v0.53.0
+- **Onaylayan:** Cihad Kocaşahan

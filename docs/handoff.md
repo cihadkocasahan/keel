@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-25
-- **Son iş:** Q-057 bitti (komut adları İngilizce, Türkçe adlar takma ad) + topoloji ve iş akışı bakımı (T-20261225-03); hook ve kapı incelemesinin bulguları düzeltildi (T-20261225-04); bağımsız incelemenin altı bulgusu düzeltildi (T-20261225-05)
+- **Son iş:** chore(release): prepare 0.53.0 and open sprint 010
 - **Durum:** son yayın `v0.52.0`; bu iş develop'ta, yayımlanmadı, projelere dağıtılmadı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -89,6 +89,7 @@
 - 2026-12-25 — [milestone sprint-009] chore: close sprint 009
 - 2026-12-25 — fix(init): core.hooksPath karşılaştırması `git rev-parse --show-cdup` ile (Windows 8.3 kısa ad `RUNNER~1` CI hatası); develop→master merge, GitHub CI yeşil
 - 2026-12-25 — chore: agent.config.json `sdlc.enforce` bloğu geri eklendi (kit→keel geçişinde düşmüştü); sprint-009 commit'leri T-20261224-17 kanıtına bağlandı; 0.52.0 ekosistem taraması kaydedildi; Q-057 (komut adları İngilizce) kuyruğa girdi
+- 2026-12-25 — chore(release): prepare 0.53.0 and open sprint 010
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
