@@ -129,5 +129,25 @@
       "keelVersion": "0.51.0"
     }
   ],
-  "branchStrategy": "develop-master"
+  "branchStrategy": "develop-master",
+  "sdlc": {
+    "enforce": true,
+    "since": "2026-12-23T01:00:00.000Z",
+    "isBirimi": "2026-12-23T03:15:00.000Z",
+    "ders": "2026-12-23T06:43:20.475Z"
+  },
+  "secimler": {
+    "kapilar": {
+      "deger": "açık",
+      "by": "user",
+      "at": "2026-12-25",
+      "not": "kullanici sdlc.enforce geri eklemeyi onayladi"
+    },
+    "dal-stratejisi": {
+      "deger": "develop-master",
+      "by": "agent",
+      "at": "2026-12-25",
+      "not": "AGENTS.md R8 standart dali develop-master"
+    }
+  }
 }

@@ -2,6 +2,16 @@
   "schema": 1,
   "taramalar": [
     {
+      "surum": "0.52.0",
+      "tarih": "2026-12-25",
+      "sonuc": "0.52.0 taramasi: Skills over MCP (SEP-2640) GA oldu — MCP sunucusu artik SKILL.md tasiyabiliyor; TS SDK 2.6.0 Events/Tasks/Skills genisletmeleri, conformance 0.2.0. Keel'in mcp/ sunucusu salt-okunur; skill servis etmek ileride degerlendirilecek, simdilik eklenmedi (kapsam disi). Events/Tasks takibi acik soruya birakildi.",
+      "kaynaklar": [
+        "https://claude.com/changelog/skills-from-mcp-servers-are-generally-available",
+        "https://mcpbits.substack.com/p/mcp-bits-13",
+        "https://zuplo.com/changelog/2026/12/18/mcp-server-skills"
+      ]
+    },
+    {
       "surum": "0.51.0",
       "tarih": "2026-12-24",
       "sonuc": "Dört resmî sayfa okundu. Agent Skills: altı alan, yeni ya da kalkan alan yok; 59 skill ad, açıklama ve satır sınırına uyuyor. AGENTS.md: yeni kural yok. MCP: kararlı sürüm hâlâ 2026-07-28, keel uyumlu. Claude Code: Keel'in kullandığı dört hook adı duruyor; xargs izin kuralı ve mcp_tool hook değişiklikleri Keel'i etkilemiyor. Yeni başlık eklenmedi. Sınır: Claude Code değişiklik listesi kesik geldi, 2.1.348-2.1.352 okunmadı; öbür araçların (Codex, Kiro, Antigravity) sayfalarına bakılmadı",
