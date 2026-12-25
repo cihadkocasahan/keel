@@ -74,7 +74,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `upgrade-onarim` | Keel yükseltmesinden (upgrade/adopt) sonra kalanları çözer: [manual] satırları ve arşivdeki eski sürümle birle… | 7 |
 | `uyum-denetimi` | Projenin (ya da Keel'in) Keel standartlarına ve tek komut diline uyumunu denetler: talimatlarda kalan .ps1 kom… | 7 |
 
-### 3.2 Üretilen yetenekler (34)
+### 3.2 Üretilen yetenekler (35)
 
 | Skill | Ne zaman / ne yapar (ilk 110) | Blok |
 |---|---|---:|
@@ -104,6 +104,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `rust-pro-coder` | Rust'un tüm yüzeyini (ownership/lifetime, trait sistemi, async, unsafe/FFI, makrolar, performans, API/semver, … | 8 |
 | `rust-testing` | Rust test katmanını kurar: birim, entegrasyon, özellik tabanlı testler ve DB fixture'ları. Yeni davranış test … | 8 |
 | `shell-bash` | Bash/POSIX kabuk betiği yazar ve inceler: set -euo pipefail, tırnaklanmış değişkenler, güvenli geçici dosya, t… | 6 |
+| `sistem-analiz` | Bilinmeyen bir ajan/sistem mimarisini eksen bazında analiz eder — statik topoloji, dinamik akış, sözleşme, güv… | 0 |
 | `sistematik-hata-ayiklama` | Herhangi bir hata, test kırılması veya beklenmeyen davranışla karşılaşıldığında, çözüm önermeden ÖNCE kullanıl… | 8 |
 | `spec-to-slices` | Kabul edilmiş bir spec'i, her biri tek doğrulama komutuyla test edilebilen alt dilimlere böler; AC→alt dilim e… | 8 |
 | `sprint-plan` | Alt dilimleri sprintlere böler: her sprintin hedefi, kapsamı, kapasitesi (S/M/L), kapıları ve demo anı ayrı bi… | 8 |
@@ -315,4 +316,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 59 · Ekip: 3 · Script: 61 · Doküman: 90
+- Şablon: 17 · Şema: 16 · Skill: 60 · Ekip: 3 · Script: 61 · Doküman: 90

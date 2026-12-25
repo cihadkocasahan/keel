@@ -13,7 +13,7 @@
 // Ara adım: her checkpoint dökümü yeniler (ADR 0038); oturum yarım kalsa da son commit'e kadar kayıtlıdır.
 // KEEL_SOHBET=0 ham kaydı okumayı kapatır.
 // Dökümde komut çıktısı, okunan dosya içeriği, iç not ve sistem iletisi yoktur; sır, e-posta, IP ve kullanıcı
-// klasörü maskelenir. Desteklenen ham kayıt: Claude Code ve Codex. Diğer araçlarda yalnız özet iskeleti açılır.
+// klasörü maskelenir. Desteklenen ham kayıt: Claude Code, Codex ve Devin (history_*.md). Diğer araçlarda yalnız özet iskeleti açılır.
 // Hangi aracın hangi düzeyde kayıt tuttuğu: tools.mjs → TOOLS.chat ve .agents/adapters/<araç>.md
 import { createHash } from 'node:crypto';
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, rmSync, statSync, writeFileSync } from 'node:fs';
