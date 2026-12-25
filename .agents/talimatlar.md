@@ -27,3 +27,21 @@
 - **Sohbet:** 2c085565 · 2026-12-25 18:23
 - **Sonuç:** GitHub'da v0.53.0 + master + develop yayimda; filonun geri kalanı 0.53.0'da. Kalan 4 projeden 2'si yukseltip commit'lendi, 1'i git deposu olmadigi icin commit'siz, 1'i kullanicinin surmekte olan calisma agaci yuzunden atlandi
 - **Kanıt:** git ls-remote github: v0.53.0 + master 5c71207; agent.config.json keelVersion olcumleri; iki projede chore(keel) upgrade commit'i
+
+## T-20261225-08 · açık
+
+- **Tarih:** 2026-12-25
+- **Söylenen:** sistem-analiz skill'ini keel base paketine ekle, default dagitilsin
+- **Anlaşılan:** E0-E8 eksen taksonomisi + analiz.py toplayici; base pack + skills.rules + README
+- **Plan:** skill klasoru, payload packs, README, skills.rules
+- **Bitti ölçütü:** verify yesil ve commit'li
+- **Mod:** tek ajan — tek kapsam
+
+## T-20261225-09 · açık
+
+- **Tarih:** 2026-12-25
+- **Söylenen:** Devin'de transkript kaydi tetiklenmiyor; Devin history_*.md okuyucusu ve .devin/hooks.v1.json SessionEnd hook'u ile otomatik kayda bagla
+- **Anlaşılan:** sohbet.mjs Devin history parser + finder; tools.mjs Devin hook dosyasi ve CHAT_HOOKS; open.mjs SessionStart JSON ciktisi; devin.md adaptoru; test
+- **Plan:** Devin transcript_path gondermez; SessionEnd'de APPDATA history dosyasini bul, === MESSAGE N - Role === formatini jsonl'e cevir, chatHook'a bagla
+- **Bitti ölçütü:** node --test tests/sohbet.test.mjs tests/tools.test.mjs yesil; Devin projesinde .devin/hooks.v1.json uretiliyor
+- **Mod:** tek ajan — tek kapsam

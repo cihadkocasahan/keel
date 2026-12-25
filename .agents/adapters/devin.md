@@ -7,8 +7,8 @@
 - **Çalışma ortamı:** Devin (Cognition) ve Devin Local. Kullanıcı dizinleri `~/.config/devin/`, `~/.devin/`.
 - **Kök yönlendirme dosyası:** `AGENTS.md` / `AGENT.md` / `AGENTS.local.md` (her dizinde); Devin kodlamaya başlamadan önce arar. Yalnız **ilk 16 KiB** otomatik enjekte edilir. Ek kurallar: `.devin/rules/*.md`, `.devin/global_rules.md`.
 - **Yetenek keşfi:** `.agents/skills/` (önerilen); ayrıca `.devin/skills/`, `.github/skills/`, `.claude/skills/`, `.cognition/skills/`, `.windsurf/skills/`. Keel için: `node scripts/link-skills.mjs --targets agents`.
-- **Otomatik Hook / Steering:** Rules, Skills, Playbooks, Knowledge; Devin Local'de kurallarda `trigger` frontmatter'ı. Mekanizma dosyası yok (adaptör işaretçisi gerekmez).
-- **Sohbet kaydı:** `hatırlatmalı` — hook dosyası bu araştırmada kayıtlı değil; kararları özete ajan yazar, `close` boş özeti geçirmez.
+- **Otomatik Hook / Steering:** Lifecycle hook'ları `.devin/hooks.v1.json`'da (SessionStart, UserPromptSubmit, PostToolUse, Stop, PreCompact, PostCompaction, SessionTitle, SessionEnd); `SessionEnd` bulutta ateşlenmez. Kullanıcı düzeyi: `%APPDATA%/devin/config.json` → `hooks`.
+- **Sohbet kaydı:** `otomatik` — `SessionEnd` hook'u `keel.mjs sohbet hook` çağırır; Devin `transcript_path` vermez, hook `%APPDATA%/devin/cli/summaries/history_<id>.md` dökümünü proje yolundan bulur (sohbet.mjs → findDevinTranscript).
 
 ## 2. Bu Runtime'a Özel İhtiyaçlar ve Kısıtlar
 

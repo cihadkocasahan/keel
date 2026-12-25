@@ -398,15 +398,17 @@ export async function runOpenCli({ root, task = '', asJson = false, hook = false
   else {
     const text = formatOpen(r);
     const line = formatAlignment(r.alignment, existsSync(path.join(r.root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts');
-    if (!line) log(text);
-    else {
+    let outText = text;
+    if (line) {
       // Kilit (ve varsa "Keel güncellemesi") satırının altına: sürüm aynı olsa da bekleyen keel farkını söyler.
       const out = text.split('\n');
       let at = out.findIndex((l) => l.startsWith('Keel güncellemesi:'));
       if (at < 0) at = out.findIndex((l) => l.startsWith('Keel kilidi:'));
       out.splice(at >= 0 ? at + 1 : 2, 0, line);
-      log(out.join('\n'));
+      outText = out.join('\n');
     }
+    // Devin hook'u bağlamı JSON ile ister; düz metin stdout'u yok sayar.
+    log(hook && env.DEVIN_PROJECT_DIR ? JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: outText } }) : outText);
   }
   return r.verify.fail && !hook ? 1 : 0;
 }

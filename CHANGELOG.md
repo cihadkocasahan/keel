@@ -5,6 +5,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Yeni — Devin sohbet kaydı:** Devin hook yükü `transcript_path` göndermez; SessionEnd'de `%APPDATA%/devin/cli/summaries/history_*.md` bulunur, `=== MESSAGE N - Role ===` biçimi jsonl'e çevrilip `sohbet hook`'a akar. Devin projelerine `.devin/hooks.v1.json` (SessionStart + SessionEnd) yazılır; `chat: otomatik`. Devin SessionStart hook'u bağlamı JSON `hookSpecificOutput` ile ister, `open --hook` bu biçimde yanıtlar. (T-20261225-09)
 - **Yeni skill — sistem-analiz (base paketi):** bilinmeyen ajan/sistem mimarisini E0-E8 eksen taksonomisiyle (zoom, topoloji, akış, sözleşme, güven sınırı, veri sınıfı, yaşam döngüsü, hata, sürüm) analiz eder; `scripts/analiz.py` dizini tarayıp normalize nodes/edges JSONL üretir (plugin/skill/app/mcp-server/deployment düğümleri). Her projeye default dağıtılır. (T-20261225-08, Q-061)
 
 ## [0.53.0] - 2026-12-25

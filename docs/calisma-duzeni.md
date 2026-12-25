@@ -157,7 +157,8 @@ Aynı hata iki kez yapılmasın diye her ders çözümüyle birlikte yazılır (
 |---|---|---|
 | Claude Code | otomatik | Her yanıttan sonra, bağlam sıkıştırılmadan önce ve oturum biterken yazılır |
 | Codex | otomatik | Aynısı; proje güvenilir işaretli olmalı, yeni hook'u bir kez onaylamalısın |
-| Kiro, Devin, Antigravity | hatırlatmalı | Döküm alınamaz; özeti ajan yazar, `close` boş özeti geçirmez |
+| Devin | otomatik | Oturum kapanırken Devin'in diskteki dökümü (`history_*.md`) bulunur ve çevrilir; `transcript_path` hook yükünde gelmez |
+| Kiro, Antigravity | hatırlatmalı | Döküm alınamaz; özeti ajan yazar, `close` boş özeti geçirmez |
 
 Bu yazım model çağırmaz, sohbete bir şey eklemez, token harcamaz. Düzeyi açılış raporu söyler.
 

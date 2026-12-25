@@ -65,9 +65,9 @@ export function findTranscript(root, env = process.env) {
   // Hook'un en son yazdığı kayıt: Codex gibi kimliğini ortama yazmayan araçta sohbet böyle bulunur.
   const last = json(hookFile(root, 'son-kayit.json'))?.path;
   const known = last && existsSync(last) ? [last] : [];
-  if (!dir) return known[0] ?? '';
+  if (!dir) return known[0] ?? findDevinTranscript(root, { env });
   return known.concat(readdirSync(path.join(base, dir)).filter((f) => f.endsWith('.jsonl')).map((f) => path.join(base, dir, f)))
-    .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0] ?? '';
+    .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0] ?? findDevinTranscript(root, { env });
 }
 
 // ── Ham kaydı okuma ──
@@ -131,6 +131,72 @@ export function readCodexTranscript(file) {
   }
   flush();
   return { id: id || path.basename(file, '.jsonl'), items, broken };
+}
+
+// ── Devin dökümü (history_*.md) ──
+// Devin transcript_path vermez; kendi tam dökümünü %APPDATA%/devin/cli/summaries/history_<id>.md
+// olarak "=== MESSAGE N - Rol ===" biçiminde yazar. Zaman damgası yok: dosyanın oluşturma anı + sıra
+// numarasıyla kararlı sentetik damga üretilir (yeni mesajlar her zaman daha büyük `at` alır).
+const devinSummariesDir = (env) => path.join(env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'devin', 'cli', 'summaries');
+const DEVIN_DONE = 'devin-islenen.json';
+const DEVIN_WHO = { User: 'Kullanıcı', Assistant: 'Ajan' }; // System ve Tool (komut çıktısı) döküme girmez
+
+export function findDevinTranscript(root, { env = process.env, sessionId = '' } = {}) {
+  const dir = devinSummariesDir(env);
+  if (env.KEEL_SOHBET === '0' || !isDir(dir)) return '';
+  const files = readdirSync(dir).filter((f) => /^history_[0-9a-f]+\.md$/i.test(f)).map((f) => path.join(dir, f))
+    .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+  if (!files.length) return '';
+  const done = new Set(json(hookFile(root, DEVIN_DONE)) ?? []);
+  const last = json(hookFile(root, 'son-kayit.json'))?.path;
+  if (last) done.add(last);
+  // session_id UUID biçiminde gelir ("3f8d1c2a-…"); dosya adı 16 hex'tir — tireleri atıp ilk 16'ya bakılır.
+  const hex = String(sessionId).replace(/[^0-9a-f]/gi, '').toLowerCase();
+  if (hex.length >= 16) {
+    const exact = path.join(dir, `history_${hex.slice(0, 16)}.md`);
+    if (existsSync(exact) && !done.has(exact)) return exact;
+  }
+  // Dosya adı oturum kimliğiyle eşleşmeyebilir: proje yolunu anan en yeni işlenmemiş kayıt seçilir.
+  const parts = path.resolve(root).split(/[\\/]/).filter(Boolean).slice(-2);
+  if (parts.length < 2) return '';
+  const needles = [`${parts[0]}/${parts[1]}`, `${parts[0]}\\${parts[1]}`];
+  for (const f of files.slice(0, 15)) {
+    if (done.has(f)) continue;
+    let head = '';
+    try { head = readFileSync(f, 'utf8').slice(0, 400 * 1024); } catch { continue; }
+    if (needles.some((n) => head.includes(n))) return f;
+  }
+  return '';
+}
+
+const DEVIN_HEAD = /^=== MESSAGE \d+ - (\w+) ===\s*$/;
+export function readDevinTranscript(file) {
+  const st = statSync(file);
+  const base = st.birthtimeMs || st.mtimeMs;
+  const items = [];
+  let role = '', buf = [], broken = 0, seq = 0;
+  const flush = () => {
+    const text = buf.join('\n').trim();
+    buf = [];
+    if (text && DEVIN_WHO[role]) items.push({ who: DEVIN_WHO[role], at: new Date(base + seq++ * 1000).toISOString(), text });
+  };
+  for (const line of readFileSync(file, 'utf8').replace(/\r\n/g, '\n').split('\n')) {
+    const m = DEVIN_HEAD.exec(line);
+    if (m) { flush(); role = m[1]; continue; }
+    if (role) buf.push(line);
+  }
+  flush();
+  return { id: `devin-${path.basename(file, '.md').replace(/^history_/, '')}`, items, broken };
+}
+
+// Kaynak dosyanın ilk satırı biçimi söyler: Devin dökümü '===' ile başlar, jsonl değil.
+export function readChatSource(file) {
+  const fd = openSync(file, 'r');
+  try {
+    const buf = Buffer.alloc(64);
+    const n = readSync(fd, buf, 0, buf.length, 0);
+    return buf.subarray(0, n).toString('utf8').startsWith('===') ? readDevinTranscript(file) : readTranscript(file);
+  } finally { closeSync(fd); }
 }
 
 // Döner: { id, items: [{ who, at, text } | { who: 'işlem', acts }], broken }. broken: okunamayan satır sayısı.
@@ -237,7 +303,7 @@ const slug = (s) => String(s).toLocaleLowerCase('tr-TR').replace(/[çğıöşü]
 export function saveChat(root, { name = '', source = '', tz = 'Europe/Istanbul', env = process.env, summary = true, local = false } = {}) {
   const file = source ? path.resolve(source) : findTranscript(root, env);
   if (source && !existsSync(file)) return { error: `ham kayıt yok: ${file}` };
-  const chat = file ? readTranscript(file) : null;
+  const chat = file ? readChatSource(file) : null;
   const talk = chat?.items.filter((x) => x.at) ?? [];
   if (file && !talk.length) return { error: `ham kayıtta mesaj bulunamadı: ${path.basename(file)}` };
   const date = (talk.length ? stamp(talk[0].at, tz) : stamp(Date.now(), tz)).slice(0, 10);
@@ -293,7 +359,7 @@ const bodyHash = (t) => createHash('sha256').update(t.replace(DONE, '').trim()).
 export function pendingMessages(root, { env = process.env, source = '' } = {}) {
   const src = source || findTranscript(root, env);
   if (!src || !existsSync(src)) return null;
-  const chat = readTranscript(src);
+  const chat = readChatSource(src);
   const file = mdFiles(path.join(root, SUMMARY_DIR)).find((f) => !isDump(f) && markOf(f) === chat.id);
   if (!file) return null;
   // Araç komutu (/compact) ve kesme bildirimi konuşma değildir. Dosya sırası zaman sırası olmayabilir.
@@ -323,7 +389,10 @@ function markProcessed(root, { env, source, neden }) {
 // Konuşmayı hiçbir koşulda durdurmaz: çıktı yazmaz, hatayı dosyaya bırakır, açılış raporu gösterir.
 const BIG = 50 * 1024 * 1024;
 export function chatHook(root, input, env = process.env) {
-  const src = String(input?.transcript_path ?? '');
+  let src = String(input?.transcript_path ?? '');
+  const devin = !src;
+  // Devin hook'u transcript_path vermez; payload'daki session_id ve proje yolu history_*.md'de aranır.
+  if (devin) src = findDevinTranscript(root, { env, sessionId: input?.session_id ?? input?.sessionId ?? '' });
   if (env.KEEL_SOHBET === '0' || !src) return;
   const last = hookFile(root, 'son-kayit.json');
   const failed = hookFile(root, 'son-hata.json');
@@ -333,6 +402,11 @@ export function chatHook(root, input, env = process.env) {
     const r = saveChat(root, { source: src, env, summary: false, local: true });
     if (r.error || r.missing) throw new Error(r.error ?? `${r.missing} mesaj dökümde yok`);
     writeAtomic(last, JSON.stringify({ id: r.id, path: src }) + '\n');
+    if (devin) {
+      const done = new Set(json(hookFile(root, DEVIN_DONE)) ?? []);
+      done.add(src);
+      writeAtomic(hookFile(root, DEVIN_DONE), JSON.stringify([...done].slice(-50)) + '\n');
+    }
     rmSync(failed, { force: true });
   } catch (e) {
     try { mkdirSync(path.dirname(failed), { recursive: true }); writeFileSync(failed, JSON.stringify({ at: new Date().toISOString(), error: e.message }) + '\n'); } catch { /* yazılamayan klasör */ }
