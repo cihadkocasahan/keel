@@ -38,6 +38,8 @@ Yeni projelerde kapılar açıktır (`agent.config.json` → `sdlc.enforce`). Ta
 | Ortak dal (`master`, `develop`, `main`): uzakta bizde olmayan commit varken gönderilmez, uzaktan silinmez. Kişisel dal serbesttir. Projenin kendi push adımı (ör. Git LFS) `.githooks/pre-push.local` dosyasında çalışır (satır sonu LF olmalı) | pre-push | yok |
 | Seçimler kayıtlı ve uygulanmış | kapanış, sürüm | `--allow-open "<neden>"` |
 
+Hook'lar projedeki kurulu kopyayı çalıştırır: `.githooks/` betikleri önce `.agents/bin/keel.mjs`'i, yoksa `scripts/` altındakini çağırır. Yani kapıların gücü projenin son `keel upgrade` anındaki sürümüne bağlıdır; kaynak Keel'de yeni kapı eklenip proje yükseltilmediyse hook eski davranışla çalışır. İki dosya (`.githooks/` + `.agents/bin/`) aynı payload'dan birlikte güncellenir, ayrı ayrı kaymaz; bekleyen fark açılış raporundaki "Keel hizası" satırında görünür. Elle `.agents/bin`'i değiştirmek hizalamayı bozar — yapma.
+
 Gerekçeler commit gövdesine yazılır, sonradan bulunabilir. Kod şunları ölçemez: ajanın sözü doğru anladığı, belgenin doğru olduğu, testin yeterli olduğu, commit tipinin doğru seçildiği, onayı gerçekten kullanıcının verdiği, yazılan CI sonucunun doğru olduğu. `git commit --no-verify` hook'ları atlar; böyle bir commit kapanışta yakalanır; yalnız kapalı talimata bağlandıysa yakalanmaz.
 
 ## İş birimi
