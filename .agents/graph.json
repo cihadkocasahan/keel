@@ -756,7 +756,7 @@
       "id": "Q-067",
       "type": "queue",
       "title": "committer: makine kaydı yoksa global insan kimliğini otomatik kaydet; queue add --file toplu içe aktarım",
-      "status": "queued",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
