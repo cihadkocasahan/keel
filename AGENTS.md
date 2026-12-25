@@ -80,7 +80,7 @@ node scripts/keel.mjs verify --strict             # tam denetim (node scripts/ke
 node scripts/keel.mjs init "<Ad>" --path <klasör> --stack auto --git   # yeni proje (lite; full: --profile full)
 node scripts/keel.mjs upgrade <proje> --dry-run   # dış projeyi Keel'le hizala
 node scripts/keel.mjs committer --name "<ad>" --email "<eposta>"  # commit kimliğini makine geneline bir kez kaydet; değiştirmek --by <kullanıcı> ister (R13)
-node --test "tests/*.test.mjs"                  # Keel testleri (+ tests/lint-ps-strings.mjs, tests/mcp-smoke.mjs)
+npm test                                        # Keel testleri (tests/yalit.mjs yalıtımıyla; + tests/lint-ps-strings.mjs, tests/mcp-smoke.mjs)
 node scripts/keel.mjs help                        # tüm komutlar; aynı adlı .ps1 ince sarmalayıcıdır
 ```
 

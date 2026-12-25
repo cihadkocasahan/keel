@@ -295,7 +295,7 @@ Node 18 altındaysa Keel çalışmaz. Kapıları açık projede Node bulunamazsa
 node scripts/keel.mjs help                 # komut listesi (ayrıntı: help <komut>)
 node scripts/keel.mjs verify --strict      # tam denetim
 node scripts/keel.mjs packs                # stack paketleri
-node --test "tests/*.test.mjs"            # Keel testleri
+npm test                                # Keel testleri (tests/yalit.mjs yalıtımıyla)
 ```
 
 Komutlar tek dilde, Node'dadır; PowerShell gerekmez (`*.ps1` dosyaları yalnız Windows sarmalayıcısı).

@@ -21,7 +21,7 @@
 
 ## 3. Kapılar
 <!-- @id:GATES @required:true -->
-- `node --test tests/*.test.mjs` → 0 fail
+- `npm test` → 0 fail (testler `tests/yalit.mjs` ile yalıtılır; çıplak `node --test` makine committer kaydını görür)
 - `node scripts/keel.mjs doc-check` → TAMAM
 - `node scripts/keel.mjs verify --strict` → 0 FAIL
 <!-- @end -->
