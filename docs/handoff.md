@@ -2,8 +2,8 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-25
-- **Son iş:** fix: init `core.hooksPath` CI düzeltmesi (`--show-cdup`) + oturum kapanışı
-- **Durum:** develop ve master 0.52.0 (kit→keel), etiket `v0.52.0`; `sdlc.enforce` açık (ajan.config.json'a geri eklendi).
+- **Son iş:** Q-057 bitti (komut adları İngilizce, Türkçe adlar takma ad) + topoloji ve iş akışı bakımı (T-20261225-03)
+- **Durum:** son yayın `v0.52.0`; bu iş develop'ta, yayımlanmadı, projelere dağıtılmadı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
 - `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `keel.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.
@@ -94,15 +94,16 @@
 <!-- @id:WIP @required:true -->
 - CHANGELOG'da 0.34.0 ile 0.48.3 arasındaki sürümlerin ayrı başlığı yok; hepsi `[0.48.3]` altında, ara sürüm numaraları maddelerin içinde yazılı.
 - Projelerde kullanıcı kararı bekleyenler: eski `scripts/*.ps1` Keel kopyaları (silme adayı), bazı projelerde açık Devin oturumu, `branchStrategy` farkı (master'da çalışılıyor), eski mutlak yol referansı ve başka işle karışık commit'siz çalışma ağaçları (adlar genelleştirildi).
-- Keel eksikleri sırada: Q-013 (bayat sourceKeel yolu — Değerlendirilecek), `queue done Q-NNN` aktif işte çalışmıyor, Q-057 komut adlarının İngilizce'ye çevrilmesi (P1, kullanıcı isteği).
+- Keel eksikleri sırada: Q-013 (bayat sourceKeel yolu — Değerlendirilecek), `queue done Q-NNN` aktif işte çalışmıyor.
 - Q-016 eklendi (Değerlendirilecek): ölü/sahipsiz yer taraması — codedna dead-code + knip/vulture.
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-Q-057: Keel komut adları İngilizce'ye çevrilsin (`close`, `instruction`, `step`, `chat`, `capability`, `ders`…) — geriye uyum alias + payload + testler + skill metinleri; `keel.mjs queue start` ile başla.
+`node scripts/keel.mjs release` ile sürüm önerisini kullanıcıya sun; onay gelirse sprint aç, yayımla, projeleri `upgrade --dry-run` ile dene.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->
+- Toplu ad değiştirmede dosya alanları (`sdlc.ders`, `yarim.sohbet`), kabuk `$$` ve Türkçe iletiler değişmez; eşleme yalnız `scripts/lib/aliases.mjs`, denetim `tests/topoloji.test.mjs`.
 - Windows’ta dış yol `-Only` ile süzülüyorsa `Resolve-Path` ile normalleştir. Çalıştırma kayıtları yerel `.agentwork/workflow-runs/` dizininde.
 - Bu uygulamanın (Claude desktop) `%APPDATA%`/HKCU yazımları sanallaşır: `install` kullanıcının kendi terminalinde çalışmalı.
 - Satır sonu: depo `* -text`; editör `.editorconfig` ile LF yazar. Windows'ta `core.autocrlf=true` genel ayarı uyarı basabilir, Keel deposunda yerel `false`.

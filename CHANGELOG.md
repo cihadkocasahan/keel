@@ -5,6 +5,13 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Komut adları İngilizce:** `close`, `instruction`, `step`, `chat`, `capability`, `lesson`, `decision`, `identity`, `load`, `archive`, `recon`, `release` ile alt komut ve bayrakları kanonik addır (`step pre-commit`, `step secrets history`, `checkpoint --instruction`, `linux --image`, `help --full` dahil). Eski Türkçe adlar takma ad olarak çalışır; eşleme tek dosyadadır (`scripts/lib/aliases.mjs`). Global `keel` komutu, 0.52.0 ve öncesindeki proje kopyasına onun bildiği adlarla konuşur. (T-20261225-02, Q-057)
+- **Düzeltme — ders kapısı:** ad geçişi künyeye `sdlc.ders` yerine `sdlc.lesson` yazıyor, yeni projede ders denetimi başlamıyordu; yarım oturum izindeki `sohbet` alanı da aynı nedenle kaybolmuştu. İkisi de yayımlanmadan düzeldi. (T-20261225-03)
+- **Düzeltme — test kanıtı:** `step run -- <komut>` komutun kendi `--root`/`--path` seçeneğini Keel'in seçeneği sanıp testi başka klasörde koşabiliyor, kanıtı oraya yazıyordu; `--` sonrası artık yorumlanmaz. (T-20261225-03)
+- **Düzeltme — pre-commit günlüğü:** 0.52.0 ad geçişi geçici günlük adındaki süreç numarasını (`$$`) bozmuştu; aynı anda atılan iki commit birbirinin çıktısını ezebiliyordu. (T-20261225-03)
+- **Hız — kapılar:** `step check` aynı git sorgusunu yinelemez; açtığı süreç 62'den 22'ye indi. (T-20261225-03)
+- **Düzeltme — test temizliği:** testler Windows dosyayı geç bıraktığında geçici klasörü silmeyi yeniden dener; yük altında rastgele kırmızı vermez. (T-20261225-03)
+- **İş akışı bağı:** `lifecycle.md` her adımda o adımın kapı komutunu söyler; `session-bootstrap` skill köprüsünü elle kurdurmaz. `tests/topoloji.test.mjs` belge, hook ve komut bağlarını koddan ölçer. (T-20261225-03)
 - **Düzeltme — hook yolu (CI):** `init --git` ile açılan projede `core.hooksPath` karşılaştırması git'in `--show-cdup` çıktısına taşındı; Windows'ta hedef yol 8.3 kısa adla (`RUNNER~1`) verildiğinde git'in döndürdüğü uzun `--show-toplevel` ile metin olarak eşleşmediği için göreli `.githooks` yerine mutlak yol yazılıyor, `init.test.mjs` CI'da düşüyordu. (T-20261225-01)
 
 ## [0.52.0] - 2026-12-25

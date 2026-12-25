@@ -686,7 +686,7 @@
       "id": "Q-057",
       "type": "queue",
       "title": "Keel komut adlari Ingilizce'ye cevrilsin (kapat->close-session vb.); geriye uyum alias + payload + testler + skill metinleri",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {

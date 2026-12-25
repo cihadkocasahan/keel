@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-057 Keel komut adlari Ingilizce'ye cevrilsin (kapat->close-session vb.); geriye uyum alias + payload + testler + skill metinleri · eklendi 2026-12-25 · başladı 2026-12-25
 
 ## Sırada
 
@@ -21,3 +20,4 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-057 Keel komut adlari Ingilizce'ye cevrilsin (kapat->close-session vb.); geriye uyum alias + payload + testler + skill metinleri · eklendi 2026-12-25 · bitti 2026-12-25 · not: 5e7bd27; 97 iş 394 test 0 kırmızı; verify --strict 0 FAIL 0 WARN; flow, alignment, conform, mcp-smoke TAMAM

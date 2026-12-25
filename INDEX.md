@@ -155,7 +155,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `node scripts/keel.mjs install` | [keel] makine kurulumu: keel klasörünü kaydeder (KEEL_HOME + yapılandırma), araçlara global skill, keel komutu |
 | `node scripts/keel.mjs instruction` | talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/talimatlar.md |
 | `node scripts/keel.mjs lesson` | hatadan çıkan ders ve çözümü (ADR 0045): add --what --reason --level --solution --evidence --trace | none --trace --why | approve <D-…> --by user | apply <ürün> | list | check |
-| `node scripts/keel.mjs linux` | testleri yerel Linux konteynerinde koşar (ADR 0046): linux [--imaj <ad>] -- "<test>"; Docker isteğe bağlı, imaj indirmez |
+| `node scripts/keel.mjs linux` | testleri yerel Linux konteynerinde koşar (ADR 0046): linux [--image <ad>] -- "<test>"; Docker isteğe bağlı, imaj indirmez |
 | `node scripts/keel.mjs load` | oturum başında okunan metnin boyu ve sınırı |
 | `node scripts/keel.mjs lock` | [keel] projeye .agents/keel.lock.json yazar; keel dosyaları birebir aynı değilse yazmaz |
 | `node scripts/keel.mjs manifest` | [keel] projeye yazılan dosyaların haritası + SHA-256 |

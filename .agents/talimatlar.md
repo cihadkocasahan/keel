@@ -27,7 +27,7 @@
 - **Sonuç:** setupGitHooks artik git --show-cdup ile kok kontrolu yapiyor; init.test 10/10 yesil, 8.3 kisa ad repro'su PASS, verify 0 FAIL; f7b59b7 github+gitea develop'a pushlandi
 - **Kanıt:** node --test tests/init.test.mjs
 
-## T-20261225-02 · açık
+## T-20261225-02 · bitti
 
 - **Tarih:** 2026-12-25
 - **Söylenen:** Keel icindeki tum komut adlari Ingilizce olsun; Turkce alias'lar geriye uyumlu kalsin
@@ -35,8 +35,10 @@
 - **Plan:** aliases.mjs + dispatch + lib alt komutlar + hook'lar + payload + dokuman/skill/test supurmesi
 - **Bitti ölçütü:** node --test yesil, verify 0 FAIL, eski komut adlari calismaya devam eder
 - **Mod:** tek ajan — tek kapsam
+- **Sonuç:** Komut, alt komut ve bayrakların kanonik adı İngilizce; Türkçe adlar takma ad; eski proje kopyasına eski adlarla konuşulur
+- **Kanıt:** 5e7bd27; 97 iş 394 test 0 kırmızı; verify --strict 0 FAIL 0 WARN; flow, alignment, conform, mcp-smoke TAMAM
 
-## T-20261225-03 · açık
+## T-20261225-03 · bitti
 
 - **Tarih:** 2026-12-25
 - **Söylenen:** keele bakım yap kopuk kırık hata topoloji ve iş akışları başlıklarında ana ekseninde baştan değerlendir düzelt
@@ -45,3 +47,5 @@
 - **Bitti ölçütü:** node --test yeşil, verify 0 FAIL, doc-check ve graph check temiz
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 2c085565 · 2026-12-25 06:16
+- **Sonuç:** Topoloji ve iş akışı denetlendi; bozulan dosya alanları, hook günlüğü, step run seçeneği, iletiler ve belge bağları düzeltildi; topoloji testi eklendi
+- **Kanıt:** 5e7bd27; 97 iş 394 test 0 kırmızı; verify --strict 0 FAIL 0 WARN; flow, alignment, conform, mcp-smoke TAMAM
