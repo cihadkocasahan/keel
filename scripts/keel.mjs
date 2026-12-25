@@ -369,7 +369,8 @@ const cmd = canonCommand(rawCmd);
 const fn = COMMANDS[cmd];
 if (!fn) { console.error(`bilinmeyen komut: ${rawCmd}  (node ${self} help)`); process.exit(2); }
 const given = parseArgs(rest, cmd);
-stopOnClash(rawCmd, given);
+// `toolbox run <ad> …`: addan sonrası aracın kendi argümanıdır, Keel bayrağı sayılmaz.
+if (!(cmd === 'toolbox' && takesPayload(cmd, given._[0]))) stopOnClash(rawCmd, given);
 const opts = normalizeOpts(cmd, given);
 const at = opts.root ?? opts.path;
 const done = bind(typeof at === 'string' ? path.resolve(at) : defaultRoot, cmd, opts);

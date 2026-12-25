@@ -195,8 +195,10 @@ export function scanHistory(root, opts = {}) {
 }
 
 export function runGizliCli({ root, _ = [], json: asJson = false, log = console.log }) {
+  // Yanlış yazılan sözcük yalnız ağacı tarayıp "temiz" dememeli.
+  if (_.length && canonWord('step', 'secrets', _[0]) !== 'history') { log(`step secrets: bilinmeyen sözcük: ${_[0]} (secrets | secrets history) — taranmadı`); return 2; }
   if (!isShared(root)) { log('gizli: bu depo paylaşılan olarak işaretli değil (künyede paylasim: "public")'); return 0; }
-  if (canonWord('step', 'secrets', _[0] ?? '') === 'history') {
+  if (_.length) {
     const h = scanHistory(root);
     if (asJson) log(JSON.stringify(h, null, 2));
     else for (const x of h) log(`  ${x.bulgu} — ${x.yer.length} yerde (${x.yer.slice(0, 2).join('; ')})`);

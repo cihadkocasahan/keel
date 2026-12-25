@@ -60,14 +60,19 @@ export const FLAG_ALIASES = {
 };
 
 // Komut adını kanoniğe çevirir; bilinmeyen ad aynen döner.
-export const canonCommand = (name) => COMMAND_ALIASES[String(name).toLowerCase()] ?? String(name).toLowerCase();
+// Yalnız tablonun kendi anahtarı: `constructor` gibi sözcükler nesnenin kalıtılan üyesine gitmesin.
+const pick = (map, key) => (map && Object.prototype.hasOwnProperty.call(map, key) ? map[key] : undefined);
+export const canonCommand = (name) => pick(COMMAND_ALIASES, String(name).toLowerCase()) ?? String(name).toLowerCase();
 
 // Alt komutu kanoniğe çevirir; bilinmeyen ad aynen döner.
-export const canonSub = (canon, sub) => SUB_ALIASES[canon]?.[String(sub).toLowerCase()] ?? String(sub);
+export const canonSub = (canon, sub) => pick(pick(SUB_ALIASES, canon), String(sub).toLowerCase()) ?? String(sub);
 
 // Alt komutun kendi sözcükleri: komut → kanonik alt komut → { eski → kanonik }.
 export const WORD_ALIASES = { step: { secrets: { gecmis: 'history' } } };
-export const canonWord = (canon, sub, word) => WORD_ALIASES[canon]?.[sub]?.[String(word).toLowerCase()] ?? String(word);
+export const canonWord = (canon, sub, word) => {
+  const map = pick(pick(WORD_ALIASES, canon), sub), w = String(word).toLowerCase();
+  return pick(map, w) ?? (map && Object.values(map).includes(w) ? w : String(word));
+};
 
 // `--` yalnız çalıştırılacak komut alan çağrılarda ayırıcıdır (step run, toolbox run, linux). Başka komutta
 // sonrasındaki bayraklar da okunur: `checkpoint … -- --dry-run` önizleme olarak kalır.
@@ -92,19 +97,19 @@ export function scanArgs(canon, args) {
 const flip = (map) => Object.fromEntries(Object.entries(map).map(([a, b]) => [b, a]));
 export function legacyArgs(args) {
   const canon = canonCommand(args[0] ?? '');
-  const old = flip(COMMAND_ALIASES)[canon] ?? canon;
+  const old = pick(flip(COMMAND_ALIASES), canon) ?? canon;
   if (old === canon && !['sprint', 'committer', 'checkpoint', 'linux', 'help'].includes(canon)) return args;
   const rest = args.slice(1), names = flip(FLAG_ALIASES);
   const { words: [first, second], flags, cut } = scanArgs(canon, rest);
   const out = rest.slice(0, cut);
   if (first !== undefined) {
     const sub = canonSub(canon, rest[first]);
-    out[first] = flip(SUB_ALIASES[canon] ?? {})[sub] ?? rest[first];
-    if (canon === 'help') out[first] = flip(COMMAND_ALIASES)[rest[first]] ?? rest[first];
-    if (second !== undefined) out[second] = flip(WORD_ALIASES[canon]?.[sub] ?? {})[rest[second]] ?? rest[second];
+    out[first] = pick(flip(pick(SUB_ALIASES, canon) ?? {}), sub) ?? rest[first];
+    if (canon === 'help') out[first] = pick(flip(COMMAND_ALIASES), canonCommand(rest[first])) ?? rest[first];
+    if (second !== undefined) out[second] = pick(flip(pick(pick(WORD_ALIASES, canon), sub) ?? {}), canonWord(canon, sub, rest[second])) ?? rest[second];
   }
   for (const { name, value, glued } of flags) {
-    if (!names[name]) continue;
+    if (!pick(names, name)) continue;
     out.push(...(glued ? [`--${names[name]}=${value}`] : value === true ? [`--${names[name]}`] : [`--${names[name]}`, value]));
   }
   return [old, ...out, ...rest.slice(cut)];

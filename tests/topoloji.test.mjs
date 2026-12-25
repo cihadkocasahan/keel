@@ -55,6 +55,10 @@ test('eski proje kopyası: yeni adlar onun bildiği adlara çevrilir, -- sonras�
   assert.deepEqual(legacyArgs(['verify', '--strict']), ['verify', '--strict']);
   assert.deepEqual(legacyArgs(['step', 'secrets', 'history']), ['adim', 'gizli', 'gecmis'], 'alt komutun sözcüğü de çevrilir');
   assert.deepEqual(legacyArgs(['step', '--json', '--root', 'x', 'secrets', 'history']), ['adim', '--json', '--root', 'x', 'gizli', 'gecmis'], 'alt komut bayraktan sonra da bulunur');
+  assert.deepEqual(legacyArgs(['step', 'secrets', 'History']), ['adim', 'gizli', 'gecmis']);
+  assert.deepEqual(legacyArgs(['capability', 'field', 'constructor']), ['yetenek', 'alan', 'constructor']);
+  assert.deepEqual(legacyArgs(['help', 'toString']), ['help', 'toString']);
+  assert.equal(canonCommand('constructor'), 'constructor');
   assert.deepEqual(legacyArgs(['close', '-no-push', 'a']), ['kapat', '-no-push', 'a', '--push-yok', 'a'], 'tek tire de bayraktır');
   assert.deepEqual(legacyArgs(['checkpoint', '--', '--instruction', 'T-1']), ['checkpoint', '--', '--instruction', 'T-1', '--talimat', 'T-1']);
   assert.deepEqual(legacyArgs(['chat', 'save', '--name', 'history']), ['sohbet', 'kaydet', '--name', 'history', '--ad', 'history'], 'bayrağın değeri çevrilmez');
@@ -154,3 +158,13 @@ test('bayrağın eski ve yeni adı farklı değerle verilirse komut hiçbir şey
   const r = spawnSync(process.execPath, [CLI, 'checkpoint', '--message', 'x', '--talimat', 'T-1', '--instruction', 'T-2', '--dry-run'], { encoding: 'utf8', env: { ...process.env, KEEL_DELEGATED: '1' } });
   assert.equal(r.status, 2); assert.match(r.stderr, /--talimat ve --instruction/);
 });
+
+test('step secrets: yanlış yazılan sözcük "temiz" demez; toolbox run aracın bayraklarına karışmaz', () => withTmp((d) => {
+  const env = { ...process.env, KEEL_DELEGATED: '1' };
+  const run = (...a) => spawnSync(process.execPath, [CLI, ...a, '--root', d], { cwd: d, env, encoding: 'utf8' });
+  writeFileSync(path.join(d, 'agent.config.json'), '{"kind":"project","paylasim":"public"}');
+  const typo = run('step', 'secrets', 'histroy');
+  assert.equal(typo.status, 2); assert.doesNotMatch(typo.stdout, /TEMİZ/);
+  const tool = spawnSync(process.execPath, [CLI, 'toolbox', 'run', 't', '--ad', 'x', '--name', 'y'], { cwd: d, env, encoding: 'utf8' });
+  assert.doesNotMatch(tool.stderr, /aynı bayrak/); assert.match(tool.stderr, /t kayıtlı değil/);
+}));
