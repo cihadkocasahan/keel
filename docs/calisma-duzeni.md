@@ -170,6 +170,8 @@ Okumayı kapatmak için `KEEL_SOHBET=0`.
 
 Bilinen sır kalıpları, e-posta ve IP maskelenir; düz kelimeden oluşan parola tanınmaz. Dökümü git'e almadan önce oku.
 
+Maskeleme Keel'in kopyasında yapılır; aracın diskte tuttuğu ham döküm (Devin'de `%APPDATA%\devin\cli\summaries\history_*.md` gibi) sağlayıcının dosyasıdır, Keel onu maskeleyemez. Bu dosyalar git dışıdır ama diskte maskesiz durur; paylaşılacak makinede ya da senkronize edilen klasörlerde dikkat.
+
 ## Paylaşılan depo
 
 Depo herkese açıksa künyeye `"paylasim": "public"` yaz. Bundan sonra aynı bilgisayardaki diğer projelerin adı, gerçek e-posta, kullanıcı klasörü ve iç ağ adresi commit'e giremez. Elle tarama: `keel.mjs step secrets`; geçmiş dahil: `keel.mjs step secrets gecmis`. Yanlış uyarı veren ad, kullanıcı yapılandırmasındaki `keel/config.json` dosyasına `gizli.haric` listesiyle eklenir.
