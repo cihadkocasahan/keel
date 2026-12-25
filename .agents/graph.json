@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 62,
+  "queueLastId": 66,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -725,6 +725,34 @@
       "path": ".agents/queue.md"
     },
     {
+      "id": "Q-063",
+      "type": "queue",
+      "title": "package.json bayat metin: kit.mjs anmasi ve USER/keel.git placeholder repository.url",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-064",
+      "type": "queue",
+      "title": "MCP keel-server: spawnSync timeout'unda tools/call sessiz code:1 - acik hata zarfi",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-065",
+      "type": "queue",
+      "title": "Devin history_*.md maskesiz ham dosya diskte - saglayici davranisi dokumante edilsin",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-066",
+      "type": "queue",
+      "title": "Hook'lar .agents/bin eski surumle calisabilir - surum karisimi davranis farki dokumante/test",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
       "id": "SPR-001",
       "type": "sprint",
       "title": "SPR-001 · Her commit hangi oturumun ve işin olduğunu taşır; yarım kalan ve sahipsiz iş `open` açılışında görünür ve karar ister.",
@@ -793,6 +821,13 @@
       "title": "SPR-010 · v0.53.0 İngilizce komut adları ve kapı düzeltmeleriyle, kullanıcı onayıyla ve iki sistemde yeşil testle çıkar.",
       "status": "closed",
       "path": "docs/sprint-010.md"
+    },
+    {
+      "id": "SPR-011",
+      "type": "sprint",
+      "title": "SPR-011 · Sistem-analiz (K-013) bulguları kapanır: paket metadatası düzeltilir, MCP hata zarfı netleşir, Devin ham döküm riski dokümante edilir, hook sürüm karışımı test edilir.",
+      "status": "open",
+      "path": "docs/sprint-011.md"
     }
   ],
   "edges": [
@@ -1884,6 +1919,56 @@
     {
       "from": "SPR-010",
       "to": "Q-060",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-011",
+      "to": "ADR-0015",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-011",
+      "to": "ADR-0036",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-011",
+      "to": "Q-063",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-011",
+      "to": "Q-063",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-011",
+      "to": "Q-064",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-011",
+      "to": "Q-064",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-011",
+      "to": "Q-065",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-011",
+      "to": "Q-065",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-011",
+      "to": "Q-066",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-011",
+      "to": "Q-066",
       "kind": "scope"
     }
   ]

@@ -168,6 +168,13 @@
       ],
       "tag": "v0.53.0",
       "kanit": "CI: GitHub Actions 51773822984 yeşil (976f8aa, Windows ve Linux); yükseltme: geçici 0.52.0 projesi 0.53.0'a yükseldi (55 değişiklik, 0 elle iş, verify 0 FAIL); inceleme: iki bağımsız tur, on kusur bulundu, hepsi düzeltildi; son dört düzeltme testle doğrulandı"
+    },
+    {
+      "no": "011",
+      "file": "docs/sprint-011.md",
+      "status": "open",
+      "openedAt": "2026-12-25T23:38:18",
+      "strategy": "develop-master"
     }
   ]
 }
