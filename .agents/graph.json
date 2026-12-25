@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 67,
+  "queueLastId": 69,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -757,6 +757,20 @@
       "type": "queue",
       "title": "committer: makine kaydı yoksa global insan kimliğini otomatik kaydet; queue add --file toplu içe aktarım",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-068",
+      "type": "queue",
+      "title": "[P2] profil hijyeni: 18 capability alani kararsiz + SessionStart hook kaydi + first-release siniri + sistem-analiz skill kaydi (kapat denetimi bulgulari, kullanici kararlari gerekir)",
+      "status": "dropped",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-069",
+      "type": "queue",
+      "title": "profil hijyeni: 18 capability alani kararsiz + SessionStart hook kaydi + first-release siniri + sistem-analiz skill kaydi (kapat denetimi bulgulari, kullanici kararlari gerekir)",
+      "status": "queued",
       "path": ".agents/queue.md"
     },
     {
