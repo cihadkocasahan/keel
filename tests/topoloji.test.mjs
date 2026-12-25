@@ -104,3 +104,25 @@ test('komut tablosu eski bayrağı tek başına okumaz: normalizeOpts onu yeni a
   }
   assert.deepEqual(bad, []);
 });
+
+test('hook\'lar Keel kopyasının bildiği adla çağırır: takma ad katmanı yoksa eski adlar', () => withTmp((d) => {
+  const root = path.join(d, 'p');
+  const bin = path.join(root, '.agents/bin');
+  mkdirSync(path.join(bin, 'lib'), { recursive: true });
+  // Yerine geçen CLI (committer): çağrıldığı komutu yazar, başka iş yapmaz.
+  writeFileSync(path.join(bin, 'keel.mjs'), "// committer\nimport { appendFileSync } from 'node:fs';\nappendFileSync(process.env.KEEL_IZ, `${process.argv[2]} ${process.argv[3]}\\n`);\n");
+  writeFileSync(path.join(bin, 'lib/adim.mjs'), '');
+  const iz = path.join(d, 'iz.txt');
+  const git = (...a) => { const r = spawnSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@local', '-c', `core.hooksPath=${path.join(keel, '.githooks').replace(/\\/g, '/')}`, ...a], { encoding: 'utf8', env: { ...process.env, KEEL_IZ: iz } }); assert.equal(r.status, 0, r.stdout + r.stderr); };
+  git('init', '-q');
+  git('init', '-q', '--bare', path.join(d, 'r.git'));
+  const calls = (n) => {
+    writeFileSync(iz, '');
+    writeFileSync(path.join(root, 'a.txt'), n);
+    git('add', '-A'); git('commit', '-q', '-m', 'docs: a'); git('push', '-q', path.join(d, 'r.git'), 'HEAD:refs/heads/x');
+    return readFileSync(iz, 'utf8').split('\n').filter((l) => /^(step|adim) /.test(l));
+  };
+  assert.deepEqual(calls('eski'), ['adim commit-oncesi', 'adim commit-msg', 'adim push-oncesi']);
+  writeFileSync(path.join(bin, 'lib/aliases.mjs'), '');
+  assert.deepEqual(calls('yeni'), ['step pre-commit', 'step commit-msg', 'step pre-push']);
+}));

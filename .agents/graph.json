@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 57,
+  "queueLastId": 58,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -687,6 +687,13 @@
       "type": "queue",
       "title": "Keel komut adlari Ingilizce'ye cevrilsin (kapat->close-session vb.); geriye uyum alias + payload + testler + skill metinleri",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-058",
+      "type": "queue",
+      "title": "Hook ve kapı incelemesinin bulgularını düzelt",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {

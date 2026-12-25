@@ -49,3 +49,13 @@
 - **Sohbet:** 2c085565 · 2026-12-25 06:16
 - **Sonuç:** Topoloji ve iş akışı denetlendi; bozulan dosya alanları, hook günlüğü, step run seçeneği, iletiler ve belge bağları düzeltildi; topoloji testi eklendi
 - **Kanıt:** 5e7bd27; 97 iş 394 test 0 kırmızı; verify --strict 0 FAIL 0 WARN; flow, alignment, conform, mcp-smoke TAMAM
+
+## T-20261225-04 · açık
+
+- **Tarih:** 2026-12-25
+- **Söylenen:** Üçünü de düzelt
+- **Anlaşılan:** İncelemenin üç bulgusu: checkpoint --dry-run test kanıtını göstersin, yeni hook eski Keel kopyasında çalışsın, bir projede core.hooksPath ayarlansın; gönderme yok
+- **Plan:** checkpoint.mjs ve üç hook düzeltilir, test eklenir, bir projede git config yazılır
+- **Bitti ölçütü:** testler yeşil, verify 0 FAIL, bir projede hook koşuyor
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 2c085565 · 2026-12-25 11:09

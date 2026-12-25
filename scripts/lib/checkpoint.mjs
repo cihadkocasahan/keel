@@ -439,13 +439,7 @@ export async function checkpoint(keelRoot, o, log = console.log) {
       const staged = [...new Set(selected)].sort();
       if (!staged.length) { log('  değişiklik yok — commit atılmadı.'); throw new Exit(0); }
       log(`  dosya  : ${staged.length}`);
-      if (o.dryRun) {
-        for (const f of staged.slice(0, 20)) log('    ' + f);
-        log('  DRY-RUN: sahne ve commit değişmedi.');
-        throw new Exit(0);
-      }
-
-      // Committer guard (ADR 0034): ajan kimliği/eksik kimlik makine kaydıyla düzeltilir; çözülemezse commit yok.
+      // Boyut ve test kapıları yalnız okur: önizleme gerçek koşuyla aynı sonucu versin diye --dry-run'dan önce koşar.
       const type = (/^([a-z]+)(\([^)]*\))?!?:/.exec(message) ?? [])[1] ?? '';
       if (enforce && !o.internal && (o.trivial || (!talimat.length && !o.milestone && needsSizeCheck(message)))) {
         const big = trivialProblem(target, { files: staged, upkeep: !o.trivial });
@@ -465,6 +459,13 @@ export async function checkpoint(keelRoot, o, log = console.log) {
         if (risk.duzey === 'yüksek') log(`  risk   : yüksek (${risk.neden}) — yazan dışında biri incelesin; sürüm bunu ister`);
       }
 
+      if (o.dryRun) {
+        for (const f of staged.slice(0, 20)) log('    ' + f);
+        log('  DRY-RUN: sahne ve commit değişmedi.');
+        throw new Exit(0);
+      }
+
+      // Committer guard (ADR 0034): ajan kimliği/eksik kimlik makine kaydıyla düzeltilir; çözülemezse commit yok.
       const who = guardCommitter(target, { log });
       if (!who.ok) { log(`CHECKPOINT: FAIL — ${who.problem}`); throw new Exit(1); }
 

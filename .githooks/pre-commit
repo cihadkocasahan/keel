@@ -61,7 +61,10 @@ fi
 #    --check gerekiyorsa makine kaydiyla duzeltir; cozulemezse commit durur.
 #    Acil gecis: KEEL_ALLOW_AGENT_COMMITTER=1. Node yoksa ya da eski Keel kopyasinda komut yoksa atlanir.
 if [ -n "$CLI" ] && command -v node >/dev/null 2>&1 && grep -q 'committer' "$CLI"; then
-    if [ -f "$BIN/lib/adim.mjs" ]; then node "$CLI" step pre-commit --root "$ROOT" || exit 1
+    if [ -f "$BIN/lib/adim.mjs" ]; then
+        # Hook ile Keel kopyasi ayni surumde olmayabilir (0.52.0 ve oncesi yalniz eski adlari bilir).
+        if [ -f "$BIN/lib/aliases.mjs" ]; then set -- step pre-commit; else set -- adim commit-oncesi; fi
+        node "$CLI" "$@" --root "$ROOT" || exit 1
     else node "$CLI" committer --check --root "$ROOT" || exit 1; fi
 fi
 

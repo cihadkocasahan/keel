@@ -26,7 +26,9 @@ fi
 for d in .agents/bin scripts; do
     if [ -f "$d/lib/adim.mjs" ]; then
         CLI="$d/keel.mjs"; [ -f "$CLI" ] || CLI="$d/kit.mjs"
-        refs | node "$CLI" step pre-push "$1" "$2" --root "$ROOT" || exit 1
+        # Hook ile Keel kopyasi ayni surumde olmayabilir (0.52.0 ve oncesi yalniz eski adlari bilir).
+        if [ -f "$d/lib/aliases.mjs" ]; then STEP=step; GATE=pre-push; else STEP=adim; GATE=push-oncesi; fi
+        refs | node "$CLI" "$STEP" "$GATE" "$1" "$2" --root "$ROOT" || exit 1
         break
     fi
 done

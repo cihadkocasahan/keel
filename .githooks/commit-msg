@@ -18,7 +18,9 @@ for d in .agents/bin scripts; do
 done
 if [ -n "$BIN" ] && command -v node >/dev/null 2>&1; then
     CLI="$BIN/keel.mjs"; [ -f "$CLI" ] || CLI="$BIN/kit.mjs"
-    node "$CLI" step commit-msg "$MSG" --root "$(git rev-parse --show-toplevel)" || exit 1
+    # Hook ile Keel kopyasi ayni surumde olmayabilir (0.52.0 ve oncesi yalniz eski adlari bilir).
+    STEP=step; [ -f "$BIN/lib/aliases.mjs" ] || STEP=adim
+    node "$CLI" "$STEP" commit-msg "$MSG" --root "$(git rev-parse --show-toplevel)" || exit 1
 fi
 
 # Ajan imzasi/trailer'i kullanilmaz (ADR 0034): commit'i durdurur.
