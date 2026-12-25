@@ -687,21 +687,21 @@
       "type": "queue",
       "title": "Keel komut adlari Ingilizce'ye cevrilsin (kapat->close-session vb.); geriye uyum alias + payload + testler + skill metinleri",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.53.0/isler.md"
     },
     {
       "id": "Q-058",
       "type": "queue",
       "title": "Hook ve kapı incelemesinin bulgularını düzelt",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.53.0/isler.md"
     },
     {
       "id": "Q-059",
       "type": "queue",
       "title": "Bağımsız incelemenin altı bulgusunu düzelt",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.53.0/isler.md"
     },
     {
       "id": "Q-060",
@@ -777,7 +777,7 @@
       "id": "SPR-010",
       "type": "sprint",
       "title": "SPR-010 · v0.53.0 İngilizce komut adları ve kapı düzeltmeleriyle, kullanıcı onayıyla ve iki sistemde yeşil testle çıkar.",
-      "status": "open",
+      "status": "closed",
       "path": "docs/sprint-010.md"
     }
   ],

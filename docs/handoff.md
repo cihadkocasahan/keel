@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-25
-- **Son iş:** chore(release): prepare 0.53.0 and open sprint 010
+- **Son iş:** [milestone sprint-010] chore: close sprint 010
 - **Durum:** son yayın `v0.52.0`; bu iş develop'ta, yayımlanmadı, projelere dağıtılmadı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -90,6 +90,7 @@
 - 2026-12-25 — fix(init): core.hooksPath karşılaştırması `git rev-parse --show-cdup` ile (Windows 8.3 kısa ad `RUNNER~1` CI hatası); develop→master merge, GitHub CI yeşil
 - 2026-12-25 — chore: agent.config.json `sdlc.enforce` bloğu geri eklendi (kit→keel geçişinde düşmüştü); sprint-009 commit'leri T-20261224-17 kanıtına bağlandı; 0.52.0 ekosistem taraması kaydedildi; Q-057 (komut adları İngilizce) kuyruğa girdi
 - 2026-12-25 — chore(release): prepare 0.53.0 and open sprint 010
+- 2026-12-25 — [milestone sprint-010] chore: close sprint 010
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
