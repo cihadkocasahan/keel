@@ -87,5 +87,5 @@
 
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
-`node scripts/keel.mjs release` ile sürüm önerisini kullanıcıya sun; onay gelirse sprint aç, yayımla, projeleri `upgrade --dry-run` ile dene.
+İş sırası boş; v0.53.0 yayımda ve filoda (bir projenin kirli çalışma ağacı ve birinin git deposu olmaması hariç). Sıradaki iş kullanıcıyla seçilir; adaylar handoff WIP listesinde (Q-013 bayat sourceKeel, `queue done` aktif iş hatası, Q-016 ölü kod taraması).
 <!-- @end -->

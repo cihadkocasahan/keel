@@ -101,7 +101,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-`node scripts/keel.mjs release` ile sürüm önerisini kullanıcıya sun; onay gelirse sprint aç, yayımla, projeleri `upgrade --dry-run` ile dene.
+İş sırası boş; v0.53.0 yayımda ve filoda. Sıradaki iş kullanıcıyla seçilir; adaylar §2 WIP listesinde.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->
