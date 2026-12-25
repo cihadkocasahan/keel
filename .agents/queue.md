@@ -13,7 +13,6 @@
 ## Sırada
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
-- [P1] Q-062 Devin transkript kaydi: history_*.md okuyucu + .devin/hooks.v1.json · eklendi 2026-12-25
 
 ## Değerlendirilecek
 
@@ -22,4 +21,5 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-062 Devin transkript kaydi: history_*.md okuyucu + .devin/hooks.v1.json · eklendi 2026-12-25 · bitti 2026-12-25
 - [x] Q-060 v0.53.0 sürümü · eklendi 2026-12-25 · bitti 2026-12-25

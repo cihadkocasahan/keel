@@ -37,7 +37,7 @@
 - **Bitti ölçütü:** verify yesil ve commit'li
 - **Mod:** tek ajan — tek kapsam
 
-## T-20261225-09 · açık
+## T-20261225-09 · bitti
 
 - **Tarih:** 2026-12-25
 - **Söylenen:** Devin'de transkript kaydi tetiklenmiyor; Devin history_*.md okuyucusu ve .devin/hooks.v1.json SessionEnd hook'u ile otomatik kayda bagla
@@ -45,3 +45,5 @@
 - **Plan:** Devin transcript_path gondermez; SessionEnd'de APPDATA history dosyasini bul, === MESSAGE N - Role === formatini jsonl'e cevir, chatHook'a bagla
 - **Bitti ölçütü:** node --test tests/sohbet.test.mjs tests/tools.test.mjs yesil; Devin projesinde .devin/hooks.v1.json uretiliyor
 - **Mod:** tek ajan — tek kapsam
+- **Sonuç:** Devin history_*.md okuyucu + .devin/hooks.v1.json SessionEnd/SessionStart hook'u; sohbet tools/open adaptörleri; test yeşil
+- **Kanıt:** commit 1a57772; node --test tests/sohbet.test.mjs tests/tools.test.mjs tests/open.test.mjs tests/kapat.test.mjs tests/self-upgrade.test.mjs

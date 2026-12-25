@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 60,
+  "queueLastId": 62,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -707,6 +707,20 @@
       "id": "Q-060",
       "type": "queue",
       "title": "v0.53.0 sürümü",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-061",
+      "type": "queue",
+      "title": "sistem-analiz skill'i base pakete ekle",
+      "status": "active",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-062",
+      "type": "queue",
+      "title": "Devin transkript kaydi: history_*.md okuyucu + .devin/hooks.v1.json",
       "status": "done",
       "path": ".agents/queue.md"
     },
