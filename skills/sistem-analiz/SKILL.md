@@ -54,6 +54,11 @@ ve memory aynı token havuzundadır — mimari güven sınırı varsayma.
    port yanıtı ile karşılaştır; "kağıt üstünde var, gerçekte yok" raporla.
 5. **Risk kuyruğu** — E4/E5/E7 bulgularını önceliklendir (yazma yetkili
    kenarlar, untrusted→memory yolları, tek-nokta-hata kenarları).
+6. **Karar kaydı** — değerlendirme karar üretir ve karar kayda geçer:
+   `node scripts/keel.mjs decision add --class ajan --what "sistem-analiz: <hedef> → <sonuç/karar>" --scope analiz/<hedef>`.
+   Sonuç "risk yok" da olsa yazılır; kanıtsız karar `[?]` ile işaretlenir.
+   Kullanıcıyı ilgilendiren yapısal karar (mimari değişiklik, kaldırma,
+   güven sınırı gevşetme) `ajan` sınıfına girmez — kullanıcıya sorulur.
 
 ## Ara model (JSONL)
 
@@ -81,4 +86,5 @@ al, LLM'e kaynağın kendisi yaptırma.**
 Her analiz şu başlıklarla raporlanır: Bağlam (E0) → Topoloji (E1) →
 Akış senaryoları (E2, istemci türü başına ayrı) → Sözleşmeler (E3) →
 Güven haritası (E4) → Veri sınıfı (E5) → Yaşam döngüsü (E6) →
-Hata haritası (E7) → Sürüm matrisi (E8) → Risk kuyruğu.
+Hata haritası (E7) → Sürüm matrisi (E8) → Risk kuyruğu → Karar
+(`decision add` kaydı; K-NNN kimliği raporda anılır).
