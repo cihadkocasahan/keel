@@ -1,0 +1,25 @@
+{
+  "SessionStart": [
+    {
+      "matcher": "startup|resume|clear|compact",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node scripts/keel.mjs open --hook",
+          "timeout": 60
+        }
+      ]
+    }
+  ],
+  "SessionEnd": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node scripts/keel.mjs sohbet hook",
+          "timeout": 10
+        }
+      ]
+    }
+  ]
+}
