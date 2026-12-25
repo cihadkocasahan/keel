@@ -172,9 +172,28 @@
     {
       "no": "011",
       "file": "docs/sprint-011.md",
-      "status": "open",
+      "status": "closed",
       "openedAt": "2026-12-25T23:38:18",
-      "strategy": "develop-master"
+      "strategy": "develop-master",
+      "closedAt": "2026-12-26T02:30:21",
+      "gates": [
+        {
+          "gate": "npm test",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs doc-check",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs verify --strict",
+          "ok": true
+        },
+        {
+          "gate": "verify --strict",
+          "ok": true
+        }
+      ]
     }
   ]
 }

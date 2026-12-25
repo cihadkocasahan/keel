@@ -847,7 +847,7 @@
       "id": "SPR-011",
       "type": "sprint",
       "title": "SPR-011 · Sistem-analiz (K-013) bulguları kapanır: paket metadatası düzeltilir, MCP hata zarfı netleşir, Devin ham döküm riski dokümante edilir, hook sürüm karışımı test edilir.",
-      "status": "open",
+      "status": "closed",
       "path": "docs/sprint-011.md"
     }
   ],
