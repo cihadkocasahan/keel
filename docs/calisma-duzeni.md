@@ -33,7 +33,7 @@ Yeni projelerde kapılar açıktır (`agent.config.json` → `sdlc.enforce`). Ta
 | CHANGELOG ve kullanıcı belgesi | checkpoint, commit-msg, kapanış | `--no-docs "<neden>"` |
 | Günlük iş sürüm dalına gitmez | checkpoint, commit-msg | sürümde `--milestone` |
 | Sürüm: onay, numara, CHANGELOG, test, CI ve yükseltme beyanı; yüksek riskte inceleme | `sprint close`; onaysız etiket kapanışta | yok |
-| Commit kimliği: ajan adı, eksik ya da kayıtlı kimlikten farklı ad geçmez; farklı adı yalnız kullanıcı onaylar (`committer --approve --by <kullanıcı>`) | pre-commit, commit-msg, checkpoint | yok |
+| Commit kimliği: ajan adı, eksik ya da kayıtlı kimlikten farklı ad geçmez; farklı adı yalnız kullanıcı onaylar (`committer --approve --by <kullanıcı>`). Makine kaydı yoksa genel git config'deki insan kimliği ilk checkpoint'te kendiliğinden kayda işlenir; ajan kimliği asla kayda geçmez | pre-commit, commit-msg, checkpoint | yok |
 | Sır: bilinen anahtar biçimleri (GitHub, OpenAI, Anthropic, AWS, Google, GitLab, npm, Slack, Stripe, JWT, NATS) ve özel anahtar başlığı; düz parolayı tanımaz | pre-commit, `git merge`'de commit-msg, gönderilecek her commit için pre-push | örnek değerde satıra `gitleaks:allow` |
 | Ortak dal (`master`, `develop`, `main`): uzakta bizde olmayan commit varken gönderilmez, uzaktan silinmez. Kişisel dal serbesttir. Projenin kendi push adımı (ör. Git LFS) `.githooks/pre-push.local` dosyasında çalışır (satır sonu LF olmalı) | pre-push | yok |
 | Seçimler kayıtlı ve uygulanmış | kapanış, sürüm | `--allow-open "<neden>"` |
@@ -42,7 +42,9 @@ Gerekçeler commit gövdesine yazılır, sonradan bulunabilir. Kod şunları öl
 
 ## İş birimi
 
-Checkpoint aktif işi ve açık sprint'i commit gövdesine kendisi yazar (`Work: Q-007, SPR-002`); başka işe bağlamak için `--work Q-NNN`. Düz `git commit` atarken bu satırı sen yazarsın. Küçük düzeltme sprint istemez, sıradaki bir kayıt yeter. Kaydı kapatan commit (defter dosyası içindeyse), birleştirme, geri alma ve `--amend` durmaz.
+Checkpoint aktif işi ve açık sprint'i commit gövdesine kendisi yazar (`Work: Q-007, SPR-002`); başka işe bağlamak için `--work Q-NNN`. Düz `git commit` atarken bu satırı sen yazarsın. Küçük düzeltme sprint istemez, sıradaki bir kayıt yeter.
+
+Birden çok işi tek seferde sıraya almak için `queue add --file <dosya>` kullanılır: dosyada satır başına bir iş yazılır, `[Pn]` öneki o satırın önceliğini belirler, `#` ile başlayan ve boş satırlar atlanır, tekrarlar tekilleşir. Analiz ya da tarama çıktısındaki risk listesi bu yolla tek komutta kuyruğa girer. Kaydı kapatan commit (defter dosyası içindeyse), birleştirme, geri alma ve `--amend` durmaz.
 
 ## Sürüm
 

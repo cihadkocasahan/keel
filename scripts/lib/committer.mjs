@@ -151,12 +151,25 @@ export function applyCommitter(root, who) {
   git(root, ['config', 'user.email', who.email]);
 }
 
+// Makine kaydı yoksa ve kimlik genel git config'ten insan olarak çözülüyorsa kayda geçir:
+// yabancı-kimlik denetimi (foreignIdentity) makine kaydı olmadan çalışamaz; ilk checkpoint
+// kaydı bir kez kendisi kurar. Yalnız okunan global config'den yazma yapılır, davranış değişmez.
+export function ensureMachineCommitter(root, { env = process.env, log = () => {} } = {}) {
+  if (machineCommitter({ env })) return null;
+  const who = resolveCommitter(root, { env });
+  if (!who || who.source !== 'global') return null;
+  saveMachineCommitter(who, { env });
+  log(`  committer: makine kaydı yoktu; genel git kimliği ${who.name} <${who.email}> kaydedildi`);
+  return who;
+}
+
 // checkpoint kapısı: etkin kimlik ajan/eksikse makine kimliğiyle düzeltir; çözülemezse problem döner.
 // KEEL_ALLOW_AGENT_COMMITTER=1 acil durum kaçışıdır (hook ve kapı saymaz).
 export function guardCommitter(root, { env = process.env, log = () => {} } = {}) {
   if (env.KEEL_ALLOW_AGENT_COMMITTER) return { ok: true, waived: true };
   const st = committerStatus(root, { env });
   if (st.ok) {
+    ensureMachineCommitter(root, { env, log });
     const foreign = foreignIdentity(root, { env });
     return foreign ? { ok: false, foreign, status: st, problem: foreignProblem(foreign) } : { ok: true, status: st };
   }
@@ -181,7 +194,7 @@ export function guardCommitter(root, { env = process.env, log = () => {} } = {})
 export function committerForBootstrap(root, { env = process.env, log = () => {} } = {}) {
   const st = committerStatus(root, { env });
   // Yeni depo: genel git ayarı başkasınınsa kayıtlı kimlik yazılır, ilk commit kapıda kalmaz.
-  if (st.ok && !foreignIdentity(root, { env })) return { args: [], env: {} };
+  if (st.ok && !foreignIdentity(root, { env })) { ensureMachineCommitter(root, { env, log }); return { args: [], env: {} }; }
   if (!st.envAgent) {
     const who = resolveCommitter(root, { env });
     if (who) {

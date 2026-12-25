@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Düzeltme — commit kimliği:** makine kaydı olmayan bir makinede genel git config'deki insan kimliği ilk checkpoint'te kendiliğinden makine kaydına işlenir; önceden `committer --name` koşulmadıkça yabancı-kimlik denetimi kapalı kalıyordu. Ajan kimliği asla kayda geçmez. (T-20261225-10, Q-067)
+- **Yeni — kuyruk toplu içe aktarım:** `queue add --file <yol>` satır başına bir iş ekler (`[Pn]` öneki, `#`/boş satır atlanır, tekrar tekilleşir); sprint kapanış analizindeki risk kuyruğu tek komutla sıraya girer. (T-20261225-10, Q-067)
 - **Yeni — Devin sohbet kaydı:** Devin hook yükü `transcript_path` göndermez; SessionEnd'de `%APPDATA%/devin/cli/summaries/history_*.md` bulunur, `=== MESSAGE N - Role ===` biçimi jsonl'e çevrilip `sohbet hook`'a akar. Devin projelerine `.devin/hooks.v1.json` (SessionStart + SessionEnd) yazılır; `chat: otomatik`. Devin SessionStart hook'u bağlamı JSON `hookSpecificOutput` ile ister, `open --hook` bu biçimde yanıtlar. (T-20261225-09)
 - **Yeni skill — sistem-analiz (base paketi):** bilinmeyen ajan/sistem mimarisini E0-E8 eksen taksonomisiyle (zoom, topoloji, akış, sözleşme, güven sınırı, veri sınıfı, yaşam döngüsü, hata, sürüm) analiz eder; `scripts/analiz.py` dizini tarayıp normalize nodes/edges JSONL üretir (plugin/skill/app/mcp-server/deployment düğümleri). Her projeye default dağıtılır. (T-20261225-08, Q-061)
 

@@ -9,6 +9,7 @@
 //
 //   node <bin>/keel.mjs queue [list] [--json]
 //   node <bin>/keel.mjs queue add "<iş>" [--p P0|P1|P2] [--later] [--note "<not>"] [--refs "ADR-0029,SPR-003"]
+//   node <bin>/keel.mjs queue add --file <yol> [--p P1]   satır başına bir iş; "[Pn]" öneki satırı ezer, # ve boş satır atlanır
 //   node <bin>/keel.mjs queue link <n|aktif> <kimlik...> [--clear]   işe bağ ekler (--clear: önce siler)
 //   node <bin>/keel.mjs queue start [<n>] [--force]
 //   node <bin>/keel.mjs queue done [<n>] [--note "<not>"]
@@ -289,7 +290,7 @@ function nextHint(q, bin, log) {
   log(`Önce sırayı mevcut duruma göre gözden geçir (bağımlılık, engel, yeni bilgi)${later ? `; değerlendirilecek ${later} iş var` : ''}, sonra: node ${bin}/keel.mjs queue start`);
 }
 
-export function runQueueCli({ root, _ = [], p, later = false, note, refs, clear = false, force = false, json = false, dryRun = false, log = console.log, err = console.error } = {}) {
+export function runQueueCli({ root, _ = [], p, later = false, note, refs, clear = false, force = false, json = false, dryRun = false, file = '', log = console.log, err = console.error } = {}) {
   const [cmd = 'list', ...args] = _.map(String);
   const bin = binOf(root);
   const q = loadQueue(root);
@@ -304,6 +305,31 @@ export function runQueueCli({ root, _ = [], p, later = false, note, refs, clear 
       return 0;
     }
     case 'add': {
+      // --file <yol>: satır başına bir iş; isteğe bağlı "[Pn]" öneki, boş/# satır atlanır.
+      // Analiz/inceleme çıktılarını tek komutla kuyruğa almak için (ör. risk kuyruğu).
+      if (file && file !== true) {
+        const fp = path.resolve(String(file));
+        if (!existsSync(fp)) { err(`queue add: dosya yok: ${fp}`); return 2; }
+        const defPrio = later ? '?' : p && p !== true ? String(p).toUpperCase() : 'P1';
+        if (![...PRIOS, '?'].includes(defPrio)) { err(`queue add: öncelik P0, P1, P2 ya da ? olmalı (${defPrio})`); return 2; }
+        let added = 0, dup = 0, skipped = 0;
+        for (const raw of readFileSync(fp, 'utf8').split(/\r?\n/)) {
+          const line = raw.trim();
+          if (!line || line.startsWith('#')) { skipped++; continue; }
+          const m = /^\[(P[0-2]|\?)\]\s*(.+)$/.exec(line);
+          const prio = m ? m[1] : defPrio;
+          const text = clean(m ? m[2] : line);
+          if (!text) { skipped++; continue; }
+          const r = addItem(q, text, { prio, note: noteStr, refs: refs && refs !== true ? String(refs) : '' });
+          if (r.error) { err(`queue add: ${r.error} — satır: ${line.slice(0, 60)}`); return 2; }
+          if (r.duplicate) { dup++; continue; }
+          added++;
+          if (!dryRun) saveQueue(root, q);
+        }
+        log(`dosyadan eklendi: ${added} iş${dup ? `, ${dup} zaten kayıtlı` : ''}${skipped ? `, ${skipped} satır atlandı` : ''} (${fp})`);
+        if (q.sections['Aktif'].items.length) log(`Aktif iş sürüyor: [${q.sections['Aktif'].items[0].prio}] ${q.sections['Aktif'].items[0].text} — bitmeden yeni işe geçme`);
+        return 0;
+      }
       const prio = later ? '?' : p && p !== true ? String(p).toUpperCase() : 'P1';
       if (![...PRIOS, '?'].includes(prio)) { err(`queue add: öncelik P0, P1, P2 ya da ? olmalı (${prio})`); return 2; }
       const r = addItem(q, args.join(' '), { prio, note: noteStr, refs: refs && refs !== true ? String(refs) : '' });

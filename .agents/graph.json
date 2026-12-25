@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 66,
+  "queueLastId": 67,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -749,6 +749,13 @@
       "id": "Q-066",
       "type": "queue",
       "title": "Hook'lar .agents/bin eski surumle calisabilir - surum karisimi davranis farki dokumante/test",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-067",
+      "type": "queue",
+      "title": "committer: makine kaydı yoksa global insan kimliğini otomatik kaydet; queue add --file toplu içe aktarım",
       "status": "queued",
       "path": ".agents/queue.md"
     },

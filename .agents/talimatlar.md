@@ -49,3 +49,12 @@
 - **Mod:** tek ajan — tek kapsam
 - **Sonuç:** Devin history_*.md okuyucu + .devin/hooks.v1.json SessionEnd/SessionStart hook'u; sohbet tools/open adaptörleri; test yeşil
 - **Kanıt:** commit 1a57772; node --test tests/sohbet.test.mjs tests/tools.test.mjs tests/open.test.mjs tests/kapat.test.mjs tests/self-upgrade.test.mjs
+
+## T-20261225-10 · açık
+
+- **Tarih:** 2026-12-25
+- **Söylenen:** committer standardizasyonu hardcoded olmadan; risk kuyrugu queue add ile otomatik siraya girsin
+- **Anlaşılan:** makine kaydi yoksa global git kimligini otomatik kaydet; queue add --file toplu ice aktarma; sprint kapanis analizi adimi
+- **Plan:** committer.mjs ensureMachineCommitter + guard/bootstrap baglantisi; queue.mjs --file; testler
+- **Bitti ölçütü:** node --test tests/committer.test.mjs tests/queue.test.mjs yesil; commit'li
+- **Mod:** tek ajan — tek kapsam
