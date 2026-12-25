@@ -2,6 +2,10 @@
 import os from 'node:os';
 import path from 'node:path';
 process.env.KEEL_CONFIG ??= path.join(os.tmpdir(), 'keel-test-config-yok', 'config.json');
+// Alt süreçler gerçek genel gitconfig'i okumasın: makine kaydı yokken ensureMachineCommitter
+// global kimliği paylaşılan sahte KEEL_CONFIG'e yazıp sonraki test dosyalarını yabancı-kimlikle bozuyordu.
+process.env.GIT_CONFIG_GLOBAL ??= path.join(os.tmpdir(), 'keel-test-config-yok', 'gitconfig-bos');
+process.env.GIT_CONFIG_NOSYSTEM ??= '1';
 // Deneme commit'i kullanıcının mem0 belleğine yazılmasın.
 process.env.KEEL_MEM0 = '0';
 // Testlerin açtığı keel.mjs süreçleri iç çağrı saysın: kökün gerçek .agentwork/bag.json dosyasına
