@@ -693,7 +693,7 @@
       "id": "Q-058",
       "type": "queue",
       "title": "Hook ve kapı incelemesinin bulgularını düzelt",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {

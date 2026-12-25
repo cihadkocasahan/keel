@@ -9,6 +9,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 - **Düzeltme — ders kapısı:** ad geçişi künyeye `sdlc.ders` yerine `sdlc.lesson` yazıyor, yeni projede ders denetimi başlamıyordu; yarım oturum izindeki `sohbet` alanı da aynı nedenle kaybolmuştu. İkisi de yayımlanmadan düzeldi. (T-20261225-03)
 - **Düzeltme — test kanıtı:** `step run -- <komut>` komutun kendi `--root`/`--path` seçeneğini Keel'in seçeneği sanıp testi başka klasörde koşabiliyor, kanıtı oraya yazıyordu; `--` sonrası artık yorumlanmaz. (T-20261225-03)
 - **Düzeltme — pre-commit günlüğü:** 0.52.0 ad geçişi geçici günlük adındaki süreç numarasını (`$$`) bozmuştu; aynı anda atılan iki commit birbirinin çıktısını ezebiliyordu. (T-20261225-03)
+- **Düzeltme — commit önizlemesi:** `checkpoint --dry-run` test kanıtı ve küçük iş boyutu kapılarını da koşar; kırmızı testle önizleme artık yeşil görünmez. (T-20261225-04)
+- **Düzeltme — hook uyumu:** hook'lar 0.52.0 ve öncesindeki Keel kopyasını eski komut adlarıyla çağırır; sürümler karıştığında commit "bilinmeyen komut" ile durmaz. (T-20261225-04)
 - **Hız — kapılar:** `step check` aynı git sorgusunu yinelemez; açtığı süreç 62'den 22'ye indi. (T-20261225-03)
 - **Düzeltme — test temizliği:** testler Windows dosyayı geç bıraktığında geçici klasörü silmeyi yeniden dener; yük altında rastgele kırmızı vermez. (T-20261225-03)
 - **İş akışı bağı:** `lifecycle.md` her adımda o adımın kapı komutunu söyler; `session-bootstrap` skill köprüsünü elle kurdurmaz. `tests/topoloji.test.mjs` belge, hook ve komut bağlarını koddan ölçer. (T-20261225-03)
