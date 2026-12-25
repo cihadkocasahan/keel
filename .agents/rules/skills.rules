@@ -24,7 +24,7 @@ rust-testing	capability	Rust test piramidi
 rust-pro-coder	capability	Rust dil yüzeyinin tamamı (kıdemli)
 skill-uretici	component	projeye keel standardıyla skill/türev/ekip üretme
 keel-akis	component	iş akışı orkestratörü: hangi durumda hangi skill
-sohbet-kaydi	component	sohbetin kayıpsız özeti ve dökümü (keel.mjs sohbet)
+sohbet-kaydi	component	sohbetin kayıpsız özeti ve dökümü (keel.mjs chat)
 checkpoint-commit	component	adım commit'i: kapılar + seçili dosyalar + milestone
 keel-upgrade	component	projeyi keelle kayıpsız hizalama (upgrade)
 docs-sync	component	kod-doküman senkronu, ADR, doc-check

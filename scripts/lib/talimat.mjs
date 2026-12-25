@@ -4,13 +4,13 @@
 // satırı bu kimliğe bağlanır. Böylece bir oturum sonradan "ne istendi, ne anlaşıldı, ne yapıldı" diye
 // denetlenebilir.
 //
-//   node <bin>/keel.mjs talimat [list] [--open] [--json]
-//   node <bin>/keel.mjs talimat add --said "<söylenen>" --understood "<anlaşılan>" --plan "<plan>" --done-when "<ölçüt>" [--session <id>]
-//   node <bin>/keel.mjs talimat duzelt <T-…> --understood "<doğrusu>"   (yanlış anlaşıldıysa; ilk anlayış silinmez)
-//   node <bin>/keel.mjs talimat done <T-…> --result "<ne yapıldı>" --evidence "<commit/CI/test>"
-//   node <bin>/keel.mjs talimat ac <T-…> --note "<neden>"   (kapalı kaydı yeniden açar; önceki sonuç düzeltme satırında kalır)
-//   node <bin>/keel.mjs talimat drop <T-…> --note "<neden>"
-//   node <bin>/keel.mjs talimat check      (0 temiz, 2 bulgu)
+//   node <bin>/keel.mjs instruction [list] [--open] [--json]
+//   node <bin>/keel.mjs instruction add --said "<söylenen>" --understood "<anlaşılan>" --plan "<plan>" --done-when "<ölçüt>" [--session <id>]
+//   node <bin>/keel.mjs instruction correct <T-…> --understood "<doğrusu>"   (yanlış anlaşıldıysa; ilk anlayış silinmez)
+//   node <bin>/keel.mjs instruction done <T-…> --result "<ne yapıldı>" --evidence "<commit/CI/test>"
+//   node <bin>/keel.mjs instruction reopen <T-…> --note "<neden>"   (kapalı kaydı yeniden açar; önceki sonuç düzeltme satırında kalır)
+//   node <bin>/keel.mjs instruction drop <T-…> --note "<neden>"
+//   node <bin>/keel.mjs instruction check      (0 temiz, 2 bulgu)
 //
 // Dosya biçimi (elle de düzenlenebilir):
 //   ## T-20261214-01 · açık
@@ -29,6 +29,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { decideMode } from './modplan.mjs';
+import { canonSub } from './aliases.mjs';
 
 export const LEDGER_PATH = '.agents/talimatlar.md';
 export const ID_RE = /\bT-\d{8}-\d{2,3}\b/g;
@@ -44,8 +45,8 @@ function header() {
   return [
     '# Talimat defteri',
     '',
-    '> Kullanıcı talimatlarının niyet kaydı. Ajan işe başlamadan önce her talimatı buraya yazar: söylenen, anlaşılan, plan ve bitti ölçütü (`keel.mjs talimat add`).',
-    '> İş bitince kayda sonuç ve kanıt eklenir (`talimat done`). Commit ve CHANGELOG satırı kimliği (`T-YYYYMMDD-NN`) taşır.',
+    '> Kullanıcı talimatlarının niyet kaydı. Ajan işe başlamadan önce her talimatı buraya yazar: söylenen, anlaşılan, plan ve bitti ölçütü (`keel.mjs instruction add`).',
+    '> İş bitince kayda sonuç ve kanıt eklenir (`instruction done`). Commit ve CHANGELOG satırı kimliği (`T-YYYYMMDD-NN`) taşır.',
     '> Söylenen alanı kullanıcının sözünün niyet aktarımıdır (kelime kelime alıntı değil); sır, token, parola ve kişisel yol yazılmaz.',
     '',
   ].join('\n');
@@ -147,7 +148,7 @@ export function unrecordedWork(root, { since = '', session = '' } = {}) {
   const n = commits?.length ?? 0;
   const d = dirty?.length ?? 0;
   if (!n && !d) return '';
-  return `${[n ? `${n} commit` : '', d ? `${d} değişen dosya` : ''].filter(Boolean).join(', ')} var ama talimat defterinde ${day} ve sonrası için kayıt yok — talimat add ile yaz (söylenen, anlaşılan)`;
+  return `${[n ? `${n} commit` : '', d ? `${d} değişen dosya` : ''].filter(Boolean).join(', ')} var ama talimat defterinde ${day} ve sonrası için kayıt yok — instruction add ile yaz (söylenen, anlaşılan)`;
 }
 
 // Kimliği metinlerde arar: CHANGELOG ve son commit mesajları.
@@ -189,7 +190,7 @@ export function talimatSummary(root) {
 }
 
 export function formatTalimatSummary(s, bin = '.agents/bin') {
-  if (!s) return `Talimat defteri: yok — işe başlamadan talimatı yaz: node ${bin}/keel.mjs talimat add --said … --understood … --plan … --done-when …`;
+  if (!s) return `Talimat defteri: yok — işe başlamadan talimatı yaz: node ${bin}/keel.mjs instruction add --said … --understood … --plan … --done-when …`;
   return `Talimat defteri: ${s.open} açık / ${s.total}${s.first ? ` (ilk: ${s.first.slice(0, 90)})` : ''}`;
 }
 
@@ -204,7 +205,8 @@ function show(entries, log) {
 }
 
 export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, session, result, evidence, note, open = false, json = false, log = console.log, err = console.error } = {}) {
-  const [cmd = 'list', id] = _.map(String);
+  const [cmd0 = 'list', id] = _.map(String);
+  const cmd = canonSub('instruction', cmd0);
   const entries = loadLedger(root);
   const str = (v) => (v === undefined || v === true ? '' : String(v));
   const find = () => { const e = entries.find((x) => x.id === id); if (e) delete e.arsiv; return e; };
@@ -215,7 +217,7 @@ export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, 
       log(`Talimat defteri (${LEDGER_PATH}${existsSync(path.join(root, LEDGER_PATH)) ? '' : ', henüz yok'})`);
       const shown = list.filter((e) => !e.arsiv || e.id === id);
       show(shown, log);
-      if (shown.length < list.length) log(`  arşivde ${list.length - shown.length} kayıt (${ARCHIVE_DIR}/<sürüm>/; tek kayıt: talimat show <T-…>)`);
+      if (shown.length < list.length) log(`  arşivde ${list.length - shown.length} kayıt (${ARCHIVE_DIR}/<sürüm>/; tek kayıt: instruction show <T-…>)`);
       return 0;
     }
     case 'add': {
@@ -224,25 +226,25 @@ export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, 
       const d = decideMode({ task: `${str(said)} ${str(understood)} ${str(plan)}`, env: process.env, root });
       const mod = `${d.effective === 'subagent' ? 'subagent' : 'tek ajan'} — ${d.reason}${d.parts.length > 1 ? ` [${d.parts.join(' | ')}]` : ''}`;
       const r = addEntry(entries, { said: str(said), understood: str(understood), plan: str(plan), doneWhen: str(doneWhen), session: str(session), mod, chat: chatRef() });
-      if (r.error) { err(`talimat add: ${r.error}`); return 2; }
+      if (r.error) { err(`instruction add: ${r.error}`); return 2; }
       saveLedger(root, entries);
-      log(`eklendi: ${r.entry.id} — commit ve CHANGELOG satırında bu kimliği an (checkpoint --talimat ${r.entry.id})`);
+      log(`eklendi: ${r.entry.id} — commit ve CHANGELOG satırında bu kimliği an (checkpoint --instruction ${r.entry.id})`);
       return 0;
     }
-    case 'duzelt': {
+    case 'correct': {
       const e = find();
-      if (!e) { err(`talimat duzelt: kayıt yok: ${id ?? '(kimlik ver)'}`); return 2; }
-      if (!str(understood)) { err('talimat duzelt: --understood "<doğru anlam>" zorunlu'); return 2; }
+      if (!e) { err(`instruction correct: kayıt yok: ${id ?? '(kimlik ver)'}`); return 2; }
+      if (!str(understood)) { err('instruction correct: --understood "<doğru anlam>" zorunlu'); return 2; }
       e.correction = [e.correction, `${today()}: ${one(understood)}`].filter(Boolean).join(' → ');
       saveLedger(root, entries);
       log(`${e.id}: düzeltme eklendi (ilk anlayış duruyor)`);
       return 0;
     }
-    case 'ac': {
+    case 'reopen': {
       const e = find();
-      if (!e) { err(`talimat ac: kayıt yok: ${id ?? '(kimlik ver)'}`); return 2; }
+      if (!e) { err(`instruction reopen: kayıt yok: ${id ?? '(kimlik ver)'}`); return 2; }
       if (e.state === 'açık') { log(`${e.id}: zaten açık`); return 0; }
-      if (!str(note)) { err('talimat ac: --note "<neden>" zorunlu; ayrı istekse yeniden açma, talimat add ile yeni kayıt yaz'); return 2; }
+      if (!str(note)) { err('instruction reopen: --note "<neden>" zorunlu; ayrı istekse yeniden açma, instruction add ile yeni kayıt yaz'); return 2; }
       e.correction = [e.correction, `${today()}: yeniden açıldı — ${one(note)} (önceki durum: ${e.state}${e.result ? `, ${e.result}` : ''}${e.evidence ? `; kanıt: ${e.evidence}` : ''})`].filter(Boolean).join(' → ');
       Object.assign(e, { state: 'açık', result: '', evidence: '' });
       saveLedger(root, entries);
@@ -251,12 +253,12 @@ export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, 
     }
     case 'done': case 'drop': {
       const e = find();
-      if (!e) { err(`talimat ${cmd}: kayıt yok: ${id ?? '(kimlik ver)'}`); return 2; }
+      if (!e) { err(`instruction ${cmd}: kayıt yok: ${id ?? '(kimlik ver)'}`); return 2; }
       if (cmd === 'done') {
-        if (!str(result) || !str(evidence)) { err('talimat done: --result ve --evidence zorunlu (ne yapıldı, kanıt: commit/CI/test)'); return 2; }
+        if (!str(result) || !str(evidence)) { err('instruction done: --result ve --evidence zorunlu (ne yapıldı, kanıt: commit/CI/test)'); return 2; }
         Object.assign(e, { state: 'bitti', result: one(result), evidence: one(evidence) });
       } else {
-        if (!str(note)) { err('talimat drop: --note "<neden>" zorunlu'); return 2; }
+        if (!str(note)) { err('instruction drop: --note "<neden>" zorunlu'); return 2; }
         Object.assign(e, { state: 'bırakıldı', result: one(note) });
       }
       saveLedger(root, entries);
@@ -269,11 +271,11 @@ export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, 
       if (json) { log(JSON.stringify({ problems: p, open: o.map((e) => e.id) }, null, 2)); return p.length ? 2 : 0; }
       for (const x of p) log(`  [TALİMAT] ${x}`);
       if (o.length) log(`  açık: ${o.map((e) => e.id).join(', ')}`);
-      log(p.length ? `talimat check: ${p.length} bulgu` : 'talimat check: TAMAM');
+      log(p.length ? `instruction check: ${p.length} bulgu` : 'instruction check: TAMAM');
       return p.length ? 2 : 0;
     }
     default:
-      err(`talimat: bilinmeyen alt komut: ${cmd} (list | add | duzelt | ac | done | drop | check)`);
+      err(`instruction: bilinmeyen alt komut: ${cmd} (list | show | add | correct | reopen | done | drop | check)`);
       return 2;
   }
 }

@@ -53,6 +53,7 @@
       ".agents/bin/lib/adim.mjs": "scripts/lib/adim.mjs",
       ".agents/bin/lib/sohbet.mjs": "scripts/lib/sohbet.mjs",
       ".agents/bin/lib/baglar.mjs": "scripts/lib/baglar.mjs",
+      ".agents/bin/lib/aliases.mjs": "scripts/lib/aliases.mjs",
       ".agents/bin/lib/kimlik.mjs": "scripts/lib/kimlik.mjs",
       ".agents/bin/lib/ders.mjs": "scripts/lib/ders.mjs",
       ".agents/bin/lib/araclar.mjs": "scripts/lib/araclar.mjs",

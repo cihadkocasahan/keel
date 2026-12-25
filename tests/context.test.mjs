@@ -13,7 +13,7 @@ const cli = (root, ...args) => spawnSync(process.execPath, [path.join(root, '.ag
 
 function withTemp(fn) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'keel-context-'));
-  try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
+  try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
 test('lite projede open temiz döner; ekip, skill ve git satırları yazılır', () => withTemp((tmp) => {

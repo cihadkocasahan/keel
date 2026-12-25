@@ -93,6 +93,12 @@ test('sohbet hook\'ları: arka planda, bir kez kurulur, kullanıcının hook\'u 
   assert.equal(PreCompact[0].hooks[0].async, true);
   assert.equal(SessionEnd[0].hooks[0].timeout, 10);
   assert.equal(chatLevel(root, 'claude-code'), 'otomatik');
+  const twice = json(file);
+  twice.hooks.Stop.push({ hooks: [{ type: 'command', command: 'node scripts/keel.mjs chat hook' }, { type: 'command', command: 'echo iki' }] }, { hooks: [{ type: 'command', command: 'node scripts/keel.mjs chat hook' }] });
+  writeFileSync(file, JSON.stringify(twice));
+  assert.ok(ensureChatHooks(root, '.claude/settings.json'));
+  assert.deepEqual(json(file).hooks.Stop.flatMap((g) => g.hooks.map((h) => h.command)), ['echo bitti', 'node "${CLAUDE_PROJECT_DIR}/scripts/keel.mjs" sohbet hook', 'echo iki'], 'yinelenen kalkar, kullanıcınınki kalır');
+  assert.equal(ensureChatHooks(root, '.claude/settings.json'), null);
   assert.equal(chatLevel(root, 'kiro'), 'hatırlatmalı');
 }));
 

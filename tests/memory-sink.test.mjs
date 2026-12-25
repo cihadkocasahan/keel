@@ -12,7 +12,7 @@ const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function withTemp(fn) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'keel-mem-'));
-  return Promise.resolve(fn(dir)).finally(() => rmSync(dir, { recursive: true, force: true }));
+  return Promise.resolve(fn(dir)).finally(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 }
 
 test('yerel not her zaman yazılır; MCP başarılıysa REST denenmez', () => withTemp(async (root) => {

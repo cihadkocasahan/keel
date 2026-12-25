@@ -20,7 +20,7 @@ const git = (cwd, ...args) => spawnSync('git', ['-C', cwd, '-c', 'user.name=t', 
 
 function withTemp(fn) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'keel-init-'));
-  try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
+  try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
 test('yeni lite proje: keel dosyaları, künye, kilit, ekip ve denetim', () => withTemp((tmp) => {

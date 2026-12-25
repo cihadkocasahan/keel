@@ -14,7 +14,7 @@ const cli = path.join(keel, 'scripts/kit.mjs');
 
 function withTemp(fn) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'keel-kesif-'));
-  try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
+  try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 const write = (root, rel, text) => { const p = path.join(root, rel); mkdirSync(path.dirname(p), { recursive: true }); writeFileSync(p, text); };
 const project = (root, { team = false, workflow = true } = {}) => {
@@ -41,7 +41,7 @@ test('tarama: ekip tanımlıysa team önerisi yok; workflow yoksa da yok', () =>
   assert.equal(scanProject(root, { env: {} }).suggestions.filter((s) => s.kind === 'team').length, 0);
   const bare = mkdtempSync(path.join(os.tmpdir(), 'keel-kesif-'));
   try { assert.equal(scanProject(bare, { env: {} }).suggestions.length, 0, 'kanıtsız dizin sessiz'); }
-  finally { rmSync(bare, { recursive: true, force: true }); }
+  finally { rmSync(bare, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }));
 
 test('runKesif: capabilities + kuyruk önerisi yazar, ikinci tarama dedup', () => withTemp((root) => {

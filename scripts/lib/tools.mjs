@@ -87,7 +87,8 @@ export function ensureSessionHook(root, rel, { dryRun = false } = {}) {
 }
 
 // Sohbet kaydı hook'ları (ADR 0042). Çalışma klasörü oturumda değişebilir: Claude Code proje kökünü kendisi verir.
-const CHAT_MARK = /keel\.mjs["']?\s+sohbet\s+hook\b/;
+// Araç ayarı ile Keel kopyası aynı sürümde olmayabilir: `sohbet hook` adını 0.52.0 ve öncesi de bilir, `chat hook` adını bilmez.
+const CHAT_MARK = /keel\.mjs["']?\s+(?:sohbet|chat)\s+hook\b/;
 const CHAT_HOOKS = {
   '.claude/settings.json': { cmd: (bin) => `node "\${CLAUDE_PROJECT_DIR}/${bin}/keel.mjs" sohbet hook`, end: 10 },
   '.codex/hooks.json': { cmd: (bin) => `node ${bin}/keel.mjs sohbet hook`, end: 3 }, // Codex SessionEnd üst sınırı 3 sn
@@ -104,7 +105,14 @@ export function ensureChatHooks(root, rel, { dryRun = false } = {}) {
   let changed = false;
   for (const event of ['Stop', 'PreCompact', 'SessionEnd']) {
     const groups = Array.isArray(hooks[event]) ? hooks[event] : (hooks[event] = []);
-    const mine = groups.flatMap((g) => (Array.isArray(g?.hooks) ? g.hooks : [])).find((h) => CHAT_MARK.test(String(h?.command ?? '')));
+    const isMine = (h) => CHAT_MARK.test(String(h?.command ?? ''));
+    const mine = groups.flatMap((g) => (Array.isArray(g?.hooks) ? g.hooks : [])).find(isMine);
+    // Aynı olayda ikinci sohbet hook'u dökümü iki kez yazar: ilki kalır, kullanıcının öteki hook'larına dokunulmaz.
+    const extra = (h) => isMine(h) && h !== mine;
+    if (groups.some((g) => Array.isArray(g?.hooks) && g.hooks.some(extra))) {
+      hooks[event] = groups.map((g) => (Array.isArray(g?.hooks) && g.hooks.some(extra) ? { ...g, hooks: g.hooks.filter((h) => !extra(h)) } : g)).filter((g) => !Array.isArray(g?.hooks) || g.hooks.length);
+      changed = true;
+    }
     if (mine) { if (mine.command !== command) { mine.command = command; changed = true; } continue; }
     groups.push({ hooks: [event === 'SessionEnd' ? { type: 'command', command, timeout: spec.end } : { type: 'command', command, async: true, timeout: 60 }] });
     changed = true;

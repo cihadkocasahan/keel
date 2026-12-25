@@ -1,14 +1,14 @@
 // adim.mjs — adım ve seçim denetimi (ADR 0037): Keel’in her adımı ve her seçimi tek listede; hangisi kapıyla
 // zorlanıyor, hangisi yalnız uyarıyor, hangisi ajanın beyanına dayanıyor ve şu an durumu ne.
 //
-//   node <bin>/keel.mjs adim [list] [--json]         bütün adımlar ve seçim kırılımları
-//   node <bin>/keel.mjs adim check                   yalnız eksikler (0 temiz, 2 eksik var)
-//   node <bin>/keel.mjs adim onayla <seçim|hepsi> --by user|agent [--note "<neden>"]
-//   node <bin>/keel.mjs adim uygula                  modun rol ve kapılarını project-workflow.json'a işler
-//   node <bin>/keel.mjs adim kos -- <komut>          test/derleme komutunu koşar, sonucunu kanıt olarak yazar
-//   node <bin>/keel.mjs adim gizli [gecmis]          paylaşılan depoda proje adı, kişisel bilgi, yerel yol taraması
-//   node <bin>/keel.mjs adim devral --note "<…>"      kapatılmamış önceki oturumu sahiplenir
-//   node <bin>/keel.mjs adim commit-oncesi | commit-msg <dosya> | push-oncesi <uzak>   git hook'larının tek girişi
+//   node <bin>/keel.mjs step [list] [--json]         bütün adımlar ve seçim kırılımları
+//   node <bin>/keel.mjs step check                   yalnız eksikler (0 temiz, 2 eksik var)
+//   node <bin>/keel.mjs step approve <seçim|hepsi> --by user|agent [--note "<neden>"]
+//   node <bin>/keel.mjs step apply                   modun rol ve kapılarını project-workflow.json'a işler
+//   node <bin>/keel.mjs step run -- <komut>          test/derleme komutunu koşar, sonucunu kanıt olarak yazar
+//   node <bin>/keel.mjs step secrets [history]           paylaşılan depoda proje adı, kişisel bilgi, yerel yol taraması
+//   node <bin>/keel.mjs step takeover --note "<…>"       kapatılmamış önceki oturumu sahiplenir
+//   node <bin>/keel.mjs step pre-commit | commit-msg <dosya> | pre-push <uzak>   git hook'larının tek girişi
 //
 // Zorlayan yerler: checkpoint (açılış, talimat, dal, test kanıtı), commit-msg hook'u (talimat, dal, imza),
 // session end / context close / sürüm kapanışı (closeProblems). Kapılar künyede `sdlc.enforce: true` iken çalışır.
@@ -35,6 +35,7 @@ import { openTraces } from './ders.mjs';
 import { loadLedger, openEntries, unrecordedWork } from './talimat.mjs';
 import { beforeSince, binRel, findKeel, isKeelRoot, isoLocal } from './util.mjs';
 import { workPath } from './workspace.mjs';
+import { canonSub } from './aliases.mjs';
 
 const OPEN_HOURS = 24;
 const WORKFLOW = '.agents/project-workflow.json';
@@ -81,7 +82,7 @@ export function unfinishedProblem(root) {
 export function testProblem(root, codeFiles) {
   if (!codeFiles.length) return '';
   const k = readStamp(root).kanit;
-  const how = `node ${binRel(root)}/keel.mjs adim kos -- <test ya da derleme komutu> (gerçekten test yoksa checkpoint --no-tests "<neden>")`;
+  const how = `node ${binRel(root)}/keel.mjs step run -- <test ya da derleme komutu> (gerçekten test yoksa checkpoint --no-tests "<neden>")`;
   if (!k) return `test: bu değişiklik için koşulmuş test kanıtı yok — ${how}`;
   if (k.cikis !== 0) return `test: son koşu kırmızı (${k.komut} → ${k.cikis}) — düzelt, yeniden koş`;
   const t = Date.parse(k.bitis);
@@ -112,7 +113,7 @@ export function choices(root, { keelRoot = null } = {}) {
     else if (c.by !== 'user') durum = 'ajan';
     const note = bad || unapplied || (durum === 'onaysiz' ? (declared ? 'kim seçti kayıtlı değil' : 'seçilmemiş, varsayılan ya da algılanan kullanılıyor')
       : durum === 'degismis' ? `onaylanan ${c.deger}, şimdiki ${value}` : durum === 'ajan' ? 'ajan seçti, kullanıcıya sun' : '');
-    rows.push({ id, deger: value, durum, not: note, duzelt: durum === 'tamam' ? '' : (bad || unapplied) ? fix : `${bin} adim onayla ${id} --by user|agent` });
+    rows.push({ id, deger: value, durum, not: note, duzelt: durum === 'tamam' ? '' : (bad || unapplied) ? fix : `${bin} step approve ${id} --by user|agent` });
   };
 
   const sdlc = card.sdlc?.enforce;
@@ -140,8 +141,8 @@ export function choices(root, { keelRoot = null } = {}) {
   if (m.mode) {
     const wf = json(path.join(root, WORKFLOW));
     for (const p of m.mode.packs ?? []) part(`mod.paket.${p}`, p, card.profile === 'full' || (packs ?? []).includes(p) || skipped.includes(p), 'modun paketi projede yok', `${bin} packs --add ${p}`);
-    for (const r of m.mode.roles ?? []) part(`mod.rol.${r.id}`, r.id, !!wf?.roles?.includes(r.id), `rol ${WORKFLOW} içinde yok`, `${bin} adim uygula`);
-    for (const g of m.mode.gates ?? []) part(`mod.kapi.${g.id}`, g.stage, !!wf?.gates?.some((x) => x.id === `mode-${g.id}`), `kapı ${WORKFLOW} içinde yok`, `${bin} adim uygula`);
+    for (const r of m.mode.roles ?? []) part(`mod.rol.${r.id}`, r.id, !!wf?.roles?.includes(r.id), `rol ${WORKFLOW} içinde yok`, `${bin} step apply`);
+    for (const g of m.mode.gates ?? []) part(`mod.kapi.${g.id}`, g.stage, !!wf?.gates?.some((x) => x.id === `mode-${g.id}`), `kapı ${WORKFLOW} içinde yok`, `${bin} step apply`);
     // Modun doküman maddeleri çoğunlukla konu adıdır; yalnız dosya yolu olan ölçülebilir.
     for (const d of m.mode.docs ?? []) {
       const measurable = /[/\\]|\.[a-z]{2,4}$/i.test(d);
@@ -215,22 +216,22 @@ export function steps(root) {
   const add = (id, asama, ne, seviye, yer, eksik = '', duzelt = '') => out.push({ id, asama, ne, seviye: seviye === 'kapi' && !enforce && !['belge', 'kimlik', 'kritik', 'gizli', 'sir'].includes(id) ? 'kapali' : seviye, yer, eksik, duzelt });
 
   add('acilis', 'açılış', 'Açılış raporu alınır', 'kapi', 'checkpoint', openingProblem(root), `${bin} open --task "<istek>"`);
-  add('onceki', 'açılış', 'Yarım kalan önceki oturum sahiplenilir ya da kapatılır', 'kapi', 'checkpoint', unfinishedProblem(root), `dökümünü ve açık talimatlarını oku, sonra ${bin} adim devral --note "<ne yarım kalmış>" ya da ${bin} kapat`);
+  add('onceki', 'açılış', 'Yarım kalan önceki oturum sahiplenilir ya da kapatılır', 'kapi', 'checkpoint', unfinishedProblem(root), `dökümünü ve açık talimatlarını oku, sonra ${bin} step takeover --note "<ne yarım kalmış>" ya da ${bin} close`);
   add('oturum', 'açılış', 'Oturum kaydı ve kapsam alınır', 'uyari', 'checkpoint notu; paralel oturumda kapı');
-  add('talimat', 'plan', 'Söylenen ve anlaşılan işten önce yazılır; commit ona bağlanır', 'kapi', 'checkpoint, commit-msg, kapanış', unrecordedWork(root, { since: later(since, readStamp(root).acilis) }), `${bin} talimat add`);
-  add('duzeltme', 'plan', 'Yanlış anlaşılan söz düzeltme olarak yazılır', 'beyan', 'talimat duzelt');
+  add('talimat', 'plan', 'Söylenen ve anlaşılan işten önce yazılır; commit ona bağlanır', 'kapi', 'checkpoint, commit-msg, kapanış', unrecordedWork(root, { since: later(since, readStamp(root).acilis) }), `${bin} instruction add`);
+  add('duzeltme', 'plan', 'Yanlış anlaşılan söz düzeltme olarak yazılır', 'beyan', 'instruction correct');
   const unit = json(cardFile(root))?.sdlc?.isBirimi ?? '';
   const loose = enforce ? looseCommits(root, unit, ledger) : [];
-  add('sira', 'plan', 'Kod işi sıradaki bir işe (Q) ya da açık sprint\'e (SPR) bağlanır', 'kapi', 'checkpoint, commit-msg, kapanış', loose.length ? `iş birimine bağlanmamış commit: ${loose.slice(0, 5).join(', ')}${loose.length > 5 ? ` … (${loose.length})` : ''}` : enforce && !unit ? 'denetimin başlangıç anı yazılmamış; geçmiş commit ve etiketler denetlenmiyor' : '', unit ? `${bin} talimat done <T-…> --evidence "<sha>" ile defterde an` : `${bin} adim uygula`);
+  add('sira', 'plan', 'Kod işi sıradaki bir işe (Q) ya da açık sprint\'e (SPR) bağlanır', 'kapi', 'checkpoint, commit-msg, kapanış', loose.length ? `iş birimine bağlanmamış commit: ${loose.slice(0, 5).join(', ')}${loose.length > 5 ? ` … (${loose.length})` : ''}` : enforce && !unit ? 'denetimin başlangıç anı yazılmamış; geçmiş commit ve etiketler denetlenmiyor' : '', unit ? `${bin} instruction done <T-…> --evidence "<sha>" ile defterde an` : `${bin} step apply`);
   add('odak', 'plan', 'Tek aktif iş; araya giren istek sıraya girer', 'beyan', 'queue start (ikinci aktif işi reddeder)');
   add('secim', 'plan', 'Mod, profil, dal, paket, yetenek kurulumu ve keşif seçimleri kayıtlı ve uygulanmış', 'kapi', 'kapanış, sürüm');
-  add('karar', 'plan', 'Geri alınamaz ya da kapsam değiştiren karar kullanıcıya sorulur', 'beyan', 'karar add; kritik yüzeyde kapı');
+  add('karar', 'plan', 'Geri alınamaz ya da kapsam değiştiren karar kullanıcıya sorulur', 'beyan', 'decision add; kritik yüzeyde kapı');
   add('test', 'yapım', 'Kod değişikliği testten geçer', 'kapi', 'checkpoint (feat, fix, refactor, perf)');
   const docGap = enforce ? docGaps(root, since) : [];
   add('belge', 'yapım', 'Yeni özellik README ya da kılavuza, her kod değişikliği CHANGELOG\'a yazılır', 'kapi', 'checkpoint, commit-msg, kapanış, sürüm', docGap.length ? `kullanıcı belgesine yazılmamış özellik: ${docGap.slice(0, 5).join(', ')}${docGap.length > 5 ? ` … (${docGap.length})` : ''}` : '', 'README ya da docs/ kılavuzunu güncelle ve commitle (skills/docs-sync/SKILL.md)');
   if (isShared(root)) {
     const leak = scanRepo(root);
-    add('gizli', 'commit', 'Paylaşılan depoya proje adı, kişisel bilgi ve yerel yol girmez', 'kapi', 'pre-commit, kapanış, sürüm', leak.length ? `${leak.slice(0, 3).join('; ')}${leak.length > 3 ? ` … (${leak.length})` : ''}` : '', `genel örnekle değiştir (${bin} adim gizli)`);
+    add('gizli', 'commit', 'Paylaşılan depoya proje adı, kişisel bilgi ve yerel yol girmez', 'kapi', 'pre-commit, kapanış, sürüm', leak.length ? `${leak.slice(0, 3).join('; ')}${leak.length > 3 ? ` … (${leak.length})` : ''}` : '', `genel örnekle değiştir (${bin} step secrets)`);
   }
   add('sir', 'commit', 'Bilinen biçimdeki anahtar commit\'e ve uzak depoya girmez', 'kapi', 'pre-commit, commit-msg (birleştirme), pre-push');
   add('kucuk', 'commit', `Küçük iş istisnası (Trivial) en çok ${TRIVIAL_MAX} kod satırında geçer`, 'kapi', 'checkpoint, commit-msg');
@@ -241,15 +242,15 @@ export function steps(root) {
   const hooks = git(root, 'rev-parse', '--is-inside-work-tree') === 'true' && existsSync(path.join(root, '.githooks/commit-msg')) ? git(root, 'config', 'core.hooksPath') ?? '' : null;
   add('hook', 'commit', 'Git hook\'ları bağlı', 'kapi', 'kapanış', hooks !== null && !/\.githooks\/?$/.test(hooks) ? `core.hooksPath ${hooks || 'ayarlı değil'}; düz git commit kapıları atlar` : '', 'git config core.hooksPath .githooks');
   const bare = enforce ? bareCommits(root, since, ledger) : [];
-  add('iz', 'commit', 'Kapıyı atlayan (--no-verify) commit kalmaz', 'kapi', 'kapanış', bare.length ? `talimata bağlanmamış commit: ${bare.slice(0, 5).join(', ')}${bare.length > 5 ? ` … (${bare.length})` : ''}` : '', `${bin} talimat done <T-…> --evidence "<sha>" ile defterde an`);
+  add('iz', 'commit', 'Kapıyı atlayan (--no-verify) commit kalmaz', 'kapi', 'kapanış', bare.length ? `talimata bağlanmamış commit: ${bare.slice(0, 5).join(', ')}${bare.length > 5 ? ` … (${bare.length})` : ''}` : '', `${bin} instruction done <T-…> --evidence "<sha>" ile defterde an`);
   const tags = enforce ? unapprovedTags(root, unit) : [];
-  add('surum', 'kapanış', 'Sürüm kurala uygun numarayla ve kullanıcı onayıyla çıkar', 'kapi', 'sprint close, kapanış', tags.length ? `onaysız sürüm etiketi: ${tags.join(', ')}` : '', `kullanıcıya sor; onayladıysa ${bin} karar add --class kullanici --what "<etiket> sürümü" --kapsam surum/<etiket> --approved-by "<ad>"`);
+  add('surum', 'kapanış', 'Sürüm kurala uygun numarayla ve kullanıcı onayıyla çıkar', 'kapi', 'sprint close, kapanış', tags.length ? `onaysız sürüm etiketi: ${tags.join(', ')}` : '', `kullanıcıya sor; onayladıysa ${bin} decision add --class kullanici --what "<etiket> sürümü" --scope surum/<etiket> --approved-by "<ad>"`);
   const open = openEntries(ledger);
-  add('kapat', 'kapanış', 'Biten talimat sonuç ve kanıtla kapatılır', 'kapi', 'session end', open.length ? `açık talimat: ${open.map((e) => e.id).join(', ')}` : '', `${bin} talimat done | drop`);
+  add('kapat', 'kapanış', 'Biten talimat sonuç ve kanıtla kapatılır', 'kapi', 'session end', open.length ? `açık talimat: ${open.map((e) => e.id).join(', ')}` : '', `${bin} instruction done | drop`);
   const chat = chatProblems(root);
   add('sohbet', 'kapanış', 'Sohbet özeti yazılır', chat.length ? 'kapi' : 'uyari', 'kapanış (iskelet açıldıysa)', chat.join('; '), 'skills/sohbet-kaydi/SKILL.md');
   const iz = enforce ? openTraces(root) : [];
-  add('ders', 'kapanış', 'Düzeltilen istek ve geri alınan commit derse bağlanır', 'kapi', 'kapanış, sürüm', iz.length ? `cevapsız iz: ${iz.slice(0, 5).map((t) => `${t.iz} (${t.ne})`).join('; ')}` : '', `${bin} ders add … --iz <iz> ya da ders yok --iz <iz> --why "<neden>"`);
+  add('ders', 'kapanış', 'Düzeltilen istek ve geri alınan commit derse bağlanır', 'kapi', 'kapanış, sürüm', iz.length ? `cevapsız iz: ${iz.slice(0, 5).map((t) => `${t.iz} (${t.ne})`).join('; ')}` : '', `${bin} lesson add … --trace <iz> ya da lesson none --trace <iz> --why "<neden>"`);
   add('arac', 'kapanış', 'Tekrar eden betik araca çevrilir', 'uyari', 'toolbox scan');
   const ahead = git(root, 'rev-list', '--count', '@{upstream}..HEAD');
   add('push', 'kapanış', 'Commit\'ler uzak depoya gider', 'uyari', 'kullanıcı izni gerekir', Number(ahead) > 0 ? `${ahead} commit gönderilmemiş` : '');
@@ -257,7 +258,7 @@ export function steps(root) {
   return out;
 }
 
-const foreign = (root, since) => { const l = foreignCommits(root, { since }); return l.length ? `kayıtlı kimlikten farklı adla atılmış commit: ${l.slice(0, 5).map((x) => x.sha.slice(0, 7)).join(', ')} (${[...new Set(l.map((x) => `${x.who.name} <${x.who.email}>`))].join(', ')}); kullanıcıya sor (düzelt ya da committer --onayla "Ad <eposta>" --by <kullanıcı>)` : ''; };
+const foreign = (root, since) => { const l = foreignCommits(root, { since }); return l.length ? `kayıtlı kimlikten farklı adla atılmış commit: ${l.slice(0, 5).map((x) => x.sha.slice(0, 7)).join(', ')} (${[...new Set(l.map((x) => `${x.who.name} <${x.who.email}>`))].join(', ')}); kullanıcıya sor (düzelt ya da committer --approve "Ad <eposta>" --by <kullanıcı>)` : ''; };
 const committerProblem = (root) => { const c = committerStatus(root); return c.ok ? '' : c.missing ? 'commit kimliği tanımsız' : `ajan kimliği: ${c.name}`; };
 const later = (a, b) => ([a, b].filter((x) => !Number.isNaN(Date.parse(x ?? ''))).sort((x, y) => Date.parse(x) - Date.parse(y)).at(-1) ?? '');
 const pendingAgent = (root) => {
@@ -285,11 +286,11 @@ function commitsMissing(root, since, ledger, missing) {
 }
 
 // Karar bekleyen yetenek alanları tek satırda toplanır; yirmi satırlık liste gerçek eksiği gizler.
-function choiceProblems(root) {
-  const bad = choices(root).filter((r) => BLOCKING.has(r.durum));
+function choiceProblems(ch, root) {
+  const bad = ch.filter((r) => BLOCKING.has(r.durum));
   const wait = bad.filter((r) => r.durum === 'onaysiz' && r.id.startsWith('kurulum.'));
   const out = bad.filter((r) => !wait.includes(r)).map((r) => `${r.id}: ${r.not} — ${r.duzelt}`);
-  if (wait.length) out.push(`kurulum: ${wait.length} alan karara bağlanmamış (${wait.map((r) => r.id.slice(8)).join(', ')}) — node ${binRel(root)}/keel.mjs yetenek list, sonra yetenek karar`);
+  if (wait.length) out.push(`kurulum: ${wait.length} alan karara bağlanmamış (${wait.map((r) => r.id.slice(8)).join(', ')}) — node ${binRel(root)}/keel.mjs capability list, sonra capability decide`);
   return out;
 }
 
@@ -308,15 +309,16 @@ function docGaps(root, since) {
 }
 
 // Kapanış ve sürüm kapısı: zorunlu adımların ve seçimlerin eksikleri. Kapılar kapalıysa boş döner.
-export function closeProblems(root, { ignore = [] } = {}) {
+// st, ch: çağıran zaten ölçtüyse yeniden ölçülmez (her ölçüm onlarca git süreci açar).
+export function closeProblems(root, { ignore = [], st, ch } = {}) {
   if (!sdlcSettings(root).enforce) {
     // Kapının hiç yazılmamış olması kullanıcının kapatması değildir: sessizce geçmez.
-    const off = choices(root).find((r) => r.id === 'kapilar' && r.durum === 'gecersiz');
+    const off = (ch ?? choices(root)).find((r) => r.id === 'kapilar' && r.durum === 'gecersiz');
     return off ? [`${off.id}: ${off.not} — ${off.duzelt}`] : [];
   }
   return [
-    ...steps(root).filter((s) => s.seviye === 'kapi' && s.eksik && !ignore.includes(s.id)).map((s) => `${s.id}: ${s.eksik} — ${s.duzelt}`),
-    ...(ignore.includes('secim') ? [] : choiceProblems(root)),
+    ...(st ?? steps(root)).filter((s) => s.seviye === 'kapi' && s.eksik && !ignore.includes(s.id)).map((s) => `${s.id}: ${s.eksik} — ${s.duzelt}`),
+    ...(ignore.includes('secim') ? [] : choiceProblems(ch ?? choices(root), root)),
   ];
 }
 
@@ -330,20 +332,21 @@ export function adimSummary(root) {
 function runCommand(root, raw, log, err) {
   const i = raw.indexOf('--');
   const parts = i >= 0 ? raw.slice(i + 1) : [];
-  if (!parts.length) { err('adim kos: komutu -- sonrasına yaz (adim kos -- npm test)'); return 2; }
+  if (!parts.length) { err('step run: komutu -- sonrasına yaz (step run -- npm test)'); return 2; }
   const cmd = parts.length === 1 ? parts[0] : parts.map((p) => (/[\s"]/.test(p) ? `"${p.replace(/"/g, '\\"')}"` : p)).join(' ');
   const start = Date.now();
   const r = spawnSync(cmd, { cwd: root, shell: true, stdio: 'inherit' });
   const cikis = r.status ?? 1;
   // Koşu sırasında değişen dosya kanıtı eskitsin: başlangıç anı yazılır.
   writeStamp(root, { kanit: { komut: cmd, cikis, bitis: new Date(start).toISOString(), sureSn: Math.round((Date.now() - start) / 1000) } });
-  log(`adim kos: ${cikis === 0 ? 'YEŞİL' : `KIRMIZI (${cikis})`} — kanıt yazıldı`);
+  log(`step run: ${cikis === 0 ? 'YEŞİL' : `KIRMIZI (${cikis})`} — kanıt yazıldı`);
   return cikis;
 }
 
 export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', json: asJson = false, log = console.log, err = console.error } = {}) {
-  const cmd = String(_[0] ?? 'list');
-  if (cmd === 'kos') return runCommand(root, raw, log, err);
+  // Kanonik adlar İngilizce; Türkçe adlar takma ad olarak çalışmaya devam eder (Q-057).
+  const cmd = canonSub('step', _[0] ?? 'list');
+  if (cmd === 'run') return runCommand(root, raw, log, err);
   // Sahneye giren sır ve paylaşılmaz bilgi: normal commit'te pre-commit, birleştirmede commit-msg ölçer.
   const stagedLeaks = () => {
     let leak, secret;
@@ -354,7 +357,7 @@ export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', j
     if (secret.length) err('  Değeri dosyadan çıkar, env değişkeni adıyla an (R7). Gerçekse anahtarı yenile. Örnek değerse satıra gitleaks:allow yaz.');
     return leak.length + secret.length > 0;
   };
-  if (cmd === 'push-oncesi') {
+  if (cmd === 'pre-push') {
     const p = pushProblems(root, String(_[1] ?? 'origin'), readFileSync(0, 'utf8'), { enforce: sdlcSettings(root).enforce, url: String(_[2] ?? '') });
     for (const x of p) err(`[BLOCKED] ${x}`);
     if (p.some((x) => x.startsWith('sır: '))) err('  Anahtar gerçekse önce yenile; sonradan silmek geçmişten çıkarmaz. Henüz gönderilmemiş commit\'i düzelt ya da kullanıcıya sor. Örnek değerse kullanıcı onayıyla: git push --no-verify');
@@ -383,36 +386,36 @@ export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', j
     for (const x of p) err(`[BLOCKED] ${x}`);
     return p.length || leaked ? 1 : 0;
   }
-  if (cmd === 'onayla') {
+  if (cmd === 'approve') {
     const r = confirmChoice(root, _[1], by, note);
-    if (r.error) { err(`adim onayla: ${r.error}`); return 2; }
+    if (r.error) { err(`step approve: ${r.error}`); return 2; }
     log(r.ids.length ? `onaylandı (${by === 'user' ? 'kullanıcı' : 'ajan'}): ${r.ids.join(', ')}` : 'onay bekleyen seçim yok');
     return 0;
   }
-  if (cmd === 'devral') {
+  if (cmd === 'takeover') {
     const p = unfinishedProblem(root);
     if (!p) { log('yarım kalmış oturum yok'); return 0; }
-    if (!note) { err(`adim devral: --note "<ne yarım kalmış, nasıl sürüyor>" zorunlu — ${p}`); return 2; }
+    if (!note) { err(`step takeover: --note "<ne yarım kalmış, nasıl sürüyor>" zorunlu — ${p}`); return 2; }
     writeStamp(root, { yarim: null, devralindi: { at: new Date().toISOString(), not: note } });
     log(`devralındı: ${p}`);
     return 0;
   }
-  if (cmd === 'commit-oncesi') {
+  if (cmd === 'pre-commit') {
     if (stagedLeaks()) return 1;
     return runCommitterCli({ root, check: true, log });
   }
-  if (cmd === 'gizli') return runGizliCli({ root, _: _.slice(1), json: asJson, log });
-  if (cmd === 'uygula') {
-    if (sdlcSettings(root).enforce && ([enableSdlc(root), startWorkUnits(root), startLessons(root)].some(Boolean))) log('adim: denetimin başlangıç anı künyeye yazıldı (sdlc.isBirimi, sdlc.ders)');
+  if (cmd === 'secrets') return runGizliCli({ root, _: _.slice(1), json: asJson, log });
+  if (cmd === 'apply') {
+    if (sdlcSettings(root).enforce && ([enableSdlc(root), startWorkUnits(root), startLessons(root)].some(Boolean))) log('step: denetimin başlangıç anı künyeye yazıldı (sdlc.isBirimi, sdlc.ders)');
     const r = applyMode(root);
-    if (r.error) { err(`adim uygula: ${r.error}`); return 2; }
+    if (r.error) { err(`step apply: ${r.error}`); return 2; }
     log(r.changed ? `${WORKFLOW} modla eşitlendi` : 'değişiklik yok');
     return 0;
   }
-  if (cmd !== 'list' && cmd !== 'check') { err(`adim: bilinmeyen alt komut: ${cmd} (list | check | onayla | devral | uygula | kos | gizli [gecmis])`); return 2; }
+  if (cmd !== 'list' && cmd !== 'check') { err(`step: bilinmeyen alt komut: ${cmd} (list | check | approve | takeover | apply | run | secrets [history] | commit-msg | pre-commit | pre-push)`); return 2; }
   const st = steps(root);
   const ch = choices(root);
-  const problems = closeProblems(root);
+  const problems = closeProblems(root, { st, ch });
   if (asJson) { log(JSON.stringify({ steps: st, choices: ch, problems }, null, 2)); return cmd === 'check' && problems.length ? 2 : 0; }
   if (cmd === 'list') {
     const name = { kapi: 'KAPI ', uyari: 'uyarı', beyan: 'beyan', kapali: 'KAPALI' };
@@ -423,6 +426,6 @@ export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', j
   }
   if (!sdlcSettings(root).enforce) log('Kapılar kapalı (sdlc.enforce); eksikler durdurmaz.');
   for (const p of problems) log(`  [ADIM] ${p}`);
-  log(problems.length ? `adim check: ${problems.length} eksik` : 'adim check: TAMAM');
+  log(problems.length ? `step check: ${problems.length} eksik` : 'step check: TAMAM');
   return cmd === 'check' && problems.length ? 2 : 0;
 }

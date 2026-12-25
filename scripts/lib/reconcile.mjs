@@ -15,7 +15,6 @@ export const COORDINATION_IGNORES = ['.agents/sessions.json', '.agents/sessions.
   '/.devin/developer.local.json', '/.devin/developer.local.json.*.tmp'];
 // Çalışma alanının tamamı yereldir (workspace.mjs); eski ad .zwork da göç bitene dek git dışında kalır.
 export const WORKSPACE_IGNORES = ['/.agentwork/', '/.zwork/'];
-export const ZWORK_IGNORES = WORKSPACE_IGNORES;
 
 // bridges: köprü olan (ya da kurulacak) skill dizinleri; gerçek dizin git dışına alınmaz.
 export function missingIgnores(lines, bridges = []) {

@@ -2,7 +2,7 @@
   <img src="assets/logo.svg" alt="Keel" width="160">
 </p>
 
-<h1 align="center">Keel Keel</h1>
+<h1 align="center">Keel</h1>
 
 <p align="center">
   <b>Yapay zekâ ajanlarıyla yürüyen projeler için hazır çalışma düzeni.</b><br>
@@ -87,11 +87,11 @@ Topoloji düzenin **yerini**, akış o yerde olan **hareketi** gösterir. İkisi
 | Adım | Ne olur | Komut |
 |---|---|---|
 | **1.&nbsp;Açılış** | Ajan durumu, yarım kalan işi ve eksikleri okur | `keel session open --task "<istek>"` |
-| **2.&nbsp;Plan** | Ne istediğin ve ne anlaşıldığı yazılır, iş sıraya girer | `keel.mjs talimat add` · `queue add` · `queue start` |
-| **3.&nbsp;Yapım** | Kod, test ve belge birlikte değişir; test kanıt bırakarak koşar | `keel.mjs adim kos -- <test>` |
+| **2.&nbsp;Plan** | Ne istediğin ve ne anlaşıldığı yazılır, iş sıraya girer | `keel.mjs instruction add` · `queue add` · `queue start` |
+| **3.&nbsp;Yapım** | Kod, test ve belge birlikte değişir; test kanıt bırakarak koşar | `keel.mjs step run -- <test>` |
 | **4.&nbsp;Commit** | Bütün kapılar bir kerede denetlenir, eksik varsa commit atılmaz | `keel.mjs checkpoint` |
-| **5.&nbsp;Kapanış** | İstek kapatılır, durum ve devir notu yazılır, iş dalı yerel depoya gider | `keel.mjs kapat` |
-| **6.&nbsp;Sürüm** | Numara önerilir; onayınla `master`'a birleşir ve etiketlenir | `keel.mjs surum` · `sprint close <NNN>` |
+| **5.&nbsp;Kapanış** | İstek kapatılır, durum ve devir notu yazılır, iş dalı yerel depoya gider | `keel.mjs close` |
+| **6.&nbsp;Sürüm** | Numara önerilir; onayınla `master`'a birleşir ve etiketlenir | `keel.mjs release` · `sprint close <NNN>` |
 
 Commit adımından geçmeyen iş yapıma döner. Küçük iş plan adımını gerekçeyle atlayabilir, ama en çok 100 kod satırında. İlk beş adım her iş için, sürüm adımı yalnız yayımlarken çalışır.
 
@@ -126,14 +126,14 @@ Keel bir ajan ya da yapay zekâ modeli değildir; kullandığın aracın yanınd
 | Durum | Karar | Komut / skill |
 |---|---|---|
 | Doğrulama kırmızı (`verify` FAIL) | Önce kök neden, sonra düzeltme; semptomu susturma | `audit-triage` |
-| Kod/kontrat değişti, adım bitti | Test kanıtı ve belge aynı commit'te | `adim kos -- <test>` → `checkpoint` |
+| Kod/kontrat değişti, adım bitti | Test kanıtı ve belge aynı commit'te | `step run -- <test>` → `checkpoint` |
 | Araya ayrı istek girdi | Aktif iş bitmeden geçilmez; sıraya yazılır | `queue add` → bitince `queue done` |
 | Hata Keel kaynaklı, projede görünüyor | Keel'i kökünde düzelt, projeye taşıma ile geçir | `sync` / `upgrade <proje>` |
-| Mod, dal, paket, yetenek seçimi | Seçimi kimin verdiğiyle kaydet | `adim onayla <ad> --by user` |
+| Mod, dal, paket, yetenek seçimi | Seçimi kimin verdiğiyle kaydet | `step approve <ad> --by user` |
 | Geri alınamaz işlem ya da kapsam değişikliği | Tek soru sor, onay al | kullanıcı |
 | Bilgi emin değil | Uydurma; `[?]` ile işaretle | `CONTEXT.md` açık sorular |
-| Oturum ya da iş bitiyor | Devir dosyaları, sohbet özeti, kapsam bırakma | `kapat` zinciri |
-| Sürüm isteniyor | Numarayı ajan önerir, kullanıcı onaylar | `surum` |
+| Oturum ya da iş bitiyor | Devir dosyaları, sohbet özeti, kapsam bırakma | `close` zinciri |
+| Sürüm isteniyor | Numarayı ajan önerir, kullanıcı onaylar | `release` |
 | Aynı ihtiyaç ikinci kez geldi | Geçici betik değil kalıcı araç | `toolbox new` |
 | Başka ajanla paralel çalışma | Kapsam kilidi almadan yazma | `session start --scope` |
 
@@ -181,20 +181,20 @@ Detaylar: [Kurulum](#bilgisayara-kurulum) · [Komutlar](#komutlar)
 | Yeni doküman şablonu tasarla | `keel.mjs new-template designer/briefs/<paket>.json` |
 | Yeni alt-Keel doğur | `keel.mjs new-keel "<Ad>"` |
 | Makine denetimi | `keel.mjs verify` → **0 FAIL** olmadan iş bitmez |
-| Oturumu aç / kapat | `keel.mjs open --task "<istek>"` · `keel.mjs kapat` |
-| İsteği ve anlaşılanı kaydet | `keel.mjs talimat add` · `duzelt` · `done` |
-| Hangi adım ya da seçim atlandı | `keel.mjs adim list` · `adim check` |
-| Testi kanıt bırakarak koş, kapılı commit at | `keel.mjs adim kos -- <test>` · `keel.mjs checkpoint` |
-| Skill, plugin, MCP, ekip, hook, izin, eval gibi ihtiyaçlara karar ver; ihtiyaç değişince yeniden sor | `keel.mjs yetenek list` · `karar` · `ekle` |
-| Kararları ve iş sırasını tut | `keel.mjs karar` · `queue` · `adr` |
-| Sohbetin özetini ve dökümünü sakla; Claude Code ve Codex'te döküm kendiliğinden yazılır | `keel.mjs sohbet kaydet --ad <konu>` |
-| Burası Keel mi ürün mü, hangi durumda, ne zaman yükseltildi | `keel.mjs kimlik` |
-| Hatadan çıkan dersi çözümüyle yaz | `keel.mjs ders add` · `ders check` |
+| Oturumu aç / kapat | `keel.mjs open --task "<istek>"` · `keel.mjs close` |
+| İsteği ve anlaşılanı kaydet | `keel.mjs instruction add` · `correct` · `done` |
+| Hangi adım ya da seçim atlandı | `keel.mjs step list` · `step check` |
+| Testi kanıt bırakarak koş, kapılı commit at | `keel.mjs step run -- <test>` · `keel.mjs checkpoint` |
+| Skill, plugin, MCP, ekip, hook, izin, eval gibi ihtiyaçlara karar ver; ihtiyaç değişince yeniden sor | `keel.mjs capability list` · `decision` · `add` |
+| Kararları ve iş sırasını tut | `keel.mjs decision` · `queue` · `adr` |
+| Sohbetin özetini ve dökümünü sakla; Claude Code ve Codex'te döküm kendiliğinden yazılır | `keel.mjs chat save --name <konu>` |
+| Burası Keel mi ürün mü, hangi durumda, ne zaman yükseltildi | `keel.mjs identity` |
+| Hatadan çıkan dersi çözümüyle yaz | `keel.mjs lesson add` · `lesson check` |
 | Testleri yerel Linux konteynerinde dene (Docker isteğe bağlı) | `keel.mjs linux -- "<test>"` |
-| Doğru skill seçiliyor mu, MCP sunucusu cevap veriyor mu, dış skill güvenli görünüyor mu | `keel.mjs yetenek dene skill` · `dene mcp` · `tara <klasör>` |
-| Hangi hazır araç işe yarar (isteğe bağlı, Keel kurmaz) | `keel.mjs yetenek arac` |
-| Ajanın başlarken okuduğu metin ne kadar, sınırı aştı mı | `keel.mjs yuk` |
-| Yayımlanmamış işi, önerilen sürümü ve eksik şartları gör | `keel.mjs surum` |
+| Doğru skill seçiliyor mu, MCP sunucusu cevap veriyor mu, dış skill güvenli görünüyor mu | `keel.mjs capability try skill` · `dene mcp` · `tara <klasör>` |
+| Hangi hazır araç işe yarar (isteğe bağlı, Keel kurmaz) | `keel.mjs capability tool` |
+| Ajanın başlarken okuduğu metin ne kadar, sınırı aştı mı | `keel.mjs load` |
+| Yayımlanmamış işi, önerilen sürümü ve eksik şartları gör | `keel.mjs release` |
 | Aynı anda birden çok ajan | `keel.mjs session start` (kapsam kilidi, ayrı çalışma ağacı) |
 
 ## Akışı tamamlayan kurallar

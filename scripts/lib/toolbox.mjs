@@ -54,7 +54,7 @@ function toolTemplate(name, desc) {
 // ${name} — ${desc}
 // Projenin kalıcı aracı (keel toolbox, ADR 0023): bir ihtiyaç ikinci kez geldiğinde geçici betik yerine buraya.
 // Çalıştır: node tools/${name}.mjs [argümanlar]  ya da  keel.mjs toolbox run ${name} [argümanlar]
-// Tek bağımlılık Node; argümanları --ad değer biçiminde al, sonucu kısa yaz, çıkış 0 başarı.
+// Tek bağımlılık Node; argümanları --name değer biçiminde al, sonucu kısa yaz, çıkış 0 başarı.
 import process from 'node:process';
 
 function parseArgs(argv) {

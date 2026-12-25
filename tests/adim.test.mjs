@@ -54,7 +54,13 @@ test('checkpoint: açılış, talimat, test kanıtı ve kullanıcı belgesi olma
   assert.notEqual(run('adim', 'kos', '--', 'node -e "process.exit(3)"').rc, 0);
   r = cp(run, 'feat: a', files);
   assert.equal(r.rc, 1); assert.match(r.out, /son koşu kırmızı/);
+  const preview = () => run('checkpoint', '--message', 'feat: a', '--files', files, '--dry-run');
+  r = preview();
+  assert.equal(r.rc, 1, 'önizleme gerçek commit ile aynı kapıda durur'); assert.match(r.out, /son koşu kırmızı/);
   assert.equal(run('adim', 'kos', '--', 'node -e "0"').rc, 0);
+  const head = git(root, 'rev-parse', 'HEAD').stdout;
+  r = preview();
+  assert.equal(r.rc, 0, r.out); assert.match(r.out, /DRY-RUN/); assert.equal(git(root, 'rev-parse', 'HEAD').stdout, head);
   r = cp(run, 'feat: a', files);
   assert.equal(r.rc, 0, r.out);
   assert.match(git(root, 'log', '-1', '--format=%B').stdout, new RegExp(`Talimat: ${id}`), 'tek açık talimat kendiliğinden bağlanır');
@@ -149,5 +155,5 @@ test('paylaşım kapısı: keel ve public işaretli proje; keel dosyası taşıy
     card({ kind: 'project' }); assert.equal(isShared(tmp), false);
     card({ kind: 'project', paylasim: 'public' }); assert.equal(isShared(tmp), true);
     card({ kind: 'keel' }); assert.equal(isShared(tmp), true);
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });

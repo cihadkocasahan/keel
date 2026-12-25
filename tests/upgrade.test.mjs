@@ -23,7 +23,7 @@ function put(root, rel, text) {
 const read = (root, rel) => readFileSync(path.join(root, rel), 'utf8');
 
 function writeKeel(keel, version, files, { seed = {}, block = 'Keel kuralı v1', migrations = {} } = {}) {
-  rmSync(keel, { recursive: true, force: true });
+  rmSync(keel, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   const map = Object.fromEntries(Object.keys(files).map((src) => [src.replace(/^scripts\//, '.agents/bin/'), src]));
   put(keel, 'payload/payload.json', JSON.stringify({
     schema: 2,
@@ -278,7 +278,7 @@ test('0.43.0 göçü: .zwork/ içeriği .agentwork/ altına taşınır, çakış
     assert.equal(read(tmp, '.agentwork/archive/legacy-zwork/memory/notes.jsonl'), 'eski not\n', 'çakışan eski arşivde');
     assert.ok(existsSync(path.join(tmp, '.agentwork/README.md')));
     assert.deepEqual(mig.before({ target: tmp, dryRun: false }), [], 'tekrar çalıştırılabilir');
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });
 
 test('göçün künyeye yazdığı alan yükseltme sonunda kaybolmaz', () => withFixture(async ({ keel, project }) => {

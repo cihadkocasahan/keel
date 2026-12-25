@@ -29,11 +29,20 @@ export function samePath(a, b) {
 
 // Depo bilgisi: top = bu çalışma ağacının kökü, mainTop = ana çalışma ağacının kökü,
 // rel = projenin depo içindeki yeri (proje deponun alt klasörü olabilir), linked = bağlı worktree mi.
+// Bir komut aynı kökü defalarca sorar; bulunan depo süreç boyunca hatırlanır (depo değilse hatırlanmaz: init sonradan açar).
+const repoCache = new Map();
 export function repoInfo(root) {
   if (!root || !existsSync(root)) return null;
-  const top = out(gitIn(root, ['rev-parse', '--show-toplevel']));
+  const key = path.resolve(root);
+  const hit = repoCache.get(key);
+  if (hit && existsSync(path.join(hit.top, '.git'))) return { ...hit };
+  const info = readRepoInfo(root);
+  if (info) repoCache.set(key, info); else repoCache.delete(key);
+  return info && { ...info };
+}
+function readRepoInfo(root) {
+  const [top = '', common = ''] = out(gitIn(root, ['rev-parse', '--show-toplevel', '--path-format=absolute', '--git-common-dir'])).split(/\r?\n/);
   if (!top) return null;
-  const common = out(gitIn(root, ['rev-parse', '--path-format=absolute', '--git-common-dir']));
   const mainTop = common && path.basename(common) === '.git' ? path.dirname(common) : top;
   let rel = path.relative(real(top), real(root));
   if (rel.startsWith('..') || path.isAbsolute(rel)) rel = '';

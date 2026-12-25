@@ -1,5 +1,5 @@
 // arsiv.mjs — sürüme göre kayıt arşivi (ADR 0050).
-//   node <bin>/keel.mjs arsiv <sürüm> [--dry-run]     sprint close sürüm çıkarırken kendisi çağırır
+//   node <bin>/keel.mjs archive <sürüm> [--dry-run]     sprint close sürüm çıkarırken kendisi çağırır
 // Kapanmış talimatlar ve biten işler `.agents/arsiv/<sürüm>/` altına taşınır; açık olanlar yerinde kalır.
 // Kimlik değişmez. Defteri okuyan kapılar arşivi de okur (talimat.mjs loadLedger, graph.mjs).
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -16,7 +16,7 @@ export function archiveRecords(root, version, { dryRun = false } = {}) {
   // Kimliği çakışan kayıt taşınmaz: hangisinin kalacağına araç karar veremez, biri kaybolur.
   const live = all.filter((e) => !e.arsiv), old = archivedEntries(root);
   const clash = live.filter((e, i) => live.findIndex((x) => x.id === e.id) !== i || old.some((x) => x.id === e.id && !sameRecord(x, e))).map((e) => e.id);
-  if (clash.length) return { error: `aynı kimlik iki ayrı kayıtta: ${[...new Set(clash)].join(', ')} — birinin numarasını değiştir (talimat check)` };
+  if (clash.length) return { error: `aynı kimlik iki ayrı kayıtta: ${[...new Set(clash)].join(', ')} — birinin numarasını değiştir (instruction check)` };
   const closed = all.filter((e) => !e.arsiv && e.state !== 'açık');
   const q = loadQueue(root);
   const done = q.sections['Bitti'].items;
@@ -47,9 +47,9 @@ export function archiveRecords(root, version, { dryRun = false } = {}) {
 }
 
 export function runArsivCli({ root, _ = [], dryRun = false, log = console.log, err = console.error } = {}) {
-  if (!_[0]) { err('arsiv <sürüm> [--dry-run]'); return 2; }
+  if (!_[0]) { err('archive <sürüm> [--dry-run]'); return 2; }
   const r = archiveRecords(root, _[0], { dryRun });
-  if (r.error) { err(`arsiv: ${r.error}`); return 2; }
-  log(`arsiv: ${r.talimat} talimat, ${r.is} iş → ${r.klasor}${dryRun ? ' (DRY-RUN, yazılmadı)' : ''}`);
+  if (r.error) { err(`archive: ${r.error}`); return 2; }
+  log(`archive: ${r.talimat} talimat, ${r.is} iş → ${r.klasor}${dryRun ? ' (DRY-RUN, yazılmadı)' : ''}`);
   return 0;
 }

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Keel commit-msg hook: her commit talimat defterine baglanir, gunluk is surum dalina gitmez (ADR 0027, 0037).
-# checkpoint --talimat govdeye 'Talimat: T-…', --trivial 'Trivial: <neden>' yazar;
+# checkpoint --instruction govdeye 'Talimat: T-…', --trivial 'Trivial: <neden>' yazar;
 # dogrudan 'git commit' de ayni sozlesmeye tabidir, boylece kapi checkpoint disinda da calisir.
 
 MSG="$1"
@@ -11,14 +11,16 @@ if ! command -v node >/dev/null 2>&1 && grep -qE '"enforce"[[:space:]]*:[[:space
     exit 1
 fi
 
-# Kural tek yerdedir: scripts/lib/sdlc.mjs (adim commit-msg). Kapi yalniz sdlc.enforce acikken calisir.
+# Kural tek yerdedir: scripts/lib/sdlc.mjs (step commit-msg). Kapi yalniz sdlc.enforce acikken calisir.
 BIN=""
 for d in .agents/bin scripts; do
     if [ -f "$d/lib/adim.mjs" ]; then BIN="$d"; break; fi
 done
 if [ -n "$BIN" ] && command -v node >/dev/null 2>&1; then
     CLI="$BIN/keel.mjs"; [ -f "$CLI" ] || CLI="$BIN/kit.mjs"
-    node "$CLI" adim commit-msg "$MSG" --root "$(git rev-parse --show-toplevel)" || exit 1
+    # Hook ile Keel kopyasi ayni surumde olmayabilir (0.52.0 ve oncesi yalniz eski adlari bilir).
+    STEP=step; [ -f "$BIN/lib/aliases.mjs" ] || STEP=adim
+    node "$CLI" "$STEP" commit-msg "$MSG" --root "$(git rev-parse --show-toplevel)" || exit 1
 fi
 
 # Ajan imzasi/trailer'i kullanilmaz (ADR 0034): commit'i durdurur.

@@ -3,7 +3,7 @@
 //   testLoss    zayıflatılan test: silinen test dosyası, azalan test sayısı, atlanan (skip) test
 //   trivialProblem  küçük iş istisnası büyük kod değişikliğinde geçmez (ADR 0052)
 //   pushProblems    push kapısı: uzaktaki commit'i ezen gönderim, gönderilecek commit'te anahtar (ADR 0052)
-//   linux       node <bin>/keel.mjs linux [--imaj <ad>] -- <test komutu>   testleri yerel Linux konteynerinde koşar
+//   linux       node <bin>/keel.mjs linux [--image <ad>] -- <test komutu>   testleri yerel Linux konteynerinde koşar
 // linux komutu commit edilmiş hâli konteynerin içine kopyalar; proje klasörü salt okunur bağlanır, imaj indirilmez.
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -91,7 +91,7 @@ export function trivialProblem(root, { files = null, base = 'HEAD', upkeep = fal
     }
   } catch (e) { return `küçük iş: değişikliğin boyutu ölçülemedi (${e.message})`; }
   finally { if (index) rmSync(index, { force: true }); }
-  return n > TRIVIAL_MAX ? `küçük iş: ${upkeep ? 'keel bakımı' : 'Trivial istisnası'} ${n} kod satırında geçmez (en çok ${TRIVIAL_MAX}; test ve belge sayılmaz) — talimata ve işe bağla (talimat add, queue add, queue start) ya da commit'i böl` : '';
+  return n > TRIVIAL_MAX ? `küçük iş: ${upkeep ? 'keel bakımı' : 'Trivial istisnası'} ${n} kod satırında geçmez (en çok ${TRIVIAL_MAX}; test ve belge sayılmaz) — talimata ve işe bağla (instruction add, queue add, queue start) ya da commit'i böl` : '';
 }
 
 // Diskte ya da dizinde olan yollar: sahnelenip sonra silinmiş dosya `git add`i bütünüyle düşürür.
@@ -238,12 +238,12 @@ export function assuranceProblems(root, { since, kanit = '', keel = false, linux
   const d = since ? git(root, 'diff', '--name-only', '--relative', `${since}..HEAD`, '--', '.') : null;
   const files = (d?.status === 0 ? d : git(root, 'ls-files', '--', '.')).stdout.split('\n').filter(Boolean);
   const risk = riskOf(ownFiles(root, files));
-  if (risk.duzey === 'yüksek' && !/inceleme\s*:\s*\S/i.test(kanit)) out.push(`inceleme: yüksek riskli değişiklik (${risk.neden}) — yazan dışında biri incelesin; --kanit "…; inceleme: <kim, ne buldu>"`);
+  if (risk.duzey === 'yüksek' && !/inceleme\s*:\s*\S/i.test(kanit)) out.push(`inceleme: yüksek riskli değişiklik (${risk.neden}) — yazan dışında biri incelesin; --evidence "…; inceleme: <kim, ne buldu>"`);
   if (keel && !/linux\s*:\s*\S/i.test(kanit)) {
     // Hook, yük listesi ve şablon da davranıştır: yalnız belge ve üretilen harita koşuyu bayatlatmaz.
     const x = linux?.cikis === 0 && linux.sha ? git(root, 'diff', '--name-only', linux.sha, 'HEAD', '--', '.') : null;
     const ok = x?.status === 0 && !x.stdout.split('\n').some((f) => f && !/\.md$|^\.agents\/graph\.json$/.test(f));
-    if (!ok) out.push(`linux: ${linux ? (linux.cikis ? 'son koşu kırmızı' : 'son koşudan sonra kod değişti') : 'yerel Linux koşusu yok'} — keel.mjs linux -- <test>; Docker yoksa --kanit "…; linux: CI <koşu>"`);
+    if (!ok) out.push(`linux: ${linux ? (linux.cikis ? 'son koşu kırmızı' : 'son koşudan sonra kod değişti') : 'yerel Linux koşusu yok'} — keel.mjs linux -- <test>; Docker yoksa --evidence "…; linux: CI <koşu>"`);
   }
   return out;
 }

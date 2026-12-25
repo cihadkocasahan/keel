@@ -1,6 +1,6 @@
 # Ders defteri
 
-> Hatadan çıkan ders ve çözümü (`keel.mjs ders`). Çözüm düzeyi yukarıdan seçilir: otomatik, kapı, uyarı, kural.
+> Hatadan çıkan ders ve çözümü (`keel.mjs lesson`). Çözüm düzeyi yukarıdan seçilir: otomatik, kapı, uyarı, kural.
 > Ders çözümüyle birlikte yazılır ve kapanır; yeni kural yığını değildir. Proje adı, kişisel bilgi ve sır yazılmaz.
 
 ## D-20261223-01 · kapalı
@@ -64,7 +64,7 @@
 - **Ne oldu:** Arşiv, kimliği çakışan kaydı sessizce silebiliyordu; 340 test yeşildi, inceleme buldu
 - **Neden yakalanmadı:** Testler tek dalda üretilen kayıtla yazılmıştı; paralel dal düşünülmemişti
 - **Çözüm düzeyi:** kapi
-- **Çözüm:** Kimlik çakışınca arşiv durur ve kayıt yerinde kalır; talimat check çakışmayı söyler
+- **Çözüm:** Kimlik çakışınca arşiv durur ve kayıt yerinde kalır; instruction check çakışmayı söyler
 - **Kanıt:** tests/arsiv.test.mjs
 
 ## D-20261223-09 · kapalı
@@ -107,3 +107,11 @@
 - **Çözüm düzeyi:** kapi
 - **Çözüm:** Geçici dizin yolu birleştirmede devre dışı, gerçek dizin reset ile eşitlenir ve sonucu denetlenir
 - **Kanıt:** tests/gonderim-kenar.test.mjs
+
+## D-20261225-01 · kapalı
+
+- **Ne oldu:** Toplu ad değiştirme komut adıyla birlikte dosya alanlarını (sdlc.ders, yarim.sohbet), kabuk değişkenini ($$) ve Türkçe iletileri de değiştirdi
+- **Neden yakalanmadı:** Değiştirme sözcüğe göre yapıldı; yazan ve okuyan tarafın aynı alan adını kullandığını ölçen test yoktu
+- **Çözüm düzeyi:** otomatik
+- **Çözüm:** Eşleme tek dosyada (scripts/lib/aliases.mjs), belge ve hook bağlarını koddan ölçen topoloji testi
+- **Kanıt:** tests/topoloji.test.mjs

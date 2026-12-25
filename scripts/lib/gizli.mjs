@@ -9,6 +9,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { configPath, isKeelRoot } from './util.mjs';
 import { normalizeCard } from './card.mjs';
+import { canonWord } from './aliases.mjs';
 
 const json = (p) => { try { return JSON.parse(readFileSync(p, 'utf8').replace(/^﻿/, '')); } catch { return null; } };
 const git = (root, ...a) => { const r = spawnSync('git', ['-C', root, '-c', 'core.quotePath=false', ...a], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }); return r.status === 0 ? r.stdout : ''; };
@@ -194,12 +195,14 @@ export function scanHistory(root, opts = {}) {
 }
 
 export function runGizliCli({ root, _ = [], json: asJson = false, log = console.log }) {
+  // Yanlış yazılan sözcük yalnız ağacı tarayıp "temiz" dememeli.
+  if (_.length && canonWord('step', 'secrets', _[0]) !== 'history') { log(`step secrets: bilinmeyen sözcük: ${_[0]} (secrets | secrets history) — taranmadı`); return 2; }
   if (!isShared(root)) { log('gizli: bu depo paylaşılan olarak işaretli değil (künyede paylasim: "public")'); return 0; }
-  if (String(_[0] ?? '') === 'gecmis') {
+  if (_.length) {
     const h = scanHistory(root);
     if (asJson) log(JSON.stringify(h, null, 2));
     else for (const x of h) log(`  ${x.bulgu} — ${x.yer.length} yerde (${x.yer.slice(0, 2).join('; ')})`);
-    log(`gizli gecmis: ${h.length ? `${h.length} değer` : 'TEMİZ'}`);
+    log(`step secrets history: ${h.length ? `${h.length} değer` : 'TEMİZ'}`);
     return h.length ? 2 : 0;
   }
   const p = scanRepo(root);

@@ -12,6 +12,7 @@ openup ──▶ plan ──▶ build ──▶ verify ──▶ close
 
 **Girdi:** yok
 **Yap:** `AGENTS.md` → `CONTEXT.md` oku. `keel session open` çalıştır: tek satırlık açılış raporu (`Stack / Skill / Ekip / Mod / Eksik`) ve denetim sonucu verir. Mevcut durumun yeşil olduğunu gör.
+**Komut:** isteği deftere yaz (`node scripts/keel.mjs instruction add`), paralel çalışmada kapsamı al (`node scripts/keel.mjs session start`). Rapor `Yarım oturum` diyorsa önce `node scripts/keel.mjs step takeover --note "<ne yarım kalmış>"` ya da `node scripts/keel.mjs close`.
 **Çıktı:** tek cümlelik "bugün ne yapıyoruz" + etkilenecek dosya listesi.
 **Kapı:** `CONTEXT.md` bayatsa (son güncelleme > 14 gün veya aktif iş uyuşmuyor) önce onu düzelt.
 <!-- @profile:full -->
@@ -22,6 +23,7 @@ openup ──▶ plan ──▶ build ──▶ verify ──▶ close
 
 **Girdi:** hedef (kullanıcı isteği) + `CONTEXT.md`
 **Yap:** Hedefi doğrulanabilir dilimlere böl. Her dilim için: dokunulacak dosyalar, çıktı artefaktı (`docs/*.md`, kod, script), doğrulama komutu.
+**Komut:** kod işi bir iş birimine bağlanır: `node scripts/keel.mjs queue start` ya da açık sprint (`node scripts/keel.mjs sprint open <NNN>`).
 **Çıktı:** numaralı dilim listesi; belirsizlik varsa `[?]` ile işaretli.
 **Kapı:** Geri alınamaz işlem veya kapsam değişikliği varsa **dur ve kullanıcıya tek soru sor**.
 
@@ -39,7 +41,8 @@ Doküman işi ise `node scripts/keel.mjs ask` → `node scripts/keel.mjs fill` h
 
 **Girdi:** üretilen dosyalar
 **Yap:** `node scripts/keel.mjs verify` çalıştır. FAIL varsa düzelt, tekrar çalıştır.
-**Çıktı:** 0 FAIL + WARN'ların gerekçesi.
+**Komut:** testi `node scripts/keel.mjs step run -- <test>` ile koş (kanıt yazılır), sonra adımı `node scripts/keel.mjs checkpoint --message "<özet>" --files <a,b>` ile commitle. Biten her dilim için build → verify → commit yinelenir.
+**Çıktı:** 0 FAIL + WARN'ların gerekçesi; adımın commit'i.
 **Kapı:** FAIL varken iş kapatılmaz. `--strict` ile WARN da kapatır.
 
 ### Ekip ve kanıt kaydı
@@ -68,7 +71,9 @@ Paket, servis veya harici sistem etkileyen senaryolarda yetkili izole ortamı ve
 **Yap:**
 1. `CONTEXT.md` güncelle: aşama, son kararlar, açık sorular, sıradaki adım.
 2. Karar niteliğinde bir seçim yapıldıysa `docs/adr/NNNN-*.md` ekle (mevcut ADR'lerin biçimiyle).
-3. Tek satır İngilizce commit özeti + gövdede "why".
+3. Biten talimatı ve işi kapat: `node scripts/keel.mjs instruction done <T-…> --result --evidence`, `node scripts/keel.mjs queue done`.
+4. Zinciri çalıştır: `node scripts/keel.mjs close --summary "<biten ve kalan>" --next "<komut>"`. Commit, birleştirme, sohbet özeti ve yerel depoya gönderim bu zincirdedir; `[DUR]` derse eksiği gider, yeniden çalıştır.
+Sürüm bu adımda çıkmaz: `node scripts/keel.mjs release` önerir, kullanıcı onaylar, `node scripts/keel.mjs sprint close <NNN>` çıkarır.
 **Çıktı:** güncel `CONTEXT.md`, gerekiyorsa yeni ADR, commit.
 **Kapı:** `AGENTS.md` §6 DoD listesi işaretlenmiş.
 <!-- @profile:full -->

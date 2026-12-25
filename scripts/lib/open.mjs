@@ -306,7 +306,7 @@ export function formatOpen(r) {
     lines.push(`Keel güncellemesi: ${r.keelUpdate.from || '?'} → ${r.keelUpdate.to} — node ${bin}/keel.mjs upgrade --dry-run, sonra --dry-run olmadan; manual / .keel-new satırlarını çöz`);
   }
   if (r.yuk) lines.push(r.yuk);
-  if (r.yeniSurum) lines.push(`Yeni Keel sürümü: ${r.yeniSurum.from} → ${r.yeniSurum.to} — kullanıcıya söyle; isterse keel klasöründe git pull, sonra projede upgrade --dry-run (kapat: KEEL_SURUM_KONTROL=0)`);
+  if (r.yeniSurum) lines.push(`Yeni Keel sürümü: ${r.yeniSurum.from} → ${r.yeniSurum.to} — kullanıcıya söyle; isterse keel klasöründe git pull, sonra projede upgrade --dry-run (kapatmak için: KEEL_SURUM_KONTROL=0)`);
   if (r.memory) lines.push(memoryLine(r.memory));
   if (r.branch) lines.push(`Dal stratejisi: ${r.branch.strategy}${r.branch.notes.length ? ' — ' + r.branch.notes.join('; ') + ' (align --apply --normalize-branches)' : ''}`);
   const waiting = formatUnreleased(r.yayim, existsSync(path.join(r.root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts');
@@ -318,7 +318,7 @@ export function formatOpen(r) {
   // ADR 0023: odak kilidi kalıcı sırada; ajan yeni isteği sıraya alır, aktif iş bitmeden konuyu değiştirmez.
   if (r.kesif?.pending?.length) {
     const ks = r.kesif.pending.slice(0, 3).map((e) => `${e.kind}:${e.name}`).join(', ');
-    lines.push(`Keşif: ${r.kesif.pending.length} öneri (${ks}${r.kesif.pending.length > 3 ? ', …' : ''}) — ayrıntı: keel.mjs kesif list`);
+    lines.push(`Keşif: ${r.kesif.pending.length} öneri (${ks}${r.kesif.pending.length > 3 ? ', …' : ''}) — ayrıntı: keel.mjs recon list`);
   }
   if (r.queue) lines.push(formatSummary(r.queue, { bin: existsSync(path.join(r.root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts', skill: existsSync(path.join(r.root, 'skills/odak-sira/SKILL.md')) }));
   if (r.links) lines.push(`Bağlar: ${r.links.id} → ${r.links.out.length ? r.links.out.join(', ') : 'bağ yok (queue link aktif <kimlik>)'}${r.links.in.length ? ` · ona bağlı: ${r.links.in.join(', ')}` : ''} ${r.links.warns ? ` · ${r.links.warns} bağ uyarısı (keel.mjs graph check)` : ''} — ayrıntı: keel.mjs graph --format toon --focus ${r.links.id}`);
@@ -336,12 +336,12 @@ export function formatOpen(r) {
     if (r.stale.length > 3) lines.push(`  … ${r.stale.length - 3} bayat oturum daha (session list)`);
   }
   if (r.talimat !== undefined) lines.push(formatTalimatSummary(r.talimat, existsSync(path.join(r.root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts'));
-  if (r.yarim) lines.push(`Yarım oturum: ${r.yarim} — dökümü (.agentwork/sohbet/), açık talimatları ve git log'u oku; sonra adim devral --note "<ne yarım kalmış>" ya da kapat. Karar verilmeden checkpoint geçmez`);
-  if (r.kapanis) lines.push(`Yarım kapanış: ${r.kapanis.bitti.length} halka tamam (${r.kapanis.bitti.at(-1) ?? 'başta'}) — sürdür: keel.mjs kapat`);
-  if (r.adim?.open.length) lines.push(`Seçimler: ${r.adim.open.length} eksik / ${r.adim.choices} — ${r.adim.open.slice(0, 6).join(', ')}${r.adim.open.length > 6 ? ' …' : ''}. Kullanıcıya sor, kaydet (keel.mjs adim list); kapanış ve sürüm bunlarla kapanmaz`);
-  if (r.adim?.agent.length) lines.push(`Ajanın seçtiği, kullanıcıya sunulacak: ${r.adim.agent.join(', ')} (onay: keel.mjs adim onayla <ad> --by user)`);
+  if (r.yarim) lines.push(`Yarım oturum: ${r.yarim} — dökümü (.agentwork/sohbet/), açık talimatları ve git log'u oku; sonra step takeover --note "<ne yarım kalmış>" ya da keel.mjs close. Karar verilmeden checkpoint geçmez`);
+  if (r.kapanis) lines.push(`Yarım kapanış: ${r.kapanis.bitti.length} halka tamam (${r.kapanis.bitti.at(-1) ?? 'başta'}) — sürdür: keel.mjs close`);
+  if (r.adim?.open.length) lines.push(`Seçimler: ${r.adim.open.length} eksik / ${r.adim.choices} — ${r.adim.open.slice(0, 6).join(', ')}${r.adim.open.length > 6 ? ' …' : ''}. Kullanıcıya sor, kaydet (keel.mjs step list); kapanış ve sürüm bunlarla kapanmaz`);
+  if (r.adim?.agent.length) lines.push(`Ajanın seçtiği, kullanıcıya sunulacak: ${r.adim.agent.join(', ')} (onay: keel.mjs step approve <ad> --by user)`);
   if (r.adim && !r.adim.enforce) lines.push('UYARI: zorunlu kapılar kapalı (agent.config.json → sdlc.enforce)');
-  if (r.ders?.iz || r.ders?.oneri) lines.push(`Ders defteri: ${r.ders.iz} cevap bekleyen iz, ${r.ders.oneri} kullanıcı onayı bekleyen öneri (keel.mjs ders)`);
+  if (r.ders?.iz || r.ders?.oneri) lines.push(`Ders defteri: ${r.ders.iz} cevap bekleyen iz, ${r.ders.oneri} kullanıcı onayı bekleyen öneri (keel.mjs lesson)`);
   if (r.kayit?.level) {
     const hint = { otomatik: ' — her yanıtta, yerel ve maskeli', hatırlatmalı: ' — bu araç kayıt yolunu vermiyor; kararları özete kendin yaz, kapat denetler', 'hook kurulu değil': ' — keel.mjs upgrade kurar' }[r.kayit.level] ?? '';
     lines.push(`Sohbet kaydı: ${r.kayit.level}${hint}${r.kayit.error ? ` · [UYARI] son yazım başarısız: ${r.kayit.error}` : ''}`);
@@ -350,7 +350,7 @@ export function formatOpen(r) {
   // Q-008: son çalışma zamanı kararları — ajan kararları kullanıcıya sunulur, geri alma karar günlüğünden.
   if (r.kararlar?.length) {
     lines.push(`Kararlar: ${r.kararlar.map((k) => `${k.id} ${k.kind === 'onay' ? 'onay' : 'ajan kararı'}${k.reversed ? ' (geri alındı)' : ''} — ${k.what}`).join(' · ')}`);
-    lines.push('  geri al: node <bin>/keel.mjs karar geri-al <K-NNN> --why "<neden>" · yeni: karar add --class ajan|kullanici');
+    lines.push('  geri al: node <bin>/keel.mjs decision revert <K-NNN> --why "<neden>" · yeni: decision add --class ajan|kullanici');
   }
   if (r.briefMissing && existsSync(path.join(r.root, 'skills/proje-tarifi/SKILL.md'))) lines.push('Proje tarifi: eksik — skills/proje-tarifi/SKILL.md (algılanamayanı kullanıcıya sor: amaç, alan, bitiş ölçütü…; CONTEXT.md ve agent.config.json brief alanına yaz)');
   // ADR 0019: AGENTS.md kısa kural + dizin; akış orkestratör skill'inde. Hook'la açılan araç da bunu görür.

@@ -5,11 +5,11 @@
 //                     çözülemezse commit durur
 //   .githooks/pre-commit  `keel.mjs committer --check` (düz git commit dahil her yolu kapsar)
 //   kayıtlı kimlikten farklı insan adı da durur (düzeltilmez: hangisinin doğru olduğunu kullanıcı bilir);
-//   geçiş yalnız o depo ve o kimlik için: committer --onayla --by <kullanıcı>
+//   geçiş yalnız o depo ve o kimlik için: committer --approve --by <kullanıcı>
 //   open / verify     durumu raporlar (yalnız okur, yazmaz)
 //
 //   node scripts/keel.mjs committer [--root <klasör>] [--name <ad>] [--email <eposta>]
-//                                  [--apply] [--check] [--onayla --by <kullanıcı>] [--clear] [--json]
+//                                  [--apply] [--check] [--approve --by <kullanıcı>] [--clear] [--json]
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
@@ -143,7 +143,7 @@ export function foreignCommits(root, { since = '', env = process.env } = {}) {
 
 const foreignProblem = ({ who, expected }) => `commit kimliği ${show(who)}, bu makinedeki kayıtlı kimlik ${show(expected)}. Commit durdu, kullanıcıya sor. `
   + 'Kayıtlı kimlikle at: keel.mjs committer --apply (GIT_AUTHOR_*/GIT_COMMITTER_* ya da --author verildiyse kaldır). '
-  + 'Kullanıcı bu depoda bu kimliği onaylarsa: keel.mjs committer --onayla --by <kullanıcı>.';
+  + 'Kullanıcı bu depoda bu kimliği onaylarsa: keel.mjs committer --approve --by <kullanıcı>.';
 
 // Kimliği deponun yerel config'ine yazar (git config user.name/user.email — --local örtük).
 export function applyCommitter(root, who) {
@@ -244,8 +244,8 @@ export async function runCommitterCli({ root = process.cwd(), name = '', email =
 
   if (onayla || onayla === '') {
     const who = String(by ?? '').trim();
-    if (!who || isAgentIdentity(who)) { console.error('committer: --onayla kullanıcı kararıdır; --by <kullanıcı> gerekli, ajan onaylayamaz.'); return 2; }
-    if (typeof onayla === 'string' && !onayla.trim()) { console.error('committer: --onayla değeri boş; "Ad <eposta>" yaz.'); return 2; }
+    if (!who || isAgentIdentity(who)) { console.error('committer: --approve kullanıcı kararıdır; --by <kullanıcı> gerekli, ajan onaylayamaz.'); return 2; }
+    if (typeof onayla === 'string' && !onayla.trim()) { console.error('committer: --approve değeri boş; "Ad <eposta>" yaz.'); return 2; }
     const f = inRepo ? foreignIdentity(root, { env }) : null;
     // Yalnız kullanıcıya gösterilen kimlik onaylanır: etkin kimlik ya da adıyla yazılan eski commit sahibi.
     let since = '';
@@ -255,7 +255,7 @@ export async function runCommitterCli({ root = process.cwd(), name = '', email =
     const pick = named ? [...(f ? [f.who] : []), ...past].find((w) => show(w) === named) : f?.who;
     if (!pick) {
       if (!past.length && !named) { log('committer: onaylanacak farklı kimlik yok'); return 0; }
-      console.error(`committer: ${named ? `${named} onay bekleyenler arasında yok` : 'hangi kimlik? adıyla yaz'}: ${[...(f ? [f.who] : []), ...past].map((w) => `--onayla "${show(w)}"`).join(' | ') || 'bekleyen yok'}`);
+      console.error(`committer: ${named ? `${named} onay bekleyenler arasında yok` : 'hangi kimlik? adıyla yaz'}: ${[...(f ? [f.who] : []), ...past].map((w) => `--approve "${show(w)}"`).join(' | ') || 'bekleyen yok'}`);
       return 2;
     }
     if (isAgentIdentity(pick.name, pick.email)) { console.error('committer: ajan kimliği onaylanamaz.'); return 2; }

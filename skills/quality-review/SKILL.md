@@ -59,7 +59,7 @@ metadata:
 - [ ] Sıfır bulgu geçerli sonuç olarak yazıldı (şişirme yok)
 - [ ] Karar tek cümleyle gerekçeli
 - [ ] FAIL varsa `audit-triage`a yönlendirildi
-- [ ] Olması gerekip hiç olmayan ne var (`yetenek bosluk`, atlanan adım, eksik test)?
+- [ ] Olması gerekip hiç olmayan ne var (`capability gap`, atlanan adım, eksik test)?
 <!-- @end -->
 
 ## 6. Yapma

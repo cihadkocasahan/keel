@@ -2,7 +2,7 @@
   <img src="assets/logo.svg" alt="Keel" width="160">
 </p>
 
-<h1 align="center">Keel Keel</h1>
+<h1 align="center">Keel</h1>
 
 <p align="center">
   <b>A ready-made way of working for projects built with AI agents.</b><br>
@@ -83,11 +83,11 @@ The topology shows the **places**, the flow shows the **movement** through them.
 | Step | What happens | Command |
 |---|---|---|
 | **1.&nbsp;Open** | The agent reads the status, unfinished work and gaps | `keel session open --task "<request>"` |
-| **2.&nbsp;Plan** | What you asked and what was understood are written down, and the work is queued | `keel.mjs talimat add` · `queue add` · `queue start` |
-| **3.&nbsp;Build** | Code, tests and docs change together; the test run leaves evidence | `keel.mjs adim kos -- <test>` |
+| **2.&nbsp;Plan** | What you asked and what was understood are written down, and the work is queued | `keel.mjs instruction add` · `queue add` · `queue start` |
+| **3.&nbsp;Build** | Code, tests and docs change together; the test run leaves evidence | `keel.mjs step run -- <test>` |
 | **4.&nbsp;Commit** | All gates are checked at once; nothing is committed while something is missing | `keel.mjs checkpoint` |
-| **5.&nbsp;Close** | The request is closed, status and handoff are written, the work branch goes to the local remote | `keel.mjs kapat` |
-| **6.&nbsp;Release** | A version is proposed; with your approval it is merged into `master` and tagged | `keel.mjs surum` · `sprint close <NNN>` |
+| **5.&nbsp;Close** | The request is closed, status and handoff are written, the work branch goes to the local remote | `keel.mjs close` |
+| **6.&nbsp;Release** | A version is proposed; with your approval it is merged into `master` and tagged | `keel.mjs release` · `sprint close <NNN>` |
 
 Work that fails step 4 returns to step 3. Small work may skip step 2 with a stated reason, up to 100 lines of code. Steps 1–5 run for every piece of work, step 6 only when you publish.
 
@@ -120,14 +120,14 @@ The third view: "state → decision → command". It answers the agent's "what d
 | State | Decision | Command / skill |
 |---|---|---|
 | Verification red (`verify` FAIL) | Root cause first, then fix; never silence the symptom | `audit-triage` |
-| Code/contract changed, step done | Test evidence and docs in the same commit | `adim kos -- <test>` → `checkpoint` |
+| Code/contract changed, step done | Test evidence and docs in the same commit | `step run -- <test>` → `checkpoint` |
 | A separate request came in | Never switch before the active job; queue it | `queue add` → `queue done` when finished |
 | Bug comes from the Keel, seen in a project | Fix at the Keel root, propagate via sync | `sync` / `upgrade <project>` |
-| Mode, branch, pack or capability choice | Record who made the choice | `adim onayla <name> --by user` |
+| Mode, branch, pack or capability choice | Record who made the choice | `step approve <name> --by user` |
 | Irreversible action or scope change | Ask one question, get approval | user |
 | Unsure about something | Don't guess; mark `[?]` | `CONTEXT.md` open questions |
-| Session or job ending | Handoff files, chat summary, release scope | `kapat` chain |
-| Release requested | Agent proposes the number, user approves | `surum` |
+| Session or job ending | Handoff files, chat summary, release scope | `close` chain |
+| Release requested | Agent proposes the number, user approves | `release` |
 | Same need came up twice | Permanent tool, not a throwaway script | `toolbox new` |
 | Working in parallel with another agent | Don't write without a scope lock | `session start --scope` |
 
@@ -175,20 +175,20 @@ Details: [Installation](#installation) · [Commands](#commands)
 | Design a new doc template | `keel.mjs new-template designer/briefs/<pack>.json` |
 | Spawn a sub-Keel | `keel.mjs new-keel "<Name>"` |
 | Machine audit | `keel.mjs verify` → work is not done until **0 FAIL** |
-| Open / close a session | `keel.mjs open --task "<request>"` · `keel.mjs kapat` |
-| Record a request and how it was understood | `keel.mjs talimat add` · `duzelt` · `done` |
-| See which step or choice was skipped | `keel.mjs adim list` · `adim check` |
-| Run tests with evidence, commit through the gates | `keel.mjs adim kos -- <test>` · `keel.mjs checkpoint` |
-| Decide on skills, plugins, MCP servers, teams, hooks, permissions, evals and more; reopened when the project changes | `keel.mjs yetenek list` · `karar` · `ekle` |
-| Keep decisions and the work queue | `keel.mjs karar` · `queue` · `adr` |
-| Save a chat summary and transcript; in Claude Code and Codex the transcript is written automatically | `keel.mjs sohbet kaydet --ad <topic>` |
-| Is this the Keel or a product, in which situation, upgraded when | `keel.mjs kimlik` |
-| Record a lesson together with its fix | `keel.mjs ders add` · `ders check` |
+| Open / close a session | `keel.mjs open --task "<request>"` · `keel.mjs close` |
+| Record a request and how it was understood | `keel.mjs instruction add` · `correct` · `done` |
+| See which step or choice was skipped | `keel.mjs step list` · `step check` |
+| Run tests with evidence, commit through the gates | `keel.mjs step run -- <test>` · `keel.mjs checkpoint` |
+| Decide on skills, plugins, MCP servers, teams, hooks, permissions, evals and more; reopened when the project changes | `keel.mjs capability list` · `decision` · `add` |
+| Keep decisions and the work queue | `keel.mjs decision` · `queue` · `adr` |
+| Save a chat summary and transcript; in Claude Code and Codex the transcript is written automatically | `keel.mjs chat save --name <topic>` |
+| Is this the Keel or a product, in which situation, upgraded when | `keel.mjs identity` |
+| Record a lesson together with its fix | `keel.mjs lesson add` · `lesson check` |
 | Try the tests in a local Linux container (Docker optional) | `keel.mjs linux -- "<test>"` |
-| Is the right skill picked, does the MCP server answer, does an outside skill look safe | `keel.mjs yetenek dene skill` · `dene mcp` · `tara <folder>` |
-| Which ready-made tool would help (optional, Keel installs none) | `keel.mjs yetenek arac` |
-| How much text the agent reads at the start, and is it over the limit | `keel.mjs yuk` |
-| See unreleased work, the proposed version and missing conditions | `keel.mjs surum` |
+| Is the right skill picked, does the MCP server answer, does an outside skill look safe | `keel.mjs capability try skill` · `dene mcp` · `tara <folder>` |
+| Which ready-made tool would help (optional, Keel installs none) | `keel.mjs capability tool` |
+| How much text the agent reads at the start, and is it over the limit | `keel.mjs load` |
+| See unreleased work, the proposed version and missing conditions | `keel.mjs release` |
 | Several agents at once | `keel.mjs session start` (scope lock, separate worktree) |
 
 ## Rules that complete the flow

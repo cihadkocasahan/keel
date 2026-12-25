@@ -32,13 +32,13 @@ metadata:
 3. `CHANGELOG.md` → `[Unreleased]`; karar niteliğinde seçim yapıldıysa ADR (`docs-sync`).
 4. `docs/handoff.md` (en fazla 30 satır): biten, yarım kalan, sıradaki komut, tuzaklar. İş sırası: biten iş `node scripts/keel.mjs queue done`, yarım iş aktif kalır; devre aktif işi ve sıradaki ilk işi yaz (`odak-sira`).
 4a. Araç taraması: `node scripts/keel.mjs toolbox scan`. Bu oturumda yazılan ve tekrar kullanılacak betiği kaydet (`toolbox add` / `toolbox new`), tek seferliği sil (`arac-disiplini`).
-5. Talimat defteri: biten her talimatı kapat: `node scripts/keel.mjs talimat done <T-…> --result "<ne yapıldı>" --evidence "<commit, CI, test>"`; yapılmayacaksa `talimat drop <T-…> --note "<neden>"`. `node scripts/keel.mjs talimat check` 0 bulgu olmalı. Oturuma bağlı açık talimat varken `session end` reddedilir (yarım iş devrediliyorsa `--allow-open "<neden>"`).
-5b. Dersler: `node scripts/keel.mjs ders check`. Cevapsız iz (düzeltilen talimat, geri alınan commit) kapanışı durdurur. Çözümde en güçlü düzeyi seç: otomatik, kapı, uyarı, en son yazılı kural. Herkesi ilgilendiren ders için `--keel`; onayı kullanıcı verir.
-5a. Oturumda kararlar konuşularak alındıysa sohbeti kaydet: `skills/sohbet-kaydi/SKILL.md` (`node scripts/keel.mjs sohbet kaydet --ad <konu>`).
-6. Zinciri çalıştır: `node scripts/keel.mjs kapat --ozet "<biten ve kalan>" --sonraki "<komut>"`. Sıra sabittir: denetim → talimat → iş commit'i → birleştir ve oturum kaydı → sohbet → durum dosyaları → durum commit'i → gönder. `[DUR]` satırında yazan eksiği gider, aynı komutu yeniden çalıştır; kaldığı yerden sürer. Halkaları elle tek tek koşma.
-7. Geçiş seçenekleri gerekçe ister ve kayıtta görünür: yarım iş `--devret "<neden>"`, konuşulan karar yoksa `--sohbet-yok "<neden>"`, gönderilmeyecekse `--push-yok "<neden>"`. Gerekçeyi kullanıcı adına uydurma.
+5. Talimat defteri: biten her talimatı kapat: `node scripts/keel.mjs instruction done <T-…> --result "<ne yapıldı>" --evidence "<commit, CI, test>"`; yapılmayacaksa `instruction drop <T-…> --note "<neden>"`. `node scripts/keel.mjs instruction check` 0 bulgu olmalı. Oturuma bağlı açık talimat varken `session end` reddedilir (yarım iş devrediliyorsa `--allow-open "<neden>"`).
+5b. Dersler: `node scripts/keel.mjs lesson check`. Cevapsız iz (düzeltilen talimat, geri alınan commit) kapanışı durdurur. Çözümde en güçlü düzeyi seç: otomatik, kapı, uyarı, en son yazılı kural. Herkesi ilgilendiren ders için `--keel`; onayı kullanıcı verir.
+5a. Oturumda kararlar konuşularak alındıysa sohbeti kaydet: `skills/sohbet-kaydi/SKILL.md` (`node scripts/keel.mjs chat save --name <konu>`).
+6. Zinciri çalıştır: `node scripts/keel.mjs close --summary "<biten ve kalan>" --next "<komut>"`. Sıra sabittir: denetim → talimat → iş commit'i → birleştir ve oturum kaydı → sohbet → durum dosyaları → durum commit'i → gönder. `[DUR]` satırında yazan eksiği gider, aynı komutu yeniden çalıştır; kaldığı yerden sürer. Halkaları elle tek tek koşma.
+7. Geçiş seçenekleri gerekçe ister ve kayıtta görünür: yarım iş `--handoff "<neden>"`, konuşulan karar yoksa `--no-chat "<neden>"`, gönderilmeyecekse `--no-push "<neden>"`. Gerekçeyi kullanıcı adına uydurma.
 8. Gönderme yalnız yerel ağdaki depoya kendiliğinden yapılır. İnternetteki depoya göndermek (`--push <ad>`), sürüm dalına birleştirmek ve etiketlemek "oturumu kapat" isteğinin kapsamında değildir; kullanıcı açıkça isterse yapılır.
-9. İzole oturumda zincir dalı iş dalına birleştirir; çakışırsa durur: ağaçta `git merge <iş dalı>` ile çöz, commit et, `kapat`ı yeniden çalıştır. Başka ajana devrederken zincir yerine `node scripts/keel.mjs session end --id <kimlik> --to-agent "<ad>" --verification "<komut ve sonuç>" --next "<komut>"` kullan, `--merge` verme; devralan `session start --from-handoff <kimlik>` ile sürer (ADR 0025). Uzak dal modunda (`sessionRemote`) birleştirme dalı teslim eder; iş dalına alma `session merge` ile yapılır (ADR 0026).
+9. İzole oturumda zincir dalı iş dalına birleştirir; çakışırsa durur: ağaçta `git merge <iş dalı>` ile çöz, commit et, `close`ı yeniden çalıştır. Başka ajana devrederken zincir yerine `node scripts/keel.mjs session end --id <kimlik> --to-agent "<ad>" --verification "<komut ve sonuç>" --next "<komut>"` kullan, `--merge` verme; devralan `session start --from-handoff <kimlik>` ile sürer (ADR 0025). Uzak dal modunda (`sessionRemote`) birleştirme dalı teslim eder; iş dalına alma `session merge` ile yapılır (ADR 0026).
 10. İsteğe bağlı: tekrar eden tuzaklar için `node scripts/keel.mjs session-retro --last 5`.
 <!-- @end -->
 
@@ -53,9 +53,9 @@ metadata:
 - [ ] `verify` 0 FAIL, `doc-check` temiz
 - [ ] `CONTEXT.md` "Sıradaki adım" tek komut içeriyor
 - [ ] `docs/handoff.md` 30 satırı geçmiyor
-- [ ] `kapat` zinciri `KAPAT: TAMAM` dedi
+- [ ] `close` zinciri `KAPAT: TAMAM` dedi
 - [ ] Kullanıcıya söylendi: ne gönderildi, ne gönderilmedi
-- [ ] Neyi atladım: kullanıcı neyi düzeltti ya da iki kez söyledi? Dersi `ders add` ile çözümüne bağla
+- [ ] Neyi atladım: kullanıcı neyi düzeltti ya da iki kez söyledi? Dersi `lesson add` ile çözümüne bağla
 <!-- @end -->
 
 ## 6. Yapma

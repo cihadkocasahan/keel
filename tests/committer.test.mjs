@@ -188,7 +188,7 @@ test('kayıtlı kimlikten farklı insan adı durur; yalnız kullanıcı onayı o
     const cli = (o) => runCommitterCli({ root: s.repo, env: s.env, log: () => {}, ...o });
 
     const g = guardCommitter(s.repo, { env: s.env });
-    assert.equal(g.ok, false); assert.match(g.problem, /Fatma Örnek.*Cihan Örnek.*--onayla/);
+    assert.equal(g.ok, false); assert.match(g.problem, /Fatma Örnek.*Cihan Örnek.*--approve/);
     assert.equal(committerStatus(s.repo, { env: s.env }).name, 'Fatma Örnek', 'kimlik kendiliğinden değişmez');
     assert.equal(await cli({ check: true }), 1);
     assert.equal(await cli({ onayla: true }), 2, 'onaylayan adsız olmaz');

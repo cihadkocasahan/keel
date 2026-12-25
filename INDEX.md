@@ -1,6 +1,6 @@
 # INDEX — Keel
 
-> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.52.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.53.0` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/keel.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -125,19 +125,21 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 | Komut | İş |
 |---|---|
-| `node scripts/keel.mjs adim` | adım ve seçim denetimi (ADR 0037): hangi adım kapıyla zorlanıyor, hangi seçim onaysız ya da uygulanmamış |
 | `node scripts/keel.mjs adopt` | kilitsiz eski projeyi içeri alır (geriye dönük kilit, AGENTS.md bloğu), sonra yükseltir |
 | `node scripts/keel.mjs adr` | mimari karar kaydı: numarayı verir, şablondan yazar, docs/adr/README.md listesini yeniler |
 | `node scripts/keel.mjs agent` | runtime alt ajan tanımı üretir (.claude/agents/<ad>.md) ve yetenek kaydına girer |
 | `node scripts/keel.mjs align` | [keel] eski projeye boşluk raporu; --apply ile kayıpsız hizalar |
 | `node scripts/keel.mjs alignment-test` | [keel] MCP ile yeni proje doğurur, 28 maddelik hizalama denetimi |
-| `node scripts/keel.mjs arsiv` | kapanmış talimat ve işleri sürüm klasörüne taşır; sprint close kendisi çağırır |
+| `node scripts/keel.mjs archive` | kapanmış talimat ve işleri sürüm klasörüne taşır; sprint close kendisi çağırır |
 | `node scripts/keel.mjs ask` | şemanın sorularını sorar, .answers/<id>.json yazar |
+| `node scripts/keel.mjs capability` | yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json |
+| `node scripts/keel.mjs chat` | sohbet kaydı (ADR 0036): özet docs/sohbet/ (git), tam döküm .agentwork/sohbet/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır |
 | `node scripts/keel.mjs checkpoint` | kapıları koşar ve seçilen dosyaları commit eder |
+| `node scripts/keel.mjs close` | "oturumu kapat" zinciri (ADR 0038): denetim → talimat → iş commit'i → birleştir → sohbet → durum → durum commit'i → gönder |
 | `node scripts/keel.mjs committer` | commit kimliği bekçisi (ADR 0034): ajan adıyla commit atılmaz; kimlik makine geneline bir kez kaydedilir |
 | `node scripts/keel.mjs conform` | keel standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack paketi; 0 uyumlu, 2 bulgu |
 | `node scripts/keel.mjs context` | oturum açılış/kapanış kontrolü; çıkış sorun sayısı |
-| `node scripts/keel.mjs ders` | hatadan çıkan ders ve çözümü (ADR 0045): add --ne --neden --duzey --cozum --kanit --iz | yok --iz --why | onayla <D-…> --by user | al <ürün> | list | check |
+| `node scripts/keel.mjs decision` | çalışma zamanı karar/onay günlüğü (Q-008): ajan sınıfı anında yazılır, kullanıcı sınıfı onaysız durur |
 | `node scripts/keel.mjs discover` | keşif görüşmesi: modun karar noktaları seçenek ve öneriyle; cevaplar docs/decisions.md karar günlüğüne |
 | `node scripts/keel.mjs doc-check` | dokümandaki yolları (docs/** dahil), kod-doküman sapmasını, CHANGELOG ve ADR listesini denetler |
 | `node scripts/keel.mjs docs-site` | MkDocs iskeleti, derleme, önizleme |
@@ -147,14 +149,14 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `node scripts/keel.mjs flow-converge` | [keel] flow-test'i tekrar koşar; ardışık yeşil ister |
 | `node scripts/keel.mjs flow-test` | [keel] geçici keel kopyasında doğuş + şablon/skill/ekip üretimi ve kapılar |
 | `node scripts/keel.mjs graph` | bağ haritası (ADR 0029): iş sırası, sprint, ADR, spec, plan, hikâye bağları → .agents/graph.json + kopuk bağ denetimi |
+| `node scripts/keel.mjs identity` | burası keel mi ürün mü, kökeni, o anki durum ve zaman çizgisi |
 | `node scripts/keel.mjs index` | INDEX.md üretir; --check güncel mi |
 | `node scripts/keel.mjs init` | [keel] yeni proje kurar: lite (varsayılan, etkileşimsiz) veya --profile full |
 | `node scripts/keel.mjs install` | [keel] makine kurulumu: keel klasörünü kaydeder (KEEL_HOME + yapılandırma), araçlara global skill, keel komutu |
-| `node scripts/keel.mjs kapat` | "oturumu kapat" zinciri (ADR 0038): denetim → talimat → iş commit'i → birleştir → sohbet → durum → durum commit'i → gönder |
-| `node scripts/keel.mjs karar` | çalışma zamanı karar/onay günlüğü (Q-008): ajan sınıfı anında yazılır, kullanıcı sınıfı onaysız durur |
-| `node scripts/keel.mjs kesif` | repo taraması (Q-011): eksik ekip/alt-ajan/pack önerilerini kanıtla kuyruğa ve capabilities.json'a yazar |
-| `node scripts/keel.mjs kimlik` | burası keel mi ürün mü, kökeni, o anki durum ve zaman çizgisi |
-| `node scripts/keel.mjs linux` | testleri yerel Linux konteynerinde koşar (ADR 0046): linux [--imaj <ad>] -- "<test>"; Docker isteğe bağlı, imaj indirmez |
+| `node scripts/keel.mjs instruction` | talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/talimatlar.md |
+| `node scripts/keel.mjs lesson` | hatadan çıkan ders ve çözümü (ADR 0045): add --what --reason --level --solution --evidence --trace | none --trace --why | approve <D-…> --by user | apply <ürün> | list | check |
+| `node scripts/keel.mjs linux` | testleri yerel Linux konteynerinde koşar (ADR 0046): linux [--image <ad>] -- "<test>"; Docker isteğe bağlı, imaj indirmez |
+| `node scripts/keel.mjs load` | oturum başında okunan metnin boyu ve sınırı |
 | `node scripts/keel.mjs lock` | [keel] projeye .agents/keel.lock.json yazar; keel dosyaları birebir aynı değilse yazmaz |
 | `node scripts/keel.mjs manifest` | [keel] projeye yazılan dosyaların haritası + SHA-256 |
 | `node scripts/keel.mjs memory-sink` | tur notunu yerel belleğe (.agentwork/memory), varsa mem0'a yazar |
@@ -170,22 +172,20 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `node scripts/keel.mjs project-workflow` | ekip profili (inspect) ve teslim kanıtı denetimi |
 | `node scripts/keel.mjs queue` | iş sırası (odak kilidi): tek aktif iş, öncelikli sıra, değerlendirilecekler; .agents/queue.md |
 | `node scripts/keel.mjs rebuild` | [keel] projeyi recipe/ tarifinden yeniden üretir; kapılar + hizalama |
+| `node scripts/keel.mjs recon` | repo taraması (Q-011): eksik ekip/alt-ajan/pack önerilerini kanıtla kuyruğa ve capabilities.json'a yazar |
+| `node scripts/keel.mjs release` | yayımlanmamış iş, önerilen numara ve eksik şartlar; kararı kullanıcı verir |
 | `node scripts/keel.mjs session` | oturum kaydı, kapsam kilidi, devir; paralelde worktree + dal; posta kutusu |
 | `node scripts/keel.mjs session-retro` | oturum izlerinden tekrarlayan tuzak ve öneri |
-| `node scripts/keel.mjs sohbet` | sohbet kaydı (ADR 0036): özet docs/sohbet/ (git), tam döküm .agentwork/sohbet/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır |
 | `node scripts/keel.mjs sprint` | sprint aç/kapat: kapanışta kapılar, milestone checkpoint, dal stratejisine göre merge + tag |
 | `node scripts/keel.mjs status` | projenin keel kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok |
-| `node scripts/keel.mjs surum` | yayımlanmamış iş, önerilen numara ve eksik şartlar; kararı kullanıcı verir |
+| `node scripts/keel.mjs step` | adım ve seçim denetimi (ADR 0037): hangi adım kapıyla zorlanıyor, hangi seçim onaysız ya da uygulanmamış |
 | `node scripts/keel.mjs sync` | [keel] Keel’i kopyalara taşır: künyeli proje upgrade/adopt, keel kopyası klasör kopyası |
-| `node scripts/keel.mjs talimat` | talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/talimatlar.md |
 | `node scripts/keel.mjs team` | ekip kapıları sırayla; kütük docs/team/<ekip>.json |
 | `node scripts/keel.mjs toolbox` | araç disiplini: araç sırası, projenin kayıtlı araçları (.agents/toolbox.json), tekrar eden betiği kalıcı araca çevirme |
 | `node scripts/keel.mjs uninstall` | makine kurulumunu geri alır (skill'ler, KEEL_HOME, keel komutu, yapılandırma); keel klasörüne dokunmaz |
 | `node scripts/keel.mjs upgrade` | projeyi Keel’in sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .keel-new + manual |
 | `node scripts/keel.mjs verify` | audit.rules kurallarını uygular |
 | `node scripts/keel.mjs workflow-init` | [keel] projeye ekip ve kapı profilini yazar, varsa korur |
-| `node scripts/keel.mjs yetenek` | yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json |
-| `node scripts/keel.mjs yuk` | oturum başında okunan metnin boyu ve sınırı |
 
 ## 6. Dokümanlar
 
@@ -256,10 +256,12 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/handoffs/2026-12-23-v0-48-3-060126659-4a1d3a04.md` | Milestone Handoff — v0.48.3 |
 | `docs/handoffs/2026-12-24-sprint-008-115020734-0ec4a37d.md` | Milestone Handoff — sprint-008 |
 | `docs/handoffs/2026-12-25-sprint-009-024949593-fc07b24b.md` | Milestone Handoff — sprint-009 |
+| `docs/handoffs/2026-12-25-sprint-010-141327734-f87d8aee.md` | Milestone Handoff — sprint-010 |
 | `docs/index.md` | Keel — Dokümantasyon |
 | `docs/nasil-guncellenir.md` | Dokümantasyon Güncelleme Rehberi |
 | `docs/project-workflow.md` | Proje ekibi ve kabul kanıtı |
 | `docs/sohbet/2026-12-23-37954230-ozet.md` | Sohbet özeti — 2026-12-23 |
+| `docs/sohbet/2026-12-24-fbf5fa9a-ozet.md` | Sohbet özeti — 2026-12-24 |
 | `docs/sprint-001.md` | Sprint — SPR-001 · Her commit hangi oturumun ve işin olduğunu taşır; yarım kalan ve sahipsiz iş `open` açılışında görünür ve karar ister. |
 | `docs/sprint-002.md` | Sprint — SPR-002 · Çalışma modu ve onay gerekip gerekmediği Keel'de kuralla belirlenir; verilen onay kayda girer ve tekrar sorulmaz. |
 | `docs/sprint-003.md` | Sprint — SPR-003 · Kurulumdan ve yükseltmeden sonra eksik skill, ekip ve subagent'lar gerekçeli olarak sıraya girer; üretilenler kayıtlıdır ve sonraki oturumlarca kullanılır. |
@@ -269,6 +271,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/sprint-007.md` | Sprint — SPR-007 · v0.50.1 düzeltme sürümü kullanıcı onayıyla ve iki sistemde yeşil testle çıkar. |
 | `docs/sprint-008.md` | Sprint — SPR-008 · v0.51.0 sürümü kullanıcı onayıyla ve iki sistemde yeşil testle çıkar. |
 | `docs/sprint-009.md` | Sprint — SPR-009 · v0.52.0 kit→keel tam geçişi kullanıcı onayıyla ve iki sistemde yeşil testle çıkar. |
+| `docs/sprint-010.md` | Sprint — SPR-010 · v0.53.0 İngilizce komut adları ve kapı düzeltmeleriyle, kullanıcı onayıyla ve iki sistemde yeşil testle çıkar. |
 | `research/2026-11-16-ekip-tasarimi.md` | Ekip Tasarımı — Çok Ajanlı Organizasyon Desenleri |
 | `research/2026-11-16-forge-alternatifleri.md` | Forge Alternatifleri — Şablon ve Ajan Keel'i Taraması |
 | `research/2026-11-16-github.md` | GitHub Taraması — `agent-env-setup` kitine benzer hazır repo/şablon var mı? |
@@ -312,4 +315,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 59 · Ekip: 3 · Script: 61 · Doküman: 87
+- Şablon: 17 · Şema: 16 · Skill: 59 · Ekip: 3 · Script: 61 · Doküman: 90

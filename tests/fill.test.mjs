@@ -24,7 +24,7 @@ function sandbox(fn) {
     { template: 'templates/a.md', output: 'A.md' }, { template: 'templates/b.md', output: 'docs/B.md' }],
     questions: [{ id: 'NAME', prompt: 'Ad', type: 'text', required: true }, { id: 'BODY', prompt: 'Gövde', type: 'multiline', default: 'varsayılan' },
       { id: 'DATE', prompt: 'Tarih', type: 'date' }] }));
-  return Promise.resolve(fn(root)).finally(() => rmSync(root, { recursive: true, force: true }));
+  return Promise.resolve(fn(root)).finally(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 }
 
 test('setBlock yalnız tam anahtarı doldurur, işaretleri korur; fillText her satır içi alanı değiştirir', () => {

@@ -39,7 +39,7 @@ metadata:
 8. Doğrula: `node scripts/keel.mjs verify --strict` 0 FAIL, `node scripts/keel.mjs index --check` 0; sprint kapsamı iş listesiyle birebir eşleşiyor mu.
 9. Devret: `CONTEXT.md` → "Sıradaki adım" = sprint 1'in ilk alt dilimi.
 10. Sprinti aç: `node scripts/keel.mjs sprint open NNN` (aynı anda tek açık sprint; iş dalı `agent.config.json` → `branchStrategy`).
-11. Sprinti kapat: `node scripts/keel.mjs sprint close NNN` (önce `--dry-run`): kapılar + `verify --strict` yeşilse `CHANGELOG.md` → `[Unreleased]` satırları sürüm bölümüne taşınır, milestone checkpoint, dal stratejisine göre merge + tag. Sürüm kullanıcının kayıtlı onayını ve `--kanit "CI: …; yükseltme: …"` beyanını ister (`dal-stratejisi`); onay yoksa `--no-release` ile kapat, onay gelince `--tag vX.Y.Z` ile çıkar.
+11. Sprinti kapat: `node scripts/keel.mjs sprint close NNN` (önce `--dry-run`): kapılar + `verify --strict` yeşilse `CHANGELOG.md` → `[Unreleased]` satırları sürüm bölümüne taşınır, milestone checkpoint, dal stratejisine göre merge + tag. Sürüm kullanıcının kayıtlı onayını ve `--evidence "CI: …; yükseltme: …"` beyanını ister (`dal-stratejisi`); onay yoksa `--no-release` ile kapat, onay gelince `--tag vX.Y.Z` ile çıkar.
 <!-- @end -->
 
 ## 4. Çıktılar
@@ -47,7 +47,7 @@ metadata:
 - `docs/sprint-NNN.md` — sprint başına bir dosya: hedef, kapsam, kapasite, kapılar, demo, risk
 - Sprint→alt dilim eşlemesi (kayıp veya çift dilim yok)
 - `CONTEXT.md` güncel sıradaki adım
-- Kapanışta milestone commit'i ve onaylıysa sürüm etiketi (`keel.mjs surum` önerisi ya da `--tag`)
+- Kapanışta milestone commit'i ve onaylıysa sürüm etiketi (`keel.mjs release` önerisi ya da `--tag`)
 <!-- @end -->
 
 ## 5. Kontrol listesi

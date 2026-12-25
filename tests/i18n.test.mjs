@@ -10,7 +10,7 @@ import { verify } from '../scripts/lib/verify.mjs';
 
 function tmp() {
   const d = mkdtempSync(path.join(os.tmpdir(), 'keel-i18n-'));
-  return { d, done: () => rmSync(d, { recursive: true, force: true }) };
+  return { d, done: () => rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }) };
 }
 const put = (d, rel, text) => { const p = path.join(d, rel); mkdirSync(path.dirname(p), { recursive: true }); writeFileSync(p, text, 'utf8'); };
 

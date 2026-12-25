@@ -230,7 +230,7 @@ export async function initFullProject(keelRoot, { name, target, stack = 'auto', 
     git(target, ['add', '-A']);
     makeHooksExecutable(target);
     const who = committerForBootstrap(target, { log });
-    git(target, [...who.args, 'commit', '-q', '-m', 'chore: scaffold from Keel keel'], { env: { ...process.env, ...who.env } });
+    git(target, [...who.args, 'commit', '-q', '-m', 'chore: scaffold from Keel'], { env: { ...process.env, ...who.env } });
     setupBranches(target, strategy, log);
   }
   return { target, stack, fail: v.fail, warn: v.warn };

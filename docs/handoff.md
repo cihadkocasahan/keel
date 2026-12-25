@@ -2,8 +2,8 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-25
-- **Son iş:** [milestone sprint-009] chore: close sprint 009
-- **Durum:** develop ve master 0.49.0, etiket `v0.49.0`; Keel'in kendi kapıları açık (`sdlc.enforce`).
+- **Son iş:** [milestone sprint-010] chore: close sprint 010
+- **Durum:** son yayın `v0.52.0`; bu iş develop'ta, yayımlanmadı, projelere dağıtılmadı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
 - `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `keel.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.
@@ -87,6 +87,10 @@
 - 2026-12-24 — docs: rebuild the README around topology and process flow
 - 2026-12-24 — test: keep keel.mjs subprocesses from writing the real bag trace (Q-047)
 - 2026-12-25 — [milestone sprint-009] chore: close sprint 009
+- 2026-12-25 — fix(init): core.hooksPath karşılaştırması `git rev-parse --show-cdup` ile (Windows 8.3 kısa ad `RUNNER~1` CI hatası); develop→master merge, GitHub CI yeşil
+- 2026-12-25 — chore: agent.config.json `sdlc.enforce` bloğu geri eklendi (kit→keel geçişinde düşmüştü); sprint-009 commit'leri T-20261224-17 kanıtına bağlandı; 0.52.0 ekosistem taraması kaydedildi; Q-057 (komut adları İngilizce) kuyruğa girdi
+- 2026-12-25 — chore(release): prepare 0.53.0 and open sprint 010
+- 2026-12-25 — [milestone sprint-010] chore: close sprint 010
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
@@ -97,10 +101,11 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-Q-050 commit'i sonrası Q-047: testler keel komut izine (.agentwork/bag.json) yazıyor — test izolasyonu.
+`node scripts/keel.mjs release` ile sürüm önerisini kullanıcıya sun; onay gelirse sprint aç, yayımla, projeleri `upgrade --dry-run` ile dene.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->
+- Toplu ad değiştirmede dosya alanları (`sdlc.ders`, `yarim.sohbet`), kabuk `$$` ve Türkçe iletiler değişmez; eşleme yalnız `scripts/lib/aliases.mjs`, denetim `tests/topoloji.test.mjs`.
 - Windows’ta dış yol `-Only` ile süzülüyorsa `Resolve-Path` ile normalleştir. Çalıştırma kayıtları yerel `.agentwork/workflow-runs/` dizininde.
 - Bu uygulamanın (Claude desktop) `%APPDATA%`/HKCU yazımları sanallaşır: `install` kullanıcının kendi terminalinde çalışmalı.
 - Satır sonu: depo `* -text`; editör `.editorconfig` ile LF yazar. Windows'ta `core.autocrlf=true` genel ayarı uyarı basabilir, Keel deposunda yerel `false`.

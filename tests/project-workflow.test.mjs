@@ -16,7 +16,7 @@ const rev = 'a'.repeat(40);
 
 function withTemp(fn) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'keel-pw-'));
-  try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
+  try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
 test('inspect: profil yoksa sinyallerden önizleme, varsa kayıtlı profil', () => withTemp((tmp) => {

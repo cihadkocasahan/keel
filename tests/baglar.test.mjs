@@ -40,7 +40,7 @@ function withRoot(fn) {
     writeFileSync(path.join(root, 'skills/odak-sira/SKILL.md'), `<!-- @id:CHECKLIST @required:true -->\n${Array.from({ length: 9 }, (_, i) => `- [ ] madde ${i} ${'x'.repeat(300)}`).join('\n')}\n<!-- @end -->`);
     const call = (cmd, o, env = {}, rc = 0) => { const out = []; bind(root, cmd, o, { env: { ...env }, err: (x) => out.push(x) })(rc); return out; };
     return fn({ root, call });
-  } finally { rmSync(root, { recursive: true, force: true }); }
+  } finally { rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
 test('kontrol listesi oturumda bir kez, kısa çıkar; json, hook ve iç çağrıda susar; iz kalır', () => withRoot(({ root, call }) => {

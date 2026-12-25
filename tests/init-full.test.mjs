@@ -40,7 +40,7 @@ test('yeni full proje: keel dosyaları birebir, kilit full, künye full, denetim
   assert.ok(!existsSync(path.join(target, '.agents/sessions.json')), 'yerel dosya kopyalanmaz');
   for (const f of ['arsiv', 'dersler.md', 'sprints.json', 'ekosistem.json', 'skill-tetik.json', 'talimatlar.md', 'graph.json']) assert.ok(!existsSync(path.join(target, '.agents', f)), `Keel’in kendi kaydı projeye taşınmaz: ${f}`);
   const readme = readFileSync(path.join(target, 'README.md'), 'utf8');
-  assert.match(readme, /^# Sipariş Servisi/); assert.doesNotMatch(readme, /Keel Keel|assets\//, 'Keel’in README\'si projeye gitmez');
+  assert.match(readme, /^# Sipariş Servisi/); assert.doesNotMatch(readme, /<h1|assets\//, 'Keel’in README\'si projeye gitmez');
   assert.ok(!existsSync(path.join(target, 'docs/sprint-001.md')), 'Keel’in kendi sprintleri projeye taşınmaz');
   const wf = JSON.parse(readFileSync(path.join(target, '.agents/project-workflow.json'), 'utf8'));
   assert.notEqual(wf.projectKind, 'mcp-server', 'Keel’in mcp/ klasörü projeyi MCP sunucusu yapmaz');

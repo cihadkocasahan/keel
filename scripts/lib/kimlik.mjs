@@ -1,6 +1,6 @@
 // kimlik.mjs — burası neresi, şu an ne yapılıyor (ADR 0044)
 //
-//   node <bin>/keel.mjs kimlik [--json]     kimlik, köken, durum ve zaman çizgisi
+//   node <bin>/keel.mjs identity [--json]     kimlik, köken, durum ve zaman çizgisi
 //
 // Kimlik yalnız künyedeki `kind` alanından okunur: keel ya da ürün (project). Klasör adından, README'den ya da
 // miras dosyalardan tahmin edilmez; miras dosya Keel’i anlatsa da ürün Keel değildir. Kimlik miras alınmaz, köken

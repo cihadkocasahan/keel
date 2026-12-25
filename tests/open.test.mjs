@@ -36,7 +36,7 @@ test('uyan yoksa rapor "Skill: yok" der, uydurmaz', () => {
     assert.match(text, /Stack: py \/ Skill: yok/);
     assert.match(text, /Eksik: 1 açık soru/);
     assert.match(text, /Denetim: verify TAMAM/);
-  } finally { rmSync(dir, { recursive: true, force: true }); rmSync(home, { recursive: true, force: true }); }
+  } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });
 
 test('bayat aktif oturum open raporunda karar istemiyle listelenir (Q-007)', () => {
@@ -63,7 +63,7 @@ test('bayat aktif oturum open raporunda karar istemiyle listelenir (Q-007)', () 
     assert.match(text, /bayat-1 \| devin/);
     assert.match(text, /session resume --id/);
     assert.match(text, /session release --id/);
-  } finally { rmSync(dir, { recursive: true, force: true }); rmSync(home, { recursive: true, force: true }); }
+  } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });
 
 test('aynı ad iki dizinde varsa proje skill kazanır', () => {
@@ -77,7 +77,7 @@ test('aynı ad iki dizinde varsa proje skill kazanır', () => {
     const all = discoverSkills(dir, home);
     assert.equal(all.length, 1);
     assert.equal(all[0].scope, 'proje');
-  } finally { rmSync(dir, { recursive: true, force: true }); rmSync(home, { recursive: true, force: true }); }
+  } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });
 
 test('ikincil stack paketi seçiliyse görevde anılan stack skill önerilir (rust + react)', () => {

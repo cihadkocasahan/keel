@@ -1,5 +1,5 @@
 {
-  "not": "Skill seçim denemesinin soruları (keel.mjs yetenek dene skill). İstek kullanıcının ağzındandır; skill adı geçmez.",
+  "not": "Skill seçim denemesinin soruları (keel.mjs capability try skill). İstek kullanıcının ağzındandır; skill adı geçmez.",
   "sorular": [
     {
       "istek": "Dün kaldığımız yerden devam edelim, durum ne?",
