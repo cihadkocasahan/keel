@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-060 v0.53.0 sürümü · eklendi 2026-12-25 · başladı 2026-12-25
 
 ## Sırada
 
@@ -21,3 +20,4 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-060 v0.53.0 sürümü · eklendi 2026-12-25 · bitti 2026-12-25

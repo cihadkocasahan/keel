@@ -4,7 +4,7 @@
 > İş bitince kayda sonuç ve kanıt eklenir (`instruction done`). Commit ve CHANGELOG satırı kimliği (`T-YYYYMMDD-NN`) taşır.
 > Söylenen alanı kullanıcının sözünün niyet aktarımıdır (kelime kelime alıntı değil); sır, token, parola ve kişisel yol yazılmaz.
 
-## T-20261225-06 · açık
+## T-20261225-06 · bitti
 
 - **Tarih:** 2026-12-25
 - **Söylenen:** v0.53.0, önce CI
@@ -13,3 +13,5 @@
 - **Bitti ölçütü:** v0.53.0 etiketi yerelde ve Gitea'da, CI yeşil
 - **Mod:** tek ajan — tek kapsam
 - **Sohbet:** 2c085565 · 2026-12-25 13:31
+- **Sonuç:** v0.53.0 etiketlendi; Windows, Linux ve GitHub CI yeşil; Gitea'ya gönderim kapanış zincirinde
+- **Kanıt:** GitHub Actions 51773822984; etiket v0.53.0 5c71207; pass=398 kirmizi-is=0

@@ -3,7 +3,7 @@
 
 - **Tarih:** 2026-12-25
 - **Son iş:** [milestone sprint-010] chore: close sprint 010
-- **Durum:** son yayın `v0.52.0`; bu iş develop'ta, yayımlanmadı, projelere dağıtılmadı.
+- **Durum:** son yayın `v0.53.0` (yerel ve yerel Gitea); GitHub'da master ve etiket yok, projelere dağıtılmadı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
 - `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `keel.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.
