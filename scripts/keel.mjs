@@ -55,7 +55,7 @@ import { fileURLToPath } from 'node:url';
 import { runVerifyCli } from './lib/verify.mjs';
 import { runOpenCli } from './lib/open.mjs';
 import { bind } from './lib/baglar.mjs';
-import { canonCommand, legacyArgs, normalizeOpts } from './lib/aliases.mjs';
+import { canonCommand, flagConflicts, legacyArgs, normalizeOpts, takesPayload } from './lib/aliases.mjs';
 import { findKeel, isKeelRoot, rootFromBin } from './lib/util.mjs';
 
 // Keel kökünde çalışan komutlar (manifest, lock) projeye kopyalanmayan modülleri kullanır;
@@ -87,13 +87,18 @@ const keelOnly = (cmd, o) => (inKeel || (o.root && o.root !== true) ? makeCli(cm
 
 const self = path.relative(defaultRoot, path.join(here, 'keel.mjs')).split(path.sep).join('/');
 
+function stopOnClash(name, opts) {
+  const clash = flagConflicts(opts);
+  if (clash.length) { console.error(`${name}: aynı bayrak iki adla ve farklı değerle verildi: ${clash.join(', ')} — birini yaz; hiçbir şey yapılmadı.`); process.exit(2); }
+}
+
 // PowerShell alışkanlığı da kabul edilir: -Root x / --root x, -Strict / --strict.
-function parseArgs(argv) {
+function parseArgs(argv, cmd = '') {
   const opts = { _: [], __raw: argv };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     // `--` sonrası çalıştırılacak komuttur (step run, linux, toolbox run); oradaki --root bu komutun seçeneği değildir.
-    if (a === '--') { opts._.push(...argv.slice(i)); break; }
+    if (a === '--' && takesPayload(cmd, opts._[0])) { opts._.push(...argv.slice(i)); break; }
     const m = a.match(/^--?([A-Za-z][\w-]*)(?:=([\s\S]*))?$/);
     if (!m) { opts._.push(a); continue; }
     const key = m[1].toLowerCase();
@@ -339,7 +344,9 @@ if (!IS_BIN_COPY) {
       target = proj.keel;
       const add = (cmd0 === 'session' || cmd0 === 'project-workflow') && pathFlag?.name !== 'path' && path.resolve(cwd0) !== proj.root;
       // Komut adları İngilizce olmadan önceki kopya yalnız eski adları bilir: komutu onun diline çevir.
-      const known = existsSync(path.join(path.dirname(proj.keel), 'lib/aliases.mjs')) ? args0 : legacyArgs(args0);
+      const fresh = existsSync(path.join(path.dirname(proj.keel), 'lib/aliases.mjs'));
+      const known = fresh ? args0 : legacyArgs(args0);
+      if (!fresh && known !== args0) stopOnClash(cmd0, parseArgs(args0.slice(1), canonCommand(cmd0)));
       spawnArgs = add ? [...known, '--path', proj.root] : known;
     }
   }
@@ -361,7 +368,9 @@ const [rawCmd = 'help', ...rest] = argv;
 const cmd = canonCommand(rawCmd);
 const fn = COMMANDS[cmd];
 if (!fn) { console.error(`bilinmeyen komut: ${rawCmd}  (node ${self} help)`); process.exit(2); }
-const opts = normalizeOpts(cmd, parseArgs(rest));
+const given = parseArgs(rest, cmd);
+stopOnClash(rawCmd, given);
+const opts = normalizeOpts(cmd, given);
 const at = opts.root ?? opts.path;
 const done = bind(typeof at === 'string' ? path.resolve(at) : defaultRoot, cmd, opts);
 const rc = await fn(opts);

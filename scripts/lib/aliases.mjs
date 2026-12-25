@@ -65,29 +65,54 @@ export const canonCommand = (name) => COMMAND_ALIASES[String(name).toLowerCase()
 // Alt komutu kanoniğe çevirir; bilinmeyen ad aynen döner.
 export const canonSub = (canon, sub) => SUB_ALIASES[canon]?.[String(sub).toLowerCase()] ?? String(sub);
 
+// Alt komutun kendi sözcükleri: komut → kanonik alt komut → { eski → kanonik }.
+export const WORD_ALIASES = { step: { secrets: { gecmis: 'history' } } };
+export const canonWord = (canon, sub, word) => WORD_ALIASES[canon]?.[sub]?.[String(word).toLowerCase()] ?? String(word);
+
+// `--` yalnız çalıştırılacak komut alan çağrılarda ayırıcıdır (step run, toolbox run, linux). Başka komutta
+// sonrasındaki bayraklar da okunur: `checkpoint … -- --dry-run` önizleme olarak kalır.
+export const takesPayload = (canon, sub) => canon === 'linux' || (['step', 'toolbox'].includes(canon) && canonSub(canon, sub ?? '') === 'run');
+
+// Argümanları keel.mjs gibi okur: konumsal sözcüklerin ve bayrakların yerleri, yükün başladığı yer.
+export function scanArgs(canon, args) {
+  const words = [], flags = [];
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--' && takesPayload(canon, args[words[0]])) return { words, flags, cut: i };
+    const m = /^--?([A-Za-z][\w-]*)(?:=([\s\S]*))?$/.exec(args[i]);
+    if (!m) { words.push(i); continue; }
+    const next = m[2] === undefined && args[i + 1] !== undefined && !args[i + 1].startsWith('-');
+    flags.push({ name: m[1].toLowerCase(), value: m[2] ?? (next ? args[i + 1] : true), glued: m[2] !== undefined });
+    if (next) i++;
+  }
+  return { words, flags, cut: args.length };
+}
+
 // Ters yön: global `keel` komutu, bu katmanı taşımayan eski (<= 0.52.0) proje kopyasına eski adlarla konuşur.
-// Bayrağın iki adı da geçer; eski kopya bilmediğini yok sayar. `--` sonrasına dokunulmaz.
+// Bayrağın iki adı da geçer; eski kopya bilmediğini yok sayar. Çalıştırılacak komuta dokunulmaz.
 const flip = (map) => Object.fromEntries(Object.entries(map).map(([a, b]) => [b, a]));
 export function legacyArgs(args) {
   const canon = canonCommand(args[0] ?? '');
   const old = flip(COMMAND_ALIASES)[canon] ?? canon;
   if (old === canon && !['sprint', 'committer', 'checkpoint', 'linux', 'help'].includes(canon)) return args;
-  const subs = flip(SUB_ALIASES[canon] ?? {}), flags = flip(FLAG_ALIASES);
-  const cut = args.indexOf('--');
-  const own = args.slice(1, cut < 0 ? undefined : cut), tail = cut < 0 ? [] : args.slice(cut);
-  if (own.length && subs[own[0]]) own[0] = subs[own[0]];
-  if (canon === 'help' && own.length) own[0] = flip(COMMAND_ALIASES)[own[0]] ?? own[0];
-  const extra = [];
-  own.forEach((x, i) => {
-    const m = /^--([a-z][\w-]*)(=[\s\S]*)?$/i.exec(x);
-    const f = m && flags[m[1].toLowerCase()];
-    if (!f) return;
-    const value = own[i + 1];
-    if (m[2]) extra.push(`--${f}${m[2]}`);
-    else extra.push(`--${f}`, ...(value !== undefined && !value.startsWith('-') ? [value] : []));
-  });
-  return [old, ...own, ...extra, ...tail];
+  const rest = args.slice(1), names = flip(FLAG_ALIASES);
+  const { words: [first, second], flags, cut } = scanArgs(canon, rest);
+  const out = rest.slice(0, cut);
+  if (first !== undefined) {
+    const sub = canonSub(canon, rest[first]);
+    out[first] = flip(SUB_ALIASES[canon] ?? {})[sub] ?? rest[first];
+    if (canon === 'help') out[first] = flip(COMMAND_ALIASES)[rest[first]] ?? rest[first];
+    if (second !== undefined) out[second] = flip(WORD_ALIASES[canon]?.[sub] ?? {})[rest[second]] ?? rest[second];
+  }
+  for (const { name, value, glued } of flags) {
+    if (!names[name]) continue;
+    out.push(...(glued ? [`--${names[name]}=${value}`] : value === true ? [`--${names[name]}`] : [`--${names[name]}`, value]));
+  }
+  return [old, ...out, ...rest.slice(cut)];
 }
+
+// Bir bayrağın eski ve yeni adı farklı değerlerle verildiyse hangisinin geçerli olduğu bilinemez.
+export const flagConflicts = (opts) => Object.entries(FLAG_ALIASES)
+  .filter(([a, b]) => opts[a] !== undefined && opts[b] !== undefined && opts[a] !== opts[b]).map(([a, b]) => `--${a} ve --${b}`);
 
 // parseArgs çıktısındaki alt komutu ve bayrakları kanoniğe çevirir (yerinde değil, kopya döner).
 export function normalizeOpts(canon, opts) {

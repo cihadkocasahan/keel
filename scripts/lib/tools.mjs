@@ -4,7 +4,7 @@
 //     (sembolik bağ, Windows'ta junction; git dışı, makineye özel)
 //   - oturum açılış hook'u: Claude Code `.claude/settings.json`, Codex `.codex/hooks.json` → SessionStart
 //     `node <bin>/keel.mjs open --hook` (açılış raporu ve keel hizası bağlama girer; çıkış hep 0)
-//   - sohbet kaydı hook'ları: Stop, PreCompact, SessionEnd → `keel.mjs chat hook` (yalnız kayıt yolunu veren araçlar)
+//   - sohbet kaydı hook'ları: Stop, PreCompact, SessionEnd → `keel.mjs sohbet hook` (yalnız kayıt yolunu veren araçlar)
 //   - Kiro ve Antigravity AGENTS.md'yi kendisi okur; hook biçimleri araştırmada doğrulanmadı, dosya üretilmez.
 // Proje `agent.config.json` → `agentTools` (ör. ["claude-code","codex"]) verirse yalnız onlar kurulur.
 // Fonksiyonlar tekrar çalıştırılabilir; dryRun yazmaz. Dönen dizi { path, reason } (değişen / değişecek).
@@ -87,10 +87,11 @@ export function ensureSessionHook(root, rel, { dryRun = false } = {}) {
 }
 
 // Sohbet kaydı hook'ları (ADR 0042). Çalışma klasörü oturumda değişebilir: Claude Code proje kökünü kendisi verir.
+// Araç ayarı ile Keel kopyası aynı sürümde olmayabilir: `sohbet hook` adını 0.52.0 ve öncesi de bilir, `chat hook` adını bilmez.
 const CHAT_MARK = /keel\.mjs["']?\s+(?:sohbet|chat)\s+hook\b/;
 const CHAT_HOOKS = {
-  '.claude/settings.json': { cmd: (bin) => `node "\${CLAUDE_PROJECT_DIR}/${bin}/keel.mjs" chat hook`, end: 10 },
-  '.codex/hooks.json': { cmd: (bin) => `node ${bin}/keel.mjs chat hook`, end: 3 }, // Codex SessionEnd üst sınırı 3 sn
+  '.claude/settings.json': { cmd: (bin) => `node "\${CLAUDE_PROJECT_DIR}/${bin}/keel.mjs" sohbet hook`, end: 10 },
+  '.codex/hooks.json': { cmd: (bin) => `node ${bin}/keel.mjs sohbet hook`, end: 3 }, // Codex SessionEnd üst sınırı 3 sn
 };
 export function ensureChatHooks(root, rel, { dryRun = false } = {}) {
   const spec = CHAT_HOOKS[rel];
@@ -111,7 +112,7 @@ export function ensureChatHooks(root, rel, { dryRun = false } = {}) {
   }
   if (!changed) return null;
   if (!dryRun) { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(data, null, 2) + '\n'); }
-  return { path: rel, reason: 'sohbet kaydı hook\'ları (Stop, PreCompact, SessionEnd → keel.mjs chat hook)' };
+  return { path: rel, reason: 'sohbet kaydı hook\'ları (Stop, PreCompact, SessionEnd → keel.mjs sohbet hook)' };
 }
 
 // Açılış raporu: bu araçta sohbet nasıl kaydediliyor?

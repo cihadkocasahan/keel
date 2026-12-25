@@ -88,7 +88,7 @@ test('sohbet hook\'ları: arka planda, bir kez kurulur, kullanıcının hook\'u 
   assert.equal(ensureChatHooks(root, '.claude/settings.json'), null);
   const { Stop, PreCompact, SessionEnd } = json(file).hooks;
   assert.equal(Stop[0].hooks[0].command, 'echo bitti');
-  assert.equal(Stop[1].hooks[0].command, 'node "${CLAUDE_PROJECT_DIR}/scripts/keel.mjs" chat hook');
+  assert.equal(Stop[1].hooks[0].command, 'node "${CLAUDE_PROJECT_DIR}/scripts/keel.mjs" sohbet hook');
   assert.equal(Stop[1].hooks[0].async, true);
   assert.equal(PreCompact[0].hooks[0].async, true);
   assert.equal(SessionEnd[0].hooks[0].timeout, 10);

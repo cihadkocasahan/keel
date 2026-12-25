@@ -61,3 +61,13 @@
 - **Sohbet:** 2c085565 · 2026-12-25 11:09
 - **Sonuç:** Önizleme test ve boyut kapılarını koşuyor; hook'lar eski Keel kopyasında eski adları kullanıyor; hook yolu eksik olan projede ayarlandı
 - **Kanıt:** 90627cd; 395 test 0 kırmızı; verify --strict 0 FAIL; flow, alignment, conform, mcp-smoke TAMAM
+
+## T-20261225-05 · açık
+
+- **Tarih:** 2026-12-25
+- **Söylenen:** Altısını da düzelt
+- **Anlaşılan:** Bağımsız incelemenin altı bulgusu testleriyle düzelir, yerelde commit'lenir; gönderme yok
+- **Plan:** Ayırıcı kuralı yalnız komut alan alt komutlarda; eski kopyaya çeviri ikinci sözcüğü ve tek tireyi de kapsar; çelişen bayrak durur; sohbet hook'u iki sürümde çalışır; boşluk tablosu ve testi düzelir
+- **Bitti ölçütü:** her bulgunun testi var, takım yeşil, verify 0 FAIL
+- **Mod:** tek ajan — tek kapsam
+- **Sohbet:** 2c085565 · 2026-12-25 13:13

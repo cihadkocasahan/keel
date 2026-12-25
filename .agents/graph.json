@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 58,
+  "queueLastId": 59,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -694,6 +694,13 @@
       "type": "queue",
       "title": "Hook ve kapı incelemesinin bulgularını düzelt",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-059",
+      "type": "queue",
+      "title": "Bağımsız incelemenin altı bulgusunu düzelt",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {

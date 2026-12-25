@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { canonCommand, canonSub, COMMAND_ALIASES, FLAG_ALIASES, legacyArgs, normalizeOpts, SUB_ALIASES } from '../scripts/lib/aliases.mjs';
+import { canonCommand, canonSub, COMMAND_ALIASES, FLAG_ALIASES, flagConflicts, legacyArgs, normalizeOpts, SUB_ALIASES } from '../scripts/lib/aliases.mjs';
 import { noteOpening, readStamp, runAdimCli, writeStamp } from '../scripts/lib/adim.mjs';
 import { enableSdlc } from '../scripts/lib/sdlc.mjs';
 
@@ -39,6 +39,7 @@ test('canlı belgeler ve hook\'lar yalnız var olan komutu, güncel adıyla anar
   for (const f of live) for (const [i, line] of read(f).split(/\r?\n/).entries()) {
     for (const m of line.matchAll(/(?:keel\.mjs"?|"\$CLI"|`keel) ([a-z][\w-]*)(?: ([a-z][\w-]*))?/g)) {
       const [, cmd, sub] = m;
+      if (cmd === 'sohbet' && sub === 'hook') continue; // araç hook'u bilerek eski adla: eski kopya da bilir (tools.mjs)
       if (COMMAND_ALIASES[cmd] || (sub && SUB_ALIASES[cmd]?.[sub])) bad.push(`${f}:${i + 1} eski ad: ${m[0]}`);
       // Kod aralığında `keel.mjs x` komuttur; düz cümledeki sözcük değildir.
       else if (!cmd.endsWith('-') && !commands.has(cmd) && new RegExp(`(node [^\`]*|\`)keel(\\.mjs)? ${cmd}`).test(line)) bad.push(`${f}:${i + 1} olmayan komut: ${m[0]}`);
@@ -52,6 +53,11 @@ test('eski proje kopyası: yeni adlar onun bildiği adlara çevrilir, -- sonras�
   assert.deepEqual(legacyArgs(['close', '--summary', 'a', '--no-push=b']), ['kapat', '--summary', 'a', '--no-push=b', '--ozet', 'a', '--push-yok=b']);
   assert.deepEqual(legacyArgs(['help', 'close']), ['help', 'kapat']);
   assert.deepEqual(legacyArgs(['verify', '--strict']), ['verify', '--strict']);
+  assert.deepEqual(legacyArgs(['step', 'secrets', 'history']), ['adim', 'gizli', 'gecmis'], 'alt komutun sözcüğü de çevrilir');
+  assert.deepEqual(legacyArgs(['step', '--json', '--root', 'x', 'secrets', 'history']), ['adim', '--json', '--root', 'x', 'gizli', 'gecmis'], 'alt komut bayraktan sonra da bulunur');
+  assert.deepEqual(legacyArgs(['close', '-no-push', 'a']), ['kapat', '-no-push', 'a', '--push-yok', 'a'], 'tek tire de bayraktır');
+  assert.deepEqual(legacyArgs(['checkpoint', '--', '--instruction', 'T-1']), ['checkpoint', '--', '--instruction', 'T-1', '--talimat', 'T-1']);
+  assert.deepEqual(legacyArgs(['chat', 'save', '--name', 'history']), ['sohbet', 'kaydet', '--name', 'history', '--ad', 'history'], 'bayrağın değeri çevrilmez');
   await withTmp((d) => {
     mkdirSync(path.join(d, '.agents/bin'), { recursive: true });
     writeFileSync(path.join(d, 'agent.config.json'), '{}');
@@ -59,6 +65,8 @@ test('eski proje kopyası: yeni adlar onun bildiği adlara çevrilir, -- sonras�
     const env = { ...process.env }; delete env.KEEL_DELEGATED;
     const run = (...a) => JSON.parse(spawnSync(process.execPath, [CLI, ...a], { cwd: d, env, encoding: 'utf8' }).stdout);
     assert.deepEqual(run('instruction', 'correct', 'T-1'), ['talimat', 'duzelt', 'T-1']);
+    const clash = spawnSync(process.execPath, [CLI, 'checkpoint', '--talimat', 'T-1', '--instruction', 'T-2'], { cwd: d, env, encoding: 'utf8' });
+    assert.equal(clash.status, 2); assert.match(clash.stderr, /--talimat ve --instruction/);
     mkdirSync(path.join(d, '.agents/bin/lib'));
     writeFileSync(path.join(d, '.agents/bin/lib/aliases.mjs'), '');
     assert.deepEqual(run('instruction', 'correct', 'T-1'), ['instruction', 'correct', 'T-1'], 'yeni kopyaya olduğu gibi gider');
@@ -91,9 +99,9 @@ test('eski adlar lib düzeyinde de çalışır; bilinmeyen alt komut 2 döner', 
   assert.match(lines.at(-1), /takeover.*pre-commit \| pre-push/);
 }));
 
-test('hook\'lar: geçici günlük süreç başına ayrıdır; araç hook\'ları güncel adı çağırır', () => {
+test('hook\'lar: geçici günlük süreç başına ayrıdır; araç hook\'ları iki sürümün de bildiği adı çağırır', () => {
   assert.match(read('.githooks/pre-commit'), /keel_verify_precommit\.\$\$\.log/);
-  for (const f of ['.claude/settings.json', '.codex/hooks.json']) assert.equal(read(f).match(/ chat hook"/g).length, 3, f);
+  for (const f of ['.claude/settings.json', '.codex/hooks.json']) assert.equal(read(f).match(/ sohbet hook"/g).length, 3, f);
 });
 
 test('komut tablosu eski bayrağı tek başına okumaz: normalizeOpts onu yeni ada taşır, eski ad hep boştur', () => {
@@ -126,3 +134,23 @@ test('hook\'lar Keel kopyasının bildiği adla çağırır: takma ad katmanı y
   writeFileSync(path.join(bin, 'lib/aliases.mjs'), '');
   assert.deepEqual(calls('yeni'), ['step pre-commit', 'step commit-msg', 'step pre-push']);
 }));
+
+test('-- yalnız çalıştırılacak komut alan çağrıda ayırıcıdır; başka komutta --dry-run önizleme olarak kalır', () => withTmp((d) => {
+  const env = { ...process.env, KEEL_DELEGATED: '1' };
+  const git = (...a) => spawnSync('git', ['-C', d, '-c', 'user.name=t', '-c', 'user.email=t@local', ...a], { encoding: 'utf8' });
+  writeFileSync(path.join(d, 'agent.config.json'), '{"kind":"project"}');
+  git('init', '-q'); git('config', 'user.name', 't'); git('config', 'user.email', 't@local');
+  git('add', '-A'); git('commit', '-q', '-m', 'init');
+  writeFileSync(path.join(d, 'a.txt'), 'a\n');
+  const r = spawnSync(process.execPath, [CLI, 'checkpoint', '--project', d, '--message', 'docs: a', '--files', 'a.txt', '--skip-gates', '--', '--dry-run'], { cwd: d, env, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /DRY-RUN/);
+  assert.equal(git('rev-list', '--count', 'HEAD').stdout.trim(), '1');
+}));
+
+test('bayrağın eski ve yeni adı farklı değerle verilirse komut hiçbir şey yapmadan durur', () => {
+  assert.deepEqual(flagConflicts({ talimat: 'T-1', instruction: 'T-2' }), ['--talimat ve --instruction']);
+  assert.deepEqual(flagConflicts({ talimat: 'T-1', instruction: 'T-1' }), []);
+  const r = spawnSync(process.execPath, [CLI, 'checkpoint', '--message', 'x', '--talimat', 'T-1', '--instruction', 'T-2', '--dry-run'], { encoding: 'utf8', env: { ...process.env, KEEL_DELEGATED: '1' } });
+  assert.equal(r.status, 2); assert.match(r.stderr, /--talimat ve --instruction/);
+});

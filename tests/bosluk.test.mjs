@@ -19,6 +19,7 @@ test('her yetenek alanının satırı tam; yazılmamış hücre yok; olmayan ala
 
 test('dayanak gösterilen komut ve dosya gerçekten var', () => {
   for (const r of gapRows(keel).filter((x) => x.durum === 'var')) {
+    assert.equal(r.not.split('`').length % 2, 1, `${r.alan}.${r.sutun}: kapanmamış kod işareti, başvuru denetlenmez`);
     for (const [, ref] of r.not.matchAll(/`([^`]+)`/g)) {
       const cmd = /^keel\.mjs ([\w-]+)/.exec(ref)?.[1];
       assert.ok(cmd ? BAGLAR[cmd] : existsSync(path.join(keel, ref)), `${r.alan}.${r.sutun}: ${ref} yok`);

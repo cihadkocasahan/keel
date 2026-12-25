@@ -15,9 +15,9 @@ const urune = 'yok: ürünün kendi ihtiyacı; keel yalnız kararı sorar';
 const LLM = 'yok: yalnız LLM kullanan üründe anlamlı; keel LLM çağırmaz';
 
 export const DESTEK = {
-  skill: { uret: '`keel.mjs new-skill`, `keel.mjs extend-skill`', denet: '`keel.mjs verify` (R12, R20, R24)', dene: '`keel.mjs capability try skill: soruları hazırlar, yeni ajanın cevabını ölçer', tasi: '`payload/payload.json` ve `keel.mjs packs`', arac: 'beş araç, `scripts/lib/tools.mjs` köprüleri' },
+  skill: { uret: '`keel.mjs new-skill`, `keel.mjs extend-skill`', denet: '`keel.mjs verify` (R12, R20, R24)', dene: '`keel.mjs capability try skill`: soruları hazırlar, yeni ajanın cevabını ölçer', tasi: '`payload/payload.json` ve `keel.mjs packs`', arac: 'beş araç, `scripts/lib/tools.mjs` köprüleri' },
   plugin: { uret: 'yok: her aracın eklenti biçimi farklı', denet: '`keel.mjs capability` kayıtsız eklentiyi bulur (yalnız Claude Code)', dene: 'yok: aracın içinde denenir', tasi: urune, arac: 'yalnız Claude Code ayarı okunur' },
-  mcp: { uret: 'yok: sunucu yazmak ürün işidir; hazır iskelet yok', denet: '`keel.mjs capability` kayıtsız sunucuyu bulur; dış kaynakta onay, sürüm, lisans', dene: '`keel.mjs capability try mcp: stdio sunucuyu başlatır, araç listesini ister', tasi: urune, arac: 'altı aracın yapılandırması okunur' },
+  mcp: { uret: 'yok: sunucu yazmak ürün işidir; hazır iskelet yok', denet: '`keel.mjs capability` kayıtsız sunucuyu bulur; dış kaynakta onay, sürüm, lisans', dene: '`keel.mjs capability try mcp`: stdio sunucuyu başlatır, araç listesini ister', tasi: urune, arac: 'altı aracın yapılandırması okunur' },
   ekip: { uret: '`keel.mjs new-team`', denet: '`keel.mjs verify` (R13, R23)', dene: '`keel.mjs team` kapıları koşar', tasi: '`payload/lite/team.md.tpl`', arac: 'araçtan bağımsız dosya' },
   persona: { uret: 'yok: dört genel rol yetiyor; üretici ihtiyacı görülmedi', denet: 'yok: içerik kuralı tanımlı değil', dene: 'yok: ölçütü yok', tasi: 'yalnız full profil', arac: 'araçtan bağımsız dosya' },
   altajan: { uret: '`keel.mjs agent`', denet: '`keel.mjs capability` kayıtsız tanımı bulur', dene: 'yok: araç içinde denenir', tasi: urune, arac: 'dosyayı yalnız Claude Code için yazar; diğerlerinde kayıt' },
@@ -34,7 +34,7 @@ export const DESTEK = {
   butce: { uret: '`keel.mjs load` ölçer', denet: '`keel.mjs verify` (R26, R27) ve açılış satırı', dene: '`tests/yuk.test.mjs`', tasi: '`payload/payload.json`', arac: 'araçtan bağımsız' },
   gozlem: { uret: LLM, denet: kayit, dene: LLM, tasi: urune, arac: urune },
   a2a: { uret: '`keel.mjs session` posta kutusu ve devir', denet: '`keel.mjs session-retro`', dene: '`tests/session.test.mjs`', tasi: '`payload/payload.json`', arac: 'araçtan bağımsız dosya' },
-  tedarik: { uret: 'yok: inceleme insan ya da ajan işidir', denet: '`keel.mjs capability` dış kaynakta onay, sabit sürüm ve lisans ister', dene: '`keel.mjs capability scan: dış skill içeriğinde şüpheli kalıp', tasi: '`payload/payload.json`', arac: 'araçtan bağımsız' },
+  tedarik: { uret: 'yok: inceleme insan ya da ajan işidir', denet: '`keel.mjs capability` dış kaynakta onay, sabit sürüm ve lisans ister', dene: '`keel.mjs capability scan`: dış skill içeriğinde şüpheli kalıp', tasi: '`payload/payload.json`', arac: 'araçtan bağımsız' },
 };
 
 const local = (root) => { try { return JSON.parse(readFileSync(path.join(root, '.agents/capabilities.json'), 'utf8').replace(/^\uFEFF/, '')).destek ?? {}; } catch { return {}; } };
