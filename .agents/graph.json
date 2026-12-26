@@ -910,7 +910,7 @@
       "id": "SPR-014",
       "type": "sprint",
       "title": "SPR-014 · v0.56.0 sürümü: is-degerlendirmesi skill'i, CI düzeltmeleri (ee4f752) ve tam yerel test paketi iyileştirmesi (--test-concurrency=4 + linux -- npm test) master'a etiketlenir.",
-      "status": "open",
+      "status": "closed",
       "path": "docs/sprint-014.md"
     }
   ],
