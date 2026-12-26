@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 72,
+  "queueLastId": 73,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -792,6 +792,13 @@
       "type": "queue",
       "title": "skill CLI adlari Ingilizce (env.py/analyze.mjs alias'li)",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-073",
+      "type": "queue",
+      "title": "ortam-kurulum env.py -> env.mjs portu (Node stdlib)",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {

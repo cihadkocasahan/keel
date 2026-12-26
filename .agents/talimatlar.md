@@ -25,3 +25,12 @@
 - **Mod:** tek ajan — tek kapsam
 - **Sonuç:** keel skill CLI Ingilizce+alias, verify 0/0
 - **Kanıt:** commit asagida
+
+## T-20261226-05 · açık
+
+- **Tarih:** 2026-12-26
+- **Söylenen:** skill scriptleri Node .mjs olmali
+- **Anlaşılan:** env.py'yi env.mjs'e port et, TR alias koru
+- **Plan:** env.mjs yaz + SKILL.md senkron + verify + commit
+- **Bitti ölçütü:** verify 0 FAIL ve env.mjs smoke gecti
+- **Mod:** tek ajan — tek kapsam

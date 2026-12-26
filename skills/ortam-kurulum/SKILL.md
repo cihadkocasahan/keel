@@ -15,25 +15,25 @@ taşınmaz — envanter → fark → onaylı kur → doğrula.
 ## Akış
 
 ```
-1. env.py scan            → makine envanteri + eksik temel araclar + winget adayları
-2. env.py compare <requirements.txt|package.json>  → paket bazlı eksik listesi
+1. env.mjs scan            → makine envanteri + eksik temel araclar + winget adayları
+2. env.mjs compare <requirements.txt|package.json>  → paket bazlı eksik listesi
 3. Kullanıcıya farkı göster → onay al (geri alınamaz kurulum)
 4. Kur:
-   - pip paketleri     → env.py install <dosya> --apply  (dry-run önce)
+   - pip paketleri     → env.mjs install <dosya> --apply  (önce dry-run)
    - temel araçlar     → winget akışı: search → show → install → doğrula
    - npm bağımlılıkları → proje kökünde npm install (lockfile varsa npm ci)
 5. Doğrula: compare tekrar + aracın kendi --version/health komutu
 ```
 
-## `scripts/env.py`
+## `scripts/env.mjs`
 
 ```bash
-python scripts/env.py scan                        # envanter + eksik arac + winget adayi
-python scripts/env.py inventory                   # sadece envanter
-python scripts/env.py requirements requirements.txt   # parse edilmis JSON
-python scripts/env.py compare requirements.txt  # OK/EKSIK listesi
-python scripts/env.py install requirements.txt       # dry-run onizleme
-python scripts/env.py install requirements.txt --apply # gercek pip install
+node scripts/env.mjs scan                        # envanter + eksik arac + winget adayi
+node scripts/env.mjs inventory                   # sadece envanter
+node scripts/env.mjs requirements requirements.txt   # parse edilmis JSON
+node scripts/env.mjs compare requirements.txt  # OK/EKSIK listesi
+node scripts/env.mjs install requirements.txt       # dry-run onizleme
+node scripts/env.mjs install requirements.txt --apply # gerçek pip install
 ```
 
 - **Varsayılan salt-okunur** — `--uygula` olmadan hiçbir şey kurulmaz.
@@ -70,27 +70,27 @@ Eşlemede olmayan araç için `winget search <ad>` ile **doğru ID'yi bul** —
 
 ## Senaryolar
 
-- **"Yeni PC'ye projeyi kur"** → `ara` + projenin requirements.txt'si →
+- **"Yeni PC'ye projeyi kur"** → `scan` + projenin requirements.txt'si →
   fark raporu → onay → kur → `adim kos` ile projenin kendi testleri
-- **"Müşteri cihazına X kur"** → bu skill'in `ara`'sı ön teşhis; kurulum
-  `ara`'sı ön teşhis olarak önce çalışır)
-- **"Script çalışmıyor, modül yok"** → `karsilastir` ile pip eksiklerini bul
-- **Docker gereken proje** → `ara` docker'ı YOK gösterirse winget ile kur,
+- **"Müşteri cihazına X kur"** → bu skill'in `scan`'i ön teşhis; kurulum
+  `scan`'i ön teşhis olarak önce çalışır)
+- **"Script çalışmıyor, modül yok"** → `compare` ile pip eksiklerini bul
+- **Docker gereken proje** → `scan` docker'ı YOK gösterirse winget ile kur,
   sonra `docker version` doğrula; Docker Desktop ilk açılışta WSL2 ister —
   `environment-setup-guide` (08) ile birlikte kullan
 
 ## Platformlar arası kullanım
 
-`env.py` **Windows'a özgüdür** (winreg/winget). Skill'in akışı her
+`env.mjs` **Windows'a özgüdür** (winget/PATH). Skill'in akışı her
 platformda geçerlidir — uzak makinede ajan köprüsü (ajan köprüsü `ExecCommand`,
 MCP exec, SSH) ile aynı adımlar o platformun komutlarıyla koşulur:
 
 | Adım | Windows | FreeBSD/OPNsense | Debian/Ubuntu |
 |---|---|---|---|
-| Envanter | `env.py scan` | `uname -a; pkg info; service -e; df -h; sockstat -46l` | `lsb_release -a; dpkg -l; ss -tlnp; df -h` |
-| Gereksinim | `karsilastir requirements.txt` | elle eşle (`pkg info <ad>`) | `dpkg -s <ad>` / `pip show` |
-| Kurulum | `env.py kur --uygula` / winget | `pkg install -y <paket>` (OPNsense'te core pkg yerine plugin/config.xml) | `apt install` / `pip install` |
-| Doğrula | `winget.py dogrula` | `pkg info <paket>` + `<araç> --version` | `dpkg -s` + `--version` |
+| Envanter | `env.mjs scan` | `uname -a; pkg info; service -e; df -h; sockstat -46l` | `lsb_release -a; dpkg -l; ss -tlnp; df -h` |
+| Gereksinim | `compare requirements.txt` | elle eşle (`pkg info <ad>`) | `dpkg -s <ad>` / `pip show` |
+| Kurulum | `env.mjs install --uygula` / winget | `pkg install -y <paket>` (OPNsense'te core pkg yerine plugin/config.xml) | `apt install` / `pip install` |
+| Doğrula | ilgili winget skill'i | `pkg info <paket>` + `<araç> --version` | `dpkg -s` + `--version` |
 
 **Uzak makine reçetesi** (örn. ajan köprüsü agent'ı):
 1. `uname -a` + `service -e`/`dpkg -l` ile envanter → dosyaya yazdır,
@@ -99,13 +99,12 @@ MCP exec, SSH) ile aynı adımlar o platformun komutlarıyla koşulur:
    (kullanıcı onayı) — root yetkili agent'ta bile
 3. Kur → `pkg info`/`dpkg -s` ile doğrula → raporla
 
-Windows'ta `env.py` doğrudan; uzak Unix'te yukarıdaki tablo. macOS için
+Windows'ta `env.mjs` doğrudan; uzak Unix'te yukarıdaki tablo. macOS için
 `brew list`/`softwareupdate` karşılığı aynen uygulanır.
 
 ## Sınırlar
 
 - Bu makinede olmayan şeyleri **kurmaz**, sadece önerir — onay kullanıcıdan alınır.
-- Sistem seviyesi değişiklik (servis, registry, PATH kalıcı) `surucu.py`/
-  `windows-update` gibi ilgili skill'lere aittir.
-- macOS/Linux'ta `ara` çalışır ama winget adayları Windows'a özgüdür;
+- Sistem seviyesi değişiklik (servis, registry, PATH kalıcı) ilgili sistem skill'leri gibi ilgili skill'lere aittir.
+- macOS/Linux'ta `scan` çalışır ama winget adayları Windows'a özgüdür;
   orada brew/apt önerisi SKILL.md'de elle yazılır.

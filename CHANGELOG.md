@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Değişiklik — ortam-kurulum Node'a taşındı:** `scripts/env.py` kaldırıldı, yerine stdlib-only `scripts/env.mjs` (aynı komutlar: `inventory|scan|requirements|compare|install`, TR alias'lar ve `--apply` korunuyor). SKILL.md referansları senkron. (T-20261226-05)
+
 - **Değişiklik — CLI İngilizce:** `ortam-kurulum/env.py` alt komutları canonical İngilizce (`inventory`, `requirements`, `compare`, `install`, `scan`; `--apply`, `file`) + Türkçe alias; `sistem-analiz/analyze.mjs` `scan` + `--output` (eski `tara`/`--cikti` çalışmaya devam). (T-20261226-04, Q-072)
 
 - **Özellik — base pack:** `ortam-kurulum` skill'i base paketine eklendi; her yeni/güncellenen projeye ortam tespiti + gereksinim karşılaştırma + kurulum akışı default dağıtılır. (T-20261226-03, Q-071)
