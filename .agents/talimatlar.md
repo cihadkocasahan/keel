@@ -61,7 +61,7 @@
 - **Sonuç:** committer otomatik makine kaydı + queue add --file; testler 20/20 yesil; commit 9fd8a80
 - **Kanıt:** tests/committer.test.mjs tests/queue.test.mjs
 
-## T-20261226-01 · açık
+## T-20261226-01 · bitti
 
 - **Tarih:** 2026-12-26
 - **Söylenen:** skill-packs verify'de 970 WARN (kirik link + i18n) — kullanici: bunlari da temizlemeliyiz
@@ -69,6 +69,8 @@
 - **Plan:** gitignore.mjs parser yaz; verify.mjs walk + i18n.mjs collect'e bagla; payload'a lib dosyasi ve local regex ekle; keel verify yesil; skill-packs'e upgrade ile tasi
 - **Bitti ölçütü:** keel verify 0 FAIL; skill-packs verify --strict WARN sayisi belirgin duser (paketler verify.ignore ile de kapsam disi)
 - **Mod:** tek ajan — tek kapsam
+- **Sonuç:** gitignore.mjs eklendi; verify.mjs walk + i18n.mjs collect .gitignore ve .agents/verify.ignore dizinlerini atliyor; payload'a lib dosyasi ve local regex verify.ignore eklendi; commit 46a1d06
+- **Kanıt:** node scripts/keel.mjs verify -> 0 FAIL 0 WARN
 
 ## T-20261226-02 · bitti
 

@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-070 verify: .gitignore + .agents/verify.ignore dizinlerini denetim disi birak (vendored/agac gurultusu; skill-packs Q-022) · eklendi 2026-12-26 · başladı 2026-12-26
 
 ## Sırada
 
@@ -21,6 +20,7 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-070 verify: .gitignore + .agents/verify.ignore dizinlerini denetim disi birak (vendored/agac gurultusu; skill-packs Q-022) · eklendi 2026-12-26 · bitti 2026-12-26
 - [x] Q-069 profil hijyeni: 18 capability alani kararsiz + SessionStart hook kaydi + first-release siniri + sistem-analiz skill kaydi (kapat denetimi bulgulari, kullanici kararlari gerekir) · eklendi 2026-12-25 · bitti 2026-12-25 · not: hepsi kapali: 18 capability alani tamam (ajan karari kayitli), SessionStart/SessionEnd hook .devin/hooks.v1.json ile kuruldu (f09abdc), sistem-analiz skills.rules+INDEX+README'de kayitli, closeProblems=0
 - [-] Q-068 [P2] profil hijyeni: 18 capability alani kararsiz + SessionStart hook kaydi + first-release siniri + sistem-analiz skill kaydi (kapat denetimi bulgulari, kullanici kararlari gerekir) · eklendi 2026-12-25 · bırakıldı 2026-12-25
 - [x] Q-066 Hook'lar .agents/bin eski surumle calisabilir - surum karisimi davranis farki dokumante/test · eklendi 2026-12-25 · bitti 2026-12-25
