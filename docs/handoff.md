@@ -101,7 +101,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-SPR-011 kapandı (--no-release): 4 K-013 bulgusu işlendi, `[Unreleased]`'da birikti — sürüm kararı kullanıcıda (`keel.mjs release` → ~0.54.0). Bir dış projede develop-kaynaklı bin var ama kilit 0.53.0 diyor (kozmetik sapma, sonraki upgrade'de düzelir). Filo geri kalanı 0.53.0; yeni özellikler release sonrası `upgrade` ile dağılır. Sıradaki iş kullanıcıyla seçilir.
+Aktif Q-070: verify .gitignore + .agents/verify.ignore dizinlerini içerik denetimi dışında bırakıyor (skill-packs Q-022 WARN gurultusu). Ardından: `[Unreleased]`'daki SPR-011 bulguları için sürüm kararı kullanıcıda (`keel.mjs release` → ~0.54.0); yeni özellikler release sonrası `upgrade` ile dağıtılır. Sıradaki iş kullanıcıyla seçilir.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->

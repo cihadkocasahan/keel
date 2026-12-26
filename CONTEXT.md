@@ -87,5 +87,5 @@
 
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
-İş sırası boş; v0.53.0 yayımda ve filoda (bir projenin kirli çalışma ağacı ve birinin git deposu olmaması hariç). Sıradaki iş kullanıcıyla seçilir; adaylar handoff WIP listesinde (Q-013 bayat sourceKeel, `queue done` aktif iş hatası, Q-016 ölü kod taraması).
+Aktif Q-070: verify .gitignore + .agents/verify.ignore dizinlerini içerik denetimi dışında bırakıyor (skill-packs Q-022 WARN gurultusu). Ardından: `[Unreleased]`'daki SPR-011 bulguları için sürüm kararı kullanıcıda (`keel.mjs release` → ~0.54.0); yeni özellikler release sonrası `upgrade` ile dağıtılır. Sıradaki iş kullanıcıyla seçilir.
 <!-- @end -->
