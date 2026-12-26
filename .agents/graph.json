@@ -905,6 +905,13 @@
       "title": "SPR-013 · v0.55.0 sürüm sprint'i: İngilizce dosya/test/veri yolu geçişi (R4), migrations/0.55.0.mjs, yükseltme arşivi budaması ve ortam-kurulum/sistem-analiz güncellemeleri etiketlenir.",
       "status": "closed",
       "path": "docs/sprint-013.md"
+    },
+    {
+      "id": "SPR-014",
+      "type": "sprint",
+      "title": "SPR-014 · v0.55.1 yama sürümü: GitHub Actions CI'da yakalanan 4 düzeltme (close.mjs İngilizce yolları, skills.rules, lite payload, boyut sınırları) master'a etiketlenir.",
+      "status": "open",
+      "path": "docs/sprint-014.md"
     }
   ],
   "edges": [

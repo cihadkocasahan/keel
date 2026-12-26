@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-26
-- **Son iş:** fix(ci): fix close.mjs English state paths, skills.rules, lite payload, and CONTEXT size
+- **Son iş:** chore(release): prepare v0.55.1 and SPR-014
 - **Durum:** son yayın `v0.53.0` (yerel ve yerel Gitea); GitHub'da master ve etiket yok, projelere dağıtılmadı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -103,6 +103,7 @@
 - 2026-12-26 — [milestone sprint-013] chore: close sprint 013
 - 2026-12-26 — fix(sprint): include English archive and instructions paths in sprint close commit
 - 2026-12-26 — fix(ci): fix close.mjs English state paths, skills.rules, lite payload, and CONTEXT size
+- 2026-12-26 — chore(release): prepare v0.55.1 and SPR-014
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->

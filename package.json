@@ -1,6 +1,6 @@
 {
   "name": "keel-kit",
-  "version": "0.55.0",
+  "version": "0.55.1",
   "description": "Keel — agent kit: project scaffold, skills, teams and lifecycle commands for AI coding agents (Claude Code, Codex, Kiro, Antigravity, Devin). One command language: node scripts/keel.mjs.",
   "license": "MIT",
   "author": "Keel contributors",

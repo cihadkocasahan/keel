@@ -5,6 +5,10 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.55.1] - 2026-12-26
+
+- **Düzeltme — CI ve İngilizce veri yolu uyumu (`ee4f752`):** `scripts/lib/close.mjs` durum dosyası filtresi yeni İngilizce yolları (`docs/chats/`, `.agents/instructions.md`, `.agents/lessons.md`, `.agents/archive/`) tanır; `.agents/rules/skills.rules` `ortam-kurulum` açıklaması tamamlandı; `payload/payload.json` lite listesine `skills/is-degerlendirmesi/SKILL.md` eklendi ve `coding-work-plan` referansı `@profile:full` bloğuna alındı; lite `AGENTS.md` (<7800 B) ve `CONTEXT.md` (<16 KB) boyut sınırları içine çekildi. GitHub Actions Windows + Ubuntu Linux 404/404 test yeşil.
+
 ## [0.55.0] - 2026-12-26
 
 - **Değişiklik — yükseltme arşivi budaması (`upgrade.mjs`):** el değmemiş kalkan Keel dosyaları (`retire`, `edited: false`) artık `.agentwork/archive/` altına kopyalanmadan doğrudan silinir (`[kaldır]`); yalnız elle değiştirilmiş veya `--allow-dirty` ile kirli dosyalar arşivlenir. Her yükseltme sonunda en fazla son 3 zaman damgalı yükseltme arşivi tutulur, daha eskileri otomatik silinir (`pruneUpgradeArchives`; `legacy-zwork` gibi özel klasörlere dokunulmaz). (T-20261226-07, Q-075)
