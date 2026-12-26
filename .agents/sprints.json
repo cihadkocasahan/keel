@@ -194,6 +194,13 @@
           "ok": true
         }
       ]
+    },
+    {
+      "no": "012",
+      "file": "docs/sprint-012.md",
+      "status": "open",
+      "openedAt": "2026-12-26T06:42:29",
+      "strategy": "develop-master"
     }
   ]
 }

@@ -115,3 +115,20 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Sınıf:** ajan (yerel, geri alınabilir, kapsam içi)
 - **Ne:** sistem-analiz keel: mimari saglam (tek giris + kapilar + kilit dogrulamasi); risk: package.json bayat metin/placeholder repo url P1, MCP spawnSync timeout sessiz hata P2, Devin history maskesiz kaynak P2
 - **Kapsam:** analiz/keel
+
+## 2026-12-26T06:34:41 — v0.54.0 sürümü
+
+<!-- karar:K-014 class:kullanici -->
+- **Tarih:** 2026-12-26T06:34:41
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.54.0 sürümü
+- **Kapsam:** surum/v0.54.0
+
+## 2026-12-26T06:34:41 — onay: v0.54.0 sürümü
+
+<!-- onay:K-015 by:Cihad Kocaşahan for:K-014 -->
+- **Tarih:** 2026-12-26T06:34:41
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.54.0 sürümü
+- **Kapsam:** surum/v0.54.0
+- **Onaylayan:** Cihad Kocaşahan

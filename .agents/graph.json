@@ -856,6 +856,13 @@
       "title": "SPR-011 · Sistem-analiz (K-013) bulguları kapanır: paket metadatası düzeltilir, MCP hata zarfı netleşir, Devin ham döküm riski dokümante edilir, hook sürüm karışımı test edilir.",
       "status": "closed",
       "path": "docs/sprint-011.md"
+    },
+    {
+      "id": "SPR-012",
+      "type": "sprint",
+      "title": "SPR-012 · v0.54.0 sürüm sprint'i: SPR-011 bulguları, sistem-analiz skill'i, Devin transkript kaydı, committer otomatik kayıt ve Q-070 verify kapsam düzeltmesiyle biriken [Unreleased] işi etiketlenir.",
+      "status": "open",
+      "path": "docs/sprint-012.md"
     }
   ],
   "edges": [
@@ -1997,6 +2004,36 @@
     {
       "from": "SPR-011",
       "to": "Q-066",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-012",
+      "to": "Q-061",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-012",
+      "to": "Q-063",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-012",
+      "to": "Q-066",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-012",
+      "to": "Q-067",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-012",
+      "to": "Q-070",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-012",
+      "to": "SPR-011",
       "kind": "scope"
     }
   ]
