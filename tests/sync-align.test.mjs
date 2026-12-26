@@ -1,6 +1,6 @@
 // sync-align.test.mjs — keel.mjs sync (eski sync-keel.ps1), keel.mjs align (eski align-project.ps1)
 // ve proje profil taraması (eski self-test.ps1 adım 5).
-import './yalit.mjs';
+import './isolate.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

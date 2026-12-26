@@ -52,7 +52,7 @@
     "install.sh"
   ],
   "scripts": {
-    "test": "node --test --import ./tests/yalit.mjs \"tests/*.test.mjs\"",
+    "test": "node --test --import ./tests/isolate.mjs \"tests/*.test.mjs\"",
     "verify": "node scripts/keel.mjs verify --strict"
   }
 }

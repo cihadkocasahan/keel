@@ -22,7 +22,7 @@ import { workflowProfile } from './project-workflow.mjs';
 import { docsInit } from './docs-site.mjs';
 import { verify, formatFinding } from './verify.mjs';
 import { alignmentBaseline, migrateLayout, writeAlignmentNote } from './align.mjs';
-import { parentOf } from './kimlik.mjs';
+import { parentOf } from './identity.mjs';
 import { normalizeCard } from './card.mjs';
 import { isoLocal, makeHooksExecutable, readText, slugify, today } from './util.mjs';
 import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './branch.mjs';

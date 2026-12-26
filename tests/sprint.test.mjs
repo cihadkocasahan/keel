@@ -1,5 +1,5 @@
 // sprint.test.mjs — keel.mjs sprint open/close/status: kapılar, milestone checkpoint, dal stratejisine göre sürüm.
-import './yalit.mjs';
+import './isolate.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -77,7 +77,7 @@ test('develop-master: aç, kapat → milestone commit, master\'a merge + tag, de
   const changelog = readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
   assert.match(changelog, /## \[Unreleased\]\r?\n\r?\n## \[sprint-001\] - \d{4}-\d{2}-\d{2}\r?\n\r?\n- İlk `lite`/, 'Unreleased sürüm bölümüne taşındı');
   assert.match(git(root, ['show', '--name-only', '--format=', 'develop']).stdout, /CHANGELOG\.md/);
-  assert.match(git(root, ['show', '--name-only', '--format=', 'develop']).stdout, /\.agents\/arsiv\/sprint-001\/isler\.md/, 'arşiv kapanış commit\'inde');
+  assert.match(git(root, ['show', '--name-only', '--format=', 'develop']).stdout, /\.agents\/archive\/sprint-001\/items\.md/, 'arşiv kapanış commit\'inde');
   assert.equal(git(root, ['branch', '--show-current']).stdout.trim(), 'develop');
   assert.ok(isAncestor(root, 'develop', 'master'), 'develop master\'a birleşti');
   assert.ok(readdirSync(path.join(root, 'docs/handoffs')).some((f) => f.includes('sprint-001')), 'milestone devri yazıldı');

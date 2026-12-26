@@ -8,7 +8,7 @@
 //   node scripts/keel.mjs new-team "<Ad>" [--members a,b] [--answers <json>] [--non-interactive] [--force]
 //   node scripts/keel.mjs extend-skill <temel> "<Ad>" [--project <proje>] [--context ..] [--delta ..] [--non-interactive] [--force]
 //   node scripts/keel.mjs new-keel "<Ad>" [--destination <klasör>] [--answers <json>] [--non-interactive] [--force]
-import { parentOf } from './kimlik.mjs';
+import { parentOf } from './identity.mjs';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

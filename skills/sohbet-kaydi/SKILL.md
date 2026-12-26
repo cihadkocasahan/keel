@@ -21,7 +21,7 @@ metadata:
 ## 2. Girdiler
 <!-- @id:INPUTS @required:true -->
 - Aracın ham sohbet kaydı (Claude Code ve Codex'te hook her yanıtta dökümü yazar; diğer araçlarda döküm çıkmaz, yalnız özet yazılır; düzey açılış raporunda)
-- `.agents/talimatlar.md`, `docs/decisions.md`, varsa önceki özet (`docs/sohbet/`)
+- `.agents/instructions.md`, `docs/decisions.md`, varsa önceki özet (`docs/chats/`)
 <!-- @end -->
 
 ## 3. Adımlar
@@ -42,8 +42,8 @@ metadata:
 
 ## 4. Çıktılar
 <!-- @id:OUTPUTS @required:true -->
-- `docs/sohbet/` altında `<tarih>-<konu>-ozet.md` (git'te)
-- `.agentwork/sohbet/` altında `<tarih>-<konu>-dokum.md` (yalnız bu bilgisayarda; `agent.config.json` → `sohbet.dokum: "git"` ise özetin yanında)
+- `docs/chats/` altında `<tarih>-<konu>-ozet.md` (git'te)
+- `.agentwork/chats/` altında `<tarih>-<konu>-dokum.md` (yalnız bu bilgisayarda; `agent.config.json` → `sohbet.dokum: "git"` ise özetin yanında)
 <!-- @end -->
 
 ## 5. Kontrol listesi

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Keel pre-push hook: uzaktaki commit'i ezen gonderim ve anahtar iceren commit durur (ADR 0052).
 # git merge (ileri sarma), cherry-pick ve rebase commit hook'larini calistirmaz; son bakis buradadir.
-# Kural tek yerdedir: scripts/lib/guvence.mjs (step pre-push). Git, dal listesini stdin'den verir.
+# Kural tek yerdedir: scripts/lib/safety.mjs (step pre-push). Git, dal listesini stdin'den verir.
 # Projenin kendi push adimi (or. Git LFS) .githooks/pre-push.local dosyasina yazilir; Keel ona dokunmaz.
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
@@ -24,7 +24,7 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 
 for d in .agents/bin scripts; do
-    if [ -f "$d/lib/adim.mjs" ]; then
+    if [ -f "$d/lib/step.mjs" ] || [ -f "$d/lib/adim.mjs" ]; then
         CLI="$d/keel.mjs"; [ -f "$CLI" ] || CLI="$d/kit.mjs"
         # Hook ile Keel kopyasi ayni surumde olmayabilir (0.52.0 ve oncesi yalniz eski adlari bilir).
         if [ -f "$d/lib/aliases.mjs" ]; then STEP=step; GATE=pre-push; else STEP=adim; GATE=push-oncesi; fi

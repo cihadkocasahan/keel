@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-26
-- **Son iş:** chore(release): close sprint 012 — v0.54.0
+- **Son iş:** refactor: rename Turkish lib, test, and data files to English with 0.55.0 migration
 - **Durum:** son yayın `v0.53.0` (yerel ve yerel Gitea); GitHub'da master ve etiket yok, projelere dağıtılmadı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -94,6 +94,7 @@
 - 2026-12-26 — chore(release): prepare 0.54.0
 - 2026-12-26 — [milestone sprint-012] chore: close sprint 012
 - 2026-12-26 — chore(release): close sprint 012 — v0.54.0
+- 2026-12-26 — refactor: rename Turkish lib, test, and data files to English with 0.55.0 migration
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
@@ -104,7 +105,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-SPR-012 (v0.54.0 sürüm sprint'i) kapanıyor: `[Unreleased]`'daki 10 madde (SPR-011 bulguları, sistem-analiz, Devin transkript kaydı, committer otomatik kayıt, Q-070 verify kapsamı, skill betik dili) etiketleniyor. Q-070'nin `verify.ignore` seed eksiği de düzeltildi (de7b6e8). Sıradaki iş: kullanıcıyla seçilir; fleet `upgrade` ile 0.54.0'ı alır.
+İngilizce dosya/test/veri yolu geçişi ve `migrations/0.55.0.mjs` tamamlandı (T-20261226-06, Q-074). Sıradaki adım: kullanıcı onayıyla `v0.55.0` sürümünü (`keel.mjs release`) çıkarıp fleet projelerine `upgrade` ile taşımak.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->

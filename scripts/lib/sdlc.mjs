@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { readStrategy, STRATEGIES } from './branch.mjs';
-import { baseFor, closingRecordFindings, talimatFindings, workFindings, workIds } from './is-birimi.mjs';
+import { baseFor, closingRecordFindings, talimatFindings, workFindings, workIds } from './work-unit.mjs';
 
 export const WORK_TYPES = ['feat', 'fix', 'refactor', 'perf'];
 

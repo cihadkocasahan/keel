@@ -1,6 +1,6 @@
 // upgrade.test.mjs — keel.mjs upgrade karar tablosu, yönetilen blok, göçler (ADR 0016, dilim 3).
 // Küçük bir fikstür keel iki sürümde kurulur: 1.0.0 ile projeye yazılır, 1.1.0'a yükseltilir.
-import './yalit.mjs';
+import './isolate.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

@@ -10,7 +10,7 @@
 //
 // Çıkış: 0 TAMAM; --strict ile uyarı varsa 1. scripts/doc-check.ps1 bu modüle devreden ince sarmalayıcıdır.
 import { sdlcSettings } from './sdlc.mjs';
-import { ledgerProblems } from './talimat.mjs';
+import { ledgerProblems } from './instruction.mjs';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';

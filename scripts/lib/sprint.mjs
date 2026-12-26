@@ -21,9 +21,9 @@ import { verify } from './verify.mjs';
 import { isoLocal } from './util.mjs';
 import { localSession, readSessions } from './session.mjs';
 import { refreshGraph } from './graph.mjs';
-import { archiveRecords } from './arsiv.mjs';
+import { archiveRecords } from './archive.mjs';
 import { sdlcSettings } from './sdlc.mjs';
-import { releaseProblems, unreleased } from './surum.mjs';
+import { releaseProblems, unreleased } from './release.mjs';
 
 export const STATE = '.agents/sprints.json';
 const fail = (message, exitCode = 2) => Object.assign(new Error(message), { exitCode });

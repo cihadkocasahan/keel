@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import os from 'node:os';
 import path from 'node:path';
 import { decideMode, planParts, subagentCapability } from '../scripts/lib/modplan.mjs';
-import { addEntry, loadLedger, parseLedger, runTalimatCli } from '../scripts/lib/talimat.mjs';
+import { addEntry, loadLedger, parseLedger, runTalimatCli } from '../scripts/lib/instruction.mjs';
 import { open, formatOpen } from '../scripts/lib/open.mjs';
 
 function tmp() {
@@ -74,7 +74,7 @@ test('talimat add: Mod alanı deftere yazılır ve geri okunur', () => {
     assert.match(loaded[0].mod, /tek ajan|subagent/);
     assert.ok(loaded[0].mod.includes('—'));
     // parse roundtrip: Mod alanı korunur
-    const reparsed = parseLedger(readFileSync(path.join(d, '.agents/talimatlar.md'), 'utf8'));
+    const reparsed = parseLedger(readFileSync(path.join(d, '.agents/instructions.md'), 'utf8'));
     assert.equal(reparsed[0].mod, loaded[0].mod);
   } finally { done(); }
 });

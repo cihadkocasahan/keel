@@ -3,7 +3,7 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/keel.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 73 -->
+<!-- queue:last-id 74 -->
 
 ## Aktif
 
@@ -20,6 +20,7 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-074 Rename Turkish code/test/data files to English with migration and update instructions · eklendi 2026-12-26 · bitti 2026-12-26 · not: T-20261226-06
 - [x] Q-073 ortam-kurulum env.py -> env.mjs portu (Node stdlib) · eklendi 2026-12-26 · bitti 2026-12-26
 - [x] Q-072 skill CLI adlari Ingilizce (env.py/analyze.mjs alias'li) · eklendi 2026-12-26 · bitti 2026-12-26
 - [x] Q-071 ortam-kurulum base pack + Ingilizce script adlari · eklendi 2026-12-26 · bitti 2026-12-26

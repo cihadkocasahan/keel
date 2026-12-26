@@ -12,7 +12,7 @@ import { readSessions, sessionCommand, sessionFiles } from './session.mjs';
 import { docCheck } from './doc-check.mjs';
 import { binRel, hasTool, readText } from './util.mjs';
 import { runVerifyCli } from './verify.mjs';
-import { closeProblems } from './adim.mjs';
+import { closeProblems } from './step.mjs';
 
 const lines = (s) => String(s ?? '').split(/\r?\n/);
 const gitLines = (root, args) => {

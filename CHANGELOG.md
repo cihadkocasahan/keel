@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Değişiklik — İngilizce dosya ve veri yolu geçişi (R4):** `scripts/lib/` altındaki 20 Türkçe modül (`adim.mjs` → `step.mjs`, `talimat.mjs` → `instruction.mjs`, `kapat.mjs` → `close.mjs`, `sohbet.mjs` → `chat.mjs` vb.), `tests/` altındaki 24 Türkçe test/yardımcı (`yalit.mjs` → `isolate.mjs`, `topoloji.test.mjs` → `topology.test.mjs`, `gonderim*.mjs` → `push-gate*.mjs` vb.) ve proje veri yolları (`.agents/instructions.md`, `.agents/lessons.md`, `.agents/archive/`, `.agents/ecosystem.json`, `.agents/skill-triggers.json`, `docs/chats/`, `.agentwork/chats/`) İngilizce adlarına taşındı. Mevcut projeler için `migrations/0.55.0.mjs` eklendi; `AGENTS.md`, `payload/lite/agents-block.md.tpl`, `templates/project-agents.md` ve `skills/keel-yonetimi/SKILL.md` talimatlarına kod, test, betik ve dosya/klasör adlarının istisnasız İngilizce olması kuralı işlendi. (T-20261226-06, Q-074)
+
 - **Değişiklik — ortam-kurulum Node'a taşındı:** `scripts/env.py` kaldırıldı, yerine stdlib-only `scripts/env.mjs` (aynı komutlar: `inventory|scan|requirements|compare|install`, TR alias'lar ve `--apply` korunuyor). SKILL.md referansları senkron. (T-20261226-05)
 
 - **Değişiklik — CLI İngilizce:** `ortam-kurulum/env.py` alt komutları canonical İngilizce (`inventory`, `requirements`, `compare`, `install`, `scan`; `--apply`, `file`) + Türkçe alias; `sistem-analiz/analyze.mjs` `scan` + `--output` (eski `tara`/`--cikti` çalışmaya devam). (T-20261226-04, Q-072)

@@ -36,7 +36,7 @@ import { buildManifest, liteBytes, loadPayload, pathRewrites, sameContent, sha25
 import { detectPacks, readCardPacks } from './packs.mjs';
 import { createLock, readLock, validateLock, writeLock, LOCK_PATH } from './lock.mjs';
 import { findBlock, keelBlock, normalizeBlock, replaceBlock } from './block.mjs';
-import { parentOf } from './kimlik.mjs';
+import { parentOf } from './identity.mjs';
 import { isoLocal, readText } from './util.mjs';
 import { normalizeCard } from './card.mjs';
 import { reconcile } from './reconcile.mjs';
@@ -496,7 +496,7 @@ export async function upgradeProject(keelRoot, target, { dryRun = false, git = t
     // Q-011: her yükseltmeden sonra repo taranır — eksik ekip/alt-ajan/pack önerileri
     // capabilities.json + iş sırasına 'kaynak: keşif' ile düşer. Tarama hatası yükseltmeyi bozmaz.
     try {
-      const { kesifIfStale } = await import('./kesif.mjs');
+      const { kesifIfStale } = await import('./repo-scan.mjs');
       const card = JSON.parse(readText(path.join(target, 'agent.config.json')) || '{}');
       kesifIfStale(target, { keelVersion: String(card.keelVersion || '') });
     } catch { /* keşif taraması yükseltme sonucunu etkilemez */ }
