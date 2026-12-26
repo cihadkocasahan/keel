@@ -147,7 +147,8 @@
         "kod-incelemesi",
         "guvenlik-sikilastirma",
         "api-tasarimi",
-        "sistem-analiz"
+        "sistem-analiz",
+        "ortam-kurulum"
       ],
       "rust": [
         "rust-core",

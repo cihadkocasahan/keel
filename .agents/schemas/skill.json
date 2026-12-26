@@ -17,6 +17,7 @@
     { "id": "CHECKLIST", "prompt": "Kontrol listesi — her satır '- [ ] ...'", "type": "multiline", "required": true, "default": "" },
     { "id": "ANTI", "prompt": "Yapma (sık hatalar, sınır ihlalleri)", "type": "multiline", "required": false, "default": "- (tanımlanmadı)" },
     { "id": "SOURCES", "prompt": "Kaynaklar: hangi önceki çalışmalardan harmanlandı (kaynak — ne alındı)", "type": "multiline", "required": false, "default": "- (harici kaynak kullanılmadı)" },
-    { "id": "REFS", "prompt": "Referanslar (dosya, şablon, dış kaynak)", "type": "multiline", "required": false, "default": "- (yok)" }
+    { "id": "REFS", "prompt": "Referanslar (dosya, şablon, dış kaynak)", "type": "multiline", "required": false, "default": "- (yok)" },
+    { "id": "PLATFORM", "prompt": "Platform & uzak makine: yalnız Windows'a özgü mü? Değilse OS başına komut karşılığı ve uzak makinede (ajan köprüsü/MCP exec) aynı işin nasıl koşacağı", "type": "multiline", "required": false, "default": "- (platform-nötr ya da tek platform)" }
   ]
 }
