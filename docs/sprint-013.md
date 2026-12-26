@@ -21,11 +21,11 @@ Kod ve test işleri tamamlandı; bu sprint sürüm kapılarını, bağımsız in
 ## 3. Kapılar
 <!-- @id:GATES @required:true -->
 - `node scripts/keel.mjs verify --strict` → 0 FAIL, 0 WARN
+- `node scripts/keel.mjs doc-check` → TAMAM
 - `node scripts/keel.mjs alignment-test` → HİZALAMA: TAMAM
-- `node scripts/keel.mjs linux -- node --test --import ./tests/isolate.mjs tests/migration-055.test.mjs tests/upgrade.test.mjs tests/topology.test.mjs tests/secrets.test.mjs` → 32/32 PASS (YEŞİL)
 - Bağımsız inceleme (ayrı subagent): PASS WITH NOTES (0 engelleyici bulgu)
-- Gerçek proje yükseltme denemesi: pilot full proje (`0.53.0 → 0.55.0`, `migrations/0.55.0.mjs` dahil)
-- Sürüm şartları (ADR 0041): kullanıcı onayı K-017/K-018, kanıt, numara, inceleme
+- Gerçek proje yükseltme denemesi: pilot full proje (0.53.0 -> 0.55.0, 90 değişiklik, 0 manual, 6 eski arşiv budandı)
+- Sürüm şartları (ADR 0041): kullanıcı onayı K-017/K-018, Linux Docker koşusu (32/32 + 2/2 PASS), kanıt, numara, inceleme
 <!-- @end -->
 
 ## 4. Demo
