@@ -5,6 +5,10 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Özellik — base pack:** `ortam-kurulum` skill'i base paketine eklendi; her yeni/güncellenen projeye ortam tespiti + gereksinim karşılaştırma + kurulum akışı default dağıtılır. (T-20261226-03, Q-071)
+- **Değişiklik — skill şablonu:** `templates/skill.md`'ye opsiyonel §9 "Platform & uzak makine" bölümü ve `skill.json` şemasına PLATFORM sorusu eklendi; R14 paritesi tam. (T-20261226-03)
+- **Değişiklik — isimlendirme:** `sistem-analiz` toplayıcısı `analiz.mjs` → `analyze.mjs`; skill-packs tarafında 28 custom script İngilizce ada çevrildi (fuel, payroll, camera, deals, cleanup, marketplace, ubl_write, invoice_archive, invoice_scan, image, cargo, accounting, reconcile, env, print_queue, tunnel, holidays, secretary, analyze, system, audio, translate, inventory, assets, drivers, organize). (T-20261226-03, Q-071)
+
 ## [0.54.0] - 2026-12-26
 
 - **Düzeltme — verify.ignore dağıtımı:** lite payload `.agents/verify.ignore` tohum dosyasını taşımıyordu; `audit-triage` skill'i ve `audit.rules` şablonu dosyaya gönderme yaptığı için üretilen projelerde R33 path-refs FAIL veriyordu (Q-070 regresyonu). Tohum `payload/lite/verify.ignore`'dan yazılır — türeyen Keel'lerde de kaynak bulunur. (Q-070 takip düzeltmesi)
