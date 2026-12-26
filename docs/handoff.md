@@ -101,7 +101,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-İş sırası boş; v0.53.0 yayımda ve filoda. Sıradaki iş kullanıcıyla seçilir; adaylar §2 WIP listesinde.
+SPR-011 kapandı (--no-release): 4 K-013 bulgusu işlendi, `[Unreleased]`'da birikti — sürüm kararı kullanıcıda (`keel.mjs release` → ~0.54.0). Bir dış projede develop-kaynaklı bin var ama kilit 0.53.0 diyor (kozmetik sapma, sonraki upgrade'de düzelir). Filo geri kalanı 0.53.0; yeni özellikler release sonrası `upgrade` ile dağılır. Sıradaki iş kullanıcıyla seçilir.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->
