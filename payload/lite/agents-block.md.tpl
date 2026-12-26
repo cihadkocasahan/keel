@@ -8,6 +8,7 @@
 ## 2. Değişmez kurallar
 
 - **Single Source of Truth:** Çalışma kökü yalnız bu proje klasörüdür.
+- **Dil Ayrımı (Kod İngilizce):** Kullanıcıya görünen metin ve dokümanlar Türkçe; kod, test dosyaları, betikler, dosya/klasör adları, tanımlayıcılar, komutlar ve commit mesajları istisnasız İngilizce yazılır.
 - **Sır Yazma:** Token, parola, API anahtarı, `.creds`/`.env` içeriği asla commitlenmez ve dokümana/loga yazılmaz.
 - **Doğrulamasız Bitiş Yok:** `node .agents/bin/keel.mjs verify` 0 FAIL ve `node .agents/bin/keel.mjs doc-check` temiz olmadan iş bitmiş sayılmaz; kod/kontrat değişince doküman aynı adımda güncellenir (`docs-sync`); `checkpoint` doküman ya da `--no-docs "<neden>"` olmadan kodu commitlemez.
 - **Her Adım Commit:** Biten her adım `node .agents/bin/keel.mjs checkpoint` ile kapılardan geçip commitlenir (`checkpoint-commit`).

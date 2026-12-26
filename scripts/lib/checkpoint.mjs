@@ -11,9 +11,9 @@
 // kritik yüzey duraklaması · 3 keel kökünde projelerin commit edilmemiş kodu var.
 // scripts/checkpoint.ps1 bu modüle devreden ince sarmalayıcıdır.
 import { sdlcFindings, sdlcSettings, WORK_TYPES } from './sdlc.mjs';
-import { closeProblems, openingProblem, testProblem, unfinishedProblem } from './adim.mjs';
-import { saveChat } from './sohbet.mjs';
-import { abilityRows } from './yetenek.mjs';
+import { closeProblems, openingProblem, testProblem, unfinishedProblem } from './step.mjs';
+import { saveChat } from './chat.mjs';
+import { abilityRows } from './capability.mjs';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -25,14 +25,14 @@ import { samePath } from './worktree.mjs';
 import { verifyEvidence } from './project-workflow.mjs';
 import { docGate, isCodePath } from './doc-check.mjs';
 import { GRAPH_PATH, refreshGraph } from './graph.mjs';
-import { loadLedger, openEntries } from './talimat.mjs';
+import { loadLedger, openEntries } from './instruction.mjs';
 import { hasTool, detectAgent, readText, slugify, today, toolRel, withProjectLock } from './util.mjs';
-import { currentWork, workIds } from './is-birimi.mjs';
+import { currentWork, workIds } from './work-unit.mjs';
 import { guardCommitter } from './committer.mjs';
 import { verify } from './verify.mjs';
-import { onayKapsar } from './karar.mjs';
+import { onayKapsar } from './decision.mjs';
 import { unreadMail } from './mail.mjs';
-import { describeLoss, ownFiles, riskOf, testLoss, trivialProblem, knownPaths, needsSizeCheck } from './guvence.mjs';
+import { describeLoss, ownFiles, riskOf, testLoss, trivialProblem, knownPaths, needsSizeCheck } from './safety.mjs';
 
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
 class Exit { constructor(code) { this.code = code; } }

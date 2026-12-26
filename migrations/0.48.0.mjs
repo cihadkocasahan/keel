@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { extendR33 } from './0.39.0.mjs';
-import { applyMode } from '../scripts/lib/adim.mjs';
+import { applyMode } from '../scripts/lib/step.mjs';
 import { enableSdlc } from '../scripts/lib/sdlc.mjs';
 
 export const description = 'zorunlu adım kapıları açılır; modun rol ve kapıları project-workflow.json dosyasına işlenir';

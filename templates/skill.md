@@ -50,3 +50,11 @@ metadata:
 <!-- @id:REFS @required:false -->
 (doldurulacak: ilgili dosya, şablon, dış kaynak)
 <!-- @end -->
+
+## 9. Platform & uzak makine
+<!-- @id:PLATFORM @required:false -->
+(doldurulacak: yalnız Windows'a özgü mü? Değilse OS başına komut karşılığı
+(tablosu) ve uzak makinede (ajan köprüsü/MCP exec) aynı işin nasıl koşacağı notu.
+Windows script'i diğer platformlarda çalışmıyorsa alternatif yol ya da
+"ajan kendisi shell ile uygular" ibaresi şart.)
+<!-- @end -->

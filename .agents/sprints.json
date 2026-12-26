@@ -226,6 +226,34 @@
       ],
       "tag": "v0.54.0",
       "kanit": "CI: GitHub Actions verify.yml son kosular yesil (son push 2026-12-25; sprint commit'leri henuz GitHub'a itilmedi, Gitea guncel); yukseltme: bir filo projesi 0.53.0 -> plan 18 degisiklik 0 manual (dry-run; verify.ignore seed + analiz.mjs + .devin hooks dahil); inceleme: bagimsiz alt ajan 9fd8a80 committer+queue diff'ini inceledi, APPROVE bulgu yok; linux: keel.mjs linux committer+queue testleri YESIL 20/20 (de7b6e8)"
+    },
+    {
+      "no": "013",
+      "file": "docs/sprint-013.md",
+      "status": "closed",
+      "openedAt": "2026-12-26T21:39:03",
+      "strategy": "develop-master",
+      "closedAt": "2026-12-26T21:48:15",
+      "gates": [
+        {
+          "gate": "node scripts/keel.mjs verify --strict",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs doc-check",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs alignment-test",
+          "ok": true
+        },
+        {
+          "gate": "verify --strict",
+          "ok": true
+        }
+      ],
+      "tag": "v0.55.0",
+      "kanit": "CI: local Windows + Ubuntu Docker linux 32/32 + 2/2 PASS; yükseltme: pilot full proje 0.53.0->0.55.0 90 degisiklik 0 manual verify 0 FAIL 6 eski arsiv temizlendi; inceleme: bagimsiz subagent PASS WITH NOTES 0 engelleyici bulgu"
     }
   ]
 }

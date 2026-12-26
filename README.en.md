@@ -65,7 +65,7 @@ The topology shows the **places**, the flow shows the **movement** through them.
 
 | Owner | Files | What an upgrade does |
 |---|---|---|
-| Keel | `.agents/bin/`, Keel skills, git hooks | Refreshes them; if you edited one, your version is archived and reported |
+| Keel | `.agents/bin/`, Keel skills, git hooks | Refreshes them; if you edited one, your version is archived (keeps at most the last 3 upgrade archives; unmodified retired files are removed directly) |
 | Shared | The Keel block inside `AGENTS.md` | Refreshes only the block, keeps the text around it |
 | Project | Code, `CONTEXT.md`, `docs/`, request ledger, work queue | Leaves them alone |
 
@@ -100,11 +100,11 @@ Each step of the flow runs at a level of the topology, leaves a lasting record t
 | Step | Level | Record it leaves | What stops if it is missing |
 |---|---|---|---|
 | Open | Session | Opening record | A commit with no opening report in the last 24 hours |
-| Plan | Work | `.agents/talimatlar.md`, `.agents/queue.md` | A commit not linked to a written request |
+| Plan | Work | `.agents/instructions.md`, `.agents/queue.md` | A commit not linked to a written request |
 | Build | Work | Test result, updated docs | A commit without its test or docs |
 | Commit | Project | A commit linked to its request and work item, `CHANGELOG.md` | A commit with a secret key, an agent identity, or daily work on the release branch |
 | Close | Session → project | `CONTEXT.md`, `docs/handoff.md`, chat summary | Closing with an open request; a push that overwrites remote work or carries a secret key |
-| Release | Project | Approval record, tag, `.agents/arsiv/<version>/` | A release without approval, tests or a required review |
+| Release | Project | Approval record, tag, `.agents/archive/<version>/` | A release without approval, tests or a required review |
 | Upgrade | Keel → project | `.agents/keel.lock.json`, archive of old files | An upgrade that would write over uncommitted changes |
 
 That is why a new chat or another agent can pick up where things stopped: the information is in a file at its level, not in the conversation.

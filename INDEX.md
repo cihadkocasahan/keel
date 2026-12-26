@@ -1,6 +1,6 @@
 # INDEX — Keel
 
-> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.54.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.55.0` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/keel.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -33,7 +33,7 @@
 | `readme` | {{ANS:PROJECT_NAME}} | `readme` | `README.md` | 11 |
 | `readme-tr` | {{ANS:PROJECT_NAME}} | `readme-tr` | `README.tr.md` | 11 |
 | `research` | Araştırma — {{ANS:TOPIC}} | `research` | `docs/research.md` | 7 |
-| `skill` | {{ANS:TITLE}} | `skill` | `` | 8 |
+| `skill` | {{ANS:TITLE}} | `skill` | `` | 9 |
 | `spec` | Spec — {{ANS:FEATURE}} | `spec` | `docs/spec.md` | 7 |
 | `sprint` | Sprint — {{ANS:SPRINT_NO}} · {{ANS:GOAL}} | `sprint` | `docs/sprint.md` | 6 |
 | `story` | Story — {{ANS:STORY_TITLE}} | `story` | `docs/stories/STORY-001.md` | 6 |
@@ -74,7 +74,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `upgrade-onarim` | Keel yükseltmesinden (upgrade/adopt) sonra kalanları çözer: [manual] satırları ve arşivdeki eski sürümle birle… | 7 |
 | `uyum-denetimi` | Projenin (ya da Keel'in) Keel standartlarına ve tek komut diline uyumunu denetler: talimatlarda kalan .ps1 kom… | 7 |
 
-### 3.2 Üretilen yetenekler (35)
+### 3.2 Üretilen yetenekler (36)
 
 | Skill | Ne zaman / ne yapar (ilk 110) | Blok |
 |---|---|---:|
@@ -93,6 +93,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `komut-ciktisi-ayristirma` | Yapıştırılan ya da dosya olarak verilen terminal/cmd/PowerShell çıktısını (pnputil, ipconfig, systeminfo, task… | 8 |
 | `kotlin-android` | Android için Kotlin kodu yazar ve inceler: manifest izinleri ve bileşenleri, BroadcastReceiver/Service ömrü, c… | 6 |
 | `markdown-docs` | Markdown dokümanı yazar ve düzenler: tek h1, sıralı başlıklar, çalışan bağlantılar, dil etiketli kod blokları,… | 6 |
+| `ortam-kurulum` | Hedef makinede ortam tespiti ve kurulum — once envanter cikar (OS, araclar, disk), sonra projenin gereksinim d… | 0 |
 | `plan-to-spec` | İş planındaki bir dilimi koddan önce uygulanabilir spec'e çevirir: kapsam sınırı, davranış, arayüz sözleşmesi,… | 8 |
 | `powershell-core` | PowerShell betiği yazar ve inceler: StrictMode ve ErrorActionPreference, parametre doğrulama, Windows PowerShe… | 6 |
 | `python-core` | Python kodu yazar ve inceler: tip ipuçları, sanal ortam ve bağımlılık düzeni, pytest ile test, ruff/mypy kapıs… | 6 |
@@ -134,7 +135,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `node scripts/keel.mjs archive` | kapanmış talimat ve işleri sürüm klasörüne taşır; sprint close kendisi çağırır |
 | `node scripts/keel.mjs ask` | şemanın sorularını sorar, .answers/<id>.json yazar |
 | `node scripts/keel.mjs capability` | yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json |
-| `node scripts/keel.mjs chat` | sohbet kaydı (ADR 0036): özet docs/sohbet/ (git), tam döküm .agentwork/sohbet/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır |
+| `node scripts/keel.mjs chat` | sohbet kaydı (ADR 0036): özet docs/chats/ (git), tam döküm .agentwork/chats/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır |
 | `node scripts/keel.mjs checkpoint` | kapıları koşar ve seçilen dosyaları commit eder |
 | `node scripts/keel.mjs close` | "oturumu kapat" zinciri (ADR 0038): denetim → talimat → iş commit'i → birleştir → sohbet → durum → durum commit'i → gönder |
 | `node scripts/keel.mjs committer` | commit kimliği bekçisi (ADR 0034): ajan adıyla commit atılmaz; kimlik makine geneline bir kez kaydedilir |
@@ -154,7 +155,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `node scripts/keel.mjs index` | INDEX.md üretir; --check güncel mi |
 | `node scripts/keel.mjs init` | [keel] yeni proje kurar: lite (varsayılan, etkileşimsiz) veya --profile full |
 | `node scripts/keel.mjs install` | [keel] makine kurulumu: keel klasörünü kaydeder (KEEL_HOME + yapılandırma), araçlara global skill, keel komutu |
-| `node scripts/keel.mjs instruction` | talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/talimatlar.md |
+| `node scripts/keel.mjs instruction` | talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/instructions.md |
 | `node scripts/keel.mjs lesson` | hatadan çıkan ders ve çözümü (ADR 0045): add --what --reason --level --solution --evidence --trace | none --trace --why | approve <D-…> --by user | apply <ürün> | list | check |
 | `node scripts/keel.mjs linux` | testleri yerel Linux konteynerinde koşar (ADR 0046): linux [--image <ad>] -- "<test>"; Docker isteğe bağlı, imaj indirmez |
 | `node scripts/keel.mjs load` | oturum başında okunan metnin boyu ve sınırı |
@@ -246,6 +247,9 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/adr/0052-trivial-siniri-push-kapisi-ve-birlestirmede-sir-taramasi.md` | ADR 0052 — Trivial sınırı, push kapısı ve birleştirmede sır taraması |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/calisma-duzeni.md` | Çalışma Düzeni — oturumun açılışından kapanışına |
+| `docs/chats/2026-12-23-37954230-ozet.md` | Sohbet özeti — 2026-12-23 |
+| `docs/chats/2026-12-24-fbf5fa9a-ozet.md` | Sohbet özeti — 2026-12-24 |
+| `docs/chats/2026-12-26-devin-71-ozet.md` | Sohbet özeti — 2026-12-26 |
 | `docs/decisions.md` | Karar günlüğü |
 | `docs/handoff.md` | Handoff — Keel |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
@@ -259,12 +263,10 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/handoffs/2026-12-25-sprint-009-024949593-fc07b24b.md` | Milestone Handoff — sprint-009 |
 | `docs/handoffs/2026-12-25-sprint-010-141327734-f87d8aee.md` | Milestone Handoff — sprint-010 |
 | `docs/handoffs/2026-12-26-sprint-012-072413132-809be8c2.md` | Milestone Handoff — sprint-012 |
+| `docs/handoffs/2026-12-26-sprint-013-214817401-da764696.md` | Milestone Handoff — sprint-013 |
 | `docs/index.md` | Keel — Dokümantasyon |
 | `docs/nasil-guncellenir.md` | Dokümantasyon Güncelleme Rehberi |
 | `docs/project-workflow.md` | Proje ekibi ve kabul kanıtı |
-| `docs/sohbet/2026-12-23-37954230-ozet.md` | Sohbet özeti — 2026-12-23 |
-| `docs/sohbet/2026-12-24-fbf5fa9a-ozet.md` | Sohbet özeti — 2026-12-24 |
-| `docs/sohbet/2026-12-26-devin-71-ozet.md` | Sohbet özeti — 2026-12-26 |
 | `docs/sprint-001.md` | Sprint — SPR-001 · Her commit hangi oturumun ve işin olduğunu taşır; yarım kalan ve sahipsiz iş `open` açılışında görünür ve karar ister. |
 | `docs/sprint-002.md` | Sprint — SPR-002 · Çalışma modu ve onay gerekip gerekmediği Keel'de kuralla belirlenir; verilen onay kayda girer ve tekrar sorulmaz. |
 | `docs/sprint-003.md` | Sprint — SPR-003 · Kurulumdan ve yükseltmeden sonra eksik skill, ekip ve subagent'lar gerekçeli olarak sıraya girer; üretilenler kayıtlıdır ve sonraki oturumlarca kullanılır. |
@@ -277,6 +279,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/sprint-010.md` | Sprint — SPR-010 · v0.53.0 İngilizce komut adları ve kapı düzeltmeleriyle, kullanıcı onayıyla ve iki sistemde yeşil testle çıkar. |
 | `docs/sprint-011.md` | Sprint — SPR-011 · Sistem-analiz (K-013) bulguları kapanır: paket metadatası düzeltilir, MCP hata zarfı netleşir, Devin ham döküm riski dokümante edilir, hook sürüm karışımı test edilir. |
 | `docs/sprint-012.md` | Sprint — SPR-012 · v0.54.0 sürüm sprint'i: SPR-011 bulguları, sistem-analiz skill'i, Devin transkript kaydı, committer otomatik kayıt ve Q-070 verify kapsam düzeltmesiyle biriken [Unreleased] işi etiketlenir. |
+| `docs/sprint-013.md` | Sprint — SPR-013 · v0.55.0 sürüm sprint'i: İngilizce dosya/test/veri yolu geçişi (R4), migrations/0.55.0.mjs, yükseltme arşivi budaması ve ortam-kurulum/sistem-analiz güncellemeleri etiketlenir. |
 | `research/2026-11-16-ekip-tasarimi.md` | Ekip Tasarımı — Çok Ajanlı Organizasyon Desenleri |
 | `research/2026-11-16-forge-alternatifleri.md` | Forge Alternatifleri — Şablon ve Ajan Keel'i Taraması |
 | `research/2026-11-16-github.md` | GitHub Taraması — `agent-env-setup` kitine benzer hazır repo/şablon var mı? |
@@ -320,4 +323,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 60 · Ekip: 3 · Script: 61 · Doküman: 94
+- Şablon: 17 · Şema: 16 · Skill: 61 · Ekip: 3 · Script: 61 · Doküman: 96

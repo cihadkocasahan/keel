@@ -17,7 +17,7 @@ import { slugify } from './util.mjs';
 
 export const GRAPH_PATH = '.agents/graph.json';
 const QUEUE = '.agents/queue.md';
-const ARCHIVE = '.agents/arsiv';
+const ARCHIVE = '.agents/archive';
 const SPRINTS = '.agents/sprints.json';
 
 const readText = (p) => readFileSync(p, 'utf8').replace(/^﻿/, '');
@@ -117,7 +117,7 @@ function queueNodes(root) {
   let sec = null;
   // Arşivlenen işler de bağ hedefi kalır (ADR 0050); aynı kimlik canlıdaysa o geçerlidir.
   const dir = path.join(root, ARCHIVE);
-  const old = existsSync(dir) ? readdirSync(dir).map((d) => path.join(dir, d, 'isler.md')).filter((x) => existsSync(x)) : [];
+  const old = existsSync(dir) ? readdirSync(dir).map((d) => existsSync(path.join(dir, d, 'items.md')) ? path.join(dir, d, 'items.md') : path.join(dir, d, 'isler.md')).filter((x) => existsSync(x)) : [];
   const lines = [...text.split(/\r?\n/).map((l) => [QUEUE, l]), ...old.flatMap((x) => readText(x).split(/\r?\n/).map((l) => [path.relative(root, x).split(path.sep).join('/'), l]))];
   for (const [src, line] of lines) {
     const h = /^##\s+(.+?)\s*$/.exec(line);

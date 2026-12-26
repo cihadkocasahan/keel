@@ -1,5 +1,5 @@
 // sdlc.test.mjs — zorunlu SDLC kapıları (sdlc.mjs + checkpoint): yanlış dal, talimatsız iş commit'i, kaçışlar.
-import './yalit.mjs';
+import './isolate.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initProject } from '../scripts/lib/init.mjs';
-import { writeStamp } from '../scripts/lib/adim.mjs';
+import { writeStamp } from '../scripts/lib/step.mjs';
 import { enableSdlc, sdlcFindings, sdlcSettings } from '../scripts/lib/sdlc.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

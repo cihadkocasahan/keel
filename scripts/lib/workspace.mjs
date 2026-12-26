@@ -5,7 +5,7 @@
 //   workflow-runs/  iş akışı kayıtları (workflow.mjs)
 //   archive/        yükseltmede ezilen ya da Keel’den kalkan dosyalar (sürüm başına klasör, ARCHIVE.md listesi)
 //   ref/            kullanıcının verdiği referans malzeme (dış repo kopyası, örnek çıktı)
-//   sohbet/         sohbet dökümleri (sohbet.mjs, ADR 0036); yalnız bu bilgisayarda
+//   chats/          sohbet dökümleri (chat.mjs, ADR 0036); yalnız bu bilgisayarda
 //   tmp/            ara derleme, deneme çıktısı; silinebilir
 // Buraya konmaz: sır, token, parola; gerçek kişisel veri (yeri projenin git dışı `.local/` klasörü).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -20,7 +20,7 @@ export const WORK_DIRS = Object.freeze({
   workflowRuns: 'workflow-runs',
   archive: 'archive',
   ref: 'ref',
-  sohbet: 'sohbet',
+  chats: 'chats',
   tmp: 'tmp',
 });
 
@@ -44,9 +44,9 @@ Bu klasör keel tarafından yönetilir, git dışıdır ve her projede aynı dü
 | \`memory/\` | Yerel bellek notları (checkpoint) |
 | \`worktrees/\` | Paralel oturum çalışma ağaçları |
 | \`workflow-runs/\` | İş akışı kayıtları |
-| \`archive/\` | Yükseltmede ezilen ya da Keel’den kalkan dosyalar; her yükseltme ayrı klasör, içinde \`ARCHIVE.md\` |
+| \`archive/\` | Yükseltmede ezilen ya da elle değiştirilmişken Keel’den kalkan dosyalar; en fazla son 3 yükseltme arşivi tutulur, eskiler otomatik silinir |
 | \`ref/\` | Kullanıcının verdiği referans malzeme |
-| \`sohbet/\` | Sohbet dökümleri; özetleri docs/sohbet altında |
+| \`chats/\` | Sohbet dökümleri; özetleri docs/chats altında |
 | \`tmp/\` | Ara derleme ve deneme çıktısı; silinebilir |
 
 Buraya sır, token, parola ve gerçek kişisel veri konmaz. Kişisel veri projenin git dışı \`.local/\` klasöründe durur.

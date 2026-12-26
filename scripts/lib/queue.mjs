@@ -131,7 +131,7 @@ export function ensureIds(q) {
 
 // Biten işleri arşiv klasörüne ekler; aynı satır iki kez yazılmaz.
 export function appendDone(root, tag, items) {
-  const f = path.join(root, '.agents/arsiv', tag, 'isler.md');
+  const f = path.join(root, '.agents/archive', tag, 'items.md');
   const old = existsSync(f) ? read(f).split(/\r?\n/).filter((l) => /^- \[/.test(l)) : [];
   mkdirSync(path.dirname(f), { recursive: true });
   writeFileSync(f, `# İş arşivi — ${tag}\n\n## Bitti\n\n${[...new Set([...items.map(formatItem), ...old])].join('\n')}\n`);
@@ -141,7 +141,7 @@ export function saveQueue(root, q) {
   ensureIds(q);
   const p = path.join(root, QUEUE_PATH);
   const over = q.sections['Bitti'].items.splice(DONE_KEEP);
-  if (over.length) appendDone(root, 'surumsuz', over);
+  if (over.length) appendDone(root, 'unreleased', over);
   mkdirSync(path.dirname(p), { recursive: true });
   const eol = existsSync(p) && read(p).includes('\r\n') ? '\r\n' : '\n';
   writeFileSync(p, formatQueue(q, binOf(root)).replace(/\n/g, eol));

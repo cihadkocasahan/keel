@@ -1,5 +1,5 @@
 // docs.test.mjs — doküman denetimi (scripts/lib/doc-check.mjs) ve MkDocs iskeleti (scripts/lib/docs-site.mjs).
-import './yalit.mjs';
+import './isolate.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

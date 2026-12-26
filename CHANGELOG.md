@@ -5,6 +5,20 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.55.0] - 2026-12-26
+
+- **Değişiklik — yükseltme arşivi budaması (`upgrade.mjs`):** el değmemiş kalkan Keel dosyaları (`retire`, `edited: false`) artık `.agentwork/archive/` altına kopyalanmadan doğrudan silinir (`[kaldır]`); yalnız elle değiştirilmiş veya `--allow-dirty` ile kirli dosyalar arşivlenir. Her yükseltme sonunda en fazla son 3 zaman damgalı yükseltme arşivi tutulur, daha eskileri otomatik silinir (`pruneUpgradeArchives`; `legacy-zwork` gibi özel klasörlere dokunulmaz). (T-20261226-07, Q-075)
+
+- **Değişiklik — İngilizce dosya ve veri yolu geçişi (R4):** `scripts/lib/` altındaki 20 Türkçe modül (`adim.mjs` → `step.mjs`, `talimat.mjs` → `instruction.mjs`, `kapat.mjs` → `close.mjs`, `sohbet.mjs` → `chat.mjs` vb.), `tests/` altındaki 24 Türkçe test/yardımcı (`yalit.mjs` → `isolate.mjs`, `topoloji.test.mjs` → `topology.test.mjs`, `gonderim*.mjs` → `push-gate*.mjs` vb.) ve proje veri yolları (`.agents/instructions.md`, `.agents/lessons.md`, `.agents/archive/`, `.agents/ecosystem.json`, `.agents/skill-triggers.json`, `docs/chats/`, `.agentwork/chats/`) İngilizce adlarına taşındı. Mevcut projeler için `migrations/0.55.0.mjs` eklendi; `AGENTS.md`, `payload/lite/agents-block.md.tpl`, `templates/project-agents.md` ve `skills/keel-yonetimi/SKILL.md` talimatlarına kod, test, betik ve dosya/klasör adlarının istisnasız İngilizce olması kuralı işlendi. (T-20261226-06, Q-074)
+
+- **Değişiklik — ortam-kurulum Node'a taşındı:** `scripts/env.py` kaldırıldı, yerine stdlib-only `scripts/env.mjs` (aynı komutlar: `inventory|scan|requirements|compare|install`, TR alias'lar ve `--apply` korunuyor). SKILL.md referansları senkron. (T-20261226-05)
+
+- **Değişiklik — CLI İngilizce:** `ortam-kurulum/env.py` alt komutları canonical İngilizce (`inventory`, `requirements`, `compare`, `install`, `scan`; `--apply`, `file`) + Türkçe alias; `sistem-analiz/analyze.mjs` `scan` + `--output` (eski `tara`/`--cikti` çalışmaya devam). (T-20261226-04, Q-072)
+
+- **Özellik — base pack:** `ortam-kurulum` skill'i base paketine eklendi; her yeni/güncellenen projeye ortam tespiti + gereksinim karşılaştırma + kurulum akışı default dağıtılır. (T-20261226-03, Q-071)
+- **Değişiklik — skill şablonu:** `templates/skill.md`'ye opsiyonel §9 "Platform & uzak makine" bölümü ve `skill.json` şemasına PLATFORM sorusu eklendi; R14 paritesi tam. (T-20261226-03)
+- **Değişiklik — isimlendirme:** `sistem-analiz` toplayıcısı `analiz.mjs` → `analyze.mjs`; skill-packs tarafında 28 custom script İngilizce ada çevrildi (fuel, payroll, camera, deals, cleanup, marketplace, ubl_write, invoice_archive, invoice_scan, image, cargo, accounting, reconcile, env, print_queue, tunnel, holidays, secretary, analyze, system, audio, translate, inventory, assets, drivers, organize). (T-20261226-03, Q-071)
+
 ## [0.54.0] - 2026-12-26
 
 - **Düzeltme — verify.ignore dağıtımı:** lite payload `.agents/verify.ignore` tohum dosyasını taşımıyordu; `audit-triage` skill'i ve `audit.rules` şablonu dosyaya gönderme yaptığı için üretilen projelerde R33 path-refs FAIL veriyordu (Q-070 regresyonu). Tohum `payload/lite/verify.ignore`'dan yazılır — türeyen Keel'lerde de kaynak bulunur. (Q-070 takip düzeltmesi)

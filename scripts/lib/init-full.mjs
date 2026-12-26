@@ -31,7 +31,7 @@ import { normalizeCard, writeManifest } from './card.mjs';
 import { findMem0, memoryLine } from './memory-sink.mjs';
 import { reconcile } from './reconcile.mjs';
 import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './branch.mjs';
-import { parentOf } from './kimlik.mjs';
+import { parentOf } from './identity.mjs';
 import { committerForBootstrap } from './committer.mjs';
 
 const PROJECT_OWNED = ['AGENTS.md', 'CONTEXT.md', '.gitignore', '.editorconfig', 'docs'];

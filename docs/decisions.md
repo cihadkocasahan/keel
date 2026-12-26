@@ -132,3 +132,28 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** v0.54.0 sürümü
 - **Kapsam:** surum/v0.54.0
 - **Onaylayan:** Cihad Kocaşahan
+
+## 2026-12-26T21:27:03 — v0.55.0 sürümü — İngilizce dosya/test/veri yolu geçişi, migrations/0.55.0.mjs, yükseltme arşivi budaması
+
+<!-- karar:K-016 class:ajan -->
+- **Tarih:** 2026-12-26T21:27:03
+- **Sınıf:** ajan (yerel, geri alınabilir, kapsam içi)
+- **Ne:** v0.55.0 sürümü — İngilizce dosya/test/veri yolu geçişi, migrations/0.55.0.mjs, yükseltme arşivi budaması
+- **Kapsam:** surum/v0.55.0
+
+## 2026-12-26T21:27:03 — v0.55.0 sürümü
+
+<!-- karar:K-017 class:kullanici -->
+- **Tarih:** 2026-12-26T21:27:03
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.55.0 sürümü
+- **Kapsam:** surum/v0.55.0
+
+## 2026-12-26T21:27:03 — onay: v0.55.0 sürümü
+
+<!-- onay:K-018 by:Cihad Kocaşahan for:K-017 -->
+- **Tarih:** 2026-12-26T21:27:03
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.55.0 sürümü
+- **Kapsam:** surum/v0.55.0
+- **Onaylayan:** Cihad Kocaşahan

@@ -34,7 +34,7 @@ Okumadan dosya yazma. `CONTEXT.md` yoksa veya bayatsa ilk iş onu güncellemek. 
 - **R1 — Doküman elle yazılmaz.** PRD/spec/arch/ADR üretimi `templates/` + `.agents/schemas/` + `node scripts/keel.mjs fill` hattından geçer. Şablonu atlayıp serbest metin doküman üretme.
 - **R2 — Anchor silinmez.** `<!-- @id:KEY @required:true -->` … `<!-- @end -->` işaretleri makine sözleşmesidir. İçeriği değiştir, işareti koru. Yeni bölüm eklerken `@id` ver.
 - **R3 — Cevapsız soru işaretlenir.** Bilmediğin bilgiyi uydurma; `[?]` ile işaretle ve `CONTEXT.md` → "Açık sorular" listesine yaz.
-- **R4 — Dil ayrımı.** Kullanıcıya görünen her metin (doküman, doküman adı, rapor) **Türkçe**; kod, dosya/klasör adı, komut ve commit mesajı **İngilizce**.
+- **R4 — Dil ayrımı.** Kullanıcıya görünen her metin (doküman, doküman adı, rapor) **Türkçe**; kod, test dosyaları, betikler, dosya/klasör ve veri dosyası adları, tanımlayıcılar, komut ve commit mesajı **istisnasız İngilizce**.
 - **R5 — Terminoloji.** `.agents/rules/terminology.md` bağlayıcıdır; yasaklı terimi yazma, yeni terimi oraya kart olarak ekle.
 - **R6 — Doğrulamasız bitirme yok.** İş "bitti" demek için `node scripts/keel.mjs verify` FAIL üretmemeli.
 - **R7 — Sır yazma.** Token, parola, bağlantı dizesi hiçbir `.md`/`.json` dosyasına yazılmaz; env değişkeni adıyla anılır.
@@ -80,7 +80,7 @@ node scripts/keel.mjs verify --strict             # tam denetim (node scripts/ke
 node scripts/keel.mjs init "<Ad>" --path <klasör> --stack auto --git   # yeni proje (lite; full: --profile full)
 node scripts/keel.mjs upgrade <proje> --dry-run   # dış projeyi Keel'le hizala
 node scripts/keel.mjs committer --name "<ad>" --email "<eposta>"  # commit kimliğini makine geneline bir kez kaydet; değiştirmek --by <kullanıcı> ister (R13)
-npm test                                        # Keel testleri (tests/yalit.mjs yalıtımıyla; + tests/lint-ps-strings.mjs, tests/mcp-smoke.mjs)
+npm test                                        # Keel testleri (tests/isolate.mjs yalıtımıyla; + tests/lint-ps-strings.mjs, tests/mcp-smoke.mjs)
 node scripts/keel.mjs help                        # tüm komutlar; aynı adlı .ps1 ince sarmalayıcıdır
 ```
 
@@ -103,8 +103,8 @@ agent.config.json      kimlik kartı: kind, keelVersion, şablonlar, init geçmi
   claims.md            oturum kapsamı sorgulama talimatı (`node scripts/keel.mjs session` yönetir)
   user-profile.md      kullanıcı tarzı, kırmızı çizgiler, P0/P1 isterler (`.template.md` şablonundan)
   queue.md             iş sırası: tek aktif iş, öncelikli sıra, değerlendirilecekler (`keel.mjs queue`; yoksa ilk `add` yazar)
-  dersler.md           ders defteri: hata, neden yakalanmadı, çözüm, kanıt (`keel.mjs lesson`; ADR 0045)
-  arsiv/<sürüm>/       o sürümde kapanan talimat ve işler (`sprint close` taşır; ADR 0050)
+  lessons.md           ders defteri: hata, neden yakalanmadı, çözüm, kanıt (`keel.mjs lesson`; ADR 0045)
+  archive/<sürüm>/     o sürümde kapanan talimat ve işler (`sprint close` taşır; ADR 0050)
   toolbox.json         projenin kayıtlı araçları (`keel.mjs toolbox`; projede, yoksa ilk `new`/`add` yazar)
   graph.json           bağ haritası: iş sırası, sprint, ADR, spec, plan, hikâye (`keel.mjs graph`; üretilir, elle yazılmaz; ADR 0029)
   adapters/            platform runtime eşlemeleri (`README.md` kayıt tablosu, `_template.md`; Claude Code · Codex · Kiro · Devin · Antigravity)

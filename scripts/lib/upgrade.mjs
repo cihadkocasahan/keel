@@ -7,7 +7,7 @@
 //   projede, yeni keel baytıyla aynı          → —        (dokunulmaz)
 //   projede, kilitteki hash ile aynı          → update   (üzerine yazılır)
 //   projede, ikisinden de farklı (elle)       → replace  (proje sürümü arşive, keel sürümü yerine; manual satırı)
-//   Keel’den kalkmış, kilitteki hash ile aynı   → retire   (arşive taşınır, boş klasör kalkar)
+//   Keel’den kalkmış, kilitteki hash ile aynı   → retire   (el değmemiş: doğrudan silinir, boş klasör kalkar)
 //   Keel’den kalkmış, elle değiştirilmiş        → retire   (arşive taşınır; manual satırı)
 //   eski yükseltmeden kalan <yol>.keel-new     → retire   (arşive taşınır)
 //
@@ -18,7 +18,8 @@
 // (agent.config.json, keel.lock.json, INDEX.md) kapsam dışıdır; göçlerin kendi yazdıkları
 // bu listeye giremez — göçler ctx.archive ile kendi arşivini tutar.
 // Arşiv: .agentwork/archive/<zaman>-<eski>-to-<yeni>/ altında aynı göreli yollar + ARCHIVE.md listesi (workspace.mjs).
-// Hiçbir dosya silinmez; kullanıcı birkaç sürüm boyunca arşivi inceleyip hizalamayı oturtur.
+// Yalnız elle değiştirilmiş/kirli dosyalar arşivlenir; el değmemiş kalkan Keel dosyaları doğrudan silinir.
+// Her yükseltme sonunda en fazla son ARCHIVE_KEEP (3) zaman damgalı yükseltme arşivi tutulur, eskiler budanır.
 // seed dosyası projenindir: yalnız yoksa yazılır, hiç silinmez. AGENTS.md'de (lite) yalnız
 // keel:begin/keel:end arası değişir; blok yoksa manual satırı. Yapısal adımlar migrations/<sürüm>.mjs
 // (kilitteki sürümden sonra, bu Keel’in sürümüne kadar, sırayla; her adım tekrar çalıştırılabilir).
@@ -36,7 +37,7 @@ import { buildManifest, liteBytes, loadPayload, pathRewrites, sameContent, sha25
 import { detectPacks, readCardPacks } from './packs.mjs';
 import { createLock, readLock, validateLock, writeLock, LOCK_PATH } from './lock.mjs';
 import { findBlock, keelBlock, normalizeBlock, replaceBlock } from './block.mjs';
-import { parentOf } from './kimlik.mjs';
+import { parentOf } from './identity.mjs';
 import { isoLocal, readText } from './util.mjs';
 import { normalizeCard } from './card.mjs';
 import { reconcile } from './reconcile.mjs';
@@ -49,6 +50,25 @@ import { missingProjectDocs } from './init.mjs';
 import { adrIndex, adrIndexState } from './adr.mjs';
 
 export const KEEL_NEW = '.keel-new';
+export const ARCHIVE_KEEP = 3;
+const UPGRADE_ARCHIVE_RE = /^\d{8}-\d{6}-/;
+
+// .agentwork/archive/ içindeki zaman damgalı yükseltme arşivlerini budar: en yeni `keep` (varsayılan 3)
+// klasör korunur, daha eskiler silinir. `legacy-zwork` gibi zaman damgasız özel klasörlere dokunulmaz.
+export function pruneUpgradeArchives(target, { keep = ARCHIVE_KEEP, dryRun = false } = {}) {
+  const dir = workPath(target, 'archive');
+  if (!existsSync(dir)) return [];
+  const list = readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && UPGRADE_ARCHIVE_RE.test(e.name))
+    .map((e) => e.name)
+    .sort()
+    .reverse();
+  const drop = list.slice(Math.max(0, keep));
+  if (!dryRun) {
+    for (const name of drop) rmSync(path.join(dir, name), { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+  }
+  return drop.map((name) => workRel('archive', name));
+}
 
 // Bu yükseltmenin arşiv klasörü (kök-göreli POSIX). Aynı adda klasör varsa sonuna sayı eklenir.
 export function archiveDirFor(target, from, to, now = new Date()) {
@@ -320,7 +340,9 @@ export async function applyUpgrade(keelRoot, plan, { allowDirty = false } = {}) 
       mkdirSync(path.dirname(abs), { recursive: true });
       writeFileSync(abs, bytes);
     } else if (a.action === 'retire') {
-      toArchive(a.path, a.owner === 'leftover' ? 'eski yükseltmeden kalan .keel-new' : a.edited ? 'Keel’den kalktı; elle değiştirilmişti' : 'Keel’den kalktı');
+      if (a.edited || a.owner === 'leftover') {
+        toArchive(a.path, a.owner === 'leftover' ? 'eski yükseltmeden kalan .keel-new' : 'Keel’den kalktı; elle değiştirilmişti');
+      }
       rmSync(abs);
       removeEmptyParents(target, a.path);
     } else if (a.action === 'block') {
@@ -342,12 +364,13 @@ export async function applyUpgrade(keelRoot, plan, { allowDirty = false } = {}) 
   if (archived.length) {
     const lines = [`# Yükseltme arşivi — keel ${plan.from.version} → ${plan.to.version}`, '',
       `- **Tarih:** ${isoLocal()}`, `- **Proje:** ${target}`, '',
-      'Bu klasördeki dosyalar yükseltmede ezildi ya da Keel’den kalktı. Silinmedi; incele, gerekeni projeye özel yere taşı.',
+      `Bu klasördeki dosyalar yükseltmede ezildi ya da elle değiştirilmişken Keel’den kalktı. İncele, gerekeni projeye özel yere taşı. En fazla son ${ARCHIVE_KEEP} yükseltme arşivi tutulur, eskiler sonraki yükseltmede otomatik silinir.`,
       'Projede kalan sürümle karşılaştırmak için: `git diff --no-index <bu klasör>/<yol> <yol>`', '',
       '| Dosya | Neden |', '|---|---|', ...archived.map((x) => `| \`${x.path}\` | ${x.why} |`), ''];
     writeFileSync(path.join(target, plan.archive, 'ARCHIVE.md'), lines.join('\n'));
     plan.archived = archived;
   }
+  plan.pruned = pruneUpgradeArchives(target);
   // Hook baytı yazılınca izin kaybolur; eski kurulumlarda hiç verilmemişti (git hook'u atlar).
   reconcile(keelRoot, target);
 
@@ -402,8 +425,14 @@ export function printPlan(plan, { dryRun, log = console.log }) {
   const toC = plan.to.commit ? ` @ ${plan.to.commit.slice(0, 7)}` : '';
   log(`upgrade: ${plan.target}`);
   log(`  keel ${plan.from.version}${fromC} → ${plan.to.version}${toC} · ${plan.profile}`);
-  for (const a of plan.actions) log(`  [${LABELS[a.action]}] ${a.path}`);
-  if (plan.actions.some((a) => a.action === 'replace' || a.action === 'retire')) log(`  [arşiv] ${plan.archive}/ (ezilen ve kalkan dosyalar burada toplanır, ARCHIVE.md listesiyle)`);
+  for (const a of plan.actions) {
+    const label = a.action === 'retire' && !a.edited && a.owner !== 'leftover' ? 'kaldır' : LABELS[a.action];
+    log(`  [${label}] ${a.path}`);
+  }
+  if (plan.actions.some((a) => a.action === 'replace' || (a.action === 'retire' && (a.edited || a.owner === 'leftover')))) {
+    log(`  [arşiv] ${plan.archive}/ (yalnız elle değişen/kirli dosyalar burada toplanır; en fazla son ${ARCHIVE_KEEP} arşiv tutulur)`);
+  }
+  for (const p of plan.pruned ?? []) log(`  [arşiv-temizlik] ${p} (son ${ARCHIVE_KEEP} arşiv sınırını aştığı için silindi)`);
   for (const m of plan.migrations) {
     log(`  [göç] ${m.version}: ${m.description}`);
     for (const c of m.changes) log(`         ${c}`);
@@ -496,7 +525,7 @@ export async function upgradeProject(keelRoot, target, { dryRun = false, git = t
     // Q-011: her yükseltmeden sonra repo taranır — eksik ekip/alt-ajan/pack önerileri
     // capabilities.json + iş sırasına 'kaynak: keşif' ile düşer. Tarama hatası yükseltmeyi bozmaz.
     try {
-      const { kesifIfStale } = await import('./kesif.mjs');
+      const { kesifIfStale } = await import('./repo-scan.mjs');
       const card = JSON.parse(readText(path.join(target, 'agent.config.json')) || '{}');
       kesifIfStale(target, { keelVersion: String(card.keelVersion || '') });
     } catch { /* keşif taraması yükseltme sonucunu etkilemez */ }

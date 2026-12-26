@@ -38,7 +38,7 @@
 - **R1 — Doküman elle yazılmaz.** PRD/spec/arch/ADR `templates/` + `.agents/schemas/` + `node scripts/keel.mjs fill` hattından geçer.
 - **R2 — Anchor silinmez.** `<!-- @id:KEY @required:true -->` … `<!-- @end -->` makine sözleşmesidir.
 - **R3 — Cevapsız soru işaretlenir.** Bilmediğini uydurma; `[?]` yaz ve `CONTEXT.md` → Açık sorular'a ekle.
-- **R4 — Dil ayrımı.** Kullanıcıya görünen metin Türkçe; kod, dosya adı, commit mesajı İngilizce.
+- **R4 — Dil ayrımı.** Kullanıcıya görünen metin ve dokümanlar Türkçe; kod, test dosyaları, betikler, dosya/klasör ve veri dosyası adları, tanımlayıcılar, komutlar ve commit mesajı istisnasız İngilizce.
 - **R5 — Terminoloji.** `.agents/rules/terminology.md` bağlayıcıdır.
 - **R6 — Doğrulamasız bitirme yok.** `node scripts/keel.mjs verify` FAIL üretmemeli; doküman kodla aynı adımda güncellenir (`docs-sync`).
 - **R7 — Sır yazma.** Token/parola hiçbir dosyaya yazılmaz; env değişkeni adıyla anılır.

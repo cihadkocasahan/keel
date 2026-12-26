@@ -25,6 +25,6 @@ Yükseltme hiçbir proje dosyasını silmez ya da ezmeden önce saklamadan bıra
 ## 4. Sonuçlar
 <!-- @id:CONSEQUENCES @required:true -->
 - Olumlu: yükseltme kayıpsızdır, eski sürümler arşivde birkaç sürüm incelenebilir. Mod, kurulumdan iş akışı profiline kadar proje türüne uyar. Ürün kararları kayıtlıdır ve kimin verdiği bellidir. Günlük iş sürüm dalına sızmaz, her iş commit'i bir talimata bağlıdır.
-- Olumsuz: arşiv klasörü büyür; elle temizlenir (git dışıdır). `feat/fix` commit'leri bir adım daha ister. Mod dosyaları kitle birlikte bakım ister.
+- Olumsuz: arşiv klasörü büyüyebilir (git dışıdır). **Güncelleme (2026-12-26, Q-075):** el değmemiş kalkan Keel dosyaları artık arşivlenmeden doğrudan silinir (`[kaldır]`); yalnız elle değiştirilmiş/kirli dosyalar arşivlenir ve her yükseltme sonunda en fazla son 3 zaman damgalı yükseltme arşivi tutulup daha eskileri otomatik budanır (`pruneUpgradeArchives`). `feat/fix` commit'leri bir adım daha ister. Mod dosyaları kitle birlikte bakım ister.
 - Geri dönüş: `sdlc.enforce: false` kapıları kapatır; mod seçimi künyeden kaldırılınca algılanana düşer; arşiv silinebilir, başka hiçbir şey ona bağımlı değildir.
 <!-- @end -->

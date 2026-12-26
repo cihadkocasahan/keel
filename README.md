@@ -67,7 +67,7 @@ Topoloji düzenin **yerini**, akış o yerde olan **hareketi** gösterir. İkisi
 
 | Sahip | Dosyalar | Yükseltmede ne olur |
 |---|---|---|
-| Keel | `.agents/bin/`, Keel skill'leri, git hook'ları | Yenilenir; elle değiştirdiysen eski hâli arşive kalkar ve sana söylenir |
+| Keel | `.agents/bin/`, Keel skill'leri, git hook'ları | Yenilenir; elle değiştirdiysen eski hâli arşive kalkar (en fazla son 3 yükseltme arşivi tutulur, el değmemiş kalkan dosyalar doğrudan silinir) |
 | Ortak | `AGENTS.md` içindeki Keel bloğu | Yalnız blok yenilenir, çevresindeki metin kalır |
 | Proje | Kod, `CONTEXT.md`, `docs/`, istek defteri, iş sırası | Dokunulmaz |
 
@@ -106,11 +106,11 @@ Akışın her adımı topolojinin bir basamağında çalışır, orada kalıcı 
 | Adım | Basamak | Bıraktığı iz | Eksikse ne durur |
 |---|---|---|---|
 | Açılış | Oturum | Açılış kaydı | Son 24 saatte açılış yoksa commit |
-| Plan | İş | `.agents/talimatlar.md`, `.agents/queue.md` | Yazılı isteğe bağlanmayan commit |
+| Plan | İş | `.agents/instructions.md`, `.agents/queue.md` | Yazılı isteğe bağlanmayan commit |
 | Yapım | İş | Test sonucu, değişen belge | Testi ya da belgesi eksik commit |
 | Commit | Proje | İsteğe ve işe bağlı commit, `CHANGELOG.md` | Gizli anahtar, ajan kimliği ya da sürüm dalında günlük iş içeren commit |
 | Kapanış | Oturum → proje | `CONTEXT.md`, `docs/handoff.md`, sohbet özeti | Açık isteği olan kapanış; uzaktaki işi ezecek ya da gizli anahtar taşıyan push |
-| Sürüm | Proje | Onay kaydı, etiket, `.agents/arsiv/<sürüm>/` | Onayı, testi ya da gereken incelemesi olmayan sürüm |
+| Sürüm | Proje | Onay kaydı, etiket, `.agents/archive/<sürüm>/` | Onayı, testi ya da gereken incelemesi olmayan sürüm |
 | Yükseltme | Keel → proje | `.agents/keel.lock.json`, eski dosyaların arşivi | Kaydedilmemiş değişikliğin üstüne yazacak yükseltme |
 
 Bu yüzden yeni bir sohbet ya da başka bir ajan kaldığı yeri bulur: bilgi sohbette değil, basamağındaki dosyadadır.
@@ -295,7 +295,7 @@ Node 18 altındaysa Keel çalışmaz. Kapıları açık projede Node bulunamazsa
 node scripts/keel.mjs help                 # komut listesi (ayrıntı: help <komut>)
 node scripts/keel.mjs verify --strict      # tam denetim
 node scripts/keel.mjs packs                # stack paketleri
-npm test                                # Keel testleri (tests/yalit.mjs yalıtımıyla)
+npm test                                # Keel testleri (tests/isolate.mjs yalıtımıyla)
 ```
 
 Komutlar tek dilde, Node'dadır; PowerShell gerekmez (`*.ps1` dosyaları yalnız Windows sarmalayıcısı).

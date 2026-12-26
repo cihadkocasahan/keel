@@ -38,7 +38,7 @@ test('yeni full proje: keel dosyaları birebir, kilit full, künye full, denetim
   assert.ok(existsSync(path.join(target, '.answers/project.json')));
   assert.match(readFileSync(path.join(target, 'PROJE.md'), 'utf8'), /proje: siparis-servisi/);
   assert.ok(!existsSync(path.join(target, '.agents/sessions.json')), 'yerel dosya kopyalanmaz');
-  for (const f of ['arsiv', 'dersler.md', 'sprints.json', 'ekosistem.json', 'skill-tetik.json', 'talimatlar.md', 'graph.json']) assert.ok(!existsSync(path.join(target, '.agents', f)), `Keel’in kendi kaydı projeye taşınmaz: ${f}`);
+  for (const f of ['archive', 'lessons.md', 'sprints.json', 'ecosystem.json', 'skill-triggers.json', 'instructions.md', 'graph.json']) assert.ok(!existsSync(path.join(target, '.agents', f)), `Keel’in kendi kaydı projeye taşınmaz: ${f}`);
   const readme = readFileSync(path.join(target, 'README.md'), 'utf8');
   assert.match(readme, /^# Sipariş Servisi/); assert.doesNotMatch(readme, /<h1|assets\//, 'Keel’in README\'si projeye gitmez');
   assert.ok(!existsSync(path.join(target, 'docs/sprint-001.md')), 'Keel’in kendi sprintleri projeye taşınmaz');
@@ -71,17 +71,17 @@ test('yeniden full kurulum proje malını korur, keel dosyasını tazeler; sonra
   // 0.50.0 Keel’in kendi kayıtlarını kilitle birlikte kopyalamıştı: el değmemişi arşive kalkar, projenin yazdığı kalır.
   const lockFile = path.join(target, '.agents/keel.lock.json');
   const lock = JSON.parse(readFileSync(lockFile, 'utf8'));
-  for (const [f, disk] of [['dersler.md', 'keel'], ['sprints.json', 'keel + proje']]) {
+  for (const [f, disk] of [['lessons.md', 'keel'], ['sprints.json', 'keel + proje']]) {
     writeFileSync(path.join(target, '.agents', f), disk);
     lock.files[`.agents/${f}`] = { ...lock.files['templates/adr.md'], sha256: sha256(Buffer.from('keel')), owner: 'keel' };
   }
   writeFileSync(lockFile, JSON.stringify(lock, null, 2));
   const again2 = JSON.parse(run(['upgrade', target, '--dry-run', '--json']).stdout);
   const retired = again2.actions.filter((x) => x.action === 'retire').map((x) => x.path);
-  assert.deepEqual(retired, ['.agents/dersler.md']);
+  assert.deepEqual(retired, ['.agents/lessons.md']);
   assert.ok(again2.manual.some((x) => x.path === '.agents/sprints.json'), 'kalan kayıt söylenir');
   assert.equal(run(['init', 'P', '--profile', 'full', '--path', target, '--non-interactive', '--align']).status, 0);
-  assert.ok(!existsSync(path.join(target, '.agents/dersler.md')), 'align de el değmemişi kaldırır');
+  assert.ok(!existsSync(path.join(target, '.agents/lessons.md')), 'align de el değmemişi kaldırır');
   assert.equal(readFileSync(path.join(target, '.agents/sprints.json'), 'utf8'), 'keel + proje');
 }));
 

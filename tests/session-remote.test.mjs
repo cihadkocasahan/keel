@@ -2,7 +2,7 @@
 // Yerel bir bare depo "origin" olur; A ve B aynı projenin iki ayrı klonudur (bulut ajanı gibi).
 // Kayıt uzaktaki refs/keel/sessions başvurusunda paylaşılır; B'nin oturumu A'da görünür ve kapsamı korunur;
 // B dalını teslim eder, A `session merge` ile kendi develop'una birleştirir. Keel develop ve master'a push etmez.
-import './yalit.mjs';
+import './isolate.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

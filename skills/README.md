@@ -34,7 +34,7 @@ Dil ve teknoloji skill'leri paket olarak gelir. Lite proje yalnız künyedeki (`
 
 | Paket | Skill'ler | Algılama |
 |---|---|---|
-| base | markdown-docs, json-yaml, release-boyut, komut-ciktisi-ayristirma, sistematik-hata-ayiklama, test-gudumlu-gelistirme, kod-incelemesi, guvenlik-sikilastirma, api-tasarimi, sistem-analiz | her projede |
+| base | markdown-docs, json-yaml, release-boyut, komut-ciktisi-ayristirma, sistematik-hata-ayiklama, test-gudumlu-gelistirme, kod-incelemesi, guvenlik-sikilastirma, api-tasarimi, sistem-analiz, ortam-kurulum | her projede |
 | rust | rust-core, rust-testing, rust-api, rust-db, rust-pro-coder | Cargo.toml |
 | ts | typescript-core, javascript-core | package.json + TypeScript |
 | js | javascript-core | package.json ya da .js, TypeScript yok |

@@ -11,7 +11,7 @@ import {
   applyCommitter, committerForBootstrap, committerStatus, guardCommitter, foreignCommits, isAgentIdentity, localForeignCommits,
   machineCommitter, resolveCommitter, runCommitterCli, saveMachineCommitter,
 } from '../scripts/lib/committer.mjs';
-import { runAdimCli } from '../scripts/lib/adim.mjs';
+import { runAdimCli } from '../scripts/lib/step.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const git = (cwd, args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });

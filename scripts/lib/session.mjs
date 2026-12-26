@@ -33,9 +33,9 @@ export function codeNameId(sessions = []) {
 // Uzak dal modunda (ADR 0026, session-remote.mjs) kayıt uzaktaki refs/keel/sessions başvurusunda paylaşılır,
 // her oturum izole açılır, `end --merge` dalı uzağa teslim eder, `session merge` iş dalının olduğu klonda birleştirir.
 // scripts/session.ps1 aynı komutları bu modüle devreden ince sarmalayıcıdır.
-import { loadLedger, openEntries, unrecordedWork } from './talimat.mjs';
-import { closeProblems } from './adim.mjs';
-import { identity, situation } from './kimlik.mjs';
+import { loadLedger, openEntries, unrecordedWork } from './instruction.mjs';
+import { closeProblems } from './step.mjs';
+import { identity, situation } from './identity.mjs';
 import { sdlcSettings } from './sdlc.mjs';
 import { spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
