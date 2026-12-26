@@ -10,6 +10,7 @@ import { blocking, describe, scanEncoding } from './encoding.mjs';
 import { readConfig } from './util.mjs';
 import { committerStatus } from './committer.mjs';
 import { scanI18n } from './i18n.mjs';
+import { ignoreMatcher } from './gitignore.mjs';
 
 // .agentwork: araç çalışma klasörü; worktrees/.qoder/samples: dış ajan iş ağacı ve örnek dokümanlar — denetim dışı.
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.answers', 'templates', '.agentwork', '.zwork', 'worktrees', '.qoder', 'samples']);
@@ -21,7 +22,9 @@ const lines = (t) => { const a = t.split(/\r\n|\r|\n/); if (a.length && a[a.leng
 const isDir = (p) => { try { return statSync(p).isDirectory(); } catch { return false; } };
 
 // Dizin ağacını gezer; bağlantıları (symlink/junction) izlemez.
-function walk(base, { skip = null, filter = () => true } = {}) {
+// ignore(rel): köke göre yol alan dizin budama fonksiyonu (gitignore/verify.ignore);
+// relRoot: ignore'un yol kökü (alt ağacı tararken kök geçilir).
+function walk(base, { skip = null, filter = () => true, ignore = null, relRoot = null } = {}) {
   const out = [];
   const visit = (dir) => {
     let ents;
@@ -29,7 +32,14 @@ function walk(base, { skip = null, filter = () => true } = {}) {
     ents.sort((a, b) => a.name.localeCompare(b.name));
     for (const e of ents) {
       const full = path.join(dir, e.name);
-      if (e.isDirectory()) { if (!(skip && skip.has(e.name))) visit(full); }
+      if (e.isDirectory()) {
+        if (skip && skip.has(e.name)) continue;
+        if (ignore) {
+          const rel = path.relative(relRoot || base, full).split(path.sep).join('/');
+          if (ignore(rel)) continue;
+        }
+        visit(full);
+      }
       else if (e.isFile() && filter(e.name, full)) out.push(full);
     }
   };
@@ -53,13 +63,17 @@ export function verify(rootArg, { env = process.env } = {}) {
   const findings = [];
   const add = (severity, id, message, file) => findings.push({ severity, id, message, file: file || '' });
   const rel = (f) => path.relative(root, f);
-  const mdFiles = () => walk(root, { skip: SKIP_DIRS, filter: (n) => n.toLowerCase().endsWith('.md') });
+  // .gitignore + .agents/verify.ignore: vendored/derleme/içerik ağaçları içerik
+  // denetimlerinin (link, placeholder, i18n) dışında kalır; izleme ve kod
+  // denetimleri (encoding, gizli) ağacın tamamını görür.
+  const ignoreDir = ignoreMatcher(root);
+  const mdFiles = () => walk(root, { skip: SKIP_DIRS, ignore: ignoreDir, relRoot: root, filter: (n) => n.toLowerCase().endsWith('.md') });
   // Üretilmiş dokümanlar: kök CONTEXT.md + docs/specs/research altındaki .md (verify.ps1 ile aynı kapsam).
   const generatedDocs = () => {
     const docs = [];
     const ctx = path.join(root, 'CONTEXT.md');
     if (existsSync(ctx)) docs.push(ctx);
-    for (const f of walk(root, { filter: (n) => n.toLowerCase().endsWith('.md') })) {
+    for (const f of walk(root, { skip: SKIP_DIRS, ignore: ignoreDir, relRoot: root, filter: (n) => n.toLowerCase().endsWith('.md') })) {
       if (/(^|[\\/])(docs|specs|research)([\\/]|$)/i.test(path.dirname(rel(f)))) docs.push(f);
     }
     return [...new Set(docs)];
@@ -343,7 +357,7 @@ export function verify(rootArg, { env = process.env } = {}) {
       const files = [];
       for (const item of r.arg1.split(',').map((s) => s.trim()).filter(Boolean)) {
         const p = path.join(root, item);
-        if (isDir(p)) files.push(...walk(p, { skip: SKIP_DIRS, filter: (n) => n.toLowerCase().endsWith('.md') }));
+        if (isDir(p)) files.push(...walk(p, { skip: SKIP_DIRS, ignore: ignoreDir, relRoot: root, filter: (n) => n.toLowerCase().endsWith('.md') }));
         else if (existsSync(p)) files.push(p);
       }
       for (const f of [...new Set(files)]) {

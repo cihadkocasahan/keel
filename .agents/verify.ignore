@@ -1,0 +1,5 @@
+# verify.ignore — bu projede verify'nin içerik denetimlerinin (links,
+# placeholders, i18n) dışında bırakılacak dizinler. Biçim .gitignore alt
+# kümesidir; .gitignore ile birlikte okunur (gitignore.mjs). Yalnız dizin
+# desenleri anlamlıdır; git'te izlenen ama doküman sayılmayan ağaçlar için
+# kullanılır (ör. repackaged/üretilmiş içerik). Boş bırakılabilir.

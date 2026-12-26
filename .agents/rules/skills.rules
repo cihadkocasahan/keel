@@ -50,6 +50,7 @@ test-gudumlu-gelistirme	capability	stack paketi base: kırmızı-yeşil-düzenle
 kod-incelemesi	capability	stack paketi base: beş eksenli çok boyutlu kod incelemesi (addyosmani, MIT)
 guvenlik-sikilastirma	capability	stack paketi base: tehdit modeli + OWASP sertleştirme (addyosmani, MIT)
 api-tasarimi	capability	stack paketi base: kararlı API/arayüz kontratı tasarımı (addyosmani, MIT)
+sistem-analiz	capability	stack paketi base: eksen bazlı mimari/akış analizi + nodes/edges toplayıcı (özgün)
 
 go-core	capability	stack paketi go: hata sarmalama, context, -race
 flutter-core	capability	stack paketi flutter: widget, durum, platform kanalı, analyze/test

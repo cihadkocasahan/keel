@@ -1,6 +1,7 @@
 # audit.rules — `node scripts/keel.mjs verify` (scripts/lib/verify.mjs) tarafından uygulanır
 # Format (TAB ile ayrık): id <TAB> severity <TAB> kind <TAB> arg1 <TAB> arg2 <TAB> mesaj
 # severity : FAIL | WARN
+# Kapsam: içerik denetimleri (links, placeholders, i18n) .gitignore ve .agents/verify.ignore'daki dizinleri atlar.
 # kind     : file-exists | heading-exists | anchors | placeholders | required-blocks | skill-description | skill-kinds | team-gates | links | parity | manifest | frontmatter | ref-integrity | max-lines | generated-integrity | path-refs | branch-strategy | link-graph | encoding | committer | i18n
 # Aynı kimlik her profilde aynı anlamı taşır (lite: R26/R27 eşikleri 60/160; R30 claims, R31 adaptörler).
 # path-refs: arg1 taranacak dosya/klasörler, arg2 çalışma anında oluşan (yoksa normal) yol önekleri.

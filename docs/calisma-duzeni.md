@@ -33,16 +33,20 @@ Yeni projelerde kapılar açıktır (`agent.config.json` → `sdlc.enforce`). Ta
 | CHANGELOG ve kullanıcı belgesi | checkpoint, commit-msg, kapanış | `--no-docs "<neden>"` |
 | Günlük iş sürüm dalına gitmez | checkpoint, commit-msg | sürümde `--milestone` |
 | Sürüm: onay, numara, CHANGELOG, test, CI ve yükseltme beyanı; yüksek riskte inceleme | `sprint close`; onaysız etiket kapanışta | yok |
-| Commit kimliği: ajan adı, eksik ya da kayıtlı kimlikten farklı ad geçmez; farklı adı yalnız kullanıcı onaylar (`committer --approve --by <kullanıcı>`) | pre-commit, commit-msg, checkpoint | yok |
+| Commit kimliği: ajan adı, eksik ya da kayıtlı kimlikten farklı ad geçmez; farklı adı yalnız kullanıcı onaylar (`committer --approve --by <kullanıcı>`). Makine kaydı yoksa genel git config'deki insan kimliği ilk checkpoint'te kendiliğinden kayda işlenir; ajan kimliği asla kayda geçmez | pre-commit, commit-msg, checkpoint | yok |
 | Sır: bilinen anahtar biçimleri (GitHub, OpenAI, Anthropic, AWS, Google, GitLab, npm, Slack, Stripe, JWT, NATS) ve özel anahtar başlığı; düz parolayı tanımaz | pre-commit, `git merge`'de commit-msg, gönderilecek her commit için pre-push | örnek değerde satıra `gitleaks:allow` |
 | Ortak dal (`master`, `develop`, `main`): uzakta bizde olmayan commit varken gönderilmez, uzaktan silinmez. Kişisel dal serbesttir. Projenin kendi push adımı (ör. Git LFS) `.githooks/pre-push.local` dosyasında çalışır (satır sonu LF olmalı) | pre-push | yok |
 | Seçimler kayıtlı ve uygulanmış | kapanış, sürüm | `--allow-open "<neden>"` |
+
+Hook'lar projedeki kurulu kopyayı çalıştırır: `.githooks/` betikleri önce `.agents/bin/keel.mjs`'i, yoksa `scripts/` altındakini çağırır. Yani kapıların gücü projenin son `keel upgrade` anındaki sürümüne bağlıdır; kaynak Keel'de yeni kapı eklenip proje yükseltilmediyse hook eski davranışla çalışır. İki dosya (`.githooks/` + `.agents/bin/`) aynı payload'dan birlikte güncellenir, ayrı ayrı kaymaz; bekleyen fark açılış raporundaki "Keel hizası" satırında görünür. Elle `.agents/bin`'i değiştirmek hizalamayı bozar — yapma.
 
 Gerekçeler commit gövdesine yazılır, sonradan bulunabilir. Kod şunları ölçemez: ajanın sözü doğru anladığı, belgenin doğru olduğu, testin yeterli olduğu, commit tipinin doğru seçildiği, onayı gerçekten kullanıcının verdiği, yazılan CI sonucunun doğru olduğu. `git commit --no-verify` hook'ları atlar; böyle bir commit kapanışta yakalanır; yalnız kapalı talimata bağlandıysa yakalanmaz.
 
 ## İş birimi
 
-Checkpoint aktif işi ve açık sprint'i commit gövdesine kendisi yazar (`Work: Q-007, SPR-002`); başka işe bağlamak için `--work Q-NNN`. Düz `git commit` atarken bu satırı sen yazarsın. Küçük düzeltme sprint istemez, sıradaki bir kayıt yeter. Kaydı kapatan commit (defter dosyası içindeyse), birleştirme, geri alma ve `--amend` durmaz.
+Checkpoint aktif işi ve açık sprint'i commit gövdesine kendisi yazar (`Work: Q-007, SPR-002`); başka işe bağlamak için `--work Q-NNN`. Düz `git commit` atarken bu satırı sen yazarsın. Küçük düzeltme sprint istemez, sıradaki bir kayıt yeter.
+
+Birden çok işi tek seferde sıraya almak için `queue add --file <dosya>` kullanılır: dosyada satır başına bir iş yazılır, `[Pn]` öneki o satırın önceliğini belirler, `#` ile başlayan ve boş satırlar atlanır, tekrarlar tekilleşir. Analiz ya da tarama çıktısındaki risk listesi bu yolla tek komutta kuyruğa girer. Kaydı kapatan commit (defter dosyası içindeyse), birleştirme, geri alma ve `--amend` durmaz.
 
 ## Sürüm
 
@@ -157,7 +161,8 @@ Aynı hata iki kez yapılmasın diye her ders çözümüyle birlikte yazılır (
 |---|---|---|
 | Claude Code | otomatik | Her yanıttan sonra, bağlam sıkıştırılmadan önce ve oturum biterken yazılır |
 | Codex | otomatik | Aynısı; proje güvenilir işaretli olmalı, yeni hook'u bir kez onaylamalısın |
-| Kiro, Devin, Antigravity | hatırlatmalı | Döküm alınamaz; özeti ajan yazar, `close` boş özeti geçirmez |
+| Devin | otomatik | Oturum kapanırken Devin'in diskteki dökümü (`history_*.md`) bulunur ve çevrilir; `transcript_path` hook yükünde gelmez |
+| Kiro, Antigravity | hatırlatmalı | Döküm alınamaz; özeti ajan yazar, `close` boş özeti geçirmez |
 
 Bu yazım model çağırmaz, sohbete bir şey eklemez, token harcamaz. Düzeyi açılış raporu söyler.
 
@@ -166,6 +171,8 @@ Bu yazım model çağırmaz, sohbete bir şey eklemez, token harcamaz. Düzeyi a
 Okumayı kapatmak için `KEEL_SOHBET=0`.
 
 Bilinen sır kalıpları, e-posta ve IP maskelenir; düz kelimeden oluşan parola tanınmaz. Dökümü git'e almadan önce oku.
+
+Maskeleme Keel'in kopyasında yapılır; aracın diskte tuttuğu ham döküm (Devin'de `%APPDATA%\devin\cli\summaries\history_*.md` gibi) sağlayıcının dosyasıdır, Keel onu maskeleyemez. Bu dosyalar git dışıdır ama diskte maskesiz durur; paylaşılacak makinede ya da senkronize edilen klasörlerde dikkat.
 
 ## Paylaşılan depo
 

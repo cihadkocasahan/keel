@@ -1,9 +1,9 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — Keel
 
-- **Tarih:** 2026-12-25
-- **Son iş:** [milestone sprint-010] chore: close sprint 010
-- **Durum:** son yayın `v0.52.0`; bu iş develop'ta, yayımlanmadı, projelere dağıtılmadı.
+- **Tarih:** 2026-12-26
+- **Son iş:** chore(release): close sprint 012 — v0.54.0
+- **Durum:** son yayın `v0.53.0` (yerel ve yerel Gitea); GitHub'da master ve etiket yok, projelere dağıtılmadı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
 - `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `keel.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.
@@ -91,6 +91,9 @@
 - 2026-12-25 — chore: agent.config.json `sdlc.enforce` bloğu geri eklendi (kit→keel geçişinde düşmüştü); sprint-009 commit'leri T-20261224-17 kanıtına bağlandı; 0.52.0 ekosistem taraması kaydedildi; Q-057 (komut adları İngilizce) kuyruğa girdi
 - 2026-12-25 — chore(release): prepare 0.53.0 and open sprint 010
 - 2026-12-25 — [milestone sprint-010] chore: close sprint 010
+- 2026-12-26 — chore(release): prepare 0.54.0
+- 2026-12-26 — [milestone sprint-012] chore: close sprint 012
+- 2026-12-26 — chore(release): close sprint 012 — v0.54.0
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
@@ -101,7 +104,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-`node scripts/keel.mjs release` ile sürüm önerisini kullanıcıya sun; onay gelirse sprint aç, yayımla, projeleri `upgrade --dry-run` ile dene.
+SPR-012 (v0.54.0 sürüm sprint'i) kapanıyor: `[Unreleased]`'daki 10 madde (SPR-011 bulguları, sistem-analiz, Devin transkript kaydı, committer otomatik kayıt, Q-070 verify kapsamı, skill betik dili) etiketleniyor. Q-070'nin `verify.ignore` seed eksiği de düzeltildi (de7b6e8). Sıradaki iş: kullanıcıyla seçilir; fleet `upgrade` ile 0.54.0'ı alır.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->

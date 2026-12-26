@@ -1,10 +1,11 @@
 # CONTEXT — keel
 
 > Canlı durum dosyası. Her oturum açılışında okunur, her dilim kapanışında güncellenir.
-> Son güncelleme: 2026-12-25 · Sürüm: 0.53.0
+> Son güncelleme: 2026-12-26 · Sürüm: 0.54.0
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **0.53.0 (2026-12-25, sprint 010, kullanıcı onayıyla):** İngilizce komut adları, kapı ve hook düzeltmeleri; iki bağımsız incelemenin on bulgusu kapandı. Windows, Linux ve GitHub CI yeşil. Etiket yerelde ve yerel Gitea'da; GitHub'da yalnız develop var. Projeler henüz 0.53.0'a yükseltilmedi.
 - **CI düzeltmesi + kapı onarımı (2026-12-25, T-20261225-01):** GitHub `verify / keel` işi `init.test.mjs:122`'de düşüyordu — `setupGitHooks` git `--show-toplevel` ile hedefi metin olarak karşılaştırıyor, Windows CI'da 8.3 kısa ad (`RUNNER~1`) yüzünden aynı depo farklı sanılıp `core.hooksPath`'e mutlak yol yazılıyordu. Karşılaştırma `git rev-parse --show-cdup`'a taşındı (yol yazımından bağımsız). `f7b59b7` develop'a, `794ab52` merge ile master'a; iki depoda da push, GitHub CI yeşil. `agent.config.json`'daki `sdlc.enforce` bloğu kit→keel geçişinde düşmüştü, eski damgalarıyla geri eklendi; sprint-009 commit bağları T-20261224-17 kanıtına işlendi; 0.52.0 ekosistem taraması (Skills over MCP GA, SDK 2.6.0) kaydedildi. Projelerde upgrade gerekmez — `init.mjs` payload'da yok.
 - **Komut adları İngilizce + bakım (2026-12-25, T-20261225-02, T-20261225-03, Q-057):** komut, alt komut ve bayrakların kanonik adı İngilizce; Türkçe adlar `scripts/lib/aliases.mjs` üzerinden çalışır, global `keel` eski proje kopyasına eski adlarla konuşur. Toplu ad değiştirmenin bozduğu dosya alanları (`sdlc.ders`, `yarim.sohbet`), hook günlüğü ve iletiler onarıldı; `--` sonrası seçenek sayılmaz; `step check` süreç sayısı 62 → 22. `tests/topoloji.test.mjs` bu bağları ölçer. `checkpoint --dry-run` test ve boyut kapılarını da koşar; hook eski Keel kopyasını eski adlarla çağırır (T-20261225-04). Bağımsız inceleme (ayrı ajan, `v0.52.0..5c4dc6d`): kapılarda gevşeme yok, komut katmanındaki altı kusur düzeltildi (T-20261225-05). Henüz yayımlanmadı; projeler sonraki sürümle alır.
 - **0.51.0 (2026-12-24, ADR 0052, sprint 008, kullanıcı onayıyla):** push, birleştirme ve Trivial kapıları; `keel` komutu Windows'ta; daha geniş sır taraması; klasörlü spec bağ haritasında. Projeler henüz 0.51.0'a yükseltilmedi; 19 projede `upgrade --dry-run` elle iş çıkarmadı.
@@ -86,5 +87,5 @@
 
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
-`node scripts/keel.mjs release` ile sürüm önerisini kullanıcıya sun; onay gelirse sprint aç, yayımla, projeleri `upgrade --dry-run` ile dene.
+SPR-012 (v0.54.0 sürüm sprint'i) kapanıyor: `[Unreleased]`'daki 10 madde (SPR-011 bulguları, sistem-analiz, Devin transkript kaydı, committer otomatik kayıt, Q-070 verify kapsamı, skill betik dili) etiketleniyor. Q-070'nin `verify.ignore` seed eksiği de düzeltildi (de7b6e8). Sıradaki iş: kullanıcıyla seçilir; fleet `upgrade` ile 0.54.0'ı alır.
 <!-- @end -->

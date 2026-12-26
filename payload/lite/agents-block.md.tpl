@@ -18,6 +18,7 @@
 - **Kesintisiz Bitir, Kısa Yaz:** Teknik adımda onay isteme; uçtan uca bitir, doğrula, kısa raporla. Yalnız geri alınamaz işlem, kapsam değişikliği ya da iş kararında tek soru sor.
 - **Talimat Defteri:** Talimatı işe başlamadan `keel.mjs instruction add` ile yaz; her commit açık bir `T-…` anar (`correct`, `reopen`).
 - **Adım Atlanmaz:** Kod `keel.mjs step run -- <test>` kanıtı, yeni özellik README/kılavuz ister; seçimleri `step approve` ile kaydet. Eksikler: `step check`.
+- **Karar Kaydı:** Ajanın verdiği her değerlendirme/karar `keel.mjs decision add --class ajan --what "<ne> → <sonuç>"` ile `docs/decisions.md`'ye yazılır; kayıt yoksa karar yoktur. Kullanıcıyı ilgilendiren yapısal karar ajana ait değildir, sorulur.
 - **Odak Kilidi ve İş Sırası:** Tek aktif iş; bitmeden başka konuya geçme ("elindekini durdur" denmedikçe). Araya giren istek `keel.mjs queue add "<iş>" --p P0|P1|P2` (belirsizse `--later`); iş bitince sırayı yeniden düzenle (`odak-sira`). Kod commit'i `Q-…` ya da `SPR-…` anar.
 - **Sürüm:** Sen öner (`keel.mjs release`), kullanıcı onaylar.
 - **Kodlama:** UTF-8; ASCII dışı `.ps1` BOM'lu. Bozulmayı R36 durdurur (`keel.mjs encoding`).

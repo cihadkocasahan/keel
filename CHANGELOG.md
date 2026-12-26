@@ -5,6 +5,19 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.54.0] - 2026-12-26
+
+- **Düzeltme — verify.ignore dağıtımı:** lite payload `.agents/verify.ignore` tohum dosyasını taşımıyordu; `audit-triage` skill'i ve `audit.rules` şablonu dosyaya gönderme yaptığı için üretilen projelerde R33 path-refs FAIL veriyordu (Q-070 regresyonu). Tohum `payload/lite/verify.ignore`'dan yazılır — türeyen Keel'lerde de kaynak bulunur. (Q-070 takip düzeltmesi)
+- **Özellik — verify kapsamı:** içerik denetimleri (links, placeholders, i18n) artık `.gitignore` ve `.agents/verify.ignore` desenlerindeki dizinleri atlar; vendored klonlar, derleme çıktıları ve dağıtım/içerik paketleri WARN/FAIL gurultusu üretmez. `verify.ignore` git'te izlenen ama doküman sayılmayan ağaçlar için (ör. `paketler/`). (Q-070, skill-packs Q-022)
+- **Düzeltme — MCP:** `keel-server`'da `spawnSync` zaman aşımı artık sessiz `exit=1` değil `exit=124` + "zaman aşımı" mesajı döndürüyor; `tools/call` çıktısında sebep görünür. (Q-064)
+- **Düzeltme — kuyruk:** `queue done Q-NNN` artık aktif işle de çalışır; kimlik araması `Aktif` bölümü de kapsar (önceden yalnız `Sırada`/`Değerlendirilecek` taranıyordu). (Q-063 kapanışı sırasında yakalandı)
+- **Düzeltme — npm paketi kimliği:** `package.json` açıklaması ve `verify` betiği kanonik `keel.mjs` adına geçti, `repository.url` gerçek depoya (`cihadkocasahan/keel`) bağlandı; `USER/keel.git` placeholder'ı kalktı. `bin.kit` eski-ad takma adı olarak duruyor. (Q-063)
+- **Düzeltme — commit kimliği:** makine kaydı olmayan bir makinede genel git config'deki insan kimliği ilk checkpoint'te kendiliğinden makine kaydına işlenir; önceden `committer --name` koşulmadıkça yabancı-kimlik denetimi kapalı kalıyordu. Ajan kimliği asla kayda geçmez. (T-20261225-10, Q-067)
+- **Yeni — kuyruk toplu içe aktarım:** `queue add --file <yol>` satır başına bir iş ekler (`[Pn]` öneki, `#`/boş satır atlanır, tekrar tekilleşir); sprint kapanış analizindeki risk kuyruğu tek komutla sıraya girer. (T-20261225-10, Q-067)
+- **Yeni — Devin sohbet kaydı:** Devin hook yükü `transcript_path` göndermez; SessionEnd'de `%APPDATA%/devin/cli/summaries/history_*.md` bulunur, `=== MESSAGE N - Role ===` biçimi jsonl'e çevrilip `sohbet hook`'a akar. Devin projelerine `.devin/hooks.v1.json` (SessionStart + SessionEnd) yazılır; `chat: otomatik`. Devin SessionStart hook'u bağlamı JSON `hookSpecificOutput` ile ister, `open --hook` bu biçimde yanıtlar. (T-20261225-09)
+- **Yeni skill — sistem-analiz (base paketi):** bilinmeyen ajan/sistem mimarisini E0-E8 eksen taksonomisiyle (zoom, topoloji, akış, sözleşme, güven sınırı, veri sınıfı, yaşam döngüsü, hata, sürüm) analiz eder; `scripts/analiz.mjs` dizini tarayıp normalize nodes/edges JSONL üretir (plugin/skill/app/mcp-server/deployment düğümleri). Her projeye default dağıtılır. (T-20261225-08, Q-061)
+- **Değişiklik — skill betiği dili:** skill `scripts/` yardımcıları Node `.mjs` standardına bağlandı; `sistem-analiz` toplayıcısı `analiz.py`'den `analiz.mjs`'e port edildi (çıktı bayt-bayt aynı; junction'lar artık çift sayılmıyor). Python/PowerShell yalnız vendored skill'lerde kalır. Kural `keel-yonetimi` §10'da.
+
 ## [0.53.0] - 2026-12-25
 
 - **Komut adları İngilizce:** `close`, `instruction`, `step`, `chat`, `capability`, `lesson`, `decision`, `identity`, `load`, `archive`, `recon`, `release` ile alt komut ve bayrakları kanonik addır (`step pre-commit`, `step secrets history`, `checkpoint --instruction`, `linux --image`, `help --full` dahil). Eski Türkçe adlar takma ad olarak çalışır; eşleme tek dosyadadır (`scripts/lib/aliases.mjs`). Global `keel` komutu, 0.52.0 ve öncesindeki proje kopyasına onun bildiği adlarla konuşur. (T-20261225-02, Q-057)

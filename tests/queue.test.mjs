@@ -121,4 +121,37 @@ test('start/done/prio sıra numarası yerine Q-NNN kimliği de alır', () => wit
   assert.equal(r.code, 0, r.out);
   assert.equal(loadQueue(root).sections['Aktif'].items[0].text, 'ikinci');
   assert.equal(cli(root, ['start', 'Q-999'], { force: true }).code, 2);
+  // Aktif iş de Q-NNN kimliğiyle done/drop alabilir (numbered yalnız Sırada'yı kapsar).
+  assert.equal(cli(root, ['done', id]).code, 0);
+  assert.equal(loadQueue(root).sections['Aktif'].items.length, 0);
+  assert.equal(loadQueue(root).sections['Bitti'].items[0].text, 'ikinci');
+}));
+
+test('queue add --file: satır başına iş, [Pn] öneki, # ve boş satır atlanır, tekrar tekilleşir', () => withTmp((root) => {
+  const f = path.join(root, 'bulgular.txt');
+  writeFileSync(f, [
+    '# analiz bulguları',
+    '',
+    '[P1] paket metadatası bayat',
+    'mcp timeout sessiz hata',
+    '[P2] devin ham döküm riski',
+    '   ',
+  ].join('\n'));
+  const r1 = cli(root, ['add'], { file: f });
+  assert.equal(r1.code, 0, r1.out);
+  assert.match(r1.out, /3 iş/);
+  const q = loadQueue(root);
+  assert.deepEqual(q.sections['Sırada'].items.map((i) => i.text), ['paket metadatası bayat', 'mcp timeout sessiz hata', 'devin ham döküm riski']);
+  assert.equal(q.sections['Sırada'].items[0].prio, 'P1');
+  assert.equal(q.sections['Sırada'].items[2].prio, 'P2');
+  // Tekrar koşu: hepsi zaten kayıtlı, yeni satır eklenmez.
+  const r2 = cli(root, ['add'], { file: f });
+  assert.match(r2.out, /0 iş, 3 zaten kayıtlı/);
+  assert.equal(loadQueue(root).sections['Sırada'].items.length, 3);
+  // Varsayılan öncelik --p ile dosyaya da uygulanır.
+  const f2 = path.join(root, 'tek.txt');
+  writeFileSync(f2, 'duz is\n');
+  cli(root, ['add'], { file: f2, p: 'P0' });
+  assert.equal(loadQueue(root).sections['Sırada'].items[0].prio, 'P0');
+  assert.equal(cli(root, ['add'], { file: path.join(root, 'yok.txt') }).code, 2);
 }));

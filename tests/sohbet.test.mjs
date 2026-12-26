@@ -168,3 +168,33 @@ test('maske: zayıf parola da gizlenir, uzun boşluksuz satırda kilitlenmez', (
   for (const x of ['"step":"lint",unit_pass:true,'.repeat(1500), 'x_pass:'.repeat(5000), `x_pass:${'a'.repeat(40000)}`, `curl ${'-u'.repeat(15000)}`, `--token ${'a'.repeat(40000)}`]) maskChat(x);
   assert.ok(performance.now() - t0 < 5000, `${Math.round(performance.now() - t0)} ms`);
 });
+
+test('devin dökümü: transcript_path`siz hook history_*.md bulur, User/Ajan ayrışır', () => {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-sohbet-devin-'));
+  try {
+    const root = path.join(tmp, 'p'); mkdirSync(root);
+    writeFileSync(path.join(root, 'agent.config.json'), '{"profile":"lite"}\n');
+    const sum = path.join(tmp, 'appdata', 'devin', 'cli', 'summaries'); mkdirSync(sum, { recursive: true });
+    const hist = path.join(sum, 'history_0123456789abcdef.md');
+    writeFileSync(hist, [
+      '=== MESSAGE 0 - System ===', 'SYS_ICERIK',
+      '=== MESSAGE 1 - User ===', 'devin ilk istek',
+      '=== MESSAGE 2 - Assistant ===', `calisiyorum ${root}`,
+      '=== MESSAGE 3 - Tool ===', 'GIZLI_CIKTI',
+      '=== MESSAGE 4 - User ===', 'devin ikinci istek',
+      '',
+    ].join('\n'));
+    const env = { ...process.env, APPDATA: path.join(tmp, 'appdata') };
+    chatHook(root, { session_id: '3f8d1c2a-0123-4567-89ab-0123456789ab', hook_event_name: 'SessionEnd', reason: 'exit' }, env);
+    assert.equal(chatHookError(root), '');
+    const dumps = readdirSync(path.join(root, '.agentwork/sohbet')).filter((f) => f.includes('dokum'));
+    assert.equal(dumps.length, 1);
+    const dump = readFileSync(path.join(root, '.agentwork/sohbet', dumps[0]), 'utf8');
+    for (const s of ['devin ilk istek', 'devin ikinci istek', 'calisiyorum']) assert.ok(dump.includes(s), s);
+    assert.ok(!dump.includes('GIZLI_CIKTI') && !dump.includes('SYS_ICERIK'));
+    assert.match(dump, /<!-- sohbet:devin-0123456789abcdef -->/);
+    // Aynı dosya ikinci kez kaydedilmez: yeni oturum yeni history dosyası getirir.
+    chatHook(root, { session_id: '3f8d1c2a-0123-4567-89ab-0123456789ab' }, env);
+    assert.equal(readdirSync(path.join(root, '.agentwork/sohbet')).filter((f) => f.includes('dokum')).length, 1);
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+});

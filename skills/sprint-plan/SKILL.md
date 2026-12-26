@@ -40,6 +40,7 @@ metadata:
 9. Devret: `CONTEXT.md` → "Sıradaki adım" = sprint 1'in ilk alt dilimi.
 10. Sprinti aç: `node scripts/keel.mjs sprint open NNN` (aynı anda tek açık sprint; iş dalı `agent.config.json` → `branchStrategy`).
 11. Sprinti kapat: `node scripts/keel.mjs sprint close NNN` (önce `--dry-run`): kapılar + `verify --strict` yeşilse `CHANGELOG.md` → `[Unreleased]` satırları sürüm bölümüne taşınır, milestone checkpoint, dal stratejisine göre merge + tag. Sürüm kullanıcının kayıtlı onayını ve `--evidence "CI: …; yükseltme: …"` beyanını ister (`dal-stratejisi`); onay yoksa `--no-release` ile kapat, onay gelince `--tag vX.Y.Z` ile çıkar.
+12. Kapanış analizi: her sprint kapanışında `sistem-analiz` skill'iyle repo taranır (`analiz.py tara .` → nodes/edges), E4/E5/E7 risk kuyruğu gözden geçirilir ve hüküm `keel.mjs decision add --class ajan` ile `docs/decisions.md`'ye yazılır. Bulgular `.agentwork/` altında `bulgular.txt`'ye satır satır yazılır (isteğe bağlı `[Pn]` öneki) ve `keel.mjs queue add --file .agentwork/bulgular.txt` ile tek komutta kuyruğa girer; analiz çıktısı git dışı kalır.
 <!-- @end -->
 
 ## 4. Çıktılar
@@ -59,6 +60,7 @@ metadata:
 - [ ] Her sprintin demo komutu var
 - [ ] `verify --strict` → 0 FAIL, `index --check` → 0
 - [ ] Kapanış `sprint close` ile; kapılar elle geçilmedi
+- [ ] Kapanış analizi yapıldı: `sistem-analiz` taraması + `decision add` kaydı
 <!-- @end -->
 
 ## 6. Yapma

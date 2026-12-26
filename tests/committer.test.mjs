@@ -292,3 +292,28 @@ test('ekip arkadaşının commit\'i rebase, ileri sarma ve çakışmalı cherry-
     assert.deepEqual(foreignCommits(s.repo, { since, env: s.env }), []);
   } finally { s.done(); }
 });
+
+test('guardCommitter: makine kaydı yoksa global insan kimliğini kayda geçirir; ajan kimliğini geçirmez', () => {
+  const s = sandbox();
+  try {
+    // Genel git config'de insan kimliği var, makine kaydı yok → ilk guard kaydı kurar.
+    git(s.repo, ['config', '--global', 'user.name', 'Genel Kişi']);
+    git(s.repo, ['config', '--global', 'user.email', 'genel@ornek.com']);
+    const logs = [];
+    const g = guardCommitter(s.repo, { env: s.env, log: (l) => logs.push(l) });
+    assert.equal(g.ok, true);
+    const m = machineCommitter({ env: s.env });
+    assert.equal(m?.email, 'genel@ornek.com');
+    assert.ok(logs.some((l) => l.includes('makine kaydı yoktu')));
+  } finally { s.done(); }
+
+  const s2 = sandbox();
+  try {
+    // Genel git config ajan kimliği taşıyorsa makine kaydı kurulmaz, commit durur.
+    git(s2.repo, ['config', '--global', 'user.name', 'Devin']);
+    git(s2.repo, ['config', '--global', 'user.email', 'devin@local']);
+    const g = guardCommitter(s2.repo, { env: s2.env, log: () => {} });
+    assert.equal(g.ok, false);
+    assert.equal(machineCommitter({ env: s2.env }), null);
+  } finally { s2.done(); }
+});
