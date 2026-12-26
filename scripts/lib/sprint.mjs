@@ -211,7 +211,7 @@ export async function closeSprint(keelRoot, root, value, { dryRun = false, noRel
 
   const dirtyFiles = () => git(root, ['status', '--porcelain', '-uall', '--', '.']).stdout.split(/\r?\n/).filter(Boolean);
   // Sürümde kapanan talimat ve işler arşive geçer (ADR 0050); kapanış commit'ine girer.
-  const archived = () => dirtyFiles().map((l) => l.slice(3).replace(/"/g, '')).map((f) => /(\.agents\/(?:arsiv\/.+|talimatlar\.md|queue\.md))$/.exec(f)?.[1]).filter(Boolean);
+  const archived = () => dirtyFiles().map((l) => l.slice(3).replace(/"/g, '')).map((f) => /(\.agents\/(?:archive\/.+|arsiv\/.+|instructions\.md|talimatlar\.md|queue\.md))$/.exec(f)?.[1]).filter(Boolean);
   const archive = () => {
     const a = archiveRecords(root, tagName);
     if (a.error) log(`  arşiv: atlandı (${a.error})`);

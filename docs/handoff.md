@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-26
-- **Son iş:** [milestone sprint-013] chore: close sprint 013
+- **Son iş:** fix(sprint): include English archive and instructions paths in sprint close commit
 - **Durum:** son yayın `v0.53.0` (yerel ve yerel Gitea); GitHub'da master ve etiket yok, projelere dağıtılmadı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -101,6 +101,7 @@
 - 2026-12-26 — chore(release): record 0.55.0 ecosystem scan
 - 2026-12-26 — docs(sprint): fix SPR-013 gate line formatting
 - 2026-12-26 — [milestone sprint-013] chore: close sprint 013
+- 2026-12-26 — fix(sprint): include English archive and instructions paths in sprint close commit
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
