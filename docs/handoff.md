@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-26
-- **Son iş:** chore(release): prepare v0.55.0 and SPR-013
+- **Son iş:** chore(release): close T-20261226-08 before v0.55.0 tag
 - **Durum:** son yayın `v0.53.0` (yerel ve yerel Gitea); GitHub'da master ve etiket yok, projelere dağıtılmadı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -97,6 +97,7 @@
 - 2026-12-26 — refactor: rename Turkish lib, test, and data files to English with 0.55.0 migration
 - 2026-12-26 — feat(upgrade): skip archiving unmodified retired files and prune old upgrade archives (keep 3)
 - 2026-12-26 — chore(release): prepare v0.55.0 and SPR-013
+- 2026-12-26 — chore(release): close T-20261226-08 before v0.55.0 tag
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
