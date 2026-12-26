@@ -5,13 +5,15 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Özellik — verify kapsamı:** içerik denetimleri (links, placeholders, i18n) artık `.gitignore` ve `.agents/verify.ignore` desenlerindeki dizinleri atlar; vendored klonlar, derleme çıktıları ve dağıtım/içerik paketleri WARN/FAIL gurultusu üretmez. `verify.ignore` git'te izlenen ama doküman sayılmayan ağaçlar için (ör. `paketler/`). (Q-070, skill-packs Q-022)
 - **Düzeltme — MCP:** `keel-server`'da `spawnSync` zaman aşımı artık sessiz `exit=1` değil `exit=124` + "zaman aşımı" mesajı döndürüyor; `tools/call` çıktısında sebep görünür. (Q-064)
 - **Düzeltme — kuyruk:** `queue done Q-NNN` artık aktif işle de çalışır; kimlik araması `Aktif` bölümü de kapsar (önceden yalnız `Sırada`/`Değerlendirilecek` taranıyordu). (Q-063 kapanışı sırasında yakalandı)
 - **Düzeltme — npm paketi kimliği:** `package.json` açıklaması ve `verify` betiği kanonik `keel.mjs` adına geçti, `repository.url` gerçek depoya (`cihadkocasahan/keel`) bağlandı; `USER/keel.git` placeholder'ı kalktı. `bin.kit` eski-ad takma adı olarak duruyor. (Q-063)
 - **Düzeltme — commit kimliği:** makine kaydı olmayan bir makinede genel git config'deki insan kimliği ilk checkpoint'te kendiliğinden makine kaydına işlenir; önceden `committer --name` koşulmadıkça yabancı-kimlik denetimi kapalı kalıyordu. Ajan kimliği asla kayda geçmez. (T-20261225-10, Q-067)
 - **Yeni — kuyruk toplu içe aktarım:** `queue add --file <yol>` satır başına bir iş ekler (`[Pn]` öneki, `#`/boş satır atlanır, tekrar tekilleşir); sprint kapanış analizindeki risk kuyruğu tek komutla sıraya girer. (T-20261225-10, Q-067)
 - **Yeni — Devin sohbet kaydı:** Devin hook yükü `transcript_path` göndermez; SessionEnd'de `%APPDATA%/devin/cli/summaries/history_*.md` bulunur, `=== MESSAGE N - Role ===` biçimi jsonl'e çevrilip `sohbet hook`'a akar. Devin projelerine `.devin/hooks.v1.json` (SessionStart + SessionEnd) yazılır; `chat: otomatik`. Devin SessionStart hook'u bağlamı JSON `hookSpecificOutput` ile ister, `open --hook` bu biçimde yanıtlar. (T-20261225-09)
-- **Yeni skill — sistem-analiz (base paketi):** bilinmeyen ajan/sistem mimarisini E0-E8 eksen taksonomisiyle (zoom, topoloji, akış, sözleşme, güven sınırı, veri sınıfı, yaşam döngüsü, hata, sürüm) analiz eder; `scripts/analiz.py` dizini tarayıp normalize nodes/edges JSONL üretir (plugin/skill/app/mcp-server/deployment düğümleri). Her projeye default dağıtılır. (T-20261225-08, Q-061)
+- **Yeni skill — sistem-analiz (base paketi):** bilinmeyen ajan/sistem mimarisini E0-E8 eksen taksonomisiyle (zoom, topoloji, akış, sözleşme, güven sınırı, veri sınıfı, yaşam döngüsü, hata, sürüm) analiz eder; `scripts/analiz.mjs` dizini tarayıp normalize nodes/edges JSONL üretir (plugin/skill/app/mcp-server/deployment düğümleri). Her projeye default dağıtılır. (T-20261225-08, Q-061)
+- **Değişiklik — skill betiği dili:** skill `scripts/` yardımcıları Node `.mjs` standardına bağlandı; `sistem-analiz` toplayıcısı `analiz.py`'den `analiz.mjs`'e port edildi (çıktı bayt-bayt aynı; junction'lar artık çift sayılmıyor). Python/PowerShell yalnız vendored skill'lerde kalır. Kural `keel-yonetimi` §10'da.
 
 ## [0.53.0] - 2026-12-25
 
