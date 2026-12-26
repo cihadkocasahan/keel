@@ -82,7 +82,9 @@ Değerlendirme:
 <!-- @id:REFS @required:false -->
 - `skills/odak-sira/SKILL.md` — sıra ve öncelik disiplini
 - `skills/kesif-gorusmesi/SKILL.md` — ürün/özellik karar görüşmesi (daha ağır, karar günlüklü)
+<!-- @profile:full -->
 - `skills/coding-work-plan/SKILL.md` — onaylanan planın dilimleme zinciri
+<!-- @end-profile -->
 <!-- @end -->
 
 ## 9. Platform & uzak makine
