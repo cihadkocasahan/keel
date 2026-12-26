@@ -24,7 +24,7 @@ function movePath(root, fromRel, toRel, dryRun, changed) {
     renameSync(src, dst);
   } catch {
     cpSync(src, dst, { recursive: true });
-    rmSync(src, { recursive: true, force: true });
+    rmSync(src, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
   }
 }
 

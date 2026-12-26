@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.55.0] - 2026-12-26
+
 - **Değişiklik — yükseltme arşivi budaması (`upgrade.mjs`):** el değmemiş kalkan Keel dosyaları (`retire`, `edited: false`) artık `.agentwork/archive/` altına kopyalanmadan doğrudan silinir (`[kaldır]`); yalnız elle değiştirilmiş veya `--allow-dirty` ile kirli dosyalar arşivlenir. Her yükseltme sonunda en fazla son 3 zaman damgalı yükseltme arşivi tutulur, daha eskileri otomatik silinir (`pruneUpgradeArchives`; `legacy-zwork` gibi özel klasörlere dokunulmaz). (T-20261226-07, Q-075)
 
 - **Değişiklik — İngilizce dosya ve veri yolu geçişi (R4):** `scripts/lib/` altındaki 20 Türkçe modül (`adim.mjs` → `step.mjs`, `talimat.mjs` → `instruction.mjs`, `kapat.mjs` → `close.mjs`, `sohbet.mjs` → `chat.mjs` vb.), `tests/` altındaki 24 Türkçe test/yardımcı (`yalit.mjs` → `isolate.mjs`, `topoloji.test.mjs` → `topology.test.mjs`, `gonderim*.mjs` → `push-gate*.mjs` vb.) ve proje veri yolları (`.agents/instructions.md`, `.agents/lessons.md`, `.agents/archive/`, `.agents/ecosystem.json`, `.agents/skill-triggers.json`, `docs/chats/`, `.agentwork/chats/`) İngilizce adlarına taşındı. Mevcut projeler için `migrations/0.55.0.mjs` eklendi; `AGENTS.md`, `payload/lite/agents-block.md.tpl`, `templates/project-agents.md` ve `skills/keel-yonetimi/SKILL.md` talimatlarına kod, test, betik ve dosya/klasör adlarının istisnasız İngilizce olması kuralı işlendi. (T-20261226-06, Q-074)

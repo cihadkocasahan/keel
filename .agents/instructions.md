@@ -59,3 +59,12 @@
 - **Mod:** tek ajan — tek kapsam
 - **Sonuç:** Skipped archiving unmodified retired Keel files and added automatic retention pruning (keep last 3) for .agentwork/archive in upgrade.mjs; updated workspace.mjs, keel-upgrade SKILL.md, and tests
 - **Kanıt:** tests/upgrade.test.mjs 10/10 PASS (step run green), verify --strict 0 FAIL
+
+## T-20261226-08 · açık
+
+- **Tarih:** 2026-12-26
+- **Söylenen:** v0.55.0 surumune devam, pilot projede dene
+- **Anlaşılan:** v0.55.0 surumunu hazirla (bagimsiz inceleme, Linux testi, VERSION/package/CHANGELOG 0.55.0), pilot full proje uzerinde upgrade + migrations/0.55.0.mjs dogrula ve sprint close ile v0.55.0 cikar
+- **Plan:** Onay + inceleme + Linux -> 0.55.0 hazirlik -> pilot proje upgrade -> sprint close --tag v0.55.0
+- **Bitti ölçütü:** v0.55.0 etiketli, verify 0 FAIL, pilot full proje 0.55.0 upgrade temiz
+- **Mod:** tek ajan — tek kapsam

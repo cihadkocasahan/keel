@@ -898,6 +898,13 @@
       "title": "SPR-012 · v0.54.0 sürüm sprint'i: SPR-011 bulguları, sistem-analiz skill'i, Devin transkript kaydı, committer otomatik kayıt ve Q-070 verify kapsam düzeltmesiyle biriken [Unreleased] işi etiketlenir.",
       "status": "closed",
       "path": "docs/sprint-012.md"
+    },
+    {
+      "id": "SPR-013",
+      "type": "sprint",
+      "title": "SPR-013 · v0.55.0 sürüm sprint'i: İngilizce dosya/test/veri yolu geçişi (R4), migrations/0.55.0.mjs, yükseltme arşivi budaması ve ortam-kurulum/sistem-analiz güncellemeleri etiketlenir.",
+      "status": "open",
+      "path": "docs/sprint-013.md"
     }
   ],
   "edges": [
@@ -2069,6 +2076,26 @@
     {
       "from": "SPR-012",
       "to": "SPR-011",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-013",
+      "to": "Q-071",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-013",
+      "to": "Q-073",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-013",
+      "to": "Q-074",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-013",
+      "to": "Q-075",
       "kind": "scope"
     }
   ]
