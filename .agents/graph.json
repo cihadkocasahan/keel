@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 70,
+  "queueLastId": 71,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -779,6 +779,13 @@
       "title": "verify: .gitignore + .agents/verify.ignore dizinlerini denetim disi birak (vendored/agac gurultusu; skill-packs Q-022)",
       "status": "done",
       "path": ".agents/arsiv/v0.54.0/isler.md"
+    },
+    {
+      "id": "Q-071",
+      "type": "queue",
+      "title": "ortam-kurulum base pack + Ingilizce script adlari",
+      "status": "active",
+      "path": ".agents/queue.md"
     },
     {
       "id": "SPR-001",
