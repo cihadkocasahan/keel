@@ -149,15 +149,15 @@ function yazJsonl(yol, kayitlar) {
 
 function main() {
   const args = process.argv.slice(2);
-  if (args[0] !== "tara" || !args[1]) {
-    console.error("kullanim: node analyze.mjs tara <dizin> [--cikti <klasor>|--stdout]");
+  if (!["scan", "tara"].includes(args[0]) || !args[1]) {
+    console.error("kullanim: node analyze.mjs scan <dizin> [--output <klasor>|--stdout]");
     return 2;
   }
   const dizin = path.resolve(args[1]);
   let cikti = null, stdout = false;
   for (let i = 2; i < args.length; i++) {
     if (args[i] === "--stdout") stdout = true;
-    else if (args[i] === "--cikti" && args[i + 1]) cikti = args[++i];
+    else if ((args[i] === "--output" || args[i] === "--cikti") && args[i + 1]) cikti = args[++i];
   }
   const [nodes, edges] = tara(dizin);
   if (stdout) {

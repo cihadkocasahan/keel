@@ -15,25 +15,25 @@ taşınmaz — envanter → fark → onaylı kur → doğrula.
 ## Akış
 
 ```
-1. env.py ara            → makine envanteri + eksik temel araclar + winget adayları
-2. env.py karsilastir <requirements.txt|package.json>  → paket bazlı eksik listesi
+1. env.py scan            → makine envanteri + eksik temel araclar + winget adayları
+2. env.py compare <requirements.txt|package.json>  → paket bazlı eksik listesi
 3. Kullanıcıya farkı göster → onay al (geri alınamaz kurulum)
 4. Kur:
-   - pip paketleri     → env.py kur <dosya> --uygula  (dry-run önce)
+   - pip paketleri     → env.py install <dosya> --apply  (dry-run önce)
    - temel araçlar     → winget akışı: search → show → install → doğrula
    - npm bağımlılıkları → proje kökünde npm install (lockfile varsa npm ci)
-5. Doğrula: karsilastir tekrar + aracın kendi --version/health komutu
+5. Doğrula: compare tekrar + aracın kendi --version/health komutu
 ```
 
 ## `scripts/env.py`
 
 ```bash
-python scripts/env.py ara                        # envanter + eksik arac + winget adayi
-python scripts/env.py envanter                   # sadece envanter
-python scripts/env.py gereksinim requirements.txt   # parse edilmis JSON
-python scripts/env.py karsilastir requirements.txt  # OK/EKSIK listesi
-python scripts/env.py kur requirements.txt          # dry-run onizleme
-python scripts/env.py kur requirements.txt --uygula # gercek pip install
+python scripts/env.py scan                        # envanter + eksik arac + winget adayi
+python scripts/env.py inventory                   # sadece envanter
+python scripts/env.py requirements requirements.txt   # parse edilmis JSON
+python scripts/env.py compare requirements.txt  # OK/EKSIK listesi
+python scripts/env.py install requirements.txt       # dry-run onizleme
+python scripts/env.py install requirements.txt --apply # gercek pip install
 ```
 
 - **Varsayılan salt-okunur** — `--uygula` olmadan hiçbir şey kurulmaz.
@@ -87,7 +87,7 @@ MCP exec, SSH) ile aynı adımlar o platformun komutlarıyla koşulur:
 
 | Adım | Windows | FreeBSD/OPNsense | Debian/Ubuntu |
 |---|---|---|---|
-| Envanter | `env.py ara` | `uname -a; pkg info; service -e; df -h; sockstat -46l` | `lsb_release -a; dpkg -l; ss -tlnp; df -h` |
+| Envanter | `env.py scan` | `uname -a; pkg info; service -e; df -h; sockstat -46l` | `lsb_release -a; dpkg -l; ss -tlnp; df -h` |
 | Gereksinim | `karsilastir requirements.txt` | elle eşle (`pkg info <ad>`) | `dpkg -s <ad>` / `pip show` |
 | Kurulum | `env.py kur --uygula` / winget | `pkg install -y <paket>` (OPNsense'te core pkg yerine plugin/config.xml) | `apt install` / `pip install` |
 | Doğrula | `winget.py dogrula` | `pkg info <paket>` + `<araç> --version` | `dpkg -s` + `--version` |

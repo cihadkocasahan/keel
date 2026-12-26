@@ -108,7 +108,7 @@ def pip_kurulu(paket):
 
 
 def karsilastir(a):
-    g = gereksinim(a.dosya)
+    g = gereksinim(a.file)
     if g["tip"] == "bilinmiyor":
         print(g["not"]); return
     eksik = []
@@ -138,7 +138,7 @@ WINGET_IPUCLARI = {
 
 
 def cmd_kur(a):
-    g = gereksinim(a.dosya)
+    g = gereksinim(a.file)
     if g["tip"] != "pip":
         sys.exit("kur simdilik yalniz requirements.txt icin; npm icin 'npm install' kalibi")
     eksik = [p for p in g["paketler"] if not pip_kurulu(p)]
@@ -177,11 +177,11 @@ def cmd_envanter_karsilastir(a):
 def main():
     ap = argparse.ArgumentParser(description="Ortam tespit + gereksinim karsilastirma")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("envanter").set_defaults(f=envanter)
-    p = sub.add_parser("gereksinim"); p.add_argument("dosya"); p.set_defaults(f=lambda a: print(json.dumps(gereksinim(a.dosya), ensure_ascii=False, indent=2)))
-    p = sub.add_parser("karsilastir"); p.add_argument("dosya"); p.set_defaults(f=karsilastir)
-    p = sub.add_parser("kur"); p.add_argument("dosya"); p.add_argument("--uygula", action="store_true"); p.set_defaults(f=cmd_kur)
-    sub.add_parser("ara").set_defaults(f=cmd_envanter_karsilastir)
+    sub.add_parser("inventory", aliases=["envanter"]).set_defaults(f=envanter)
+    p = sub.add_parser("requirements", aliases=["gereksinim"]); p.add_argument("file"); p.set_defaults(f=lambda a: print(json.dumps(gereksinim(a.file), ensure_ascii=False, indent=2)))
+    p = sub.add_parser("compare", aliases=["karsilastir"]); p.add_argument("file"); p.set_defaults(f=karsilastir)
+    p = sub.add_parser("install", aliases=["kur"]); p.add_argument("file"); p.add_argument("--apply", "--uygula", action="store_true"); p.set_defaults(f=cmd_kur)
+    sub.add_parser("scan", aliases=["ara"]).set_defaults(f=cmd_envanter_karsilastir)
     a = ap.parse_args()
     a.f(a)
 

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 71,
+  "queueLastId": 72,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -784,7 +784,14 @@
       "id": "Q-071",
       "type": "queue",
       "title": "ortam-kurulum base pack + Ingilizce script adlari",
-      "status": "active",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-072",
+      "type": "queue",
+      "title": "skill CLI adlari Ingilizce (env.py/analyze.mjs alias'li)",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {

@@ -62,7 +62,7 @@ ve memory aynı token havuzundadır — mimari güven sınırı varsayma.
 
 ## Ara model (JSONL)
 
-`node scripts/analyze.mjs tara <dizin>` kaynakları tarar:
+`node scripts/analyze.mjs scan <dizin>` kaynakları tarar:
 
 - `plugin.json` / `gemini-extension.json` → plugin node
 - `SKILL.md` frontmatter (`name`, `description`) → skill node

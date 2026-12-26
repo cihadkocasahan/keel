@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Değişiklik — CLI İngilizce:** `ortam-kurulum/env.py` alt komutları canonical İngilizce (`inventory`, `requirements`, `compare`, `install`, `scan`; `--apply`, `file`) + Türkçe alias; `sistem-analiz/analyze.mjs` `scan` + `--output` (eski `tara`/`--cikti` çalışmaya devam). (T-20261226-04, Q-072)
+
 - **Özellik — base pack:** `ortam-kurulum` skill'i base paketine eklendi; her yeni/güncellenen projeye ortam tespiti + gereksinim karşılaştırma + kurulum akışı default dağıtılır. (T-20261226-03, Q-071)
 - **Değişiklik — skill şablonu:** `templates/skill.md`'ye opsiyonel §9 "Platform & uzak makine" bölümü ve `skill.json` şemasına PLATFORM sorusu eklendi; R14 paritesi tam. (T-20261226-03)
 - **Değişiklik — isimlendirme:** `sistem-analiz` toplayıcısı `analiz.mjs` → `analyze.mjs`; skill-packs tarafında 28 custom script İngilizce ada çevrildi (fuel, payroll, camera, deals, cleanup, marketplace, ubl_write, invoice_archive, invoice_scan, image, cargo, accounting, reconcile, env, print_queue, tunnel, holidays, secretary, analyze, system, audio, translate, inventory, assets, drivers, organize). (T-20261226-03, Q-071)

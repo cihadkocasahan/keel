@@ -3,12 +3,11 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/keel.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 71 -->
+<!-- queue:last-id 72 -->
 
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-071 ortam-kurulum base pack + Ingilizce script adlari · eklendi 2026-12-26 · başladı 2026-12-26
 
 ## Sırada
 
@@ -21,3 +20,5 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-072 skill CLI adlari Ingilizce (env.py/analyze.mjs alias'li) · eklendi 2026-12-26 · bitti 2026-12-26
+- [x] Q-071 ortam-kurulum base pack + Ingilizce script adlari · eklendi 2026-12-26 · bitti 2026-12-26

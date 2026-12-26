@@ -4,7 +4,7 @@
 > İş bitince kayda sonuç ve kanıt eklenir (`instruction done`). Commit ve CHANGELOG satırı kimliği (`T-YYYYMMDD-NN`) taşır.
 > Söylenen alanı kullanıcının sözünün niyet aktarımıdır (kelime kelime alıntı değil); sır, token, parola ve kişisel yol yazılmaz.
 
-## T-20261226-03 · açık
+## T-20261226-03 · bitti
 
 - **Tarih:** 2026-12-26
 - **Söylenen:** ortam-kurulum keel base pack'e eklensin, script adlari Ingilizce olsun
@@ -12,3 +12,16 @@
 - **Plan:** skill kopyala, rules/schema guncelle, verify, commit
 - **Bitti ölçütü:** verify 0 FAIL ve commit'li
 - **Mod:** tek ajan — tek kapsam
+- **Sonuç:** ortam-kurulum base'e eklendi, 29 script adi Ingilizce, verify 0/0
+- **Kanıt:** commit f4aa49e + 600cff1; skill-packs 3b7c882 smoke 61/61
+
+## T-20261226-04 · bitti
+
+- **Tarih:** 2026-12-26
+- **Söylenen:** tum skillerde script adlari ve komutlar Ingilizce olsun
+- **Anlaşılan:** keel skill'lerinde de canonical EN + TR alias
+- **Plan:** env.py/analyze.mjs cevir + SKILL.md senkron + verify
+- **Bitti ölçütü:** verify 0 FAIL ve commit'li
+- **Mod:** tek ajan — tek kapsam
+- **Sonuç:** keel skill CLI Ingilizce+alias, verify 0/0
+- **Kanıt:** commit asagida
