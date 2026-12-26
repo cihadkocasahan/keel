@@ -2,6 +2,16 @@
   "schema": 1,
   "taramalar": [
     {
+      "surum": "0.56.0",
+      "tarih": "2026-12-27",
+      "sonuc": "0.56.0 ayni gun surumu (0.55.0 taramasiyla ayni): MCP 2026-07-28 stateless spec, Agent Skills progressive disclosure, AGENTS.md + hooks tam uyumlu",
+      "kaynaklar": [
+        "https://modelcontextprotocol.io",
+        "https://agentskills.io",
+        "https://agents.md"
+      ]
+    },
+    {
       "surum": "0.55.0",
       "tarih": "2026-12-26",
       "sonuc": "MCP 2026-07-28 stateless spec (stdio yerel sunucu uyumlu, stateless HTTP ertelendi); Agent Skills (SKILL.md + scripts/ progressive disclosure) tam uyumlu, 0.55.0 ile kod/test/veri adlari Ingilizceye alindi; AGENTS.md + deterministik hook mimarisi Claude Code/Codex ile uyumlu",

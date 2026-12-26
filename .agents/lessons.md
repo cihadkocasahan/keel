@@ -115,3 +115,11 @@
 - **Çözüm düzeyi:** otomatik
 - **Çözüm:** Eşleme tek dosyada (scripts/lib/aliases.mjs), belge ve hook bağlarını koddan ölçen topoloji testi
 - **Kanıt:** tests/topoloji.test.mjs
+
+## D-20261227-01 · kapalı
+
+- **Ne oldu:** GitHub Actions CI'da 4 test (agents-index, close, load, packs) dustu
+- **Neden yakalanmadı:** Windows'ta sinirsiz paralel npm test kilitlendigi icin yerelde yalniz secili testler kosuldu; linux kapisi da tek dosya ile gecildi
+- **Çözüm düzeyi:** otomatik
+- **Çözüm:** package.json test scriptine --test-concurrency=4 eklendi; keel-yonetimi §10'a push ve surum oncesi keel.mjs linux -- npm test (tam paket) kurali yazildi
+- **Kanıt:** package.json test script + skills/keel-yonetimi/SKILL.md + Ubuntu Docker tam npm test 404/404 PASS

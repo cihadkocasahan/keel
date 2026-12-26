@@ -1,8 +1,8 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — Keel
 
-- **Tarih:** 2026-12-26
-- **Son iş:** chore(release): prepare v0.55.1 and SPR-014
+- **Tarih:** 2026-12-27
+- **Son iş:** chore(release): add test concurrency limit, full-suite linux rule, and prepare v0.56.0
 - **Durum:** son yayın `v0.53.0` (yerel ve yerel Gitea); GitHub'da master ve etiket yok, projelere dağıtılmadı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -104,6 +104,7 @@
 - 2026-12-26 — fix(sprint): include English archive and instructions paths in sprint close commit
 - 2026-12-26 — fix(ci): fix close.mjs English state paths, skills.rules, lite payload, and CONTEXT size
 - 2026-12-26 — chore(release): prepare v0.55.1 and SPR-014
+- 2026-12-27 — chore(release): add test concurrency limit, full-suite linux rule, and prepare v0.56.0
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->

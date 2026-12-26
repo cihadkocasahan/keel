@@ -909,7 +909,7 @@
     {
       "id": "SPR-014",
       "type": "sprint",
-      "title": "SPR-014 · v0.55.1 yama sürümü: GitHub Actions CI'da yakalanan 4 düzeltme (close.mjs İngilizce yolları, skills.rules, lite payload, boyut sınırları) master'a etiketlenir.",
+      "title": "SPR-014 · v0.56.0 sürümü: is-degerlendirmesi skill'i, CI düzeltmeleri (ee4f752) ve tam yerel test paketi iyileştirmesi (--test-concurrency=4 + linux -- npm test) master'a etiketlenir.",
       "status": "open",
       "path": "docs/sprint-014.md"
     }

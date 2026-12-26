@@ -5,9 +5,11 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
-## [0.55.1] - 2026-12-26
+## [0.56.0] - 2026-12-27
 
-- **Düzeltme — CI ve İngilizce veri yolu uyumu (`ee4f752`):** `scripts/lib/close.mjs` durum dosyası filtresi yeni İngilizce yolları (`docs/chats/`, `.agents/instructions.md`, `.agents/lessons.md`, `.agents/archive/`) tanır; `.agents/rules/skills.rules` `ortam-kurulum` açıklaması tamamlandı; `payload/payload.json` lite listesine `skills/is-degerlendirmesi/SKILL.md` eklendi ve `coding-work-plan` referansı `@profile:full` bloğuna alındı; lite `AGENTS.md` (<7800 B) ve `CONTEXT.md` (<16 KB) boyut sınırları içine çekildi. GitHub Actions Windows + Ubuntu Linux 404/404 test yeşil.
+- **Yeni skill — `is-degerlendirmesi`:** non-trivial iş öncesi kısa danışman değerlendirme bloğu (`[ÖNERİ]` / `[RİSK]` / `[KARAR]`); lite ve full payload'a eklendi (`coding-work-plan` referansı `@profile:full`). (T-20261226-09)
+- **Düzeltme — CI ve İngilizce veri yolu uyumu (`ee4f752`):** `scripts/lib/close.mjs` durum dosyası filtresi yeni İngilizce yolları (`docs/chats/`, `.agents/instructions.md`, `.agents/lessons.md`, `.agents/archive/`) tanır; `.agents/rules/skills.rules` `ortam-kurulum` açıklaması tamamlandı; lite `AGENTS.md` (<7800 B) ve `CONTEXT.md` (<16 KB) boyut sınırları içine çekildi.
+- **İyileştirme — yerel tam test koşusu:** `package.json` `test` betiğine `--test-concurrency=4` eklendi (Windows'ta sınırsız paralel spawn kilitlenmesini önler); `keel-yonetimi` §10'a push ve sürüm öncesi `keel.mjs linux -- npm test` (tam 404 test) kuralı işlendi.
 
 ## [0.55.0] - 2026-12-26
 

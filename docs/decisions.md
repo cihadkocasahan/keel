@@ -182,3 +182,28 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** v0.55.1 sürümü
 - **Kapsam:** surum/v0.55.1
 - **Onaylayan:** Cihad Kocaşahan
+
+## 2026-12-27T00:33:18 — v0.56.0 sürümü — is-degerlendirmesi skill'i, CI düzeltmeleri (ee4f752) ve tam yerel test paketi iyileştirmesi
+
+<!-- karar:K-022 class:ajan -->
+- **Tarih:** 2026-12-27T00:33:18
+- **Sınıf:** ajan (yerel, geri alınabilir, kapsam içi)
+- **Ne:** v0.56.0 sürümü — is-degerlendirmesi skill'i, CI düzeltmeleri (ee4f752) ve tam yerel test paketi iyileştirmesi
+- **Kapsam:** surum/v0.56.0
+
+## 2026-12-27T00:33:19 — v0.56.0 sürümü
+
+<!-- karar:K-023 class:kullanici -->
+- **Tarih:** 2026-12-27T00:33:19
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.56.0 sürümü
+- **Kapsam:** surum/v0.56.0
+
+## 2026-12-27T00:33:19 — onay: v0.56.0 sürümü
+
+<!-- onay:K-024 by:Cihad Kocaşahan for:K-023 -->
+- **Tarih:** 2026-12-27T00:33:19
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.56.0 sürümü
+- **Kapsam:** surum/v0.56.0
+- **Onaylayan:** Cihad Kocaşahan
