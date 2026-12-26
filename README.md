@@ -67,7 +67,7 @@ Topoloji düzenin **yerini**, akış o yerde olan **hareketi** gösterir. İkisi
 
 | Sahip | Dosyalar | Yükseltmede ne olur |
 |---|---|---|
-| Keel | `.agents/bin/`, Keel skill'leri, git hook'ları | Yenilenir; elle değiştirdiysen eski hâli arşive kalkar ve sana söylenir |
+| Keel | `.agents/bin/`, Keel skill'leri, git hook'ları | Yenilenir; elle değiştirdiysen eski hâli arşive kalkar (en fazla son 3 yükseltme arşivi tutulur, el değmemiş kalkan dosyalar doğrudan silinir) |
 | Ortak | `AGENTS.md` içindeki Keel bloğu | Yalnız blok yenilenir, çevresindeki metin kalır |
 | Proje | Kod, `CONTEXT.md`, `docs/`, istek defteri, iş sırası | Dokunulmaz |
 

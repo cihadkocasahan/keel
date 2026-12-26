@@ -44,7 +44,7 @@ Bu klasör keel tarafından yönetilir, git dışıdır ve her projede aynı dü
 | \`memory/\` | Yerel bellek notları (checkpoint) |
 | \`worktrees/\` | Paralel oturum çalışma ağaçları |
 | \`workflow-runs/\` | İş akışı kayıtları |
-| \`archive/\` | Yükseltmede ezilen ya da Keel’den kalkan dosyalar; her yükseltme ayrı klasör, içinde \`ARCHIVE.md\` |
+| \`archive/\` | Yükseltmede ezilen ya da elle değiştirilmişken Keel’den kalkan dosyalar; en fazla son 3 yükseltme arşivi tutulur, eskiler otomatik silinir |
 | \`ref/\` | Kullanıcının verdiği referans malzeme |
 | \`chats/\` | Sohbet dökümleri; özetleri docs/chats altında |
 | \`tmp/\` | Ara derleme ve deneme çıktısı; silinebilir |

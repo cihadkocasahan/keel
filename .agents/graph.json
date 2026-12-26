@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 74,
+  "queueLastId": 75,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -805,6 +805,13 @@
       "id": "Q-074",
       "type": "queue",
       "title": "Rename Turkish code/test/data files to English with migration and update instructions",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-075",
+      "type": "queue",
+      "title": "Prune .agentwork/archive (keep last 3) and skip archiving unmodified retired files",
       "status": "done",
       "path": ".agents/queue.md"
     },

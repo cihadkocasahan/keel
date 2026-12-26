@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-26
-- **Son iş:** refactor: rename Turkish lib, test, and data files to English with 0.55.0 migration
+- **Son iş:** feat(upgrade): skip archiving unmodified retired files and prune old upgrade archives (keep 3)
 - **Durum:** son yayın `v0.53.0` (yerel ve yerel Gitea); GitHub'da master ve etiket yok, projelere dağıtılmadı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -95,6 +95,7 @@
 - 2026-12-26 — [milestone sprint-012] chore: close sprint 012
 - 2026-12-26 — chore(release): close sprint 012 — v0.54.0
 - 2026-12-26 — refactor: rename Turkish lib, test, and data files to English with 0.55.0 migration
+- 2026-12-26 — feat(upgrade): skip archiving unmodified retired files and prune old upgrade archives (keep 3)
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->

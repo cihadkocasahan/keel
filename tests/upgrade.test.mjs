@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { buildManifest, liteBytes, loadPayload, pathRewrites } from '../scripts/lib/manifest.mjs';
 import { lockProject, readLock } from '../scripts/lib/lock.mjs';
 import { KEEL_BEGIN, KEEL_END } from '../scripts/lib/block.mjs';
-import { planUpgrade, semverCmp, upgradeProject } from '../scripts/lib/upgrade.mjs';
+import { ARCHIVE_KEEP, planUpgrade, pruneUpgradeArchives, semverCmp, upgradeProject } from '../scripts/lib/upgrade.mjs';
 
 const realKeel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -131,12 +131,13 @@ test('karar tablosu: ekle, güncelle, ez+arşiv, arşive; seed ve blok; göç bi
   assert.equal(read(project, '.agents/bin/yeni.ps1'), 'yeni v2\n');
   assert.ok(!existsSync(path.join(project, '.agents/bin/eski.ps1')));
   assert.ok(!existsSync(path.join(project, '.agents/bin/lib')), 'boş klasör kalkar');
-  assert.equal(read(project, `${plan.archive}/.agents/bin/eski.ps1`), 'eski v1\n', 'kalkan dosya arşivde');
-  assert.equal(read(project, `${plan.archive}/.agents/bin/lib/tek.mjs`), 'tek v1\n');
+  assert.ok(!existsSync(path.join(project, `${plan.archive}/.agents/bin/eski.ps1`)), 'el değmemiş kalkan dosya arşivlenmeden silinir');
+  assert.ok(!existsSync(path.join(project, `${plan.archive}/.agents/bin/lib/tek.mjs`)));
   assert.ok(!existsSync(path.join(project, '.agents/bin/elle-silinen.ps1')));
   assert.equal(read(project, `${plan.archive}/.agents/bin/elle-silinen.ps1`), 'x elle\n');
   const list = read(project, `${plan.archive}/ARCHIVE.md`);
-  for (const f of ['b.ps1', 'eski.ps1', 'tek.mjs', 'elle-silinen.ps1']) assert.ok(list.includes(f), `ARCHIVE.md ${f} satırı`);
+  for (const f of ['b.ps1', 'elle-silinen.ps1']) assert.ok(list.includes(f), `ARCHIVE.md ${f} satırı`);
+  for (const f of ['eski.ps1', 'tek.mjs']) assert.ok(!list.includes(f), `el değmemiş ${f} arşiv listesine girmez`);
   assert.ok(existsSync(path.join(project, '.agentwork/README.md')), 'çalışma alanı açıklaması yazılır');
   assert.equal(read(project, '.agents/claims.md'), '# claims proje notu\n');
   assert.equal(read(project, 'AGENTS.md'), `# P\n\nProje satırı.\n\n${KEEL_BEGIN}\nKeel kuralı v2\n${KEEL_END}\n\nSon satır.\n`);
@@ -157,6 +158,31 @@ test('karar tablosu: ekle, güncelle, ez+arşiv, arşive; seed ve blok; göç bi
   assert.deepEqual(again.actions, []);
   assert.deepEqual(again.manual, []);
   assert.equal(read(project, 'goc.txt'), 'çalıştı\n', 'göç tekrar çalışmaz');
+}));
+
+test('arşiv budama: en fazla son ARCHIVE_KEEP (3) yükseltme arşivi tutulur, özel klasörlere dokunulmaz', () => withFixture(async ({ project }) => {
+  const names = [
+    '20261220-100000-0.50.0-to-0.51.0',
+    '20261221-100000-0.51.0-to-0.52.0',
+    '20261222-100000-0.52.0-to-0.53.0',
+    '20261223-100000-0.53.0-to-0.54.0',
+    '20261224-100000-0.54.0-to-0.55.0',
+  ];
+  for (const n of [...names, 'legacy-zwork']) put(project, `.agentwork/archive/${n}/ARCHIVE.md`, 'x\n');
+
+  const dry = pruneUpgradeArchives(project, { dryRun: true });
+  assert.equal(ARCHIVE_KEEP, 3);
+  assert.deepEqual(dry, [
+    '.agentwork/archive/20261221-100000-0.51.0-to-0.52.0',
+    '.agentwork/archive/20261220-100000-0.50.0-to-0.51.0',
+  ]);
+  assert.ok(existsSync(path.join(project, '.agentwork/archive/20261220-100000-0.50.0-to-0.51.0')));
+
+  const pruned = pruneUpgradeArchives(project);
+  assert.deepEqual(pruned, dry);
+  for (const keep of names.slice(2)) assert.ok(existsSync(path.join(project, `.agentwork/archive/${keep}`)), `korunur: ${keep}`);
+  for (const old of names.slice(0, 2)) assert.ok(!existsSync(path.join(project, `.agentwork/archive/${old}`)), `silinir: ${old}`);
+  assert.ok(existsSync(path.join(project, '.agentwork/archive/legacy-zwork')), 'zaman damgasız özel arşiv korunur');
 }));
 
 test('--dry-run hiçbir dosyaya dokunmaz', () => withFixture(async ({ keel, project }) => {

@@ -48,3 +48,14 @@
 - **Oturum:** ember-wren-6843
 - **Sonuç:** Renamed 20 scripts/lib modules, 24 test files, and 6 data paths to English; added migrations/0.55.0.mjs and updated R4 instructions in Keel and project templates
 - **Kanıt:** verify --strict 0 FAIL/0 WARN, alignment-test TAMAM, mcp-smoke TAMAM, topology 12/12, init-full 3/3, 15 renamed unit suites 70/70
+
+## T-20261226-07 · bitti
+
+- **Tarih:** 2026-12-26
+- **Söylenen:** yedek aliyorsun ama sisme yapar, ne zaman sileceksin plan talimat ekle
+- **Anlaşılan:** upgrade.mjs icinde el degmemis retire dosyalarini arsivlemeden sil, .agentwork/archive icin son 3 yukseltme saklama + otomatik budama ekle, keel-upgrade/workspace talimatlarini ve testleri guncelle
+- **Plan:** upgrade.mjs (retire + pruneUpgradeArchives) -> workspace.mjs + keel-upgrade SKILL.md -> tests/upgrade.test.mjs -> step run + verify + checkpoint
+- **Bitti ölçütü:** upgrade.test.mjs + verify --strict 0 FAIL + checkpoint TAMAM
+- **Mod:** tek ajan — tek kapsam
+- **Sonuç:** Skipped archiving unmodified retired Keel files and added automatic retention pruning (keep last 3) for .agentwork/archive in upgrade.mjs; updated workspace.mjs, keel-upgrade SKILL.md, and tests
+- **Kanıt:** tests/upgrade.test.mjs 10/10 PASS (step run green), verify --strict 0 FAIL

@@ -65,7 +65,7 @@ The topology shows the **places**, the flow shows the **movement** through them.
 
 | Owner | Files | What an upgrade does |
 |---|---|---|
-| Keel | `.agents/bin/`, Keel skills, git hooks | Refreshes them; if you edited one, your version is archived and reported |
+| Keel | `.agents/bin/`, Keel skills, git hooks | Refreshes them; if you edited one, your version is archived (keeps at most the last 3 upgrade archives; unmodified retired files are removed directly) |
 | Shared | The Keel block inside `AGENTS.md` | Refreshes only the block, keeps the text around it |
 | Project | Code, `CONTEXT.md`, `docs/`, request ledger, work queue | Leaves them alone |
 
