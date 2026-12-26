@@ -2,6 +2,16 @@
   "schema": 1,
   "taramalar": [
     {
+      "surum": "0.54.0",
+      "tarih": "2026-12-26",
+      "sonuc": "MCP: kararli surum hala 2026-07-28, Keel uyumlu. Agent Skills: allowed-tools (deneysel) alani ve siki name kurallari (ardisik tire yok, ad=dizin adi) eklendi; Keel skill adlari uyumlu, izleniyor. Claude Code hooks: Setup, PreModelSwitch/PostModelSwitch, WorktreeCreate/Remove, FileChanged, Elicitation, PermissionDenied, PostToolBatch gibi yeni event'ler ve plugin-mod JS hook yuzeyi var; Keel'in kullandigi SessionStart/SessionEnd/Stop/PreCompact duruyor, yeni event'ler bu surumde ertelendi",
+      "kaynaklar": [
+        "https://modelcontextprotocol.io/specification/versioning",
+        "https://agentskills.io/specification",
+        "https://code.claude.com/docs/en/hooks"
+      ]
+    },
+    {
       "surum": "0.53.0",
       "tarih": "2026-12-25",
       "sonuc": "Beş resmî sayfa okundu. MCP: kararlı sürüm hâlâ 2026-07-28, Keel uyumlu. Agent Skills: altı alan, değişiklik yok. Claude Code: Keel'in kullandığı hook adları duruyor; Stop hook'u çıkış 2 ile durmayı engeller, sohbet hook'u bu yüzden eski kopyanın da bildiği adla yazılıyor. disableAllHooks kullanıcı ayarında artık projeyi ezer: hook'u kapatan kullanıcıda açılış raporu ve döküm çalışmaz, git kapıları etkilenmez. Codex: SessionEnd üst sınırı 3 sn, Keel uyuyor. Yeni başlık eklenmedi. Sınır: Claude Code listesinin yalnız son sürümleri tarandı; öbür araçlar okunmadı.",
