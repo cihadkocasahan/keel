@@ -258,6 +258,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/handoffs/2026-12-24-sprint-008-115020734-0ec4a37d.md` | Milestone Handoff — sprint-008 |
 | `docs/handoffs/2026-12-25-sprint-009-024949593-fc07b24b.md` | Milestone Handoff — sprint-009 |
 | `docs/handoffs/2026-12-25-sprint-010-141327734-f87d8aee.md` | Milestone Handoff — sprint-010 |
+| `docs/handoffs/2026-12-26-sprint-012-072413132-809be8c2.md` | Milestone Handoff — sprint-012 |
 | `docs/index.md` | Keel — Dokümantasyon |
 | `docs/nasil-guncellenir.md` | Dokümantasyon Güncelleme Rehberi |
 | `docs/project-workflow.md` | Proje ekibi ve kabul kanıtı |
@@ -319,4 +320,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 60 · Ekip: 3 · Script: 61 · Doküman: 93
+- Şablon: 17 · Şema: 16 · Skill: 60 · Ekip: 3 · Script: 61 · Doküman: 94

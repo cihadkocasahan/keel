@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.54.0] - 2026-12-26
+
 - **Düzeltme — verify.ignore dağıtımı:** lite payload `.agents/verify.ignore` tohum dosyasını taşımıyordu; `audit-triage` skill'i ve `audit.rules` şablonu dosyaya gönderme yaptığı için üretilen projelerde R33 path-refs FAIL veriyordu (Q-070 regresyonu). Tohum `payload/lite/verify.ignore`'dan yazılır — türeyen Keel'lerde de kaynak bulunur. (Q-070 takip düzeltmesi)
 - **Özellik — verify kapsamı:** içerik denetimleri (links, placeholders, i18n) artık `.gitignore` ve `.agents/verify.ignore` desenlerindeki dizinleri atlar; vendored klonlar, derleme çıktıları ve dağıtım/içerik paketleri WARN/FAIL gurultusu üretmez. `verify.ignore` git'te izlenen ama doküman sayılmayan ağaçlar için (ör. `paketler/`). (Q-070, skill-packs Q-022)
 - **Düzeltme — MCP:** `keel-server`'da `spawnSync` zaman aşımı artık sessiz `exit=1` değil `exit=124` + "zaman aşımı" mesajı döndürüyor; `tools/call` çıktısında sebep görünür. (Q-064)

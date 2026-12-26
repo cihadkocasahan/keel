@@ -198,9 +198,34 @@
     {
       "no": "012",
       "file": "docs/sprint-012.md",
-      "status": "open",
+      "status": "closed",
       "openedAt": "2026-12-26T06:42:29",
-      "strategy": "develop-master"
+      "strategy": "develop-master",
+      "closedAt": "2026-12-26T07:24:12",
+      "gates": [
+        {
+          "gate": "npm test",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs doc-check",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs verify --strict",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs linux -- \"node --test tests/committer.test.mjs tests/queue.test.mjs\"",
+          "ok": true
+        },
+        {
+          "gate": "verify --strict",
+          "ok": true
+        }
+      ],
+      "tag": "v0.54.0",
+      "kanit": "CI: GitHub Actions verify.yml son kosular yesil (son push 2026-12-25; sprint commit'leri henuz GitHub'a itilmedi, Gitea guncel); yukseltme: bir filo projesi 0.53.0 -> plan 18 degisiklik 0 manual (dry-run; verify.ignore seed + analiz.mjs + .devin hooks dahil); inceleme: bagimsiz alt ajan 9fd8a80 committer+queue diff'ini inceledi, APPROVE bulgu yok; linux: keel.mjs linux committer+queue testleri YESIL 20/20 (de7b6e8)"
     }
   ]
 }

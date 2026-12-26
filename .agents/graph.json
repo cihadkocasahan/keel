@@ -708,77 +708,77 @@
       "type": "queue",
       "title": "v0.53.0 sürümü",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.54.0/isler.md"
     },
     {
       "id": "Q-061",
       "type": "queue",
       "title": "sistem-analiz skill'i base pakete ekle",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.54.0/isler.md"
     },
     {
       "id": "Q-062",
       "type": "queue",
       "title": "Devin transkript kaydi: history_*.md okuyucu + .devin/hooks.v1.json",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.54.0/isler.md"
     },
     {
       "id": "Q-063",
       "type": "queue",
       "title": "package.json bayat metin: kit.mjs anmasi ve USER/keel.git placeholder repository.url",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.54.0/isler.md"
     },
     {
       "id": "Q-064",
       "type": "queue",
       "title": "MCP keel-server: spawnSync timeout'unda tools/call sessiz code:1 - acik hata zarfi",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.54.0/isler.md"
     },
     {
       "id": "Q-065",
       "type": "queue",
       "title": "Devin history_*.md maskesiz ham dosya diskte - saglayici davranisi dokumante edilsin",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.54.0/isler.md"
     },
     {
       "id": "Q-066",
       "type": "queue",
       "title": "Hook'lar .agents/bin eski surumle calisabilir - surum karisimi davranis farki dokumante/test",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.54.0/isler.md"
     },
     {
       "id": "Q-067",
       "type": "queue",
       "title": "committer: makine kaydı yoksa global insan kimliğini otomatik kaydet; queue add --file toplu içe aktarım",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.54.0/isler.md"
     },
     {
       "id": "Q-068",
       "type": "queue",
       "title": "[P2] profil hijyeni: 18 capability alani kararsiz + SessionStart hook kaydi + first-release siniri + sistem-analiz skill kaydi (kapat denetimi bulgulari, kullanici kararlari gerekir)",
       "status": "dropped",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.54.0/isler.md"
     },
     {
       "id": "Q-069",
       "type": "queue",
       "title": "profil hijyeni: 18 capability alani kararsiz + SessionStart hook kaydi + first-release siniri + sistem-analiz skill kaydi (kapat denetimi bulgulari, kullanici kararlari gerekir)",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.54.0/isler.md"
     },
     {
       "id": "Q-070",
       "type": "queue",
       "title": "verify: .gitignore + .agents/verify.ignore dizinlerini denetim disi birak (vendored/agac gurultusu; skill-packs Q-022)",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/arsiv/v0.54.0/isler.md"
     },
     {
       "id": "SPR-001",
@@ -861,7 +861,7 @@
       "id": "SPR-012",
       "type": "sprint",
       "title": "SPR-012 · v0.54.0 sürüm sprint'i: SPR-011 bulguları, sistem-analiz skill'i, Devin transkript kaydı, committer otomatik kayıt ve Q-070 verify kapsam düzeltmesiyle biriken [Unreleased] işi etiketlenir.",
-      "status": "open",
+      "status": "closed",
       "path": "docs/sprint-012.md"
     }
   ],
