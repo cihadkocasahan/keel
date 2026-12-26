@@ -785,35 +785,35 @@
       "type": "queue",
       "title": "ortam-kurulum base pack + Ingilizce script adlari",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.55.0/items.md"
     },
     {
       "id": "Q-072",
       "type": "queue",
       "title": "skill CLI adlari Ingilizce (env.py/analyze.mjs alias'li)",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.55.0/items.md"
     },
     {
       "id": "Q-073",
       "type": "queue",
       "title": "ortam-kurulum env.py -> env.mjs portu (Node stdlib)",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.55.0/items.md"
     },
     {
       "id": "Q-074",
       "type": "queue",
       "title": "Rename Turkish code/test/data files to English with migration and update instructions",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.55.0/items.md"
     },
     {
       "id": "Q-075",
       "type": "queue",
       "title": "Prune .agentwork/archive (keep last 3) and skip archiving unmodified retired files",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.55.0/items.md"
     },
     {
       "id": "SPR-001",
@@ -903,7 +903,7 @@
       "id": "SPR-013",
       "type": "sprint",
       "title": "SPR-013 · v0.55.0 sürüm sprint'i: İngilizce dosya/test/veri yolu geçişi (R4), migrations/0.55.0.mjs, yükseltme arşivi budaması ve ortam-kurulum/sistem-analiz güncellemeleri etiketlenir.",
-      "status": "open",
+      "status": "closed",
       "path": "docs/sprint-013.md"
     }
   ],
