@@ -5,6 +5,12 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.56.0] - 2026-12-27
+
+- **Yeni skill — `is-degerlendirmesi`:** non-trivial iş öncesi kısa danışman değerlendirme bloğu (`[ÖNERİ]` / `[RİSK]` / `[KARAR]`); lite ve full payload'a eklendi (`coding-work-plan` referansı `@profile:full`). (T-20261226-09)
+- **Düzeltme — CI ve İngilizce veri yolu uyumu (`ee4f752`):** `scripts/lib/close.mjs` durum dosyası filtresi yeni İngilizce yolları (`docs/chats/`, `.agents/instructions.md`, `.agents/lessons.md`, `.agents/archive/`) tanır; `.agents/rules/skills.rules` `ortam-kurulum` açıklaması tamamlandı; lite `AGENTS.md` (<7800 B) ve `CONTEXT.md` (<16 KB) boyut sınırları içine çekildi.
+- **İyileştirme — yerel tam test koşusu:** `package.json` `test` betiğine `--test-concurrency=4` eklendi (Windows'ta sınırsız paralel spawn kilitlenmesini önler); `keel-yonetimi` §10'a push ve sürüm öncesi `keel.mjs linux -- npm test` (tam 404 test) kuralı işlendi.
+
 ## [0.55.0] - 2026-12-26
 
 - **Değişiklik — yükseltme arşivi budaması (`upgrade.mjs`):** el değmemiş kalkan Keel dosyaları (`retire`, `edited: false`) artık `.agentwork/archive/` altına kopyalanmadan doğrudan silinir (`[kaldır]`); yalnız elle değiştirilmiş veya `--allow-dirty` ile kirli dosyalar arşivlenir. Her yükseltme sonunda en fazla son 3 zaman damgalı yükseltme arşivi tutulur, daha eskileri otomatik silinir (`pruneUpgradeArchives`; `legacy-zwork` gibi özel klasörlere dokunulmaz). (T-20261226-07, Q-075)

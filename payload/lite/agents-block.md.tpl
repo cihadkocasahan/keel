@@ -8,7 +8,7 @@
 ## 2. Değişmez kurallar
 
 - **Single Source of Truth:** Çalışma kökü yalnız bu proje klasörüdür.
-- **Dil Ayrımı (Kod İngilizce):** Kullanıcıya görünen metin ve dokümanlar Türkçe; kod, test dosyaları, betikler, dosya/klasör adları, tanımlayıcılar, komutlar ve commit mesajları istisnasız İngilizce yazılır.
+- **Dil Ayrımı:** Kullanıcı metni/doküman Türkçe; kod, test, betik, dosya/klasör adı ve commit mesajı İngilizce.
 - **Sır Yazma:** Token, parola, API anahtarı, `.creds`/`.env` içeriği asla commitlenmez ve dokümana/loga yazılmaz.
 - **Doğrulamasız Bitiş Yok:** `node .agents/bin/keel.mjs verify` 0 FAIL ve `node .agents/bin/keel.mjs doc-check` temiz olmadan iş bitmiş sayılmaz; kod/kontrat değişince doküman aynı adımda güncellenir (`docs-sync`); `checkpoint` doküman ya da `--no-docs "<neden>"` olmadan kodu commitlemez.
 - **Her Adım Commit:** Biten her adım `node .agents/bin/keel.mjs checkpoint` ile kapılardan geçip commitlenir (`checkpoint-commit`).
@@ -24,7 +24,7 @@
 - **Sürüm:** Sen öner (`keel.mjs release`), kullanıcı onaylar.
 - **Kodlama:** UTF-8; ASCII dışı `.ps1` BOM'lu. Bozulmayı R36 durdurur (`keel.mjs encoding`).
 - **Araç Disiplini:** Betik yazmadan önce: MCP aracı → Keel komutu → projenin kayıtlı aracı (`keel.mjs toolbox`) → stack aracı → yeni araç Node'da. İhtiyaç ikinci kez gelirse `keel.mjs toolbox new` ile kalıcı araca çevir (`arac-disiplini`).
-- **Kendi Kendini Genişletme:** Tekrar eden iş, kural ya da rol için SKILL.md'yi `skill-uretici` ile üret; runtime ihtiyacında `.agents/adapters/<runtime>.md` ekle, `.agents/adapters/README.md` tablosuna işle.
+- **Kendi Kendini Genişletme:** Tekrar eden iş/rol için `skill-uretici`, yeni runtime için `.agents/adapters/<runtime>.md` ekle.
 
 ## 3. Komutlar
 

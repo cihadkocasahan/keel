@@ -1,6 +1,6 @@
 # INDEX — Keel
 
-> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.55.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.56.0` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/keel.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -44,7 +44,7 @@
 
 Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bileşeni, **capability** = üretilmiş yetenek.
 
-### 3.1 Keel bileşenleri (25)
+### 3.1 Keel bileşenleri (26)
 
 | Skill | Ne zaman / ne yapar (ilk 110) | Blok |
 |---|---|---:|
@@ -53,6 +53,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `checkpoint-commit` | Her biten adımı kapılardan geçirip commitler: verify, index, handoff denetimi, seçili dosyalar, İngilizce mesa… | 7 |
 | `dal-stratejisi` | Projenin dal stratejisini (develop-master, trunk, gitflow) okur ve uygular: günlük işin hangi dalda yapılacağı… | 7 |
 | `docs-sync` | Kod ile dokümanı aynı adımda senkron tutar: hangi dokümanın güncelleneceğini seçer, doküman düzenini (varsayıl… | 7 |
+| `is-degerlendirmesi` | Non-trivial işte (belirsiz kapsam, 3+ dosya, yeni özellik, mimari seçim) işe başlamadan kısa değerlendirme blo… | 9 |
 | `keel-akis` | Keel'in iş akışı orkestratörü: oturum başından kapanışa hangi durumda hangi skill'in okunacağını söyler (açılı… | 7 |
 | `keel-kurulum` | Keel'i bir bilgisayara kurar ya da kaldırır: Keel klasörünü kullanıcı düzeyinde kaydeder (KEEL_HOME ve yapılan… | 7 |
 | `keel-upgrade` | Projeyi kaynak Keel'in güncel sürümüne kayıpsız hizalar: önce plan (upgrade --dry-run), sonra uygulama, elle d… | 7 |
@@ -264,6 +265,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/handoffs/2026-12-25-sprint-010-141327734-f87d8aee.md` | Milestone Handoff — sprint-010 |
 | `docs/handoffs/2026-12-26-sprint-012-072413132-809be8c2.md` | Milestone Handoff — sprint-012 |
 | `docs/handoffs/2026-12-26-sprint-013-214817401-da764696.md` | Milestone Handoff — sprint-013 |
+| `docs/handoffs/2026-12-27-sprint-014-003835915-3092cb23.md` | Milestone Handoff — sprint-014 |
 | `docs/index.md` | Keel — Dokümantasyon |
 | `docs/nasil-guncellenir.md` | Dokümantasyon Güncelleme Rehberi |
 | `docs/project-workflow.md` | Proje ekibi ve kabul kanıtı |
@@ -280,6 +282,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/sprint-011.md` | Sprint — SPR-011 · Sistem-analiz (K-013) bulguları kapanır: paket metadatası düzeltilir, MCP hata zarfı netleşir, Devin ham döküm riski dokümante edilir, hook sürüm karışımı test edilir. |
 | `docs/sprint-012.md` | Sprint — SPR-012 · v0.54.0 sürüm sprint'i: SPR-011 bulguları, sistem-analiz skill'i, Devin transkript kaydı, committer otomatik kayıt ve Q-070 verify kapsam düzeltmesiyle biriken [Unreleased] işi etiketlenir. |
 | `docs/sprint-013.md` | Sprint — SPR-013 · v0.55.0 sürüm sprint'i: İngilizce dosya/test/veri yolu geçişi (R4), migrations/0.55.0.mjs, yükseltme arşivi budaması ve ortam-kurulum/sistem-analiz güncellemeleri etiketlenir. |
+| `docs/sprint-014.md` | Sprint — SPR-014 · v0.56.0 sürümü: is-degerlendirmesi skill'i, CI düzeltmeleri (ee4f752) ve tam yerel test paketi iyileştirmesi (--test-concurrency=4 + linux -- npm test) master'a etiketlenir. |
 | `research/2026-11-16-ekip-tasarimi.md` | Ekip Tasarımı — Çok Ajanlı Organizasyon Desenleri |
 | `research/2026-11-16-forge-alternatifleri.md` | Forge Alternatifleri — Şablon ve Ajan Keel'i Taraması |
 | `research/2026-11-16-github.md` | GitHub Taraması — `agent-env-setup` kitine benzer hazır repo/şablon var mı? |
@@ -323,4 +326,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 61 · Ekip: 3 · Script: 61 · Doküman: 96
+- Şablon: 17 · Şema: 16 · Skill: 62 · Ekip: 3 · Script: 61 · Doküman: 98

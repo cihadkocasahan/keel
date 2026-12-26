@@ -62,4 +62,5 @@ powershell-core	capability	stack paketi powershell: StrictMode, 5.1/7 uyumu
 docker-core	capability	stack paketi docker: çok aşamalı, root olmayan imaj
 odak-sira	component	odak kilidi ve iş sırası: tek aktif iş, öncelikli sıra (keel.mjs queue)
 arac-disiplini	component	araç sırası ve tekrar eden betiği kalıcı araca çevirme (keel.mjs toolbox)
-ortam-kurulum	capability
+ortam-kurulum	capability	geliştirme ortamı envanteri, gereksinim karşılaştırma ve kurulum (env.mjs)
+is-degerlendirmesi	component	non-trivial is oncesi degerlendirme blogu: kapsam/plan/risk/oneri ([ONERI]/[RISK]/[KARAR])

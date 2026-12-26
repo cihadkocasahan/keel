@@ -110,6 +110,7 @@
       "skills/quality-review/SKILL.md": "skills/quality-review/SKILL.md",
       "skills/odak-sira/SKILL.md": "skills/odak-sira/SKILL.md",
       "skills/arac-disiplini/SKILL.md": "skills/arac-disiplini/SKILL.md",
+      "skills/is-degerlendirmesi/SKILL.md": "skills/is-degerlendirmesi/SKILL.md",
       ".agents/schemas/adr.json": ".agents/schemas/adr.json",
       ".agents/templates/adr.md": "templates/adr.md",
       ".agents/schemas/readme.json": ".agents/schemas/readme.json",

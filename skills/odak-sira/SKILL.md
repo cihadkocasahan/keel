@@ -35,6 +35,7 @@ metadata:
    - Ayrı ve önemli iş → `node scripts/keel.mjs queue add "<iş>" --p P0|P1|P2` (P0: aktif işten sonra ilk, engel ya da acil; P1: olağan; P2: güzel olur).
    - Arada söylenen, önemi henüz belli olmayan → `node scripts/keel.mjs queue add "<iş>" --later` (Değerlendirilecek).
    - Kullanıcıya tek cümleyle hangisini yaptığını yaz ("Sıraya aldım, P1; elimdekini bitirince bakarım.") ve aktif işe dön.
+   - Yeni istek mevcut işlerden birinin parçasıysa ya da sıralama artık mantıksızsa kullanıcıya tek satır `[ÖNERİ]` ile birleştirme/sıra değişikliği öner; karar kullanıcıya ait, uygulama ondan sonra.
 3. **Aktif işi bırakma.** Kullanıcı açıkça "elindekini durdur / şuna geç" demedikçe yeni işe başlama. Dediyse durumu kaydet (`checkpoint-commit`), sonra `node scripts/keel.mjs queue start <n> --force`; yarım iş sıranın başına döner.
 4. **İş bitince** önce doğrula (`verify`, test) ve commitle (`checkpoint-commit`), sonra `node scripts/keel.mjs queue done --note "<kanıt>"`.
 5. **Sıradakine geçmeden önce yeniden sırala:** her iş için bağımlılığa, engele, yeni bilgiye ve kullanıcının son söylediğine bak.

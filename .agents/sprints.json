@@ -254,6 +254,34 @@
       ],
       "tag": "v0.55.0",
       "kanit": "CI: local Windows + Ubuntu Docker linux 32/32 + 2/2 PASS; yükseltme: pilot full proje 0.53.0->0.55.0 90 degisiklik 0 manual verify 0 FAIL 6 eski arsiv temizlendi; inceleme: bagimsiz subagent PASS WITH NOTES 0 engelleyici bulgu"
+    },
+    {
+      "no": "014",
+      "file": "docs/sprint-014.md",
+      "status": "closed",
+      "openedAt": "2026-12-26T22:51:10",
+      "strategy": "develop-master",
+      "closedAt": "2026-12-27T00:38:35",
+      "gates": [
+        {
+          "gate": "node scripts/keel.mjs verify --strict",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs doc-check",
+          "ok": true
+        },
+        {
+          "gate": "keel.mjs linux -- npm test",
+          "ok": true
+        },
+        {
+          "gate": "verify --strict",
+          "ok": true
+        }
+      ],
+      "tag": "v0.56.0",
+      "kanit": "CI: Ubuntu Docker full npm test 404/404 PASS + GitHub Actions Run 51998713453 Ubuntu 1m22s + Windows 8m4s PASS; yükseltme: yeni goc yok, v0.55.0 pilot full proje upgrade dogrulandi; inceleme: ee4f752 4 hedefli CI duzeltmesi + is-degerlendirmesi + --test-concurrency=4"
     }
   ]
 }
