@@ -183,3 +183,4 @@ Tek projede hem Keel tazelemesi hem sorularla init gerekiyorsa `node scripts/kee
 - **Ajan PowerShell'siz ortamda.** `pwsh`/`powershell` yoksa `node scripts/keel.mjs verify` yerine `node scripts/keel.mjs verify` çalıştır (aynı kurallar). Node da yoksa ölçemediğini risk olarak yaz; "doğrulandı" deme.
 - **Platform boyut sınırları.** Devin `AGENTS.md`'nin ilk 16 KiB'ını enjekte eder, Codex 32 KiB'ta keser; bu dosyayı 16 KiB altında tut, ayrıntıyı skill'e taşı.
 - **Tekrar döngüsü.** Aynı cümle veya aynı komut iki kez birebir tekrarlanıyorsa ilerleme yoktur: dur, elde edilen kanıtı tek paragrafa indir, kullanıcıya **tek** soru sor. Komutu parametre değiştirmeden yeniden çalıştırma (§7).
+- **Skill betiği dili.** Skill'lerin `scripts/` altındaki yardımcılar da Node `.mjs` yazılır (tek komut dili); Python/PowerShell yalnız dışarıdan vendored gelen skill'lerde (`webapp-testing` gibi) kalır. `analiz.py` → `analiz.mjs` geçişi bu kuralın ilk uygulamasıdır.
