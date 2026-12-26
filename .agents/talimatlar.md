@@ -26,7 +26,7 @@
 - **Sonuç:** keel skill CLI Ingilizce+alias, verify 0/0
 - **Kanıt:** commit asagida
 
-## T-20261226-05 · açık
+## T-20261226-05 · bitti
 
 - **Tarih:** 2026-12-26
 - **Söylenen:** skill scriptleri Node .mjs olmali
@@ -34,3 +34,5 @@
 - **Plan:** env.mjs yaz + SKILL.md senkron + verify + commit
 - **Bitti ölçütü:** verify 0 FAIL ve env.mjs smoke gecti
 - **Mod:** tek ajan — tek kapsam
+- **Sonuç:** env.mjs port tamam, verify 0/0, smoke mantigi canli gecti
+- **Kanıt:** commit c0600a2

@@ -798,7 +798,7 @@
       "id": "Q-073",
       "type": "queue",
       "title": "ortam-kurulum env.py -> env.mjs portu (Node stdlib)",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
