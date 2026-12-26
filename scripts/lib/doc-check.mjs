@@ -40,7 +40,7 @@ export const isDocPath = (p) => DOCS.test(String(p).replace(/\\/g, '/').replace(
 
 // Denetlenen doküman dosyaları (köke göre yol): kök README/CONTEXT/AGENTS ve docs/** (.md), docs/handoffs/ hariç.
 export function docFiles(root) {
-  const out = ['README.md', 'CONTEXT.md', 'AGENTS.md'].filter((n) => isFile(path.join(root, n)));
+  const out = ['README.md', 'README.tr.md', 'README.en.md', 'CONTEXT.md', 'AGENTS.md'].filter((n) => isFile(path.join(root, n)));
   const walk = (dirRel) => {
     let entries;
     try { entries = readdirSync(path.join(root, dirRel), { withFileTypes: true }); } catch { return; }
@@ -192,7 +192,7 @@ export function docCheck(root, { strict = false } = {}, log = console.log) {
 //   - kod seçildi ama hiçbir doküman seçilmedi (noDocs gerekçesiyle geçilir)
 //   - feat/fix commit'i kod içeriyor, CHANGELOG.md var ama seçilmedi (oturum commit'inde aranmaz; noDocs ile geçilir)
 // Kullanıcının okuduğu belge: README ve docs/ altındaki kılavuzlar. Süreç kayıtları (ADR, devir, karar, sprint) sayılmaz.
-export const isUserDoc = (p) => /(^|\/)README(\.[a-z-]+)?\.md$/i.test(p) || (/^docs\/.+\.md$/i.test(p) && !/^docs\/(?:adr|handoffs|sohbet|team|sprints?)\/|^docs\/(?:handoff|decisions|index|project-workflow|sprint-[^/]*)\.md$/i.test(p));
+export const isUserDoc = (p) => /(^|\/)README(\.[a-z-]+)?\.md$/i.test(p) || (/^docs\/.+\.md$/i.test(p) && !/^docs\/(?:adr|handoffs|chats|sohbet|team|sprints?)\/|^docs\/(?:handoff|decisions|index|project-workflow|sprint-[^/]*)\.md$/i.test(p));
 const PROCESS_CODE = /^(\.agents|\.githooks|\.github|tests?|__tests__)\/|(^|\/)(tests?|__tests__)\/|\.(test|spec)\.[a-z]+$/i;
 // Yeni özellik ya da kırıcı değişiklik kullanıcı belgesine yazılmadan geçmez (ADR 0037). Boşsa sorun yok.
 export function userDocGap(root, files, message) {

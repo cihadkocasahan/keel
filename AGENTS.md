@@ -128,7 +128,7 @@ mcp/                   keel-server.mjs + README — MCP adaptörü (salt-okunur)
 research/              dış tarama raporları (tarih damgalı, Keel-malı değil)
 assets/                logo ve statik varlıklar (README görselleri)
 LICENSE                MIT lisans metni
-README.en.md           İngilizce README (README.md Türkçe asıldır)
+README.tr.md           Türkçe README (README.md İngilizce kanoniktir)
 ```
 
 ## 5. Doküman üretim zinciri

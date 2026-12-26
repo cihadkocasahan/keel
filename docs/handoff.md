@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-27
-- **Son iş:** [milestone sprint-014] chore: close sprint 014
+- **Son iş:** feat(mcp,docs): add 3 read-only MCP tools, switch README to EN default + README.tr.md, and sync docs
 - **Durum:** son yayın `v0.53.0` (yerel ve yerel Gitea); GitHub'da master ve etiket yok, projelere dağıtılmadı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -106,6 +106,7 @@
 - 2026-12-26 — chore(release): prepare v0.55.1 and SPR-014
 - 2026-12-27 — chore(release): add test concurrency limit, full-suite linux rule, and prepare v0.56.0
 - 2026-12-27 — [milestone sprint-014] chore: close sprint 014
+- 2026-12-27 — feat(mcp,docs): add 3 read-only MCP tools, switch README to EN default + README.tr.md, and sync docs
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->

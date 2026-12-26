@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Özellik — MCP & doküman senkronizasyonu (`mcp/`, `README.md` EN-default):** `mcp/keel-server.mjs` cross-platform `os.homedir()` kullanır ve 3 yeni salt-okunur araç (`keel_open`, `keel_queue`, `keel_step_check`) ile toplam 13 araca çıkarıldı; `mcp/README.md` EN olarak güncellendi. Kök `README.md` İngilizce kanonik (`Getting Started` + `Documentation` R39/R40 uyumlu), `README.tr.md` ikincil Türkçe oldu; `docs/calisma-duzeni.md` yeni İngilizce yollar (`docs/chats/`, `.agents/archive/`), `verify.ignore` ve yükseltme arşivi budamasıyla senkronize edildi. (T-20261226-10, Q-076)
+
 ## [0.56.0] - 2026-12-27
 
 - **Yeni skill — `is-degerlendirmesi`:** non-trivial iş öncesi kısa danışman değerlendirme bloğu (`[ÖNERİ]` / `[RİSK]` / `[KARAR]`); lite ve full payload'a eklendi (`coding-work-plan` referansı `@profile:full`). (T-20261226-09)

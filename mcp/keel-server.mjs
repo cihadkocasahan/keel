@@ -3,6 +3,7 @@
 // Çalıştır: node mcp/keel-server.mjs   (stdio, newline-delimited JSON-RPC)
 import { spawnSync } from 'node:child_process';
 import { readFileSync, existsSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { slugify } from '../scripts/lib/util.mjs';
@@ -113,7 +114,7 @@ function platformHints() {
   if (env.CLAUDECODE) markers.push('Claude Code (CLAUDECODE)');
   if (env.CODEX_HOME) markers.push('Codex (CODEX_HOME)');
   if (env.COPILOT_HOME) markers.push('Copilot (COPILOT_HOME)');
-  const home = process.env.USERPROFILE || '';
+  const home = os.homedir() || '';
   const dirs = ['.codex', '.gemini', '.kiro', '.codebuddy', '.qoder', '.trae', '.antigravity', '.devin', '.grok', '.zcode', '.comate'];
   const present = dirs.filter((d) => home && existsSync(path.join(home, d)));
   const structure = ['AGENTS.md', 'CONTEXT.md', 'CHANGELOG.md', '.agents/VERSION', '.agents/rules/audit.rules', 'templates', 'scripts/keel.mjs', 'skills', 'teams', 'agent.config.json']
@@ -175,6 +176,44 @@ const TOOLS = [
     description: 'Ekip listesi ve açıklamaları.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     run: () => JSON.stringify(parseTeams(), null, 2),
+  },
+  {
+    name: 'keel_open',
+    description: 'Session opening report (identity, stack, matching skills, lock, verify, queue, next step). Read-only.',
+    inputSchema: {
+      type: 'object',
+      properties: { task: { type: 'string', description: 'Optional task description for skill matching' } },
+      additionalProperties: false,
+    },
+    run: ({ task } = {}) => {
+      const args = ['open'];
+      if (task) args.push('--task', String(task));
+      const r = runKeel(args, 120000);
+      return r.out.trim();
+    },
+  },
+  {
+    name: 'keel_queue',
+    description: 'Lists the active work item and prioritized queue (.agents/queue.md). Read-only.',
+    inputSchema: {
+      type: 'object',
+      properties: { json: { type: 'boolean', description: 'Return JSON output' } },
+      additionalProperties: false,
+    },
+    run: ({ json } = {}) => {
+      const args = ['queue', 'list'];
+      if (json === true) args.push('--json');
+      return runKeel(args, 60000).out.trim();
+    },
+  },
+  {
+    name: 'keel_step_check',
+    description: 'Checks step/selection/evidence compliance (step check). Read-only.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    run: () => {
+      const r = runKeel(['step', 'check'], 120000);
+      return `exit=${r.code}\n${r.out.trim()}`;
+    },
   },
   {
     name: 'keel_bootstrap',

@@ -139,11 +139,14 @@ Listeyi görmek uygulandığını göstermez; atlanan adımı yine kapılar durd
 | yüksek | kapı, giriş ve yetki, ödeme, veri göçü, altyapı | yazan dışında biri inceler; sürüm bunu ister |
 
 - **Zayıflayan test:** test silinir, azalır ya da atlanırsa checkpoint uyarır ve bunu commit gövdesine yazar. Durdurmaz, ama saklanmaz da.
-- **Linux:** `keel.mjs linux -- "<test komutu>"` commit edilmiş hâli yerel bir Linux konteynerinde dener. Docker isteğe bağlıdır; Keel onu kurmaz, imaj indirmez. Yoksa CI sonucuna bakılır. Bu koşuyu yalnız Keel'in kendi sürümü zorunlu tutar.
+- **Linux:** `keel.mjs linux -- npm test` commit edilmiş hâli yerel bir Linux konteynerinde tam paket olarak dener (Docker isteğe bağlıdır; Keel onu kurmaz, imaj indirmez). Yoksa CI sonucuna bakılır. Bu koşuyu yalnız Keel'in kendi sürümü zorunlu tutar.
+- **Denetim kapsamı (`.agents/verify.ignore`):** `verify` içerik denetimleri (linkler, placeholder, i18n) `.gitignore` ve `.agents/verify.ignore` desenlerindeki vendored/üretilmiş ağaçları atlar.
 
 ## Kayıt arşivi
 
-Sürüm çıkınca kapanmış talimatlar ve biten işler `.agents/arsiv/` altında o sürümün klasörüne taşınır. Açık işler yerinde kalır, kimlikler değişmez. Eski bir kaydı `keel.mjs instruction show <T-…>` ile bulursun.
+Sürüm çıkınca kapanmış talimatlar ve biten işler `.agents/archive/` altında o sürümün klasörüne taşınır. Açık işler yerinde kalır, kimlikler değişmez. Eski bir kaydı `keel.mjs instruction show <T-…>` ile bulursun.
+
+Yükseltme (`upgrade`) sırasında el değmemiş kalkan Keel dosyaları doğrudan silinir (`[kaldır]`); yalnız elle değiştirilmiş veya `--allow-dirty` ile kirli dosyalar `.agentwork/archive/` altına alınır ve en fazla **son 3 yükseltme arşivi** tutulup eskiler otomatik silinir.
 
 ## Ders defteri
 
@@ -155,7 +158,7 @@ Aynı hata iki kez yapılmasın diye her ders çözümüyle birlikte yazılır (
 
 ## Sohbet kaydı
 
-`keel.mjs chat save --name <konu>` tam dökümü `.agentwork/sohbet/` altına (git dışı) yazar ve `docs/sohbet/` altında özet iskeleti açar. Kapatılmadan biten oturum da kayıtlı kalır, çünkü dökümü araç kendisi yazdırır (ADR 0042):
+`keel.mjs chat save --name <konu>` tam dökümü `.agentwork/chats/` altına (git dışı) yazar ve `docs/chats/` altında özet iskeleti açar. Kapatılmadan biten oturum da kayıtlı kalır, çünkü dökümü araç kendisi yazdırır (ADR 0042):
 
 | Araç | Düzey | Ne olur |
 |---|---|---|
@@ -176,4 +179,4 @@ Maskeleme Keel'in kopyasında yapılır; aracın diskte tuttuğu ham döküm (De
 
 ## Paylaşılan depo
 
-Depo herkese açıksa künyeye `"paylasim": "public"` yaz. Bundan sonra aynı bilgisayardaki diğer projelerin adı, gerçek e-posta, kullanıcı klasörü ve iç ağ adresi commit'e giremez. Elle tarama: `keel.mjs step secrets`; geçmiş dahil: `keel.mjs step secrets gecmis`. Yanlış uyarı veren ad, kullanıcı yapılandırmasındaki `keel/config.json` dosyasına `gizli.haric` listesiyle eklenir.
+Depo herkese açıksa künyeye `"paylasim": "public"` yaz. Bundan sonra aynı bilgisayardaki diğer projelerin adı, gerçek e-posta, kullanıcı klasörü ve iç ağ adresi commit'e giremez. Elle tarama: `keel.mjs step secrets`; geçmiş dahil: `keel.mjs step secrets history`. Yanlış uyarı veren ad, kullanıcı yapılandırmasındaki `keel/config.json` dosyasına `gizli.haric` listesiyle eklenir.

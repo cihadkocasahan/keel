@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 75,
+  "queueLastId": 76,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -814,6 +814,13 @@
       "title": "Prune .agentwork/archive (keep last 3) and skip archiving unmodified retired files",
       "status": "done",
       "path": ".agents/archive/v0.55.0/items.md"
+    },
+    {
+      "id": "Q-076",
+      "type": "queue",
+      "title": "Update MCP server/docs, switch README default to EN + README.tr.md, sync docs with v0.56 features",
+      "status": "done",
+      "path": ".agents/queue.md"
     },
     {
       "id": "SPR-001",
