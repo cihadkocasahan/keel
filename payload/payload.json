@@ -207,7 +207,8 @@
       ".agents/adapters/README.md": ".agents/adapters/README.md",
       ".agents/claims.md": ".agents/claims.md",
       ".agents/user-profile.md": ".agents/user-profile.template.md",
-      ".agents/capabilities.json": "payload/lite/capabilities.json"
+      ".agents/capabilities.json": "payload/lite/capabilities.json",
+      ".agents/verify.ignore": ".agents/verify.ignore"
     },
     "retired": {
       "scripts/_lib.ps1": null,
