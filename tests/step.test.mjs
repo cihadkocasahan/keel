@@ -126,7 +126,7 @@ test('yerel depo ayrımı ve belge açığı', () => {
   assert.equal(userDocGap(keel, ['src/a.js'], 'fix: a'), '');
   assert.match(userDocGap(keel, ['src/a.js', 'CHANGELOG.md'], 'feat: a'), /README/);
   assert.equal(userDocGap(keel, ['src/a.js', 'docs/calisma-duzeni.md'], 'feat: a'), '');
-  assert.match(userDocGap(keel, ['src/a.js', 'README.md'], 'feat: a'), /README\.en\.md/);
+  assert.match(userDocGap(keel, ['src/a.js', 'README.md'], 'feat: a'), /README\.tr\.md/);
   assert.equal(userDocGap(keel, ['tests/a.test.js'], 'feat: a'), '');
 });
 
