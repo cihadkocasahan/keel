@@ -65,6 +65,7 @@ Skill dizini (orkestratör `keel-akis`; ayrıntı skill'de, burada yalnız ne za
 | Standarda / tek dile uyum (`keel.mjs conform`) | `uyum-denetimi` |
 | Yeni projenin ilk görüşmesi, tarif eksik | `proje-tarifi` |
 | Karar noktaları ve alternatifler (mod, kapsam, platform), plan öncesi | `kesif-gorusmesi` |
+| Non-trivial iş öncesi değerlendirme bloğu (kapsam/plan/risk/öneri) | `is-degerlendirmesi` |
 | Dile/teknolojiye özgü kod (Rust, Python, TS/JS, React, HTML/CSS, Go, SQL, shell, PowerShell, Docker, JSON/YAML, Markdown) | stack paketi skill'i (`skills/README.md` → Stack paketleri; seçim `keel.mjs packs`) |
 | Kod/kontrat değişti, doküman, ADR | `docs-sync` |
 | Hedefi dilimlere bölme, spec, alt dilim, sprint | `coding-work-plan` → `plan-to-spec` → `spec-to-slices` → `sprint-plan` |

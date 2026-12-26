@@ -47,6 +47,7 @@ metadata:
 | Aynı iş ikinci kez elle anlatılıyor; yeni skill/ekip | `skill-uretici` |
 | İlk oturum, `open` "Proje tarifi: eksik" diyor; proje yönü değişti | `proje-tarifi` |
 | Ürün ya da büyük özellik başlıyor; karar noktaları, alternatifler, proje modu | `kesif-gorusmesi` |
+| Non-trivial iş isteği (belirsiz kapsam, 3+ dosya, yeni özellik) — işe başlamadan değerlendirme bloğu | `is-degerlendirmesi` |
 | Yükseltme `Denetim` satırında FAIL/WARN, `[manual]` (arşivdeki eski hali incele); yükseltmeden sonra kırılan | `upgrade-onarim` |
 | "Standarda / tek dile uyuyor muyuz", sprint kapanışı bakımı | `uyum-denetimi` |
 | Dile/teknolojiye özgü kod yazma ya da inceleme (Rust, Python, TS/JS, React, HTML/CSS, Go, SQL, shell, PowerShell, Docker) | stack paketi skill'i: open raporundaki Skill: satırı; paket eksikse `keel.mjs packs --add <paket>` ve `keel.mjs upgrade` |

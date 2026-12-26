@@ -44,7 +44,7 @@
 
 Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bileşeni, **capability** = üretilmiş yetenek.
 
-### 3.1 Keel bileşenleri (25)
+### 3.1 Keel bileşenleri (26)
 
 | Skill | Ne zaman / ne yapar (ilk 110) | Blok |
 |---|---|---:|
@@ -53,6 +53,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `checkpoint-commit` | Her biten adımı kapılardan geçirip commitler: verify, index, handoff denetimi, seçili dosyalar, İngilizce mesa… | 7 |
 | `dal-stratejisi` | Projenin dal stratejisini (develop-master, trunk, gitflow) okur ve uygular: günlük işin hangi dalda yapılacağı… | 7 |
 | `docs-sync` | Kod ile dokümanı aynı adımda senkron tutar: hangi dokümanın güncelleneceğini seçer, doküman düzenini (varsayıl… | 7 |
+| `is-degerlendirmesi` | Non-trivial işte (belirsiz kapsam, 3+ dosya, yeni özellik, mimari seçim) işe başlamadan kısa değerlendirme blo… | 9 |
 | `keel-akis` | Keel'in iş akışı orkestratörü: oturum başından kapanışa hangi durumda hangi skill'in okunacağını söyler (açılı… | 7 |
 | `keel-kurulum` | Keel'i bir bilgisayara kurar ya da kaldırır: Keel klasörünü kullanıcı düzeyinde kaydeder (KEEL_HOME ve yapılan… | 7 |
 | `keel-upgrade` | Projeyi kaynak Keel'in güncel sürümüne kayıpsız hizalar: önce plan (upgrade --dry-run), sonra uygulama, elle d… | 7 |
@@ -323,4 +324,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 61 · Ekip: 3 · Script: 61 · Doküman: 96
+- Şablon: 17 · Şema: 16 · Skill: 62 · Ekip: 3 · Script: 61 · Doküman: 96
