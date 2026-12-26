@@ -60,3 +60,23 @@
 - **Mod:** tek ajan — tek kapsam
 - **Sonuç:** committer otomatik makine kaydı + queue add --file; testler 20/20 yesil; commit 9fd8a80
 - **Kanıt:** tests/committer.test.mjs tests/queue.test.mjs
+
+## T-20261226-01 · açık
+
+- **Tarih:** 2026-12-26
+- **Söylenen:** skill-packs verify'de 970 WARN (kirik link + i18n) — kullanici: bunlari da temizlemeliyiz
+- **Anlaşılan:** kok neden: verify gitin izlemadigi ve icerik sayilmayan agaclari da dokuman denetimine katiyor; cozum Keel kokunde: .gitignore + .agents/verify.ignore dizinlerini icerik taramasinin disinda birakmak
+- **Plan:** gitignore.mjs parser yaz; verify.mjs walk + i18n.mjs collect'e bagla; payload'a lib dosyasi ve local regex ekle; keel verify yesil; skill-packs'e upgrade ile tasi
+- **Bitti ölçütü:** keel verify 0 FAIL; skill-packs verify --strict WARN sayisi belirgin duser (paketler verify.ignore ile de kapsam disi)
+- **Mod:** tek ajan — tek kapsam
+
+## T-20261226-02 · bitti
+
+- **Tarih:** 2026-12-26
+- **Söylenen:** skill script'leri icin dil standardi var mi; py mi mjs mi
+- **Anlaşılan:** sistem-analiz toplayicisini Node/.mjs'e port et, skill betik dili kuralini keel-yonetimi'ne yaz
+- **Plan:** analiz.mjs portu (Python ciktisiyla birebir dogrula) + SKILL.md guncelle + analiz.py sil + keel-yonetimi kural satiri + CHANGELOG
+- **Bitti ölçütü:** node analiz.mjs cikti == python cikti; verify 0 FAIL
+- **Mod:** tek ajan — tek kapsam
+- **Sonuç:** analiz.py -> analiz.mjs portu; cikti bayt-bayt ayni (skills/ ve kokte dogrulandi); keel-yonetimi'ne skill betik dili kurali; SKILL.md + CHANGELOG guncel
+- **Kanıt:** 6d3389f

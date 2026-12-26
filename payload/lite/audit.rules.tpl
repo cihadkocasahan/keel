@@ -1,4 +1,7 @@
 # audit.rules (lite profil) - node .agents/bin/keel.mjs verify tarafindan uygulanir
+# Kapsam: icerik denetimleri (links, placeholders, i18n) .gitignore ve
+# .agents/verify.ignore'da yazili dizinleri atlar; boylece vendored klonlar,
+# derleme ciktilari ve dagitim/icerik paketleri gurultu uretmez.
 R01	FAIL	file-exists	AGENTS.md		Ajan giris sozlesmesi (AGENTS.md) yok.
 R02	FAIL	file-exists	CONTEXT.md		Canli durum dosyasi (CONTEXT.md) yok.
 R03	FAIL	file-exists	.agents/workflows/lifecycle.md		Is akisi dosyasi yok.

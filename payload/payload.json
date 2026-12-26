@@ -63,6 +63,7 @@
       ".agents/bin/lib/yeni-surum.mjs": "scripts/lib/yeni-surum.mjs",
       ".agents/bin/lib/guvence.mjs": "scripts/lib/guvence.mjs",
       ".agents/bin/lib/bosluk.mjs": "scripts/lib/bosluk.mjs",
+      ".agents/bin/lib/gitignore.mjs": "scripts/lib/gitignore.mjs",
       ".agents/bin/lib/committer.mjs": "scripts/lib/committer.mjs",
       ".agents/bin/lib/toolbox.mjs": "scripts/lib/toolbox.mjs",
       ".agents/bin/verify.ps1": "scripts/verify.ps1",
@@ -268,5 +269,5 @@
       ".gitignore": ".gitignore"
     }
   },
-  "local": "^\\.agents/(sessions\\.json(\\..*\\.tmp)?|sessions/.*|claims\\.md(\\..*\\.tmp)?|logs/sessions\\.jsonl|(keel|kit)-alignment\\.json(\\..*\\.tmp)?|(keel|kit)\\.lock\\.json|tasks/.+|queue\\.md|toolbox\\.json|graph\\.json|capabilities\\.json|talimatlar\\.md|arsiv/.+|dersler\\.md|sprints\\.json|ekosistem\\.json|skill-tetik\\.json|user-profile\\.md|encoding-baseline\\.json)$"
+  "local": "^\\.agents/(sessions\\.json(\\..*\\.tmp)?|sessions/.*|claims\\.md(\\..*\\.tmp)?|logs/sessions\\.jsonl|(keel|kit)-alignment\\.json(\\..*\\.tmp)?|(keel|kit)\\.lock\\.json|tasks/.+|queue\\.md|toolbox\\.json|graph\\.json|capabilities\\.json|talimatlar\\.md|arsiv/.+|dersler\\.md|sprints\\.json|ekosistem\\.json|skill-tetik\\.json|user-profile\\.md|encoding-baseline\\.json|verify\\.ignore)$"
 }

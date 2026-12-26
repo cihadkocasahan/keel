@@ -3,6 +3,7 @@
 // Yalnız Node standart kütüphanesi. Seviye: dosya başına tek özet bulgu.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { ignoreMatcher } from './gitignore.mjs';
 
 // verify.mjs SKIP_DIRS + derleme/bağımlılık artıkları.
 const SKIP_DIRS = new Set([
@@ -29,6 +30,9 @@ const isDir = (p) => { try { return statSync(p).isDirectory(); } catch { return 
 function collect(root) {
   const files = [];
   let infra = false;
+  // .gitignore + .agents/verify.ignore: vendored/içerik ağaçları i18n taraması
+  // dışında (verify.mjs ile aynı kural; desenler tarama köküne göredir).
+  const ignoreDir = ignoreMatcher(root);
   const visit = (dir, rel) => {
     let ents;
     try { ents = readdirSync(dir, { withFileTypes: true }); } catch { return; }
@@ -37,7 +41,7 @@ function collect(root) {
       const full = path.join(dir, e.name);
       const r = rel ? rel + '/' + e.name : e.name;
       if (e.isDirectory()) {
-        if (e.name.startsWith('.') || SKIP_DIRS.has(e.name) || SKIP_PATH.test(r)) continue;
+        if (e.name.startsWith('.') || SKIP_DIRS.has(e.name) || SKIP_PATH.test(r) || ignoreDir(r)) continue;
         if (I18N_DIRS.has(e.name.toLowerCase())) infra = true;
         visit(full, r);
       } else if (e.isFile()) {

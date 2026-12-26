@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 69,
+  "queueLastId": 70,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -771,6 +771,13 @@
       "type": "queue",
       "title": "profil hijyeni: 18 capability alani kararsiz + SessionStart hook kaydi + first-release siniri + sistem-analiz skill kaydi (kapat denetimi bulgulari, kullanici kararlari gerekir)",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-070",
+      "type": "queue",
+      "title": "verify: .gitignore + .agents/verify.ignore dizinlerini denetim disi birak (vendored/agac gurultusu; skill-packs Q-022)",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {

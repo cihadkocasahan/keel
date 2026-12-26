@@ -24,6 +24,7 @@ metadata:
 - `node scripts/keel.mjs verify --strict` çıktısı (kural kimliği + dosya)
 - `node scripts/keel.mjs doc-check --strict` çıktısı (doküman yolları ve sapma)
 - `.agents/rules/audit.rules` (kuralın tanımı ve argümanları)
+- `.gitignore` + `.agents/verify.ignore` (içerik denetimlerinin kapsamı: bu desenlerdeki dizinler links/placeholders/i18n taramasına girmez — vendored klon, derleme çıktısı ve dağıtım/içerik paketi için kullanılır)
 - `git status --short` / `git diff --stat` (son değişen dosyalar)
 <!-- @end -->
 
