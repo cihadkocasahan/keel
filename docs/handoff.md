@@ -1,8 +1,8 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — Keel
 
-- **Tarih:** 2026-12-25
-- **Son iş:** [milestone sprint-010] chore: close sprint 010
+- **Tarih:** 2026-12-26
+- **Son iş:** chore(release): prepare 0.54.0
 - **Durum:** son yayın `v0.53.0` (yerel ve yerel Gitea); GitHub'da master ve etiket yok, projelere dağıtılmadı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -91,6 +91,7 @@
 - 2026-12-25 — chore: agent.config.json `sdlc.enforce` bloğu geri eklendi (kit→keel geçişinde düşmüştü); sprint-009 commit'leri T-20261224-17 kanıtına bağlandı; 0.52.0 ekosistem taraması kaydedildi; Q-057 (komut adları İngilizce) kuyruğa girdi
 - 2026-12-25 — chore(release): prepare 0.53.0 and open sprint 010
 - 2026-12-25 — [milestone sprint-010] chore: close sprint 010
+- 2026-12-26 — chore(release): prepare 0.54.0
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
@@ -101,7 +102,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-Aktif Q-070: verify .gitignore + .agents/verify.ignore dizinlerini içerik denetimi dışında bırakıyor (skill-packs Q-022 WARN gurultusu). Ardından: `[Unreleased]`'daki SPR-011 bulguları için sürüm kararı kullanıcıda (`keel.mjs release` → ~0.54.0); yeni özellikler release sonrası `upgrade` ile dağıtılır. Sıradaki iş kullanıcıyla seçilir.
+SPR-012 (v0.54.0 sürüm sprint'i) kapanıyor: `[Unreleased]`'daki 10 madde (SPR-011 bulguları, sistem-analiz, Devin transkript kaydı, committer otomatik kayıt, Q-070 verify kapsamı, skill betik dili) etiketleniyor. Q-070'nin `verify.ignore` seed eksiği de düzeltildi (de7b6e8). Sıradaki iş: kullanıcıyla seçilir; fleet `upgrade` ile 0.54.0'ı alır.
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->

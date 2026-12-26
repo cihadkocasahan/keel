@@ -1,7 +1,7 @@
 # CONTEXT — keel
 
 > Canlı durum dosyası. Her oturum açılışında okunur, her dilim kapanışında güncellenir.
-> Son güncelleme: 2026-12-25 · Sürüm: 0.53.0
+> Son güncelleme: 2026-12-26 · Sürüm: 0.54.0
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
@@ -87,5 +87,5 @@
 
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
-Aktif Q-070: verify .gitignore + .agents/verify.ignore dizinlerini içerik denetimi dışında bırakıyor (skill-packs Q-022 WARN gurultusu). Ardından: `[Unreleased]`'daki SPR-011 bulguları için sürüm kararı kullanıcıda (`keel.mjs release` → ~0.54.0); yeni özellikler release sonrası `upgrade` ile dağıtılır. Sıradaki iş kullanıcıyla seçilir.
+SPR-012 (v0.54.0 sürüm sprint'i) kapanıyor: `[Unreleased]`'daki 10 madde (SPR-011 bulguları, sistem-analiz, Devin transkript kaydı, committer otomatik kayıt, Q-070 verify kapsamı, skill betik dili) etiketleniyor. Q-070'nin `verify.ignore` seed eksiği de düzeltildi (de7b6e8). Sıradaki iş: kullanıcıyla seçilir; fleet `upgrade` ile 0.54.0'ı alır.
 <!-- @end -->
