@@ -288,21 +288,42 @@ node scripts/keel.mjs install --list             # kurulu araçlar
 node scripts/keel.mjs uninstall                  # geri al
 ```
 
-### Harness / CLI kipi (`thin` ve `attached`, ADR 0053)
+### Harness / CLI kipi (`thin`, `attached`, Domain Pack ve yedekleme — ADR 0053)
 
-Motor dosyalarını hedef projenin Git reposuna kopyalamadan yönetmek için Keel'i yerel paket olarak kurup projeleri dışarıdan bağlayabilirsin:
+Keel'i makineye global kur (kaynak depodan bağımsız) ve bir kez yapılandır:
 
 ```bash
-npm pack && npm install -g ./keel-kit-<sürüm>.tgz   # kurulu motor (geliştirme deposundan bağımsız)
-keel attach <proje>                                  # thin kipi (varsayılan: keel.json + kısa AGENTS.md + CONTEXT.md)
-keel attach <proje> --mode attached                  # sıfır-iz kipi (projeye tek dosya yazılmaz)
-keel attach <isletme> --pack ops-generic             # yazılım dışı işletme klasörü (vcs: none, Git gerekmez)
-keel pack init "<Ad>" --domain <alan> --vcs none     # sektöre özel dış Domain Pack üret
-keel attach <eski-proje> --migrate --dry-run         # eski lite/full projeden kayıpsız geçiş önizlemesi
-keel workspaces                                      # makinedeki tüm bağlı workspace'ler
+# 1) Global kurulum (npm'den veya yerel derlemeden)
+npm install -g keel-kit
+# ya da yerel depodan:
+npm run release:local
+
+# 2) Yapılandırma (etkileşimli sorular veya parametrelerle)
+keel setup
+keel setup --default-mode thin --lang auto --committer-name "Ad Soyad" --committer-email "ad@ornek.com"
 ```
 
-Süreç kayıtları (`queue`, `instructions`, `lessons`, `sessions`, `chats`, `graph`) `~/.keel/workspaces/<id>/` altında tutulur. Ayrıntılı 4 katmanlı topoloji, iş akışları ve özellik eşlemesi: [Harness Çalışma Zamanı](docs/harness-runtime.md).
+İhtiyacına göre çalışma alanını bağla:
+
+```bash
+keel attach <proje>                                  # thin (varsayılan: keel.json + kısa AGENTS.md + CONTEXT.md projede)
+keel attach <proje> --mode attached                  # sıfır-iz (hedef depoya tek dosya bile yazılmaz)
+keel attach <isletme> --pack ops-generic             # yazılım dışı işletme / operasyon klasörü (vcs: none, Git gerekmez)
+keel pack init "<Ad>" --domain <alan> --vcs none     # sektöre / işletmeye özel dış Domain Pack üret
+keel attach <eski-proje> --migrate --dry-run         # eski lite/full projeden kayıpsız geçiş önizlemesi
+keel workspaces                                      # makinedeki tüm bağlı workspace'leri listele
+```
+
+Format veya yeni PC için komple ya da proje bazlı yedekleme:
+
+```bash
+keel export --all --out ./keel-yedek                 # tüm workspaces, özel pack'ler, registry ve ayarlar
+keel export <proje> --out ./proje-yedek              # yalnız tek projenin hafızası
+keel setup --from-backup ./keel-yedek --non-interactive
+keel import ./proje-yedek --project <yeni-yol>       # yeni PC'de farklı klasör yoluna bağlayarak geri yükle
+```
+
+Süreç kayıtları (`queue`, `instructions`, `lessons`, `sessions`, `chats`, `graph`, `deliveries`) `~/.keel/workspaces/<id>/` altında tutulur. Ayrıntılı 4 katmanlı topoloji, iş akışları ve özellik eşlemesi: [Harness Çalışma Zamanı](docs/harness-runtime.md).
 
 Kaydedilenler: yapılandırma (`%APPDATA%\keel\config.json` / `~/.config/keel/config.json`), `KEEL_HOME` ortam değişkeni, araçların kullanıcı skill klasörüne `project-bootstrap` + `keel-kurulum`, `~/.local/bin` altına `keel` ve `Keel` komutu (Windows'ta PowerShell, cmd ve Git Bash'te çalışır; klasör PATH'te değilse kurulum söyler).
 
