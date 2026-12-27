@@ -1,10 +1,11 @@
 # CONTEXT — keel
 
 > Canlı durum dosyası. Her oturum açılışında okunur, her dilim kapanışında güncellenir.
-> Son güncelleme: 2026-12-27 · Sürüm: 0.57.0
+> Son güncelleme: 2026-12-28 · Sürüm: 0.57.0
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **Harness / Kurulu CLI + Domain Pack (2026-12-28, ADR 0053, `feat/harness-runtime`):** `scripts/lib/harness.mjs` ve `scripts/lib/pack.mjs` ile 3 kök (`engineRoot` / `stateRoot` / `projectRoot`) ve `vcs: git|none` ayrıldı; `thin` (varsayılan) ve `attached` (sıfır-iz) kipleri, `attach`/`detach`/`workspaces`/`hook`/`pack`/`deliver` komutları, `--migrate` kayıpsız geçişi, yerleşik `packs/ops-generic/`, `skills/harness-architect/SKILL.md`, MCP `cwd` + `keel_workspaces`/`keel_workspace_info`, `docs/harness-runtime.md`, `tests/harness.test.mjs` ve `tests/pack.test.mjs` eklendi. Eski `lite`/`full` profilleri kırılmadan çalışır.
 - **Proaktif yönlendirme skill'i (2026-12-26):** `skills/is-degerlendirmesi` eklendi — non-trivial işte işe başlamadan değerlendirme bloğu (kapsam/plan/risk/`[ÖNERİ]`/`[RİSK]`/`[KARAR]` etiketleri); advisory, onay kapısı değil. `keel-akis` tablo satırı, `AGENTS.md` §3 ve `skills.rules` (component) işlendi; `odak-sira` adım 2'ye `[ÖNERİ]` ile sıra/birleştirme önerisi eklendi. `checkpoint-commit` ve `arac-disiplini` zaten aynı kapıları taşıdığı için ek değişiklik gerekmedi. `verify` 0 FAIL.
 - **İngilizce dosya ve veri yolu geçişi (2026-12-26, T-20261226-06, Q-074):** `scripts/lib/` altındaki 20 Türkçe modül, `tests/` altındaki 24 Türkçe test/yardımcı (`yalit.mjs` → `isolate.mjs`, `topoloji.test.mjs` → `topology.test.mjs`, `gonderim*.mjs` → `push-gate*.mjs` vb.) ve proje veri yolları (`.agents/instructions.md`, `.agents/lessons.md`, `.agents/archive/`, `.agents/ecosystem.json`, `.agents/skill-triggers.json`, `docs/chats/`, `.agentwork/chats/`) İngilizceye taşındı. Projeler için `migrations/0.55.0.mjs` eklendi; `AGENTS.md`, `payload/lite/agents-block.md.tpl`, `templates/project-agents.md` ve `skills/keel-yonetimi/SKILL.md` talimatlarına R4 İngilizce kuralı işlendi.
 - **0.53.0 (2026-12-25, sprint 010, kullanıcı onayıyla):** İngilizce komut adları, kapı ve hook düzeltmeleri; iki bağımsız incelemenin on bulgusu kapandı. Windows, Linux ve GitHub CI yeşil. Etiket yerelde ve yerel Gitea'da; GitHub'da yalnız develop var. Projeler henüz 0.53.0'a yükseltilmedi.
@@ -74,5 +75,5 @@
 
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
-İngilizce dosya/test/veri yolu geçişi ve `migrations/0.55.0.mjs` tamamlandı (T-20261226-06, Q-074). Sıradaki adım: kullanıcı onayıyla `v0.55.0` sürümünü (`keel.mjs release`) çıkarıp fleet projelerine `upgrade` ile taşımak.
+`feat/harness-runtime` dalındaki Harness CLI katmanı (ADR 0053, `docs/harness-runtime.md`, `tests/harness.test.mjs`) tamamlandı ve doğrulandı; sıradaki adım commit + `npm pack` ile yerel paket kurulumu ve pilot projede canlı doğrulama.
 <!-- @end -->

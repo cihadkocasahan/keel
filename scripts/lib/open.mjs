@@ -29,6 +29,7 @@ import { decideMode } from './modplan.mjs';
 import { recentEntries } from './decision.mjs';
 import { kesifIfStale } from './repo-scan.mjs';
 import { pendingSuggestions } from './capabilities.mjs';
+import { ENGINE_ROOT, isManagedMode, resolveWorkspace } from './harness.mjs';
 
 const read = (p) => readFileSync(p, 'utf8').replace(/^\uFEFF/, '');
 const json = (p) => { try { return JSON.parse(read(p)); } catch { return null; } };
@@ -63,11 +64,14 @@ function frontmatter(text) {
 
 // Proje dizinleri önce: aynı ad iki yerde varsa proje kazanır (orchestration §5.5).
 export function skillDirs(root, home = os.homedir()) {
+  const ws = resolveWorkspace(root);
   return [
     ['proje', path.join(root, 'skills')],
     ['proje', path.join(root, '.agents/skills')],
     ['proje', path.join(root, '.claude/skills')],
     ['proje', path.join(root, '.kiro/skills')],
+    ...(ws.packRoot ? [['pack', path.join(ws.packRoot, 'skills')]] : []),
+    ...(isManagedMode(ws.mode) ? [['keel', path.join(ENGINE_ROOT, 'skills')]] : []),
     ['global', path.join(home, '.agents/skills')],
     ['global', path.join(home, '.claude/skills')],
     ['global', path.join(home, '.codex/skills')],
@@ -145,12 +149,17 @@ function platform(env) {
 
 export function open(rootArg, { task = '', env = process.env, home } = {}) {
   const root = path.resolve(rootArg);
-  const card = normalizeCard(json(path.join(root, 'agent.config.json'))) || {};
-  const wf = json(path.join(root, '.agents/project-workflow.json')) || {};
+  const ws = resolveWorkspace(root, env);
+  const managed = isManagedMode(ws.mode);
+  const card = ws.manifest || normalizeCard(json(path.join(root, 'agent.config.json'))) || {};
+  const wf = json(path.join(ws.stateRoot, '.agents/project-workflow.json')) || {};
   const stack = String(wf.stack || card.stack || '').trim();
   const missing = [];
-  for (const f of ['AGENTS.md', 'CONTEXT.md']) if (!existsSync(path.join(root, f))) missing.push(f);
-  const ctx = existsSync(path.join(root, 'CONTEXT.md')) ? read(path.join(root, 'CONTEXT.md')) : '';
+  if (ws.mode !== 'attached') {
+    for (const f of ['AGENTS.md', 'CONTEXT.md']) if (!existsSync(path.join(root, f))) missing.push(f);
+  }
+  const ctxPath = ws.contextFile || path.join(root, 'CONTEXT.md');
+  const ctx = existsSync(ctxPath) ? read(ctxPath) : '';
 
   const skills = discoverSkills(root, home);
   const packs = Array.isArray(card.skillPacks) ? card.skillPacks : [];
@@ -199,6 +208,8 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
 
   return {
     root, keelVersion: card.keelVersion || '', profile: card.profile || card.kind || '', stack,
+    ...(ws.pack ? { pack: ws.pack } : {}),
+    ...(ws.vcs ? { vcs: ws.vcs } : {}),
     platform: plat, adapter,
     skills: { total: skills.length, matches: matches.slice(0, 3) },
     team: teamName, independentStages: indepStages,
@@ -231,8 +242,10 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
   };
 }
 
-// Keel kilidi (ADR 0016): yok | geçersiz | temiz | sapma. Keel kökünde kilit beklenmez.
+// Keel kilidi (ADR 0016): yok | geçersiz | temiz | sapma. Keel kökünde ve harness (thin/attached) projede kilit beklenmez.
 function keelLock(root) {
+  const ws = resolveWorkspace(root);
+  if (isManagedMode(ws.mode)) return null;
   const card = json(path.join(root, 'agent.config.json')) || {};
   if (card.kind && card.kind !== 'project') return null;
   let lock;

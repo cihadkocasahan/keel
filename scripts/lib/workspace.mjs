@@ -10,6 +10,7 @@
 // Buraya konmaz: sır, token, parola; gerçek kişisel veri (yeri projenin git dışı `.local/` klasörü).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { stateRootFor } from './harness.mjs';
 
 export const AGENTWORK = '.agentwork';
 // Eski ad (keel < 0.43.0). Göç (migrations/0.43.0.mjs) klasörü yeni ada taşır; taramalar ikisini de atlar.
@@ -24,12 +25,13 @@ export const WORK_DIRS = Object.freeze({
   tmp: 'tmp',
 });
 
-// Kökten `.agentwork/<alt>/...` mutlak yolu. Bilinmeyen alt ad hatadır (düzen tek yerde tanımlı kalsın).
+// Kökten `.agentwork/<alt>/...` mutlak yolu. Harness (thin/attached) projelerinde stateRoot (~/.keel/workspaces/<id>) kullanılır.
 export function workPath(root, key, ...rest) {
-  if (!key) return path.join(root, AGENTWORK, ...rest);
+  const base = stateRootFor(root);
+  if (!key) return path.join(base, AGENTWORK, ...rest);
   const sub = WORK_DIRS[key];
   if (!sub) throw new Error(`.agentwork alt klasörü tanımsız: ${key} (izinli: ${Object.keys(WORK_DIRS).join(', ')})`);
-  return path.join(root, AGENTWORK, sub, ...rest);
+  return path.join(base, AGENTWORK, sub, ...rest);
 }
 
 // Kök-göreli POSIX biçimi (rapor ve doküman için).

@@ -12,3 +12,12 @@
 - **Plan:** new-skill ile uret, icerigi doldur, keel-akis+AGENTS.md+skills.rules isle, verify yesil
 - **Bitti ölçütü:** verify 0 FAIL ve skill acilis raporunda gorunur
 - **Mod:** tek ajan — tek kapsam
+
+## T-20261227-01 · açık
+
+- **Tarih:** 2026-12-27
+- **Söylenen:** Keel kurulabilir CLI/harness ve sektore ozel Domain Pack mimarisi
+- **Anlaşılan:** 3 koklu harness (thin/attached/--migrate), Domain Pack (pack/deliver/vcs:none/ops-generic) ve harness-architect skill
+- **Plan:** harness.mjs, pack.mjs, ops-generic, harness-architect, MCP cwd, testler ve ADR 0053
+- **Bitti ölçütü:** harness+pack+bindings testleri ve verify --strict 0 FAIL
+- **Mod:** tek ajan — tek kapsam

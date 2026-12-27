@@ -22,6 +22,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { stateRootFor } from './harness.mjs';
 
 export const BASELINE_PATH = '.agents/encoding-baseline.json';
 const TEXT = /\.(md|markdown|mjs|cjs|js|jsx|ts|tsx|json|jsonc|yml|yaml|toml|ini|cfg|ps1|psm1|psd1|sh|bash|rules|tpl|txt|html|htm|css|scss|py|rs|go|sql|xml|csv|env\.example|editorconfig|gitignore|gitattributes)$/i;
@@ -90,7 +91,7 @@ export function checkBuffer(rel, buf) {
 const sha = (buf) => createHash('sha256').update(Buffer.from(buf.toString('latin1').replace(/\r\n/g, '\n'), 'latin1')).digest('hex').slice(0, 16);
 
 export function readBaseline(root) {
-  const f = path.join(root, BASELINE_PATH);
+  const f = path.join(stateRootFor(root), BASELINE_PATH);
   if (!existsSync(f)) return {};
   try { return JSON.parse(readFileSync(f, 'utf8').replace(/^﻿/, '')).files ?? {}; } catch { return {}; }
 }
@@ -123,7 +124,7 @@ export function writeBaseline(root) {
     files[f.path] ??= { sha: sha(buf), kinds: [] };
     if (!files[f.path].kinds.includes(f.kind)) files[f.path].kinds.push(f.kind);
   }
-  const file = path.join(root, BASELINE_PATH);
+  const file = path.join(stateRootFor(root), BASELINE_PATH);
   if (!Object.keys(files).length) return { count: 0, written: false };
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify({ schema: 1, note: 'eski kodlama borcu (ADR 0030): bu içerikle duran dosya verify R36 sayılmaz; dosya değişince yeniden denetlenir. keel.mjs encoding --baseline', files }, null, 2) + '\n');

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 76,
+  "queueLastId": 77,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -366,6 +366,13 @@
       "title": "Trivial sınırı, push kapısı ve birleştirmede sır taraması",
       "status": "accepted",
       "path": "docs/adr/0052-trivial-siniri-push-kapisi-ve-birlestirmede-sir-taramasi.md"
+    },
+    {
+      "id": "ADR-0053",
+      "type": "adr",
+      "title": "Kurulu CLI / Harness Çalışma Zamanı (thin ve attached kipleri)",
+      "status": "accepted",
+      "path": "docs/adr/0053-harness-runtime.md"
     },
     {
       "id": "Q-008",
@@ -821,6 +828,13 @@
       "title": "Update MCP server/docs, switch README default to EN + README.tr.md, sync docs with v0.56 features",
       "status": "done",
       "path": ".agents/archive/v0.57.0/items.md"
+    },
+    {
+      "id": "Q-077",
+      "type": "queue",
+      "title": "Kurulu CLI / Harness calisma zamani ve Domain Pack motoru (ADR 0053)",
+      "status": "active",
+      "path": ".agents/queue.md"
     },
     {
       "id": "SPR-001",
@@ -1540,6 +1554,46 @@
       "kind": "refs"
     },
     {
+      "from": "ADR-0053",
+      "to": "ADR-0016",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0053",
+      "to": "ADR-0016",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0053",
+      "to": "ADR-0021",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0053",
+      "to": "ADR-0021",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0053",
+      "to": "ADR-0023",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0053",
+      "to": "ADR-0023",
+      "kind": "refs"
+    },
+    {
+      "from": "ADR-0053",
+      "to": "ADR-0038",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0053",
+      "to": "ADR-0038",
+      "kind": "refs"
+    },
+    {
       "from": "Q-008",
       "to": "ADR-0033",
       "kind": "refs"
@@ -1652,6 +1706,11 @@
     {
       "from": "Q-043",
       "to": "ADR-0021",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-077",
+      "to": "ADR-0053",
       "kind": "refs"
     },
     {

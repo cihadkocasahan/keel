@@ -3,11 +3,12 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/keel.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 76 -->
+<!-- queue:last-id 77 -->
 
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
+- [P1] Q-077 Kurulu CLI / Harness calisma zamani ve Domain Pack motoru (ADR 0053) · eklendi 2026-12-27 · başladı 2026-12-27 · refs ADR-0053
 
 ## Sırada
 

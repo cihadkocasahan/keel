@@ -57,6 +57,7 @@ import { runOpenCli } from './lib/open.mjs';
 import { bind } from './lib/command-bindings.mjs';
 import { canonCommand, flagConflicts, legacyArgs, normalizeOpts, takesPayload } from './lib/aliases.mjs';
 import { findKeel, isKeelRoot, rootFromBin } from './lib/util.mjs';
+import { isManagedMode, resolveWorkspace } from './lib/harness.mjs';
 
 // Keel kökünde çalışan komutlar (manifest, lock) projeye kopyalanmayan modülleri kullanır;
 // bu yüzden yalnız çağrıldıklarında yüklenir.
@@ -191,6 +192,12 @@ const COMMANDS = {
   recon: (o) => lazy('./lib/repo-scan.mjs', 'runKesifCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, write: !o['dry-run'], asJson: !!o.json, env: process.env }),
   conform: (o) => lazy('./lib/conform.mjs', 'runConformCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, fix: !!o.fix, asJson: !!o.json }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
+  attach: (o) => lazy('./lib/harness.mjs', 'runAttachCli')(o),
+  detach: (o) => lazy('./lib/harness.mjs', 'runDetachCli')(o),
+  workspaces: (o) => lazy('./lib/harness.mjs', 'runWorkspacesCli')(o),
+  hook: (o) => lazy('./lib/harness.mjs', 'runHookCli')(o),
+  pack: (o) => lazy('./lib/pack.mjs', 'runPackCli')(o),
+  deliver: (o) => lazy('./lib/pack.mjs', 'runDeliverCli')(o),
   help: (o) => {
     const all = (`kullanım: node ${self} <komut> [seçenekler]
 
@@ -280,6 +287,12 @@ komutlar:
            (list | new <ad> --desc | add <ad> --run|--file --desc | remove <ad> | run <ad> [arg] | scan: 0 temiz, 2 bulgu)
   conform  keel standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack paketi; 0 uyumlu, 2 bulgu  (--root <proje> --fix --json)
   status   projenin keel kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
+  attach   projeyi kurulu Keel harness'ına bağlar: thin (varsayılan) veya --mode attached (sıfır-iz); --pack <id|yol> --vcs git|none; --migrate eski projeyi geçirir
+  detach   projeyi harness kaydından çıkarır ve ince hook'ları temizler  ([<klasör>] --purge-state --keep-hooks --dry-run --json)
+  workspaces  makinede bağlı tüm harness workspace'lerini listeler  (--json)
+  hook     .git/hooks/ ince köprüsünün tek girişi  (pre-commit | commit-msg | pre-push)
+  pack     sektör/işletme Domain Pack yönetimi  (list | init "<Ad>" [--path --domain --vcs none|git] | verify <klasör>)
+  deliver  vcs=none (ve genel) projelerde onaylı teslim kaydı  (--summary "<özet>" --approved-by "<ad>" --evidence "<kanıt>" | --list)
   manifest [keel] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)
   lock     [keel] projeye .agents/keel.lock.json yazar; keel dosyaları birebir aynı değilse yazmaz  (--project <klasör>)
   help     kısa liste; help <komut ya da kelime>: ayrıntı; help --full: hepsi
@@ -320,13 +333,15 @@ if (!IS_BIN_COPY) {
     if (m && (m[2] ?? own[i + 1])) { pathFlag = { name: m[1].toLowerCase(), value: m[2] ?? own[i + 1] }; break; }
   }
   const cmd0 = String(args0[0] ?? 'help').toLowerCase();
-  const FROM_KEEL = new Set(['install', 'uninstall', 'init', 'adopt', 'lock', 'workflow-init']);
+  const FROM_KEEL = new Set(['install', 'uninstall', 'init', 'adopt', 'lock', 'workflow-init', 'attach', 'detach', 'workspaces', 'hook', 'pack']);
   const PATH_IS_OUTPUT = /^(new-|extend-skill$|upgrade$|align$|sync$|rebuild$|production-converge$|alignment-test$)/;
   const findProject = (from) => {
+    const ws = resolveWorkspace(from);
+    if (isManagedMode(ws.mode)) return { root: ws.projectRoot, keel: SELF, managed: true };
     for (let d = path.resolve(from); ; d = path.dirname(d)) {
       if (existsSync(path.join(d, 'agent.config.json'))) {
         const cands = ['.agents/bin/keel.mjs', '.agents/bin/kit.mjs', 'scripts/keel.mjs', 'scripts/kit.mjs'];
-        return { root: d, keel: cands.map((f) => path.join(d, f)).find((f) => existsSync(f)) };
+        return { root: d, keel: cands.map((f) => path.join(d, f)).find((f) => existsSync(f)), managed: false };
       }
       if (path.dirname(d) === d) return null;
     }
@@ -337,9 +352,20 @@ if (!IS_BIN_COPY) {
     const proj = findProject(at);
     const opening = cmd0 === 'session' && args0[1] === 'open';
     if (!proj) {
-      if (!(cmd0 === 'help' || cmd0 === 'upgrade' || opening)) perr = `burada Keel projesi yok (${at}). Proje klasörüne geç ya da kur: keel init "<Ad>" --path <klasör>`;
+      if (!(cmd0 === 'help' || cmd0 === 'upgrade' || opening)) perr = `burada Keel projesi yok (${at}). Proje klasörüne geç ya da bağla: keel attach [--mode thin|attached]`;
+    } else if (proj.managed) {
+      // Harness (thin/attached) projede motor olarak kurulu Keel (SELF) doğrudan çalışır; hedef kök --root/--path olarak geçilir.
+      if (!pathFlag && path.resolve(cwd0) !== path.resolve(defaultRoot)) {
+        const flagName = (cmd0 === 'session' || cmd0 === 'project-workflow') ? '--path' : (cmd0 === 'checkpoint' ? '--project' : '--root');
+        process.env.KEEL_HARNESS_ROOT = proj.root;
+        if (!['help', 'workspaces'].includes(cmd0)) {
+          const dd = process.argv.indexOf('--');
+          if (dd >= 0) process.argv.splice(dd, 0, flagName, proj.root);
+          else process.argv.push(flagName, proj.root);
+        }
+      }
     } else if (!proj.keel) {
-      if (!(opening || cmd0 === 'help' || (cmd0 === 'upgrade' && args0[1] && !args0[1].startsWith('-')))) perr = `${proj.root} künyeli ama keel kopyası yok. Kur: keel adopt "${proj.root}"`;
+      if (!(opening || cmd0 === 'help' || (cmd0 === 'upgrade' && args0[1] && !args0[1].startsWith('-')))) perr = `${proj.root} künyeli ama keel kopyası yok. Kur: keel adopt "${proj.root}" (veya keel attach --migrate)`;
     } else if (realpathSync(proj.keel) !== realpathSync(SELF)) {
       target = proj.keel;
       const add = (cmd0 === 'session' || cmd0 === 'project-workflow') && pathFlag?.name !== 'path' && path.resolve(cwd0) !== proj.root;

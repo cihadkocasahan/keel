@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { readText } from './util.mjs';
+import { cardFor } from './harness.mjs';
 
 export const DEFAULT_STRATEGY = 'develop-master';
 
@@ -35,9 +36,7 @@ export function strategyNames() { return Object.keys(STRATEGIES); }
 
 // Künyedeki strateji: alan yoksa varsayılan; geçersizse { invalid } ile döner.
 export function readStrategy(root) {
-  const file = path.join(root, 'agent.config.json');
-  let card = null;
-  try { card = existsSync(file) ? JSON.parse(readText(file)) : null; } catch { card = null; }
+  const card = cardFor(root);
   const raw = card?.branchStrategy;
   if (raw === undefined || raw === null || raw === '') return { name: DEFAULT_STRATEGY, declared: false, card };
   const name = normalizeStrategy(raw);

@@ -30,6 +30,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { decideMode } from './modplan.mjs';
 import { canonSub } from './aliases.mjs';
+import { stateRootFor } from './harness.mjs';
 
 export const LEDGER_PATH = '.agents/instructions.md';
 export const ID_RE = /\bT-\d{8}-\d{2,3}\b/g;
@@ -87,7 +88,7 @@ export function renderEntries(entries) {
 export const ARCHIVE_DIR = '.agents/archive';
 // Arşivdeki kayıtlar, sürüm klasörü adıyla.
 export function archivedEntries(root) {
-  const dir = path.join(root, ARCHIVE_DIR);
+  const dir = path.join(stateRootFor(root), ARCHIVE_DIR);
   if (!existsSync(dir)) return [];
   return readdirSync(dir).flatMap((d) => {
     const a = existsSync(path.join(dir, d, 'instructions.md')) ? path.join(dir, d, 'instructions.md') : path.join(dir, d, 'talimatlar.md');
@@ -97,7 +98,7 @@ export function archivedEntries(root) {
 // Aynı kimlik iki dalda ayrı ayrı üretilmiş olabilir: metni farklıysa ayrı kayıttır.
 export const sameRecord = (a, b) => a.id === b.id && a.date === b.date && a.said === b.said;
 export function loadLedger(root) {
-  const f = path.join(root, LEDGER_PATH);
+  const f = path.join(stateRootFor(root), LEDGER_PATH);
   const live = existsSync(f) ? parseLedger(read(f)) : [];
   // Sürümle arşivlenen kayıtlar (ADR 0050) da okunur; aynı kimlik canlı dosyadaysa o geçerlidir.
   const old = archivedEntries(root);
@@ -108,7 +109,7 @@ export function loadLedger(root) {
 
 // Arşivdeki kayıt canlı dosyaya yazılmaz; komut onu değiştirirse (find) canlıya döner.
 export function saveLedger(root, entries) {
-  const f = path.join(root, LEDGER_PATH);
+  const f = path.join(stateRootFor(root), LEDGER_PATH);
   mkdirSync(path.dirname(f), { recursive: true });
   writeFileSync(f, render(entries.filter((e) => !e.arsiv)));
 }
@@ -217,7 +218,7 @@ export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, 
     case 'list': case 'show': {
       const list = open ? openEntries(entries) : entries;
       if (json) { log(JSON.stringify({ path: LEDGER_PATH, entries: list }, null, 2)); return 0; }
-      log(`Talimat defteri (${LEDGER_PATH}${existsSync(path.join(root, LEDGER_PATH)) ? '' : ', henüz yok'})`);
+      log(`Talimat defteri (${LEDGER_PATH}${existsSync(path.join(stateRootFor(root), LEDGER_PATH)) ? '' : ', henüz yok'})`);
       const shown = list.filter((e) => !e.arsiv || e.id === id);
       show(shown, log);
       if (shown.length < list.length) log(`  arşivde ${list.length - shown.length} kayıt (${ARCHIVE_DIR}/<sürüm>/; tek kayıt: instruction show <T-…>)`);

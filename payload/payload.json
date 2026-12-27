@@ -11,6 +11,7 @@
       ".agents/bin/lib/verify.mjs": "scripts/lib/verify.mjs",
       ".agents/bin/lib/skill-frontmatter.mjs": "scripts/lib/skill-frontmatter.mjs",
       ".agents/bin/lib/workspace.mjs": "scripts/lib/workspace.mjs",
+      ".agents/bin/lib/harness.mjs": "scripts/lib/harness.mjs",
       ".agents/bin/lib/mode.mjs": "scripts/lib/mode.mjs",
       ".agents/bin/lib/sdlc.mjs": "scripts/lib/sdlc.mjs",
       ".agents/bin/lib/work-unit.mjs": "scripts/lib/work-unit.mjs",

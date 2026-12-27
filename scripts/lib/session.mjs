@@ -56,6 +56,7 @@ import {
 import {
   appendMail, mailTo, normalizeMail, pendingAsks, readMail, unreadMail, waitForAnswer, writeMail,
 } from './mail.mjs';
+import { stateRootFor } from './harness.mjs';
 
 export const STAGES = ['plan', 'build', 'verify', 'review', 'release'];
 const ACTIONS = ['start', 'heartbeat', 'resume', 'end', 'release', 'list', 'show', 'redact', 'merge', 'remote', 'send', 'inbox', 'reply', 'ask'];
@@ -156,10 +157,11 @@ export function readPathList(file) {
 // Uzak dal modunda (ADR 0026) asıl kayıt uzaktaki refs/keel/sessions başvurusudur; .agents/sessions.json onun yerel kopyasıdır.
 export function sessionFiles(root) {
   const base = coordRoot(root);
+  const stateBase = stateRootFor(base);
   return {
     root: base,
-    state: path.join(base, '.agents/sessions.json'),
-    log: path.join(base, '.agents/logs/sessions.jsonl'),
+    state: path.join(stateBase, '.agents/sessions.json'),
+    log: path.join(stateBase, '.agents/logs/sessions.jsonl'),
   };
 }
 const files = sessionFiles;

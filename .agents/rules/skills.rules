@@ -64,3 +64,4 @@ odak-sira	component	odak kilidi ve iş sırası: tek aktif iş, öncelikli sıra
 arac-disiplini	component	araç sırası ve tekrar eden betiği kalıcı araca çevirme (keel.mjs toolbox)
 ortam-kurulum	capability	geliştirme ortamı envanteri, gereksinim karşılaştırma ve kurulum (env.mjs)
 is-degerlendirmesi	component	non-trivial is oncesi degerlendirme blogu: kapsam/plan/risk/oneri ([ONERI]/[RISK]/[KARAR])
+harness-architect	capability	sektör ve işletmeye özel Domain Pack tasarımı, üretimi ve doğrulaması (keel pack init/verify, ADR 0053)

@@ -36,6 +36,7 @@
     "designer/",
     "mcp/",
     "migrations/",
+    "packs/",
     "payload/",
     "scripts/",
     "skills/",

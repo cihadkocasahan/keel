@@ -20,6 +20,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseRefs, refreshGraph } from './graph.mjs';
+import { stateRootFor } from './harness.mjs';
 
 export const QUEUE_PATH = '.agents/queue.md';
 const PROFILE_PATH = '.agents/user-profile.md';
@@ -114,7 +115,7 @@ export function formatQueue(q, bin) {
 }
 
 export function loadQueue(root) {
-  const p = path.join(root, QUEUE_PATH);
+  const p = path.join(stateRootFor(root), QUEUE_PATH);
   return existsSync(p) ? parseQueue(read(p)) : parseQueue('');
 }
 
@@ -131,7 +132,7 @@ export function ensureIds(q) {
 
 // Biten işleri arşiv klasörüne ekler; aynı satır iki kez yazılmaz.
 export function appendDone(root, tag, items) {
-  const f = path.join(root, '.agents/archive', tag, 'items.md');
+  const f = path.join(stateRootFor(root), '.agents/archive', tag, 'items.md');
   const old = existsSync(f) ? read(f).split(/\r?\n/).filter((l) => /^- \[/.test(l)) : [];
   mkdirSync(path.dirname(f), { recursive: true });
   writeFileSync(f, `# İş arşivi — ${tag}\n\n## Bitti\n\n${[...new Set([...items.map(formatItem), ...old])].join('\n')}\n`);
@@ -139,7 +140,7 @@ export function appendDone(root, tag, items) {
 
 export function saveQueue(root, q) {
   ensureIds(q);
-  const p = path.join(root, QUEUE_PATH);
+  const p = path.join(stateRootFor(root), QUEUE_PATH);
   const over = q.sections['Bitti'].items.splice(DONE_KEEP);
   if (over.length) appendDone(root, 'unreleased', over);
   mkdirSync(path.dirname(p), { recursive: true });
