@@ -14,13 +14,15 @@ node mcp/keel-server.mjs        # stdio, newline-delimited JSON-RPC
 | Tool | Mode | Returns |
 |---|---|---|
 | `keel_status` | read-only | Version + template/schema/skill/team/command/copy counts (JSON) |
-| `keel_verify` | read-only | `verify --strict` exit code + tail lines |
+| `keel_verify` | read-only | `verify --strict` exit code + tail lines (optional `cwd`) |
 | `keel_index_check` | read-only | Whether `INDEX.md` is up to date (`0`/`1`) |
 | `keel_skills` | read-only | Skill catalog: `name`, `kind` (`component`/`capability`), `description` |
 | `keel_teams` | read-only | Team catalog + descriptions |
-| `keel_open` | read-only | Session opening report (`open [--task <text>]`) |
-| `keel_queue` | read-only | Active work item and prioritized queue (`queue list [--json]`) |
-| `keel_step_check` | read-only | Step, selection, and evidence compliance (`step check`) |
+| `keel_open` | read-only | Session opening report (`open [--task <text>]`, optional `cwd`) |
+| `keel_queue` | read-only | Active work item and prioritized queue (`queue list [--json]`, optional `cwd`) |
+| `keel_step_check` | read-only | Step, selection, and evidence compliance (`step check`, optional `cwd`) |
+| `keel_workspaces` | read-only | Lists all registered harness workspaces (`thin` & `attached`) |
+| `keel_workspace_info` | read-only | Resolves harness metadata (`mode`, `projectRoot`, `stateRoot`, `docsRoot`) for `cwd` |
 | `keel_bootstrap` | read-only | Platform markers + structure presence check |
 | `keel_workflow_status` | read-only | Lists or inspects workflow runs (`scripts/workflow.mjs`) |
 | `keel_init_project` | **write** | Scaffolds a new project under `projects/` (`confirm: true`), then runs `verify --strict` |
@@ -30,6 +32,8 @@ node mcp/keel-server.mjs        # stdio, newline-delimited JSON-RPC
 ## Resources
 
 `keel://AGENTS.md` · `keel://CONTEXT.md` · `keel://INDEX.md` · `keel://skills.rules`
+
+For harness workspaces (`thin`/`attached`), pass optional `cwd` to `keel_open`, `keel_verify`, `keel_queue`, and `keel_step_check`, or inspect registrations via `keel_workspaces` and `keel_workspace_info`.
 
 ## Client Configuration
 

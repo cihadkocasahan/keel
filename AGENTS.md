@@ -66,7 +66,8 @@ Skill dizini (orkestratör `keel-akis`; ayrıntı skill'de, burada yalnız ne za
 | Yeni projenin ilk görüşmesi, tarif eksik | `proje-tarifi` |
 | Karar noktaları ve alternatifler (mod, kapsam, platform), plan öncesi | `kesif-gorusmesi` |
 | Non-trivial iş öncesi değerlendirme bloğu (kapsam/plan/risk/öneri) | `is-degerlendirmesi` |
-| Dile/teknolojiye özgü kod (Rust, Python, TS/JS, React, HTML/CSS, Go, SQL, shell, PowerShell, Docker, JSON/YAML, Markdown) | stack paketi skill'i (`skills/README.md` → Stack paketleri; seçim `keel.mjs packs`) |
+| Dile/teknolojiye özgü kod | stack paketi (`skills/README.md`; `keel.mjs packs`) |
+| Sektör/işletme Domain Pack (`vcs: none\|git`) | `harness-architect` (`keel pack`) |
 | Kod/kontrat değişti, doküman, ADR | `docs-sync` |
 | Hedefi dilimlere bölme, spec, alt dilim, sprint | `coding-work-plan` → `plan-to-spec` → `spec-to-slices` → `sprint-plan` |
 | Dal, birleştirme, sürüm | `dal-stratejisi` (`keel.mjs release`) |
@@ -78,8 +79,9 @@ Skill dizini (orkestratör `keel-akis`; ayrıntı skill'de, burada yalnız ne za
 ```bash
 keel session open --task "<istek>"      # açılış raporu + denetim
 node scripts/keel.mjs verify --strict             # tam denetim (node scripts/keel.mjs verify ile eşdeğer)
-node scripts/keel.mjs init "<Ad>" --path <klasör> --stack auto --git   # yeni proje (lite; full: --profile full)
-node scripts/keel.mjs upgrade <proje> --dry-run   # dış projeyi Keel'le hizala
+node scripts/keel.mjs init "<Ad>" --path <klasör> --stack auto --git   # yeni proje (lite/full)
+keel attach <klasör> [--mode thin|attached] [--pack <id>] [--migrate]  # harness bağlantısı (ADR 0053)
+keel setup · keel export --all · keel import <yedek> · keel workspaces # kurulum, yedek, filo
 node scripts/keel.mjs committer --name "<ad>" --email "<eposta>"  # commit kimliğini makine geneline bir kez kaydet; değiştirmek --by <kullanıcı> ister (R13)
 npm test                                        # Keel testleri (tests/isolate.mjs yalıtımıyla; + tests/lint-ps-strings.mjs, tests/mcp-smoke.mjs)
 node scripts/keel.mjs help                        # tüm komutlar; aynı adlı .ps1 ince sarmalayıcıdır
@@ -118,8 +120,9 @@ agent.config.json      kimlik kartı: kind, keelVersion, şablonlar, init geçmi
 designer/              initiator katmanı: DESIGNER.md + briefs/ (şablon tasarımı)
 templates/             *.md — üretilmiş anchor'lı şablonlar (15 adet)
 skills/                tek başına yetenekler (SKILL.md) — paketler ve proje türevleri
-payload/               projeye giden yük: payload.json + lite/*.tpl; lite projede Keel .agents/bin'de, AGENTS.md'de keel:begin/end bloğu
-scripts/               keel.mjs + lib/ (Node çekirdeği, tek komut girişi: `node scripts/keel.mjs help`) · link-skills.mjs · keel.mjs (global `keel` komutu: bulunulan projenin keel kopyasını çalıştırır) · shotocr.mjs (URL/görsel → OCR metni; görsel okuyamayan modeller için) · aynı adlı *.ps1 yalnız Windows sarmalayıcısı
+payload/               projeye giden yük (payload.json + lite/*.tpl)
+packs/                 yerleşik Domain Pack'ler (ops-generic/)
+scripts/               keel.mjs + lib/ (tek giriş: `node scripts/keel.mjs help`), shotocr.mjs
 teams/                 ekipler (TEAM.md + members/<slug>/SKILL.md)
 tests/                 yalnız Keel kökü için kalıcı testler: `evals.ps1`, `verify-parity.ps1`, `fixtures/`; PowerShell'siz çalışanlar `lint-ps-strings.mjs`, `mcp-smoke.mjs`, `*.test.mjs` (projelere taşınmaz)
 docs/adr/              bu Keel'in kendi kararları
