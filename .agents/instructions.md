@@ -34,3 +34,15 @@
 - **Mod:** tek ajan — tek kapsam
 - **Sonuç:** keel export/import ve setup komutlari eklendi ve dogrulandi
 - **Kanıt:** backup-setup + command-bindings 7/7 PASS, verify --strict 0 FAIL
+
+## T-20261227-03 · bitti
+
+- **Tarih:** 2026-12-27
+- **Söylenen:** ayni projede farkli istemciler/oturumlar kuyruktan is secsin, biri orkestre edip dagitsin
+- **Anlaşılan:** queue claim/assign/release ve oturum bazli done; assign hedef oturumun posta kutusuna mesaj birakir
+- **Plan:** queue.mjs claim/assign/release, mail.mjs stateRoot + assign turu, CLI bayraklari, dokuman ve paralel test
+- **Bitti ölçütü:** queue-parallel + queue testleri ve verify --strict 0 FAIL
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** antigravity
+- **Sonuç:** queue claim/assign/release eklendi
+- **Kanıt:** queue-parallel + queue 8/8 PASS, verify --strict 0 FAIL
