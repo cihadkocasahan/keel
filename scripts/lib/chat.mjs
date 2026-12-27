@@ -15,10 +15,12 @@
 // Dökümde komut çıktısı, okunan dosya içeriği, iç not ve sistem iletisi yoktur; sır, e-posta, IP ve kullanıcı
 // klasörü maskelenir. Desteklenen ham kayıt: Claude Code, Codex ve Devin (history_*.md). Diğer araçlarda yalnız özet iskeleti açılır.
 // Hangi aracın hangi düzeyde kayıt tuttuğu: tools.mjs → TOOLS.chat ve .agents/adapters/<araç>.md
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { spawn } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { TOKEN_PATTERN } from './secrets.mjs';
 import { maskSecrets, readSessions, sessionTree } from './session.mjs';
 import { samePath } from './worktree.mjs';
@@ -468,7 +470,7 @@ export function latestSummary(root) {
   return last ? path.relative(root, last).split(path.sep).join('/') : '';
 }
 
-export function runSohbetCli({ root, _ = [], ad = '', kaynak = '', tz = '', neden = '', input, json = false, env = process.env, log = console.log, err = console.error, name, source, reason } = {}) {
+export function runSohbetCli({ root, _ = [], ad = '', kaynak = '', tz = '', neden = '', input, bg = false, payload = '', json = false, env = process.env, log = console.log, err = console.error, name, source, reason } = {}) {
   // Kanonik adlar İngilizce; Türkçe adlar takma ad (Q-057).
   const cmd = canonSub('chat', _[0] ?? 'list');
   if (name !== undefined && ad === '') ad = name;
@@ -492,6 +494,28 @@ export function runSohbetCli({ root, _ = [], ad = '', kaynak = '', tz = '', nede
   if (cmd === 'hook') {
     let data = input;
     if (data === undefined && !process.stdin.isTTY) { try { data = JSON.parse(readFileSync(0, 'utf8').replace(/^\uFEFF/, '')); } catch { /* stdin yok */ } }
+    if (bg) {
+      try {
+        const tmp = workPath(root, 'tmp', `chat-hook-${randomUUID().slice(0, 8)}.json`);
+        mkdirSync(path.dirname(tmp), { recursive: true });
+        writeFileSync(tmp, JSON.stringify(data ?? {}), 'utf8');
+        const cli = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../keel.mjs');
+        const child = spawn(process.execPath, [cli, 'chat', 'hook-run', '--root', root, '--payload', tmp], {
+          detached: true, stdio: 'ignore', windowsHide: true, env,
+        });
+        child.unref();
+      } catch { /* arka plan başlatılamasa bile konuşmayı durdurmaz */ }
+      return 0;
+    }
+    chatHook(root, data, env);
+    return 0;
+  }
+  if (cmd === 'hook-run') {
+    let data = {};
+    if (payload && existsSync(payload)) {
+      try { data = JSON.parse(readFileSync(payload, 'utf8').replace(/^\uFEFF/, '')); } catch { /* bozuk payload */ }
+      try { rmSync(payload, { force: true }); } catch { /* ignore */ }
+    }
     chatHook(root, data, env);
     return 0;
   }

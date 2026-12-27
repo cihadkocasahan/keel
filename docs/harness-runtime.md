@@ -171,8 +171,11 @@ Yeni bir işletme için baştan sona keşif, pack üretimi ve doğrulama akış�
 # Etkileşimli (sorularla)
 keel setup
 
-# Parametreli (CI veya tek komut kurulum)
+# Parametreli (CI veya tek komut kurulum; chatHooks varsayılan kapalı, isteğe bağlı açılabilir)
 keel setup --default-mode thin --lang auto --committer-name "Ad Soyad" --committer-email "ad@ornek.com"
+keel setup --chat-hooks            # arka planda (bekletmeden) sohbet dökümü kaydını aç
+keel setup --no-chat-hooks         # sonradan kapat
+keel chat hook --bg                # ajan hook'undan (Stop/PreCompact/SessionEnd) 0ms detached çağrı
 
 # Format sonrası hem ayar hem yedek geri yükleme
 keel setup --from-backup ./keel-yedek --non-interactive

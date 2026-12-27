@@ -27,12 +27,17 @@ function runKeel(args, { cwd = KEEL_ROOT, stateDir = stateA } = {}) {
 
 describe('Keel Setup, Export and Import', () => {
   it('setup: saves parameterized settings and attach honors defaultMode', () => {
-    const res = runKeel(['setup', '--default-mode', 'attached', '--lang', 'tr', '--strict-hooks', '--json'], { stateDir: stateA });
+    const res = runKeel(['setup', '--default-mode', 'attached', '--lang', 'tr', '--strict-hooks', '--chat-hooks', '--json'], { stateDir: stateA });
     assert.equal(res.status, 0, res.stderr + res.stdout);
     const out = JSON.parse(res.stdout);
     assert.equal(out.settings.defaultMode, 'attached');
     assert.equal(out.settings.lang, 'tr');
     assert.equal(out.settings.strictHooks, true);
+    assert.equal(out.settings.chatHooks, true);
+
+    const off = runKeel(['setup', '--no-chat-hooks', '--json'], { stateDir: stateA });
+    assert.equal(off.status, 0);
+    assert.equal(JSON.parse(off.stdout).settings.chatHooks, false);
 
     const show = runKeel(['setup', '--show', '--json'], { stateDir: stateA });
     assert.equal(show.status, 0);

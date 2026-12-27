@@ -19,6 +19,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   defaultMode: 'thin',
   lang: 'auto',
   strictHooks: false,
+  chatHooks: false,
 });
 
 export const settingsPath = (env = process.env) => path.join(stateHome(env), 'settings.json');
@@ -52,6 +53,7 @@ export function writeSettings(patch, env = process.env) {
     throw new Error(`Geçersiz lang: ${next.lang} (auto | tr | en)`);
   }
   next.strictHooks = Boolean(next.strictHooks);
+  next.chatHooks = Boolean(next.chatHooks);
   const f = settingsPath(env);
   mkdirSync(path.dirname(f), { recursive: true });
   writeAtomic(f, JSON.stringify(next, null, 2) + '\n');
@@ -67,17 +69,20 @@ export async function runSetupCli(o) {
       console.log(`  defaultMode : ${cur.defaultMode}`);
       console.log(`  lang        : ${cur.lang}`);
       console.log(`  strictHooks : ${cur.strictHooks}`);
+      console.log(`  chatHooks   : ${cur.chatHooks}`);
       return 0;
     }
 
     const hasFlags = [
       'default-mode', 'lang', 'strict-hooks', 'no-strict-hooks',
+      'chat-hooks', 'no-chat-hooks',
       'committer-name', 'committer-email', 'from-backup',
     ].some((k) => o[k] !== undefined);
 
     let defaultMode = o['default-mode'] && o['default-mode'] !== true ? String(o['default-mode']).toLowerCase() : cur.defaultMode;
     let lang = o.lang && o.lang !== true ? String(o.lang).toLowerCase() : cur.lang;
     let strictHooks = o['strict-hooks'] ? true : o['no-strict-hooks'] ? false : cur.strictHooks;
+    let chatHooks = o['chat-hooks'] ? true : o['no-chat-hooks'] ? false : cur.chatHooks;
     let committerName = o['committer-name'] && o['committer-name'] !== true ? String(o['committer-name']) : '';
     let committerEmail = o['committer-email'] && o['committer-email'] !== true ? String(o['committer-email']) : '';
     let fromBackup = o['from-backup'] && o['from-backup'] !== true ? String(o['from-backup']) : '';
@@ -93,6 +98,9 @@ export async function runSetupCli(o) {
         const aHooks = (await rl.question(`Keel kurulu değilse git hook durdursun mu? [e/h] (${strictHooks ? 'e' : 'h'}): `)).trim().toLowerCase();
         if (aHooks === 'e' || aHooks === 'y' || aHooks === 'evet') strictHooks = true;
         else if (aHooks === 'h' || aHooks === 'n' || aHooks === 'hayır' || aHooks === 'hayir') strictHooks = false;
+        const aChat = (await rl.question(`Sohbet dökümü arka planda (bekletmeden) otomatik kaydedilsin mi? [e/h] (${chatHooks ? 'e' : 'h'}): `)).trim().toLowerCase();
+        if (aChat === 'e' || aChat === 'y' || aChat === 'evet') chatHooks = true;
+        else if (aChat === 'h' || aChat === 'n' || aChat === 'hayır' || aChat === 'hayir') chatHooks = false;
         const aName = (await rl.question('Commit kimliği — Ad Soyad (atlamak için Enter): ')).trim();
         if (aName) {
           committerName = aName;
@@ -105,7 +113,7 @@ export async function runSetupCli(o) {
       }
     }
 
-    const saved = writeSettings({ defaultMode, lang, strictHooks });
+    const saved = writeSettings({ defaultMode, lang, strictHooks, chatHooks });
     let committerSaved = false;
     if (committerName && committerEmail) {
       const rc = runCommitterCli({ root: process.cwd(), name: committerName, email: committerEmail, asJson: true, log: () => {} });
@@ -122,6 +130,7 @@ export async function runSetupCli(o) {
     console.log(`  defaultMode : ${saved.defaultMode}`);
     console.log(`  lang        : ${saved.lang}`);
     console.log(`  strictHooks : ${saved.strictHooks}`);
+    console.log(`  chatHooks   : ${saved.chatHooks}`);
     if (committerSaved) console.log(`  committer   : ${committerName} <${committerEmail}>`);
     if (imported) console.log(`  yedek       : ${imported.restored.length} workspace geri yüklendi`);
     return 0;
