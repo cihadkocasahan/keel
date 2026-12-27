@@ -11,10 +11,11 @@ import path from 'node:path';
 import { isoLocal } from './util.mjs';
 import { normalizeCard } from './card.mjs';
 import { readLock } from './lock.mjs';
+import { cardFor, docsRootFor } from './harness.mjs';
 
 const read = (p) => { try { return readFileSync(p, 'utf8').replace(/^\uFEFF/, ''); } catch { return ''; } };
 const json = (p) => { try { return JSON.parse(read(p)); } catch { return null; } };
-const cardOf = (root) => normalizeCard(json(path.join(root, 'agent.config.json')));
+const cardOf = (root) => cardFor(root) || normalizeCard(json(path.join(root, 'agent.config.json')));
 
 // Yeni ürünün ya da türeyen Keel’in künyesine yazılan köken.
 export function parentOf(keelRoot) {
@@ -48,7 +49,7 @@ export function situation(root) {
     const r = spawnSync('git', ['-C', root, 'status', '--porcelain', '--', 'agent.config.json'], { encoding: 'utf8' });
     if (r.status === 0 && r.stdout.trim()) return last.from ? 'yukseltme' : 'ekleme';
   }
-  const tarif = c.brief || c.answers || /^## Proje tarifi/m.test(read(path.join(root, 'CONTEXT.md')));
+  const tarif = c.brief || c.answers || /^## Proje tarifi/m.test(read(path.join(docsRootFor(root), 'CONTEXT.md')));
   return tarif ? 'gunluk' : 'sifirdan';
 }
 

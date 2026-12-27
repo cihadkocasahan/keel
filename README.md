@@ -280,6 +280,22 @@ node scripts/keel.mjs install --list             # installed tools
 node scripts/keel.mjs uninstall                  # roll back
 ```
 
+### Harness / CLI mode (`thin` and `attached`, ADR 0053)
+
+To manage projects without vendoring engine files into target repositories, pack and install Keel globally and attach workspaces:
+
+```bash
+npm pack && npm install -g ./keel-kit-<version>.tgz  # installed engine (isolated from source repo)
+keel attach <project>                                 # thin mode (default: keel.json + short AGENTS.md + CONTEXT.md)
+keel attach <project> --mode attached                 # zero-footprint mode (writes zero files to repo)
+keel attach <ops-folder> --pack ops-generic           # non-git operations workspace (vcs: none)
+keel pack init "<Name>" --domain <area> --vcs none    # scaffold a custom Domain Pack
+keel attach <legacy-project> --migrate --dry-run      # preview lossless migration from lite/full
+keel workspaces                                       # list all registered workspaces
+```
+
+Process state (`queue`, `instructions`, `lessons`, `sessions`, `chats`, `graph`) lives under `~/.keel/workspaces/<id>/`. Full 4-layer topology, workflows and feature mapping: [Harness Runtime](docs/harness-runtime.md).
+
 What gets recorded: config (`%APPDATA%\keel\config.json` / `~/.config/keel/config.json`), `KEEL_HOME` env var, `project-bootstrap` + `keel-kurulum` skills into each tool's user skill folder, and the `keel` and `Keel` commands into `~/.local/bin` (on Windows they work in PowerShell, cmd and Git Bash; the installer tells you if the folder is not on PATH).
 
 **Who configures what:**

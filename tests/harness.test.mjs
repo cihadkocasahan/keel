@@ -1,0 +1,156 @@
+// harness.test.mjs — Installed CLI / Harness katmanı testleri (thin, attached, migrate, detach, workspaces).
+import { describe, it, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const KEEL_ROOT = path.resolve(__dirname, '..');
+const KEEL_CLI = path.join(KEEL_ROOT, 'scripts', 'keel.mjs');
+
+const tmpRoot = mkdtempSync(path.join(os.tmpdir(), 'keel-harness-test-'));
+const stateDir = path.join(tmpRoot, 'state-home');
+after(() => { try { rmSync(tmpRoot, { recursive: true, force: true }); } catch {} });
+
+function runKeel(args, { cwd = KEEL_ROOT, env = {} } = {}) {
+  return spawnSync(process.execPath, [KEEL_CLI, ...args], {
+    cwd,
+    encoding: 'utf8',
+    env: { ...process.env, KEEL_STATE_DIR: stateDir, ...env },
+    windowsHide: true,
+  });
+}
+
+function initGitRepo(dir) {
+  mkdirSync(dir, { recursive: true });
+  spawnSync('git', ['-C', dir, 'init', '-b', 'develop'], { encoding: 'utf8' });
+  spawnSync('git', ['-C', dir, 'config', 'user.name', 'Test User'], { encoding: 'utf8' });
+  spawnSync('git', ['-C', dir, 'config', 'user.email', 'test@example.com'], { encoding: 'utf8' });
+  writeFileSync(path.join(dir, 'README.md'), '# Demo\n', 'utf8');
+  spawnSync('git', ['-C', dir, 'add', '.'], { encoding: 'utf8' });
+  spawnSync('git', ['-C', dir, 'commit', '-m', 'init'], { encoding: 'utf8' });
+}
+
+describe('Keel Harness (thin & attached)', () => {
+  it('thin mode: keeps only keel.json, short AGENTS.md, CONTEXT.md in repo; puts all process state in KEEL_STATE_DIR', () => {
+    const proj = path.join(tmpRoot, 'thin-app');
+    initGitRepo(proj);
+
+    const att = runKeel(['attach', proj, '--name', 'Thin App', '--json']);
+    assert.equal(att.status, 0, att.stderr + att.stdout);
+    const info = JSON.parse(att.stdout);
+    assert.equal(info.mode, 'thin');
+    assert.ok(existsSync(path.join(proj, 'keel.json')));
+    assert.ok(existsSync(path.join(proj, 'AGENTS.md')));
+    assert.ok(existsSync(path.join(proj, 'CONTEXT.md')));
+    assert.ok(!existsSync(path.join(proj, '.agents')), 'thin projede .agents klasörü olmamalı');
+    assert.ok(!existsSync(path.join(proj, '.agentwork')), 'thin projede .agentwork klasörü olmamalı');
+    assert.ok(existsSync(path.join(proj, '.git', 'hooks', 'pre-commit')));
+
+    // Komutlar hedef klasör içinden doğrudan kurulu motorla çalışır
+    const qAdd = runKeel(['queue', 'add', 'İlk özellik', '--p', 'P1'], { cwd: proj });
+    assert.equal(qAdd.status, 0, qAdd.stderr + qAdd.stdout);
+    assert.ok(!existsSync(path.join(proj, '.agents', 'queue.md')), 'queue.md repoya yazılmamalı');
+    assert.ok(existsSync(path.join(info.stateRoot, '.agents', 'queue.md')), 'queue.md stateRoot içinde olmalı');
+
+    const iAdd = runKeel([
+      'instruction', 'add',
+      '--said', 'test et',
+      '--understood', 'harness testi',
+      '--plan', 'queue ve verify',
+      '--done-when', 'hepsi yeşil',
+    ], { cwd: proj });
+    assert.equal(iAdd.status, 0, iAdd.stderr + iAdd.stdout);
+    assert.ok(existsSync(path.join(info.stateRoot, '.agents', 'instructions.md')));
+
+    const openRes = runKeel(['open', '--task', 'ilk görev', '--json'], { cwd: proj });
+    assert.equal(openRes.status, 0, openRes.stderr + openRes.stdout);
+    const openJson = JSON.parse(openRes.stdout);
+    assert.equal(openJson.verify.fail, 0);
+    assert.ok(openJson.skills.total > 0, 'kurulu motordan çekirdek skill keşfedilmeli');
+
+    const verRes = runKeel(['verify'], { cwd: proj });
+    assert.equal(verRes.status, 0, verRes.stderr + verRes.stdout);
+  });
+
+  it('attached mode (zero-footprint): writes ZERO files to project repo while running full Keel workflow', () => {
+    const proj = path.join(tmpRoot, 'attached-app');
+    initGitRepo(proj);
+
+    const att = runKeel(['attach', proj, '--mode', 'attached', '--name', 'Zero Footprint App', '--json']);
+    assert.equal(att.status, 0, att.stderr + att.stdout);
+    const info = JSON.parse(att.stdout);
+    assert.equal(info.mode, 'attached');
+    assert.deepEqual(info.written, []);
+
+    // Git status tamamen temiz olmalı
+    const gs = spawnSync('git', ['-C', proj, 'status', '--porcelain'], { encoding: 'utf8' });
+    assert.equal(gs.stdout.trim(), '', 'attached projede git status tamamen boş olmalı');
+
+    const qAdd = runKeel(['queue', 'add', 'Sıfır iz görev', '--p', 'P0'], { cwd: proj });
+    assert.equal(qAdd.status, 0, qAdd.stderr + qAdd.stdout);
+
+    const verRes = runKeel(['verify'], { cwd: proj });
+    assert.equal(verRes.status, 0, verRes.stderr + verRes.stdout);
+
+    const gsAfter = spawnSync('git', ['-C', proj, 'status', '--porcelain'], { encoding: 'utf8' });
+    assert.equal(gsAfter.stdout.trim(), '', 'komutlar sonrası da git status boş kalmalı');
+
+    // workspaces list & detach
+    const wsRes = runKeel(['workspaces', '--json']);
+    assert.equal(wsRes.status, 0);
+    const wsList = JSON.parse(wsRes.stdout);
+    assert.ok(wsList.some((w) => w.id === info.id && w.mode === 'attached'));
+
+    const det = runKeel(['detach', proj, '--purge-state', '--json']);
+    assert.equal(det.status, 0, det.stderr + det.stdout);
+    assert.ok(!existsSync(info.stateRoot));
+  });
+
+  it('migrate: converts legacy lite project to thin without losing queue, instructions, or custom skills', () => {
+    const proj = path.join(tmpRoot, 'legacy-lite');
+    const init = runKeel(['init', 'Legacy Lite', '--path', proj, '--stack', 'ts', '--git']);
+    assert.equal(init.status, 0, init.stderr + init.stdout);
+
+    // Süreç verileri + projeye özel skill ekle
+    runKeel(['queue', 'add', 'Eski projeden kalan iş', '--p', 'P1'], { cwd: proj });
+    runKeel([
+      'instruction', 'add',
+      '--said', 'eski talimat',
+      '--understood', 'korunacak',
+      '--plan', 'migrate',
+      '--done-when', 'taşındı',
+    ], { cwd: proj });
+    mkdirSync(path.join(proj, 'skills', 'custom-project-skill'), { recursive: true });
+    writeFileSync(path.join(proj, 'skills', 'custom-project-skill', 'SKILL.md'), '---\nname: custom-project-skill\ndescription: Project specific skill\n---\n', 'utf8');
+
+    // Dry-run hiçbir şeyi bozmamalı
+    const dry = runKeel(['attach', proj, '--migrate', '--dry-run', '--json']);
+    assert.equal(dry.status, 0, dry.stderr + dry.stdout);
+    assert.ok(existsSync(path.join(proj, '.agents', 'bin', 'keel.mjs')));
+
+    // Gerçek geçiş
+    const mig = runKeel(['attach', proj, '--migrate', '--allow-dirty', '--json']);
+    assert.equal(mig.status, 0, mig.stderr + mig.stdout);
+    const info = JSON.parse(mig.stdout);
+
+    assert.ok(existsSync(path.join(proj, 'keel.json')));
+    assert.ok(!existsSync(path.join(proj, 'agent.config.json')));
+    assert.ok(!existsSync(path.join(proj, '.agents', 'bin')), 'eski motor dosyaları temizlenmeli');
+    assert.ok(!existsSync(path.join(proj, '.githooks')), 'eski .githooks temizlenmeli');
+    assert.ok(existsSync(path.join(proj, 'skills', 'custom-project-skill', 'SKILL.md')), 'projeye özel skill korunmalı');
+
+    // Taşınan queue & instruction okunabilmeli
+    const qList = runKeel(['queue', 'list'], { cwd: proj });
+    assert.equal(qList.status, 0, qList.stderr + qList.stdout);
+    assert.match(qList.stdout, /Eski projeden kalan iş/);
+
+    const iList = runKeel(['instruction', 'list'], { cwd: proj });
+    assert.equal(iList.status, 0, iList.stderr + iList.stdout);
+    assert.match(iList.stdout, /korunacak/);
+    assert.doesNotMatch(iList.stdout, /henüz yok/);
+  });
+});

@@ -288,6 +288,22 @@ node scripts/keel.mjs install --list             # kurulu araçlar
 node scripts/keel.mjs uninstall                  # geri al
 ```
 
+### Harness / CLI kipi (`thin` ve `attached`, ADR 0053)
+
+Motor dosyalarını hedef projenin Git reposuna kopyalamadan yönetmek için Keel'i yerel paket olarak kurup projeleri dışarıdan bağlayabilirsin:
+
+```bash
+npm pack && npm install -g ./keel-kit-<sürüm>.tgz   # kurulu motor (geliştirme deposundan bağımsız)
+keel attach <proje>                                  # thin kipi (varsayılan: keel.json + kısa AGENTS.md + CONTEXT.md)
+keel attach <proje> --mode attached                  # sıfır-iz kipi (projeye tek dosya yazılmaz)
+keel attach <isletme> --pack ops-generic             # yazılım dışı işletme klasörü (vcs: none, Git gerekmez)
+keel pack init "<Ad>" --domain <alan> --vcs none     # sektöre özel dış Domain Pack üret
+keel attach <eski-proje> --migrate --dry-run         # eski lite/full projeden kayıpsız geçiş önizlemesi
+keel workspaces                                      # makinedeki tüm bağlı workspace'ler
+```
+
+Süreç kayıtları (`queue`, `instructions`, `lessons`, `sessions`, `chats`, `graph`) `~/.keel/workspaces/<id>/` altında tutulur. Ayrıntılı 4 katmanlı topoloji, iş akışları ve özellik eşlemesi: [Harness Çalışma Zamanı](docs/harness-runtime.md).
+
 Kaydedilenler: yapılandırma (`%APPDATA%\keel\config.json` / `~/.config/keel/config.json`), `KEEL_HOME` ortam değişkeni, araçların kullanıcı skill klasörüne `project-bootstrap` + `keel-kurulum`, `~/.local/bin` altına `keel` ve `Keel` komutu (Windows'ta PowerShell, cmd ve Git Bash'te çalışır; klasör PATH'te değilse kurulum söyler).
 
 **Hangi araç nasıl yapılandırılır:**

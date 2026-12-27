@@ -14,6 +14,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import path from 'node:path';
 import { isKeelRoot } from './util.mjs';
 import { readLock } from './lock.mjs';
+import { stateRootFor } from './harness.mjs';
 
 export const TOOLBOX_PATH = '.agents/toolbox.json';
 const read = (p) => readFileSync(p, 'utf8').replace(/^﻿/, '');
@@ -31,7 +32,7 @@ export function binOf(root) {
 }
 
 export function readToolbox(root) {
-  const p = path.join(root, TOOLBOX_PATH);
+  const p = path.join(stateRootFor(root), TOOLBOX_PATH);
   if (!existsSync(p)) return { schema: 1, tools: [] };
   try {
     const j = JSON.parse(read(p));
@@ -42,7 +43,7 @@ export function readToolbox(root) {
 }
 
 function writeToolbox(root, tb) {
-  const p = path.join(root, TOOLBOX_PATH);
+  const p = path.join(stateRootFor(root), TOOLBOX_PATH);
   mkdirSync(path.dirname(p), { recursive: true });
   const { invalid, ...rest } = tb;
   rest.tools = [...rest.tools].sort((a, b) => a.name.localeCompare(b.name));

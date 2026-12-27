@@ -10,12 +10,13 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { readStrategy, STRATEGIES } from './branch.mjs';
 import { baseFor, closingRecordFindings, talimatFindings, workFindings, workIds } from './work-unit.mjs';
+import { cardFor } from './harness.mjs';
 
 export const WORK_TYPES = ['feat', 'fix', 'refactor', 'perf'];
 
 export function sdlcSettings(root) {
   try {
-    const card = JSON.parse(readFileSync(path.join(root, 'agent.config.json'), 'utf8').replace(/^﻿/, ''));
+    const card = cardFor(root);
     return { enforce: card?.sdlc?.enforce === true };
   } catch { return { enforce: false }; }
 }

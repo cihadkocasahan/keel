@@ -1,0 +1,4 @@
+# ops-generic makine denetim kuralları (TAB ile ayrık)
+O01	FAIL	placeholders	.		Üretilmiş dokümanda çözülmemiş placeholder kaldı.
+O02	FAIL	required-blocks	.		Zorunlu (@required:true) bölüm boş kaldı.
+O03	FAIL	encoding	.		Metin dosyasında kodlama bozulması var.
