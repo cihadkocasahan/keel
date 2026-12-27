@@ -126,7 +126,7 @@ test('yerel depo ayrımı ve belge açığı', () => {
   assert.equal(userDocGap(keel, ['src/a.js'], 'fix: a'), '');
   assert.match(userDocGap(keel, ['src/a.js', 'CHANGELOG.md'], 'feat: a'), /README/);
   assert.equal(userDocGap(keel, ['src/a.js', 'docs/calisma-duzeni.md'], 'feat: a'), '');
-  assert.match(userDocGap(keel, ['src/a.js', 'README.md'], 'feat: a'), /README\.en\.md/);
+  assert.match(userDocGap(keel, ['src/a.js', 'README.md'], 'feat: a'), /README\.tr\.md/);
   assert.equal(userDocGap(keel, ['tests/a.test.js'], 'feat: a'), '');
 });
 
@@ -140,7 +140,7 @@ test('paylaşım taraması: proje adı, e-posta, kullanıcı klasörü; genel ö
 
 test('Keel’de README komutları gerçek; her adım kendi düzeyini söyler', () => {
   const src = readFileSync(path.join(keel, 'scripts/keel.mjs'), 'utf8');
-  for (const f of ['README.md', 'README.en.md', 'docs/calisma-duzeni.md']) {
+  for (const f of ['README.md', 'README.tr.md', 'docs/calisma-duzeni.md']) {
     for (const m of readFileSync(path.join(keel, f), 'utf8').matchAll(/keel\.mjs ([a-z][\w-]*)/g)) assert.match(src, new RegExp(`['\\s]${m[1]}'?: |^  ${m[1]} `, 'm'), `${f}: ${m[1]}`);
   }
   assert.ok(steps(keel).every((s) => ['kapi', 'uyari', 'beyan', 'kapali'].includes(s.seviye)));

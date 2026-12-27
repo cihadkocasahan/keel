@@ -1,46 +1,50 @@
-# mcp/ — Keel'in MCP yüzeyi
+# mcp/ — Keel MCP Surface
 
-Salt-okunur adaptör: araçlar `scripts/*.ps1` komutlarını çağırır, kendi mantığını taşımaz (ADR 0013).
-Scriptler tek kaynaktır; MCP yalnız gözlem ve ölçüm sağlar.
+Thin stdio MCP adapter over `node scripts/keel.mjs` (ADR 0013, ADR 0015).
+`scripts/keel.mjs` is the single source of truth; the MCP server delegates all commands to it and carries no duplicate business logic.
 
-## Çalıştırma
+## Running
 
-```powershell
+```bash
 node mcp/keel-server.mjs        # stdio, newline-delimited JSON-RPC
 ```
 
-## Araçlar
+## Tools
 
-| Araç | Ne döner |
-|---|---|
-| `keel_status` | sürüm + şablon/şema/skill/ekip/komut/kopya sayıları (JSON) |
-| `keel_verify` | `verify -Strict` çıkış kodu + son satırlar |
-| `keel_index_check` | `INDEX.md` güncel mi (0/1) |
-| `keel_skills` | skill listesi: ad, tür (`component`/`capability`), açıklama |
-| `keel_teams` | ekip listesi + açıklamalar |
-| `keel_bootstrap` | platform izleri + yapı öğelerinin var/yok durumu |
-| `keel_init_project` | **yazma** — yeni proje (`confirm:true`), sonra projede `verify -Strict` |
-| `keel_sync` | **yazma** — Keel'i kopyalara taşır (`confirm:true`) |
-| `keel_index` | **yazma** — `INDEX.md` üretir (`confirm:true`), sonra `-Check` |
+| Tool | Mode | Returns |
+|---|---|---|
+| `keel_status` | read-only | Version + template/schema/skill/team/command/copy counts (JSON) |
+| `keel_verify` | read-only | `verify --strict` exit code + tail lines |
+| `keel_index_check` | read-only | Whether `INDEX.md` is up to date (`0`/`1`) |
+| `keel_skills` | read-only | Skill catalog: `name`, `kind` (`component`/`capability`), `description` |
+| `keel_teams` | read-only | Team catalog + descriptions |
+| `keel_open` | read-only | Session opening report (`open [--task <text>]`) |
+| `keel_queue` | read-only | Active work item and prioritized queue (`queue list [--json]`) |
+| `keel_step_check` | read-only | Step, selection, and evidence compliance (`step check`) |
+| `keel_bootstrap` | read-only | Platform markers + structure presence check |
+| `keel_workflow_status` | read-only | Lists or inspects workflow runs (`scripts/workflow.mjs`) |
+| `keel_init_project` | **write** | Scaffolds a new project under `projects/` (`confirm: true`), then runs `verify --strict` |
+| `keel_sync` | **write** | Syncs Keel to project/keel copies (`confirm: true`) |
+| `keel_index` | **write** | Regenerates `INDEX.md` (`confirm: true`), then runs `index --check` |
 
-## Kaynaklar
+## Resources
 
-`Keel://AGENTS.md` · `Keel://CONTEXT.md` · `Keel://INDEX.md` · `Keel://skills.rules`
+`keel://AGENTS.md` · `keel://CONTEXT.md` · `keel://INDEX.md` · `keel://skills.rules`
 
-## İstemci yapılandırması
+## Client Configuration
 
-Claude Code — proje kökünde `.mcp.json`:
+Claude Code — `.mcp.json` at project root:
 
 ```json
-{ "mcpServers": { "Keel": { "command": "node", "args": ["mcp/keel-server.mjs"] } } }
+{ "mcpServers": { "keel": { "command": "node", "args": ["mcp/keel-server.mjs"] } } }
 ```
 
-Zed — `settings.json` (şema sürüme göre değişebilir):
+Zed — `settings.json`:
 
 ```json
 {
   "context_servers": {
-    "Keel": { "command": { "path": "node", "args": ["mcp/keel-server.mjs"], "env": {} } }
+    "keel": { "command": { "path": "node", "args": ["mcp/keel-server.mjs"], "env": {} } }
   }
 }
 ```
@@ -48,30 +52,24 @@ Zed — `settings.json` (şema sürüme göre değişebilir):
 Codex — `~/.codex/config.toml`:
 
 ```toml
-[mcp_servers.Keel]
+[mcp_servers.keel]
 command = "node"
 args = ["mcp/keel-server.mjs"]
 ```
 
-## Kopyalarda
+## In Project Copies
 
-`mcp/` Keel-malıdır: `sync-keel` her proje/Keel kopyasına `mcp/keel-server.mjs` dosyasını taşır.
-Yani proje klasörü tek başına açıldığında da sunucu dosyası oradadır; eksik olan tek şey istemci yapılandırmasıdır.
+`mcp/` is Keel-owned: `sync` and `init --profile full` carry `mcp/keel-server.mjs` into full copies.
+Clients do not auto-discover `mcp/`; add one client configuration entry above. Without MCP, agents call `node scripts/keel.mjs` directly with identical behavior.
 
-## İstemci kendisi tanımlamaz
+## Safety Boundary
 
-Hiçbir istemci `mcp/` klasörünü kendiliğinden keşfetmez; her istemciye bir satır yapılandırma gerekir (yukarıdaki örnekler).
-MCP yoksa Keel yine çalışır: ajan `scripts/*.ps1` komutlarını doğrudan çağırır; MCP yalnız standart yüzey ve ölçüm sağlar.
+Write tools produce **no side effects** without `confirm: true`; every write is logged to `docs/team/mcp-ledger.json` (local, gitignored).
+`keel_init_project` only writes under `projects/`; paths escaping `projects/` are rejected (ADR 0014).
 
-## Sınır
+## Protocol Versions
 
-Yazma araçları `confirm: true` olmadan **yan etki üretmez**; her yazma `docs/team/mcp-ledger.json`'a (yerel, gitignore) kaydedilir.
-`keel_init_project` yalnız `projects/` altına yazar; dışına çıkan yol reddedilir.
-Yine de onay akışı istemcide ajan tarafından alınmalı — `confirm` sunucu tarafında asgari garantidir (ADR 0014).
+- **`2026-07-28`:** Stateless request/response — no handshake; client starts with `server/discover` and sends `io.modelcontextprotocol/protocolVersion` and `clientCapabilities` in `_meta`. Unknown versions return `-32022` with the supported list.
+- **`2024-11-05`:** Legacy `initialize` handshake remains supported.
 
-## Protokol sürümleri
-
-- **2026-07-28:** el sıkışma yok; istemci `server/discover` ile başlar, her istek `_meta` içinde sürümünü ve yeteneğini taşır. Bilinmeyen sürüme `-32022` ve desteklenen liste döner.
-- **2024-11-05:** `initialize` ile bağlanan eski istemciler aynı biçimde çalışır.
-
-Test: `tests/mcp-protocol.test.mjs`.
+Tests: `tests/mcp-protocol.test.mjs` and `tests/mcp-smoke.mjs`.

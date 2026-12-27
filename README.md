@@ -5,307 +5,311 @@
 <h1 align="center">Keel</h1>
 
 <p align="center">
-  <b>Yapay zekâ ajanlarıyla yürüyen projeler için hazır çalışma düzeni.</b><br>
-  Ajan kaldığı yeri bilir, adım atlamaz, işi kanıtıyla bitirir; karar sende kalır.
+  <b>A ready-made way of working for projects built with AI agents.</b><br>
+  The agent knows where it left off, skips no step and finishes with proof; decisions stay with you.
 </p>
 
 <p align="center">
-  <a href="README.en.md">English</a> ·
+  <b>English</b> ·
+  <a href="README.tr.md">Türkçe</a> ·
   <a href="LICENSE">MIT</a> ·
   Node.js ≥ 18
 </p>
 
 ---
 
-## Keel nedir?
+## What is Keel?
 
-Keel, projenin içine kurulan bir **Keel**: kurallar, şablonlar, kontrol listeleri ve bunları uygulatan komutlar. Claude Code, Codex, Kiro, Devin, Cursor gibi hangi ajanı kullanırsan kullan, hepsi aynı düzeni okur; proje bir ajandan diğerine geçince iş baştan anlatılmaz.
+Keel is a **Keel** you install into a project: rules, templates, checklists and the commands that enforce them. Whichever agent you use (Claude Code, Codex, Kiro, Devin, Cursor), it reads the same setup, so work does not have to be explained again when a project moves from one agent to another.
 
-Sen ne istediğini söylersin. Keel ajana nerede kaldığını, ne yapması gerektiğini ve neyin eksik olduğunu gösterir; test, belge ya da onay eksikse kaydı durdurur.
+You say what you want. Keel shows the agent where things stand, what to do next and what is missing, and it stops the commit when a test, a document or an approval is missing.
 
-Kurduğun her proje bu düzeni miras alır, kendi ihtiyacına uyarlar ve Keel yenilendikçe tek komutla güncellenir. Keel'in kendisi de aynı kurallarla geliştirilir.
+Every project you create inherits this setup, adapts it to its own needs and is updated with one command when the Keel improves. Keel itself is developed under the same rules.
 
-## Neden var?
+## Why does it exist?
 
-Yapay zekâ ajanları hızlı kod yazar ama unutur, atlar ve "bitti" demeyi sever. Keel bunları önlemek için var:
+AI agents write code quickly, but they forget, skip steps and like to say "done". Keel exists to prevent that:
 
-| Yaşanan sorun | Keel ne yapar? |
+| What goes wrong | What Keel does |
 |---|---|
-| Yeni sohbet, dün ne yapıldığını bilmez | Durumu ve sıradaki işi projede saklar, başlarken gösterir |
-| Ajan isteği yanlış anlar, sonradan fark edilir | Ne istediğini ve ne anladığını baştan yazdırır |
-| Test koşmadan "bitti" der | Başarılı test sonucu yoksa kodu kaydettirmez |
-| Kod değişir, belge eski kalır | Yeni özelliği belgesi olmadan geçirmez |
-| Sormadan sürüm çıkarır | Sürüm için senin onayını ister |
-| Her projede düzen baştan kurulur | Aynı düzeni tek komutla kurar ve günceller |
+| A new chat does not know what happened yesterday | Keeps the status and the next task in the project and shows them at the start |
+| The agent misreads a request and nobody notices | Has it write down what you asked and what it understood first |
+| It says "done" without running tests | Does not let code be committed without a passing test result |
+| Code changes, docs stay old | Does not let a new feature through without its docs |
+| It releases without asking | Requires your approval for a release |
+| Every project starts its rules from scratch | Installs and updates the same setup with one command |
 
-## Keel'e iki açıdan bak
+## Two views of Keel
 
-Keel'i anlamak için iki soru yeter. Cevapları birbirini tamamlar:
+Two questions are enough to understand Keel, and their answers complete each other:
 
-| Açı | Soru | Cevap |
+| View | Question | Answer |
 |---|---|---|
-| [Hiyerarşik topoloji](#topoloji) | Ne nerede durur, kim kime bağlıdır? | Keel → bilgisayar → proje → oturum → iş |
-| [İşlem akışı](#akis) | Bir istek nasıl işe, iş nasıl sürüme dönüşür? | Açılış → plan → yapım → commit → kapanış → sürüm |
+| [Hierarchical topology](#1-hierarchical-topology) | What sits where, and what depends on what? | Keel → computer → project → session → work |
+| [Process flow](#2-process-flow) | How does a request become work, and work a release? | Open → plan → build → commit → close → release |
 
-Topoloji düzenin **yerini**, akış o yerde olan **hareketi** gösterir. İkisinin birleştiği tablo [aşağıda](#kesisim).
+The topology shows the **places**, the flow shows the **movement** through them. The table that joins them is [below](#where-the-two-views-meet).
 
-<a id="topoloji"></a>
+## 1. Hierarchical topology
 
-## 1. Hiyerarşik topoloji
+![The Keel is installed on a computer and copied into projects; each project has sessions, each session has work](assets/topoloji.en.svg)
 
-![Keel bilgisayara kurulur, projelere kopyalanır; her projede oturumlar, her oturumda işler vardır](assets/topoloji.svg)
-
-| Basamak | Ne taşır | Üstüyle bağı |
+| Level | What it holds | Link to the level above |
 |---|---|---|
-| **1.&nbsp;Keel** | Kuralların, şablonların, skill'lerin ve komutların aslı | En üst: değişiklik önce burada yapılır |
-| **2.&nbsp;Bilgisayar** | `keel` komutu, ajan araçlarının ortak skill'leri, commit kimliğin | `install` Keel'den kurar |
-| **3.&nbsp;Proje** | Keel'in kendi kopyası, projenin kodu, durumu ve kararları | `init` kurar, `upgrade` yeniler |
-| **4.&nbsp;Oturum** | Bir ajanın üstlendiği dosyalar; paralel çalışırken ayrı dal ve klasör | Kaydı projede durur, işi `develop` gibi iş dalına döner |
-| **5.&nbsp;İş** | Yazılı istek, sıradaki iş ve ona bağlı commit'ler | Her commit bir isteğe bağlanır |
+| **1.&nbsp;Keel** | The originals of the rules, templates, skills and commands | The top: changes are made here first |
+| **2.&nbsp;Computer** | The `keel` command, skills shared by agent tools, your commit identity | `install` sets it up from the Keel |
+| **3.&nbsp;Project** | Its own copy of the Keel, plus its code, status and decisions | `init` creates it, `upgrade` refreshes it |
+| **4.&nbsp;Session** | The files one agent has claimed; a separate branch and folder when working in parallel | Recorded in the project, merged back into the work branch such as `develop` |
+| **5.&nbsp;Work** | The written request, the queued item and the commits linked to them | Every commit links to a request |
 
-**Projenin içinde üç sahip vardır.** Yükseltme bu ayrım sayesinde senin yazdığını ezmez:
+**A project has three owners.** This is why an upgrade does not overwrite what you wrote:
 
-| Sahip | Dosyalar | Yükseltmede ne olur |
+| Owner | Files | What an upgrade does |
 |---|---|---|
-| Keel | `.agents/bin/`, Keel skill'leri, git hook'ları | Yenilenir; elle değiştirdiysen eski hâli arşive kalkar (en fazla son 3 yükseltme arşivi tutulur, el değmemiş kalkan dosyalar doğrudan silinir) |
-| Ortak | `AGENTS.md` içindeki Keel bloğu | Yalnız blok yenilenir, çevresindeki metin kalır |
-| Proje | Kod, `CONTEXT.md`, `docs/`, istek defteri, iş sırası | Dokunulmaz |
+| Keel | `.agents/bin/`, Keel skills, git hooks | Refreshes them; if you edited one, your version is archived (keeps at most the last 3 upgrade archives; unmodified retired files are removed directly) |
+| Shared | The Keel block inside `AGENTS.md` | Refreshes only the block, keeps the text around it |
+| Project | Code, `CONTEXT.md`, `docs/`, request ledger, work queue | Leaves them alone |
 
-**Yön kuralları:**
+**Direction rules:**
 
-- **Kural yukarıdan aşağı iner.** Ortak bir kusur projede değil Keel'de düzeltilir, sonra projelere taşınır.
-- **Karar aşağıdan yukarı kazanır.** Senin mesajın her dosyanın üstündedir; dosyalar arasında çalışılan klasöre en yakın `AGENTS.md` geçerlidir.
-- **Proje kendi başına ayakta durur.** Keel'in kopyası içinde olduğu için Keel klasörü olmadan da denetlenir ve commit atılır.
-- **Keel kendini çoğaltabilir.** `new-keel` ile kendi projelerini üreten bir alt Keel çıkar; Keel'in kendisi de aynı kurallarla geliştirilir.
+- **Rules flow down.** A shared defect is fixed in the Keel, not in a project, and then carried to the projects.
+- **Decisions win from the bottom up.** Your message outranks every file; among files, the `AGENTS.md` closest to the working folder applies.
+- **A project stands on its own.** It carries its own copy of the Keel, so checks and commits work without the Keel folder.
+- **The Keel can multiply.** `new-keel` creates a child Keel that produces its own projects, and Keel itself is developed under the same rules.
 
-<a id="akis"></a>
+## 2. Process flow
 
-## 2. İşlem akışı
+![Six steps from opening to release, with what you, the agent and Keel do in each](assets/islem-akisi.en.svg)
 
-![Açılıştan sürüme altı adım; her adımda senin, ajanın ve Keel'in yaptığı iş](assets/islem-akisi.svg)
-
-| Adım | Ne olur | Komut |
+| Step | What happens | Command |
 |---|---|---|
-| **1.&nbsp;Açılış** | Ajan durumu, yarım kalan işi ve eksikleri okur | `keel session open --task "<istek>"` |
-| **2.&nbsp;Plan** | Ne istediğin ve ne anlaşıldığı yazılır, iş sıraya girer | `keel.mjs instruction add` · `queue add` · `queue start` |
-| **3.&nbsp;Yapım** | Kod, test ve belge birlikte değişir; test kanıt bırakarak koşar | `keel.mjs step run -- <test>` |
-| **4.&nbsp;Commit** | Bütün kapılar bir kerede denetlenir, eksik varsa commit atılmaz | `keel.mjs checkpoint` |
-| **5.&nbsp;Kapanış** | İstek kapatılır, durum ve devir notu yazılır, iş dalı yerel depoya gider | `keel.mjs close` |
-| **6.&nbsp;Sürüm** | Numara önerilir; onayınla `master`'a birleşir ve etiketlenir | `keel.mjs release` · `sprint close <NNN>` |
+| **1.&nbsp;Open** | The agent reads the status, unfinished work and gaps | `keel session open --task "<request>"` |
+| **2.&nbsp;Plan** | What you asked and what was understood are written down, and the work is queued | `keel.mjs instruction add` · `queue add` · `queue start` |
+| **3.&nbsp;Build** | Code, tests and docs change together; the test run leaves evidence | `keel.mjs step run -- <test>` |
+| **4.&nbsp;Commit** | All gates are checked at once; nothing is committed while something is missing | `keel.mjs checkpoint` |
+| **5.&nbsp;Close** | The request is closed, status and handoff are written, the work branch goes to the local remote | `keel.mjs close` |
+| **6.&nbsp;Release** | A version is proposed; with your approval it is merged into `master` and tagged | `keel.mjs release` · `sprint close <NNN>` |
 
-Commit adımından geçmeyen iş yapıma döner. Küçük iş plan adımını gerekçeyle atlayabilir, ama en çok 100 kod satırında. İlk beş adım her iş için, sürüm adımı yalnız yayımlarken çalışır.
+Work that fails step 4 returns to step 3. Small work may skip step 2 with a stated reason, up to 100 lines of code. Steps 1–5 run for every piece of work, step 6 only when you publish.
 
-Üç şey hep senindir: geri alınamaz işlemler, internetteki depoya gönderim ve sürüm onayı.
+Three things are always yours: irreversible actions, pushing to a remote on the internet, and approving a release.
 
-<a id="kesisim"></a>
+## Where the two views meet
 
-## İki açı nerede birleşir
+Each step of the flow runs at a level of the topology, leaves a lasting record there and stops when something is missing:
 
-Akışın her adımı topolojinin bir basamağında çalışır, orada kalıcı bir iz bırakır ve eksikse durur:
-
-| Adım | Basamak | Bıraktığı iz | Eksikse ne durur |
+| Step | Level | Record it leaves | What stops if it is missing |
 |---|---|---|---|
-| Açılış | Oturum | Açılış kaydı | Son 24 saatte açılış yoksa commit |
-| Plan | İş | `.agents/instructions.md`, `.agents/queue.md` | Yazılı isteğe bağlanmayan commit |
-| Yapım | İş | Test sonucu, değişen belge | Testi ya da belgesi eksik commit |
-| Commit | Proje | İsteğe ve işe bağlı commit, `CHANGELOG.md` | Gizli anahtar, ajan kimliği ya da sürüm dalında günlük iş içeren commit |
-| Kapanış | Oturum → proje | `CONTEXT.md`, `docs/handoff.md`, sohbet özeti | Açık isteği olan kapanış; uzaktaki işi ezecek ya da gizli anahtar taşıyan push |
-| Sürüm | Proje | Onay kaydı, etiket, `.agents/archive/<sürüm>/` | Onayı, testi ya da gereken incelemesi olmayan sürüm |
-| Yükseltme | Keel → proje | `.agents/keel.lock.json`, eski dosyaların arşivi | Kaydedilmemiş değişikliğin üstüne yazacak yükseltme |
+| Open | Session | Opening record | A commit with no opening report in the last 24 hours |
+| Plan | Work | `.agents/instructions.md`, `.agents/queue.md` | A commit not linked to a written request |
+| Build | Work | Test result, updated docs | A commit without its test or docs |
+| Commit | Project | A commit linked to its request and work item, `CHANGELOG.md` | A commit with a secret key, an agent identity, or daily work on the release branch |
+| Close | Session → project | `CONTEXT.md`, `docs/handoff.md`, chat summary | Closing with an open request; a push that overwrites remote work or carries a secret key |
+| Release | Project | Approval record, tag, `.agents/archive/<version>/` | A release without approval, tests or a required review |
+| Upgrade | Keel → project | `.agents/keel.lock.json`, archive of old files | An upgrade that would write over uncommitted changes |
 
-Bu yüzden yeni bir sohbet ya da başka bir ajan kaldığı yeri bulur: bilgi sohbette değil, basamağındaki dosyadadır.
+That is why a new chat or another agent can pick up where things stopped: the information is in a file at its level, not in the conversation.
 
-Keel bir ajan ya da yapay zekâ modeli değildir; kullandığın aracın yanında duran dosya ve komutlardır. Ajanın seni doğru anladığını ya da testin yeterli olduğunu ölçemez. Sınırlar ve kapıların tam listesi: [Çalışma düzeni](docs/calisma-duzeni.md).
+Keel is not an agent or an AI model. It is a set of files and commands next to the tool you already use. It cannot tell whether the agent understood you or whether the tests are sufficient. The limits and the full gate list are in the [working guide](docs/calisma-duzeni.md) (Turkish).
 
-<a id="karar-matrisi"></a>
+<a id="decision-matrix"></a>
 
-## Karar matrisi
+## Decision matrix
 
-Üçüncü bakış açısı: "durum → karar → komut". Ajanın ne yapacağı sorusunu tek tabloda cevaplar:
+The third view: "state → decision → command". It answers the agent's "what do I do now" question in a single table:
 
-| Durum | Karar | Komut / skill |
+| State | Decision | Command / skill |
 |---|---|---|
-| Doğrulama kırmızı (`verify` FAIL) | Önce kök neden, sonra düzeltme; semptomu susturma | `audit-triage` |
-| Kod/kontrat değişti, adım bitti | Test kanıtı ve belge aynı commit'te | `step run -- <test>` → `checkpoint` |
-| Araya ayrı istek girdi | Aktif iş bitmeden geçilmez; sıraya yazılır | `queue add` → bitince `queue done` |
-| Hata Keel kaynaklı, projede görünüyor | Keel'i kökünde düzelt, projeye taşıma ile geçir | `sync` / `upgrade <proje>` |
-| Mod, dal, paket, yetenek seçimi | Seçimi kimin verdiğiyle kaydet | `step approve <ad> --by user` |
-| Geri alınamaz işlem ya da kapsam değişikliği | Tek soru sor, onay al | kullanıcı |
-| Bilgi emin değil | Uydurma; `[?]` ile işaretle | `CONTEXT.md` açık sorular |
-| Oturum ya da iş bitiyor | Devir dosyaları, sohbet özeti, kapsam bırakma | `close` zinciri |
-| Sürüm isteniyor | Numarayı ajan önerir, kullanıcı onaylar | `release` |
-| Aynı ihtiyaç ikinci kez geldi | Geçici betik değil kalıcı araç | `toolbox new` |
-| Başka ajanla paralel çalışma | Kapsam kilidi almadan yazma | `session start --scope` |
+| Verification red (`verify` FAIL) | Root cause first, then fix; never silence the symptom | `audit-triage` |
+| Code/contract changed, step done | Test evidence and docs in the same commit | `step run -- <test>` → `checkpoint` |
+| A separate request came in | Never switch before the active job; queue it | `queue add` → `queue done` when finished |
+| Bug comes from the Keel, seen in a project | Fix at the Keel root, propagate via sync | `sync` / `upgrade <project>` |
+| Mode, branch, pack or capability choice | Record who made the choice | `step approve <name> --by user` |
+| Irreversible action or scope change | Ask one question, get approval | user |
+| Unsure about something | Don't guess; mark `[?]` | `CONTEXT.md` open questions |
+| Session or job ending | Handoff files, chat summary, release scope | `close` chain |
+| Release requested | Agent proposes the number, user approves | `release` |
+| Same need came up twice | Permanent tool, not a throwaway script | `toolbox new` |
+| Working in parallel with another agent | Don't write without a scope lock | `session start --scope` |
 
-## Nasıl görünür?
+## What does it look like?
 
-Ajan işe başlarken durumu ve sıradaki adımı okur. Görüntüler bir deneme projesinin gerçek çıktısıdır, bazı satırlar çıkarıldı:
+The agent reads the state and the next step before it starts. These images are real output from a trial project with some lines left out; the messages are in Turkish:
 
-![Açılış raporu](assets/ornek-acilis.svg)
+![Opening report](assets/ornek-acilis.svg)
 
-Belge eksikse commit durur ve ne yapılacağı yazılır:
+When the docs are missing, the commit stops and says what to do:
 
-![Belgesi eksik commit duruyor](assets/ornek-kapi.svg)
+![A commit stopped because its docs are missing](assets/ornek-kapi.svg)
 
-## Hızlı başlangıç
+## Getting Started
 
 ```bash
-# 1) Keel'i bilgisayara kur (bir kez; Node 18+, PowerShell gerekmez)
+# 1) Install the Keel on your machine (once; Node 18+, no PowerShell needed)
 node scripts/keel.mjs install --claude --codex
-#    yeni terminalde artık kısa komut da çalışır: keel session open
+#    a new terminal now also has the short command: keel session open
 
-# 2) Yeni proje aç — hafif (lite) profil
-node scripts/keel.mjs init "Sipariş Servisi" --path D:/projects/siparis-servisi --stack rust --git
+# 2) Open a new project — lite profile
+node scripts/keel.mjs init "Order Service" --path D:/projects/order-service --stack rust --git
 
-# 3) Proje klasöründe açılış raporunu al
-node .agents/bin/keel.mjs open --task "ilk iş"
+# 3) Get the opening report inside the project folder
+node .agents/bin/keel.mjs open --task "first task"
 ```
 
-Tek satır kurulum (Linux/macOS/Windows):
+One-line install (Linux/macOS/Windows):
 
 ```bash
 KEEL_KEEL_REPO=<git-url> curl -fsSL <raw-url>/install.sh | sh -s -- --all
 $env:KEEL_KEEL_REPO="<git-url>"; irm <raw-url>/install.ps1 | iex
 ```
 
-Detaylar: [Kurulum](#bilgisayara-kurulum) · [Komutlar](#komutlar)
+Details: [Installation](#installation) · [Commands](#commands)
 
-## İhtiyaca göre komut
+## Commands by need
 
-| İhtiyaç | Komut |
+| Need | Command |
 |---|---|
-| Yeni proje aç | `keel.mjs init "<Ad>" --path <klasör> --stack <stack> --git` |
-| Eski projeyi hizala | `keel.mjs align <klasör> --dry-run` → `--apply` |
-| Keel güncellemesini projelere taşı | `keel.mjs upgrade <proje> --dry-run` → uygula · `keel.mjs sync --external <proje>` |
-| Yeni skill / ekip üret | `keel.mjs new-skill "<Ad>"` · `keel.mjs new-team "<Ad>"` |
-| Yeni doküman şablonu tasarla | `keel.mjs new-template designer/briefs/<paket>.json` |
-| Yeni alt-Keel doğur | `keel.mjs new-keel "<Ad>"` |
-| Makine denetimi | `keel.mjs verify` → **0 FAIL** olmadan iş bitmez |
-| Oturumu aç / kapat | `keel.mjs open --task "<istek>"` · `keel.mjs close` |
-| İsteği ve anlaşılanı kaydet | `keel.mjs instruction add` · `correct` · `done` |
-| Hangi adım ya da seçim atlandı | `keel.mjs step list` · `step check` |
-| Testi kanıt bırakarak koş, kapılı commit at | `keel.mjs step run -- <test>` · `keel.mjs checkpoint` |
-| Skill, plugin, MCP, ekip, hook, izin, eval gibi ihtiyaçlara karar ver; ihtiyaç değişince yeniden sor | `keel.mjs capability list` · `decision` · `add` |
-| Kararları ve iş sırasını tut | `keel.mjs decision` · `queue` · `adr` |
-| Sohbetin özetini ve dökümünü sakla; Claude Code ve Codex'te döküm kendiliğinden yazılır | `keel.mjs chat save --name <konu>` |
-| Burası Keel mi ürün mü, hangi durumda, ne zaman yükseltildi | `keel.mjs identity` |
-| Hatadan çıkan dersi çözümüyle yaz | `keel.mjs lesson add` · `lesson check` |
-| Testleri yerel Linux konteynerinde dene (Docker isteğe bağlı) | `keel.mjs linux -- "<test>"` |
-| Doğru skill seçiliyor mu, MCP sunucusu cevap veriyor mu, dış skill güvenli görünüyor mu | `keel.mjs capability try skill` · `dene mcp` · `tara <klasör>` |
-| Hangi hazır araç işe yarar (isteğe bağlı, Keel kurmaz) | `keel.mjs capability tool` |
-| Ajanın başlarken okuduğu metin ne kadar, sınırı aştı mı | `keel.mjs load` |
-| Yayımlanmamış işi, önerilen sürümü ve eksik şartları gör | `keel.mjs release` |
-| Aynı anda birden çok ajan | `keel.mjs session start` (kapsam kilidi, ayrı çalışma ağacı) |
+| Open a new project | `keel.mjs init "<Name>" --path <dir> --stack <stack> --git` |
+| Align an existing project | `keel.mjs align <dir> --dry-run` → `--apply` |
+| Propagate Keel updates | `keel.mjs upgrade <project> --dry-run` → apply · `keel.mjs sync --external <project>` |
+| Generate a skill / team | `keel.mjs new-skill "<Name>"` · `keel.mjs new-team "<Name>"` |
+| Design a new doc template | `keel.mjs new-template designer/briefs/<pack>.json` |
+| Spawn a sub-Keel | `keel.mjs new-keel "<Name>"` |
+| Machine audit | `keel.mjs verify` → work is not done until **0 FAIL** |
+| Open / close a session | `keel.mjs open --task "<request>"` · `keel.mjs close` |
+| Record a request and how it was understood | `keel.mjs instruction add` · `correct` · `done` |
+| See which step or choice was skipped | `keel.mjs step list` · `step check` |
+| Run tests with evidence, commit through the gates | `keel.mjs step run -- <test>` · `keel.mjs checkpoint` |
+| Decide on skills, plugins, MCP servers, teams, hooks, permissions, evals and more; reopened when the project changes | `keel.mjs capability list` · `decision` · `add` |
+| Keep decisions and the work queue | `keel.mjs decision` · `queue` · `adr` |
+| Save a chat summary and transcript; in Claude Code and Codex the transcript is written automatically | `keel.mjs chat save --name <topic>` |
+| Is this the Keel or a product, in which situation, upgraded when | `keel.mjs identity` |
+| Record a lesson together with its fix | `keel.mjs lesson add` · `lesson check` |
+| Try the tests in a local Linux container (Docker optional) | `keel.mjs linux -- "<test>"` |
+| Is the right skill picked, does the MCP server answer, does an outside skill look safe | `keel.mjs capability try skill` · `try mcp` · `scan <folder>` |
+| Which ready-made tool would help (optional, Keel installs none) | `keel.mjs capability tool` |
+| How much text the agent reads at the start, and is it over the limit | `keel.mjs load` |
+| See unreleased work, the proposed version and missing conditions | `keel.mjs release` |
+| Several agents at once | `keel.mjs session start` (scope lock, separate worktree) |
 
-## Akışı tamamlayan kurallar
+## Rules that complete the flow
 
-Kapılar yeni projelerde açık gelir. Yukarıdaki akışın yanında şunlar da çalışır:
+New projects start with the gates on. Beside the flow above, these also apply:
 
-- Düzeltilen istek ve geri alınan değişiklik ders defterine girer; aynı hatayı bir daha yapmamak için çözümüyle yazılır.
-- Yeni Keel sürümü çıkınca açılış raporu tek satır haber verir; güncellemeye sen karar verirsin (`KEEL_SURUM_KONTROL=0` kapatır).
-- Sürüm çıkınca kapanan istek ve işler sürüm klasörüne arşivlenir; açık işler tek yerde kalır.
-- Komut çalışınca ilgili skill'in kısa kontrol listesi bir kez görünür; ajan doğru kuralı aramak zorunda kalmaz.
-- Mod, dal stratejisi ve paket gibi seçimler kimin verdiğiyle kayıtlıdır; eksik seçimle sürüm çıkmaz.
-- Herkese açık işaretlenen depoya başka proje adı, gerçek e-posta ve yerel yol girmez.
+- Corrected requests and reverted changes go into a lesson log together with the fix that prevents a repeat.
+- When a new Keel version is out, the opening report says so in one line; you decide whether to update (`KEEL_SURUM_KONTROL=0` turns it off).
+- When a version is released, closed requests and finished work move to that version's archive folder; open work stays in one place.
+- Running a command shows the short checklist of the matching skill once, so the agent does not have to look for the right rule.
+- Choices such as mode, branch strategy and packs record who made them; a release stops while one is missing.
+- Other project names, real e-mail addresses and local paths cannot enter a repository marked public.
+- Content audits (`verify` links, placeholders, i18n) skip paths listed in `.gitignore` and `.agents/verify.ignore` so vendored trees and build artifacts produce no noise.
+- Base skills shipped to every project include `ortam-kurulum` (`env.mjs` environment inventory/requirements), `sistem-analiz` (`analyze.mjs` architecture collector), and `is-degerlendirmesi` (pre-task advisory block).
 
-Kurulumda `--no-sdlc` kapıları kapatır. Ayrıntı ve kodun ölçemediği sınırlar: [Çalışma düzeni](docs/calisma-duzeni.md).
+Pass `--no-sdlc` at setup to turn the gates off.
 
-## Keel deposunun klasörleri
+## Documentation
 
-Topolojinin en üst basamağı, yani bu depo:
+- [Working Guide](docs/calisma-duzeni.md) — end-to-end session flow, gates, archive, lessons, chat log (Turkish)
+- [Updating Docs](docs/nasil-guncellenir.md) — `doc-check --strict` and MkDocs site build (Turkish)
+- [Project Workflow](docs/project-workflow.md) — team assignment and acceptance loop (Turkish)
+- [MCP Server](mcp/README.md) — 13 stdio tools (`keel_open`, `keel_queue`, `keel_step_check`, `keel_verify`, …) and MCP `2026-07-28` / `2024-11-05` support
+- [Architecture Decision Records](docs/adr/README.md) — full ADR index
+
+## Keel repository layout
+
+The top level of the topology, this repository:
 
 ```
-AGENTS.md            ajan sözleşmesi — her ajanın ilk okuduğu dosya
-CONTEXT.md           canlı durum — açılışta oku, kapanışta yaz
-.agents/             kurallar (verify TSV), personalar, iş akışı, şemalar, kuyruk
-templates/           anchor'lı markdown şablonları (PRD, spec, mimari…)
-skills/              yetenekler (SKILL.md) — base + stack paketleri
-teams/               ekipler (TEAM.md + members/)
-payload/             projeye giden yük: payload.json + lite/*.tpl
-scripts/             keel.mjs + lib/ — tüm komutların tek girişi
-designer/            şablon tasarım katmanı (briefs/) + üretim hattı
-docs/adr/            Keel'in kendi karar kayıtları
-modes/               proje türleri: önerilen paket, rol, kapı ve sorular
-mcp/                 Keel komutlarını sunan MCP sunucusu
-research/            tasarım araştırmaları
-migrations/          sürüm göçleri · tests/ — Keel testleri (node --test)
-assets/              logo ve statik varlıklar
+AGENTS.md            agent contract — first file every agent reads
+CONTEXT.md           living state — read at open, write at close
+.agents/             rules (verify TSV), personas, workflows, schemas, queue
+templates/           anchored markdown templates (PRD, spec, architecture…)
+skills/              capabilities (SKILL.md) — base + stack packs
+teams/               teams (TEAM.md + members/)
+payload/             payload sent to projects: payload.json + lite/*.tpl
+scripts/             keel.mjs + lib/ — single entry for all commands
+designer/            template design layer (briefs/) + generation pipeline
+docs/adr/            the Keel's own decision records
+modes/               project types: suggested packs, roles, gates and questions
+mcp/                 MCP server that exposes the Keel commands
+research/            design research
+migrations/          version migrations · tests/ — Keel tests (node --test)
+assets/              logo and static assets
 ```
 
-Bir projenin kökünde `agent.config.json` (künye) durur: hangi Keel, hangi sürüm, hangi şablonlarla üretildi — böylece `upgrade` neyin değişebileceğini bilir, projenin kendi dokümanlarına dokunmaz.
+Each project root carries `agent.config.json` (identity card): which Keel, which version, which templates produced it — so `upgrade` knows what may change without touching the project's own documents.
 
-## Keel'i büyütmek
+## Growing the Keel
 
-Doküman, skill ve proje elle kopyalanmaz; Keel üretir. Şablondaki zorunlu bölüm boş kalırsa `keel.mjs verify` bunu yakalar.
+1. **Library** — "I need a skill/team for X" → `new-skill`, `new-team`, `new-skills`
+2. **Design** — "I need a new doc type" → brief JSON → template + schema (`new-template`)
+3. **Factory** — "clone this machine" → `new-keel` (the Keel copy produces its own templates/projects)
+4. **Project** — "open a project in domain X" → `init` / `align` + `ask → fill → verify` doc pipeline
+5. **Refresh** — fix at Keel root, propagate via `upgrade`/`sync` to all projects
 
-1. **Kütüphane** — "şu iş için skill/ekip lazım" → `new-skill`, `new-team`, `new-skills`
-2. **Tasarım** — "yeni doküman tipi lazım" → brif JSON → şablon + şema (`new-template`)
-3. **Fabrika** — "bu makineyi çoğalt" → `new-keel` (Keel'in kopyası kendi şablonunu/projesini üretir)
-4. **Proje** — "şu alanda proje aç" → `init` / `align` + `ask → fill → verify` doküman hattı
-5. **Tazeleme** — Keel kökünde düzelt, `upgrade`/`sync` ile tüm projelere taşı
-
-## Doküman üretim zinciri
+## Document pipeline
 
 ```
 .agents/schemas/X.json ──ask──▶ .answers/X.json ──fill──▶ docs/X.md
-        (sorular)              (cevaplar)           (anchor'lı çıktı)
+        (questions)             (answers)          (anchored output)
 ```
 
-Cevaplar `.answers/` altında saklanır; aynı soruları tekrar sormadan `fill` yeniden çalıştırılabilir. Doğrulama `keel.mjs verify` ile: şema–şablon paritesi, zorunlu anchor'lar, terminoloji, encoding.
+Answers are stored under `.answers/`; `fill` can be re-run without asking again. Verification via `keel.mjs verify`: schema–template parity, required anchors, terminology, encoding.
 
-## Neden bu yapı?
+## Why this structure?
 
-Tek bir resmî evrensel şablon yok; oturmuş katmanlar var ve Keel onları birleştirir:
+There is no single official universal template; established layers exist and Keel combines them:
 
-| Katman | Referans | Karşılığı |
+| Layer | Reference | Keel counterpart |
 |---|---|---|
-| Ajan giriş sözleşmesi | [AGENTS.md](https://agents.md/) | `AGENTS.md` + `templates/project-agents.md` |
-| Yaşayan durum | de-facto pratik | `CONTEXT.md`, `docs/handoff.md`, `CHANGELOG.md` |
-| Süreç iskeleti | [GitHub Spec Keel](https://github.github.com/spec-Keel) | `.agents/workflows/lifecycle.md` |
-| Standart/persona enjeksiyonu | Agent OS, BMAD | `.agents/personas/`, `.agents/rules/` |
-| Şablon + soru-cevap | BMAD elicit | `.agents/schemas/` + `keel.mjs ask/fill` |
-| Yetenek paketleme | [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) | `skills/`, `teams/*/members/` |
-| Karar kaydı | ADR | `docs/adr/` |
+| Agent entry contract | [AGENTS.md](https://agents.md/) | `AGENTS.md` + `templates/project-agents.md` |
+| Living state | de-facto practice | `CONTEXT.md`, `docs/handoff.md`, `CHANGELOG.md` |
+| Process skeleton | [GitHub Spec Keel](https://github.github.com/spec-Keel) | `.agents/workflows/lifecycle.md` |
+| Standard/persona injection | Agent OS, BMAD | `.agents/personas/`, `.agents/rules/` |
+| Template + elicitation | BMAD elicit | `.agents/schemas/` + `keel.mjs ask/fill` |
+| Capability packaging | [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) | `skills/`, `teams/*/members/` |
+| Decision records | ADR | `docs/adr/` |
 
-## Bilgisayara kurulum
+## Installation
 
-Keel bir kez kurulur; ajan araçları ve projeler Keel'i nerede olursan ol bulur (`KEEL_HOME` → `~/.keel` → kaynak klasör sırası). Node 18+, ek bağımlılık yok.
+The Keel is installed once; agent tools and projects find it wherever it lives (`KEEL_HOME` → `~/.keel` → source folder, in order). Node 18+, no extra dependencies.
 
 ```bash
-node scripts/keel.mjs install --claude --codex   # araç seç (veya --all, --dry-run)
-node scripts/keel.mjs install --list             # kurulu araçlar
-node scripts/keel.mjs uninstall                  # geri al
+node scripts/keel.mjs install --claude --codex   # pick tools (or --all, --dry-run)
+node scripts/keel.mjs install --list             # installed tools
+node scripts/keel.mjs uninstall                  # roll back
 ```
 
-Kaydedilenler: yapılandırma (`%APPDATA%\keel\config.json` / `~/.config/keel/config.json`), `KEEL_HOME` ortam değişkeni, araçların kullanıcı skill klasörüne `project-bootstrap` + `keel-kurulum`, `~/.local/bin` altına `keel` ve `Keel` komutu (Windows'ta PowerShell, cmd ve Git Bash'te çalışır; klasör PATH'te değilse kurulum söyler).
+What gets recorded: config (`%APPDATA%\keel\config.json` / `~/.config/keel/config.json`), `KEEL_HOME` env var, `project-bootstrap` + `keel-kurulum` skills into each tool's user skill folder, and the `keel` and `Keel` commands into `~/.local/bin` (on Windows they work in PowerShell, cmd and Git Bash; the installer tells you if the folder is not on PATH).
 
-**Hangi araç nasıl yapılandırılır:**
+**Who configures what:**
 
-| Katman | Kim yapar | Kapsam |
+| Layer | Done by | Coverage |
 | --- | --- | --- |
-| Ortak kurallar | Keel (`AGENTS.md`) | `AGENTS.md` okuyan her araç; ek kurulum istemez |
-| Global skill | `install` | Claude Code, Codex, Kiro, Antigravity ve ortak `~/.agents/skills` klasörü (Cursor, Zed, Copilot, Gemini CLI de okur) |
-| Araca özel ayar | Oturumu açan ajan | `.agents/adapters/<araç>.md`; hazır: Claude Code, Codex, Kiro, Antigravity, Devin. Başka araç `_template.md` şablonundan kendi dosyasını yazar |
+| Shared rules | The Keel (`AGENTS.md`) | Any tool that reads `AGENTS.md`; no extra setup |
+| Global skills | `install` | Claude Code, Codex, Kiro, Antigravity, plus the shared `~/.agents/skills` folder (also read by Cursor, Zed, Copilot, Gemini CLI) |
+| Tool-specific setup | The agent that opens the session | `.agents/adapters/<tool>.md`; included: Claude Code, Codex, Kiro, Antigravity, Devin. Any other tool writes its own file from `_template.md` |
 
-Node 18 altındaysa Keel çalışmaz. Kapıları açık projede Node bulunamazsa commit durur.
+The Keel refuses to run below Node 18. In projects with gates enabled, commits stop when Node is missing.
 
-## Komutlar
+## Commands
 
 ```bash
-node scripts/keel.mjs help                 # komut listesi (ayrıntı: help <komut>)
-node scripts/keel.mjs verify --strict      # tam denetim
-node scripts/keel.mjs packs                # stack paketleri
-npm test                                # Keel testleri (tests/isolate.mjs yalıtımıyla)
+node scripts/keel.mjs help                 # command list (details: help <command>)
+node scripts/keel.mjs verify --strict      # full audit
+node scripts/keel.mjs packs                # stack packs
+npm test                                   # Keel tests (--test-concurrency=4, tests/isolate.mjs)
+node scripts/keel.mjs linux -- npm test    # full 404-test suite in local Ubuntu Docker
 ```
 
-Komutlar tek dilde, Node'dadır; PowerShell gerekmez (`*.ps1` dosyaları yalnız Windows sarmalayıcısı).
+Commands are single-language, in Node; PowerShell is not required (`*.ps1` files are Windows wrappers only).
 
-## Notlar
+## Notes
 
-- **Dil:** kullanıcıya görünen metinler Türkçe, kod/komut/commit İngilizce (R4).
-- **Path bağımsızlığı:** tüm yollar göreli; Keel klasörünün adı/yeri değişse çalışmaya devam eder.
-- **Lisans:** [MIT](LICENSE)
+- **Language:** user-facing text is Turkish, code/commands/commits are English (R4).
+- **Path independence:** all paths are relative; renaming or moving the Keel folder keeps everything working.
+- **License:** [MIT](LICENSE)
 
 ---
 
-<p align="center"><sub>Türkçe: bu dosya · English: <a href="README.en.md">README.en.md</a></sub></p>
+<p align="center"><sub>English: this file · Türkçe: <a href="README.tr.md">README.tr.md</a></sub></p>

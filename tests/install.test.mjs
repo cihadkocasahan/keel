@@ -276,7 +276,7 @@ test('install --list: bulunan araç ve skill durumu; hiçbir şey yazmaz', () =>
 
 test('README install örneklerindeki bayraklar CLI\'da tanımlı', () => {
   const allowed = readFileSync(path.join(keel, 'scripts/keel.mjs'), 'utf8').match(/INSTALL_FLAGS = \[([^\]]+)\]/)[1];
-  for (const f of ['README.md', 'README.en.md', 'skills/keel-kurulum/SKILL.md']) {
+  for (const f of ['README.md', 'README.tr.md', 'skills/keel-kurulum/SKILL.md']) {
     for (const line of readFileSync(path.join(keel, f), 'utf8').matchAll(/keel\.mjs install ([^`\n]*)/g)) for (const m of line[1].split('uninstall')[0].matchAll(/--([a-z][\w-]*)/g)) assert.ok(allowed.includes(`'${m[1]}'`), `${f}: --${m[1]}`);
   }
 });

@@ -207,3 +207,28 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** v0.56.0 sürümü
 - **Kapsam:** surum/v0.56.0
 - **Onaylayan:** Cihad Kocaşahan
+
+## 2026-12-27T04:24:32 — v0.57.0 sürümü — 3 yeni MCP aracı, EN-default README + README.tr.md ve docs senkronu
+
+<!-- karar:K-025 class:ajan -->
+- **Tarih:** 2026-12-27T04:24:32
+- **Sınıf:** ajan (yerel, geri alınabilir, kapsam içi)
+- **Ne:** v0.57.0 sürümü — 3 yeni MCP aracı, EN-default README + README.tr.md ve docs senkronu
+- **Kapsam:** surum/v0.57.0
+
+## 2026-12-27T04:24:32 — v0.57.0 sürümü
+
+<!-- karar:K-026 class:kullanici -->
+- **Tarih:** 2026-12-27T04:24:32
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.57.0 sürümü
+- **Kapsam:** surum/v0.57.0
+
+## 2026-12-27T04:24:32 — onay: v0.57.0 sürümü
+
+<!-- onay:K-027 by:Cihad Kocaşahan for:K-026 -->
+- **Tarih:** 2026-12-27T04:24:32
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.57.0 sürümü
+- **Kapsam:** surum/v0.57.0
+- **Onaylayan:** Cihad Kocaşahan
