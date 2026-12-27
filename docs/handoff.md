@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-27
-- **Son iş:** [milestone sprint-015] chore: close sprint 015
+- **Son iş:** docs(chat): save v0.55.0-v057.0 session summary
 - **Durum:** son yayın `v0.53.0` (yerel ve yerel Gitea); GitHub'da master ve etiket yok, projelere dağıtılmadı.
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -110,6 +110,8 @@
 - 2026-12-27 — test(step): expect README.tr.md in userDocGap after EN-default README switch
 - 2026-12-27 — chore(release): prepare v0.57.0 and SPR-015
 - 2026-12-27 — [milestone sprint-015] chore: close sprint 015
+- 2026-12-27 — docs(chat): save v0.55.0-v0.57.0 session summary
+- 2026-12-27 — docs(chat): save v0.55.0-v057.0 session summary
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
