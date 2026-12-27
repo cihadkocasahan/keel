@@ -1,11 +1,12 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — Keel
 
-- **Tarih:** 2026-12-27
-- **Son iş:** docs(chat): save v0.55.0-v057.0 session summary
-- **Durum:** son yayın `v0.53.0` (yerel ve yerel Gitea); GitHub'da master ve etiket yok, projelere dağıtılmadı.
+- **Tarih:** 2026-12-28
+- **Son iş:** chore(release): prepare v0.58.0 and SPR-016 (ADR 0053 harness runtime, domain packs, backup/setup, parallel queue)
+- **Durum:** `v0.58.0` yerel `master` dalına çıkarılıyor (Gitea/Docker kapalı; açılınca `git push origin` ile eşitlenecek).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
+- 2026-12-28 — feat(harness): 3-root CLI harness (`thin`/`attached`/`--migrate`), Domain Pack engine (`pack`/`deliver`/`vcs:none`/`ops-generic`), `harness-architect` skill, `export`/`import`, interactive/parameterized `setup`, `chat hook --bg`, auto client attribution (`Ajan`), MCP `cwd` tools, parallel `queue claim/assign/release` (ADR 0053, T-20261227-01..03, Q-077..079). 20 local projects migrated to `thin` harness; 413/413 tests PASS.
 - `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `keel.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.
 - Projeden yükseltme: `util.mjs` `findKeel`/`isKeelRoot`/`keelVersionAt`/`versionNewer`; `keel.mjs` projede `upgrade`/`adopt` Keel'de çalıştırır (`viaKeel`); Keel'deki `upgrade` CLI kilitsiz projede `adopt`; `open` `Keel güncellemesi` satırı; yönetilen blokta yükseltme komutu; `project-bootstrap` Mod D, `session-bootstrap` adım 5–6; `tests/self-upgrade.test.mjs`.
 - Dilim 5: `.gitkeep` dosyaları silindi, `/projects/` ve `/keels/` `.gitignore`'da; `sync-keel.ps1` lite dalı `keel.mjs upgrade|adopt --json` çağırıp özetler, `-DryRun` fark varsa 2; `upgrade.mjs` planı `index` alanı taşır ve uygularken `INDEX.md`'yi üretir; `index.mjs` kopya bölümü ve `projects/`, `keels/` satırları kalktı; CI kopya döngüleri kalktı; ADR 0001/0006 durum satırı 0016'ya bağlandı.

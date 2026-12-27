@@ -249,3 +249,32 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** Sohbet kaydının kanonik anahtarı Keel oturum id'si; istemci kimliği (Devin session_id, history dosya adı) yalnız eşleşme ipucu olarak devin-oturum.json'da tutulur
 - **Kapsam:** sohbet-kaydi
 - **Onaylayan:** kullanici
+
+## 2026-12-28T02:36:39 — v0.58.0 sürümü (SPR-016): giteayı beklemeden mastera sürüm çıkar
+
+<!-- karar:K-030 class:kullanici -->
+- **Tarih:** 2026-12-28T02:36:39
+- **Sınıf:** kullanıcı onayı
+- **Ajan:** antigravity
+- **Ne:** v0.58.0 sürümü (SPR-016): giteayı beklemeden mastera sürüm çıkar
+- **Gerekçe:** Kullanıcı açıkça giteayı beklemeden master'a sürüm çıkarılmasını istedi
+- **Kapsam:** surum/v0.58.0
+
+## 2026-12-28T02:36:39 — onay: v0.58.0 sürümü (SPR-016): giteayı beklemeden mastera sürüm çıkar
+
+<!-- onay:K-031 by:Cihad Kocaşahan for:K-030 -->
+- **Tarih:** 2026-12-28T02:36:39
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.58.0 sürümü (SPR-016): giteayı beklemeden mastera sürüm çıkar
+- **Kapsam:** surum/v0.58.0
+- **Onaylayan:** Cihad Kocaşahan
+
+## 2026-12-28T02:36:40 — v0.58.0 diff incelemesi → session.mjs/work-unit.mjs/mail.mjs/backup.mjs incelendi, bloklayan sorun yok
+
+<!-- karar:K-032 class:ajan -->
+- **Tarih:** 2026-12-28T02:36:40
+- **Sınıf:** ajan (yerel, geri alınabilir, kapsam içi)
+- **Ajan:** antigravity
+- **Ne:** v0.58.0 diff incelemesi → session.mjs/work-unit.mjs/mail.mjs/backup.mjs incelendi, bloklayan sorun yok
+- **Gerekçe:** Bağımsız alt ajan 429 limit nedeniyle çalıştırılamadı; yüksek riskli diff doğrudan incelendi
+- **Kapsam:** release/v0.58.0

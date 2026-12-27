@@ -310,6 +310,13 @@
       ],
       "tag": "v0.57.0",
       "kanit": "CI: GitHub Actions Run 52026608017 Ubuntu + Windows 8m37s PASS + Ubuntu Docker full npm test 404/404 PASS; yükseltme: yeni goc yok, v0.55.0 pilot full proje upgrade dogrulandi; inceleme: 202875f + d426163 MCP salt-okunur 3 arac + EN-default README + docs senkron"
+    },
+    {
+      "no": "016",
+      "file": "docs/sprint-016.md",
+      "status": "open",
+      "openedAt": "2026-12-28T02:36:41",
+      "strategy": "develop-master"
     }
   ]
 }
