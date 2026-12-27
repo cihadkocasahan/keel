@@ -151,6 +151,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `node scripts/keel.mjs doc-check` | dokümandaki yolları (docs/** dahil), kod-doküman sapmasını, CHANGELOG ve ADR listesini denetler |
 | `node scripts/keel.mjs docs-site` | MkDocs iskeleti, derleme, önizleme |
 | `node scripts/keel.mjs encoding` | kodlama bütünlüğü (ADR 0030): UTF-8 olmayan, U+FFFD, çift kodlanmış metin, BOM'suz .ps1; eski borç temel çizgide |
+| `node scripts/keel.mjs export` | komple makine veya tek proje state yedeği çıkarır |
 | `node scripts/keel.mjs extend-skill` | var olan skillden projeye özel türev |
 | `node scripts/keel.mjs fill` | şema cevaplarını şablon anchor'larına basar |
 | `node scripts/keel.mjs flow-converge` | [keel] flow-test'i tekrar koşar; ardışık yeşil ister |
@@ -158,6 +159,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `node scripts/keel.mjs graph` | bağ haritası (ADR 0029): iş sırası, sprint, ADR, spec, plan, hikâye bağları → .agents/graph.json + kopuk bağ denetimi |
 | `node scripts/keel.mjs hook` | .git/hooks/ ince köprüsünün tek girişi |
 | `node scripts/keel.mjs identity` | burası keel mi ürün mü, kökeni, o anki durum ve zaman çizgisi |
+| `node scripts/keel.mjs import` | alınan Keel yedeğini yeni PC'ye veya farklı proje yoluna geri yükler |
 | `node scripts/keel.mjs index` | INDEX.md üretir; --check güncel mi |
 | `node scripts/keel.mjs init` | [keel] yeni proje kurar: lite (varsayılan, etkileşimsiz) veya --profile full |
 | `node scripts/keel.mjs install` | [keel] makine kurulumu: keel klasörünü kaydeder (KEEL_HOME + yapılandırma), araçlara global skill, keel komutu |
@@ -185,6 +187,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `node scripts/keel.mjs release` | yayımlanmamış iş, önerilen numara ve eksik şartlar; kararı kullanıcı verir |
 | `node scripts/keel.mjs session` | oturum kaydı, kapsam kilidi, devir; paralelde worktree + dal; posta kutusu |
 | `node scripts/keel.mjs session-retro` | oturum izlerinden tekrarlayan tuzak ve öneri |
+| `node scripts/keel.mjs setup` | makine yapılandırması |
 | `node scripts/keel.mjs sprint` | sprint aç/kapat: kapanışta kapılar, milestone checkpoint, dal stratejisine göre merge + tag |
 | `node scripts/keel.mjs status` | projenin keel kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok |
 | `node scripts/keel.mjs step` | adım ve seçim denetimi (ADR 0037): hangi adım kapıyla zorlanıyor, hangi seçim onaysız ya da uygulanmamış |
@@ -276,7 +279,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/handoffs/2026-12-26-sprint-013-214817401-da764696.md` | Milestone Handoff — sprint-013 |
 | `docs/handoffs/2026-12-27-sprint-014-003835915-3092cb23.md` | Milestone Handoff — sprint-014 |
 | `docs/handoffs/2026-12-27-sprint-015-042920970-cd0bb71c.md` | Milestone Handoff — sprint-015 |
-| `docs/harness-runtime.md` | Keel Harness Çalışma Zamanı — Topoloji, İş Akışları ve Özellik Eşlemesi |
+| `docs/harness-runtime.md` | Keel Harness Çalışma Zamanı |
 | `docs/index.md` | Keel — Dokümantasyon |
 | `docs/nasil-guncellenir.md` | Dokümantasyon Güncelleme Rehberi |
 | `docs/project-workflow.md` | Proje ekibi ve kabul kanıtı |
@@ -338,4 +341,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 63 · Ekip: 3 · Script: 67 · Doküman: 103
+- Şablon: 17 · Şema: 16 · Skill: 63 · Ekip: 3 · Script: 70 · Doküman: 103

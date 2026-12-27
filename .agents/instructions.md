@@ -23,3 +23,12 @@
 - **Mod:** tek ajan — tek kapsam
 - **Sonuç:** Kurulu CLI harness (thin/attached/--migrate), Domain Pack (pack/deliver/vcs:none/ops-generic) ve harness-architect skill develop dalina birlestirildi
 - **Kanıt:** 5822055 + harness/pack/bindings/chat testleri + verify --strict 0 FAIL
+
+## T-20261227-02 · açık
+
+- **Tarih:** 2026-12-27
+- **Söylenen:** komple ve proje bazli export/import ile etkilesimli/parametreli keel setup
+- **Anlaşılan:** backup.mjs (export/import) ve setup.mjs (interaktif/parametreli kurulum + settings.json) ekle
+- **Plan:** backup.mjs, setup.mjs, CLI baglantisi, harness settings okuma, dokuman ve testler
+- **Bitti ölçütü:** backup-setup + command-bindings testleri ve verify --strict 0 FAIL
+- **Mod:** tek ajan — tek kapsam

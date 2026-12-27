@@ -621,7 +621,9 @@ export function listWorkspaces({ env = process.env } = {}) {
 export function runAttachCli(o) {
   try {
     const target = o._?.[0] ? String(o._[0]) : (o.path && o.path !== true ? String(o.path) : process.cwd());
-    const mode = o.mode && o.mode !== true ? String(o.mode).toLowerCase() : 'thin';
+    const userSettings = readJsonSafe(path.join(stateHome(), 'settings.json')) || {};
+    const mode = o.mode && o.mode !== true ? String(o.mode).toLowerCase() : (userSettings.defaultMode || 'thin');
+    const strictHooks = o['strict-hooks'] !== undefined ? !!o['strict-hooks'] : Boolean(userSettings.strictHooks);
     const res = attachProject({
       target,
       mode,
@@ -632,7 +634,7 @@ export function runAttachCli(o) {
       vcs: o.vcs && o.vcs !== true ? String(o.vcs).toLowerCase() : '',
       migrate: !!o.migrate,
       noHooks: !!o['no-hooks'],
-      strictHooks: !!o['strict-hooks'],
+      strictHooks,
       dryRun: !!o['dry-run'],
       allowDirty: !!o['allow-dirty'],
     });

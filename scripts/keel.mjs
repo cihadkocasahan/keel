@@ -198,6 +198,9 @@ const COMMANDS = {
   hook: (o) => lazy('./lib/harness.mjs', 'runHookCli')(o),
   pack: (o) => lazy('./lib/pack.mjs', 'runPackCli')(o),
   deliver: (o) => lazy('./lib/pack.mjs', 'runDeliverCli')(o),
+  export: (o) => lazy('./lib/backup.mjs', 'runExportCli')(o),
+  import: (o) => lazy('./lib/backup.mjs', 'runImportCli')(o),
+  setup: (o) => lazy('./lib/setup.mjs', 'runSetupCli')(o),
   help: (o) => {
     const all = (`kullanım: node ${self} <komut> [seçenekler]
 
@@ -293,6 +296,9 @@ komutlar:
   hook     .git/hooks/ ince köprüsünün tek girişi  (pre-commit | commit-msg | pre-push)
   pack     sektör/işletme Domain Pack yönetimi  (list | init "<Ad>" [--path --domain --vcs none|git] | verify <klasör>)
   deliver  vcs=none (ve genel) projelerde onaylı teslim kaydı  (--summary "<özet>" --approved-by "<ad>" --evidence "<kanıt>" | --list)
+  export   komple makine veya tek proje state yedeği çıkarır  (--all | [<proje|id>] --out <klasör> --dry-run --json)
+  import   alınan Keel yedeğini yeni PC'ye veya farklı proje yoluna geri yükler  (<yedek-klasörü> [--project <yeni-yol>] --no-hooks --dry-run --json)
+  setup    makine yapılandırması (etkileşimli veya parametreli)  (--default-mode thin|attached --lang auto|tr|en --strict-hooks --committer-name --committer-email --from-backup --show --non-interactive --json)
   manifest [keel] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)
   lock     [keel] projeye .agents/keel.lock.json yazar; keel dosyaları birebir aynı değilse yazmaz  (--project <klasör>)
   help     kısa liste; help <komut ya da kelime>: ayrıntı; help --full: hepsi
@@ -333,7 +339,7 @@ if (!IS_BIN_COPY) {
     if (m && (m[2] ?? own[i + 1])) { pathFlag = { name: m[1].toLowerCase(), value: m[2] ?? own[i + 1] }; break; }
   }
   const cmd0 = String(args0[0] ?? 'help').toLowerCase();
-  const FROM_KEEL = new Set(['install', 'uninstall', 'init', 'adopt', 'lock', 'workflow-init', 'attach', 'detach', 'workspaces', 'hook', 'pack']);
+  const FROM_KEEL = new Set(['install', 'uninstall', 'init', 'adopt', 'lock', 'workflow-init', 'attach', 'detach', 'workspaces', 'hook', 'pack', 'export', 'import', 'setup']);
   const PATH_IS_OUTPUT = /^(new-|extend-skill$|upgrade$|align$|sync$|rebuild$|production-converge$|alignment-test$)/;
   const findProject = (from) => {
     const ws = resolveWorkspace(from);

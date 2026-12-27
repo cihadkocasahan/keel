@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 77,
+  "queueLastId": 78,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -834,6 +834,13 @@
       "type": "queue",
       "title": "Kurulu CLI / Harness calisma zamani ve Domain Pack motoru (ADR 0053)",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-078",
+      "type": "queue",
+      "title": "keel export/import ve setup komutlari",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {
@@ -1710,6 +1717,11 @@
     },
     {
       "from": "Q-077",
+      "to": "ADR-0053",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-078",
       "to": "ADR-0053",
       "kind": "refs"
     },

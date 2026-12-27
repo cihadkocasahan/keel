@@ -160,3 +160,35 @@ keel deliver --summary "Tedarikçi teklifi onaylandı" --approved-by "Operasyon 
 ```
 
 Yeni bir işletme için baştan sona keşif, pack üretimi ve doğrulama akışını `skills/harness-architect/SKILL.md` yürütür. Yerleşik referans paket: `packs/ops-generic/`.
+
+---
+
+## 7. Yeni PC Kurulumu, Yapılandırma (`setup`) ve Yedekleme (`export` / `import`)
+
+### Etkileşimli veya Parametreli Kurulum (`keel setup`)
+
+```bash
+# Etkileşimli (sorularla)
+keel setup
+
+# Parametreli (CI veya tek komut kurulum)
+keel setup --default-mode thin --lang auto --committer-name "Ad Soyad" --committer-email "ad@ornek.com"
+
+# Format sonrası hem ayar hem yedek geri yükleme
+keel setup --from-backup ./keel-yedek --non-interactive
+```
+
+### Komple Makine veya Proje Bazlı Yedekleme
+
+```bash
+# Komple makine yedeği (tüm workspaces + özel packs + registry + settings)
+keel export --all --out ./keel-yedek
+
+# Tek proje yedeği (yalnız o projenin state'i + varsa özel pack'i)
+keel export <proje-klasoru> --out ./proje-yedek
+
+# Yeni PC'ye geri yükle (farklı klasör yoluna bağlayarak)
+keel import ./keel-yedek
+keel import ./proje-yedek --project <yeni-proje-yolu>
+```
+
