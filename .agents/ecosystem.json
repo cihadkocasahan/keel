@@ -2,6 +2,15 @@
   "schema": 1,
   "taramalar": [
     {
+      "surum": "0.58.0",
+      "tarih": "2026-12-28",
+      "sonuc": "0.58.0 icin mevcut standartlarla uyumluluk kontrol edildi; AGENTS.md (15.9KB) ve MCP 2026-07-28/2024-11-05 uyumu korundu, yeni 3-kok harness + Domain Pack + paralel queue ozellikleri eklendi",
+      "kaynaklar": [
+        "https://agents.md/",
+        "https://modelcontextprotocol.io/specification"
+      ]
+    },
+    {
       "surum": "0.57.0",
       "tarih": "2026-12-27",
       "sonuc": "0.57.0 ayni gun surumu (0.56.0 taramasiyla ayni): MCP 2026-07-28, Agent Skills, AGENTS.md uyumlu",
