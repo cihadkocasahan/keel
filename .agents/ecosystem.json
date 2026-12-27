@@ -2,6 +2,16 @@
   "schema": 1,
   "taramalar": [
     {
+      "surum": "0.57.0",
+      "tarih": "2026-12-27",
+      "sonuc": "0.57.0 ayni gun surumu (0.56.0 taramasiyla ayni): MCP 2026-07-28, Agent Skills, AGENTS.md uyumlu",
+      "kaynaklar": [
+        "https://modelcontextprotocol.io",
+        "https://agentskills.io",
+        "https://agents.md"
+      ]
+    },
+    {
       "surum": "0.56.0",
       "tarih": "2026-12-27",
       "sonuc": "0.56.0 ayni gun surumu (0.55.0 taramasiyla ayni): MCP 2026-07-28 stateless spec, Agent Skills progressive disclosure, AGENTS.md + hooks tam uyumlu",

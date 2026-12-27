@@ -919,6 +919,13 @@
       "title": "SPR-014 · v0.56.0 sürümü: is-degerlendirmesi skill'i, CI düzeltmeleri (ee4f752) ve tam yerel test paketi iyileştirmesi (--test-concurrency=4 + linux -- npm test) master'a etiketlenir.",
       "status": "closed",
       "path": "docs/sprint-014.md"
+    },
+    {
+      "id": "SPR-015",
+      "type": "sprint",
+      "title": "SPR-015 · v0.57.0 sürümü: 3 yeni MCP aracı (keel_open, keel_queue, keel_step_check), EN-default README.md + README.tr.md ve docs senkronizasyonu master'a etiketlenir.",
+      "status": "open",
+      "path": "docs/sprint-015.md"
     }
   ],
   "edges": [
@@ -2110,6 +2117,11 @@
     {
       "from": "SPR-013",
       "to": "Q-075",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-015",
+      "to": "Q-076",
       "kind": "scope"
     }
   ]

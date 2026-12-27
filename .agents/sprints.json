@@ -282,6 +282,13 @@
       ],
       "tag": "v0.56.0",
       "kanit": "CI: Ubuntu Docker full npm test 404/404 PASS + GitHub Actions Run 51998713453 Ubuntu 1m22s + Windows 8m4s PASS; yükseltme: yeni goc yok, v0.55.0 pilot full proje upgrade dogrulandi; inceleme: ee4f752 4 hedefli CI duzeltmesi + is-degerlendirmesi + --test-concurrency=4"
+    },
+    {
+      "no": "015",
+      "file": "docs/sprint-015.md",
+      "status": "open",
+      "openedAt": "2026-12-27T04:24:34",
+      "strategy": "develop-master"
     }
   ]
 }
