@@ -5,6 +5,11 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Özellik — Kurulu CLI / Harness Çalışma Zamanı & Domain Pack Motoru (ADR 0053):** `scripts/lib/harness.mjs` ve `scripts/lib/pack.mjs` ile 3 kök (`engineRoot` / `stateRoot` / `projectRoot`) ayrıldı; `thin` (varsayılan) ve `attached` (sıfır-iz) kipleri, `attach`/`detach`/`workspaces`/`hook`/`pack`/`deliver` komutları, eski `lite`/`full` projelerden kayıpsız `--migrate`, `vcs: "none"` (yazılım dışı işletme desteği), yerleşik `packs/ops-generic/`, `skills/harness-architect/SKILL.md`, MCP `cwd` + `keel_workspaces`/`keel_workspace_info` ve `docs/harness-runtime.md` eklendi. (T-20261227-01, Q-077)
+- **Özellik — Yedekleme, Yeni PC Yapılandırması ve Arka Plan Sohbet Kaydı:** `scripts/lib/backup.mjs` (`keel export --all` / tek proje, `keel import [--project]`), `scripts/lib/setup.mjs` (`keel setup` etkileşimli/parametreli kurulum + opsiyonel `--chat-hooks`/`--no-chat-hooks` + `--from-backup`), `keel chat hook --bg` (0ms detached arka plan işçisi) ve `package.json` `release:local` + temiz npm tarball filtresi eklendi. (T-20261227-02, Q-078)
+- **Özellik — Otomatik İstemci Tespiti (Ajan Attribution):** `instruction add`, `decision add`, `lesson add` ve `deliver` kayıtları `detectAgent()` ile çalışan istemciyi (`devin`, `claude-code`, `antigravity`, `codex`, `cursor`, `kiro`) otomatik olarak `- **Ajan:** <istemci>` alanına işler. (`2105afc`)
+- **Düzeltme — Harness Hook & `stateRoot` Eşleşmesi:** `work-unit.mjs`, `sprint.mjs`, `archive.mjs` ve `capabilities.mjs` `stateRootFor` ile hizalandı; `commit-msg` hook'u `~/.keel/workspaces/<id>/` altındaki `Q-NNN` ve `T-YYYYMMDD-NN` kayıtlarını doğrudan okur. (`8140342`)
+
 ## [0.57.0] - 2026-12-27
 
 - **Özellik — MCP & doküman senkronizasyonu (`mcp/`, `README.md` EN-default):** `mcp/keel-server.mjs` cross-platform `os.homedir()` kullanır ve 3 yeni salt-okunur araç (`keel_open`, `keel_queue`, `keel_step_check`) ile toplam 13 araca çıkarıldı; `mcp/README.md` EN olarak güncellendi. Kök `README.md` İngilizce kanonik (`Getting Started` + `Documentation` R39/R40 uyumlu), `README.tr.md` ikincil Türkçe oldu; `docs/calisma-duzeni.md` yeni İngilizce yollar (`docs/chats/`, `.agents/archive/`), `verify.ignore` ve yükseltme arşivi budamasıyla senkronize edildi. (T-20261226-10, Q-076)
