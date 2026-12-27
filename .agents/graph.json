@@ -820,7 +820,7 @@
       "type": "queue",
       "title": "Update MCP server/docs, switch README default to EN + README.tr.md, sync docs with v0.56 features",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.57.0/items.md"
     },
     {
       "id": "SPR-001",
@@ -924,7 +924,7 @@
       "id": "SPR-015",
       "type": "sprint",
       "title": "SPR-015 · v0.57.0 sürümü: 3 yeni MCP aracı (keel_open, keel_queue, keel_step_check), EN-default README.md + README.tr.md ve docs senkronizasyonu master'a etiketlenir.",
-      "status": "open",
+      "status": "closed",
       "path": "docs/sprint-015.md"
     }
   ],

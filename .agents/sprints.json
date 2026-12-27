@@ -286,9 +286,30 @@
     {
       "no": "015",
       "file": "docs/sprint-015.md",
-      "status": "open",
+      "status": "closed",
       "openedAt": "2026-12-27T04:24:34",
-      "strategy": "develop-master"
+      "strategy": "develop-master",
+      "closedAt": "2026-12-27T04:29:19",
+      "gates": [
+        {
+          "gate": "node scripts/keel.mjs verify --strict",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs doc-check",
+          "ok": true
+        },
+        {
+          "gate": "keel.mjs linux -- npm test",
+          "ok": true
+        },
+        {
+          "gate": "verify --strict",
+          "ok": true
+        }
+      ],
+      "tag": "v0.57.0",
+      "kanit": "CI: GitHub Actions Run 52026608017 Ubuntu + Windows 8m37s PASS + Ubuntu Docker full npm test 404/404 PASS; yükseltme: yeni goc yok, v0.55.0 pilot full proje upgrade dogrulandi; inceleme: 202875f + d426163 MCP salt-okunur 3 arac + EN-default README + docs senkron"
     }
   ]
 }
