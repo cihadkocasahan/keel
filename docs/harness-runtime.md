@@ -195,3 +195,24 @@ keel import ./keel-yedek
 keel import ./proje-yedek --project <yeni-proje-yolu>
 ```
 
+---
+
+## 8. Çoklu İstemci / Subagent Paralel Orkestrasyonu
+
+Farklı AI istemcileri (Devin, Claude Code, Antigravity, Codex) veya aynı istemcideki birden çok oturum aynı kuyrukta çakışmadan paralel çalışabilir:
+
+```bash
+# Orkestratör işleri böler ve oturumlara dağıtır (hedef oturumun posta kutusuna da düşer)
+keel queue add "API uçları" --p P1
+keel queue add "Arayüz ekranları" --p P1
+keel queue assign Q-001 --session devin-1 --agent devin --scope "src/api/" --note "REST şemasını koru"
+
+# İkinci oturum kendi boş işini kuyruktan sahiplenir (çakışan sahiplenme reddedilir)
+keel queue claim Q-002 --session claude-1 --scope "src/ui/"
+
+# Her oturum başkasının işine dokunmadan yalnız kendi işini kapatır veya serbest bırakır
+keel queue done --session devin-1 --note "testler yeşil"
+keel queue release Q-002 --note "sonraya ertelendi"
+```
+
+

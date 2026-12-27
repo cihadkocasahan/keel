@@ -21,11 +21,13 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseRefs, refreshGraph } from './graph.mjs';
 import { stateRootFor } from './harness.mjs';
+import { detectAgent } from './util.mjs';
+import { appendMail } from './mail.mjs';
 
 export const QUEUE_PATH = '.agents/queue.md';
 const PROFILE_PATH = '.agents/user-profile.md';
 const SECTIONS = ['Aktif', 'Sırada', 'Değerlendirilecek', 'Bitti'];
-const KEYS = ['eklendi', 'başladı', 'bitti', 'bırakıldı', 'refs', 'not', 'neden', 'duraklatıldı'];
+const KEYS = ['eklendi', 'başladı', 'bitti', 'bırakıldı', 'refs', 'session', 'agent', 'scope', 'not', 'neden', 'duraklatıldı'];
 const LAST_ID = /^<!--\s*queue:last-id\s+(\d+)\s*-->$/;
 const qid = (n) => `Q-${String(n).padStart(3, '0')}`;
 const PRIOS = ['P0', 'P1', 'P2'];
@@ -201,12 +203,13 @@ export function addItem(q, text, { prio = 'P1', note = '', refs = '', date = tod
 }
 
 export function queueSummary(root) {
-  const exists = existsSync(path.join(root, QUEUE_PATH));
+  const exists = existsSync(path.join(stateRootFor(root), QUEUE_PATH));
   const q = loadQueue(root);
   const active = q.sections['Aktif'].items[0] ?? null;
+  const activeAll = q.sections['Aktif'].items;
   const queued = q.sections['Sırada'].items;
   const later = q.sections['Değerlendirilecek'].items;
-  return { exists, active, queued: queued.length, first: queued[0] ?? null, later: later.length, legacy: legacyItems(root).length };
+  return { exists, active, activeAll, queued: queued.length, first: queued[0] ?? null, later: later.length, legacy: legacyItems(root).length };
 }
 
 export function formatSummary(s, { bin = 'scripts', skill = false } = {}) {
@@ -295,7 +298,7 @@ function nextHint(q, bin, log) {
   log(`Önce sırayı mevcut duruma göre gözden geçir (bağımlılık, engel, yeni bilgi)${later ? `; değerlendirilecek ${later} iş var` : ''}, sonra: node ${bin}/keel.mjs queue start`);
 }
 
-export function runQueueCli({ root, _ = [], p, later = false, note, refs, clear = false, force = false, json = false, dryRun = false, file = '', log = console.log, err = console.error } = {}) {
+export function runQueueCli({ root, _ = [], p, later = false, note, refs, session, agent, scope, clear = false, force = false, json = false, dryRun = false, file = '', log = console.log, err = console.error } = {}) {
   const [cmd = 'list', ...args] = _.map(String);
   const bin = binOf(root);
   const q = loadQueue(root);
@@ -303,7 +306,7 @@ export function runQueueCli({ root, _ = [], p, later = false, note, refs, clear 
   switch (cmd) {
     case 'list': case 'show': {
       if (json) { log(JSON.stringify({ path: QUEUE_PATH, active: q.sections['Aktif'].items, queued: q.sections['Sırada'].items, later: q.sections['Değerlendirilecek'].items, done: q.sections['Bitti'].items }, null, 2)); return 0; }
-      log(`İş sırası (${QUEUE_PATH}${existsSync(path.join(root, QUEUE_PATH)) ? '' : ', henüz yok'})`);
+      log(`İş sırası (${QUEUE_PATH}${existsSync(path.join(stateRootFor(root), QUEUE_PATH)) ? '' : ', henüz yok'})`);
       show(q, log);
       const legacy = legacyItems(root).length;
       if (legacy) log(`Eski kuyruk: ${PROFILE_PATH} → Bekleyen Kuyruk'ta ${legacy} iş — node ${bin}/keel.mjs queue import`);
@@ -361,11 +364,93 @@ export function runQueueCli({ root, _ = [], p, later = false, note, refs, clear 
       log(`aktif: [${got.it.prio}] ${got.it.text}`);
       return 0;
     }
+    case 'claim': case 'assign': {
+      const sessId = session && session !== true ? String(session).trim() : '';
+      if (!sessId) {
+        err(`queue ${cmd}: --session <oturum-id> zorunludur (paralel iş sahiplenme/dağıtım).`);
+        return 2;
+      }
+      const active = q.sections['Aktif'].items;
+      const ownActive = active.find((x) => x.meta.session === sessId);
+      if (ownActive && !force) {
+        err(`queue ${cmd}: ${sessId} oturumunun zaten aktif işi var: ${ownActive.id} ${ownActive.text} (önce queue done --session ${sessId} ya da --force).`);
+        return 2;
+      }
+      const targetArg = args[0] ?? 1;
+      if (/^Q-\d+$/i.test(String(targetArg))) {
+        const already = active.find((x) => x.id === String(targetArg).toUpperCase());
+        if (already && already.meta.session && already.meta.session !== sessId && !force) {
+          err(`queue ${cmd}: ${already.id} zaten ${already.meta.session} oturumu tarafından sahiplenilmiş.`);
+          return 2;
+        }
+      }
+      const got = take(q, targetArg);
+      if (!got) { err(args[0] ? `queue ${cmd}: ${args[0]} numaralı ya da kimlikli iş yok` : `queue ${cmd}: sıra boş`); return 2; }
+      if (ownActive && force) {
+        const idx = active.indexOf(ownActive);
+        if (idx >= 0) {
+          active.splice(idx, 1);
+          ownActive.meta.duraklatıldı = today();
+          delete ownActive.meta.başladı;
+          delete ownActive.meta.session;
+          q.sections['Sırada'].items.unshift(ownActive);
+        }
+      }
+      if (got.it.prio === '?') got.it.prio = 'P1';
+      got.it.meta.başladı = today();
+      got.it.meta.session = sessId;
+      const ag = agent && agent !== true ? String(agent).trim() : (cmd === 'claim' ? detectAgent(process.env) : '');
+      if (ag) got.it.meta.agent = ag;
+      const sc = scope && scope !== true ? clean(String(scope)) : '';
+      if (sc) got.it.meta.scope = sc;
+      if (noteStr) got.it.meta.not = noteStr;
+      active.push(got.it);
+      if (!dryRun) {
+        saveQueue(root, q);
+        if (cmd === 'assign') {
+          try {
+            const fromAgent = detectAgent(process.env) || 'orchestrator';
+            appendMail(root, {
+              from: fromAgent,
+              to: sessId,
+              kind: 'assign',
+              body: `Atanan iş: ${got.it.id} [${got.it.prio}] ${got.it.text}${sc ? ` · kapsam: ${sc}` : ''}${noteStr ? ` · not: ${noteStr}` : ''}`,
+            });
+          } catch { /* posta kutusu ikincil: kuyruk ataması bozulmasın */ }
+        }
+      }
+      log(`${cmd === 'assign' ? 'atandı' : 'sahiplenildi'}: ${got.it.id} [${got.it.prio}] ${got.it.text} → session=${sessId}${ag ? ` agent=${ag}` : ''}${sc ? ` scope=${sc}` : ''}`);
+      return 0;
+    }
+    case 'release': {
+      const targetArg = String(args[0] ?? '').toUpperCase();
+      const active = q.sections['Aktif'].items;
+      const sessId = session && session !== true ? String(session).trim() : '';
+      const idx = targetArg
+        ? active.findIndex((x) => x.id === targetArg)
+        : sessId ? active.findIndex((x) => x.meta.session === sessId) : -1;
+      if (idx < 0) {
+        err('queue release: serbest bırakılacak aktif iş bulunamadı (queue release <Q-NNN> veya --session <id>).');
+        return 2;
+      }
+      const [it] = active.splice(idx, 1);
+      for (const k of ['başladı', 'session', 'agent', 'scope']) delete it.meta[k];
+      it.meta.duraklatıldı = today();
+      if (noteStr) it.meta.not = noteStr;
+      place(q, it);
+      if (!dryRun) saveQueue(root, q);
+      log(`serbest bırakıldı: ${it.id} ${it.text} → Sırada`);
+      return 0;
+    }
     case 'done': case 'drop': {
       let it;
+      const sessId = session && session !== true ? String(session).trim() : '';
       if (args[0] !== undefined) it = take(q, args[0])?.it;
-      else if (cmd === 'done') it = q.sections['Aktif'].items.shift();
-      if (!it) { err(cmd === 'drop' ? 'queue drop <n>: numara ver (queue list)' : 'queue done: aktif iş yok; numara ver (queue done <n>)'); return 2; }
+      else if (cmd === 'done' && sessId) {
+        const idx = q.sections['Aktif'].items.findIndex((x) => x.meta.session === sessId);
+        if (idx >= 0) [it] = q.sections['Aktif'].items.splice(idx, 1);
+      } else if (cmd === 'done') it = q.sections['Aktif'].items.shift();
+      if (!it) { err(cmd === 'drop' ? 'queue drop <n>: numara ver (queue list)' : sessId ? `queue done: ${sessId} oturumuna bağlı aktif iş yok` : 'queue done: aktif iş yok; numara ver (queue done <n>)'); return 2; }
       if (cmd === 'done') it.state = 'done'; else it.state = 'dropped';
       for (const k of ['başladı', 'duraklatıldı']) delete it.meta[k];
       it.meta[cmd === 'done' ? 'bitti' : 'bırakıldı'] = today();
@@ -420,7 +505,7 @@ export function runQueueCli({ root, _ = [], p, later = false, note, refs, clear 
       return 0;
     }
     default:
-      err(`queue: bilinmeyen alt komut ${cmd} (list|add|start|done|prio|move|drop|link|import)`);
+      err(`queue: bilinmeyen alt komut ${cmd} (list|add|start|claim|assign|release|done|prio|move|drop|link|import)`);
       return 2;
   }
 }

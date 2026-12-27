@@ -10,10 +10,11 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { coordRoot } from './worktree.mjs';
 import { isoLocal, readText, stamp, withProjectLock, writeAtomic } from './util.mjs';
+import { stateRootFor } from './harness.mjs';
 
-export const MAIL_KINDS = ['note', 'ask', 'answer', 'claim', 'handover'];
+export const MAIL_KINDS = ['note', 'ask', 'answer', 'claim', 'handover', 'assign'];
 export const MAIL_MAX = 2048; // gövde sınırı (bayt değil karakter)
-export const mailPath = (coord) => path.join(coord, '.agents/sessions/mail.jsonl');
+export const mailPath = (coord) => path.join(stateRootFor(coord), '.agents/sessions/mail.jsonl');
 
 let seq = 0;
 export const mailId = () => `m-${stamp()}-${randomUUID().replace(/-/g, '').slice(0, 4)}`;
