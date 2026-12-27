@@ -279,6 +279,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/handoffs/2026-12-26-sprint-013-214817401-da764696.md` | Milestone Handoff — sprint-013 |
 | `docs/handoffs/2026-12-27-sprint-014-003835915-3092cb23.md` | Milestone Handoff — sprint-014 |
 | `docs/handoffs/2026-12-27-sprint-015-042920970-cd0bb71c.md` | Milestone Handoff — sprint-015 |
+| `docs/handoffs/2026-12-28-sprint-016-024331561-7812357e.md` | Milestone Handoff — sprint-016 |
 | `docs/harness-runtime.md` | Keel Harness Çalışma Zamanı |
 | `docs/index.md` | Keel — Dokümantasyon |
 | `docs/nasil-guncellenir.md` | Dokümantasyon Güncelleme Rehberi |
@@ -342,4 +343,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 63 · Ekip: 3 · Script: 70 · Doküman: 104
+- Şablon: 17 · Şema: 16 · Skill: 63 · Ekip: 3 · Script: 70 · Doküman: 105

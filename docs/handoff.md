@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-28
-- **Son iş:** chore(release): prepare v0.58.0 and SPR-016 (ADR 0053 harness runtime, domain packs, backup/setup, parallel queue)
+- **Son iş:** [milestone sprint-016] chore: close sprint 016
 - **Durum:** `v0.58.0` yerel `master` dalına çıkarılıyor (Gitea/Docker kapalı; açılınca `git push origin` ile eşitlenecek).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -113,6 +113,7 @@
 - 2026-12-27 — [milestone sprint-015] chore: close sprint 015
 - 2026-12-27 — docs(chat): save v0.55.0-v0.57.0 session summary
 - 2026-12-27 — docs(chat): save v0.55.0-v057.0 session summary
+- 2026-12-28 — [milestone sprint-016] chore: close sprint 016
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
@@ -123,7 +124,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-İngilizce dosya/test/veri yolu geçişi ve `migrations/0.55.0.mjs` tamamlandı (T-20261226-06, Q-074). Sıradaki adım: kullanıcı onayıyla `v0.55.0` sürümünü (`keel.mjs release`) çıkarıp fleet projelerine `upgrade` ile taşımak.
+Harness CLI, Domain Pack, `export`/`import`, `setup`, `chat hook --bg` ve otomatik istemci tespiti `develop`'ta tamamlandı ve makinede global kurulu; sıradaki adım: Docker/Gitea açılınca 20 proje + `keel` push'u ve kullanıcı onayıyla `v0.58.0` (veya `npm publish`).
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->
