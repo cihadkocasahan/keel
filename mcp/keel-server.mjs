@@ -7,6 +7,7 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { slugify } from '../scripts/lib/util.mjs';
+import { listWorkspaces, resolveWorkspace } from '../scripts/lib/harness.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -19,10 +20,10 @@ const serverInfo = () => ({ name: 'keel-server', version: readText('.agents/VERS
 const HOUR = 3600000;
 
 // Tüm araçlar Keel’in tek giriş noktasını çağırır: node scripts/keel.mjs (ADR 0015, PowerShell gerekmez).
-function runKeel(args = [], timeout = 180000) {
+function runKeel(args = [], timeout = 180000, cwd = ROOT) {
   const cli = path.join(ROOT, 'scripts', 'keel.mjs');
   if (!existsSync(cli)) return { code: 1, out: 'scripts/keel.mjs yok' };
-  const r = spawnSync(process.execPath, [cli, ...args.map(String)], { cwd: ROOT, encoding: 'utf8', timeout, windowsHide: true });
+  const r = spawnSync(process.execPath, [cli, ...args.map(String)], { cwd, encoding: 'utf8', timeout, windowsHide: true });
   if (r.status === null) {
     // Zaman aşımı ya da sinyal: çıkış kodu değil, açık hata zarfı döndür (sessiz code:1 yerine).
     return { code: 124, out: `keel.mjs ${args.join(' ')} ${Math.round(timeout / 1000)} sn içinde bitmedi${r.signal ? ` (sinyal: ${r.signal})` : ''} — zaman aşımı` };
@@ -149,10 +150,16 @@ const TOOLS = [
   },
   {
     name: 'keel_verify',
-    description: 'Denetimi çalıştırır (verify -Strict) ve çıkış kodunu döndürür. 0 = yeşil.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    run: () => {
-      const r = runKeel(['verify', '--strict'], 300000);
+    description: 'Denetimi çalıştırır (verify -Strict) ve çıkış kodunu döndürür. 0 = yeşil. Opsiyonel cwd ile hedef harness projesini denetler.',
+    inputSchema: {
+      type: 'object',
+      properties: { cwd: { type: 'string', description: 'Hedef proje klasörü (opsiyonel)' } },
+      additionalProperties: false,
+    },
+    run: ({ cwd } = {}) => {
+      const args = ['verify', '--strict'];
+      if (cwd) args.push('--root', path.resolve(String(cwd)));
+      const r = runKeel(args, 300000, cwd ? path.resolve(String(cwd)) : ROOT);
       return `exit=${r.code}\n${tail(r.out, 12)}`;
     },
   },
@@ -179,41 +186,72 @@ const TOOLS = [
   },
   {
     name: 'keel_open',
-    description: 'Session opening report (identity, stack, matching skills, lock, verify, queue, next step). Read-only.',
+    description: 'Session opening report (identity, stack, matching skills, lock, verify, queue, next step). Read-only. Supports optional cwd for harness workspaces.',
     inputSchema: {
       type: 'object',
-      properties: { task: { type: 'string', description: 'Optional task description for skill matching' } },
+      properties: {
+        task: { type: 'string', description: 'Optional task description for skill matching' },
+        cwd: { type: 'string', description: 'Target project directory (optional)' },
+      },
       additionalProperties: false,
     },
-    run: ({ task } = {}) => {
+    run: ({ task, cwd } = {}) => {
       const args = ['open'];
+      if (cwd) args.push('--root', path.resolve(String(cwd)));
       if (task) args.push('--task', String(task));
-      const r = runKeel(args, 120000);
+      const r = runKeel(args, 120000, cwd ? path.resolve(String(cwd)) : ROOT);
       return r.out.trim();
     },
   },
   {
     name: 'keel_queue',
-    description: 'Lists the active work item and prioritized queue (.agents/queue.md). Read-only.',
+    description: 'Lists the active work item and prioritized queue. Read-only. Supports optional cwd for harness workspaces.',
     inputSchema: {
       type: 'object',
-      properties: { json: { type: 'boolean', description: 'Return JSON output' } },
+      properties: {
+        json: { type: 'boolean', description: 'Return JSON output' },
+        cwd: { type: 'string', description: 'Target project directory (optional)' },
+      },
       additionalProperties: false,
     },
-    run: ({ json } = {}) => {
+    run: ({ json, cwd } = {}) => {
       const args = ['queue', 'list'];
+      if (cwd) args.push('--root', path.resolve(String(cwd)));
       if (json === true) args.push('--json');
-      return runKeel(args, 60000).out.trim();
+      return runKeel(args, 60000, cwd ? path.resolve(String(cwd)) : ROOT).out.trim();
     },
   },
   {
     name: 'keel_step_check',
-    description: 'Checks step/selection/evidence compliance (step check). Read-only.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    run: () => {
-      const r = runKeel(['step', 'check'], 120000);
+    description: 'Checks step/selection/evidence compliance (step check). Read-only. Supports optional cwd for harness workspaces.',
+    inputSchema: {
+      type: 'object',
+      properties: { cwd: { type: 'string', description: 'Target project directory (optional)' } },
+      additionalProperties: false,
+    },
+    run: ({ cwd } = {}) => {
+      const args = ['step', 'check'];
+      if (cwd) args.push('--root', path.resolve(String(cwd)));
+      const r = runKeel(args, 120000, cwd ? path.resolve(String(cwd)) : ROOT);
       return `exit=${r.code}\n${r.out.trim()}`;
     },
+  },
+  {
+    name: 'keel_workspaces',
+    description: 'Lists all Keel harness workspaces registered on this machine (thin & attached). Read-only.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    run: () => JSON.stringify(listWorkspaces(), null, 2),
+  },
+  {
+    name: 'keel_workspace_info',
+    description: 'Resolves harness workspace metadata (mode, projectRoot, stateRoot, docsRoot, contextFile) for a given directory. Read-only.',
+    inputSchema: {
+      type: 'object',
+      properties: { cwd: { type: 'string', description: 'Directory to resolve' } },
+      required: ['cwd'],
+      additionalProperties: false,
+    },
+    run: ({ cwd }) => JSON.stringify(resolveWorkspace(path.resolve(String(cwd))), null, 2),
   },
   {
     name: 'keel_bootstrap',

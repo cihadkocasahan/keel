@@ -95,9 +95,11 @@ const CHAT_MARK = /keel\.mjs["']?\s+(?:sohbet|chat)\s+hook\b/;
 const CHAT_HOOKS = {
   '.claude/settings.json': { cmd: (bin) => `node "\${CLAUDE_PROJECT_DIR}/${bin}/keel.mjs" sohbet hook`, end: 10 },
   '.codex/hooks.json': { cmd: (bin) => `node ${bin}/keel.mjs sohbet hook`, end: 3 }, // Codex SessionEnd üst sınırı 3 sn
-  // Devin transcript_path vermez; SessionEnd'de history_*.md bulunur (sohbet.mjs). Stop her turda ateşlenir,
-  // dev dosya her seferinde yeniden yazıldığından yalnız oturum sonunda kaydedilir.
-  '.devin/hooks.v1.json': { cmd: (bin) => `node ${bin}/keel.mjs sohbet hook`, events: ['SessionEnd'], end: 10 },
+  // Devin transcript_path vermez; history_*.md SessionEnd'de bulunur (sohbet.mjs). Stop her turda
+  // ateşlenir ama dev dosya sürekli yeniden yazıldığından orada yalnız session_id→dosya eşleşmesi
+  // tazelenir (devin-oturum.json); döküm ve özet iskeleti SessionEnd'de yazılır. Devin şemasında
+  // `async` alanı yok: komut eşzamanlı, kısa timeout ile çağrılır.
+  '.devin/hooks.v1.json': { cmd: (bin) => `node ${bin}/keel.mjs sohbet hook`, events: ['Stop', 'SessionEnd'], end: 10, sync: true },
 };
 export function ensureChatHooks(root, rel, { dryRun = false } = {}) {
   const spec = CHAT_HOOKS[rel];
@@ -121,7 +123,8 @@ export function ensureChatHooks(root, rel, { dryRun = false } = {}) {
       changed = true;
     }
     if (mine) { if (mine.command !== command) { mine.command = command; changed = true; } continue; }
-    groups.push({ hooks: [event === 'SessionEnd' ? { type: 'command', command, timeout: spec.end } : { type: 'command', command, async: true, timeout: 60 }] });
+    const entry = spec.sync || event === 'SessionEnd' ? { type: 'command', command, timeout: spec.end } : { type: 'command', command, async: true, timeout: 60 };
+    groups.push({ hooks: [entry] });
     changed = true;
   }
   if (!changed) return null;

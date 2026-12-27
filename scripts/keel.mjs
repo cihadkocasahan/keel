@@ -57,6 +57,7 @@ import { runOpenCli } from './lib/open.mjs';
 import { bind } from './lib/command-bindings.mjs';
 import { canonCommand, flagConflicts, legacyArgs, normalizeOpts, takesPayload } from './lib/aliases.mjs';
 import { findKeel, isKeelRoot, rootFromBin } from './lib/util.mjs';
+import { isManagedMode, resolveWorkspace } from './lib/harness.mjs';
 
 // Keel kökünde çalışan komutlar (manifest, lock) projeye kopyalanmayan modülleri kullanır;
 // bu yüzden yalnız çağrıldıklarında yüklenir.
@@ -174,11 +175,11 @@ const COMMANDS = {
   release: (o) => lazy('./lib/release.mjs', 'runSurumCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, tag: o.tag === true ? '' : String(o.tag ?? ''), kanit: o.evidence === true || o.evidence === undefined ? (o.kanit === true ? '' : String(o.kanit ?? '')) : String(o.evidence), json: !!o.json }),
   decision: (o) => lazy('./lib/decision.mjs', 'runKararCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, what: o.what === true ? '' : String(o.what ?? ''), why: o.why === true ? '' : String(o.why ?? ''), kapsam: o.scope === true || o.scope === undefined ? (o.kapsam === true ? '' : String(o.kapsam ?? '')) : String(o.scope), cls: o.class === true ? '' : String(o.class ?? o.cls ?? ''), approvedBy: o['approved-by'] === true ? '' : String(o['approved-by'] ?? ''), son: o.last === true ? 5 : Number(o.last ?? 5), asJson: !!o.json }),
   instruction: (o) => lazy('./lib/instruction.mjs', 'runTalimatCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, said: o.said, understood: o.understood, plan: o.plan, doneWhen: o['done-when'], session: o.session, result: o.result, evidence: o.evidence, note: o.note, open: !!o.open, json: !!o.json }),
-  chat: (o) => lazy('./lib/chat.mjs', 'runSohbetCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, ad: o.name === true || o.name === undefined ? (o.ad === true ? '' : String(o.ad ?? '')) : String(o.name), kaynak: o.source === true || o.source === undefined ? (o.kaynak === true ? '' : String(o.kaynak ?? '')) : String(o.source), neden: o.reason === true || o.reason === undefined ? (o.neden === true ? '' : String(o.neden ?? '')) : String(o.reason), tz: o.tz === true ? '' : String(o.tz ?? ''), json: !!o.json }),
+  chat: (o) => lazy('./lib/chat.mjs', 'runSohbetCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, ad: o.name === true || o.name === undefined ? (o.ad === true ? '' : String(o.ad ?? '')) : String(o.name), kaynak: o.source === true || o.source === undefined ? (o.kaynak === true ? '' : String(o.kaynak ?? '')) : String(o.source), neden: o.reason === true || o.reason === undefined ? (o.neden === true ? '' : String(o.neden ?? '')) : String(o.reason), tz: o.tz === true ? '' : String(o.tz ?? ''), bg: !!(o.bg || o.async), payload: o.payload === true ? '' : String(o.payload ?? ''), json: !!o.json }),
   capability: (o) => { const s = (k) => (o[k] === undefined || o[k] === true ? '' : String(o[k])); return lazy('./lib/capability.mjs', 'runYetenekCli')({ root: path.resolve(String(o.path ?? o.root ?? defaultRoot)), _: o._ ?? [], json: !!o.json, cevap: s('answer') || s('cevap'), deger: s('value') || s('deger'), why: s('why'), by: s('by'), kaynak: s('source') || s('kaynak'), kaynaklar: s('sources') || s('kaynaklar'), ne: s('what') || s('ne'), adres: s('url') || s('adres'), surum: s('version') || s('surum'), lisans: s('license') || s('lisans') }); },
   close: (o) => { const s = (k) => (o[k] === undefined || o[k] === true ? '' : String(o[k])); return lazy('./lib/close.mjs', 'runKapatCli')({ root: path.resolve(String(o.path ?? o.root ?? defaultRoot)), id: s('id'), ozet: s('summary') || s('ozet'), sonraki: s('next') || s('sonraki'), devret: s('handoff') || s('devret'), sohbetYok: s('no-chat') || s('sohbet-yok'), push: s('push'), pushYok: s('no-push') || s('push-yok'), dryRun: !!o['dry-run'] }); },
   step: (o) => lazy('./lib/step.mjs', 'runAdimCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, by: o.by === true ? '' : String(o.by ?? ''), note: o.note === true ? '' : String(o.note ?? ''), json: !!o.json }),
-  queue: (o) => lazy('./lib/queue.mjs', 'runQueueCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, p: o.p ?? o.prio, later: !!o.later, note: o.note, refs: o.refs, clear: !!o.clear, force: !!o.force, json: !!o.json, dryRun: !!o['dry-run'], file: o.file }),
+  queue: (o) => lazy('./lib/queue.mjs', 'runQueueCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, p: o.p ?? o.prio, later: !!o.later, note: o.note, refs: o.refs, session: o.session, agent: o.agent, scope: o.scope, clear: !!o.clear, force: !!o.force, json: !!o.json, dryRun: !!o['dry-run'], file: o.file }),
   identity: (o) => lazy('./lib/identity.mjs', 'runKimlikCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, json: !!o.json }),
   lesson: (o) => lazy('./lib/lesson.mjs', 'runDersCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, ne: o.what ?? o.ne, neden: o.reason ?? o.neden, duzey: o.level ?? o.duzey, cozum: o.solution ?? o.cozum, kanit: o.evidence ?? o.kanit, iz: o.trace ?? o.iz, keel: !!o.keel, by: o.by === true ? '' : String(o.by ?? ''), why: o.why === true ? '' : String(o.why ?? ''), note: o.note === true ? '' : String(o.note ?? ''), json: !!o.json }),
   linux: (o) => lazy('./lib/safety.mjs', 'runLinuxCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, raw: o.__raw, imaj: o.image === true ? '' : String(o.image ?? '') }),
@@ -191,6 +192,15 @@ const COMMANDS = {
   recon: (o) => lazy('./lib/repo-scan.mjs', 'runKesifCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, write: !o['dry-run'], asJson: !!o.json, env: process.env }),
   conform: (o) => lazy('./lib/conform.mjs', 'runConformCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, fix: !!o.fix, asJson: !!o.json }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
+  attach: (o) => lazy('./lib/harness.mjs', 'runAttachCli')(o),
+  detach: (o) => lazy('./lib/harness.mjs', 'runDetachCli')(o),
+  workspaces: (o) => lazy('./lib/harness.mjs', 'runWorkspacesCli')(o),
+  hook: (o) => lazy('./lib/harness.mjs', 'runHookCli')(o),
+  pack: (o) => lazy('./lib/pack.mjs', 'runPackCli')(o),
+  deliver: (o) => lazy('./lib/pack.mjs', 'runDeliverCli')(o),
+  export: (o) => lazy('./lib/backup.mjs', 'runExportCli')(o),
+  import: (o) => lazy('./lib/backup.mjs', 'runImportCli')(o),
+  setup: (o) => lazy('./lib/setup.mjs', 'runSetupCli')(o),
   help: (o) => {
     const all = (`kullanım: node ${self} <komut> [seçenekler]
 
@@ -280,6 +290,15 @@ komutlar:
            (list | new <ad> --desc | add <ad> --run|--file --desc | remove <ad> | run <ad> [arg] | scan: 0 temiz, 2 bulgu)
   conform  keel standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack paketi; 0 uyumlu, 2 bulgu  (--root <proje> --fix --json)
   status   projenin keel kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
+  attach   projeyi kurulu Keel harness'ına bağlar: thin (varsayılan) veya --mode attached (sıfır-iz); --pack <id|yol> --vcs git|none; --migrate eski projeyi geçirir
+  detach   projeyi harness kaydından çıkarır ve ince hook'ları temizler  ([<klasör>] --purge-state --keep-hooks --dry-run --json)
+  workspaces  makinede bağlı tüm harness workspace'lerini listeler  (--json)
+  hook     .git/hooks/ ince köprüsünün tek girişi  (pre-commit | commit-msg | pre-push)
+  pack     sektör/işletme Domain Pack yönetimi  (list | init "<Ad>" [--path --domain --vcs none|git] | verify <klasör>)
+  deliver  vcs=none (ve genel) projelerde onaylı teslim kaydı  (--summary "<özet>" --approved-by "<ad>" --evidence "<kanıt>" | --list)
+  export   komple makine veya tek proje state yedeği çıkarır  (--all | [<proje|id>] --out <klasör> --dry-run --json)
+  import   alınan Keel yedeğini yeni PC'ye veya farklı proje yoluna geri yükler  (<yedek-klasörü> [--project <yeni-yol>] --no-hooks --dry-run --json)
+  setup    makine yapılandırması (etkileşimli veya parametreli)  (--default-mode thin|attached --lang auto|tr|en --strict-hooks --committer-name --committer-email --from-backup --show --non-interactive --json)
   manifest [keel] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)
   lock     [keel] projeye .agents/keel.lock.json yazar; keel dosyaları birebir aynı değilse yazmaz  (--project <klasör>)
   help     kısa liste; help <komut ya da kelime>: ayrıntı; help --full: hepsi
@@ -320,13 +339,15 @@ if (!IS_BIN_COPY) {
     if (m && (m[2] ?? own[i + 1])) { pathFlag = { name: m[1].toLowerCase(), value: m[2] ?? own[i + 1] }; break; }
   }
   const cmd0 = String(args0[0] ?? 'help').toLowerCase();
-  const FROM_KEEL = new Set(['install', 'uninstall', 'init', 'adopt', 'lock', 'workflow-init']);
+  const FROM_KEEL = new Set(['install', 'uninstall', 'init', 'adopt', 'lock', 'workflow-init', 'attach', 'detach', 'workspaces', 'hook', 'pack', 'export', 'import', 'setup']);
   const PATH_IS_OUTPUT = /^(new-|extend-skill$|upgrade$|align$|sync$|rebuild$|production-converge$|alignment-test$)/;
   const findProject = (from) => {
+    const ws = resolveWorkspace(from);
+    if (isManagedMode(ws.mode)) return { root: ws.projectRoot, keel: SELF, managed: true };
     for (let d = path.resolve(from); ; d = path.dirname(d)) {
       if (existsSync(path.join(d, 'agent.config.json'))) {
         const cands = ['.agents/bin/keel.mjs', '.agents/bin/kit.mjs', 'scripts/keel.mjs', 'scripts/kit.mjs'];
-        return { root: d, keel: cands.map((f) => path.join(d, f)).find((f) => existsSync(f)) };
+        return { root: d, keel: cands.map((f) => path.join(d, f)).find((f) => existsSync(f)), managed: false };
       }
       if (path.dirname(d) === d) return null;
     }
@@ -337,9 +358,20 @@ if (!IS_BIN_COPY) {
     const proj = findProject(at);
     const opening = cmd0 === 'session' && args0[1] === 'open';
     if (!proj) {
-      if (!(cmd0 === 'help' || cmd0 === 'upgrade' || opening)) perr = `burada Keel projesi yok (${at}). Proje klasörüne geç ya da kur: keel init "<Ad>" --path <klasör>`;
+      if (!(cmd0 === 'help' || cmd0 === 'upgrade' || opening)) perr = `burada Keel projesi yok (${at}). Proje klasörüne geç ya da bağla: keel attach [--mode thin|attached]`;
+    } else if (proj.managed) {
+      // Harness (thin/attached) projede motor olarak kurulu Keel (SELF) doğrudan çalışır; hedef kök --root/--path olarak geçilir.
+      if (!pathFlag && path.resolve(cwd0) !== path.resolve(defaultRoot)) {
+        const flagName = (cmd0 === 'session' || cmd0 === 'project-workflow') ? '--path' : (cmd0 === 'checkpoint' ? '--project' : '--root');
+        process.env.KEEL_HARNESS_ROOT = proj.root;
+        if (!['help', 'workspaces'].includes(cmd0)) {
+          const dd = process.argv.indexOf('--');
+          if (dd >= 0) process.argv.splice(dd, 0, flagName, proj.root);
+          else process.argv.push(flagName, proj.root);
+        }
+      }
     } else if (!proj.keel) {
-      if (!(opening || cmd0 === 'help' || (cmd0 === 'upgrade' && args0[1] && !args0[1].startsWith('-')))) perr = `${proj.root} künyeli ama keel kopyası yok. Kur: keel adopt "${proj.root}"`;
+      if (!(opening || cmd0 === 'help' || (cmd0 === 'upgrade' && args0[1] && !args0[1].startsWith('-')))) perr = `${proj.root} künyeli ama keel kopyası yok. Kur: keel adopt "${proj.root}" (veya keel attach --migrate)`;
     } else if (realpathSync(proj.keel) !== realpathSync(SELF)) {
       target = proj.keel;
       const add = (cmd0 === 'session' || cmd0 === 'project-workflow') && pathFlag?.name !== 'path' && path.resolve(cwd0) !== proj.root;

@@ -57,4 +57,5 @@ Kilitli kararlar bu klasörde numaralı olarak tutulur. Yeni karar: `node script
 - [ADR 0050 — Kapanan kayıtlar sürüme göre arşivlenir](0050-kapanan-kayitlar-surume-gore-arsivlenir.md) · Kabul edildi
 - [ADR 0051 — Hazır araçlar isteğe bağlıdır; Keel önerir, kullanıcı seçer](0051-hazir-araclar-istege-baglidir-keel-onerir-kullanici-secer.md) · Kabul edildi
 - [ADR 0052 — Trivial sınırı, push kapısı ve birleştirmede sır taraması](0052-trivial-siniri-push-kapisi-ve-birlestirmede-sir-taramasi.md) · Kabul edildi
+- [ADR 0053 — Kurulu CLI / Harness Çalışma Zamanı (thin ve attached kipleri)](0053-harness-runtime.md) · Kabul edildi
 <!-- adr:list:end -->

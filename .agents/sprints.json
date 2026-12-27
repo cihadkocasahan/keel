@@ -310,6 +310,38 @@
       ],
       "tag": "v0.57.0",
       "kanit": "CI: GitHub Actions Run 52026608017 Ubuntu + Windows 8m37s PASS + Ubuntu Docker full npm test 404/404 PASS; yükseltme: yeni goc yok, v0.55.0 pilot full proje upgrade dogrulandi; inceleme: 202875f + d426163 MCP salt-okunur 3 arac + EN-default README + docs senkron"
+    },
+    {
+      "no": "016",
+      "file": "docs/sprint-016.md",
+      "status": "closed",
+      "openedAt": "2026-12-28T02:36:41",
+      "strategy": "develop-master",
+      "closedAt": "2026-12-28T02:43:31",
+      "gates": [
+        {
+          "gate": "node scripts/keel.mjs verify --strict",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs doc-check",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs step secrets",
+          "ok": true
+        },
+        {
+          "gate": "step run -- npm.cmd test",
+          "ok": true
+        },
+        {
+          "gate": "verify --strict",
+          "ok": true
+        }
+      ],
+      "tag": "v0.58.0",
+      "kanit": "CI: yerelde 413/413 PASS (step run npm.cmd test), Gitea/Docker kapali; yukseltme: 20 local proje thin harness yapisina kayipsiz gecirildi; inceleme: session.mjs/work-unit.mjs/mail.mjs/backup.mjs diff incelendi (bloklayan sorun yok, alt ajan 429 limit); linux: Docker kapali, yerel Windows 413/413 PASS"
     }
   ]
 }

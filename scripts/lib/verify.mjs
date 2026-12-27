@@ -11,6 +11,7 @@ import { readConfig } from './util.mjs';
 import { committerStatus } from './committer.mjs';
 import { scanI18n } from './i18n.mjs';
 import { ignoreMatcher } from './gitignore.mjs';
+import { isManagedMode, resolveWorkspace } from './harness.mjs';
 
 // .agentwork: araç çalışma klasörü; worktrees/.qoder/samples: dış ajan iş ağacı ve örnek dokümanlar — denetim dışı.
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.answers', 'templates', '.agentwork', '.zwork', 'worktrees', '.qoder', 'samples']);
@@ -398,8 +399,32 @@ export function verify(rootArg, { env = process.env } = {}) {
     },
   };
 
+  const ws = resolveWorkspace(root, env);
   const rulesPath = path.join(root, '.agents/rules/audit.rules');
-  if (!existsSync(rulesPath)) {
+  if (isManagedMode(ws.mode) && !existsSync(rulesPath)) {
+    // Harness (thin / attached) projede motor dosyaları repoda yoktur; yalnız geçerli kurallar çalışır.
+    const managedRules = [
+      ...(ws.mode === 'thin' ? [
+        { id: 'R01', severity: 'FAIL', kind: 'file-exists', arg1: 'AGENTS.md', arg2: '', message: 'Ajan giriş sözleşmesi (AGENTS.md) yok.' },
+        { id: 'R02', severity: 'FAIL', kind: 'file-exists', arg1: 'CONTEXT.md', arg2: '', message: 'Canlı durum dosyası (CONTEXT.md) yok.' },
+        { id: 'R11', severity: 'WARN', kind: 'heading-exists', arg1: 'CONTEXT.md', arg2: 'Son güncelleme:', message: 'CONTEXT.md tazelik damgası yok.' },
+      ] : []),
+      { id: 'R08', severity: 'FAIL', kind: 'placeholders', arg1: '.', arg2: '', message: 'Üretilmiş dokümanda çözülmemiş placeholder kaldı.' },
+      { id: 'R09', severity: 'FAIL', kind: 'links', arg1: '.', arg2: '', message: 'Kırık göreli markdown linki var.' },
+      { id: 'R19', severity: 'FAIL', kind: 'required-blocks', arg1: '.', arg2: '', message: 'Zorunlu blok (@required:true) boş kaldı.' },
+      { id: 'R36', severity: 'FAIL', kind: 'encoding', arg1: '.', arg2: '', message: 'Kodlama bozuk (ADR 0030).' },
+      ...(ws.vcs !== 'none' ? [{ id: 'R37', severity: 'WARN', kind: 'committer', arg1: '', arg2: '', message: 'Commit kimliği ajan adı taşıyor (ADR 0034).' }] : []),
+    ];
+    // Domain Pack kendi audit.rules dosyasını taşıyorsa onu da uygula
+    const packRulesPath = ws.packRoot ? path.join(ws.packRoot, 'rules', 'audit.rules') : '';
+    const extraRules = packRulesPath && existsSync(packRulesPath) ? parseRules(read(packRulesPath)) : [];
+    const seenIds = new Set(managedRules.map((x) => x.id));
+    for (const r of [...managedRules, ...extraRules.filter((x) => !seenIds.has(x.id))]) {
+      const target = r.arg1 ? (path.isAbsolute(r.arg1) ? r.arg1 : path.join(root, r.arg1)) : '';
+      const h = handlers[r.kind];
+      if (h) h(r, target);
+    }
+  } else if (!existsSync(rulesPath)) {
     add('FAIL', 'R00', 'audit.rules bulunamadı, denetim yapılamaz.', '.agents/rules/audit.rules');
   } else {
     for (const r of parseRules(read(rulesPath))) {

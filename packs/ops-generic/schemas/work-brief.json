@@ -1,0 +1,13 @@
+{
+  "id": "work-brief",
+  "title": "Operasyon İş Özeti",
+  "output": "docs/work-brief.md",
+  "questions": [
+    { "id": "TITLE", "prompt": "İş / talep başlığı" },
+    { "id": "DATE", "prompt": "Tarih" },
+    { "id": "OWNER", "prompt": "Sorumlu kişi / rol" },
+    { "id": "SCOPE", "prompt": "Talep ve kapsam" },
+    { "id": "APPROVALS", "prompt": "Gerekli yönetici veya müşteri onayları" },
+    { "id": "DONE_WHEN", "prompt": "Teslim ölçütü" }
+  ]
+}

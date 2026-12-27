@@ -1,6 +1,6 @@
 {
   "name": "keel-kit",
-  "version": "0.57.0",
+  "version": "0.58.0",
   "description": "Keel — agent kit: project scaffold, skills, teams and lifecycle commands for AI coding agents (Claude Code, Codex, Kiro, Antigravity, Devin). One command language: node scripts/keel.mjs.",
   "license": "MIT",
   "author": "Keel contributors",
@@ -29,13 +29,27 @@
   },
   "files": [
     ".agents/",
+    "!.agents/archive/",
+    "!.agents/logs/",
     "!.agents/skills/",
     "!.agents/sessions/",
+    "!.agents/sessions.json",
+    "!.agents/claims.md",
+    "!.agents/queue.md",
+    "!.agents/instructions.md",
+    "!.agents/lessons.md",
+    "!.agents/graph.json",
+    "!.agents/sprints.json",
+    "!.agents/capabilities.json",
+    "!.agents/ecosystem.json",
+    "!.agents/skill-triggers.json",
     "!.agents/user-profile.md",
     ".githooks/",
     "designer/",
     "mcp/",
     "migrations/",
+    "modes/",
+    "packs/",
     "payload/",
     "scripts/",
     "skills/",
@@ -45,6 +59,8 @@
     "BOOTSTRAP.md",
     "CHANGELOG.md",
     "INDEX.md",
+    "README.md",
+    "README.tr.md",
     "agent.config.json",
     "plugin.json",
     "mcp.json",
@@ -53,6 +69,7 @@
   ],
   "scripts": {
     "test": "node --test --test-concurrency=4 --import ./tests/isolate.mjs \"tests/*.test.mjs\"",
-    "verify": "node scripts/keel.mjs verify --strict"
+    "verify": "node scripts/keel.mjs verify --strict",
+    "release:local": "node -e \"const {execSync}=require('node:child_process'),os=require('node:os'),path=require('node:path'),fs=require('node:fs');const dir=os.tmpdir();const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));const tgz=path.join(dir,pkg.name+'-'+pkg.version+'.tgz');execSync('npm pack --pack-destination '+JSON.stringify(dir),{stdio:'inherit'});execSync('npm install -g '+JSON.stringify(tgz),{stdio:'inherit'});\""
   }
 }

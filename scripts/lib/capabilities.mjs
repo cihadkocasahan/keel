@@ -5,13 +5,14 @@ import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { isoLocal, readText, today, writeAtomic } from './util.mjs';
+import { stateRootFor } from './harness.mjs';
 
 export const CAP_PATH = '.agents/capabilities.json';
 export const KINDS = ['skill', 'team', 'agent', 'arac'];
 export const STATUSES = ['onerildi', 'uretimde', 'kullanildi', 'kaldirildi'];
 
 export function loadCapabilities(root) {
-  const p = path.join(root, CAP_PATH);
+  const p = path.join(stateRootFor(root), CAP_PATH);
   if (!existsSync(p)) return { schema: 1, keelVersion: '', scannedAt: '', entries: [] };
   try {
     const j = JSON.parse(readText(p));
@@ -29,7 +30,7 @@ export function loadCapabilities(root) {
 }
 
 export function saveCapabilities(root, cap) {
-  const p = path.join(root, CAP_PATH);
+  const p = path.join(stateRootFor(root), CAP_PATH);
   mkdirSync(path.dirname(p), { recursive: true });
   writeAtomic(p, `${JSON.stringify(cap, null, 2)}\n`);
   return p;

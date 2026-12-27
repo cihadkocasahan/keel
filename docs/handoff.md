@@ -1,11 +1,12 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — Keel
 
-- **Tarih:** 2026-12-27
-- **Son iş:** [milestone sprint-015] chore: close sprint 015
-- **Durum:** son yayın `v0.53.0` (yerel ve yerel Gitea); GitHub'da master ve etiket yok, projelere dağıtılmadı.
+- **Tarih:** 2026-12-28
+- **Son iş:** [milestone sprint-016] chore: close sprint 016
+- **Durum:** `v0.58.0` yerel `master` dalına çıkarılıyor (Gitea/Docker kapalı; açılınca `git push origin` ile eşitlenecek).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
+- 2026-12-28 — feat(harness): 3-root CLI harness (`thin`/`attached`/`--migrate`), Domain Pack engine (`pack`/`deliver`/`vcs:none`/`ops-generic`), `harness-architect` skill, `export`/`import`, interactive/parameterized `setup`, `chat hook --bg`, auto client attribution (`Ajan`), MCP `cwd` tools, parallel `queue claim/assign/release` (ADR 0053, T-20261227-01..03, Q-077..079). 20 local projects migrated to `thin` harness; 413/413 tests PASS.
 - `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `keel.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.
 - Projeden yükseltme: `util.mjs` `findKeel`/`isKeelRoot`/`keelVersionAt`/`versionNewer`; `keel.mjs` projede `upgrade`/`adopt` Keel'de çalıştırır (`viaKeel`); Keel'deki `upgrade` CLI kilitsiz projede `adopt`; `open` `Keel güncellemesi` satırı; yönetilen blokta yükseltme komutu; `project-bootstrap` Mod D, `session-bootstrap` adım 5–6; `tests/self-upgrade.test.mjs`.
 - Dilim 5: `.gitkeep` dosyaları silindi, `/projects/` ve `/keels/` `.gitignore`'da; `sync-keel.ps1` lite dalı `keel.mjs upgrade|adopt --json` çağırıp özetler, `-DryRun` fark varsa 2; `upgrade.mjs` planı `index` alanı taşır ve uygularken `INDEX.md`'yi üretir; `index.mjs` kopya bölümü ve `projects/`, `keels/` satırları kalktı; CI kopya döngüleri kalktı; ADR 0001/0006 durum satırı 0016'ya bağlandı.
@@ -110,6 +111,9 @@
 - 2026-12-27 — test(step): expect README.tr.md in userDocGap after EN-default README switch
 - 2026-12-27 — chore(release): prepare v0.57.0 and SPR-015
 - 2026-12-27 — [milestone sprint-015] chore: close sprint 015
+- 2026-12-27 — docs(chat): save v0.55.0-v0.57.0 session summary
+- 2026-12-27 — docs(chat): save v0.55.0-v057.0 session summary
+- 2026-12-28 — [milestone sprint-016] chore: close sprint 016
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->
@@ -120,7 +124,7 @@
 <!-- @end -->
 ## 3. Sıradaki komut
 <!-- @id:NEXT @required:true -->
-İngilizce dosya/test/veri yolu geçişi ve `migrations/0.55.0.mjs` tamamlandı (T-20261226-06, Q-074). Sıradaki adım: kullanıcı onayıyla `v0.55.0` sürümünü (`keel.mjs release`) çıkarıp fleet projelerine `upgrade` ile taşımak.
+Harness CLI, Domain Pack, `export`/`import`, `setup`, `chat hook --bg` ve otomatik istemci tespiti `develop`'ta tamamlandı ve makinede global kurulu; sıradaki adım: Docker/Gitea açılınca 20 proje + `keel` push'u ve kullanıcı onayıyla `v0.58.0` (veya `npm publish`).
 <!-- @end -->
 ## 4. Tuzaklar
 <!-- @id:TRAPS @required:false -->

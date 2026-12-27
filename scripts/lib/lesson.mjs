@@ -11,11 +11,12 @@
 // Her iz bir ders ya da "ders değil, çünkü…" cevabı ister; cevapsız iz kapanışı durdurur. Denetim künyedeki
 // sdlc.ders anından başlar. Ajanın hiç fark etmediği hatayı kod göremez; onun yolu bağımsız incelemedir.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { loadLedger } from './instruction.mjs';
-import { beforeSince, binRel, today, writeAtomic } from './util.mjs';
+import { beforeSince, binRel, detectAgent, today, writeAtomic } from './util.mjs';
 import { canonSub } from './aliases.mjs';
+import { cardFor, stateRootFor } from './harness.mjs';
 
 export const LESSONS = '.agents/lessons.md';
 export const DUZEYLER = { otomatik: 'kod kendisi yapar', kapi: 'yapılmadan geçilmez', uyari: 'doğru anda hatırlatır', kural: 'yalnız yazılı kural' };
@@ -27,25 +28,26 @@ const HEAD = `# Ders defteri
 const read = (p) => { try { return readFileSync(p, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n'); } catch { return ''; } };
 const one = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 const list = (s) => one(s).split(',').map((x) => x.trim()).filter(Boolean);
-const FIELDS = [['ne', 'Ne oldu'], ['neden', 'Neden yakalanmadı'], ['duzey', 'Çözüm düzeyi'], ['cozum', 'Çözüm'], ['kanit', 'Kanıt'], ['iz', 'İz'], ['onay', 'Onay']];
+const FIELDS = [['ne', 'Ne oldu'], ['neden', 'Neden yakalanmadı'], ['duzey', 'Çözüm düzeyi'], ['cozum', 'Çözüm'], ['kanit', 'Kanıt'], ['iz', 'İz'], ['ajan', 'Ajan'], ['onay', 'Onay']];
 
 export function parseLessons(text) {
   return [...String(text).matchAll(/^## (D-\d{8}-\d{2}) · (\S+)\n([\s\S]*?)(?=\n## D-|$(?![\s\S]))/gm)].map((m) => ({
     id: m[1], durum: m[2], ...Object.fromEntries(FIELDS.map(([k, ad]) => [k, new RegExp(`^- \\*\\*${ad}:\\*\\* (.*)$`, 'm').exec(m[3])?.[1] ?? ''])),
   }));
 }
-export const loadLessons = (root) => parseLessons(read(path.join(root, LESSONS)));
+export const loadLessons = (root) => parseLessons(read(path.join(stateRootFor(root), LESSONS)));
 function append(root, ...items) {
   const body = items.map((d) => `## ${d.id} · ${d.durum}\n\n${FIELDS.filter(([k]) => d[k]).map(([k, ad]) => `- **${ad}:** ${one(d[k])}`).join('\n')}\n`).join('\n');
+  const file = path.join(stateRootFor(root), LESSONS);
+  mkdirSync(path.dirname(file), { recursive: true });
   // Elle yazılmış notlar durur: dosya yeniden üretilmez, yalnız sonuna eklenir.
-  writeAtomic(path.join(root, LESSONS), `${(read(path.join(root, LESSONS)) || HEAD).trimEnd()}\n\n${body}`);
+  writeAtomic(file, `${(read(file) || HEAD).trimEnd()}\n\n${body}`);
 }
 const nextId = (all) => { const p = `D-${today().replace(/-/g, '')}-`; return p + String(Math.max(0, ...all.filter((d) => d.id.startsWith(p)).map((d) => Number(d.id.slice(-2)))) + 1).padStart(2, '0'); };
 
 // Kodun gördüğü izler; sdlc.ders yazılmamışsa denetim başlamamıştır.
 export function traces(root) {
-  let since = '';
-  try { since = JSON.parse(read(path.join(root, 'agent.config.json'))).sdlc?.ders ?? ''; } catch { /* künyesiz */ }
+  const since = cardFor(root)?.sdlc?.ders ?? '';
   if (!since || Number.isNaN(Date.parse(since))) return [];
   const day = today(new Date(since));
   const out = [];
@@ -70,7 +72,8 @@ export function addLesson(root, o) {
   if (bad.length) return { error: `eksik: ${bad.map((k) => `--${k}`).join(' ')}` };
   if (!DUZEYLER[o.duzey]) return { error: `--level şunlardan biri: ${Object.keys(DUZEYLER).join(', ')}` };
   const all = loadLessons(root);
-  const d = { id: nextId(all), durum: o.keel ? 'öneri' : 'kapalı', ...Object.fromEntries(['ne', 'neden', 'duzey', 'cozum', 'kanit', 'iz'].map((k) => [k, one(o[k] === true ? '' : o[k])])) };
+  const agent = detectAgent(process.env);
+  const d = { id: nextId(all), durum: o.keel ? 'öneri' : 'kapalı', ...(agent ? { ajan: agent } : {}), ...Object.fromEntries(['ne', 'neden', 'duzey', 'cozum', 'kanit', 'iz'].map((k) => [k, one(o[k] === true ? '' : o[k])])) };
   append(root, d);
   return { id: d.id, durum: d.durum };
 }

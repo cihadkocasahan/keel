@@ -36,6 +36,7 @@ import { loadLedger, openEntries, unrecordedWork } from './instruction.mjs';
 import { beforeSince, binRel, findKeel, isKeelRoot, isoLocal } from './util.mjs';
 import { workPath } from './workspace.mjs';
 import { canonSub } from './aliases.mjs';
+import { cardFor } from './harness.mjs';
 
 const OPEN_HOURS = 24;
 const WORKFLOW = '.agents/project-workflow.json';
@@ -95,7 +96,7 @@ export function testProblem(root, codeFiles) {
 const BLOCKING = new Set(['onaysiz', 'degismis', 'uygulanmamis', 'gecersiz']);
 
 export function choices(root, { keelRoot = null } = {}) {
-  const card = json(cardFile(root));
+  const card = cardFor(root) || json(cardFile(root));
   if (!card) return [];
   const isKeel = card.kind === 'keel';
   const confirmed = card.secimler ?? {};

@@ -30,11 +30,13 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { decideMode } from './modplan.mjs';
 import { canonSub } from './aliases.mjs';
+import { stateRootFor } from './harness.mjs';
+import { detectAgent } from './util.mjs';
 
 export const LEDGER_PATH = '.agents/instructions.md';
 export const ID_RE = /\bT-\d{8}-\d{2,3}\b/g;
 const STATES = ['açık', 'bitti', 'bırakıldı'];
-const FIELDS = [['date', 'Tarih'], ['said', 'Söylenen'], ['understood', 'Anlaşılan'], ['correction', 'Düzeltme'], ['plan', 'Plan'], ['doneWhen', 'Bitti ölçütü'], ['mod', 'Mod'], ['session', 'Oturum'], ['chat', 'Sohbet'], ['result', 'Sonuç'], ['evidence', 'Kanıt']];
+const FIELDS = [['date', 'Tarih'], ['said', 'Söylenen'], ['understood', 'Anlaşılan'], ['correction', 'Düzeltme'], ['plan', 'Plan'], ['doneWhen', 'Bitti ölçütü'], ['mod', 'Mod'], ['agent', 'Ajan'], ['session', 'Oturum'], ['chat', 'Sohbet'], ['result', 'Sonuç'], ['evidence', 'Kanıt']];
 const LABEL = Object.fromEntries(FIELDS.map(([k, l]) => [l.toLocaleLowerCase('tr-TR'), k]));
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -87,7 +89,7 @@ export function renderEntries(entries) {
 export const ARCHIVE_DIR = '.agents/archive';
 // Arşivdeki kayıtlar, sürüm klasörü adıyla.
 export function archivedEntries(root) {
-  const dir = path.join(root, ARCHIVE_DIR);
+  const dir = path.join(stateRootFor(root), ARCHIVE_DIR);
   if (!existsSync(dir)) return [];
   return readdirSync(dir).flatMap((d) => {
     const a = existsSync(path.join(dir, d, 'instructions.md')) ? path.join(dir, d, 'instructions.md') : path.join(dir, d, 'talimatlar.md');
@@ -97,7 +99,7 @@ export function archivedEntries(root) {
 // Aynı kimlik iki dalda ayrı ayrı üretilmiş olabilir: metni farklıysa ayrı kayıttır.
 export const sameRecord = (a, b) => a.id === b.id && a.date === b.date && a.said === b.said;
 export function loadLedger(root) {
-  const f = path.join(root, LEDGER_PATH);
+  const f = path.join(stateRootFor(root), LEDGER_PATH);
   const live = existsSync(f) ? parseLedger(read(f)) : [];
   // Sürümle arşivlenen kayıtlar (ADR 0050) da okunur; aynı kimlik canlı dosyadaysa o geçerlidir.
   const old = archivedEntries(root);
@@ -108,7 +110,7 @@ export function loadLedger(root) {
 
 // Arşivdeki kayıt canlı dosyaya yazılmaz; komut onu değiştirirse (find) canlıya döner.
 export function saveLedger(root, entries) {
-  const f = path.join(root, LEDGER_PATH);
+  const f = path.join(stateRootFor(root), LEDGER_PATH);
   mkdirSync(path.dirname(f), { recursive: true });
   writeFileSync(f, render(entries.filter((e) => !e.arsiv)));
 }
@@ -119,11 +121,12 @@ export function nextId(entries, date = today()) {
   return `T-${d}-${String(n + 1).padStart(2, '0')}`;
 }
 
-export function addEntry(entries, { said, understood, plan, doneWhen, session = '', mod = '', chat = '', date = today() }) {
+export function addEntry(entries, { said, understood, plan, doneWhen, session = '', mod = '', agent = '', chat = '', date = today() }) {
   const missing = [['--said', said], ['--understood', understood], ['--plan', plan], ['--done-when', doneWhen]].filter(([, v]) => !one(v)).map(([k]) => k);
   if (missing.length) return { error: `eksik alan: ${missing.join(', ')}` };
   const e = { id: nextId(entries, date), state: 'açık', date, said: one(said), understood: one(understood), plan: one(plan), doneWhen: one(doneWhen) };
   if (one(mod)) e.mod = one(mod);
+  if (one(agent)) e.agent = one(agent);
   if (one(session)) e.session = one(session);
   if (one(chat)) e.chat = one(chat);
   entries.push(e);
@@ -217,7 +220,7 @@ export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, 
     case 'list': case 'show': {
       const list = open ? openEntries(entries) : entries;
       if (json) { log(JSON.stringify({ path: LEDGER_PATH, entries: list }, null, 2)); return 0; }
-      log(`Talimat defteri (${LEDGER_PATH}${existsSync(path.join(root, LEDGER_PATH)) ? '' : ', henüz yok'})`);
+      log(`Talimat defteri (${LEDGER_PATH}${existsSync(path.join(stateRootFor(root), LEDGER_PATH)) ? '' : ', henüz yok'})`);
       const shown = list.filter((e) => !e.arsiv || e.id === id);
       show(shown, log);
       if (shown.length < list.length) log(`  arşivde ${list.length - shown.length} kayıt (${ARCHIVE_DIR}/<sürüm>/; tek kayıt: instruction show <T-…>)`);
@@ -228,7 +231,7 @@ export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, 
       // kendi tahminine bırakılmaz; open raporuyla aynı kural, aynı sonuç.
       const d = decideMode({ task: `${str(said)} ${str(understood)} ${str(plan)}`, env: process.env, root });
       const mod = `${d.effective === 'subagent' ? 'subagent' : 'tek ajan'} — ${d.reason}${d.parts.length > 1 ? ` [${d.parts.join(' | ')}]` : ''}`;
-      const r = addEntry(entries, { said: str(said), understood: str(understood), plan: str(plan), doneWhen: str(doneWhen), session: str(session), mod, chat: chatRef() });
+      const r = addEntry(entries, { said: str(said), understood: str(understood), plan: str(plan), doneWhen: str(doneWhen), session: str(session), mod, agent: detectAgent(process.env), chat: chatRef() });
       if (r.error) { err(`instruction add: ${r.error}`); return 2; }
       saveLedger(root, entries);
       log(`eklendi: ${r.entry.id} — commit ve CHANGELOG satırında bu kimliği an (checkpoint --instruction ${r.entry.id})`);

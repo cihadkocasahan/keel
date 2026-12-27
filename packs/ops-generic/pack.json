@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "ops-generic",
+  "name": "Genel İşletme ve Operasyon",
+  "version": "1.0.0",
+  "domain": "operations",
+  "vcs": "none",
+  "keelEngine": "^0.57.0",
+  "description": "Yazılım dışı işletme, danışmanlık, ajans ve operasyon ekipleri için Git gerektirmeyen Keel Domain Pack (talimat, kuyruk, onaylı teslim, KVKK ve doküman kapıları).",
+  "approvalGates": [
+    "external-communication",
+    "pricing-or-payment",
+    "contract-or-legal",
+    "policy-change"
+  ]
+}

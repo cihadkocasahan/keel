@@ -21,8 +21,9 @@
 // alınmış onayı saymaz.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { isoLocal } from './util.mjs';
+import { detectAgent, isoLocal } from './util.mjs';
 import { canonSub } from './aliases.mjs';
+import { docsRootFor } from './harness.mjs';
 
 export const DECISIONS = 'docs/decisions.md';
 const HEADER = '# Karar günlüğü\n\nKeşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif kayıtları `keel.mjs discover`, çalışma kaydı `keel.mjs decision` yazar.\n';
@@ -53,7 +54,7 @@ export function scopeCovers(kapsam, rel) {
 
 // docs/decisions.md'deki karar/onay bölümlerini okur. Geri alınmış kayıtlar `reversed: true`.
 export function loadEntries(root) {
-  const file = path.join(root, DECISIONS);
+  const file = path.join(docsRootFor(root), DECISIONS);
   if (!existsSync(file)) return [];
   const text = readFileSync(file, 'utf8');
   const reversed = new Set([...text.matchAll(/<!--\s*geri-al:(K-\d+)/g)].map((m) => m[1]));
@@ -92,7 +93,7 @@ function nextId(entries) {
 }
 
 function append(root, section) {
-  const file = path.join(root, DECISIONS);
+  const file = path.join(docsRootFor(root), DECISIONS);
   mkdirSync(path.dirname(file), { recursive: true });
   const prev = existsSync(file) ? readFileSync(file, 'utf8') : HEADER;
   writeFileSync(file, prev.replace(/\s*$/, '\n') + '\n' + section + '\n');
@@ -102,11 +103,13 @@ export function recordKarar(root, { cls, what, why = '', kapsam = [] }) {
   if (!String(what ?? '').trim()) throw new Error('decision: --what gerekli');
   const entries = loadEntries(root);
   const id = nextId(entries);
+  const agent = detectAgent(process.env);
   const lines = [
     `## ${isoLocal()} — ${what.trim()}`, '',
     `<!-- karar:${id} class:${cls} -->`,
     `- **Tarih:** ${isoLocal()}`,
     `- **Sınıf:** ${cls === 'ajan' ? 'ajan (yerel, geri alınabilir, kapsam içi)' : 'kullanıcı onayı'}`,
+    ...(agent ? [`- **Ajan:** ${agent}`] : []),
     `- **Ne:** ${what.trim()}`,
   ];
   if (why) lines.push(`- **Gerekçe:** ${why}`);

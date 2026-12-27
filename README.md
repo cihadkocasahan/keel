@@ -280,6 +280,43 @@ node scripts/keel.mjs install --list             # installed tools
 node scripts/keel.mjs uninstall                  # roll back
 ```
 
+### Harness / CLI mode (`thin`, `attached`, Domain Packs & backup — ADR 0053)
+
+Install Keel globally (isolated from source repo) and configure once:
+
+```bash
+# 1) Install globally (from npm or local build)
+npm install -g keel-kit
+# or from a local clone:
+npm run release:local
+
+# 2) Configure defaults (interactive wizard or flags)
+keel setup
+keel setup --default-mode thin --lang auto --committer-name "Your Name" --committer-email "you@example.com"
+```
+
+Attach any workspace in the mode you need:
+
+```bash
+keel attach <project>                                 # thin (default: keel.json + short AGENTS.md + CONTEXT.md in repo)
+keel attach <project> --mode attached                 # zero-footprint (writes zero files to target repo)
+keel attach <ops-folder> --pack ops-generic           # non-git business / operations folder (vcs: none)
+keel pack init "<Name>" --domain <area> --vcs none    # scaffold a custom industry/company Domain Pack
+keel attach <legacy-project> --migrate --dry-run      # preview lossless migration from legacy lite/full
+keel workspaces                                       # list all registered workspaces on this machine
+```
+
+Backup and move to a new PC (full machine or single project):
+
+```bash
+keel export --all --out ./keel-backup                 # export all workspaces, custom packs, registry & settings
+keel export <project> --out ./project-backup          # export a single project's state
+keel setup --from-backup ./keel-backup --non-interactive
+keel import ./project-backup --project <new-path>     # restore into a different folder path on a new PC
+```
+
+Process state (`queue`, `instructions`, `lessons`, `sessions`, `chats`, `graph`, `deliveries`) lives under `~/.keel/workspaces/<id>/`. Full 4-layer topology, workflows and feature mapping: [Harness Runtime](docs/harness-runtime.md).
+
 What gets recorded: config (`%APPDATA%\keel\config.json` / `~/.config/keel/config.json`), `KEEL_HOME` env var, `project-bootstrap` + `keel-kurulum` skills into each tool's user skill folder, and the `keel` and `Keel` commands into `~/.local/bin` (on Windows they work in PowerShell, cmd and Git Bash; the installer tells you if the folder is not on PATH).
 
 **Who configures what:**

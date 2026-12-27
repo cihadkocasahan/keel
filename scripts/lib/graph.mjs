@@ -11,9 +11,10 @@
 // (docs/tasks.md → PLAN-main, docs/tasks-<ad>.md, specs/<ad>/tasks.md) · STORY-NNN (docs/stories/STORY-NNN*.md).
 // Bağ kaynakları: iş sırası satırındaki `refs` alanı, dokümanlardaki `@id:REFS` bloğu, sprint SCOPE bloğundaki
 // kimlikler, hikâye/plan "spec" satırındaki yol, ADR durumundaki "yerine geçti" ve ADR metnindeki "ADR NNNN" anışları.
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { slugify } from './util.mjs';
+import { stateRootFor } from './harness.mjs';
 
 export const GRAPH_PATH = '.agents/graph.json';
 const QUEUE = '.agents/queue.md';
@@ -256,7 +257,7 @@ const serialize = (g) => JSON.stringify(g, null, 2) + '\n';
 // Harita durumu: dosya var mı, diskten üretilenle aynı mı.
 export function graphState(root) {
   const g = buildGraph(root);
-  const file = path.join(root, GRAPH_PATH);
+  const file = path.join(stateRootFor(root), GRAPH_PATH);
   const exists = existsSync(file);
   const stale = exists && readText(file).replace(/\r\n/g, '\n') !== serialize(g);
   return { graph: g, exists, stale };
@@ -264,13 +265,15 @@ export function graphState(root) {
 
 export function writeGraph(root) {
   const g = buildGraph(root);
-  writeFileSync(path.join(root, GRAPH_PATH), serialize(g));
+  const file = path.join(stateRootFor(root), GRAPH_PATH);
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, serialize(g));
   return g;
 }
 
 // Başka komutlar (queue, adr new, sprint) kaynağı değiştirince harita varsa tazelenir; yoksa oluşturulmaz.
 export function refreshGraph(root) {
-  try { if (existsSync(path.join(root, GRAPH_PATH))) writeGraph(root); } catch { /* harita ikincil: asıl iş bozulmasın */ }
+  try { if (existsSync(path.join(stateRootFor(root), GRAPH_PATH))) writeGraph(root); } catch { /* harita ikincil: asıl iş bozulmasın */ }
 }
 
 // open raporu için: aktif işin bağları tek satır.
