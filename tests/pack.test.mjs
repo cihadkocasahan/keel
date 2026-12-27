@@ -80,17 +80,18 @@ describe('Keel Domain Packs & Non-Git Business Harness', () => {
     const ver = runKeel(['verify', '--strict'], { cwd: bizDir });
     assert.equal(ver.status, 0, ver.stderr + ver.stdout);
 
-    // deliver kaydı stateRoot'a yazılmalı, hedef klasöre .agents yazılmamalı
+    // deliver kaydı stateRoot'a yazılmalı, hedef klasöre .agents yazılmamalı; AI_AGENT otomatik kaydedilmeli
     const del = runKeel([
       'deliver',
       '--summary', 'Mart sevkiyat teklifi onaylandı',
       '--approved-by', 'Operasyon Müdürü',
       '--evidence', 'teklif-v2.pdf',
       '--json',
-    ], { cwd: bizDir });
+    ], { cwd: bizDir, env: { AI_AGENT: 'devin' } });
     assert.equal(del.status, 0, del.stderr + del.stdout);
     const delJson = JSON.parse(del.stdout);
     assert.match(delJson.id, /^DEL-\d{8}-01$/);
+    assert.equal(delJson.agent, 'devin');
     assert.ok(!existsSync(path.join(bizDir, '.agents')), 'hedef işletme klasöründe .agents oluşmamalı');
     assert.ok(existsSync(path.join(info.stateRoot, '.agents', 'deliveries.md')));
 
@@ -99,6 +100,7 @@ describe('Keel Domain Packs & Non-Git Business Harness', () => {
     const deliveries = JSON.parse(delList.stdout);
     assert.equal(deliveries.length, 1);
     assert.equal(deliveries[0].approvedBy, 'Operasyon Müdürü');
+    assert.equal(deliveries[0].agent, 'devin');
   });
 
   it('attached (zero-footprint) + ops-generic pack leaves zero files in non-git folder', () => {

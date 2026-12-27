@@ -14,7 +14,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { loadLedger } from './instruction.mjs';
-import { beforeSince, binRel, today, writeAtomic } from './util.mjs';
+import { beforeSince, binRel, detectAgent, today, writeAtomic } from './util.mjs';
 import { canonSub } from './aliases.mjs';
 import { cardFor, stateRootFor } from './harness.mjs';
 
@@ -28,7 +28,7 @@ const HEAD = `# Ders defteri
 const read = (p) => { try { return readFileSync(p, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n'); } catch { return ''; } };
 const one = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 const list = (s) => one(s).split(',').map((x) => x.trim()).filter(Boolean);
-const FIELDS = [['ne', 'Ne oldu'], ['neden', 'Neden yakalanmadı'], ['duzey', 'Çözüm düzeyi'], ['cozum', 'Çözüm'], ['kanit', 'Kanıt'], ['iz', 'İz'], ['onay', 'Onay']];
+const FIELDS = [['ne', 'Ne oldu'], ['neden', 'Neden yakalanmadı'], ['duzey', 'Çözüm düzeyi'], ['cozum', 'Çözüm'], ['kanit', 'Kanıt'], ['iz', 'İz'], ['ajan', 'Ajan'], ['onay', 'Onay']];
 
 export function parseLessons(text) {
   return [...String(text).matchAll(/^## (D-\d{8}-\d{2}) · (\S+)\n([\s\S]*?)(?=\n## D-|$(?![\s\S]))/gm)].map((m) => ({
@@ -72,7 +72,8 @@ export function addLesson(root, o) {
   if (bad.length) return { error: `eksik: ${bad.map((k) => `--${k}`).join(' ')}` };
   if (!DUZEYLER[o.duzey]) return { error: `--level şunlardan biri: ${Object.keys(DUZEYLER).join(', ')}` };
   const all = loadLessons(root);
-  const d = { id: nextId(all), durum: o.keel ? 'öneri' : 'kapalı', ...Object.fromEntries(['ne', 'neden', 'duzey', 'cozum', 'kanit', 'iz'].map((k) => [k, one(o[k] === true ? '' : o[k])])) };
+  const agent = detectAgent(process.env);
+  const d = { id: nextId(all), durum: o.keel ? 'öneri' : 'kapalı', ...(agent ? { ajan: agent } : {}), ...Object.fromEntries(['ne', 'neden', 'duzey', 'cozum', 'kanit', 'iz'].map((k) => [k, one(o[k] === true ? '' : o[k])])) };
   append(root, d);
   return { id: d.id, durum: d.durum };
 }

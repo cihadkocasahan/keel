@@ -18,7 +18,7 @@ import path from 'node:path';
 import { ENGINE_ROOT, resolveWorkspace, stateHome, stateRootFor } from './harness.mjs';
 import { checkSkillFrontmatter } from './skill-frontmatter.mjs';
 import { parseRules } from './verify.mjs';
-import { isoLocal, keelVersionAt, readText, slugify, today, writeAtomic } from './util.mjs';
+import { detectAgent, isoLocal, keelVersionAt, readText, slugify, today, writeAtomic } from './util.mjs';
 
 export const PACK_MANIFEST = 'pack.json';
 export const DELIVERIES_PATH = '.agents/deliveries.md';
@@ -301,9 +301,11 @@ export function recordDelivery(rootArg, { summary, approvedBy = '', evidence = '
   const prev = existsSync(file) ? readText(file) : '# Teslim Kayıtları\n\n> Onaylı teslim ve yayın günlüğü (`keel deliver`).\n';
   const count = (prev.match(/^## DEL-\d{8}-\d{2}/gm) || []).length;
   const id = `DEL-${today().replace(/-/g, '')}-${String(count + 1).padStart(2, '0')}`;
+  const agent = detectAgent(env);
   const entry = [
     `## ${id} · ${isoLocal().slice(0, 16)}`,
     `- **Özet:** ${s}`,
+    ...(agent ? [`- **Ajan:** ${agent}`] : []),
     ...(approvedBy ? [`- **Onaylayan:** ${String(approvedBy).trim()}`] : []),
     ...(instruction ? [`- **Talimat:** ${String(instruction).trim()}`] : []),
     ...(evidence ? [`- **Kanıt:** ${String(evidence).trim()}`] : []),
@@ -311,7 +313,7 @@ export function recordDelivery(rootArg, { summary, approvedBy = '', evidence = '
   ].join('\n');
   mkdirSync(path.dirname(file), { recursive: true });
   writeAtomic(file, `${prev.trimEnd()}\n\n${entry}`);
-  return { id, file, summary: s, approvedBy: String(approvedBy || ''), evidence: String(evidence || '') };
+  return { id, file, summary: s, agent, approvedBy: String(approvedBy || ''), evidence: String(evidence || '') };
 }
 
 export function listDeliveries(rootArg, env = process.env) {
@@ -323,6 +325,7 @@ export function listDeliveries(rootArg, env = process.env) {
     id: m[1],
     at: m[2].trim(),
     summary: /^- \*\*Özet:\*\* (.*)$/m.exec(m[3])?.[1]?.trim() ?? '',
+    agent: /^- \*\*Ajan:\*\* (.*)$/m.exec(m[3])?.[1]?.trim() ?? '',
     approvedBy: /^- \*\*Onaylayan:\*\* (.*)$/m.exec(m[3])?.[1]?.trim() ?? '',
     evidence: /^- \*\*Kanıt:\*\* (.*)$/m.exec(m[3])?.[1]?.trim() ?? '',
   }));

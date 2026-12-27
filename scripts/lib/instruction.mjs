@@ -31,11 +31,12 @@ import path from 'node:path';
 import { decideMode } from './modplan.mjs';
 import { canonSub } from './aliases.mjs';
 import { stateRootFor } from './harness.mjs';
+import { detectAgent } from './util.mjs';
 
 export const LEDGER_PATH = '.agents/instructions.md';
 export const ID_RE = /\bT-\d{8}-\d{2,3}\b/g;
 const STATES = ['açık', 'bitti', 'bırakıldı'];
-const FIELDS = [['date', 'Tarih'], ['said', 'Söylenen'], ['understood', 'Anlaşılan'], ['correction', 'Düzeltme'], ['plan', 'Plan'], ['doneWhen', 'Bitti ölçütü'], ['mod', 'Mod'], ['session', 'Oturum'], ['chat', 'Sohbet'], ['result', 'Sonuç'], ['evidence', 'Kanıt']];
+const FIELDS = [['date', 'Tarih'], ['said', 'Söylenen'], ['understood', 'Anlaşılan'], ['correction', 'Düzeltme'], ['plan', 'Plan'], ['doneWhen', 'Bitti ölçütü'], ['mod', 'Mod'], ['agent', 'Ajan'], ['session', 'Oturum'], ['chat', 'Sohbet'], ['result', 'Sonuç'], ['evidence', 'Kanıt']];
 const LABEL = Object.fromEntries(FIELDS.map(([k, l]) => [l.toLocaleLowerCase('tr-TR'), k]));
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -120,11 +121,12 @@ export function nextId(entries, date = today()) {
   return `T-${d}-${String(n + 1).padStart(2, '0')}`;
 }
 
-export function addEntry(entries, { said, understood, plan, doneWhen, session = '', mod = '', chat = '', date = today() }) {
+export function addEntry(entries, { said, understood, plan, doneWhen, session = '', mod = '', agent = '', chat = '', date = today() }) {
   const missing = [['--said', said], ['--understood', understood], ['--plan', plan], ['--done-when', doneWhen]].filter(([, v]) => !one(v)).map(([k]) => k);
   if (missing.length) return { error: `eksik alan: ${missing.join(', ')}` };
   const e = { id: nextId(entries, date), state: 'açık', date, said: one(said), understood: one(understood), plan: one(plan), doneWhen: one(doneWhen) };
   if (one(mod)) e.mod = one(mod);
+  if (one(agent)) e.agent = one(agent);
   if (one(session)) e.session = one(session);
   if (one(chat)) e.chat = one(chat);
   entries.push(e);
@@ -229,7 +231,7 @@ export function runTalimatCli({ root, _ = [], said, understood, plan, doneWhen, 
       // kendi tahminine bırakılmaz; open raporuyla aynı kural, aynı sonuç.
       const d = decideMode({ task: `${str(said)} ${str(understood)} ${str(plan)}`, env: process.env, root });
       const mod = `${d.effective === 'subagent' ? 'subagent' : 'tek ajan'} — ${d.reason}${d.parts.length > 1 ? ` [${d.parts.join(' | ')}]` : ''}`;
-      const r = addEntry(entries, { said: str(said), understood: str(understood), plan: str(plan), doneWhen: str(doneWhen), session: str(session), mod, chat: chatRef() });
+      const r = addEntry(entries, { said: str(said), understood: str(understood), plan: str(plan), doneWhen: str(doneWhen), session: str(session), mod, agent: detectAgent(process.env), chat: chatRef() });
       if (r.error) { err(`instruction add: ${r.error}`); return 2; }
       saveLedger(root, entries);
       log(`eklendi: ${r.entry.id} — commit ve CHANGELOG satırında bu kimliği an (checkpoint --instruction ${r.entry.id})`);
