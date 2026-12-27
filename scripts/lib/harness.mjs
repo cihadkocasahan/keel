@@ -80,6 +80,13 @@ function readJsonSafe(file) {
   try { return JSON.parse(readText(file)); } catch { return null; }
 }
 
+// profile=full projeler de scripts/keel.mjs + payload/payload.json taşır; yalnız kind !== 'project' olanlar gerçek Keel köküdür.
+function isTrueKeelRepo(dir) {
+  if (!isKeelRoot(dir)) return false;
+  const card = normalizeCard(readJsonSafe(path.join(dir, 'agent.config.json')));
+  return card?.kind !== 'project';
+}
+
 function gitTop(dir) {
   const r = spawnSync('git', ['-C', dir, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', windowsHide: true });
   return r.status === 0 && r.stdout.trim() ? path.resolve(r.stdout.trim()) : null;
@@ -116,8 +123,8 @@ export function resolveWorkspace(cwdArg = process.cwd(), env = process.env) {
   }
 
   for (let d = start; ; d = path.dirname(d)) {
-    // 1) Keel kendi kökü
-    if (isKeelRoot(d)) {
+    // 1) Keel kendi kökü (profile=full projeler değil)
+    if (isTrueKeelRepo(d)) {
       return {
         mode: 'keel', id: 'keel', name: 'keel',
         projectRoot: d, stateRoot: d, docsRoot: d, engineRoot: ENGINE_ROOT,
@@ -380,7 +387,7 @@ function migrateLegacyProject(projectRoot, stateRoot, { mode, dryRun }) {
       }
       const abs = path.join(projectRoot, rel);
       if (!existsSync(abs)) continue;
-      const untouched = sameContent(abs, meta);
+      const untouched = sameContent(readFileSync(abs), meta);
       if (!untouched) {
         if (!dryRun) {
           const b = path.join(backupDir, rel);
@@ -452,7 +459,7 @@ export function attachProject({
 } = {}) {
   const projectRoot = path.resolve(target);
   if (!existsSync(projectRoot)) throw new Error(`Hedef klasör yok: ${projectRoot}`);
-  if (isKeelRoot(projectRoot)) throw new Error('Keel kökünün kendisi harici workspace olarak bağlanamaz.');
+  if (isTrueKeelRepo(projectRoot)) throw new Error('Keel kökünün kendisi harici workspace olarak bağlanamaz.');
   if (!['thin', 'attached'].includes(mode)) throw new Error(`Geçersiz kip: ${mode} (thin | attached)`);
 
   let packRoot = null;
