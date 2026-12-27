@@ -54,6 +54,7 @@
   ],
   "scripts": {
     "test": "node --test --test-concurrency=4 --import ./tests/isolate.mjs \"tests/*.test.mjs\"",
-    "verify": "node scripts/keel.mjs verify --strict"
+    "verify": "node scripts/keel.mjs verify --strict",
+    "release:local": "node -e \"const {execSync}=require('node:child_process'),os=require('node:os'),path=require('node:path'),fs=require('node:fs');const dir=os.tmpdir();const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));const tgz=path.join(dir,pkg.name+'-'+pkg.version+'.tgz');execSync('npm pack --pack-destination '+JSON.stringify(dir),{stdio:'inherit'});execSync('npm install -g '+JSON.stringify(tgz),{stdio:'inherit'});\""
   }
 }
