@@ -24,6 +24,7 @@ import { refreshGraph } from './graph.mjs';
 import { archiveRecords } from './archive.mjs';
 import { sdlcSettings } from './sdlc.mjs';
 import { releaseProblems, unreleased } from './release.mjs';
+import { stateRootFor } from './harness.mjs';
 
 export const STATE = '.agents/sprints.json';
 const fail = (message, exitCode = 2) => Object.assign(new Error(message), { exitCode });
@@ -39,13 +40,13 @@ export function sprintNo(value) {
 export const sprintFile = (no) => `docs/sprint-${no}.md`;
 
 export function readState(root) {
-  const file = path.join(root, STATE);
+  const file = path.join(stateRootFor(root), STATE);
   if (!existsSync(file)) return { schema: 1, sprints: [] };
   const s = JSON.parse(readFileSync(file, 'utf8').replace(/^﻿/, ''));
   return { schema: 1, sprints: Array.isArray(s.sprints) ? s.sprints : [] };
 }
 function writeState(root, state) {
-  const file = path.join(root, STATE);
+  const file = path.join(stateRootFor(root), STATE);
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify(state, null, 2) + '\n');
   refreshGraph(root);

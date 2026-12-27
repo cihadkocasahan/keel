@@ -74,6 +74,16 @@ describe('Keel Harness (thin & attached)', () => {
 
     const verRes = runKeel(['verify'], { cwd: proj });
     assert.equal(verRes.status, 0, verRes.stderr + verRes.stdout);
+
+    // commit-msg hook kapısı stateRoot içindeki Q-001 ve T-YYYYMMDD-01 kayıtlarını görmeli
+    const qStart = runKeel(['queue', 'start'], { cwd: proj });
+    assert.equal(qStart.status, 0, qStart.stderr + qStart.stdout);
+    const tid = /T-\d{8}-\d{2,3}/.exec(iAdd.stdout)?.[0];
+    assert.ok(tid, 'talimat kimliği dönmeli');
+    const msgFile = path.join(tmpRoot, 'commit-msg.txt');
+    writeFileSync(msgFile, `feat(demo): add sample\n\nTalimat: ${tid}\nWork: Q-001\n`, 'utf8');
+    const hookRes = runKeel(['hook', 'commit-msg', msgFile], { cwd: proj });
+    assert.equal(hookRes.status, 0, hookRes.stderr + hookRes.stdout);
   });
 
   it('attached mode (zero-footprint): writes ZERO files to project repo while running full Keel workflow', () => {

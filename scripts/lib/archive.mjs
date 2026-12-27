@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import path from 'node:path';
 import { appendDone, loadQueue, saveQueue } from './queue.mjs';
 import { ARCHIVE_DIR, archivedEntries, loadLedger, parseLedger, renderEntries, sameRecord, saveLedger } from './instruction.mjs';
+import { stateRootFor } from './harness.mjs';
 
 const read = (f) => (existsSync(f) ? readFileSync(f, 'utf8').replace(/\r\n/g, '\n') : '');
 
@@ -22,7 +23,8 @@ export function archiveRecords(root, version, { dryRun = false } = {}) {
   const done = q.sections['Bitti'].items;
   const out = { talimat: closed.length, is: done.length, klasor: `${ARCHIVE_DIR}/${tag}` };
   if (dryRun || (!closed.length && !done.length)) return out;
-  const dir = path.join(root, ARCHIVE_DIR, tag);
+  const stateRoot = stateRootFor(root);
+  const dir = path.join(stateRoot, ARCHIVE_DIR, tag);
   mkdirSync(dir, { recursive: true });
   // Önce arşive yazılır, sonra canlı dosyadan çıkar: yarıda kesilirse kayıt iki yerde durur, kaybolmaz.
   if (closed.length) {
@@ -30,8 +32,8 @@ export function archiveRecords(root, version, { dryRun = false } = {}) {
     const ids = new Set(closed.map((e) => e.id));
     writeFileSync(f, `# Talimat arşivi — ${tag}\n\n${renderEntries([...parseLedger(read(f)).filter((e) => !ids.has(e.id)), ...closed]).trimEnd()}\n`);
     // Yeniden açılıp kapanan kayıt eski sürümün arşivinden çıkar: her kimlik tek yerdedir.
-    for (const d of readdirSync(path.join(root, ARCHIVE_DIR))) {
-      const old = existsSync(path.join(root, ARCHIVE_DIR, d, 'instructions.md')) ? path.join(root, ARCHIVE_DIR, d, 'instructions.md') : path.join(root, ARCHIVE_DIR, d, 'talimatlar.md');
+    for (const d of readdirSync(path.join(stateRoot, ARCHIVE_DIR))) {
+      const old = existsSync(path.join(stateRoot, ARCHIVE_DIR, d, 'instructions.md')) ? path.join(stateRoot, ARCHIVE_DIR, d, 'instructions.md') : path.join(stateRoot, ARCHIVE_DIR, d, 'talimatlar.md');
       if (d === tag || !existsSync(old)) continue;
       const list = parseLedger(read(old));
       if (list.some((e) => ids.has(e.id))) writeFileSync(old, `# Talimat arşivi — ${d}\n\n${renderEntries(list.filter((e) => !ids.has(e.id))).trimEnd()}\n`);

@@ -10,14 +10,15 @@ import { parseQueue, QUEUE_PATH } from './queue.mjs';
 import { LEDGER_PATH, parseLedger } from './instruction.mjs';
 import { binRel } from './util.mjs';
 import { coordRoot } from './worktree.mjs';
+import { isManagedMode, resolveWorkspace, stateRootFor } from './harness.mjs';
 
 const SPRINTS = '.agents/sprints.json';
 const git = (root, ...a) => { const r = spawnSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); return r.status === 0 ? r.stdout : null; };
 const clean = (t) => t.replace(/^﻿/, '').replace(/\r\n/g, '\n');
 const onDisk = (root, rel) => { const f = path.join(root, rel); return existsSync(f) ? clean(readFileSync(f, 'utf8')) : null; };
 const atRef = (root, rel, ref) => { const t = git(root, 'show', `${ref}:./${rel}`); return t === null ? null : clean(t); };
-// İzole oturumun kaydı ana ağaçta tutulmuş olabilir.
-const roots = (root) => [...new Set([root, coordRoot(root)])];
+// İzole oturumun kaydı ana ağaçta, harness (thin/attached) projelerinin kaydı ~/.keel/workspaces/<id> altında tutulur.
+const roots = (root) => [...new Set([stateRootFor(root), stateRootFor(coordRoot(root)), root, coordRoot(root)])];
 
 // Metin → Map(kimlik → 'acik' | 'bekleyen' | 'kapali')
 const READERS = {
@@ -54,7 +55,8 @@ export function recordState(root, id, { base = 'HEAD' } = {}) {
 
 // Kayıt bu değişiklikte kapanıyorsa dosyası da commit'te olmalı; yoksa kapanmış kayda sınırsız commit bağlanır.
 export function closingRecordFindings(root, ids, { base = 'HEAD' } = {}) {
-  if (roots(root).length > 1) return []; // izole oturumun kaydı ana ağaçta commit'lenir
+  if (isManagedMode(resolveWorkspace(root).mode)) return []; // harness kipinde kayıtlar repo dışında (stateRoot) tutulur
+  if (coordRoot(root) !== root) return []; // izole oturumun kaydı ana ağaçta commit'lenir
   const staged = (git(root, '-c', 'core.quotePath=false', 'diff', '--cached', '--name-only', '--relative', base) ?? '').split('\n');
   return ids.flatMap((id) => {
     const [rel] = READERS[id[0]];
