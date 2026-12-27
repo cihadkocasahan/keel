@@ -1,7 +1,7 @@
 // sohbet.test.mjs — sohbet kaydı: ayrıştırma, maske, kayıpsızlık, yeniden çalıştırma.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { chatHook, chatHookError, chatProblems, maskChat, pendingMessages, runSohbetCli, saveChat, staleSummary } from '../scripts/lib/chat.mjs';
@@ -36,6 +36,8 @@ test('her mesaj dökümde; komut çıktısı yok; özet git\'te, döküm yerelde
   assert.match(r.dump, /^\.agentwork\/chats\//);
   assert.match(r.summary, /^docs\/chats\/.*-ozet\.md$/);
   assert.equal(chatProblems(root).length, 1, 'doldurulmamış özet bulgudur');
+  // Aktif Keel oturumu yoksa künye satırı yazılmaz.
+  assert.ok(!readFileSync(path.join(root, r.summary), 'utf8').includes('Keel oturumu'));
 }));
 
 test('yeniden çalıştırma yazılmış özete dokunmaz, ikinci dosya açmaz', () => withChat(({ root, src }) => {
@@ -74,7 +76,8 @@ test('hook dökümü yazar, çıktı vermez; alt ajan raporu kullanıcı sayılm
   const dump = readdirSync(dir).find((f) => f.endsWith('-dokum.md'));
   const text = readFileSync(path.join(dir, dump), 'utf8');
   assert.match(text, /## Alt ajan · [^\n]*\n\nALT_RAPOR/);
-  assert.ok(!existsSync(path.join(root, 'docs/chats')), 'hook özet açmaz');
+  // Hook özet iskeletini açar (içeriği ajan doldurur); tam döküm yerelde kalır.
+  assert.ok(readdirSync(path.join(root, 'docs/chats')).some((f) => f.endsWith('-ozet.md')), 'hook özet iskeletini açar');
   assert.equal(hook({ transcript_path: src + '.yok', hook_event_name: 'Stop' }), 0);
   assert.match(chatHookError(root), /ham kayıt yok/);
   hook({ transcript_path: src, hook_event_name: 'SessionEnd' });
@@ -88,7 +91,8 @@ test('hook dökümü yazar, çıktı vermez; alt ajan raporu kullanıcı sayılm
 test('dökümü git\'e alan projede hook yalnız yerele yazar', () => withChat(({ root, src }) => {
   writeFileSync(path.join(root, 'agent.config.json'), '{"sohbet":{"dokum":"git"}}\n');
   chatHook(root, { transcript_path: src, hook_event_name: 'Stop' }, {});
-  assert.ok(!existsSync(path.join(root, 'docs/chats')));
+  // Özet her zaman docs/chats'e gider; döküm kart git dese bile yalnız yerele yazılır.
+  assert.ok(readdirSync(path.join(root, 'docs/chats')).every((f) => f.endsWith('-ozet.md')));
   assert.ok(readdirSync(path.join(root, '.agentwork/chats')).some((f) => f.endsWith('-dokum.md')));
 }));
 
@@ -196,5 +200,47 @@ test('devin dökümü: transcript_path`siz hook history_*.md bulur, User/Ajan ay
     // Aynı dosya ikinci kez kaydedilmez: yeni oturum yeni history dosyası getirir.
     chatHook(root, { session_id: '3f8d1c2a-0123-4567-89ab-0123456789ab' }, env);
     assert.equal(readdirSync(path.join(root, '.agentwork/chats')).filter((f) => f.includes('dokum')).length, 1);
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+});
+
+test('devin eşzamanlı oturum: seçim aktif Keel oturumuna bağlı, hook session_id eşleşmesi kullanır', () => {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-sohbet-devin2-'));
+  try {
+    const root = path.join(tmp, 'p'); mkdirSync(root);
+    writeFileSync(path.join(root, 'agent.config.json'), '{"profile":"lite"}\n');
+    const sum = path.join(tmp, 'appdata', 'devin', 'cli', 'summaries'); mkdirSync(sum, { recursive: true });
+    const histA = path.join(sum, 'history_aaaaaaaaaaaaaaa1.md');
+    const histB = path.join(sum, 'history_bbbbbbbbbbbbbbb2.md');
+    const head = (req) => ['=== MESSAGE 1 - User ===', req, '=== MESSAGE 2 - Assistant ===', `calisiyorum ${root}`, ''].join('\n');
+    writeFileSync(histA, head('A_ISTEK'));
+    writeFileSync(histB, head('B_ISTEK'));
+    const old = new Date('2026-12-28T00:00:00Z'), now = new Date('2026-12-28T01:00:00Z');
+    utimesSync(histA, old, old); utimesSync(histB, now, now); // B daha yeni: sezgi tek başına B'yi seçer
+    // k-1 bu ağaçta aktif; k-2 başka worktree'de aktif (izole paralel oturum).
+    mkdirSync(path.join(root, '.agents'), { recursive: true });
+    writeFileSync(path.join(root, '.agents', 'sessions.json'), JSON.stringify({ schema: 1, sessions: [
+      { id: 'k-1', agent: 'devin', status: 'active', startedAt: '2026-12-28T00:30:00', heartbeatAt: '2026-12-28T00:59:00', scope: [] },
+      { id: 'k-2', agent: 'devin', status: 'active', worktree: path.join(tmp, 'wt2'), startedAt: '2026-12-28T00:31:00', heartbeatAt: '2026-12-28T00:59:00', scope: [] },
+    ] }));
+    mkdirSync(path.join(root, '.agentwork', 'chats'), { recursive: true });
+    writeFileSync(path.join(root, '.agentwork', 'chats', 'devin-oturum.json'), JSON.stringify({
+      's-a': { file: histA, root, keel: 'k-1', at: '2026-12-28T00:50:00.000Z' },
+      's-b': { file: histB, root, keel: 'k-2', at: '2026-12-28T00:55:00.000Z' },
+    }));
+    const env = { ...process.env, APPDATA: path.join(tmp, 'appdata'), CLAUDE_CONFIG_DIR: path.join(tmp, 'yok') };
+    // Ajanın chat save'i: aktif Keel oturumu k-1 → A dosyası (B daha yeni mtime'lı olsa da).
+    const r = saveChat(root, { env });
+    const dumpA = readFileSync(path.join(root, r.dump), 'utf8');
+    assert.ok(dumpA.includes('A_ISTEK') && !dumpA.includes('B_ISTEK'), 'keel oturumuna ait dosya seçilmeli');
+    assert.ok(dumpA.includes('Keel oturumu: k-1'), 'döküm keel oturumunu taşır');
+    // Hook session_id eşleşmesi: s-b → B dosyası (haritadan, heuristikten değil).
+    chatHook(root, { session_id: 's-b', hook_event_name: 'SessionEnd', reason: 'exit' }, env);
+    const chatDir = path.join(root, '.agentwork', 'chats');
+    const dumps = () => readdirSync(chatDir).filter((f) => f.endsWith('-dokum.md'));
+    assert.ok(dumps().some((f) => readFileSync(path.join(chatDir, f), 'utf8').includes('B_ISTEK')), 's-b dökümü B dosyasından');
+    // Stop'ta döküm yazılmaz, yalnız eşleşme tazelenir.
+    const before = dumps().length;
+    chatHook(root, { session_id: 's-a', hook_event_name: 'Stop' }, env);
+    assert.equal(dumps().length, before, 'Stop döküm yazmaz');
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });

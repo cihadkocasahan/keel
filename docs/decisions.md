@@ -232,3 +232,20 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** v0.57.0 sürümü
 - **Kapsam:** surum/v0.57.0
 - **Onaylayan:** Cihad Kocaşahan
+
+## 2026-12-28T00:17:01 — Sohbet kaydının kanonik anahtarı Keel oturum id'si; istemci kimliği (Devin session_id, history dosya adı) yalnız eşleşme ipucu olarak devin-oturum.json'da tutulur
+
+<!-- karar:K-028 class:kullanici -->
+- **Tarih:** 2026-12-28T00:17:01
+- **Sınıf:** kullanıcı onayı
+- **Ne:** Sohbet kaydının kanonik anahtarı Keel oturum id'si; istemci kimliği (Devin session_id, history dosya adı) yalnız eşleşme ipucu olarak devin-oturum.json'da tutulur
+- **Kapsam:** sohbet-kaydi
+
+## 2026-12-28T00:17:01 — onay: Sohbet kaydının kanonik anahtarı Keel oturum id'si; istemci kimliği (Devin session_id, history dosya adı) yalnız eşleşme ipucu olarak devin-oturum.json'da tutulur
+
+<!-- onay:K-029 by:kullanici for:K-028 -->
+- **Tarih:** 2026-12-28T00:17:01
+- **Sınıf:** kullanıcı onayı
+- **Ne:** Sohbet kaydının kanonik anahtarı Keel oturum id'si; istemci kimliği (Devin session_id, history dosya adı) yalnız eşleşme ipucu olarak devin-oturum.json'da tutulur
+- **Kapsam:** sohbet-kaydi
+- **Onaylayan:** kullanici

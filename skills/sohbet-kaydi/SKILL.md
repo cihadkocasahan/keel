@@ -14,6 +14,7 @@ metadata:
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->
 - Kararların konuşularak alındığı oturum (plan, ürün, tasarım) kapanırken
+- Ajan son cevabını vermeden önce: Devin'de SessionEnd hook'u ham kaydı "işlendi" sayar, sonraki oturum o sohbeti bulamaz
 - Bağlam dolmak üzereyken ya da iş başka ajana geçerken
 - Kullanıcı sohbetin özetini ya da dökümünü istediğinde
 <!-- @end -->

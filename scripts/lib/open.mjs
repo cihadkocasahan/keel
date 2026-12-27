@@ -14,7 +14,7 @@ import { findMem0, memoryLine } from './memory-sink.mjs';
 import { formatSummary, queueSummary } from './queue.mjs';
 import { activeLinks } from './graph.mjs';
 import { normalizeCard } from './card.mjs';
-import { chatHookError, latestSummary } from './chat.mjs';
+import { chatHookError, chatProblems, latestSummary, staleSummary } from './chat.mjs';
 import { chatLevel } from './tools.mjs';
 import { identityLine } from './identity.mjs';
 import { openTraces, pendingLessons } from './lesson.mjs';
@@ -216,6 +216,7 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     links: (() => { try { return activeLinks(root); } catch { return null; } })(),
     talimat: talimatSummary(root),
     sohbet: latestSummary(root),
+    sohbetBekleyen: [...chatProblems(root), ...staleSummary(root, { env })],
     kimlik: identityLine(root),
     ders: { iz: openTraces(root).length, oneri: pendingLessons(root).length },
     kayit: { level: env.KEEL_SOHBET === '0' ? 'kapalı (KEEL_SOHBET=0)' : chatLevel(root, plat?.id ?? plat?.name ?? plat), error: chatHookError(root) },
@@ -347,6 +348,7 @@ export function formatOpen(r) {
     lines.push(`Sohbet kaydı: ${r.kayit.level}${hint}${r.kayit.error ? ` · [UYARI] son yazım başarısız: ${r.kayit.error}` : ''}`);
   }
   if (r.sohbet) lines.push(`Son sohbet özeti: ${r.sohbet} — kararlar, açık sorular ve kalınan yer; işe başlamadan oku`);
+  if (r.sohbetBekleyen?.length) lines.push(`Sohbet bekliyor: ${r.sohbetBekleyen.length} bulgu — ${r.sohbetBekleyen.slice(0, 3).join('; ')}${r.sohbetBekleyen.length > 3 ? ' …' : ''} → skills/sohbet-kaydi/SKILL.md (önceki oturumun kaydı; yeni işle karıştırma)`);
   // Q-008: son çalışma zamanı kararları — ajan kararları kullanıcıya sunulur, geri alma karar günlüğünden.
   if (r.kararlar?.length) {
     lines.push(`Kararlar: ${r.kararlar.map((k) => `${k.id} ${k.kind === 'onay' ? 'onay' : 'ajan kararı'}${k.reversed ? ' (geri alındı)' : ''} — ${k.what}`).join(' · ')}`);

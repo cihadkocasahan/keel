@@ -20,7 +20,8 @@ import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, 
 import os from 'node:os';
 import path from 'node:path';
 import { TOKEN_PATTERN } from './secrets.mjs';
-import { maskSecrets } from './session.mjs';
+import { maskSecrets, readSessions, sessionTree } from './session.mjs';
+import { samePath } from './worktree.mjs';
 import { loadLedger } from './instruction.mjs';
 import { writeAtomic } from './util.mjs';
 import { workPath, workRel } from './workspace.mjs';
@@ -139,7 +140,32 @@ export function readCodexTranscript(file) {
 // numarasıyla kararlı sentetik damga üretilir (yeni mesajlar her zaman daha büyük `at` alır).
 const devinSummariesDir = (env) => path.join(env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'devin', 'cli', 'summaries');
 const DEVIN_DONE = 'devin-islenen.json';
+const DEVIN_MAP = 'devin-oturum.json';
 const DEVIN_WHO = { User: 'Kullanıcı', Assistant: 'Ajan' }; // System ve Tool (komut çıktısı) döküme girmez
+
+// İstemci oturum kimliği (Devin session_id) yalnız eşleşme ipucudur; kanonik anahtar Keel oturumudur —
+// istemci değişebilir, `.agents/sessions.json` kalıcıdır. Kayıt: { <istemci kimliği>: { file, root, keel, at } }.
+const devinMap = (root) => json(hookFile(root, DEVIN_MAP)) ?? {};
+function recordDevinSession(root, sessionId, file, keel) {
+  if (!sessionId || !file) return;
+  const map = devinMap(root);
+  const prev = map[sessionId];
+  map[sessionId] = { file, root: path.resolve(root), keel: keel || prev?.keel || '', at: new Date().toISOString() };
+  const keys = Object.keys(map);
+  for (const k of keys.slice(0, Math.max(0, keys.length - 100))) delete map[k];
+  mkdirSync(path.dirname(hookFile(root, DEVIN_MAP)), { recursive: true });
+  writeAtomic(hookFile(root, DEVIN_MAP), JSON.stringify(map, null, 2) + '\n');
+}
+
+// Bu ağaçta çalışan tek aktif Keel oturumu; birden çok ya da hiç yoksa '' (belirsiz — tahmin edilmez).
+export function activeKeelSession(root) {
+  let sessions = [];
+  try { sessions = readSessions(root); } catch { return ''; }
+  const active = sessions.filter((s) => s.status === 'active');
+  const here = active.filter((s) => { const t = sessionTree(s, root); return t && samePath(t, root); });
+  const pick = here.length === 1 ? here[0] : active.length === 1 ? active[0] : null;
+  return pick?.id ?? '';
+}
 
 export function findDevinTranscript(root, { env = process.env, sessionId = '' } = {}) {
   const dir = devinSummariesDir(env);
@@ -150,6 +176,18 @@ export function findDevinTranscript(root, { env = process.env, sessionId = '' } 
   const done = new Set(json(hookFile(root, DEVIN_DONE)) ?? []);
   const last = json(hookFile(root, 'son-kayit.json'))?.path;
   if (last) done.add(last);
+  // Doğrulanmış eşleşme haritası: hook'un önceki turlarında yazıldı. Ajan çalıştırdığı chat save'de
+  // istemci kimliği yok; kanonik seçim aktif Keel oturumudur, o da yoksa en taze eşleşme.
+  const map = devinMap(root);
+  const mapped = Object.values(map).filter((e) => e?.file && existsSync(e.file) && samePath(e.root, root));
+  if (sessionId) {
+    const hit = map[sessionId];
+    if (hit?.file && existsSync(hit.file)) return hit.file;
+  } else if (mapped.length) {
+    const keel = activeKeelSession(root);
+    const own = keel ? mapped.filter((e) => e.keel === keel) : [];
+    return (own.length ? own : mapped).sort((a, b) => statSync(b.file).mtimeMs - statSync(a.file).mtimeMs)[0].file;
+  }
   // session_id UUID biçiminde gelir ("3f8d1c2a-…"); dosya adı 16 hex'tir — tireleri atıp ilk 16'ya bakılır.
   const hex = String(sessionId).replace(/[^0-9a-f]/gi, '').toLowerCase();
   if (hex.length >= 16) {
@@ -273,23 +311,23 @@ export const renderItem = (x, tz) => {
   return `## ${x.who} · ${stamp(x.at, tz)}\n\n${plainLinks(maskChat(x.text))}`;
 };
 
-export function renderTranscript({ id, items }, tz) {
+export function renderTranscript({ id, items, oturum = '' }, tz) {
   return `<!-- sohbet:${id} -->
 # Sohbetin tam dökümü
 
 Bütün mesajlar, sırasıyla. Saat dilimi: ${tz}. Dökümde olmayanlar: komut çıktıları, okunan dosyaların içeriği,
-ajanın iç notları ve sistem iletileri. Sır, e-posta, IP ve kullanıcı klasörü maskelendi.
+ajanın iç notları ve sistem iletileri. Sır, e-posta, IP ve kullanıcı klasörü maskelendi.${oturum ? `\n\nKeel oturumu: ${oturum}` : ''}
 
 ${items.map((x) => renderItem(x, tz)).join('\n\n')}
 `;
 }
 
-function summarySkeleton({ id, title, dumpRel, tids }) {
+function summarySkeleton({ id, title, dumpRel, tids, oturum = '' }) {
   return `<!-- sohbet:${id} -->
 # Sohbet özeti — ${title}
 
 - **Tam döküm:** ${dumpRel ? `\`${dumpRel}\`` : 'yok (bu aracın ham kaydı okunamıyor)'}
-- **Talimatlar:** ${tids.length ? tids.join(', ') : 'yok'}
+- **Talimatlar:** ${tids.length ? tids.join(', ') : 'yok'}${oturum ? `\n- **Keel oturumu:** ${oturum}` : ''}
 
 ${SECTIONS.map(([k, h, hint], i) => `## ${i + 1}. ${h}\n<!-- @id:${k} @required:true -->\n${TODO} — ${hint}\n<!-- @end -->`).join('\n\n')}
 `;
@@ -310,6 +348,7 @@ export function saveChat(root, { name = '', source = '', tz = 'Europe/Istanbul',
   const id = chat?.id ?? `${date}-${slug(name) || 'sohbet'}`;
   const base = `${date}-${slug(name) || id.slice(0, 8)}`;
   const toGit = !local && card(root)?.sohbet?.dokum === 'git';
+  const oturum = chat ? activeKeelSession(root) : '';
   const out = { id, users: talk.filter((x) => x.who.startsWith('Kullanıcı')).length, agents: talk.filter((x) => x.who.startsWith('Ajan')).length, broken: chat?.broken ?? 0, dump: '', summary: '', created: false };
 
   if (chat) {
@@ -317,7 +356,7 @@ export function saveChat(root, { name = '', source = '', tz = 'Europe/Istanbul',
     const old = mdFiles(dir).find((f) => isDump(f) && markOf(f) === id);
     const target = old ?? path.join(dir, `${base}-dokum.md`);
     mkdirSync(dir, { recursive: true });
-    writeAtomic(target, renderTranscript(chat, tz));
+    writeAtomic(target, renderTranscript({ ...chat, oturum }, tz));
     out.dump = path.relative(root, target).split(path.sep).join('/');
     // Yazılan dosya geri okunur: her mesaj sırasıyla yerinde mi?
     const back = read(target);
@@ -331,7 +370,7 @@ export function saveChat(root, { name = '', source = '', tz = 'Europe/Istanbul',
   if (!old && !existsSync(target)) {
     mkdirSync(dir, { recursive: true });
     const tids = loadLedger(root).filter((e) => e.date >= date).map((e) => e.id);
-    writeFileSync(target, summarySkeleton({ id, title: name || date, dumpRel: out.dump, tids }));
+    writeFileSync(target, summarySkeleton({ id, title: name || date, dumpRel: out.dump, tids, oturum }));
     out.created = true;
   }
   out.summary = path.relative(root, target).split(path.sep).join('/');
@@ -389,17 +428,25 @@ function markProcessed(root, { env, source, neden }) {
 // Konuşmayı hiçbir koşulda durdurmaz: çıktı yazmaz, hatayı dosyaya bırakır, açılış raporu gösterir.
 const BIG = 50 * 1024 * 1024;
 export function chatHook(root, input, env = process.env) {
+  if (env.KEEL_SOHBET === '0') return;
   let src = String(input?.transcript_path ?? '');
   const devin = !src;
+  const event = String(input?.hook_event_name ?? input?.hookEventName ?? '');
+  const sid = String(input?.session_id ?? input?.sessionId ?? '');
   // Devin hook'u transcript_path vermez; payload'daki session_id ve proje yolu history_*.md'de aranır.
-  if (devin) src = findDevinTranscript(root, { env, sessionId: input?.session_id ?? input?.sessionId ?? '' });
-  if (env.KEEL_SOHBET === '0' || !src) return;
+  if (devin) {
+    src = findDevinTranscript(root, { env, sessionId: sid });
+    if (sid && src) recordDevinSession(root, sid, src, activeKeelSession(root));
+    // Devin dosyası her turda yeniden yazılır: Stop'ta yalnız eşleşme tazelenir, döküm oturum sonunda alınır.
+    if (event && event !== 'SessionEnd' && event !== 'PreCompact') return;
+  }
+  if (!src) return;
   const last = hookFile(root, 'son-kayit.json');
   const failed = hookFile(root, 'son-hata.json');
   try {
     // Çok büyük kayıt her yanıtta baştan okunmaz; oturum sonu ve sıkıştırma öncesi yine yazılır.
     if (input.hook_event_name === 'Stop' && existsSync(src) && existsSync(last) && statSync(src).size > BIG && Date.now() - statSync(last).mtimeMs < 300000) return;
-    const r = saveChat(root, { source: src, env, summary: false, local: true });
+    const r = saveChat(root, { source: src, env, summary: true, local: true });
     if (r.error || r.missing) throw new Error(r.error ?? `${r.missing} mesaj dökümde yok`);
     writeAtomic(last, JSON.stringify({ id: r.id, path: src }) + '\n');
     if (devin) {

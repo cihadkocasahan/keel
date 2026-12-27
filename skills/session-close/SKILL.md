@@ -34,7 +34,7 @@ metadata:
 4a. Araç taraması: `node scripts/keel.mjs toolbox scan`. Bu oturumda yazılan ve tekrar kullanılacak betiği kaydet (`toolbox add` / `toolbox new`), tek seferliği sil (`arac-disiplini`).
 5. Talimat defteri: biten her talimatı kapat: `node scripts/keel.mjs instruction done <T-…> --result "<ne yapıldı>" --evidence "<commit, CI, test>"`; yapılmayacaksa `instruction drop <T-…> --note "<neden>"`. `node scripts/keel.mjs instruction check` 0 bulgu olmalı. Oturuma bağlı açık talimat varken `session end` reddedilir (yarım iş devrediliyorsa `--allow-open "<neden>"`).
 5b. Dersler: `node scripts/keel.mjs lesson check`. Cevapsız iz (düzeltilen talimat, geri alınan commit) kapanışı durdurur. Çözümde en güçlü düzeyi seç: otomatik, kapı, uyarı, en son yazılı kural. Herkesi ilgilendiren ders için `--keel`; onayı kullanıcı verir.
-5a. Oturumda kararlar konuşularak alındıysa sohbeti kaydet: `skills/sohbet-kaydi/SKILL.md` (`node scripts/keel.mjs chat save --name <konu>`).
+5a. Sohbeti her oturumda kaydet — kullanıcı sormaz: konuşma bitmeden önce `node scripts/keel.mjs chat save --name <konu>` çalıştır, `skills/sohbet-kaydi/SKILL.md` ile özeti doldur, `chat processed` ile işaretle. Konuşulan karar yoksa iskeleti sil ve `close --no-chat "<neden>"` kullan. (Devin'de SessionEnd sonrası ham kayıt "işlendi" sayılır: kaydı son turda, kapanıştan önce yap.)
 6. Zinciri çalıştır: `node scripts/keel.mjs close --summary "<biten ve kalan>" --next "<komut>"`. Sıra sabittir: denetim → talimat → iş commit'i → birleştir ve oturum kaydı → sohbet → durum dosyaları → durum commit'i → gönder. `[DUR]` satırında yazan eksiği gider, aynı komutu yeniden çalıştır; kaldığı yerden sürer. Halkaları elle tek tek koşma.
 7. Geçiş seçenekleri gerekçe ister ve kayıtta görünür: yarım iş `--handoff "<neden>"`, konuşulan karar yoksa `--no-chat "<neden>"`, gönderilmeyecekse `--no-push "<neden>"`. Gerekçeyi kullanıcı adına uydurma.
 8. Gönderme yalnız yerel ağdaki depoya kendiliğinden yapılır. İnternetteki depoya göndermek (`--push <ad>`), sürüm dalına birleştirmek ve etiketlemek "oturumu kapat" isteğinin kapsamında değildir; kullanıcı açıkça isterse yapılır.
@@ -54,6 +54,7 @@ metadata:
 - [ ] `CONTEXT.md` "Sıradaki adım" tek komut içeriyor
 - [ ] `docs/handoff.md` 30 satırı geçmiyor
 - [ ] `close` zinciri `KAPAT: TAMAM` dedi
+- [ ] Sohbet kaydı: özet doldurulup `chat processed` yapıldı ya da `--no-chat` gerekçesi verildi
 - [ ] Kullanıcıya söylendi: ne gönderildi, ne gönderilmedi
 - [ ] Neyi atladım: kullanıcı neyi düzeltti ya da iki kez söyledi? Dersi `lesson add` ile çözümüne bağla
 <!-- @end -->
