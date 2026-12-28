@@ -65,20 +65,14 @@ const lazy = (mod, fn) => async (o) => (await import(mod))[fn](o);
 
 // assets/logo.svg'nin ASCII karşılığı: omurga hattı + yelkenli.
 const LOGO = [
-  '      _',
-  '    _|_|_',
-  '   /     \\',
-  '  |       |',
-  '  |_______|',
-  '    |   |',
-  '   _|   |_',
-  '  |_______|',
-  '',
-  '  _           _ ',
-  ' | |_____ ___| |',
-  ' | / / -_) -_) |',
-  ' |_\\_\\___\\___|_|',
-  '                ',
+  ' #    # ####### ####### #       ',
+  ' #   #  #       #       #       ',
+  ' #  #   #       #       #       ',
+  ' ###    #####   #####   #       ',
+  ' #  #   #       #       #       ',
+  ' #   #  #       #       #       ',
+  ' #    # ####### ####### ####### ',
+  '                                ',
 ].join('\n');
 
 // Kök: keel deposunda <kök>/scripts, üretilen projede <kök>/.agents/bin (ADR 0016).
