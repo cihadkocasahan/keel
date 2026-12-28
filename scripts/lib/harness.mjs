@@ -363,6 +363,9 @@ export function removeThinHooks(projectRoot, { dryRun = false } = {}) {
 // keel.mjs biçimleri ve çıplak `keel` hook'ları da aynı hedefe çekilir (idempotent).
 const THIN_HIDDEN_REL = '.agents/keel-hidden.py';
 function normalizeAgentHookFiles(projectRoot, { dryRun = false } = {}) {
+  const hookFiles = [['.claude/settings.json', true], ['.devin/hooks.v1.json', false]]
+    .filter(([rel]) => existsSync(path.join(projectRoot, rel)));
+  if (!hookFiles.length) return; // hook dosyası yoksa projeye hiçbir şey yazma (thin/attached sıfır iz)
   const hiddenOk = pythonwAvailable();
   if (hiddenOk && !dryRun) {
     const src = path.join(ENGINE_ROOT, 'scripts', 'keel-hidden.py');
@@ -383,7 +386,7 @@ function normalizeAgentHookFiles(projectRoot, { dryRun = false } = {}) {
     if (!/\.agents[\\/]bin[\\/](keel|kit)\.mjs|scripts[\\/](keel|kit)\.mjs/.test(c)) return c;
     return c.replace(/node\s+"?(?:\$\{CLAUDE_PROJECT_DIR\}[\\/])?(?:\.agents[\\/]bin|scripts)[\\/](?:keel|kit)\.mjs"?/g, hiddenOk ? `pythonw "${THIN_HIDDEN_REL}"` : 'keel');
   };
-  for (const [rel, nested] of [['.claude/settings.json', true], ['.devin/hooks.v1.json', false]]) {
+  for (const [rel, nested] of hookFiles) {
     const hf = path.join(projectRoot, rel);
     if (!existsSync(hf)) continue;
     const data = readJsonSafe(hf);
@@ -493,7 +496,7 @@ function migrateLegacyProject(projectRoot, stateRoot, { mode, dryRun }) {
     } catch { /* ignore */ }
   }
 
-  normalizeAgentHookFiles(projectRoot, { dryRun });
+  if (mode === 'thin') normalizeAgentHookFiles(projectRoot, { dryRun });
 
   // AGENTS.md / CONTEXT.md / README*.md içindeki eski CLI çağrılarını global `keel` komutuna çevir
   for (const rel of ['AGENTS.md', 'CONTEXT.md', 'README.md', 'README.tr.md']) {
@@ -594,9 +597,10 @@ export function attachProject({
   if (migrate && (legacyCard || existsSync(path.join(root, '.agents/bin')))) {
     migration = migrateLegacyProject(root, stateRoot, { mode, dryRun });
   }
-  // Ajan hook dosyaları (.claude/settings.json, .devin/hooks.v1.json) her attach'te
-  // thin/hedef biçime normalize edilir; pythonw varsa .agents/keel-hidden.py yazılır.
-  if (mode === 'thin' || mode === 'attached') normalizeAgentHookFiles(root, { dryRun });
+  // Ajan hook dosyaları (.claude/settings.json, .devin/hooks.v1.json) thin'de hedef
+  // biçime normalize edilir; pythonw varsa .agents/keel-hidden.py yazılır. attached
+  // sıfır-izdir: kullanıcının hook dosyalarına bile dokunulmaz.
+  if (mode === 'thin') normalizeAgentHookFiles(root, { dryRun });
 
   const manifest = {
     schema: 1,
