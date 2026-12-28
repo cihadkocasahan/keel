@@ -869,28 +869,28 @@
       "type": "queue",
       "title": "step check thin profil destegi (ADR 0053): profil kontrolu lite|full disinda thin/attached'i tanisin",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.59.1/items.md"
     },
     {
       "id": "Q-083",
       "type": "queue",
       "title": "capability decide her cagride onceki karari eziyor (harici thin projede bulgu)",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.59.1/items.md"
     },
     {
       "id": "Q-084",
       "type": "queue",
       "title": "step apply mod kapilarini thin profil icin state'e isleyemiyor (harici thin projede bulgu)",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.59.1/items.md"
     },
     {
       "id": "Q-085",
       "type": "queue",
       "title": "findBlock attribute'lu keel:begin isaretini tanimiyor; adopt/upgrade kirik (harici thin projede bulgu)",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.59.1/items.md"
     },
     {
       "id": "Q-086",
@@ -1022,7 +1022,7 @@
       "id": "SPR-018",
       "type": "sprint",
       "title": "SPR-018 · v0.59.1 yamalı sürüm: thin/attached profil düzeltmeleri (Q-082–Q-085), oturum log dizini düzeltmesi ve yaşayan dokümanların İngilizce'ye çevrilmesi develop üzerinden master'a çıkar.",
-      "status": "open",
+      "status": "closed",
       "path": "docs/sprint-018.md"
     }
   ],

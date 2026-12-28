@@ -115,6 +115,7 @@
 - 2026-12-27 — docs(chat): save v0.55.0-v057.0 session summary
 - 2026-12-28 — [milestone sprint-016] chore: close sprint 016
 - 2026-12-28 — [milestone sprint-017] chore: close sprint 017
+- 2026-12-28 — [milestone sprint-018] chore: close sprint 018
 <!-- @end -->
 ## 2. Work in progress
 <!-- @id:WIP @required:true -->
@@ -125,7 +126,7 @@
 <!-- @end -->
 ## 3. Next command
 <!-- @id:NEXT @required:true -->
-Harness CLI, Domain Pack, `export`/`import`, `setup`, `chat hook --bg` and automatic client detection are done on `develop` and installed globally; thin-profile card/state fix committed (Q-082). Next: docs translation to English, then Q-083/084/085; push `origin` when local Gitea is back; release next version on user approval.
+Thin/attached profil düzeltmeleri (Q-082–Q-085) `develop`'ta, `github/develop` güncel (`a75fbf8`+), global `keel-kit` `release:local` ile taze. **v0.59.1 onaylandı** (K-039, Cihad Kocaşahan). Restart sonrası kalan: (1) `npm test` tam süit yeşil + CI koşusu bekle, (2) `node scripts/keel.mjs linux -- npm test` — Docker restart'ta açılırsa; açılmazsa `--evidence "…; linux: Docker yok, CI <koşu>"`, (3) `sprint open 018` + `sprint close 018 --tag v0.59.1 --evidence "CI: <koşu>; yükseltme: <deneme>; inceleme: subagent df7e4871 güvenli + session.mjs mkdir düzeltmesi; linux: …"`, (4) `release:local` + `git push github master develop`. Sonra Q-086 (rol bazlı alt ajan stilleri) tasarımı. `origin` (Gitea localhost:3000) kapalı — açılınca `git push origin develop` (~40 commit geride).
 <!-- @end -->
 ## 4. Traps
 <!-- @id:TRAPS @required:false -->

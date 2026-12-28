@@ -1,6 +1,6 @@
 # INDEX — Keel
 
-> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.59.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.59.1` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/keel.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -284,6 +284,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/handoffs/2026-12-27-sprint-015-042920970-cd0bb71c.md` | Milestone Handoff — sprint-015 |
 | `docs/handoffs/2026-12-28-sprint-016-024331561-7812357e.md` | Milestone Handoff — sprint-016 |
 | `docs/handoffs/2026-12-28-sprint-017-042230398-1cea7dba.md` | Milestone Handoff — sprint-017 |
+| `docs/handoffs/2026-12-28-sprint-018-063757902-b5e91739.md` | Milestone Handoff — sprint-018 |
 | `docs/harness-runtime.md` | Keel Harness Runtime |
 | `docs/how-to-update.md` | Documentation Update Guide |
 | `docs/index.md` | Keel — Documentation |
@@ -350,4 +351,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 63 · Ekip: 3 · Script: 71 · Doküman: 111
+- Şablon: 17 · Şema: 16 · Skill: 63 · Ekip: 3 · Script: 71 · Doküman: 112
