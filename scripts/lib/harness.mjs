@@ -630,6 +630,11 @@ export function attachProject({
     ...(resolvedVcs === 'git' ? { branchStrategy: resolvedBranch } : {}),
     ...(legacyCard?.mode ? { mode: legacyCard.mode } : {}),
     ...(Array.isArray(legacyCard?.skillPacks) ? { skillPacks: legacyCard.skillPacks } : {}),
+    // Kart alanları kaybolmasın: brief step 'tarif' kapısını, secimler onayları,
+    // conformSkip conform istisnalarını besler; agent.config.json migrate'te silinir.
+    ...(legacyCard?.brief && typeof legacyCard.brief === 'object' ? { brief: legacyCard.brief } : {}),
+    ...(legacyCard?.secimler && typeof legacyCard.secimler === 'object' ? { secimler: legacyCard.secimler } : {}),
+    ...(Array.isArray(legacyCard?.conformSkip) ? { conformSkip: legacyCard.conformSkip } : {}),
     ...(strictHooks ? { strictHooks: true } : {}),
     sdlc: legacyCard?.sdlc ?? existingThin?.sdlc ?? { enforce: resolvedVcs === 'git', since: now },
     attachedAt: existingThin?.attachedAt || now,

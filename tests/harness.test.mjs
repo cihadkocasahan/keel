@@ -137,6 +137,14 @@ describe('Keel Harness (thin & attached)', () => {
     mkdirSync(path.join(proj, 'skills', 'custom-project-skill'), { recursive: true });
     writeFileSync(path.join(proj, 'skills', 'custom-project-skill', 'SKILL.md'), '---\nname: custom-project-skill\ndescription: Project specific skill\n---\n', 'utf8');
 
+    // Kart alanları ince manifest'e taşınmalı: brief (step tarif), secimler (onaylar), conformSkip (istisna)
+    const cardFile = path.join(proj, 'agent.config.json');
+    const card = JSON.parse(readFileSync(cardFile, 'utf8'));
+    card.brief = { goal: 'eski kart amacı', domain: 'test', done: ['taşındı'] };
+    card.secimler = { paket: { deger: 'rust', by: 'test', at: '2026-01-01' } };
+    card.conformSkip = ['release'];
+    writeFileSync(cardFile, JSON.stringify(card, null, 2));
+
     // Dry-run hiçbir şeyi bozmamalı
     const dry = runKeel(['attach', proj, '--migrate', '--dry-run', '--json']);
     assert.equal(dry.status, 0, dry.stderr + dry.stdout);
@@ -152,6 +160,11 @@ describe('Keel Harness (thin & attached)', () => {
     assert.ok(!existsSync(path.join(proj, '.agents', 'bin')), 'eski motor dosyaları temizlenmeli');
     assert.ok(!existsSync(path.join(proj, '.githooks')), 'eski .githooks temizlenmeli');
     assert.ok(existsSync(path.join(proj, 'skills', 'custom-project-skill', 'SKILL.md')), 'projeye özel skill korunmalı');
+
+    const thinCard = JSON.parse(readFileSync(path.join(proj, 'keel.json'), 'utf8'));
+    assert.equal(thinCard.brief?.goal, 'eski kart amacı', 'brief taşınmalı');
+    assert.equal(thinCard.secimler?.paket?.deger, 'rust', 'secimler taşınmalı');
+    assert.deepEqual(thinCard.conformSkip, ['release'], 'conformSkip taşınmalı');
 
     // Taşınan queue & instruction okunabilmeli
     const qList = runKeel(['queue', 'list'], { cwd: proj });
