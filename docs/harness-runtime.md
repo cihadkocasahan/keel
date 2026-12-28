@@ -171,10 +171,10 @@ The end-to-end discovery, pack production and verification flow for a new busine
 # Interactive (with questions)
 keel setup
 
-# Parameterized (CI or one-command setup; chatHooks off by default, can be enabled on request)
+# Parameterized (CI or one-command setup; chat hooks are opt-in — off unless enabled)
 keel setup --default-mode thin --lang auto --committer-name "Full Name" --committer-email "name@example.com"
-keel setup --chat-hooks            # enable zero-wait chat dump recording in the background
-keel setup --no-chat-hooks         # turn it off later — chat hooks (Stop/PreCompact/SessionEnd `sohbet|chat hook`) are stripped from agent hook files on the next reconcile/attach and never reinstalled; the SessionStart `open --hook` session hook is unaffected
+keel setup --chat-hooks            # opt in: zero-wait chat dump recording in the background
+keel setup --no-chat-hooks         # default; chat hooks (Stop/PreCompact/SessionEnd `sohbet|chat hook`) are stripped from agent hook files on the next reconcile/attach and never reinstalled; the SessionStart `open --hook` session hook is unaffected
 keel chat hook --bg                # 0ms detached call from the agent hook (Stop/PreCompact/SessionEnd)
 
 # Restore both settings and backup after a format

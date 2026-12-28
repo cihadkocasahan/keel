@@ -49,12 +49,12 @@ export function stateHome(env = process.env) {
 export const registryPath = (env = process.env) => path.join(stateHome(env), 'registry.json');
 export const workspacesDir = (env = process.env) => path.join(stateHome(env), 'workspaces');
 
-// Makine ayarı `chatHooks`: setup sorar, settings.json'a yazar. Dosya yoksa ya da alan
-// yoksa eski davranış (açık) korunur; açıkça false ise sohbet hook'ları kurulmaz.
+// Makine ayarı `chatHooks`: setup sorar, settings.json'a yazar. Opt-in'dir: dosya yoksa,
+// alan yoksa ya da false ise sohbet hook'ları kurulmaz (sökülür bile).
 export function chatHooksEnabled(env = process.env) {
   const f = path.join(stateHome(env), 'settings.json');
-  if (!existsSync(f)) return true;
-  try { return JSON.parse(readText(f))?.chatHooks !== false; } catch { return true; }
+  if (!existsSync(f)) return false;
+  try { return JSON.parse(readText(f))?.chatHooks === true; } catch { return false; }
 }
 
 // Döngüsel import olmadan pack kökü çözümleme: doğrudan yol -> ~/.keel/packs/<id> -> ENGINE_ROOT/packs/<id>

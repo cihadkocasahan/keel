@@ -10,16 +10,5 @@
         }
       ]
     }
-  ],
-  "SessionEnd": [
-    {
-      "hooks": [
-        {
-          "type": "command",
-          "command": "pythonw scripts/keel-hidden.py sohbet hook",
-          "timeout": 10
-        }
-      ]
-    }
   ]
 }

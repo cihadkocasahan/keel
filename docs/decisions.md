@@ -350,3 +350,22 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ajan:** devin
 - **Ne:** devin Stop hook'u kaldirildi: host her turda gorunur konsol penceresi aciyordu; SessionEnd tek basina dokum+ozet yaziyor, eszamanli oturumda eslesme▒stiriligi kabul edildi
 - **Kapsam:** tools/chat-hooks
+
+## 2026-12-28T16:03:40 — chatHooks varsayilani acik → opt-in (kapali)
+
+<!-- karar:K-041 class:kullanici -->
+- **Tarih:** 2026-12-28T16:03:40
+- **Sınıf:** kullanıcı onayı
+- **Ajan:** devin
+- **Ne:** chatHooks varsayilani acik → opt-in (kapali)
+- **Gerekçe:** host birden cok hook dosyasini ayni event'te calistiriyor; Windows'ta gorunur konsol flash uretiyor; isteyen keel setup --chat-hooks ile acar
+- **Kapsam:** hooks
+
+## 2026-12-28T16:03:41 — onay: chatHooks varsayilani acik → opt-in (kapali)
+
+<!-- onay:K-042 by:cihad for:K-041 -->
+- **Tarih:** 2026-12-28T16:03:41
+- **Sınıf:** kullanıcı onayı
+- **Ne:** chatHooks varsayilani acik → opt-in (kapali)
+- **Kapsam:** hooks
+- **Onaylayan:** cihad

@@ -11,41 +11,6 @@
           }
         ]
       }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "pythonw \"${CLAUDE_PROJECT_DIR}/scripts/keel-hidden.py\" sohbet hook",
-            "async": true,
-            "timeout": 60
-          }
-        ]
-      }
-    ],
-    "PreCompact": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "pythonw \"${CLAUDE_PROJECT_DIR}/scripts/keel-hidden.py\" sohbet hook",
-            "async": true,
-            "timeout": 60
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "pythonw \"${CLAUDE_PROJECT_DIR}/scripts/keel-hidden.py\" sohbet hook",
-            "timeout": 10
-          }
-        ]
-      }
     ]
   }
 }

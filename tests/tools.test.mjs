@@ -24,6 +24,16 @@ function initLite(root) {
   assert.equal(r.status, 0, r.stdout + r.stderr);
 }
 
+// chatHooks opt-in'dir: kurulum bekleyen testler ayarı açıkça açar.
+function chatOn(dir) {
+  const stateDir = path.join(dir, 'state');
+  mkdirSync(stateDir, { recursive: true });
+  writeFileSync(path.join(stateDir, 'settings.json'), JSON.stringify({ chatHooks: true }), 'utf8');
+  const prev = process.env.KEEL_STATE_DIR;
+  process.env.KEEL_STATE_DIR = stateDir;
+  return () => { if (prev === undefined) delete process.env.KEEL_STATE_DIR; else process.env.KEEL_STATE_DIR = prev; };
+}
+
 process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('lite kurulum skill köprülerini ve Claude Code / Codex oturum hook\'unu kurar, köprüler git dışı', () => withTmp((tmp) => {
   const root = path.join(tmp, 'p');
@@ -84,6 +94,8 @@ test('yükseltme silinen araç tanımlarını geri kurar ve planda gösterir', (
 }));
 
 test('sohbet hook\'ları: arka planda, bir kez kurulur, kullanıcının hook\'u kalır; olmayan hook otomatik sayılmaz', () => withTmp((root) => {
+  const restore = chatOn(root);
+  try {
   mkdirSync(path.join(root, '.claude'));
   const file = path.join(root, '.claude/settings.json');
   writeFileSync(file, JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: 'echo bitti' }] }] } }));
@@ -104,6 +116,7 @@ test('sohbet hook\'ları: arka planda, bir kez kurulur, kullanıcının hook\'u 
   assert.deepEqual(json(file).hooks.Stop.flatMap((g) => g.hooks.map((h) => h.command)), ['echo bitti', 'node "${CLAUDE_PROJECT_DIR}/scripts/keel.mjs" sohbet hook', 'echo iki'], 'yinelenen kalkar, kullanıcınınki kalır');
   assert.equal(ensureChatHooks(root, '.claude/settings.json'), null);
   assert.equal(chatLevel(root, 'kiro'), 'hatırlatmalı');
+  } finally { restore(); }
 }));
 
 test('chatHooks=false: kendi sohbet hook\'ları sökülür, yenisi kurulmaz', () => withTmp((tmp) => {
@@ -132,6 +145,8 @@ test('chatHooks=false: kendi sohbet hook\'ları sökülür, yenisi kurulmaz', ()
 }));
 
 test('devin sohbet hook\'u: yalnız SessionEnd kurulur, eski Stop kaydı temizlenir (konsol flash)', () => withTmp((root) => {
+  const restore = chatOn(root);
+  try {
   const file = path.join(root, '.devin/hooks.v1.json');
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify({
@@ -143,6 +158,7 @@ test('devin sohbet hook\'u: yalnız SessionEnd kurulur, eski Stop kaydı temizle
   assert.equal(data.Stop, undefined, 'Stop hook\'u kaldırılır');
   assert.equal(data.SessionEnd[0].hooks[0].command, 'node scripts/keel.mjs sohbet hook');
   assert.equal(ensureChatHooks(root, '.devin/hooks.v1.json'), null);
+  } finally { restore(); }
 }));
 
 test('her adaptör sohbet kaydı düzeyini yazar ve kodla aynı düzeyi söyler', () => {
