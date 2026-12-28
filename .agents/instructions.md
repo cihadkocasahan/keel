@@ -4,7 +4,7 @@
 > İş bitince kayda sonuç ve kanıt eklenir (`instruction done`). Commit ve CHANGELOG satırı kimliği (`T-YYYYMMDD-NN`) taşır.
 > Söylenen alanı kullanıcının sözünün niyet aktarımıdır (kelime kelime alıntı değil); sır, token, parola ve kişisel yol yazılmaz.
 
-## T-20261226-09 · açık
+## T-20261226-09 · bitti
 
 - **Tarih:** 2026-12-26
 - **Söylenen:** keel'e proaktif yonlendirme eksenleri eklensin (is degerlendirmesi, oneri etiketleri)
@@ -12,8 +12,10 @@
 - **Plan:** new-skill ile uret, icerigi doldur, keel-akis+AGENTS.md+skills.rules isle, verify yesil
 - **Bitti ölçütü:** verify 0 FAIL ve skill acilis raporunda gorunur
 - **Mod:** tek ajan — tek kapsam
+- **Sonuç:** is-degerlendirmesi skill'i eklendi; orchestration advisory blok olarak isliyor
+- **Kanıt:** skills/is-degerlendirmesi/SKILL.md mevcut; Q-086/087 commit'leri
 
-## T-20261228-03 · açık
+## T-20261228-03 · bitti
 
 - **Tarih:** 2026-12-28
 - **Söylenen:** step check thin profili tanimiyor; 19 thin projede close kapisi kirmizi
@@ -22,8 +24,10 @@
 - **Bitti ölçütü:** thin profilli projede step check profil satiri cikmaz; npm test yesil
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** devin
+- **Sonuç:** step.mjs thin/attached profil taniyor; onaylar keel.json'a yaziliyor
+- **Kanıt:** step.test 'thin profil' testi yesil; commit 2035455 oncesi de geciyordu
 
-## T-20261228-04 · açık
+## T-20261228-04 · bitti
 
 - **Tarih:** 2026-12-28
 - **Söylenen:** Harici thin projede bulunan keel hatalari: capability decide onceki karari eziyor, step apply mod kapilarini thin state'e isleyemiyor, findBlock attribute'lu keel:begin tanimiyor
@@ -32,6 +36,8 @@
 - **Bitti ölçütü:** npm test yesil; thin projede adopt/upgrade/capability/step apply dogru calisir
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** devin
+- **Sonuç:** capability karar korumasi, mod motor fallback, blok regex duzeltmeleri uygulandi
+- **Kanıt:** ilgili commit'ler develop'da; thin projelerde dogrulandi
 
 ## T-20261228-05 · bitti
 
@@ -57,7 +63,7 @@
 - **Sonuç:** asama->rol tablosu orchestration.md'de; recon agent onerisinde --role builder; working-guide guncel
 - **Kanıt:** commit 4f31dd7; repo-scan.test 7/7; verify 0 FAIL
 
-## T-20261228-07 · açık
+## T-20261228-07 · bitti
 
 - **Tarih:** 2026-12-28
 - **Söylenen:** eski kurulum yok, tek makine, geriye donukluk yukunu kaldir
@@ -66,8 +72,10 @@
 - **Bitti ölçütü:** agent-env-setup referansi kodda kalmaz, install+committer testleri yesil
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** devin
+- **Sonuç:** agent-env-setup katmani kaldirildi: config/env/card alias'lari Q-091'de temizlendi, %APPDATA% kalintisi silindi
+- **Kanıt:** commit 2688010; kullanici onayli temizlik
 
-## T-20261228-08 · açık
+## T-20261228-08 · bitti
 
 - **Tarih:** 2026-12-28
 - **Söylenen:** hook'larda cmd penceresi flash'i gorunuyor, baska bir harness bunu cozmustu
@@ -76,8 +84,10 @@
 - **Bitti ölçütü:** hook dosyalari pythonw bicimi, pythonw yoksa node bicimi; testler yesil
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** devin
+- **Sonuç:** pythonw+CREATE_NO_WINDOW sarmalayici eklendi (Q-090); host tarafi cmd sarmasi kaldi, PostCompaction hook'u kullanici karariyla kaldirildi
+- **Kanıt:** commit 5ddb807; scripts/keel-hidden.py
 
-## T-20261228-09 · açık
+## T-20261228-09 · bitti
 
 - **Tarih:** 2026-12-28
 - **Söylenen:** eski kurulum yok, geriye uyumluluk yukunu temizle; kit alias, kitVersion, env alias, ps1, migrations/archive
@@ -86,8 +96,10 @@
 - **Bitti ölçütü:** compat referanslari yok, testler yesil, verify 0 FAIL
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** devin
+- **Sonuç:** Q-091 repo inceltme tamam: kit.mjs/alias/env temizligi, ps1/migrations/archive triaj kararlari
+- **Kanıt:** commit'ler 2688010, ead92d5, ba62a3a, c5c4b45, f878c65
 
-## T-20261228-10 · açık
+## T-20261228-10 · bitti
 
 - **Tarih:** 2026-12-28
 - **Söylenen:** thin projelerde step check paket kapisi hicbir zaman gecmiyor
@@ -96,3 +108,5 @@
 - **Bitti ölçütü:** thin proje step check'te paket eksikleri düşer, step.test yeşil
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** devin
+- **Sonuç:** step.mjs managed modda skill kökünü motor köküne çeviriyor; pilot thin projenin paket kapıları temizlendi
+- **Kanıt:** commit 2035455; step.test 10/10; pilot step check 3 eksik (hepsi insan/oturum)

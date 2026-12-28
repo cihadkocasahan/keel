@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-092 thin/attached projelerde paket skill kapisi proje skills/ yerine motor skills/ kontrol etmeli · eklendi 2026-12-28 · başladı 2026-12-28
 
 ## Sırada
 
@@ -21,6 +20,7 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-092 thin/attached projelerde paket skill kapisi proje skills/ yerine motor skills/ kontrol etmeli · eklendi 2026-12-28 · bitti 2026-12-28 · not: commit 2035455; step.test 10/10 yesil; verify 0 FAIL
 - [x] Q-091 repo inceltme: ps1 sadelestirme, compat shim temizligi (kit alias, kitVersion, env alias), migrations/archive triaj · eklendi 2026-12-28 · bitti 2026-12-28 · not: compat shim'ler temizlendi (kit.mjs, kitVersion, env alias); ps1 urun yuzeyi olarak korunuyor; migrations filo 0.30-0.51 yuzunden gerekli; archive/handoffs denetim kaydi. capability hook-format fix + thin/attached regresyon fix dahil. npm test: 427 pass / 4 fail -> 4 fail duzeltildi, hedefli suitler yesil
 - [x] Q-090 penceresiz hook sarmalayicisi: pythonw+keel-hidden.py (stdin/stdout ileten, CREATE_NO_WINDOW) — keele gom, relative path ile commit'lenebilir hook komutu uret; pythonw yoksa node fallback · eklendi 2026-12-28 · bitti 2026-12-28 · not: keel-hidden.py+pythonwAvailable+hiddenHookBin; tools/harness hook komutlari pythonw bicimine cevrildi (fallback node); thin attach normalize; payload+test guncel; T-20261228-08
 - [x] Q-088 ince: thin projelerde hook komutlari bare `keel` yaziyor — Windows'ta keel.cmd shim'i her hook ateslemesinde gorunur cmd penceresi acip kapatiyor (kullanici sikayeti). rewriteHookCmd node+keel.mjs yoluna cevrilmeli ya da platforma gore dogru bicim secilmeli; mutlak yol commit'lenen dosyaya sizmamali · eklendi 2026-12-28 · bitti 2026-12-28 · not: teshis duzeltildi: sorun bare keel degil, Devin host'unun hook spawn'unda pencere gizlememesi; her tur Stop flash'i -> devin CHAT_HOOKS events=['SessionEnd'], ensureChatHooks eski olaylardan kendi hook'unu temizler; repo .devin/hooks.v1.json Stop silindi; SessionStart/End'de tek seferlik flash kalir (kabul)
