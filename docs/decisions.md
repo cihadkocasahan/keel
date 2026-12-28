@@ -397,3 +397,21 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ajan:** devin
 - **Ne:** Q-098/099 degerlendirme: self-contained spec disiplini spec-writer+plan-author rollerine, sessizlik/timeout≠basari + kor retry yok kurali workflow-runner'a islendi; agir dispatch JSONL+board makinesi alinmadi — board/mailbox zaten var, marjinal deger dusuk
 - **Kapsam:** roller
+
+## 2026-12-28T20:34:01 — v0.60.0 sürümü
+
+<!-- karar:K-046 class:kullanici -->
+- **Tarih:** 2026-12-28T20:34:01
+- **Sınıf:** kullanıcı onayı
+- **Ajan:** devin
+- **Ne:** v0.60.0 sürümü
+- **Kapsam:** surum/v0.60.0
+
+## 2026-12-28T20:34:01 — onay: v0.60.0 sürümü
+
+<!-- onay:K-047 by:Cihad Kocaşahan for:K-046 -->
+- **Tarih:** 2026-12-28T20:34:01
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.60.0 sürümü
+- **Kapsam:** surum/v0.60.0
+- **Onaylayan:** Cihad Kocaşahan

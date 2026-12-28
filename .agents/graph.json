@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 102,
+  "queueLastId": 103,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1012,6 +1012,13 @@
       "path": ".agents/queue.md"
     },
     {
+      "id": "Q-103",
+      "type": "queue",
+      "title": "v0.60.0 release: onay kaydi + kanit + VERSION bump + tag",
+      "status": "active",
+      "path": ".agents/queue.md"
+    },
+    {
       "id": "SPEC-086-agent-roles",
       "type": "spec",
       "title": "Spec — Q-086 rol bazli alt ajan stilleri: .agents/roles sozlesmeleri, agent new --role, coklu runtime ajan dosyasi, board ve version komutlari",
@@ -1143,6 +1150,13 @@
       "title": "SPR-018 · v0.59.1 yamalı sürüm: thin/attached profil düzeltmeleri (Q-082–Q-085), oturum log dizini düzeltmesi ve yaşayan dokümanların İngilizce'ye çevrilmesi develop üzerinden master'a çıkar.",
       "status": "closed",
       "path": "docs/sprint-018.md"
+    },
+    {
+      "id": "SPR-019",
+      "type": "sprint",
+      "title": "SPR-018 · v0.59.1 yamalı sürüm: thin/attached profil düzeltmeleri (Q-082–Q-085), oturum log dizini düzeltmesi ve yaşayan dokümanların İngilizce'ye çevrilmesi develop üzerinden master'a çıkar.",
+      "status": "open",
+      "path": "docs/sprint-019.md"
     }
   ],
   "edges": [
@@ -2533,6 +2547,66 @@
     },
     {
       "from": "SPR-018",
+      "to": "Q-085",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-019",
+      "to": "ADR-0037",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-019",
+      "to": "ADR-0039",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-019",
+      "to": "ADR-0041",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-019",
+      "to": "ADR-0053",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-019",
+      "to": "Q-082",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-019",
+      "to": "Q-082",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-019",
+      "to": "Q-083",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-019",
+      "to": "Q-083",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-019",
+      "to": "Q-084",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-019",
+      "to": "Q-084",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-019",
+      "to": "Q-085",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-019",
       "to": "Q-085",
       "kind": "scope"
     }
