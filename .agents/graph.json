@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 85,
+  "queueLastId": 86,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -890,6 +890,13 @@
       "type": "queue",
       "title": "findBlock attribute'lu keel:begin isaretini tanimiyor; adopt/upgrade kirik (harici thin projede bulgu)",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-086",
+      "type": "queue",
+      "title": "Rol bazli alt ajan hareket tarzilari (workflow-runner, spec-yazari, planlayici vb.) + agent new'a rol destegi + coklu runtime ajan dosyasi (claude-code disinda) + birlesik is takip gorunumu",
+      "status": "queued",
       "path": ".agents/queue.md"
     },
     {
