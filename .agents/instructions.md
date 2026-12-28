@@ -24,3 +24,15 @@
 - **Ajan:** antigravity
 - **Sonuç:** keel update komutu eklendi ve dogrulandi
 - **Kanıt:** update + command-bindings 6/6 PASS, verify --strict 0 FAIL
+
+## T-20261228-02 · bitti
+
+- **Tarih:** 2026-12-28
+- **Söylenen:** committer korumasina yeni ekip uyesi ekleme izni, ajanlar ekleyemesin veya kendilerini eklemek isterse sorsun
+- **Anlaşılan:** committer.mjs ve keel.mjs icinde members listesi (--add-member, --remove-member, --list-members); ekleme/cikarma yalniz kullanici onayli (--by), ajan kimlikleri reddedilir
+- **Plan:** committer.mjs + keel.mjs + committer.test.mjs + docs/calisma-duzeni.md
+- **Bitti ölçütü:** committer.test.mjs 14/14, verify 0 FAIL, step secrets TEMIZ
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** antigravity
+- **Sonuç:** committer.mjs/keel.mjs/docs/tests icinde members allowlist eklendi (dd5a04a)
+- **Kanıt:** committer.test.mjs 14/14 pass, verify --strict 0 FAIL 0 WARN, step secrets TEMIZ
