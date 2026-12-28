@@ -171,7 +171,7 @@ const COMMANDS = {
   packs: (o) => lazy('./lib/packs.mjs', 'runPacksCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, add: o.add && o.add !== true ? String(o.add) : '', remove: o.remove && o.remove !== true ? String(o.remove) : '', set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json }),
   mode: (o) => lazy('./lib/mode.mjs', 'runModeCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, set: o.set && o.set !== true ? String(o.set) : '', asJson: !!o.json, keelRoot: findKeel(defaultRoot) ?? defaultRoot }),
   discover: (o) => lazy('./lib/discover.mjs', 'runDiscoverCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, answers: o.answers && o.answers !== true ? String(o.answers) : '', asJson: !!o.json, keelRoot: findKeel(defaultRoot) ?? defaultRoot }),
-  committer: (o) => lazy('./lib/committer.mjs', 'runCommitterCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, name: o.name === true ? '' : String(o.name ?? ''), email: o.email === true ? '' : String(o.email ?? ''), apply: !!o.apply, onayla: o.approve ?? o.onayla ?? false, by: o.by === true ? '' : String(o.by ?? ''), check: !!o.check, clear: !!o.clear, asJson: !!o.json }),
+  committer: (o) => lazy('./lib/committer.mjs', 'runCommitterCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, name: o.name === true ? '' : String(o.name ?? ''), email: o.email === true ? '' : String(o.email ?? ''), apply: !!o.apply, onayla: o.approve ?? o.onayla ?? false, by: o.by === true ? '' : String(o.by ?? ''), addMember: !!o['add-member'], removeMember: !!o['remove-member'], listMembers: !!o['list-members'], check: !!o.check, clear: !!o.clear, asJson: !!o.json }),
   release: (o) => lazy('./lib/release.mjs', 'runSurumCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, tag: o.tag === true ? '' : String(o.tag ?? ''), kanit: o.evidence === true || o.evidence === undefined ? (o.kanit === true ? '' : String(o.kanit ?? '')) : String(o.evidence), json: !!o.json }),
   decision: (o) => lazy('./lib/decision.mjs', 'runKararCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, what: o.what === true ? '' : String(o.what ?? ''), why: o.why === true ? '' : String(o.why ?? ''), kapsam: o.scope === true || o.scope === undefined ? (o.kapsam === true ? '' : String(o.kapsam ?? '')) : String(o.scope), cls: o.class === true ? '' : String(o.class ?? o.cls ?? ''), approvedBy: o['approved-by'] === true ? '' : String(o['approved-by'] ?? ''), son: o.last === true ? 5 : Number(o.last ?? 5), asJson: !!o.json }),
   instruction: (o) => lazy('./lib/instruction.mjs', 'runTalimatCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, said: o.said, understood: o.understood, plan: o.plan, doneWhen: o['done-when'], session: o.session, result: o.result, evidence: o.evidence, note: o.note, open: !!o.open, json: !!o.json }),
@@ -201,6 +201,7 @@ const COMMANDS = {
   export: (o) => lazy('./lib/backup.mjs', 'runExportCli')(o),
   import: (o) => lazy('./lib/backup.mjs', 'runImportCli')(o),
   setup: (o) => lazy('./lib/setup.mjs', 'runSetupCli')(o),
+  update: (o) => lazy('./lib/update.mjs', 'runUpdateCli')(o),
   help: (o) => {
     const all = (`kullanım: node ${self} <komut> [seçenekler]
 
@@ -264,7 +265,7 @@ komutlar:
   graph    bağ haritası (ADR 0029): iş sırası, sprint, ADR, spec, plan, hikâye bağları → .agents/graph.json + kopuk bağ denetimi
            (check | --format json|toon --focus <kimlik> --depth <n>)
   committer commit kimliği bekçisi (ADR 0034): ajan adıyla commit atılmaz; kimlik makine geneline bir kez kaydedilir
-           (--root <klasör> --name <ad> --email <eposta> | --apply depoya yazar | --check hook/kapı: 0 temiz, 1 ajan/eksik | --clear | --json;
+           (--root <klasör> --name <ad> --email <eposta> | --add-member | --remove-member | --list-members --by <kullanıcı> | --apply depoya yazar | --check hook/kapı: 0 temiz, 1 ajan/eksik | --clear | --json;
            acil geçiş: KEEL_ALLOW_AGENT_COMMITTER=1)
   instruction talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/instructions.md
            (list --open | add --said --understood --plan --done-when [--session] | correct <T-…> --understood | reopen <T-…> --note | done <T-…> --result --evidence | drop <T-…> --note | check: 0 temiz, 2 bulgu; eski: duzelt, ac)
@@ -299,6 +300,7 @@ komutlar:
   export   komple makine veya tek proje state yedeği çıkarır  (--all | [<proje|id>] --out <klasör> --dry-run --json)
   import   alınan Keel yedeğini yeni PC'ye veya farklı proje yoluna geri yükler  (<yedek-klasörü> [--project <yeni-yol>] --no-hooks --dry-run --json)
   setup    makine yapılandırması (etkileşimli veya parametreli)  (--default-mode thin|attached --lang auto|tr|en --strict-hooks --committer-name --committer-email --from-backup --show --non-interactive --json)
+  update   global Keel CLI'yi GitHub'dan veya yerel repodan günceller  ([--tag vX.Y.Z | --branch <dal> | --local [<klasör>]] [--dry-run] [--json])
   manifest [keel] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)
   lock     [keel] projeye .agents/keel.lock.json yazar; keel dosyaları birebir aynı değilse yazmaz  (--project <klasör>)
   help     kısa liste; help <komut ya da kelime>: ayrıntı; help --full: hepsi
@@ -339,7 +341,7 @@ if (!IS_BIN_COPY) {
     if (m && (m[2] ?? own[i + 1])) { pathFlag = { name: m[1].toLowerCase(), value: m[2] ?? own[i + 1] }; break; }
   }
   const cmd0 = String(args0[0] ?? 'help').toLowerCase();
-  const FROM_KEEL = new Set(['install', 'uninstall', 'init', 'adopt', 'lock', 'workflow-init', 'attach', 'detach', 'workspaces', 'hook', 'pack', 'export', 'import', 'setup']);
+  const FROM_KEEL = new Set(['install', 'uninstall', 'init', 'adopt', 'lock', 'workflow-init', 'attach', 'detach', 'workspaces', 'hook', 'pack', 'export', 'import', 'setup', 'update']);
   const PATH_IS_OUTPUT = /^(new-|extend-skill$|upgrade$|align$|sync$|rebuild$|production-converge$|alignment-test$)/;
   const findProject = (from) => {
     const ws = resolveWorkspace(from);

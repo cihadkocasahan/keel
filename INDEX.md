@@ -1,6 +1,6 @@
 # INDEX — Keel
 
-> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.58.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.59.0` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/keel.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -195,6 +195,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `node scripts/keel.mjs team` | ekip kapıları sırayla; kütük docs/team/<ekip>.json |
 | `node scripts/keel.mjs toolbox` | araç disiplini: araç sırası, projenin kayıtlı araçları (.agents/toolbox.json), tekrar eden betiği kalıcı araca çevirme |
 | `node scripts/keel.mjs uninstall` | makine kurulumunu geri alır (skill'ler, KEEL_HOME, keel komutu, yapılandırma); keel klasörüne dokunmaz |
+| `node scripts/keel.mjs update` | global Keel CLI'yi GitHub'dan veya yerel repodan günceller |
 | `node scripts/keel.mjs upgrade` | projeyi Keel’in sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .keel-new + manual |
 | `node scripts/keel.mjs verify` | audit.rules kurallarını uygular |
 | `node scripts/keel.mjs workflow-init` | [keel] projeye ekip ve kapı profilini yazar, varsa korur |
@@ -263,6 +264,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/chats/2026-12-24-fbf5fa9a-ozet.md` | Sohbet özeti — 2026-12-24 |
 | `docs/chats/2026-12-26-devin-71-ozet.md` | Sohbet özeti — 2026-12-26 |
 | `docs/chats/2026-12-27-keel-v055-v057-ozet.md` | Sohbet özeti — 2026-12-27 |
+| `docs/chats/2026-12-28-devin-b8-ozet.md` | Sohbet özeti — 2026-12-28 |
 | `docs/decisions.md` | Karar günlüğü |
 | `docs/handoff.md` | Handoff — Keel |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
@@ -280,6 +282,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/handoffs/2026-12-27-sprint-014-003835915-3092cb23.md` | Milestone Handoff — sprint-014 |
 | `docs/handoffs/2026-12-27-sprint-015-042920970-cd0bb71c.md` | Milestone Handoff — sprint-015 |
 | `docs/handoffs/2026-12-28-sprint-016-024331561-7812357e.md` | Milestone Handoff — sprint-016 |
+| `docs/handoffs/2026-12-28-sprint-017-042230398-1cea7dba.md` | Milestone Handoff — sprint-017 |
 | `docs/harness-runtime.md` | Keel Harness Çalışma Zamanı |
 | `docs/index.md` | Keel — Dokümantasyon |
 | `docs/nasil-guncellenir.md` | Dokümantasyon Güncelleme Rehberi |
@@ -300,6 +303,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/sprint-014.md` | Sprint — SPR-014 · v0.56.0 sürümü: is-degerlendirmesi skill'i, CI düzeltmeleri (ee4f752) ve tam yerel test paketi iyileştirmesi (--test-concurrency=4 + linux -- npm test) master'a etiketlenir. |
 | `docs/sprint-015.md` | Sprint — SPR-015 · v0.57.0 sürümü: 3 yeni MCP aracı (keel_open, keel_queue, keel_step_check), EN-default README.md + README.tr.md ve docs senkronizasyonu master'a etiketlenir. |
 | `docs/sprint-016.md` | Sprint — SPR-016 · v0.58.0 sürümü: Kurulu CLI / Harness çalışma zamanı (thin, attached, --migrate), Domain Pack motoru (ops-generic, vcs:none, deliver), export/import, setup, chat hook --bg, otomatik Ajan tespiti ve paralel queue orkestrasyonu. |
+| `docs/sprint-017.md` | Sprint — SPR-017 · v0.59.0 sürümü: keel update komutu, committer ekip üyesi izin listesi ve harness migrate/yol düzeltmeleri develop üzerinden master'a çıkar. |
 | `research/2026-11-16-ekip-tasarimi.md` | Ekip Tasarımı — Çok Ajanlı Organizasyon Desenleri |
 | `research/2026-11-16-forge-alternatifleri.md` | Forge Alternatifleri — Şablon ve Ajan Keel'i Taraması |
 | `research/2026-11-16-github.md` | GitHub Taraması — `agent-env-setup` kitine benzer hazır repo/şablon var mı? |
@@ -343,4 +347,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 63 · Ekip: 3 · Script: 70 · Doküman: 105
+- Şablon: 17 · Şema: 16 · Skill: 63 · Ekip: 3 · Script: 71 · Doküman: 108

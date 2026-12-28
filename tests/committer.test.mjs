@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   applyCommitter, committerForBootstrap, committerStatus, guardCommitter, foreignCommits, isAgentIdentity, localForeignCommits,
-  machineCommitter, resolveCommitter, runCommitterCli, saveMachineCommitter,
+  machineCommitter, machineMembers, removeMachineMember, resolveCommitter, runCommitterCli, saveMachineCommitter, saveMachineMember,
 } from '../scripts/lib/committer.mjs';
 import { runAdimCli } from '../scripts/lib/step.mjs';
 
@@ -316,4 +316,56 @@ test('guardCommitter: makine kaydı yoksa global insan kimliğini kayda geçirir
     assert.equal(g.ok, false);
     assert.equal(machineCommitter({ env: s2.env }), null);
   } finally { s2.done(); }
+});
+
+test('ekip üyeleri (members): kullanıcı onayıyla eklenen üye izinli, ajan ekleme/onaylama reddedilir', async () => {
+  const s = sandbox();
+  try {
+    const cli = (o) => runCommitterCli({ root: s.repo, env: s.env, log: () => {}, ...o });
+    // Ana kimlik olmadan üye eklenemez.
+    assert.equal(await cli({ addMember: true, name: 'Ayşe Yılmaz', email: 'ayse@ornek.com', by: 'Cihan Örnek' }), 2);
+
+    saveMachineCommitter({ name: 'Cihan Örnek', email: 'cihan@ornek.com' }, { env: s.env });
+    applyCommitter(s.repo, { name: 'Ayşe Yılmaz', email: 'ayse@ornek.com' });
+    // Eklenmeden önce yabancı kimlik olarak durur.
+    assert.equal(guardCommitter(s.repo, { env: s.env }).ok, false);
+
+    // Onaysız veya ajan onayıyla ekleme reddedilir; ajan kimliği üye olarak eklenemez.
+    assert.equal(await cli({ addMember: true, name: 'Ayşe Yılmaz', email: 'ayse@ornek.com' }), 2);
+    assert.equal(await cli({ addMember: true, name: 'Ayşe Yılmaz', email: 'ayse@ornek.com', by: 'claude' }), 2);
+    assert.equal(await cli({ addMember: true, name: 'Devin', email: 'devin@ornek.com', by: 'Cihan Örnek' }), 2);
+    assert.throws(() => saveMachineMember({ name: 'Devin', email: 'devin@ornek.com' }, { by: 'Cihan Örnek', env: s.env }), /ajan kimliği/);
+    assert.throws(() => saveMachineMember({ name: 'Ayşe Yılmaz', email: 'ayse@ornek.com' }, { by: 'gemini', env: s.env }), /ajan ekleyemez/);
+    assert.deepEqual(machineMembers({ env: s.env }), []);
+
+    // Kullanıcı onayıyla eklenir ve izin verilir.
+    assert.equal(await cli({ addMember: true, name: 'Ayşe Yılmaz', email: 'ayse@ornek.com', by: 'Cihan Örnek' }), 0);
+    assert.equal(guardCommitter(s.repo, { env: s.env }).ok, true);
+    assert.equal(await cli({ check: true }), 0);
+
+    // listMembers JSON çıktısı ana kimlik + üyeleri döner.
+    const out = [];
+    assert.equal(await runCommitterCli({ root: s.repo, env: s.env, listMembers: true, asJson: true, log: (x) => out.push(x) }), 0);
+    const listed = JSON.parse(out.join('\n'));
+    assert.equal(listed.primary.email, 'cihan@ornek.com');
+    assert.equal(listed.members.length, 1);
+    assert.equal(listed.members[0].email, 'ayse@ornek.com');
+
+    // Ana kimlik güncellenince üyeler korunur.
+    saveMachineCommitter({ name: 'Cihan K.', email: 'cihan@ornek.com' }, { env: s.env });
+    assert.equal(machineMembers({ env: s.env }).length, 1);
+
+    // foreignCommits de izinli üyeyi yabancı saymaz.
+    const since = new Date(Date.now() - 5000).toISOString();
+    git(s.repo, ['commit', '-q', '--allow-empty', '--no-verify', '-m', 'member commit']);
+    assert.deepEqual(foreignCommits(s.repo, { since, env: s.env }), []);
+
+    // Üye çıkarma: onaysız/ajan reddedilir, kullanıcı onayıyla silinir.
+    assert.equal(await cli({ removeMember: true, email: 'ayse@ornek.com' }), 2);
+    assert.equal(await cli({ removeMember: true, email: 'ayse@ornek.com', by: 'codex' }), 2);
+    assert.throws(() => removeMachineMember('ayse@ornek.com', { by: 'claude', env: s.env }), /ajan değiştiremez/);
+    assert.equal(await cli({ removeMember: true, email: 'ayse@ornek.com', by: 'Cihan K.' }), 0);
+    assert.deepEqual(machineMembers({ env: s.env }), []);
+    assert.equal(guardCommitter(s.repo, { env: s.env }).ok, false);
+  } finally { s.done(); }
 });

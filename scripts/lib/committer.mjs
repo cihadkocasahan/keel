@@ -9,6 +9,7 @@
 //   open / verify     durumu raporlar (yalnız okur, yazmaz)
 //
 //   node scripts/keel.mjs committer [--root <klasör>] [--name <ad>] [--email <eposta>]
+//                                  [--add-member | --remove-member | --list-members]
 //                                  [--apply] [--check] [--approve --by <kullanıcı>] [--clear] [--json]
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -64,17 +65,79 @@ export function committerStatus(root, { env = process.env } = {}) {
   };
 }
 
-// Makine düzeyi kayıt: keel kurulum yapılandırması (configPath) → committer {name,email}.
+// Makine düzeyi kayıt: keel kurulum yapılandırması (configPath) → committer {name,email,members?}.
 export function machineCommitter({ env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = {}) {
   for (const f of [configPath({ env, home, platform }), legacyConfigPath({ env, home, platform })]) {
     if (!f || !existsSync(f)) continue;
     try {
       const c = JSON.parse(readFileSync(f, 'utf8').replace(/^﻿/, ''))?.committer;
       const name = String(c?.name ?? '').trim(), email = String(c?.email ?? '').trim();
-      if (name && email && !isAgentIdentity(name, email)) return { name, email, file: f };
+      const members = Array.isArray(c?.members)
+        ? c.members.filter((x) => x?.name && x?.email && !isAgentIdentity(x.name, x.email)).map((x) => ({
+          name: String(x.name).trim(), email: String(x.email).trim(),
+          ...(x.by ? { by: String(x.by).trim() } : {}),
+          ...(x.addedAt ? { addedAt: String(x.addedAt) } : {}),
+        }))
+        : [];
+      if (name && email && !isAgentIdentity(name, email)) return { name, email, members, file: f };
     } catch { /* bozuk yapılandırma: sıradaki */ }
   }
   return null;
+}
+
+export function machineMembers(opts = {}) {
+  return machineCommitter(opts)?.members ?? [];
+}
+
+export function saveMachineMember(member, { by = '', ...opts } = {}) {
+  const approver = String(by ?? '').trim();
+  if (!approver || isAgentIdentity(approver)) {
+    throw new Error('ekip üyesi eklemek kullanıcı kararıdır; --by <kullanıcı> gerekli, ajan ekleyemez.');
+  }
+  const name = String(member?.name ?? '').trim();
+  const email = String(member?.email ?? '').trim();
+  if (!name || !email) throw new Error('--name ve --email birlikte verilmeli.');
+  if (isAgentIdentity(name, email)) {
+    throw new Error(`ajan kimliği ekip üyesi olarak eklenemez (${name} <${email}>). Kullanıcıya sorun.`);
+  }
+  const { env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = opts;
+  const files = [...new Set([configPath({ env, home, platform }), legacyConfigPath({ env, home, platform })].filter(Boolean))];
+  for (const f of files) {
+    let cfg = {};
+    try { cfg = JSON.parse(readFileSync(f, 'utf8').replace(/^﻿/, '')) ?? {}; } catch { /* yoksa yeni */ }
+    if (!cfg.committer || typeof cfg.committer !== 'object') continue;
+    const prev = Array.isArray(cfg.committer.members) ? cfg.committer.members : [];
+    const next = prev.filter((x) => !same(x, { name, email }) && String(x?.email ?? '').trim().toLowerCase() !== email.toLowerCase());
+    next.push({ name, email, by: approver, addedAt: new Date().toISOString().slice(0, 10) });
+    cfg.committer.members = next;
+    mkdirSync(path.dirname(f), { recursive: true });
+    writeAtomic(f, JSON.stringify(cfg, null, 2) + '\n');
+  }
+  return { name, email, by: approver, files };
+}
+
+export function removeMachineMember(email, { by = '', ...opts } = {}) {
+  const approver = String(by ?? '').trim();
+  if (!approver || isAgentIdentity(approver)) {
+    throw new Error('ekip üyesi çıkarmak kullanıcı kararıdır; --by <kullanıcı> gerekli, ajan değiştiremez.');
+  }
+  const targetEmail = String(email ?? '').trim().toLowerCase();
+  if (!targetEmail) throw new Error('--email gerekli.');
+  const { env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = opts;
+  let removed = 0;
+  for (const f of [configPath({ env, home, platform }), legacyConfigPath({ env, home, platform })].filter(Boolean)) {
+    try {
+      const cfg = JSON.parse(readFileSync(f, 'utf8').replace(/^﻿/, ''));
+      if (!cfg?.committer?.members) continue;
+      const before = cfg.committer.members.length;
+      cfg.committer.members = cfg.committer.members.filter((x) => String(x?.email ?? '').trim().toLowerCase() !== targetEmail);
+      if (cfg.committer.members.length !== before) {
+        removed += before - cfg.committer.members.length;
+        writeAtomic(f, JSON.stringify(cfg, null, 2) + '\n');
+      }
+    } catch { /* yoksa dokunma */ }
+  }
+  return removed;
 }
 
 // Commit'in kullanacağı insan kimliği: makine kaydı → genel git config (ajan olmayan). null: bilinmiyor.
@@ -108,12 +171,14 @@ function rewriting(root, author) {
   });
 }
 
+const allowedCommitter = (w, m, ok) => same(w, m) || (m.members ?? []).some((mem) => same(w, mem)) || ok.includes(show(w));
+
 // Farklıysa { who, expected } döner. Makine kaydı yoksa karşılaştıracak şey de yoktur: null.
 export function foreignIdentity(root, { env = process.env, home } = {}) {
   const m = machineCommitter({ env, ...(home ? { home } : {}) });
   if (!m) return null;
   const ok = approvals(root);
-  const bad = (w) => w && !same(w, m) && !ok.includes(show(w));
+  const bad = (w) => w && !allowedCommitter(w, m, ok);
   const committer = ident(root, 'GIT_COMMITTER_IDENT', env);
   if (bad(committer)) return { who: committer, expected: m };
   const author = ident(root, 'GIT_AUTHOR_IDENT', env);
@@ -135,7 +200,7 @@ export function foreignCommits(root, { since = '', env = process.env } = {}) {
     const [sha, name, email, at, op, an, ae] = l.split('\x1f');
     if (!sha || !LOCAL_OP.test(op ?? '') || PASS_OP.test(op) || beforeSince(at, since)) continue;
     // Yazar yalnız burada yazılan commit'te ölçülür: amend, cherry-pick ve rebase başkasının yazarlığını korur.
-    const who = [{ name, email }, ...(/^(commit( \((initial|merge)\))?|revert)\b(?! \((?:amend|cherry-pick|rebase)\))/.test(op) ? [{ name: an, email: ae }] : [])].find((w) => !same(w, m) && !ok.includes(show(w)));
+    const who = [{ name, email }, ...(/^(commit( \((initial|merge)\))?|revert)\b(?! \((?:amend|cherry-pick|rebase)\))/.test(op) ? [{ name: an, email: ae }] : [])].find((w) => !allowedCommitter(w, m, ok));
     if (who) seen.set(sha, who);
   }
   return [...seen].filter(([sha]) => git(root, ['merge-base', '--is-ancestor', sha, 'HEAD']).status === 0).map(([sha, who]) => ({ sha, who }));
@@ -213,7 +278,8 @@ export function saveMachineCommitter(who, opts = {}) {
   for (const f of files) {
     let cfg = {};
     try { cfg = JSON.parse(readFileSync(f, 'utf8').replace(/^﻿/, '')) ?? {}; } catch { /* yoksa yeni */ }
-    cfg.committer = { name: who.name, email: who.email, updatedAt: new Date().toISOString() };
+    const existingMembers = Array.isArray(cfg.committer?.members) ? cfg.committer.members : [];
+    cfg.committer = { name: who.name, email: who.email, ...(existingMembers.length ? { members: existingMembers } : {}), updatedAt: new Date().toISOString() };
     mkdirSync(path.dirname(f), { recursive: true });
     writeAtomic(f, JSON.stringify(cfg, null, 2) + '\n');
   }
@@ -237,9 +303,47 @@ export function formatStatus(st, machine, foreign = null) {
   return `${st.name || '?'} <${st.email || '?'}> (${src})${tag}${machine ? ` · makine kaydı: ${machine.name} <${machine.email}>` : ' · makine kaydı: yok'}`;
 }
 
-export async function runCommitterCli({ root = process.cwd(), name = '', email = '', apply = false, check = false, clear = false, onayla = false, by = '', asJson = false, log = console.log, env = process.env } = {}) {
+export async function runCommitterCli({ root = process.cwd(), name = '', email = '', apply = false, check = false, clear = false, onayla = false, by = '', addMember = false, removeMember = false, listMembers = false, asJson = false, log = console.log, env = process.env } = {}) {
   const inRepo = existsSync(path.join(root, '.git')) || gitOut(root, ['rev-parse', '--show-toplevel']) !== '';
   const opts = { env };
+
+  if (listMembers) {
+    const m = machineCommitter(opts);
+    const members = m?.members ?? [];
+    if (asJson) { log(JSON.stringify({ primary: m ? { name: m.name, email: m.email } : null, members }, null, 2)); return 0; }
+    log(m ? `Ana kimlik: ${m.name} <${m.email}>` : 'Ana kimlik: kayıtlı değil');
+    if (!members.length) { log('Ekip üyesi yok. Eklemek için: keel committer --add-member --name "<ad>" --email "<eposta>" --by "<kullanıcı>"'); return 0; }
+    for (const mem of members) log(`  - ${mem.name} <${mem.email}>${mem.by ? ` (onay: ${mem.by})` : ''}`);
+    return 0;
+  }
+
+  if (addMember) {
+    if (!machineCommitter(opts)) {
+      console.error('committer: önce ana kimliği kaydet (keel committer --name "<ad>" --email "<eposta>").');
+      return 2;
+    }
+    try {
+      const saved = saveMachineMember({ name, email }, { by, ...opts });
+      if (asJson) log(JSON.stringify({ ok: true, member: saved }, null, 2));
+      else log(`committer: ekip üyesi eklendi: ${saved.name} <${saved.email}> (onay: ${saved.by})`);
+      return 0;
+    } catch (e) {
+      console.error(`committer: ${e.message}`);
+      return 2;
+    }
+  }
+
+  if (removeMember) {
+    try {
+      const n = removeMachineMember(email, { by, ...opts });
+      if (asJson) log(JSON.stringify({ ok: true, removed: n, email }, null, 2));
+      else log(n ? `committer: ekip üyesi çıkarıldı: ${email}` : `committer: listede bulunamadı: ${email}`);
+      return 0;
+    } catch (e) {
+      console.error(`committer: ${e.message}`);
+      return 2;
+    }
+  }
 
   // Kaydı değiştirmek de kimlik kapısını açar: var olan kaydı yalnız kullanıcı değiştirir.
   const old = machineCommitter(opts);

@@ -301,6 +301,9 @@ Keel'i makineye global kur (kaynak depodan bağımsız) ve bir kez yapılandır:
 ```bash
 # 1) GitHub'dan global kurulum (veya yerel klondan npm run release:local)
 npm install -g github:cihadkocasahan/keel#v0.58.0
+# Daha sonra tek komutla güncelle:
+keel update
+# (veya: keel update --tag v0.58.0 · keel update --branch develop · keel update --local)
 
 # 2) Yapılandırma (etkileşimli sorular veya parametrelerle)
 keel setup

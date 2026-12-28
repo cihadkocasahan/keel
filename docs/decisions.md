@@ -278,3 +278,39 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** v0.58.0 diff incelemesi → session.mjs/work-unit.mjs/mail.mjs/backup.mjs incelendi, bloklayan sorun yok
 - **Gerekçe:** Bağımsız alt ajan 429 limit nedeniyle çalıştırılamadı; yüksek riskli diff doğrudan incelendi
 - **Kapsam:** release/v0.58.0
+
+## 2026-12-28T04:19:45 — v0.59.0 sürümü (SPR-017): npm test 418/418 PASS, CI Run 52196787070 PASS; kullanıcı 'mastera alıp sürüm çıkar' dedi
+
+<!-- karar:K-033 class:ajan -->
+- **Tarih:** 2026-12-28T04:19:45
+- **Sınıf:** ajan (yerel, geri alınabilir, kapsam içi)
+- **Ajan:** devin
+- **Ne:** v0.59.0 sürümü (SPR-017): npm test 418/418 PASS, CI Run 52196787070 PASS; kullanıcı 'mastera alıp sürüm çıkar' dedi
+- **Kapsam:** surum/v0.59.0
+
+## 2026-12-28T04:19:50 — v0.59.0 sürümü
+
+<!-- karar:K-034 class:kullanici -->
+- **Tarih:** 2026-12-28T04:19:50
+- **Sınıf:** kullanıcı onayı
+- **Ajan:** devin
+- **Ne:** v0.59.0 sürümü
+- **Kapsam:** surum/v0.59.0
+
+## 2026-12-28T04:19:50 — onay: v0.59.0 sürümü
+
+<!-- onay:K-035 by:Cihad Kocaşahan for:K-034 -->
+- **Tarih:** 2026-12-28T04:19:50
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.59.0 sürümü
+- **Kapsam:** surum/v0.59.0
+- **Onaylayan:** Cihad Kocaşahan
+
+## 2026-12-28T04:19:50 — v0.59.0 diff incelemesi → dd5a04a committer members diff'i incelendi (yazan: antigravity; ikinci göz: Devin): ajan kimliği ve --by koruması yerinde, members yalnız makine kaydında, foreignIdentity/foreignCommits tutarlı; bloklayan sorun yok (küçük not: same() e-posta büyük/küçük harf duyarlı, removeMachineMember iki dosyada çift sayabilir — kozmetik)
+
+<!-- karar:K-036 class:ajan -->
+- **Tarih:** 2026-12-28T04:19:50
+- **Sınıf:** ajan (yerel, geri alınabilir, kapsam içi)
+- **Ajan:** devin
+- **Ne:** v0.59.0 diff incelemesi → dd5a04a committer members diff'i incelendi (yazan: antigravity; ikinci göz: Devin): ajan kimliği ve --by koruması yerinde, members yalnız makine kaydında, foreignIdentity/foreignCommits tutarlı; bloklayan sorun yok (küçük not: same() e-posta büyük/küçük harf duyarlı, removeMachineMember iki dosyada çift sayabilir — kozmetik)
+- **Kapsam:** release/v0.59.0

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 79,
+  "queueLastId": 81,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -851,6 +851,20 @@
       "path": ".agents/archive/v0.58.0/items.md"
     },
     {
+      "id": "Q-080",
+      "type": "queue",
+      "title": "keel update komutu (GitHub ve yerel)",
+      "status": "done",
+      "path": ".agents/archive/v0.59.0/items.md"
+    },
+    {
+      "id": "Q-081",
+      "type": "queue",
+      "title": "committer ekip uyesi (members) destegi",
+      "status": "done",
+      "path": ".agents/archive/v0.59.0/items.md"
+    },
+    {
       "id": "SPR-001",
       "type": "sprint",
       "title": "SPR-001 · Her commit hangi oturumun ve işin olduğunu taşır; yarım kalan ve sahipsiz iş `open` açılışında görünür ve karar ister.",
@@ -961,6 +975,13 @@
       "title": "SPR-016 · v0.58.0 sürümü: Kurulu CLI / Harness çalışma zamanı (thin, attached, --migrate), Domain Pack motoru (ops-generic, vcs:none, deliver), export/import, setup, chat hook --bg, otomatik Ajan tespiti ve paralel queue orkestrasyonu.",
       "status": "closed",
       "path": "docs/sprint-016.md"
+    },
+    {
+      "id": "SPR-017",
+      "type": "sprint",
+      "title": "SPR-017 · v0.59.0 sürümü: keel update komutu, committer ekip üyesi izin listesi ve harness migrate/yol düzeltmeleri develop üzerinden master'a çıkar.",
+      "status": "closed",
+      "path": "docs/sprint-017.md"
     }
   ],
   "edges": [
@@ -1745,6 +1766,11 @@
       "kind": "refs"
     },
     {
+      "from": "Q-080",
+      "to": "ADR-0053",
+      "kind": "refs"
+    },
+    {
       "from": "SPR-001",
       "to": "ADR-0025",
       "kind": "refs"
@@ -2227,6 +2253,41 @@
     {
       "from": "SPR-016",
       "to": "Q-079",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-017",
+      "to": "ADR-0034",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-017",
+      "to": "ADR-0041",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-017",
+      "to": "ADR-0053",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-017",
+      "to": "Q-080",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-017",
+      "to": "Q-080",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-017",
+      "to": "Q-081",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-017",
+      "to": "Q-081",
       "kind": "scope"
     }
   ]

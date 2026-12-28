@@ -342,6 +342,38 @@
       ],
       "tag": "v0.58.0",
       "kanit": "CI: yerelde 413/413 PASS (step run npm.cmd test), Gitea/Docker kapali; yukseltme: 20 local proje thin harness yapisina kayipsiz gecirildi; inceleme: session.mjs/work-unit.mjs/mail.mjs/backup.mjs diff incelendi (bloklayan sorun yok, alt ajan 429 limit); linux: Docker kapali, yerel Windows 413/413 PASS"
+    },
+    {
+      "no": "017",
+      "file": "docs/sprint-017.md",
+      "status": "closed",
+      "openedAt": "2026-12-28T04:20:02",
+      "strategy": "develop-master",
+      "closedAt": "2026-12-28T04:22:29",
+      "gates": [
+        {
+          "gate": "node scripts/keel.mjs verify --strict",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs doc-check",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs step secrets",
+          "ok": true
+        },
+        {
+          "gate": "step run -- npm.cmd test",
+          "ok": true
+        },
+        {
+          "gate": "verify --strict",
+          "ok": true
+        }
+      ],
+      "tag": "v0.59.0",
+      "kanit": "CI: GitHub Actions Run 52196787070 (keel Windows + node-only Ubuntu) PASS @af5c3f9, yerel npm test 418/418 PASS; yükseltme: yeni sürüm göçü yok, harness --migrate değişikliği upgrade/harness testleriyle CI'da doğrulandı; inceleme: Devin dd5a04a committer members diff'ini inceledi (yazan antigravity, ikinci göz; bloklayan sorun yok); linux: Docker kapalı, CI node-only Ubuntu job PASS"
     }
   ]
 }
