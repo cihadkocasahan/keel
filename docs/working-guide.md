@@ -92,6 +92,28 @@ keel.mjs capability add plugin <name> --source official --url https://… --vers
 
 An MCP server, plugin, hook or subagent found in the project but not recorded stops the close.
 
+## Thin project decision-record backlog
+
+A freshly attached thin project accumulates `keel step check` findings until its first close. Fleet scan 2026-12-28: 19 of 20 workspaces carry 12–22 findings each. Categories and the command that clears each:
+
+| Finding | Clear with |
+|---|---|
+| `paket.*` skill files missing (empty `skills/` shells) | `keel upgrade` repopulates |
+| Choices without a recorded decider (`profil`, `mod`, `kapilar`, `dal-stratejisi`, `paketler`) | `keel step approve <choice> --by agent\|user` |
+| ~19 undecided capability areas | `keel capability decide <areas> --value none --why "…" --by agent` |
+| Unregistered hooks in `.claude/settings.json` | `keel capability add hook <Event> --source .claude/settings.json --why "chat record" --by agent` |
+| Missing `mod.kapi.keel-verify` gate | `keel step apply` |
+| Detected-but-unselected packs | `keel packs --add <p>` / `--remove <p>` |
+| No opening report in 24h | `keel open --task "…"` (clears naturally) |
+| Unclosed previous session | `keel step takeover --note "…"` — needs judgment |
+| Missing project brief (`tarif`) | `proje-tarifi` skill — needs user answers |
+| Discovery questions (`kesif.*`) | `keel discover` — user decisions (release scope, store, platform order, permissions) |
+| Commits without instruction records | backfill `keel instruction add` |
+| Missing `master` branch | create per branch strategy |
+| Unfilled chat summary | `keel chat` flow at session close |
+
+Agent-decidable rows can be cleared in one pass per project; `tarif`, `discover` and `takeover` need the project owner or a dedicated session.
+
 ## Closing a session
 
 `keel.mjs close` processes these rings in order and stops on red; fix and run the same command to resume where it left off:
