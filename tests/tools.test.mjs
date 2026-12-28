@@ -102,6 +102,20 @@ test('sohbet hook\'ları: arka planda, bir kez kurulur, kullanıcının hook\'u 
   assert.equal(chatLevel(root, 'kiro'), 'hatırlatmalı');
 }));
 
+test('devin sohbet hook\'u: yalnız SessionEnd kurulur, eski Stop kaydı temizlenir (konsol flash)', () => withTmp((root) => {
+  const file = path.join(root, '.devin/hooks.v1.json');
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify({
+    Stop: [{ hooks: [{ type: 'command', command: 'node scripts/keel.mjs sohbet hook', timeout: 10 }] }],
+    SessionEnd: [{ hooks: [{ type: 'command', command: 'node scripts/keel.mjs sohbet hook', timeout: 10 }] }],
+  }));
+  assert.ok(ensureChatHooks(root, '.devin/hooks.v1.json'));
+  const data = json(file);
+  assert.equal(data.Stop, undefined, 'Stop hook\'u kaldırılır');
+  assert.equal(data.SessionEnd[0].hooks[0].command, 'node scripts/keel.mjs sohbet hook');
+  assert.equal(ensureChatHooks(root, '.devin/hooks.v1.json'), null);
+}));
+
 test('her adaptör sohbet kaydı düzeyini yazar ve kodla aynı düzeyi söyler', () => {
   const dir = path.join(keel, '.agents/adapters');
   const files = readdirSync(dir).filter((f) => f.endsWith('.md') && !['README.md', '_template.md'].includes(f));

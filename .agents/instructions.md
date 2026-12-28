@@ -56,3 +56,13 @@
 - **Ajan:** devin
 - **Sonuç:** asama->rol tablosu orchestration.md'de; recon agent onerisinde --role builder; working-guide guncel
 - **Kanıt:** commit 4f31dd7; repo-scan.test 7/7; verify 0 FAIL
+
+## T-20261228-07 · açık
+
+- **Tarih:** 2026-12-28
+- **Söylenen:** eski kurulum yok, tek makine, geriye donukluk yukunu kaldir
+- **Anlaşılan:** agent-env-setup ada ait config/env/card-aliased katmanlari kaldirilir; KEEL_HOME tek yazilan degisken
+- **Plan:** util/install/committer/verify/verify.ps1/memory-sink/install.ps1 + testler
+- **Bitti ölçütü:** agent-env-setup referansi kodda kalmaz, install+committer testleri yesil
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin

@@ -11,17 +11,6 @@
       ]
     }
   ],
-  "Stop": [
-    {
-      "hooks": [
-        {
-          "type": "command",
-          "command": "node scripts/keel.mjs sohbet hook",
-          "timeout": 10
-        }
-      ]
-    }
-  ],
   "SessionEnd": [
     {
       "hooks": [

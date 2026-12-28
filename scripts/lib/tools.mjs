@@ -97,10 +97,9 @@ const CHAT_HOOKS = {
   '.claude/settings.json': { cmd: (bin) => `node "\${CLAUDE_PROJECT_DIR}/${bin}/keel.mjs" sohbet hook`, end: 10 },
   '.codex/hooks.json': { cmd: (bin) => `node ${bin}/keel.mjs sohbet hook`, end: 3 }, // Codex SessionEnd üst sınırı 3 sn
   // Devin transcript_path vermez; history_*.md SessionEnd'de bulunur (sohbet.mjs). Stop her turda
-  // ateşlenir ama dev dosya sürekli yeniden yazıldığından orada yalnız session_id→dosya eşleşmesi
-  // tazelenir (devin-oturum.json); döküm ve özet iskeleti SessionEnd'de yazılır. Devin şemasında
-  // `async` alanı yok: komut eşzamanlı, kısa timeout ile çağrılır.
-  '.devin/hooks.v1.json': { cmd: (bin) => `node ${bin}/keel.mjs sohbet hook`, events: ['Stop', 'SessionEnd'], end: 10, sync: true },
+  // ateşlenir ve host konsol penceresini gizlemediğinden görünür flash üretir; SessionEnd tek başına
+  // döküm + özeti yazdığından Stop hook'u kurulmaz (oturum→dosya eşleşmesi yalnız session sonunu yakalar).
+  '.devin/hooks.v1.json': { cmd: (bin) => `node ${bin}/keel.mjs sohbet hook`, events: ['SessionEnd'], end: 10, sync: true },
 };
 export function ensureChatHooks(root, rel, { dryRun = false } = {}) {
   const spec = CHAT_HOOKS[rel];
@@ -127,6 +126,16 @@ export function ensureChatHooks(root, rel, { dryRun = false } = {}) {
     const entry = spec.sync || event === 'SessionEnd' ? { type: 'command', command, timeout: spec.end } : { type: 'command', command, async: true, timeout: 60 };
     groups.push({ hooks: [entry] });
     changed = true;
+  }
+  // Kapsam daraldıysa (ör. devin Stop kaldırıldı) eski olaylarda kalan kendi hook'larımızı da temizle.
+  for (const event of Object.keys(hooks)) {
+    if (events.includes(event) || !Array.isArray(hooks[event])) continue;
+    const groups = hooks[event];
+    const kept = groups.map((g) => (Array.isArray(g?.hooks) ? { ...g, hooks: g.hooks.filter((h) => !CHAT_MARK.test(String(h?.command ?? ''))) } : g)).filter((g) => !Array.isArray(g?.hooks) || g.hooks.length);
+    if (JSON.stringify(kept) !== JSON.stringify(groups)) {
+      if (kept.length) hooks[event] = kept; else delete hooks[event];
+      changed = true;
+    }
   }
   if (!changed) return null;
   if (!dryRun) { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(data, null, 2) + '\n'); }

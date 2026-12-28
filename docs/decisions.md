@@ -341,3 +341,12 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** v0.59.1 sürümü
 - **Kapsam:** surum/v0.59.1
 - **Onaylayan:** Cihad Kocaşahan
+
+## 2026-12-28T08:25:37 — devin Stop hook'u kaldirildi: host her turda gorunur konsol penceresi aciyordu; SessionEnd tek basina dokum+ozet yaziyor, eszamanli oturumda eslesme▒stiriligi kabul edildi
+
+<!-- karar:K-040 class:ajan -->
+- **Tarih:** 2026-12-28T08:25:37
+- **Sınıf:** ajan (yerel, geri alınabilir, kapsam içi)
+- **Ajan:** devin
+- **Ne:** devin Stop hook'u kaldirildi: host her turda gorunur konsol penceresi aciyordu; SessionEnd tek basina dokum+ozet yaziyor, eszamanli oturumda eslesme▒stiriligi kabul edildi
+- **Kapsam:** tools/chat-hooks
