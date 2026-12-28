@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { findSecrets, stagedSecrets } from '../scripts/lib/secrets.mjs';
+import { findSecrets, privateNames, stagedSecrets } from '../scripts/lib/secrets.mjs';
 import { runAdimCli } from '../scripts/lib/step.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -110,6 +110,24 @@ test('git\'in ikili saydığı, yeniden adlandırılan ve okunamayan içerik de 
     git(root, 'config', 'diff.algorithm', 'boyle-bir-sey-yok');
     assert.throws(() => stagedSecrets(root), /taranamadı/);
   } finally { rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+});
+
+test('privateNames: kardeş ve proje olmayan kapsayıcının bir seviye altındaki iç içe projeleri yakalar', () => {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-isim-'));
+  try {
+    const parent = path.join(tmp, 'parent');
+    const root = path.join(parent, 'repo');
+    mkdirSync(path.join(parent, 'kardes'), { recursive: true });
+    writeFileSync(path.join(parent, 'kardes', 'agent.config.json'), JSON.stringify({ kind: 'project' }));
+    mkdirSync(path.join(parent, 'kapsayici', 'icproje'), { recursive: true });
+    writeFileSync(path.join(parent, 'kapsayici', 'icproje', 'agent.config.json'), JSON.stringify({ kind: 'project' }));
+    mkdirSync(root, { recursive: true });
+    const names = privateNames(root, { config: { gizli: { adlar: [], haric: [] } } });
+    assert.ok(names.includes('kardes'));
+    assert.ok(names.includes('icproje'), 'iç içe proje adı da listeye girer');
+    assert.ok(!names.includes('kapsayici'), 'proje olmayan klasörün adı eklenmez');
+    assert.ok(!names.includes('repo'), 'kendi deposu eklenmez');
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });
 
 test('commit-oncesi: tarama yapılamıyorsa commit durur', async () => {
