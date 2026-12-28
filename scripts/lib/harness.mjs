@@ -9,7 +9,7 @@
 // onlar için stateRoot === projectRoot ve docsRoot === projectRoot döner.
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,7 +33,10 @@ const STATE_AGENT_ENTRIES = [
 ];
 
 const normPath = (p) => {
-  const abs = path.resolve(p);
+  let abs = path.resolve(p);
+  try {
+    abs = (realpathSync.native || realpathSync)(abs);
+  } catch { /* yol henüz yoksa path.resolve ile devam */ }
   return process.platform === 'win32' ? abs.toLowerCase() : abs;
 };
 
