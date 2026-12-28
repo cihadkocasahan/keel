@@ -94,11 +94,10 @@ An MCP server, plugin, hook or subagent found in the project but not recorded st
 
 ## Thin project decision-record backlog
 
-A freshly attached thin project accumulates `keel step check` findings until its first close. Fleet scan 2026-12-28: 19 of 20 workspaces carry 12–22 findings each. Categories and the command that clears each:
+A freshly attached thin project accumulates `keel step check` findings until its first close. Fleet scan 2026-12-28: 19 of 20 workspaces carry 12–22 findings each. **Fleet pass done 2026-12-28 (Q-092/Q-093 + batch):** every workspace is now at 0–6 findings; one workspace is fully clean. Two keel bugs were fixed along the way — the `paket.*` gate now checks the engine's `skills/` for thin/attached (Q-092), and `attach` is idempotent, preserving `secimler`/`skillPacks`/`sdlc`/`pack` and normalizing `.codex/hooks.json` (Q-093). Remaining findings are owner/session-bound only:
 
 | Finding | Clear with |
 |---|---|
-| `paket.*` skill files missing (empty `skills/` shells) | `keel upgrade` repopulates |
 | Choices without a recorded decider (`profil`, `mod`, `kapilar`, `dal-stratejisi`, `paketler`) | `keel step approve <choice> --by agent\|user` |
 | ~19 undecided capability areas | `keel capability decide <areas> --value none --why "…" --by agent` |
 | Unregistered hooks in `.claude/settings.json` | `keel capability add hook <Event> --source .claude/settings.json --why "chat record" --by agent` |
@@ -111,8 +110,9 @@ A freshly attached thin project accumulates `keel step check` findings until its
 | Commits without instruction records | backfill `keel instruction add` |
 | Missing `master` branch | create per branch strategy |
 | Unfilled chat summary | `keel chat` flow at session close |
+| Pre-existing open instructions (`kapat`) | project session verifies outcome, then `instruction done`/`drop` — do not bulk-close without checking |
 
-Agent-decidable rows can be cleared in one pass per project; `tarif`, `discover` and `takeover` need the project owner or a dedicated session.
+Agent-decidable rows were cleared in one pass per project; `tarif`, `discover`, `takeover`, `kapat` and `sohbet` still need the project owner or a dedicated session.
 
 ## Closing a session
 

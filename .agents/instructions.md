@@ -122,3 +122,13 @@
 - **Ajan:** devin
 - **Sonuç:** manifest existingThin uzerine kuruldu; codex hooks normalize kapsamina alindi; re-attach testi eklendi
 - **Kanıt:** commit 133f094; harness.test 4/4
+
+## T-20261228-12 · açık
+
+- **Tarih:** 2026-12-28
+- **Söylenen:** thin projelerin step check borcu toplu kapatilsin
+- **Anlaşılan:** 20 workspace'te mekanik bulgular (onaylar, capability kararlar, hook kayitlari, paket secimi, takeover, talimat) ajan tarafindan kapatilir; insan bagli bulgular raporlanir
+- **Plan:** attach normalize + step takeover + capability add/decide + approve/apply + packs kararlari; Q-092/Q-093 ile bulunan iki ince hata duzeltildi
+- **Bitti ölçütü:** her projede step check insana bağlı bulgulara düşer; en temiz proje tamamen yeşil
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin
