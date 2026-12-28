@@ -12,7 +12,6 @@
 ## Sırada
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
-- [P1] Q-102 20 thin workspace attached'a cevrilir: her repoda detach + keel.json/.agents/keel-hidden.py/AGENTS.md keel blogu/hook izleri silinir + attach --mode attached --name <ayni ad> (id korunur, state tasinir) + tek commit; oncesinde Q-101 converter karari gerekebilir · eklendi 2026-12-28
 
 ## Değerlendirilecek
 
@@ -23,6 +22,7 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-102 20 thin workspace attached'a cevrilir: her repoda detach + keel.json/.agents/keel-hidden.py/AGENTS.md keel blogu/hook izleri silinir + attach --mode attached --name <ayni ad> (id korunur, state tasinir) + tek commit; oncesinde Q-101 converter karari gerekebilir · eklendi 2026-12-28 · bitti 2026-12-28
 - [x] Q-101 attach mod gecisi birinci sinif degil: thin↔attached ceviriminde id+state korunup repo ayak izi hedef kie cevrilmeli ya da net hata; attach oncesi keel.json/dirty kontrolu + detach/attach oncesi otomatik keel export yedegi (state korunuyor ama sigorta; kullanici geri donebilsin ya da tasidigi yerde import etsin); ayrica --migrate .agentwork/worktrees (nested git worktree) kopyasinda EPERM — atlaniyor ya da yeniden kuruluyor · eklendi 2026-12-28 · bitti 2026-12-28
 - [x] Q-100 lite→thin migrate kart alanlarini dusuruyor: brief/secimler/conformSkip keel.json'a tasinmali; ardindan 3 vendored lite urun thin'e cevrilir · eklendi 2026-12-28 · bitti 2026-12-28
 - [x] Q-096 adopt/upgrade 0.34.0 projesinde uretilen AGENTS.md/CHANGELOG bozuk cikti: cozulmemis PS degiskenleri ($stackDisplay, $topDirsLine) ve U+0007 zil karakteri (\a kacisi) literal kaldi; R32 yakaladi, elle duzeltildi — template/fill tarafinda eski cevaplarda kacis ve degisken sanitizasyonu denetlenmeli · eklendi 2026-12-28 · bitti 2026-12-28
