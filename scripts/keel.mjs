@@ -308,7 +308,8 @@ komutlar:
   conform  keel standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack paketi; 0 uyumlu, 2 bulgu  (--root <proje> --fix --json)
   status   projenin keel kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
   attach   projeyi kurulu Keel harness'ına bağlar: thin (varsayılan) veya --mode attached (sıfır-iz); --pack <id|yol> --vcs git|none; --migrate eski projeyi geçirir
-  detach   projeyi harness kaydından çıkarır ve ince hook'ları temizler  ([<klasör>] --purge-state --keep-hooks --dry-run --json)
+           mod geçişi (thin↔attached) birinci sınıftır: id+state korunur, repo ayak izi hedef kipe çevrilir; kirli ağaçta --allow-dirty gerekir; yönetilen projede önce state yedeği alınır (--no-backup ile atlanır)
+  detach   projeyi harness kaydından çıkarır ve ince hook'ları temizler; önce state yedeği alınır (--no-backup)  ([<klasör>] --purge-state --keep-hooks --dry-run --json)
   workspaces  makinede bağlı tüm harness workspace'lerini listeler  (--json)
   hook     .git/hooks/ ince köprüsünün tek girişi  (pre-commit | commit-msg | pre-push)
   pack     sektör/işletme Domain Pack yönetimi  (list | init "<Ad>" [--path --domain --vcs none|git] | verify <klasör>)

@@ -379,3 +379,12 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** chat hook'u ozet iskeleti acmaz, yalniz dokum yazar; iskelet chat save/close'da olusur; ozet normal projelerde docs/chats (git), thin/attached'de .agentwork/chats (state); sohbet.dokum yalniz ham dokumu yonetir
 - **Gerekçe:** hook'un biraktigi TODO'lu taslaklar docs/chats'te birikip verify R08/chatProblems/close kapilarini baska oturumlar adina blokluyordu (Q-097); kullanici 'fallback kaygisi olmadan cesurca' dedi
 - **Kapsam:** chat
+
+## 2026-12-28T18:00:31 — attach mod gecisi artik birinci sinif: thin↔attached'ta id+stateRoot korunur, repo ayak izi hedef kie cevrilir; dirty agac reddedilir (--allow-dirty), yonetilen projede attach/detach oncesi ~/.keel/backups altina otomatik state yedegi alinir (--no-backup); migrate .agentwork/worktrees'i repo-ici birakir (worktree.mjs stateRoot kullanmaz, nested git worktree EPERM)
+
+<!-- karar:K-044 class:ajan -->
+- **Tarih:** 2026-12-28T18:00:31
+- **Sınıf:** ajan (yerel, geri alınabilir, kapsam içi)
+- **Ajan:** devin
+- **Ne:** attach mod gecisi artik birinci sinif: thin↔attached'ta id+stateRoot korunur, repo ayak izi hedef kie cevrilir; dirty agac reddedilir (--allow-dirty), yonetilen projede attach/detach oncesi ~/.keel/backups altina otomatik state yedegi alinir (--no-backup); migrate .agentwork/worktrees'i repo-ici birakir (worktree.mjs stateRoot kullanmaz, nested git worktree EPERM)
+- **Kapsam:** harness

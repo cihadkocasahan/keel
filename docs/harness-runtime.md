@@ -70,9 +70,17 @@ keel attach <folder>
 # Zero-footprint: attached mode (not a single file is written to the target)
 keel attach <folder> --mode attached
 
-# List all attached workspaces / detach
+# Mode switch is first-class: id + stateRoot are preserved and the repo
+# footprint is converted to the target mode (thin→attached removes keel.json,
+# the AGENTS.md keel block, CONTEXT.md and agent-hook keel entries; the live
+# CONTEXT.md and docs/ are copied into stateRoot first). A dirty git tree is
+# refused unless --allow-dirty; a managed project is state-backed-up first
+# (~/.keel/backups/<timestamp>-<id>/, skip with --no-backup).
+keel attach <folder> --mode attached --allow-dirty
+
+# List all attached workspaces / detach (state backup taken first; --no-backup skips)
 keel workspaces
-keel detach <folder> [--purge-state]
+keel detach <folder> [--purge-state] [--no-backup]
 ```
 
 ### Flow B — Daily Agent Session

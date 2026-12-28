@@ -147,7 +147,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `node scripts/keel.mjs context` | oturum açılış/kapanış kontrolü; çıkış sorun sayısı |
 | `node scripts/keel.mjs decision` | çalışma zamanı karar/onay günlüğü (Q-008): ajan sınıfı anında yazılır, kullanıcı sınıfı onaysız durur |
 | `node scripts/keel.mjs deliver` | vcs=none (ve genel) projelerde onaylı teslim kaydı |
-| `node scripts/keel.mjs detach` | projeyi harness kaydından çıkarır ve ince hook'ları temizler |
+| `node scripts/keel.mjs detach` | projeyi harness kaydından çıkarır ve ince hook'ları temizler; önce state yedeği alınır |
 | `node scripts/keel.mjs discover` | keşif görüşmesi: modun karar noktaları seçenek ve öneriyle; cevaplar docs/decisions.md karar günlüğüne |
 | `node scripts/keel.mjs doc-check` | dokümandaki yolları (docs/** dahil), kod-doküman sapmasını, CHANGELOG ve ADR listesini denetler |
 | `node scripts/keel.mjs docs-site` | MkDocs iskeleti, derleme, önizleme |
