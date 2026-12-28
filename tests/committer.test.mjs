@@ -42,6 +42,7 @@ function sandbox() {
   };
 }
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('isAgentIdentity: bilinen ajan adlarını yakalar, insan adlarını geçirir', () => {
   const agents = [
     ['Devin', 'devin@example.com'], ['agent-keel', 'agent@local'], ['devin-ai-integration[bot]', 'x@users.noreply.github.com'],
@@ -167,7 +168,7 @@ test('runCommitterCli --check: ajan/eksik 1, temiz 0; --name/--email kaydeder', 
 test('keel.mjs committer uçtan uca: open Committer satırı ve checkpoint kapısı', () => {
   const s = sandbox();
   try {
-    const cli = path.join(keel, 'scripts/kit.mjs');
+    const cli = path.join(keel, 'scripts/keel.mjs');
     const open = spawnSync(process.execPath, [cli, 'open', '--root', s.repo, '--json'], { encoding: 'utf8', env: s.env });
     assert.ok(open.status === 0 || open.status === 1, open.stderr); // verify FAIL de 1 döner; JSON yine basılır
     const r = JSON.parse(open.stdout);

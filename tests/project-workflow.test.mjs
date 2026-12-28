@@ -11,7 +11,7 @@ import { initProject } from '../scripts/lib/init.mjs';
 import { projectPath, verifyEvidence } from '../scripts/lib/project-workflow.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = (...args) => spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), 'project-workflow', ...args], { encoding: 'utf8' });
+const cli = (...args) => spawnSync(process.execPath, [path.join(keel, 'scripts/keel.mjs'), 'project-workflow', ...args], { encoding: 'utf8' });
 const rev = 'a'.repeat(40);
 
 function withTemp(fn) {
@@ -19,6 +19,7 @@ function withTemp(fn) {
   try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('inspect: profil yoksa sinyallerden önizleme, varsa kayıtlı profil', () => withTemp((tmp) => {
   writeFileSync(path.join(tmp, 'Dockerfile'), 'FROM scratch\n');
   const r = cli('inspect', `--path=${tmp}`, '--stack=rust');

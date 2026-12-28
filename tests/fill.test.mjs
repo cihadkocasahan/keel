@@ -27,6 +27,7 @@ function sandbox(fn) {
   return Promise.resolve(fn(root)).finally(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 }
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('setBlock yalnız tam anahtarı doldurur, işaretleri korur; fillText her satır içi alanı değiştirir', () => {
   const t = '<!-- @id:BODY_X -->\r\nx\r\n<!-- @end -->\r\n<!-- @id:BODY @required:true -->\r\neski\r\n<!-- @end -->';
   assert.equal(setBlock(t, 'BODY', 'yeni  \n'), '<!-- @id:BODY_X -->\r\nx\r\n<!-- @end -->\r\n<!-- @id:BODY @required:true -->\r\nyeni\r\n<!-- @end -->');
@@ -67,9 +68,9 @@ test('fill çoklu çıktı üretir, --only ile seçer; --out tek şablon ister',
 test('keel.mjs ask + fill: Keel’in kendi şemasıyla uçtan uca (adr)', () => sandbox((tmp) => {
   const answers = path.join(tmp, 'adr.json');
   const out = path.join(tmp, 'adr.md');
-  const a = spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), 'ask', 'adr', '--non-interactive', '--answers', answers], { encoding: 'utf8' });
+  const a = spawnSync(process.execPath, [path.join(keel, 'scripts/keel.mjs'), 'ask', 'adr', '--non-interactive', '--answers', answers], { encoding: 'utf8' });
   assert.equal(a.status, 0, a.stderr);
-  const f = spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), 'fill', 'adr', '--answers', answers, '--out', out], { encoding: 'utf8' });
+  const f = spawnSync(process.execPath, [path.join(keel, 'scripts/keel.mjs'), 'fill', 'adr', '--answers', answers, '--out', out], { encoding: 'utf8' });
   assert.equal(f.status, 0, f.stderr);
   assert.match(readFileSync(out, 'utf8'), /<!-- @id:DECISION @required:true -->/);
 }));

@@ -62,7 +62,7 @@ test('open, keel daha yeniyse "Keel güncellemesi" satırı verir; keel bulunama
   const lost = run(path.join(project, '.agents/bin/keel.mjs'), ['upgrade', '--dry-run'], { HOME: tmp, USERPROFILE: tmp });
   assert.equal(lost.status, 2);
   assert.match(lost.stderr, /keel bulunamadı/);
-  const found = run(path.join(project, '.agents/bin/keel.mjs'), ['upgrade', '--dry-run'], { HOME: tmp, USERPROFILE: tmp, AGENT_KIT_DIR: keel });
+  const found = run(path.join(project, '.agents/bin/keel.mjs'), ['upgrade', '--dry-run'], { HOME: tmp, USERPROFILE: tmp, KEEL_HOME: keel });
   assert.equal(found.status, 0, found.stderr);
 }));
 

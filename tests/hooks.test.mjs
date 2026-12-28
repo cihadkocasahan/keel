@@ -19,12 +19,13 @@ async function withLite(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-hooks-'));
   const root = path.join(tmp, 'p');
   try {
-    const r = spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), 'init', 'Hook Proje', '--path', root, '--git', '--non-interactive'], { cwd: keel, encoding: 'utf8' });
+    const r = spawnSync(process.execPath, [path.join(keel, 'scripts/keel.mjs'), 'init', 'Hook Proje', '--path', root, '--git', '--non-interactive'], { cwd: keel, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stdout + r.stderr);
     return await fn(root);
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('Keel’in kendi deposunda pre-commit çalıştırılabilir kaydedilmiş', () => {
   const mode = indexMode(keel);
   if (mode) assert.equal(mode, '100755');

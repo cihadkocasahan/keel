@@ -66,3 +66,23 @@
 - **Bitti ölçütü:** agent-env-setup referansi kodda kalmaz, install+committer testleri yesil
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** devin
+
+## T-20261228-08 · açık
+
+- **Tarih:** 2026-12-28
+- **Söylenen:** hook'larda cmd penceresi flash'i gorunuyor, baska bir harness bunu cozmustu
+- **Anlaşılan:** host hook spawn'unda konsol aciyor; pythonw+CREATE_NO_WINDOW sarmalayicisi ile stdin/stdout korunarak gizlenir
+- **Plan:** keel-hidden.py'yi keele gom, pythonw varsa hook komutlarini ona cevir, yoksa node fallback
+- **Bitti ölçütü:** hook dosyalari pythonw bicimi, pythonw yoksa node bicimi; testler yesil
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin
+
+## T-20261228-09 · açık
+
+- **Tarih:** 2026-12-28
+- **Söylenen:** eski kurulum yok, geriye uyumluluk yukunu temizle; kit alias, kitVersion, env alias, ps1, migrations/archive
+- **Anlaşılan:** tek kullanici bu PC; compat katmani ve legacy dosyalar silinir, repo inceltilir
+- **Plan:** kit.mjs ve shim'leri kaldir, env alias okumalarini sok, testleri guncelle, ps1/migrations/archive triaj
+- **Bitti ölçütü:** compat referanslari yok, testler yesil, verify 0 FAIL
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin

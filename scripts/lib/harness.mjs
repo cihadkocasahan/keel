@@ -360,7 +360,7 @@ export function removeThinHooks(projectRoot, { dryRun = false } = {}) {
 // ── Ajan hook dosyalarını (.claude/settings.json, .devin/hooks.v1.json) thin biçimine normalize et ──
 // Hedef biçim: Windows + pythonw varsa `pythonw ".agents/keel-hidden.py" <iç komut>` (konsol
 // penceresiz; stdin/stdout iletilir), değilse `keel <iç komut>`. Eski node .agents/bin|scripts
-// keel.mjs/kit.mjs biçimleri ve çıplak `keel` hook'ları da aynı hedefe çekilir (idempotent).
+// keel.mjs biçimleri ve çıplak `keel` hook'ları da aynı hedefe çekilir (idempotent).
 const THIN_HIDDEN_REL = '.agents/keel-hidden.py';
 function normalizeAgentHookFiles(projectRoot, { dryRun = false } = {}) {
   const hiddenOk = pythonwAvailable();

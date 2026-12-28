@@ -65,7 +65,7 @@ export function toolRel(root, name) {
 }
 export const hasTool = (root, ...names) => names.some((n) => toolRel(root, n) !== null);
 // Komut örneklerinde gösterilecek klasör: projede .agents/bin varsa o, yoksa scripts.
-export const binRel = (root) => (existsSync(path.join(root, '.agents/bin/keel.mjs')) || existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts');
+export const binRel = (root) => (existsSync(path.join(root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts');
 // keel.mjs'in bulunduğu klasörden kök: <kök>/.agents/bin veya <kök>/scripts.
 // Projeyi yükseltecek Keel’i bulur (ADR 0016, 0021): aşağıdaki findKeel.
 // Keel = scripts/keel.mjs ve payload/payload.json taşıyan klasör; bulunamazsa null.
@@ -77,8 +77,8 @@ export function normalizeCard(c) {
 }
 // Keel’in adı Keel (ADR 0032).
 export const KEEL_NAME = 'keel';
-// Kurulum yalnız KEEL_HOME yazar; eski adlar (KEEL_KIT_DIR, AGENT_KIT_DIR) geriye uyum için okunur/silinir.
-export const KEEL_ENV_VARS = ['KEEL_HOME', 'KEEL_KIT_DIR', 'AGENT_KIT_DIR'];
+// Kurulum yalnız KEEL_HOME yazar ve okur.
+export const KEEL_ENV_VARS = ['KEEL_HOME'];
 export const KEEL_ENV_WRITE = ['KEEL_HOME'];
 export const KEEL_ENV_CLEAR = ['KEEL_KIT_DIR', 'AGENT_KIT_DIR', ...KEEL_ENV_WRITE];
 
@@ -96,14 +96,14 @@ export function readConfig(opts = {}) {
   try { return JSON.parse(readFileSync(configPath(opts), 'utf8').replace(/^\uFEFF/, '')); } catch { return null; }
 }
 
-// Keel klasörü sırası: künyedeki sourceKeel, sourceKeels (diğer makinelerin yolları), KEEL_HOME/AGENT_KIT_DIR, makine kurulumunun yapılandırması, ~/.keel.
+// Keel klasörü sırası: künyedeki sourceKeel, sourceKeels (diğer makinelerin yolları), KEEL_HOME, makine kurulumunun yapılandırması, ~/.keel.
 export function findKeel(root, env = process.env) {
   let card = {};
   try { card = normalizeCard(JSON.parse(readText(path.join(root, 'agent.config.json')))) ?? {}; } catch { /* künyesiz */ }
   const home = env.USERPROFILE || env.HOME;
   const cfg = readConfig({ env, ...(home ? { home } : {}) });
   const known = Array.isArray(card.sourceKeels) ? card.sourceKeels : [];
-  for (const c of [card.sourceKeel, ...known, ...KEEL_ENV_VARS.map((k) => env[k]), cfg?.keelDir ?? cfg?.kitDir, ...(home ? [path.join(home, `.${KEEL_NAME}`)] : [])]) {
+  for (const c of [card.sourceKeel, ...known, env.KEEL_HOME, cfg?.keelDir, ...(home ? [path.join(home, `.${KEEL_NAME}`)] : [])]) {
     const d = String(c ?? '').trim();
     if (d && !d.startsWith('$') && isKeelRoot(path.resolve(d))) return path.resolve(d);
   }

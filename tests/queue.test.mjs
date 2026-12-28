@@ -22,6 +22,7 @@ const cli = (root, args, extra = {}) => {
   return { code, out: out.join('\n') };
 };
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('öncelikli ekleme, tekrar eden iş, biçim gidiş-dönüş', () => {
   const q = parseQueue('');
   addItem(q, 'b iş', { prio: 'P1', date: 'D' });
@@ -96,7 +97,7 @@ test('göç 0.39.0: kırmızı çizgi yenilenir, R33 yeni yolları alır, tekrar
 
 test('lite proje: queue komutu ve odak-sira skill gelir, open İş sırası satırını verir, verify temiz', () => withTmp((tmp) => {
   const root = path.join(tmp, 'p');
-  const init = spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), 'init', 'Sira', '--path', root, '--non-interactive'], { cwd: keel, encoding: 'utf8' });
+  const init = spawnSync(process.execPath, [path.join(keel, 'scripts/keel.mjs'), 'init', 'Sira', '--path', root, '--non-interactive'], { cwd: keel, encoding: 'utf8' });
   assert.equal(init.status, 0, init.stdout + init.stderr);
   for (const f of ['skills/odak-sira/SKILL.md', 'skills/arac-disiplini/SKILL.md', '.agents/bin/lib/queue.mjs', '.agents/bin/lib/toolbox.mjs']) assert.ok(existsSync(path.join(root, f)), f);
   assert.match(read(path.join(root, 'AGENTS.md')), /odak-sira/);

@@ -14,7 +14,7 @@ import { assertSessionBranch, fetchRegistry, pushRegistry, REGISTRY_REF } from '
 import { assertNoActiveSessions } from '../scripts/lib/sprint.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const keelCli = path.join(keel, 'scripts/kit.mjs');
+const keelCli = path.join(keel, 'scripts/keel.mjs');
 const node = (cli, args, cwd) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', cwd });
 const git = (cwd, args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
 const out = (r) => r.stdout + r.stderr;
@@ -49,6 +49,7 @@ function withClones(fn) {
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('yalnız oturum dalı: iş dalı, master ve biçimsiz ad reddedilir', () => {
   assert.doesNotThrow(() => assertSessionBranch('feature/bulut-1a2b3c4d', 'develop'));
   for (const b of ['develop', 'master', 'main', 'feature/', 'release/1.0', 'feature/../develop', '']) {

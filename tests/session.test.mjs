@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { pathWithin, protectRecord } from '../scripts/lib/session.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = path.join(keel, 'scripts/kit.mjs');
+const cli = path.join(keel, 'scripts/keel.mjs');
 const session = (root, ...args) => spawnSync(process.execPath, [cli, 'session', ...args, `--path=${root}`], { encoding: 'utf8' });
 const idOf = (r) => r.stdout.trim().split(/\r?\n/).at(-1);
 const state = (root) => JSON.parse(readFileSync(path.join(root, '.agents/sessions.json'), 'utf8'));
@@ -20,6 +20,7 @@ function withTemp(fn) {
   try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('start: kayıt, kimlik son satırda, kapsam normalize edilir', () => withTemp((root) => {
   const r = session(root, 'start', '--agent=ajan', '--scope=./src/, docs/a.md', '--stage=Build');
   assert.equal(r.status, 0, r.stderr);

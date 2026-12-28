@@ -29,7 +29,7 @@ export const GLOBAL_SKILLS = ['project-bootstrap', 'keel-kurulum'];
 const BEGIN = `# >>> ${KEEL_NAME} >>>`;
 const END = `# <<< ${KEEL_NAME} <<<`;
 const MARKERS = [[BEGIN, END]];
-const SHIMS = [KEEL_NAME, 'kit'];
+const SHIMS = [KEEL_NAME];
 
 // Araç → kullanıcı düzeyindeki skill klasörü ve algılama ipuçları (open.mjs skillDirs ile aynı yerler).
 export const TOOLS = {
@@ -254,14 +254,14 @@ export function uninstall({ env = process.env, home = os.homedir(), platform = p
     actions.push({ kind: 'yapılandırma', path: f, note: 'silindi' });
     if (!dryRun) rmSync(f, { force: true });
   }
-  return { keelDir: config?.keelDir ?? config?.kitDir ?? '', actions };
+  return { keelDir: config?.keelDir ?? '', actions };
 }
 
 // Kurulu araçlar: makinede var mı, global skill'ler kurulu ve bu Keel’le aynı mı. Hiçbir şey yazmaz.
 export function installed(keelRoot, { env = process.env, home = os.homedir(), platform = process.platform } = {}) {
   const config = readConfig({ env, home, platform });
   const found = detectTools({ home, env });
-  const keelDir = config?.keelDir || config?.kitDir || keelRoot;
+  const keelDir = config?.keelDir || keelRoot;
   const tools = Object.entries(TOOLS).map(([id, t]) => {
     const state = GLOBAL_SKILLS.map((s) => {
       const f = path.join(home, t.skills, s, 'SKILL.md');
@@ -270,7 +270,7 @@ export function installed(keelRoot, { env = process.env, home = os.homedir(), pl
     const skills = state.every((x) => x === 'güncel') ? 'güncel' : state.every((x) => x === 'yok') ? 'yok' : state.includes('yok') ? 'eksik' : 'eski';
     return { id, name: t.name, found: found.includes(id), skills, dir: path.join(home, t.skills) };
   });
-  return { keelDir: config?.keelDir ?? config?.kitDir ?? '', node: process.versions.node, tools };
+  return { keelDir: config?.keelDir ?? '', node: process.versions.node, tools };
 }
 
 export function runInstallListCli({ keelRoot, asJson = false, log = console.log }) {

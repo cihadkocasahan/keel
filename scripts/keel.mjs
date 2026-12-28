@@ -343,7 +343,7 @@ Aynı adlı .ps1 betikleri bu komutlara devreder; Keel’in kendi PowerShell ara
 };
 
 // ── Makine girişi (eski scripts/keel.mjs sarmalayıcısı, ADR 0021 eki) ──
-// İki rol tek dosyada: üretilen projedeki .agents/bin/keel.mjs (ve shim .agents/bin/kit.mjs) doğrudan CLI çalıştırır.
+// İki rol tek dosyada: üretilen projedeki .agents/bin/keel.mjs doğrudan CLI çalıştırır.
 // Keel kökündeki scripts/keel.mjs ise global `keel` komutudur: projeyi bulur, onun kendi kopyasına devreder.
 const SELF = path.resolve(fileURLToPath(import.meta.url));
 const IS_BIN_COPY = /[\\/]\.agents[\\/]bin[\\/]/.test(SELF) || process.env.KEEL_DELEGATED === '1';
@@ -364,7 +364,7 @@ if (!IS_BIN_COPY) {
     if (isManagedMode(ws.mode)) return { root: ws.projectRoot, keel: SELF, managed: true };
     for (let d = path.resolve(from); ; d = path.dirname(d)) {
       if (existsSync(path.join(d, 'agent.config.json'))) {
-        const cands = ['.agents/bin/keel.mjs', '.agents/bin/kit.mjs', 'scripts/keel.mjs', 'scripts/kit.mjs'];
+        const cands = ['.agents/bin/keel.mjs', 'scripts/keel.mjs'];
         return { root: d, keel: cands.map((f) => path.join(d, f)).find((f) => existsSync(f)), managed: false };
       }
       if (path.dirname(d) === d) return null;

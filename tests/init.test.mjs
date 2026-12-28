@@ -23,6 +23,7 @@ function withTemp(fn) {
   try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('yeni lite proje: keel dosyaları, künye, kilit, ekip ve denetim', () => withTemp((tmp) => {
   const target = path.join(tmp, 'yeni');
   const r = initProject(keel, { name: 'Yeni Proje', target, stack: 'generic', log: quiet });
@@ -131,7 +132,7 @@ test('alt klasörde --git: kendi deposu açılır, hook yolu ona yazılır', () 
 
 test('workflow-init: ekip ve profil yazılır, ikinci çalıştırmada korunur', () => withTemp((tmp) => {
   mkdirSync(path.join(tmp, 'installer'));
-  const cli = (...a) => spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), 'workflow-init', '--root', tmp, ...a], { encoding: 'utf8' });
+  const cli = (...a) => spawnSync(process.execPath, [path.join(keel, 'scripts/keel.mjs'), 'workflow-init', '--root', tmp, ...a], { encoding: 'utf8' });
   assert.equal(cli('--stack', 'rust').status, 0);
   const wf = json(path.join(tmp, '.agents/project-workflow.json'));
   assert.equal(wf.stack, 'rust');

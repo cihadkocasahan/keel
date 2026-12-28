@@ -13,7 +13,7 @@ import { branchSlug, coordRoot, samePath } from '../scripts/lib/worktree.mjs';
 import { assertNoActiveSessions } from '../scripts/lib/sprint.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const keelCli = path.join(keel, 'scripts/kit.mjs');
+const keelCli = path.join(keel, 'scripts/keel.mjs');
 const node = (cli, args, cwd) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', cwd });
 const git = (cwd, args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
 const out = (r) => r.stdout + r.stderr;
@@ -35,6 +35,7 @@ function withProject(strategy, fn) {
 const worktrees = (root) => git(root, ['worktree', 'list', '--porcelain']).stdout.split(/\r?\n/).filter((l) => l.startsWith('worktree ')).length;
 const state = (root) => JSON.parse(readFileSync(path.join(root, '.agents/sessions.json'), 'utf8')).sessions;
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('dal adı parçası: Türkçe harf ve boşluk güvenli', () => {
   assert.equal(branchSlug('İkinci Ajan'), 'ikinci-ajan');
   assert.equal(branchSlug('Çağrı Şükrü ÖZ'), 'cagri-sukru-oz');

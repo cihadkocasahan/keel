@@ -20,10 +20,11 @@ async function withTmp(fn) {
   try { return await fn(tmp); } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 function initLite(root) {
-  const r = spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), 'init', 'Arac', '--path', root, '--non-interactive'], { cwd: keel, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [path.join(keel, 'scripts/keel.mjs'), 'init', 'Arac', '--path', root, '--non-interactive'], { cwd: keel, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 }
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('lite kurulum skill köprülerini ve Claude Code / Codex oturum hook\'unu kurar, köprüler git dışı', () => withTmp((tmp) => {
   const root = path.join(tmp, 'p');
   initLite(root);

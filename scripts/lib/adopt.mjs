@@ -319,7 +319,8 @@ export async function planAdopt(keelRoot, target, { git = true } = {}) {
     if (unknown.length > before) manual.push(manualFor(target, loc, retired, 'Keel’in eski sürümündeki dosya, keel artık taşımıyor ama elle değiştirilmiş — gerekmiyorsa sil'));
   }
 
-  const version = /^\d+\.\d+\.\d+/.test(String(card.keelVersion ?? '')) ? String(card.keelVersion).trim() : '0.0.0';
+  const cardVersion = card.keelVersion ?? card.kitVersion; // eski kartlarda kitVersion
+  const version = /^\d+\.\d+\.\d+/.test(String(cardVersion ?? '')) ? String(cardVersion).trim() : '0.0.0';
   const answers = {};
   for (const k of ['name', 'slug', 'stack']) if (card[k]) answers[k] = card[k];
   const lock = {

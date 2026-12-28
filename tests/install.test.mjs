@@ -30,7 +30,8 @@ test('install keel klasörünü kaydeder, seçilen araçlara skill kurar; ikinci
   assert.ok(!existsSync(path.join(home, '.kiro')), 'seçilmeyen araca dokunulmaz');
   for (const f of ['.profile', '.bashrc']) assert.match(readFileSync(path.join(home, f), 'utf8'), new RegExp(`export KEEL_HOME="${keel.replace(/[\\]/g, '\\\\')}"`));
   assert.match(readFileSync(path.join(home, '.bashrc'), 'utf8'), /^export X=1\n/, 'mevcut satırlar korunur');
-  for (const b of ['keel', 'kit']) assert.match(readFileSync(path.join(home, '.local/bin', b), 'utf8'), /exec node '.*scripts[\\/]keel\.mjs' "\$@"/);
+  assert.match(readFileSync(path.join(home, '.local/bin', 'keel'), 'utf8'), /exec node '.*scripts[\\/]keel\.mjs' "\$@"/);
+  assert.ok(!existsSync(path.join(home, '.local/bin', 'kit')), 'kit shim\'i kurulmaz');
   const cfg = JSON.parse(readFileSync(configPath(unix(home)), 'utf8'));
   assert.equal(cfg.keelDir, keel);
   assert.equal(cfg.files.length, 6);
@@ -148,7 +149,7 @@ test('komutun yerine sonradan npm dosyası geçtiyse uninstall onu silmez', () =
   install(keel, { ...unix(home), tools: ['claude'] });
   writeFileSync(f, '#!/bin/sh\nexec node "x/node_modules/keel-kit/scripts/keel.mjs" "$@"\n');
   install(keel, { ...unix(home), tools: ['claude'] });
-  assert.ok(!JSON.parse(readFileSync(configPath(unix(home)), 'utf8')).shims.includes(f));
+  assert.ok(!(JSON.parse(readFileSync(configPath(unix(home)), 'utf8')).shims ?? []).includes(f));
   uninstall(unix(home));
   assert.ok(existsSync(f));
 }));
@@ -247,13 +248,14 @@ test('install/uninstall bilinmeyen bayrak ve konumsal argümanda hiçbir şey ya
   } finally { rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });
 
-test('Keel geçişi: AGENT_KIT_DIR ortam değişkeni hâlâ okunur, KEEL_HOME önce gelir', () => withHome((home) => {
+test('findKeel: KEEL_HOME ve makine yapılandırması keel klasörünü bulur', () => withHome((home) => {
   install(keel, { ...unix(home), tools: ['claude'], noShim: true });
   const project = path.join(home, 'p');
   mkdirSync(project);
   writeFileSync(path.join(project, 'agent.config.json'), JSON.stringify({ kind: 'project', sourceKeel: path.join(home, 'yok') }));
-  assert.equal(findKeel(project, { AGENT_KIT_DIR: keel }), keel, 'eski ortam değişkeni');
-  assert.equal(findKeel(project, { KEEL_HOME: keel, AGENT_KIT_DIR: path.join(home, 'yok') }), keel, 'yeni ortam değişkeni önce');
+  assert.equal(findKeel(project, { KEEL_HOME: keel }), keel, 'KEEL_HOME');
+  const isolated = { USERPROFILE: home, HOME: home, KEEL_CONFIG: path.join(home, 'yok.json'), KEEL_HOME: path.join(home, 'yok'), KEEL_KIT_DIR: keel, AGENT_KIT_DIR: keel };
+  assert.equal(findKeel(project, isolated), null, 'eski ortam adları ve makine yapılandırması okunmaz');
 }));
 
 test('install --list: bulunan araç ve skill durumu; hiçbir şey yazmaz', () => withHome((home) => {

@@ -13,7 +13,7 @@ import { readLock } from '../scripts/lib/lock.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fixture = path.join(keel, 'tests/fixtures/lite-0.34.0');
-const cli = (...a) => spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), ...a], { encoding: 'utf8' });
+const cli = (...a) => spawnSync(process.execPath, [path.join(keel, 'scripts/keel.mjs'), ...a], { encoding: 'utf8' });
 
 function withCopy(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-adopt-'));
@@ -35,6 +35,7 @@ function snapshot(root) {
   return out;
 }
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('fikstür: 0.34.0 lite proje adopt ile yeni düzene geçer, denetim temiz', () => withCopy(async (project) => {
   const { adopt, plan } = await adoptProject(keel, project, { git: false });
   assert.deepEqual(adopt.unknown, [], 'Keel’in geçmişindeki her kopya tanınır');

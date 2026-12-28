@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { upgradeProject } from '../scripts/lib/upgrade.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const keelCli = path.join(keel, 'scripts/kit.mjs');
+const keelCli = path.join(keel, 'scripts/keel.mjs');
 const node = (cli, args, cwd) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', cwd });
 
 async function withLite(fn) {
@@ -34,6 +34,7 @@ const answers = (root, slug, title) => {
   }));
 };
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('lite proje skill-uretici ve üretici modüllerini taşır', () => withLite((root) => {
   for (const rel of ['skills/skill-uretici/SKILL.md', '.agents/bin/lib/make.mjs', '.agents/bin/lib/team.mjs',
     '.agents/templates/skill.md', '.agents/templates/team.md', '.agents/schemas/skill.json', '.agents/schemas/team.json']) {
