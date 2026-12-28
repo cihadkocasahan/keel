@@ -86,8 +86,9 @@ test('hook dökümü yazar, çıktı vermez; alt ajan raporu kullanıcı sayılm
   const dump = readdirSync(dir).find((f) => f.endsWith('-dokum.md'));
   const text = readFileSync(path.join(dir, dump), 'utf8');
   assert.match(text, /## Alt ajan · [^\n]*\n\nALT_RAPOR/);
-  // Hook özet iskeletini açar (içeriği ajan doldurur); tam döküm yerelde kalır.
-  assert.ok(readdirSync(path.join(root, 'docs/chats')).some((f) => f.endsWith('-ozet.md')), 'hook özet iskeletini açar');
+  // Hook özet iskeleti açmaz (Q-097): yalnız döküm yazılır, iskeleti close/chat save açar.
+  assert.ok(!readdirSync(path.join(root, '.agentwork/chats')).some((f) => f.endsWith('-ozet.md')), 'hook özet iskeleti açmaz');
+  assert.ok(!existsSync(path.join(root, 'docs/chats')), 'hook docs/chats\'e yazmaz');
   assert.equal(hook({ transcript_path: src + '.yok', hook_event_name: 'Stop' }), 0);
   assert.match(chatHookError(root), /ham kayıt yok/);
   hook({ transcript_path: src, hook_event_name: 'SessionEnd' });
@@ -98,12 +99,16 @@ test('hook dökümü yazar, çıktı vermez; alt ajan raporu kullanıcı sayılm
   assert.equal(saveChat(root, { env: { CLAUDE_CONFIG_DIR: path.join(root, 'yok') }, summary: false }).id, 's-1');
 }));
 
-test('dökümü git\'e alan projede hook yalnız yerele yazar', () => withChat(({ root, src }) => {
+test('dökümü git\'e alan projede hook yerel kalır, save/close git\'e yazar', () => withChat(({ root, src }) => {
   writeFileSync(path.join(root, 'agent.config.json'), '{"sohbet":{"dokum":"git"}}\n');
   chatHook(root, { transcript_path: src, hook_event_name: 'Stop' }, {});
-  // Özet her zaman docs/chats'e gider; döküm kart git dese bile yalnız yerele yazılır.
-  assert.ok(readdirSync(path.join(root, 'docs/chats')).every((f) => f.endsWith('-ozet.md')));
+  // Hook yalnız dökümü yerele yazar; özet iskeletini bile açmaz.
   assert.ok(readdirSync(path.join(root, '.agentwork/chats')).some((f) => f.endsWith('-dokum.md')));
+  assert.ok(!readdirSync(path.join(root, '.agentwork/chats')).some((f) => f.endsWith('-ozet.md')));
+  assert.ok(!existsSync(path.join(root, 'docs/chats')), 'hook git tarafına yazmaz');
+  const r = saveChat(root, { source: src, env: {} });
+  assert.match(r.dump, /^docs\/chats\//);
+  assert.match(r.summary, /^docs\/chats\/.*-ozet\.md$/);
 }));
 
 test('özet geride kalınca bulgu verir; değişmeyen özet işlendi sayılmaz', () => withChat(({ root, src }) => {

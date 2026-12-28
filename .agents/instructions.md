@@ -144,3 +144,13 @@
 - **Bitti ölçütü:** tools.test 8/8, kapali ayarda hook'lar sokuluyor
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** devin
+
+## T-20261228-14 · açık
+
+- **Tarih:** 2026-12-28
+- **Söylenen:** sohbet hook'u docs/chats'a doldurulacak iskeleti birakip diger oturumlarin verify/close kapilarini blokluyor; iskelet yalniz save/close sirasinda olusmali
+- **Anlaşılan:** chat hook/export artik ozet iskeleti acmaz, yalniz dokum yazar; iskelet chat save/close'da olusur ve ayni akista doldurulur; ozet konumu profile gore docs/chats (normal) veya .agentwork/chats (thin/attached)
+- **Plan:** chat.mjs: summary:false hook'ta, summaryDirFor/allSummaries, pendingMessages '(ozet yok)', chatProblems untracked-draft suzgeci korunur; testler + SKILL.md + CHANGELOG
+- **Bitti ölçütü:** chat.test+close.test yesil, step run kanitli, commit'li
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin
