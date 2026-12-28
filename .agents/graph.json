@@ -868,7 +868,7 @@
       "id": "Q-082",
       "type": "queue",
       "title": "step check thin profil destegi (ADR 0053): profil kontrolu lite|full disinda thin/attached'i tanisin",
-      "status": "queued",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
