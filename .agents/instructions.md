@@ -45,7 +45,7 @@
 - **Sonuç:** 5 rol sozlesmesi (.agents/roles/), agent new --role + 4 runtime dosya uretimi (claude-code/devin/kiro/antigravity; codex kayit-only), board birlesik gorunum, version/--version komutu; adaptörler gercek mekanizmalarla guncel
 - **Kanıt:** commit 0020bba; tests/agent-roles.test.mjs 5/5; verify --strict 0 FAIL; INDEX guncel; github/develop push'lu
 
-## T-20261228-06 · açık
+## T-20261228-06 · bitti
 
 - **Tarih:** 2026-12-28
 - **Söylenen:** Q-087: mod->rol eslemesi orchestration tablosu + recon rol onerisi
@@ -54,3 +54,5 @@
 - **Bitti ölçütü:** npm test yesil; recon onerisi --role icerir; verify 0 FAIL
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** devin
+- **Sonuç:** asama->rol tablosu orchestration.md'de; recon agent onerisinde --role builder; working-guide guncel
+- **Kanıt:** commit 4f31dd7; repo-scan.test 7/7; verify 0 FAIL
