@@ -62,7 +62,7 @@ The topology shows the **places**, the flow shows the **movement** through them.
 | **4.&nbsp;Session** | Files one agent has claimed; separate git worktree and branch when running in parallel; mailbox (`mail.jsonl`) | Stored in `stateRoot/.agents/sessions.json`, merged back into `develop` |
 | **5.&nbsp;Work** | Written request (`T-YYYYMMDD-NN`), queued item (`Q-NNN`, parallel `claim`/`assign`), and linked commits or deliveries | Every commit (`vcs: git`) or delivery (`vcs: none`) links to a record |
 
-**Three roots stay cleanly separated** (details: [Harness Runtime](docs/harness-runtime.md) (Turkish)):
+**Three roots stay cleanly separated** (details: [Harness Runtime](docs/harness-runtime.md)):
 
 | Root | Default location | What happens on Keel update |
 |---|---|---|
@@ -110,7 +110,7 @@ Each step of the flow runs at a level of the topology, leaves a lasting record t
 
 That is why a new chat or another agent can pick up where things stopped: the information is in a file at its level, not in the conversation.
 
-Keel is not an agent or an AI model. It is a set of files and commands next to the tool you already use. It cannot tell whether the agent understood you or whether the tests are sufficient. The limits and the full gate list are in the [working guide](docs/calisma-duzeni.md) (Turkish).
+Keel is not an agent or an AI model. It is a set of files and commands next to the tool you already use. It cannot tell whether the agent understood you or whether the tests are sufficient. The limits and the full gate list are in the [working guide](docs/working-guide.md).
 
 <a id="decision-matrix"></a>
 
@@ -167,7 +167,7 @@ keel attach /path/to/legacy-project --migrate --dry-run
 keel attach /path/to/legacy-project --migrate
 ```
 
-Details: [Installation](#installation) · [Harness Runtime](docs/harness-runtime.md) (Turkish) · [Commands](#commands)
+Details: [Installation](#installation) · [Harness Runtime](docs/harness-runtime.md) · [Commands](#commands)
 
 ## Commands by need
 
@@ -213,10 +213,10 @@ Pass `--no-sdlc` at setup to turn the gates off.
 
 ## Documentation
 
-- [Harness Runtime](docs/harness-runtime.md) (Turkish) — 4-layer topology (`engineRoot`/`stateRoot`/`projectRoot`), `thin`/`attached`, `--migrate`, Domain Packs, `setup`/`export`/`import`, parallel queue
-- [Working Guide](docs/calisma-duzeni.md) — end-to-end session flow, gates, archive, lessons, chat log (Turkish)
-- [Updating Docs](docs/nasil-guncellenir.md) — `doc-check --strict` and MkDocs site build (Turkish)
-- [Project Workflow](docs/project-workflow.md) — team assignment and acceptance loop (Turkish)
+- [Harness Runtime](docs/harness-runtime.md) — 4-layer topology (`engineRoot`/`stateRoot`/`projectRoot`), `thin`/`attached`, `--migrate`, Domain Packs, `setup`/`export`/`import`, parallel queue
+- [Working Guide](docs/working-guide.md) — end-to-end session flow, gates, archive, lessons, chat log
+- [Updating Docs](docs/how-to-update.md) — `doc-check --strict` and MkDocs site build
+- [Project Workflow](docs/project-workflow.md) — team assignment and acceptance loop
 - [MCP Server](mcp/README.md) — 15 stdio tools (`keel_open`, `keel_queue`, `keel_workspaces`, `keel_workspace_info`, `keel_verify`, …) and MCP `2026-07-28` / `2024-11-05` support
 - [Architecture Decision Records](docs/adr/README.md) — full ADR index (incl. [ADR 0053](docs/adr/0053-harness-runtime.md))
 
@@ -322,7 +322,7 @@ keel setup --from-backup ./keel-backup --non-interactive
 keel import ./project-backup --project <new-path>     # restore into a different folder path on a new PC
 ```
 
-Process state (`queue`, `instructions`, `lessons`, `sessions`, `chats`, `graph`, `deliveries`) lives under `~/.keel/workspaces/<id>/`. Full 4-layer topology, workflows and feature mapping: [Harness Runtime](docs/harness-runtime.md) (Turkish).
+Process state (`queue`, `instructions`, `lessons`, `sessions`, `chats`, `graph`, `deliveries`) lives under `~/.keel/workspaces/<id>/`. Full 4-layer topology, workflows and feature mapping: [Harness Runtime](docs/harness-runtime.md).
 
 What gets recorded: config (`%APPDATA%\keel\config.json` / `~/.config/keel/config.json`), `KEEL_HOME` env var, `project-bootstrap` + `keel-kurulum` skills into each tool's user skill folder, and the `keel` and `Keel` commands into `~/.local/bin` (on Windows they work in PowerShell, cmd and Git Bash; the installer tells you if the folder is not on PATH).
 

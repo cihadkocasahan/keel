@@ -1,218 +1,216 @@
-# Keel Harness Çalışma Zamanı
+# Keel Harness Runtime
 
-> İlgili karar: [ADR 0053](adr/0053-harness-runtime.md) · Modüller: `scripts/lib/harness.mjs`, `scripts/lib/pack.mjs`
+> Related decision: [ADR 0053](adr/0053-harness-runtime.md) · Modules: `scripts/lib/harness.mjs`, `scripts/lib/pack.mjs`
 
-Keel artık yalnızca projeye kopyalanan bir şablon seti (`lite` / `full`) değil; makineye sürümlü paket olarak kurulup hem yazılım hem de yazılım dışı çalışma alanlarını dışarıdan yönetebilen bir **Harness / CLI Çalışma Zamanı** (`thin` / `attached`) olarak da çalışır.
+Keel is no longer only a template set copied into a project (`lite` / `full`); it is also installed on the machine as a versioned package and works as a **Harness / CLI Runtime** (`thin` / `attached`) that manages both software and non-software workspaces from the outside.
 
 ---
 
-## 1. Dört Katmanlı Topolojik Hiyerarşi
+## 1. Four-Layer Topological Hierarchy
 
-Temel prensip üç kökün birbirinden ayrılmasıdır: `engineRoot` (kod ve kurallar) ≠ `stateRoot` (süreç hafızası) ≠ `projectRoot` (hedef klasör).
+The core principle is the separation of three roots: `engineRoot` (code and rules) ≠ `stateRoot` (process memory) ≠ `projectRoot` (target folder).
 
 ```text
-[1] KAYNAK VE YAYIN (yalnız Keel geliştirirken)
-    <keel-repo>  ──npm pack──▶  keel-kit-<sürüm>.tgz
+[1] SOURCE AND RELEASE (only while developing Keel)
+    <keel-repo>  ──npm pack──▶  keel-kit-<version>.tgz
                                        │
                         npm install -g ▼
 
-[2] KURULU MOTOR — engineRoot (salt-okunur, release ile yenilenir)
+[2] INSTALLED ENGINE — engineRoot (read-only, refreshed by release)
     keel-kit/
-    ├── scripts/keel.mjs       (tek CLI girişi: keel)
+    ├── scripts/keel.mjs       (single CLI entry: keel)
     ├── scripts/lib/*.mjs      (verify, open, session, harness, pack...)
-    ├── packs/ops-generic/     (yerleşik işletme paketi, vcs: none)
-    ├── skills/ & templates/   (çekirdek skill ve şablonlar)
-    └── mcp/keel-server.mjs    (cwd destekli MCP sunucusu)
+    ├── packs/ops-generic/     (built-in business pack, vcs: none)
+    ├── skills/ & templates/   (core skills and templates)
+    └── mcp/keel-server.mjs    (MCP server with cwd support)
                                        │
-                         okur / yazar  ▼
+                         reads / writes ▼
 
-[3] SÜREÇ DEPOSU — stateRoot (kalıcı, ~/.keel veya KEEL_STATE_DIR)
+[3] PROCESS STORE — stateRoot (persistent, ~/.keel or KEEL_STATE_DIR)
     ~/.keel/
     ├── registry.json          (projectRoot <-> workspaceId)
-    ├── packs/<id>/            (dış sektör / işletme paketleri)
+    ├── packs/<id>/            (external sector / business packs)
     └── workspaces/<id>/
         ├── .agents/           (queue, instructions, lessons, sessions,
         │                       capabilities, deliveries, graph, archive)
         ├── .agentwork/        (adim.json, chats, memory, worktrees)
-        └── (attached ise)     agent.config.json, CONTEXT.md, docs/
+        └── (attached only)    agent.config.json, CONTEXT.md, docs/
                                        │
-                         hedef (cwd)   ▼
+                         target (cwd)   ▼
 
-[4] HEDEF ÇALIŞMA ALANI — projectRoot (motor dosyası SIFIR)
-    <urun-veya-isletme>/
-    ├── thin (varsayılan):  keel.json, kısa AGENTS.md, CONTEXT.md, docs/
-    └── attached (sıfır-iz): hiçbir Keel dosyası yok
+[4] TARGET WORKSPACE — projectRoot (ZERO engine files)
+    <product-or-business>/
+    ├── thin (default):  keel.json, short AGENTS.md, CONTEXT.md, docs/
+    └── attached (zero-footprint): no Keel files at all
 ```
 
 ---
 
-## 2. Kim, Nerede, Ne Yapıyor?
+## 2. Who, Where, Does What?
 
-| Aktör | Nerede çalışır? | Ne yapar? | Nereye yazar? |
+| Actor | Where does it run? | What does it do? | Where does it write? |
 |---|---|---|---|
-| **Keel geliştiricisi** | Keel kaynak deposu | Motoru geliştirir, testleri koşar ve `.tgz` paketi üretir. | Keel deposu + paket |
-| **Kurulu `keel` CLI** | Hedef klasör (`cwd`) | `projectRoot`, `stateRoot`, `engineRoot` ve varsa `packRoot` çözer. | Süreç → `stateRoot`, ürün → `projectRoot` |
-| **AI Ajanı** | Hedef klasör | `keel open` veya MCP ile bağlamı okur; `pack` + çekirdek skill'leri görür. | Ürün kodu → `projectRoot`, kayıtlar → `keel` |
-| **Keel MCP Sunucusu** | Kurulu motordan | `cwd` parametresiyle `keel_open`, `keel_verify`, `keel_queue`, `keel_workspaces` sunar. | Salt-okunur (yazma `confirm:true` kapılı) |
-| **Git Hooks** | `.git/hooks/` (Git dışı) | 3 satırlık köprü: `pre-commit`, `commit-msg`, `pre-push` → `keel hook`. | Yazmaz; geçer veya durdurur |
-| **CI Runner** | GitHub / Gitea Actions | Kurulu paketten `keel verify --strict` çalıştırır. | Çıkış kodu ve rapor |
+| **Keel developer** | Keel source repo | Develops the engine, runs tests and produces the `.tgz` package. | Keel repo + package |
+| **Installed `keel` CLI** | Target folder (`cwd`) | Resolves `projectRoot`, `stateRoot`, `engineRoot` and `packRoot` if present. | Process → `stateRoot`, product → `projectRoot` |
+| **AI Agent** | Target folder | Reads context with `keel open` or MCP; sees `pack` + core skills. | Product code → `projectRoot`, records → `keel` |
+| **Keel MCP Server** | Installed engine | Offers `keel_open`, `keel_verify`, `keel_queue`, `keel_workspaces` with the `cwd` parameter. | Read-only (writes gated by `confirm:true`) |
+| **Git Hooks** | `.git/hooks/` (outside Git) | 3-line bridge: `pre-commit`, `commit-msg`, `pre-push` → `keel hook`. | Writes nothing; passes or stops |
+| **CI Runner** | GitHub / Gitea Actions | Runs `keel verify --strict` from the installed package. | Exit code and report |
 
 ---
 
-## 3. Dört Temel İş Akışı
+## 3. Four Core Workflows
 
-### Akış A — Çalışma Alanı Bağlama (`attach`)
+### Flow A — Attaching a Workspace (`attach`)
 
 ```bash
-# Varsayılan: thin kipi (keel.json + kısa AGENTS.md + CONTEXT.md projede)
-keel attach <klasor>
+# Default: thin mode (keel.json + short AGENTS.md + CONTEXT.md in the project)
+keel attach <folder>
 
-# Sıfır-iz: attached kipi (hedef klasöre tek dosya bile yazılmaz)
-keel attach <klasor> --mode attached
+# Zero-footprint: attached mode (not a single file is written to the target)
+keel attach <folder> --mode attached
 
-# Bağlı tüm alanları listele / bağlantıyı kaldır
+# List all attached workspaces / detach
 keel workspaces
-keel detach <klasor> [--purge-state]
+keel detach <folder> [--purge-state]
 ```
 
-### Akış B — Günlük Ajan Oturumu
+### Flow B — Daily Agent Session
 
-1. Ajan hedef klasörde `keel open --task "<istek>"` çalıştırır.
-2. Kurulu motor `cwd` üzerinden `stateRoot` klasörünü bulur; kuyruk, talimat, ders, oturum ve `verify` özetini döner; çekirdek ve pack skill'lerini keşfeder.
-3. `keel queue add`, `keel instruction add`, `keel session start`, `keel lesson add` çıktıları `stateRoot/.agents/` altına yazılır; hedef repoda `git status` kirlenmez.
+1. The agent runs `keel open --task "<request>"` in the target folder.
+2. The installed engine finds the `stateRoot` folder via `cwd`; returns the queue, instructions, lessons, session and `verify` summary; discovers core and pack skills.
+3. `keel queue add`, `keel instruction add`, `keel session start`, `keel lesson add` outputs are written under `stateRoot/.agents/`; `git status` in the target repo stays clean.
 
-### Akış C — Test Kanıtı, Commit veya Teslim
+### Flow C — Test Evidence, Commit or Delivery
 
-- **Yazılım (`vcs: git`):** `keel step run -- <test>` kanıtı `stateRoot/.agentwork/adim.json` içine yazar; `keel checkpoint` veya `git commit` sırasında `.git/hooks/` köprüsü `keel hook` ile kapıları koşar.
-- **İşletme / Operasyon (`vcs: none`):** Git gerekmez; `keel verify` → 0 FAIL sonrası `keel deliver --summary "<özet>" --approved-by "<onaylayan>"` ile onaylı teslim kaydı tutulur.
+- **Software (`vcs: git`):** `keel step run -- <test>` writes evidence into `stateRoot/.agentwork/adim.json`; during `keel checkpoint` or `git commit` the `.git/hooks/` bridge runs the gates via `keel hook`.
+- **Business / Operations (`vcs: none`):** No Git needed; after `keel verify` → 0 FAIL an approved delivery record is kept with `keel deliver --summary "<summary>" --approved-by "<approver>"`.
 
-### Akış D — Keel Sürüm Güncelleme (Yerel `npm pack`)
+### Flow D — Keel Version Update (Local `npm pack`)
 
 ```bash
-# Keel kaynak deposunda yeni sürüm paketi üret
+# Produce a new version package in the Keel source repo
 npm pack
 
-# Makineye global kur (stateRoot altındaki kayıtlar dokunulmadan kalır)
-npm install -g ./keel-kit-<sürüm>.tgz
+# Install globally on the machine (records under stateRoot stay untouched)
+npm install -g ./keel-kit-<version>.tgz
 ```
 
-Hedef projelerde motor kopyası olmadığı için 90+ dosyalık `upgrade` farkı oluşmaz.
+Because target projects carry no engine copy, there is no 90+ file `upgrade` diff.
 
 ---
 
-## 4. Eski `lite` / `full` Projeden Kayıpsız Geçiş (`--migrate`)
+## 4. Lossless Migration from Legacy `lite` / `full` Projects (`--migrate`)
 
-Mevcut `lite` ve `full` projeler `stateRoot === projectRoot` kuralıyla kırılmadan çalışmaya devam eder. Geçirmek için:
+Existing `lite` and `full` projects keep working without breaking the `stateRoot === projectRoot` rule. To migrate:
 
 ```bash
-# 1) Önce hiçbir şeye dokunmadan önizle
-keel attach <eski-proje> --migrate --dry-run
+# 1) Preview first without touching anything
+keel attach <old-project> --migrate --dry-run
 
-# 2) Temiz git ağacında uygula
-keel attach <eski-proje> --migrate
+# 2) Apply on a clean git tree
+keel attach <old-project> --migrate
 ```
 
-Geçiş sırasında yapılanlar:
+What migration does:
 
-- `.agents/` süreç kayıtları (`queue.md`, `instructions.md`, `lessons.md`, `sessions*`, `capabilities.json`, `toolbox.json`, `archive/` vb.) ve `.agentwork/` kayıpsız `stateRoot` altına taşınır.
-- `.agents/keel.lock.json` içinde `owner: "keel"` olan motor dosyaları ve `.githooks/` temizlenir; elle değiştirilmiş bir motor dosyası varsa silinmeden önce `stateRoot/migrated-backup/` içine yedeklenir.
-- Projeye özel `skills/`, `tools/`, `src/`, `CONTEXT.md` ve `docs/` korunur.
-- `agent.config.json` ayarları korunarak `keel.json` üretilir; `AGENTS.md` içindeki `keel:begin/end` bloğu ince harness bloğuna küçültülür.
-- `.git/hooks/` içine 3 satırlık ince köprü kurulur ve eski `core.hooksPath = .githooks` ayarı temizlenir.
+- `.agents/` process records (`queue.md`, `instructions.md`, `lessons.md`, `sessions*`, `capabilities.json`, `toolbox.json`, `archive/` etc.) and `.agentwork/` are moved losslessly under `stateRoot`.
+- Engine files with `owner: "keel"` in `.agents/keel.lock.json` and `.githooks/` are cleaned; a hand-edited engine file is backed up to `stateRoot/migrated-backup/` before deletion.
+- Project-specific `skills/`, `tools/`, `src/`, `CONTEXT.md` and `docs/` are preserved.
+- `keel.json` is produced keeping `agent.config.json` settings; the `keel:begin/end` block in `AGENTS.md` shrinks to the thin harness block.
+- A 3-line thin bridge is installed under `.git/hooks/` and the old `core.hooksPath = .githooks` setting is cleared.
 
 ---
 
-## 5. Özellik Gruplarının Katman Eşlemesi
+## 5. Feature Group to Layer Mapping
 
-| # | Özellik Grubu | Komutlar | Motor (`engineRoot`) | Süreç (`stateRoot`) | Hedef (`projectRoot`) |
+| # | Feature Group | Commands | Engine (`engineRoot`) | Process (`stateRoot`) | Target (`projectRoot`) |
 |---|---|---|---|---|---|
-| 1 | Oturum & Devir | `open`, `session`, `close`, `context`, `session-retro` | Komut ve kurallar | `sessions.json`, `claims`, `logs/`, `memory/` | Kod & git worktree |
-| 2 | İş & Hafıza | `instruction`, `queue`, `decision`, `lesson`, `chat`, `archive` | Şema ve mantık | `queue.md`, `instructions.md`, `lessons.md`, `chats/` | `docs/decisions.md` (`thin`) |
-| 3 | Doğrulama & Kapılar | `verify`, `step`, `checkpoint`, `committer`, `encoding`, `load` | `audit.rules` + motor | `adim.json`, `encoding-baseline.json` | Taranan dosyalar |
-| 4 | Hooks, Dal & Teslim | `hook`, `sprint`, `release`, `deliver` | Hook ve teslim kapıları | `sprints.json`, `deliveries.md` | `.git/hooks/` köprüsü, dal/tag |
-| 5 | Doküman & Grafik | `ask`, `fill`, `adr`, `doc-check`, `docs-site`, `index`, `graph` | 15 şablon + şema | `graph.json` cache | `docs/`, `CHANGELOG.md` (`thin`) |
-| 6 | Mod, Paket & Yetenek | `mode`, `discover`, `packs`, `capability`, `recon`, `agent` | Modlar + 16 stack paketi | `capabilities.json` | `keel.json` (`thin`) |
-| 7 | Fabrika & Üreticiler | `new-skill`, `extend-skill`, `new-team`, `team`, `new-template` | Üreticiler | Ekip kütüğü (`attached`) | Projeye özel skill (`thin`) |
-| 8 | Araç Disiplini | `toolbox`, `shotocr.mjs` | Yardımcılar | `toolbox.json` | `tools/` |
-| 9 | Harness & Domain Pack | `attach`, `detach`, `workspaces`, `pack`, `install`, `upgrade` | Harness & Pack motoru | `registry.json`, `packs/` | `keel.json` (`thin`) / yok (`attached`) |
-| 10 | Öz-Doğrulama | `alignment-test`, `flow-test`, `rebuild`, `npm test` | Keel kaynak deposu | Geçici test alanı | — |
-| 11 | MCP & Plugin | `mcp/keel-server.mjs`, `plugin.json` | MCP sunucusu | `cwd` üzerinden okuma | Hedef `cwd` |
+| 1 | Session & Handover | `open`, `session`, `close`, `context`, `session-retro` | Commands and rules | `sessions.json`, `claims`, `logs/`, `memory/` | Code & git worktree |
+| 2 | Work & Memory | `instruction`, `queue`, `decision`, `lesson`, `chat`, `archive` | Schema and logic | `queue.md`, `instructions.md`, `lessons.md`, `chats/` | `docs/decisions.md` (`thin`) |
+| 3 | Verification & Gates | `verify`, `step`, `checkpoint`, `committer`, `encoding`, `load` | `audit.rules` + engine | `adim.json`, `encoding-baseline.json` | Scanned files |
+| 4 | Hooks, Branch & Delivery | `hook`, `sprint`, `release`, `deliver` | Hook and delivery gates | `sprints.json`, `deliveries.md` | `.git/hooks/` bridge, branch/tag |
+| 5 | Docs & Graph | `ask`, `fill`, `adr`, `doc-check`, `docs-site`, `index`, `graph` | 15 templates + schema | `graph.json` cache | `docs/`, `CHANGELOG.md` (`thin`) |
+| 6 | Mode, Packs & Capabilities | `mode`, `discover`, `packs`, `capability`, `recon`, `agent` | Modes + 16 stack packs | `capabilities.json` | `keel.json` (`thin`) |
+| 7 | Factory & Generators | `new-skill`, `extend-skill`, `new-team`, `team`, `new-template` | Generators | Team registry (`attached`) | Project-specific skill (`thin`) |
+| 8 | Tool Discipline | `toolbox`, `shotocr.mjs` | Helpers | `toolbox.json` | `tools/` |
+| 9 | Harness & Domain Pack | `attach`, `detach`, `workspaces`, `pack`, `install`, `upgrade` | Harness & Pack engine | `registry.json`, `packs/` | `keel.json` (`thin`) / none (`attached`) |
+| 10 | Self-Verification | `alignment-test`, `flow-test`, `rebuild`, `npm test` | Keel source repo | Temporary test area | — |
+| 11 | MCP & Plugin | `mcp/keel-server.mjs`, `plugin.json` | MCP server | Read via `cwd` | Target `cwd` |
 
 ---
 
-## 6. Sektöre Özel Domain Pack ve Yazılım Dışı İşletmeler (`vcs: none`)
+## 6. Sector-Specific Domain Packs and Non-Software Businesses (`vcs: none`)
 
-Keel çekirdeği hiçbir sektör adı bilmez; yalnız iki temel motor kipini (`vcs: "git"` ve `vcs: "none"`) ve `pack.json` sözleşmesini tanır. Sektör veya işletme kuralları dışarıda ayrı bir **Domain Pack** olarak yaşar:
+The Keel core knows no sector names; it only recognizes two basic engine modes (`vcs: "git"` and `vcs: "none"`) and the `pack.json` contract. Sector or business rules live outside as a separate **Domain Pack**:
 
 ```bash
-# Yerleşik ve kullanıcı paketlerini listele (ör. ops-generic)
+# List built-in and user packs (e.g. ops-generic)
 keel pack list
 
-# Yeni bir sektör / işletme paketi üret ve doğrula
-keel pack init "Acil Lojistik" --domain logistics --vcs none
-keel pack verify acil-lojistik
+# Produce and verify a new sector / business pack
+keel pack init "Emergency Logistics" --domain logistics --vcs none
+keel pack verify emergency-logistics
 
-# Git gerektirmeyen işletme klasörüne bağla ve onaylı teslim kaydet
-keel attach <isletme-klasoru> --pack acil-lojistik
-keel open --task "Yeni tedarikçi teklifi"
+# Attach to a business folder that needs no Git and record an approved delivery
+keel attach <business-folder> --pack emergency-logistics
+keel open --task "New supplier quote"
 keel verify
-keel deliver --summary "Tedarikçi teklifi onaylandı" --approved-by "Operasyon Müdürü"
+keel deliver --summary "Supplier quote approved" --approved-by "Operations Manager"
 ```
 
-Yeni bir işletme için baştan sona keşif, pack üretimi ve doğrulama akışını `skills/harness-architect/SKILL.md` yürütür. Yerleşik referans paket: `packs/ops-generic/`.
+The end-to-end discovery, pack production and verification flow for a new business is run by `skills/harness-architect/SKILL.md`. Built-in reference pack: `packs/ops-generic/`.
 
 ---
 
-## 7. Yeni PC Kurulumu, Yapılandırma (`setup`) ve Yedekleme (`export` / `import`)
+## 7. New PC Setup, Configuration (`setup`) and Backup (`export` / `import`)
 
-### Etkileşimli veya Parametreli Kurulum (`keel setup`)
+### Interactive or Parameterized Setup (`keel setup`)
 
 ```bash
-# Etkileşimli (sorularla)
+# Interactive (with questions)
 keel setup
 
-# Parametreli (CI veya tek komut kurulum; chatHooks varsayılan kapalı, isteğe bağlı açılabilir)
-keel setup --default-mode thin --lang auto --committer-name "Ad Soyad" --committer-email "ad@ornek.com"
-keel setup --chat-hooks            # arka planda (bekletmeden) sohbet dökümü kaydını aç
-keel setup --no-chat-hooks         # sonradan kapat
-keel chat hook --bg                # ajan hook'undan (Stop/PreCompact/SessionEnd) 0ms detached çağrı
+# Parameterized (CI or one-command setup; chatHooks off by default, can be enabled on request)
+keel setup --default-mode thin --lang auto --committer-name "Full Name" --committer-email "name@example.com"
+keel setup --chat-hooks            # enable zero-wait chat dump recording in the background
+keel setup --no-chat-hooks         # turn it off later
+keel chat hook --bg                # 0ms detached call from the agent hook (Stop/PreCompact/SessionEnd)
 
-# Format sonrası hem ayar hem yedek geri yükleme
-keel setup --from-backup ./keel-yedek --non-interactive
+# Restore both settings and backup after a format
+keel setup --from-backup ./keel-backup --non-interactive
 ```
 
-### Komple Makine veya Proje Bazlı Yedekleme
+### Full Machine or Per-Project Backup
 
 ```bash
-# Komple makine yedeği (tüm workspaces + özel packs + registry + settings)
-keel export --all --out ./keel-yedek
+# Full machine backup (all workspaces + custom packs + registry + settings)
+keel export --all --out ./keel-backup
 
-# Tek proje yedeği (yalnız o projenin state'i + varsa özel pack'i)
-keel export <proje-klasoru> --out ./proje-yedek
+# Single project backup (only that project's state + its custom pack if any)
+keel export <project-folder> --out ./project-backup
 
-# Yeni PC'ye geri yükle (farklı klasör yoluna bağlayarak)
-keel import ./keel-yedek
-keel import ./proje-yedek --project <yeni-proje-yolu>
+# Restore on a new PC (binding to a different folder path)
+keel import ./keel-backup
+keel import ./project-backup --project <new-project-path>
 ```
 
 ---
 
-## 8. Çoklu İstemci / Subagent Paralel Orkestrasyonu
+## 8. Multi-Client / Subagent Parallel Orchestration
 
-Farklı AI istemcileri (Devin, Claude Code, Antigravity, Codex) veya aynı istemcideki birden çok oturum aynı kuyrukta çakışmadan paralel çalışabilir:
+Different AI clients (Devin, Claude Code, Antigravity, Codex) or multiple sessions in the same client can work in parallel on the same queue without collision:
 
 ```bash
-# Orkestratör işleri böler ve oturumlara dağıtır (hedef oturumun posta kutusuna da düşer)
-keel queue add "API uçları" --p P1
-keel queue add "Arayüz ekranları" --p P1
-keel queue assign Q-001 --session devin-1 --agent devin --scope "src/api/" --note "REST şemasını koru"
+# The orchestrator splits work and distributes it to sessions (also lands in the target session's mailbox)
+keel queue add "API endpoints" --p P1
+keel queue add "UI screens" --p P1
+keel queue assign Q-001 --session devin-1 --agent devin --scope "src/api/" --note "Keep the REST schema"
 
-# İkinci oturum kendi boş işini kuyruktan sahiplenir (çakışan sahiplenme reddedilir)
+# The second session claims its own free work from the queue (conflicting claims are rejected)
 keel queue claim Q-002 --session claude-1 --scope "src/ui/"
 
-# Her oturum başkasının işine dokunmadan yalnız kendi işini kapatır veya serbest bırakır
-keel queue done --session devin-1 --note "testler yeşil"
-keel queue release Q-002 --note "sonraya ertelendi"
+# Each session closes or releases only its own work without touching others'
+keel queue done --session devin-1 --note "tests green"
+keel queue release Q-002 --note "postponed"
 ```
-
-

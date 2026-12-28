@@ -29,7 +29,7 @@ const NOT_CODE = /(^|\/)(tests?|__tests__|testdata|fixtures|docs|specs|research|
 const DOCS = /^(README\.md|CONTEXT\.md|CHANGELOG\.md|AGENTS\.md|docs\/|specs\/)|(^|\/)README\.md$/;
 const REF = /`((?:\.?agents|scripts|src|docs|teams|templates|skills)\/[A-Za-z0-9_.\-/]+\.[A-Za-z0-9]+)`/g;
 const PLACEHOLDER = /<|>|\*|NNN|example|foo|bar|baz|\/x\.|\/X\.|sessions\.json|sessions\.jsonl/i;
-const KEEL_ONLY = /^src\/|project-workflow\.json|teams\/project-delivery\/|docs\/index\.md|docs\/nasil-guncellenir\.md|docs\/spec\.md|\.agents\/keel\.lock\.json/i;
+const KEEL_ONLY = /^src\/|project-workflow\.json|teams\/project-delivery\/|docs\/index\.md|docs\/(nasil-guncellenir|how-to-update)\.md|docs\/spec\.md|\.agents\/keel\.lock\.json/i;
 
 export const isCodePath = (p) => {
   const n = String(p).replace(/\\/g, '/').replace(/^\.\//, '');

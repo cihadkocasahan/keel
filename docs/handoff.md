@@ -1,10 +1,10 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — Keel
 
-- **Tarih:** 2026-12-28
-- **Son iş:** [milestone sprint-017] chore: close sprint 017
-- **Durum:** `v0.58.0` yerel `master` dalına çıkarılıyor (Gitea/Docker kapalı; açılınca `git push origin` ile eşitlenecek).
-## 1. Biten
+- **Date:** 2026-12-28
+- **Last work:** [milestone sprint-017] chore: close sprint 017
+- **State:** `v0.59.0` released on `master` (tag `v0.59.0`); `develop` carries the thin-profile fix (Q-082); push to `origin` pending until local Gitea is back.
+## 1. Done
 <!-- @id:DONE @required:true -->
 - 2026-12-28 — feat(harness): 3-root CLI harness (`thin`/`attached`/`--migrate`), Domain Pack engine (`pack`/`deliver`/`vcs:none`/`ops-generic`), `harness-architect` skill, `export`/`import`, interactive/parameterized `setup`, `chat hook --bg`, auto client attribution (`Ajan`), MCP `cwd` tools, parallel `queue claim/assign/release` (ADR 0053, T-20261227-01..03, Q-077..079). 20 local projects migrated to `thin` harness; 413/413 tests PASS.
 - `ask`/`fill` Node'da: `scripts/lib/{ask,fill}.mjs`, `keel.mjs ask|fill`; `ask.ps1`/`fill.ps1` ince sarmalayıcı; 14 şemada PowerShell ile bayt bayt eşitlik ölçüldü; `tests/fill.test.mjs`.
@@ -116,26 +116,26 @@
 - 2026-12-28 — [milestone sprint-016] chore: close sprint 016
 - 2026-12-28 — [milestone sprint-017] chore: close sprint 017
 <!-- @end -->
-## 2. Yarım kalan
+## 2. Work in progress
 <!-- @id:WIP @required:true -->
-- CHANGELOG'da 0.34.0 ile 0.48.3 arasındaki sürümlerin ayrı başlığı yok; hepsi `[0.48.3]` altında, ara sürüm numaraları maddelerin içinde yazılı.
-- Projelerde kullanıcı kararı bekleyenler: eski `scripts/*.ps1` Keel kopyaları (silme adayı), bazı projelerde açık Devin oturumu, `branchStrategy` farkı (master'da çalışılıyor), eski mutlak yol referansı ve başka işle karışık commit'siz çalışma ağaçları (adlar genelleştirildi).
-- Keel eksikleri sırada: Q-013 (bayat sourceKeel yolu — Değerlendirilecek), `queue done Q-NNN` aktif işte çalışmıyor.
-- Q-016 eklendi (Değerlendirilecek): ölü/sahipsiz yer taraması — codedna dead-code + knip/vulture.
+- CHANGELOG has no separate headings for releases between 0.34.0 and 0.48.3; all sit under `[0.48.3]` with intermediate numbers inside the items.
+- Pending user decisions in external projects: legacy `scripts/*.ps1` Keel copies (deletion candidates), some projects have an open Devin session, `branchStrategy` differences (working on master), stale absolute-path references and uncommitted trees mixed with other work (names generalized).
+- Keel gaps in queue: Q-013 (stale sourceKeel path — to evaluate), `queue done Q-NNN` does not work on the active item.
+- Q-016 added (to evaluate): dead/orphan space scan — codedna dead-code + knip/vulture.
 <!-- @end -->
-## 3. Sıradaki komut
+## 3. Next command
 <!-- @id:NEXT @required:true -->
-Harness CLI, Domain Pack, `export`/`import`, `setup`, `chat hook --bg` ve otomatik istemci tespiti `develop`'ta tamamlandı ve makinede global kurulu; sıradaki adım: Docker/Gitea açılınca 20 proje + `keel` push'u ve kullanıcı onayıyla `v0.58.0` (veya `npm publish`).
+Harness CLI, Domain Pack, `export`/`import`, `setup`, `chat hook --bg` and automatic client detection are done on `develop` and installed globally; thin-profile card/state fix committed (Q-082). Next: docs translation to English, then Q-083/084/085; push `origin` when local Gitea is back; release next version on user approval.
 <!-- @end -->
-## 4. Tuzaklar
+## 4. Traps
 <!-- @id:TRAPS @required:false -->
-- Toplu ad değiştirmede dosya alanları (`sdlc.ders`, `yarim.sohbet`), kabuk `$$` ve Türkçe iletiler değişmez; eşleme yalnız `scripts/lib/aliases.mjs`, denetim `tests/topoloji.test.mjs`.
-- Windows’ta dış yol `-Only` ile süzülüyorsa `Resolve-Path` ile normalleştir. Çalıştırma kayıtları yerel `.agentwork/workflow-runs/` dizininde.
-- Bu uygulamanın (Claude desktop) `%APPDATA%`/HKCU yazımları sanallaşır: `install` kullanıcının kendi terminalinde çalışmalı.
-- Satır sonu: depo `* -text`; editör `.editorconfig` ile LF yazar. Windows'ta `core.autocrlf=true` genel ayarı uyarı basabilir, Keel deposunda yerel `false`.
+- In bulk renames the file fields (`sdlc.ders`, `yarim.sohbet`), shell `$$` and Turkish payloads stay unchanged; the mapping lives only in `scripts/lib/aliases.mjs`, audited by `tests/topoloji.test.mjs`.
+- On Windows, if an external path is filtered with `-Only`, normalize it with `Resolve-Path`. Run records live in the local `.agentwork/workflow-runs/` directory.
+- This app's (Claude desktop) `%APPDATA%`/HKCU writes are virtualized: `install` must run in the user's own terminal.
+- Line endings: repo is `* -text`; the editor writes LF via `.editorconfig`. On Windows the global `core.autocrlf=true` setting may print a warning; the Keel repo uses local `false`.
 <!-- @end -->
 
-## 5. Dosya işaretleri
+## 5. File anchors
 <!-- @id:ANCHORS @required:false -->
-- [Kullanım kılavuzu](project-workflow.md) ve [canlı durum](../CONTEXT.md).
+- [Usage guide](project-workflow.md) and [live state](../CONTEXT.md).
 <!-- @end -->

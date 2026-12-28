@@ -1,8 +1,8 @@
-# Keel — Dokümantasyon
+# Keel — Documentation
 
-Bu dokümantasyon `mkdocs.yml` üzerinden üretilir ve kod değişiklikleriyle eşzamanlı güncellenir.
+This documentation is generated via `mkdocs.yml` and kept in sync with code changes.
 
-## Bölümler
-- [Çalışma düzeni: oturum, kapılar, kapanış](calisma-duzeni.md)
-- [Nasıl Güncellenir?](nasil-guncellenir.md)
+## Sections
+- [Working guide: session, gates, closing](working-guide.md)
+- [How to update docs](how-to-update.md)
 - [Handoff](handoff.md)

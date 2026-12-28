@@ -5,6 +5,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Değişiklik — Yaşayan dokümanlar İngilizce:** `docs/working-guide.md` (eski `calisma-duzeni.md`), `docs/how-to-update.md` (eski `nasil-guncellenir.md`), `docs/harness-runtime.md`, `docs/project-workflow.md`, `docs/index.md`, `docs/handoff.md` İngilizce'ye çevrildi; `mkdocs.yml` nav İngilizce, README EN'deki `(Turkish)` etiketleri kaldırıldı, TR README EN bağlantıları `(EN)` olarak işaretlendi. ADR, sprint, karar ve sohbet kayıtları Türkçe kalır. (Trivial)
 - **Düzeltme — Thin/attached profil desteği (ADR 0053):** `step`, `sdlc`, `capability`, `packs`, `mode`, `close`, `open`, `chat`, `project-workflow`, `committer`, `repo-scan`, `secrets`, `tools`, `command-bindings` ve `session remote` artık kartı `cardFileFor`/`cardFor`, durum dosyalarını `stateFileFor`/`stateRootFor` üzerinden çözer; `keel.json` (thin) ve `stateRoot/agent.config.json` (attached) doğru okunur/yazılır, `agent.config.json` artığı oluşmaz. `step check` profil kontrolü `thin`/`attached`'ı geçerli sayar; `project-workflow` profil takımı state kökünden okur. (T-20261228-03, Q-082)
 
 ## [0.59.0] - 2026-12-28
