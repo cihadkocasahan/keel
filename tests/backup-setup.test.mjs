@@ -43,6 +43,15 @@ describe('Keel Setup, Export and Import', () => {
     assert.equal(show.status, 0);
     assert.equal(JSON.parse(show.stdout).defaultMode, 'attached');
 
+    // Q-105: Windows npm kurulumunda PowerShell betik izni durumu JSON'da raporlanır.
+    const ps = JSON.parse(res.stdout).psPolicy;
+    assert.ok('psPolicy' in JSON.parse(res.stdout));
+    if (process.platform === 'win32') {
+      assert.equal(typeof ps.shim, 'boolean');
+      assert.equal(typeof ps.blocked, 'boolean');
+      assert.ok(ps.policy === null || typeof ps.policy === 'string');
+    } else assert.equal(ps, null);
+
     // attach --mode verilmezse settings.defaultMode ('attached') kullanılır
     const proj = path.join(tmpRoot, 'auto-attached');
     mkdirSync(proj, { recursive: true });

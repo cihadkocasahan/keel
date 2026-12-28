@@ -5,6 +5,7 @@
 //   keel setup --default-mode thin|attached --lang auto|tr|en --strict-hooks
 //              --committer-name "<ad>" --committer-email "<eposta>"
 //              [--from-backup <yedek-klasörü>] [--non-interactive] [--json]
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline/promises';
@@ -60,6 +61,26 @@ export function writeSettings(patch, env = process.env) {
   return next;
 }
 
+// Windows npm kurulumu: npm bin için keel.ps1 shim'i üretir; PowerShell betik izni kısıtlıysa
+// (varsayılan Restricted, ayrıca AllSigned/Undefined) o shim çalışmaz, `keel` PowerShell'de reddedilir.
+// Effective policy'yi sorgular; powershell yoksa policy null kalır ve engel sayılmaz.
+const BLOCKED_POLICIES = new Set(['restricted', 'undefined', 'allsigned']);
+export function psPolicyCheck(env = process.env) {
+  if (process.platform !== 'win32') return null;
+  const shim = Boolean(env.APPDATA) && existsSync(path.join(env.APPDATA, 'npm', 'keel.ps1'));
+  let policy = null;
+  try {
+    const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', 'Get-ExecutionPolicy'], { encoding: 'utf8', timeout: 15000, windowsHide: true });
+    if (r.status === 0) policy = (r.stdout ?? '').trim() || null;
+  } catch { /* powershell yok */ }
+  return { shim, policy, blocked: !!policy && BLOCKED_POLICIES.has(policy.toLowerCase()) };
+}
+
+export function applyRemoteSigned(env = process.env) {
+  const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', 'Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force'], { encoding: 'utf8', timeout: 20000, windowsHide: true });
+  return r.status === 0 ? null : String(r.stderr ?? r.stdout ?? `çıkış ${r.status}`).trim().split('\n')[0];
+}
+
 export async function runSetupCli(o) {
   try {
     const cur = readSettings();
@@ -76,7 +97,7 @@ export async function runSetupCli(o) {
     const hasFlags = [
       'default-mode', 'lang', 'strict-hooks', 'no-strict-hooks',
       'chat-hooks', 'no-chat-hooks',
-      'committer-name', 'committer-email', 'from-backup',
+      'committer-name', 'committer-email', 'from-backup', 'ps-policy',
     ].some((k) => o[k] !== undefined);
 
     let defaultMode = o['default-mode'] && o['default-mode'] !== true ? String(o['default-mode']).toLowerCase() : cur.defaultMode;
@@ -86,6 +107,11 @@ export async function runSetupCli(o) {
     let committerName = o['committer-name'] && o['committer-name'] !== true ? String(o['committer-name']) : '';
     let committerEmail = o['committer-email'] && o['committer-email'] !== true ? String(o['committer-email']) : '';
     let fromBackup = o['from-backup'] && o['from-backup'] !== true ? String(o['from-backup']) : '';
+    // --ps-policy remote-signed: onaysız uygulama (non-interactive kurulumlar için).
+    const psFlag = o['ps-policy'] && o['ps-policy'] !== true ? String(o['ps-policy']).toLowerCase() : '';
+    const ps = psPolicyCheck();
+    const psWanted = psFlag === 'remote-signed' || psFlag === 'remotesigned';
+    let fixPs = psWanted && !!ps?.blocked;
 
     // Hiç parametre verilmediyse ve terminal etkileşimliyse sor
     if (!hasFlags && !o['non-interactive'] && !o.json && input.isTTY && output.isTTY) {
@@ -108,6 +134,11 @@ export async function runSetupCli(o) {
         }
         const aBkp = (await rl.question('Geri yüklenecek yedek klasörü (yoksa Enter): ')).trim();
         if (aBkp) fromBackup = aBkp;
+        if (ps?.blocked && ps.shim) {
+          const aPs = (await rl.question(`PowerShell betik izni '${ps.policy}' — npm shim'i (keel.ps1) çalışmaz. RemoteSigned/CurrentUser ayarlansın mı? [e/h] (${fixPs ? 'e' : 'h'}): `)).trim().toLowerCase();
+          if (aPs === 'e' || aPs === 'y' || aPs === 'evet') fixPs = true;
+          else if (aPs === 'h' || aPs === 'n' || aPs === 'hayır' || aPs === 'hayir') fixPs = false;
+        }
       } finally {
         rl.close();
       }
@@ -124,7 +155,12 @@ export async function runSetupCli(o) {
       imported = importBackup({ source: fromBackup });
     }
 
-    const out = { settingsFile: settingsPath(), settings: saved, committerSaved, imported };
+    let psApplied = null;
+    if (fixPs && ps?.blocked) {
+      psApplied = applyRemoteSigned() === null ? 'remote-signed' : 'hata';
+    }
+
+    const out = { settingsFile: settingsPath(), settings: saved, committerSaved, imported, psPolicy: ps ? { ...ps, applied: psApplied } : null };
     if (o.json) { console.log(JSON.stringify(out, null, 2)); return 0; }
     console.log(`Keel yapılandırıldı (${out.settingsFile}):`);
     console.log(`  defaultMode : ${saved.defaultMode}`);
@@ -133,6 +169,9 @@ export async function runSetupCli(o) {
     console.log(`  chatHooks   : ${saved.chatHooks}`);
     if (committerSaved) console.log(`  committer   : ${committerName} <${committerEmail}>`);
     if (imported) console.log(`  yedek       : ${imported.restored.length} workspace geri yüklendi`);
+    if (psApplied === 'remote-signed') console.log(`  psPolicy    : RemoteSigned/CurrentUser ayarlandı`);
+    else if (psApplied === 'hata') console.log(`  psPolicy    : RemoteSigned ayarlanamadı — elle: Set-ExecutionPolicy RemoteSigned -Scope CurrentUser`);
+    else if (ps?.blocked && ps.shim) console.log(`  [UYARI] PowerShell betik izni '${ps.policy}': keel.ps1 shim'i çalışmaz — çözüm: Set-ExecutionPolicy RemoteSigned -Scope CurrentUser (ya da keel.cmd kullan)`);
     return 0;
   } catch (e) {
     console.error(`setup: ${e.message}`);
