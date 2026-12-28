@@ -196,3 +196,16 @@ export function skillDescription(text) {
   const first = /^[>|][+-]?\d*$/.test(m[1].trim()) ? '' : m[1].trim();
   return [first, ...m[2].split('\n').map((l) => l.trim())].filter(Boolean).join(' ').replace(/^(["'])([\s\S]*)\1$/, '$2');
 }
+
+// Windows'ta ajan host'ları hook komutlarını görünür konsolla spawn eder; node/cmd.exe
+// konsol uygulaması olduğu için her hook ateşlemesinde bir cmd penceresi belirir.
+// pythonw.exe (GUI alt sistemi) + keel-hidden.py (stdin/stdout ileten, CREATE_NO_WINDOW
+// sarmalayıcı) penceresiz çalıştırır. pythonw yoksa hook'lar node'a/`keel`e düşer.
+let pythonwCache;
+export function pythonwAvailable(env = process.env) {
+  if (pythonwCache === undefined) {
+    pythonwCache = process.platform === 'win32'
+      && spawnSync('where.exe', ['pythonw'], { encoding: 'utf8', windowsHide: true }).status === 0;
+  }
+  return pythonwCache;
+}

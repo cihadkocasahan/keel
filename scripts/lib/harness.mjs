@@ -13,7 +13,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, re
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isKeelRoot, isoLocal, keelVersionAt, normalizeCard, readText, slugify, today, writeAtomic } from './util.mjs';
+import { isKeelRoot, isoLocal, keelVersionAt, normalizeCard, pythonwAvailable, readText, slugify, today, writeAtomic } from './util.mjs';
 import { readLock } from './lock.mjs';
 import { sameContent } from './manifest.mjs';
 
@@ -357,6 +357,63 @@ export function removeThinHooks(projectRoot, { dryRun = false } = {}) {
   return removed;
 }
 
+// ── Ajan hook dosyalarını (.claude/settings.json, .devin/hooks.v1.json) thin biçimine normalize et ──
+// Hedef biçim: Windows + pythonw varsa `pythonw ".agents/keel-hidden.py" <iç komut>` (konsol
+// penceresiz; stdin/stdout iletilir), değilse `keel <iç komut>`. Eski node .agents/bin|scripts
+// keel.mjs/kit.mjs biçimleri ve çıplak `keel` hook'ları da aynı hedefe çekilir (idempotent).
+const THIN_HIDDEN_REL = '.agents/keel-hidden.py';
+function normalizeAgentHookFiles(projectRoot, { dryRun = false } = {}) {
+  const hiddenOk = pythonwAvailable();
+  if (hiddenOk && !dryRun) {
+    const src = path.join(ENGINE_ROOT, 'scripts', 'keel-hidden.py');
+    const dst = path.join(projectRoot, THIN_HIDDEN_REL);
+    if (existsSync(src) && (!existsSync(dst) || readFileSync(dst).compare(readFileSync(src)) !== 0)) {
+      mkdirSync(path.dirname(dst), { recursive: true });
+      writeFileSync(dst, readFileSync(src));
+    }
+  }
+  const target = (inner) => (hiddenOk ? `pythonw "${THIN_HIDDEN_REL}" ${inner}` : `keel ${inner}`);
+  const isKeelHook = (c) => /\bkeel\b|keel-hidden\.py|keel\.mjs|kit\.mjs/.test(c);
+  const rewriteHookCmd = (cmd) => {
+    const c = String(cmd ?? '');
+    const inner = /\bopen\s+--hook\b/.test(c) ? 'open --hook'
+      : /\b(?:sohbet|chat)\s+hook\b/.test(c) ? 'chat hook --bg'
+      : null;
+    if (inner) return isKeelHook(c) ? target(inner) : c;
+    if (!/\.agents[\\/]bin[\\/](keel|kit)\.mjs|scripts[\\/](keel|kit)\.mjs/.test(c)) return c;
+    return c.replace(/node\s+"?(?:\$\{CLAUDE_PROJECT_DIR\}[\\/])?(?:\.agents[\\/]bin|scripts)[\\/](?:keel|kit)\.mjs"?/g, hiddenOk ? `pythonw "${THIN_HIDDEN_REL}"` : 'keel');
+  };
+  for (const [rel, nested] of [['.claude/settings.json', true], ['.devin/hooks.v1.json', false]]) {
+    const hf = path.join(projectRoot, rel);
+    if (!existsSync(hf)) continue;
+    const data = readJsonSafe(hf);
+    const tbl = nested ? data?.hooks : data;
+    if (!tbl || typeof tbl !== 'object') continue;
+    let changed = false;
+    for (const [ev, groups] of Object.entries(tbl)) {
+      if (!Array.isArray(groups)) continue;
+      const before = JSON.stringify(groups);
+      const seen = new Set();
+      const nextGroups = [];
+      for (const grp of groups) {
+        if (!grp || typeof grp !== 'object' || !Array.isArray(grp.hooks)) { nextGroups.push(grp); continue; }
+        const nh = [];
+        for (const h of grp.hooks) {
+          if (h && typeof h === 'object' && typeof h.command === 'string') {
+            const nc = rewriteHookCmd(h.command);
+            if (seen.has(nc) && /^(?:keel\s|pythonw\s+"[^"]*keel-hidden\.py")/.test(nc)) continue;
+            seen.add(nc);
+            nh.push({ ...h, command: nc });
+          } else nh.push(h);
+        }
+        if (nh.length) nextGroups.push({ ...grp, hooks: nh });
+      }
+      if (JSON.stringify(nextGroups) !== before) { tbl[ev] = nextGroups; changed = true; }
+    }
+    if (changed && !dryRun) writeAtomic(hf, JSON.stringify(data, null, 2) + '\n');
+  }
+}
+
 // ── Eski lite/full projeyi thin/attached'a kayıpsız geçirme ──
 function migrateLegacyProject(projectRoot, stateRoot, { mode, dryRun }) {
   const report = { movedState: [], removedVendor: [], backedUpModified: [], preserved: [] };
@@ -436,43 +493,7 @@ function migrateLegacyProject(projectRoot, stateRoot, { mode, dryRun }) {
     } catch { /* ignore */ }
   }
 
-  // .claude/settings.json ve .devin/hooks.v1.json içindeki eski .agents/bin/(keel|kit).mjs hook'larını global keel CLI'a taşı
-  const rewriteHookCmd = (cmd) => {
-    const c = String(cmd ?? '');
-    if (!/\.agents[\\/]bin[\\/](keel|kit)\.mjs|scripts[\\/](keel|kit)\.mjs/.test(c)) return c;
-    if (/\bopen\s+--hook\b/.test(c)) return 'keel open --hook';
-    if (/\b(sohbet|chat)\s+hook\b/.test(c)) return 'keel chat hook --bg';
-    return c.replace(/node\s+"?(?:\$\{CLAUDE_PROJECT_DIR\}[\\/])?(?:\.agents[\\/]bin|scripts)[\\/](?:keel|kit)\.mjs"?/g, 'keel');
-  };
-  for (const [rel, nested] of [['.claude/settings.json', true], ['.devin/hooks.v1.json', false]]) {
-    const hf = path.join(projectRoot, rel);
-    if (!existsSync(hf)) continue;
-    const data = readJsonSafe(hf);
-    const tbl = nested ? data?.hooks : data;
-    if (!tbl || typeof tbl !== 'object') continue;
-    let changed = false;
-    for (const [ev, groups] of Object.entries(tbl)) {
-      if (!Array.isArray(groups)) continue;
-      const before = JSON.stringify(groups);
-      const seen = new Set();
-      const nextGroups = [];
-      for (const grp of groups) {
-        if (!grp || typeof grp !== 'object' || !Array.isArray(grp.hooks)) { nextGroups.push(grp); continue; }
-        const nh = [];
-        for (const h of grp.hooks) {
-          if (h && typeof h === 'object' && typeof h.command === 'string') {
-            const nc = rewriteHookCmd(h.command);
-            if (seen.has(nc) && nc.startsWith('keel ')) continue;
-            seen.add(nc);
-            nh.push({ ...h, command: nc });
-          } else nh.push(h);
-        }
-        if (nh.length) nextGroups.push({ ...grp, hooks: nh });
-      }
-      if (JSON.stringify(nextGroups) !== before) { tbl[ev] = nextGroups; changed = true; }
-    }
-    if (changed && !dryRun) writeAtomic(hf, JSON.stringify(data, null, 2) + '\n');
-  }
+  normalizeAgentHookFiles(projectRoot, { dryRun });
 
   // AGENTS.md / CONTEXT.md / README*.md içindeki eski CLI çağrılarını global `keel` komutuna çevir
   for (const rel of ['AGENTS.md', 'CONTEXT.md', 'README.md', 'README.tr.md']) {
@@ -573,6 +594,9 @@ export function attachProject({
   if (migrate && (legacyCard || existsSync(path.join(root, '.agents/bin')))) {
     migration = migrateLegacyProject(root, stateRoot, { mode, dryRun });
   }
+  // Ajan hook dosyaları (.claude/settings.json, .devin/hooks.v1.json) her attach'te
+  // thin/hedef biçime normalize edilir; pythonw varsa .agents/keel-hidden.py yazılır.
+  if (mode === 'thin' || mode === 'attached') normalizeAgentHookFiles(root, { dryRun });
 
   const manifest = {
     schema: 1,

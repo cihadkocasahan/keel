@@ -1,6 +1,6 @@
 # Working Guide — from session open to close
 
-This guide explains how work progresses in a Keel-bound project and which steps cannot be skipped. In harness (`thin`/`attached`) mode commands run directly as global `keel …` and process records live under `~/.keel/workspaces/<id>/` (in legacy `lite`/`full` projects `node .agents/bin/keel.mjs …` or `node scripts/keel.mjs …` keep working). For the detailed 3-root architecture see `docs/harness-runtime.md` in the Keel repository.
+This guide explains how work progresses in a Keel-bound project and which steps cannot be skipped. In harness (`thin`/`attached`) mode commands run directly as global `keel …` and process records live under `~/.keel/workspaces/<id>/` (in legacy `lite`/`full` projects `node keel.mjs …` keeps working). For the detailed 3-root architecture see `docs/harness-runtime.md` in the Keel repository.
 
 ## One session
 
@@ -38,7 +38,7 @@ In new projects the gates are on (`agent.config.json` → `sdlc.enforce`). Full 
 | Shared branch (`master`, `develop`, `main`): not pushed while the remote has commits we lack, not deleted remotely. Personal branches are free. The project's own push step (e.g. Git LFS) runs in `.githooks/pre-push.local` (line endings must be LF) | pre-push | none |
 | Choices recorded and applied | close, release | `--allow-open "<reason>"` |
 
-In harness (`thin`/`attached`) projects a 3-line bridge that does not enter Git (`keel hook pre-commit`, `commit-msg`, `pre-push`) is installed under `.git/hooks/`; this way all projects' hooks instantly use the new version when global `keel-kit` is updated. In legacy `lite`/`full` projects the `.githooks/` scripts call the `.agents/bin/keel.mjs` copy inside the project and are refreshed by `keel upgrade`. Do not edit `.agents/bin` by hand — it breaks alignment.
+In harness (`thin`/`attached`) projects a 3-line bridge that does not enter Git (`keel hook pre-commit`, `commit-msg`, `pre-push`) is installed under `.git/hooks/`; this way all projects' hooks instantly use the new version when global `keel-kit` is updated. In legacy `lite`/`full` projects the `.githooks/` scripts call the `keel.mjs` copy inside the project and are refreshed by `keel upgrade`. Do not edit the project bin folder by hand — it breaks alignment.
 
 Reasons are written into the commit body and can be found later. Code cannot measure: that the agent understood correctly, that the doc is correct, that the test is sufficient, that the commit type was chosen correctly, that the approval really came from the user, that the reported CI result is correct. `git commit --no-verify` skips the hooks; such a commit is caught at close; it is not caught only if it was bound to a closed instruction.
 
@@ -190,6 +190,8 @@ So the same mistake is not made twice, every lesson is written together with its
 | Kiro, Antigravity | reminder | Dump cannot be taken; the agent writes the summary, `close` does not pass an empty summary |
 
 This writing makes no model call, adds nothing to the chat, spends no token. The opening report states the level.
+
+On Windows, agent hosts spawn hook commands with a visible console, so every hook fire flashed a `cmd` window. When `pythonw` is on PATH, Keel writes hook commands through the `keel-hidden.py` launcher shipped next to `keel.mjs` (in `scripts/` for full projects, in the bin folder for lite): `pythonw` is a GUI-subsystem executable that forwards stdin/stdout and starts `node keel.mjs` with `CREATE_NO_WINDOW`, so hooks run with no window. Without `pythonw` the plain `node keel.mjs …` form is kept; the wrapper always exits 0 so a hook failure can never block a turn.
 
 Only the agent can write the summary. If new messages arrived after the summary, `close` and release stop: `keel.mjs chat new` shows unprocessed messages, the summary is updated, `keel.mjs chat processed` marks it.
 

@@ -142,7 +142,8 @@
       ".agents/roles/spec-writer.md": ".agents/roles/spec-writer.md",
       ".agents/roles/plan-author.md": ".agents/roles/plan-author.md",
       ".agents/roles/builder.md": ".agents/roles/builder.md",
-      ".agents/roles/reviewer.md": ".agents/roles/reviewer.md"
+      ".agents/roles/reviewer.md": ".agents/roles/reviewer.md",
+      ".agents/bin/keel-hidden.py": "scripts/keel-hidden.py"
     },
     "packs": {
       "base": [

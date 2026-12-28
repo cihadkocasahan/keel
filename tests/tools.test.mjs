@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chatLevel, ensureChatHooks, ensureSessionHook, toolSurfaces, TOOLS } from '../scripts/lib/tools.mjs';
+import { pythonwAvailable } from '../scripts/lib/util.mjs';
 import { planUpgrade, upgradeProject } from '../scripts/lib/upgrade.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,8 +31,10 @@ test('lite kurulum skill köprülerini ve Claude Code / Codex oturum hook\'unu k
     assert.ok(lstatSync(path.join(root, b)).isSymbolicLink(), b);
     assert.equal(realpathSync(path.join(root, b)), realpathSync(path.join(root, 'skills')));
   }
-  assert.deepEqual(hookCmds(path.join(root, '.claude/settings.json')), ['node .agents/bin/keel.mjs open --hook']);
-  assert.deepEqual(hookCmds(path.join(root, '.codex/hooks.json')), ['node .agents/bin/keel.mjs open --hook']);
+  // pythonw varsa hook'lar .agents/bin/keel-hidden.py sarmalayıcısıyla kurulur (konsol flash yok).
+  const openCmd = pythonwAvailable() ? 'pythonw ".agents/bin/keel-hidden.py" open --hook' : 'node .agents/bin/keel.mjs open --hook';
+  assert.deepEqual(hookCmds(path.join(root, '.claude/settings.json')), [openCmd]);
+  assert.deepEqual(hookCmds(path.join(root, '.codex/hooks.json')), [openCmd]);
   const gi = readFileSync(path.join(root, '.gitignore'), 'utf8');
   for (const b of ['/.claude/skills', '/.agents/skills', '/.kiro/skills']) assert.ok(gi.includes(b), b);
   const hook = spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), 'open', '--hook'], { cwd: root, encoding: 'utf8' });

@@ -448,7 +448,7 @@ export function chatHook(root, input, env = process.env) {
   const failed = hookFile(root, 'son-hata.json');
   try {
     // Çok büyük kayıt her yanıtta baştan okunmaz; oturum sonu ve sıkıştırma öncesi yine yazılır.
-    if (input.hook_event_name === 'Stop' && existsSync(src) && existsSync(last) && statSync(src).size > BIG && Date.now() - statSync(last).mtimeMs < 300000) return;
+    if (input?.hook_event_name === 'Stop' && existsSync(src) && existsSync(last) && statSync(src).size > BIG && Date.now() - statSync(last).mtimeMs < 300000) return;
     const r = saveChat(root, { source: src, env, summary: true, local: true });
     if (r.error || r.missing) throw new Error(r.error ?? `${r.missing} mesaj dökümde yok`);
     writeAtomic(last, JSON.stringify({ id: r.id, path: src }) + '\n');

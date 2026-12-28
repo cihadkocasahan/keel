@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 89,
+  "queueLastId": 91,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -918,6 +918,20 @@
       "type": "queue",
       "title": "legacy agent-env-setup kalintilarini kaldir: configPath fallback, ~/.agent-env-setup, MARKERS/OURS regex, verify fallback, committer cift yazim, testler (tek makine, eski kurulum yok)",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-090",
+      "type": "queue",
+      "title": "penceresiz hook sarmalayicisi: pythonw+keel-hidden.py (stdin/stdout ileten, CREATE_NO_WINDOW) — keele gom, relative path ile commit'lenebilir hook komutu uret; pythonw yoksa node fallback",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-091",
+      "type": "queue",
+      "title": "repo inceltme: ps1 sadelestirme, compat shim temizligi (kit alias, kitVersion, env alias), migrations/archive triaj",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {

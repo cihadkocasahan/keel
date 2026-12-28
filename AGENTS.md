@@ -123,7 +123,7 @@ templates/             *.md — üretilmiş anchor'lı şablonlar (15 adet)
 skills/                tek başına yetenekler (SKILL.md) — paketler ve proje türevleri
 payload/               projeye giden yük (payload.json + lite/*.tpl)
 packs/                 yerleşik Domain Pack'ler (ops-generic/)
-scripts/               keel.mjs + lib/ (tek giriş: `node scripts/keel.mjs help`), shotocr.mjs
+scripts/               keel.mjs + lib/ (tek giriş: `node scripts/keel.mjs help`), keel-hidden.py (penceresiz hook sarmalayıcı), shotocr.mjs
 teams/                 ekipler (TEAM.md + members/<slug>/SKILL.md)
 tests/                 yalnız Keel kökü için kalıcı testler: `evals.ps1`, `verify-parity.ps1`, `fixtures/`; PowerShell'siz çalışanlar `lint-ps-strings.mjs`, `mcp-smoke.mjs`, `*.test.mjs` (projelere taşınmaz)
 docs/adr/              bu Keel'in kendi kararları

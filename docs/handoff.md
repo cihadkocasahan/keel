@@ -116,6 +116,7 @@
 - 2026-12-28 — [milestone sprint-016] chore: close sprint 016
 - 2026-12-28 — [milestone sprint-017] chore: close sprint 017
 - 2026-12-28 — [milestone sprint-018] chore: close sprint 018
+- 2026-12-28 — feat(hooks): windowless pythonw hook launcher (Q-090)
 <!-- @end -->
 ## 2. Work in progress
 <!-- @id:WIP @required:true -->
@@ -126,7 +127,7 @@
 <!-- @end -->
 ## 3. Next command
 <!-- @id:NEXT @required:true -->
-Thin/attached profil düzeltmeleri (Q-082–Q-085) `develop`'ta, `github/develop` güncel (`a75fbf8`+), global `keel-kit` `release:local` ile taze. **v0.59.1 onaylandı** (K-039, Cihad Kocaşahan). Restart sonrası kalan: (1) `npm test` tam süit yeşil + CI koşusu bekle, (2) `node scripts/keel.mjs linux -- npm test` — Docker restart'ta açılırsa; açılmazsa `--evidence "…; linux: Docker yok, CI <koşu>"`, (3) `sprint open 018` + `sprint close 018 --tag v0.59.1 --evidence "CI: <koşu>; yükseltme: <deneme>; inceleme: subagent df7e4871 güvenli + session.mjs mkdir düzeltmesi; linux: …"`, (4) `release:local` + `git push github master develop`. Sonra Q-086 (rol bazlı alt ajan stilleri) tasarımı. `origin` (Gitea localhost:3000) kapalı — açılınca `git push origin develop` (~40 commit geride).
+v0.59.1 çıktı (SPR-018, tag `v0.59.1`, master birleşti, global `keel-kit` 0.59.1). Q-086 (rol stilleri + `agent new --role` + `board`/`version`), Q-087 (mod→rol eşlemesi), Q-088 (devin Stop hook kaldırıldı — konsol flash), Q-089 (`agent-env-setup` legacy adı silindi) tamam. **Q-090 penceresiz hook sarmalayıcısı** (`scripts/keel-hidden.py` + pythonw hook komutları, node fallback) commit'leniyor (T-20261228-08). **Q-091 aktif**: repo inceltme — ps1 sadeleştirme, compat shim temizliği (kit alias, kitVersion, env alias), migrations/archive triaj. v0.60.0 minor sürüm adayı — kullanıcı "şimdilik bekle" dedi; yeniden sorulmadıkça release açılmaz. `origin` (Gitea) push'landı; ara ara "Empty reply" ile düşüyor. Bilinen eski hata: `adopt.test.mjs` "0.0.0 !== 0.34.0" HEAD'de de var (bu işle ilgisiz). Eski düzen projeler `keel adopt` ister.
 <!-- @end -->
 ## 4. Traps
 <!-- @id:TRAPS @required:false -->
