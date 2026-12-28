@@ -69,6 +69,7 @@ export const BAGLAR = {
   export: oku('makine veya proje state yedeği alır'),
   import: oku('alınan Keel yedeğini geri yükler'),
   setup: { skill: 'keel-kurulum', sessiz: true },
+  update: { skill: 'keel-kurulum', sessiz: true },
   manifest: oku('kurulumun iç adımı'),
   lock: oku('kurulumun iç adımı'),
   'workflow-init': oku('kurulumun iç adımı'),

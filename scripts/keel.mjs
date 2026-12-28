@@ -201,6 +201,7 @@ const COMMANDS = {
   export: (o) => lazy('./lib/backup.mjs', 'runExportCli')(o),
   import: (o) => lazy('./lib/backup.mjs', 'runImportCli')(o),
   setup: (o) => lazy('./lib/setup.mjs', 'runSetupCli')(o),
+  update: (o) => lazy('./lib/update.mjs', 'runUpdateCli')(o),
   help: (o) => {
     const all = (`kullanım: node ${self} <komut> [seçenekler]
 
@@ -299,6 +300,7 @@ komutlar:
   export   komple makine veya tek proje state yedeği çıkarır  (--all | [<proje|id>] --out <klasör> --dry-run --json)
   import   alınan Keel yedeğini yeni PC'ye veya farklı proje yoluna geri yükler  (<yedek-klasörü> [--project <yeni-yol>] --no-hooks --dry-run --json)
   setup    makine yapılandırması (etkileşimli veya parametreli)  (--default-mode thin|attached --lang auto|tr|en --strict-hooks --committer-name --committer-email --from-backup --show --non-interactive --json)
+  update   global Keel CLI'yi GitHub'dan veya yerel repodan günceller  ([--tag vX.Y.Z | --branch <dal> | --local [<klasör>]] [--dry-run] [--json])
   manifest [keel] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)
   lock     [keel] projeye .agents/keel.lock.json yazar; keel dosyaları birebir aynı değilse yazmaz  (--project <klasör>)
   help     kısa liste; help <komut ya da kelime>: ayrıntı; help --full: hepsi
@@ -339,7 +341,7 @@ if (!IS_BIN_COPY) {
     if (m && (m[2] ?? own[i + 1])) { pathFlag = { name: m[1].toLowerCase(), value: m[2] ?? own[i + 1] }; break; }
   }
   const cmd0 = String(args0[0] ?? 'help').toLowerCase();
-  const FROM_KEEL = new Set(['install', 'uninstall', 'init', 'adopt', 'lock', 'workflow-init', 'attach', 'detach', 'workspaces', 'hook', 'pack', 'export', 'import', 'setup']);
+  const FROM_KEEL = new Set(['install', 'uninstall', 'init', 'adopt', 'lock', 'workflow-init', 'attach', 'detach', 'workspaces', 'hook', 'pack', 'export', 'import', 'setup', 'update']);
   const PATH_IS_OUTPUT = /^(new-|extend-skill$|upgrade$|align$|sync$|rebuild$|production-converge$|alignment-test$)/;
   const findProject = (from) => {
     const ws = resolveWorkspace(from);

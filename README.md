@@ -293,6 +293,9 @@ Install Keel globally (isolated from source repo) and configure once:
 ```bash
 # 1) Install globally from GitHub (or from a local clone with npm run release:local)
 npm install -g github:cihadkocasahan/keel#v0.58.0
+# Update anytime later:
+keel update
+# (or: keel update --tag v0.58.0 · keel update --branch develop · keel update --local)
 
 # 2) Configure defaults (interactive wizard or flags)
 keel setup

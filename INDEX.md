@@ -195,6 +195,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `node scripts/keel.mjs team` | ekip kapıları sırayla; kütük docs/team/<ekip>.json |
 | `node scripts/keel.mjs toolbox` | araç disiplini: araç sırası, projenin kayıtlı araçları (.agents/toolbox.json), tekrar eden betiği kalıcı araca çevirme |
 | `node scripts/keel.mjs uninstall` | makine kurulumunu geri alır (skill'ler, KEEL_HOME, keel komutu, yapılandırma); keel klasörüne dokunmaz |
+| `node scripts/keel.mjs update` | global Keel CLI'yi GitHub'dan veya yerel repodan günceller |
 | `node scripts/keel.mjs upgrade` | projeyi Keel’in sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .keel-new + manual |
 | `node scripts/keel.mjs verify` | audit.rules kurallarını uygular |
 | `node scripts/keel.mjs workflow-init` | [keel] projeye ekip ve kapı profilini yazar, varsa korur |
@@ -343,4 +344,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 63 · Ekip: 3 · Script: 70 · Doküman: 105
+- Şablon: 17 · Şema: 16 · Skill: 63 · Ekip: 3 · Script: 71 · Doküman: 105
