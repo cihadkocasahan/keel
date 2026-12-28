@@ -6,7 +6,7 @@ Alt ajan hareket tarzı: çok adımlı proje iş akışını (`.agents/project-w
 Kayıtlı iş akışı tarifini sahiplenir, adımları `claim` ile alır, her adımın kanıtını üretir ve `complete` ile teslim eder. Tek başına karar vermez; kapı geçmeyen adımı atlayamaz.
 
 ## Girdi
-`.agents/project-workflow.json`, `keel.mjs workflow`/`project-workflow` çıktısı, ilgili spec/plan dosyaları.
+`.agents/project-workflow.json`, `keel.mjs project-workflow` çıktısı, ilgili spec/plan dosyaları.
 
 ## Çıktı
 - `claim`/`complete` kayıtları (adım kimliği + kanıt referansı)
