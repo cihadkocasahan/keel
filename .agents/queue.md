@@ -3,7 +3,7 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/keel.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 87 -->
+<!-- queue:last-id 88 -->
 
 ## Aktif
 
@@ -12,6 +12,7 @@
 ## Sırada
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
+- [P1] Q-088 ince: thin projelerde hook komutlari bare `keel` yaziyor — Windows'ta keel.cmd shim'i her hook ateslemesinde gorunur cmd penceresi acip kapatiyor (kullanici sikayeti). rewriteHookCmd node+keel.mjs yoluna cevrilmeli ya da platforma gore dogru bicim secilmeli; mutlak yol commit'lenen dosyaya sizmamali · eklendi 2026-12-28 · not: harness.mjs:443-444 rewriteHookCmd 'keel open --hook'/'keel chat hook --bg' uretir; tools.mjs lite/full'de 'node <bin>/keel.mjs' kullanir. Arastirma: npm shim %APPDATA%/npm/node_modules/keel-kit/scripts/keel.mjs; KEEL_HOME=kit dir (env, bu makinede bos, KEEL_KIT_DIR=set). Cozum adaylari: 1) hook aninda shim yolundan gercek keel.mjs cozumle + node ile cagir (mutlak yol issue'su) 2) KEEL_HOME env'li node komutu + fallback 3) shim'e windowsHide'lu tiny wrapper. Once repro: bir thin projede .devin/hooks.v1.json'daki 'keel chat hook --bg' mi flash yapiyor dogrula
 
 ## Değerlendirilecek
 
