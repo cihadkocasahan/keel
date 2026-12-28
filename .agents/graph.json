@@ -1016,7 +1016,7 @@
       "type": "queue",
       "title": "v0.60.0 release: onay kaydi + kanit + VERSION bump + tag",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.60.1/items.md"
     },
     {
       "id": "SPEC-086-agent-roles",
@@ -1162,7 +1162,7 @@
       "id": "SPR-020",
       "type": "sprint",
       "title": "SPR-020 · v0.60.1 yamalı sürüm: checkpoint INDEX kapısının sürüm girdilerinde INDEX.md'yi tazelemesi, ADR/sohbet özetlerindeki eski yol referanslarının onarımı develop üzerinden master'a çıkar.",
-      "status": "open",
+      "status": "closed",
       "path": "docs/sprint-020.md"
     }
   ],

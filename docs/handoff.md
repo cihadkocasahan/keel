@@ -123,6 +123,7 @@
 - 2026-12-28 — feat(hooks): honor chatHooks=false machine setting for chat hooks
 - 2026-12-28 — feat(hooks): chatHooks opt-in — default off, fleet chat hooks stripped
 - 2026-12-28 — [milestone sprint-019] chore: close sprint 019
+- 2026-12-28 — [milestone sprint-020] chore: close sprint 020
 <!-- @end -->
 ## 2. Work in progress
 <!-- @id:WIP @required:true -->

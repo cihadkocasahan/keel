@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.60.1] - 2026-12-28
+
 - **Düzeltme — Checkpoint INDEX.md'yi girdi değişiminde tazeler:** `.agents/VERSION` ya da INDEX girdileri (şablon, şema, skill, ekip, ADR, `skills*.rules`) seçilen commit'lerde `keel.mjs index` koşar; `INDEX.md` değiştiyse commit'e katılır, oturum dahil her kipte bayat dizin kalmaz. İzole oturum dalında yazılmaz — `session end --merge` tazeler (ADR 0025). Gerekçe: release-prepare commit'i sürümü yükseltip `INDEX.md`'yi bayat bıraktı, `index --check` bir sonraki kapıda/CI'da kırmızı verdi.
 
 ## [0.60.0] - 2026-12-28
