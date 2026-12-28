@@ -1030,7 +1030,7 @@
       "type": "queue",
       "title": "setup: Windows npm kurulumunda PowerShell execution policy algılama + RemoteSigned önerisi/uygulaması",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.62.0/items.md"
     },
     {
       "id": "SPEC-086-agent-roles",
@@ -1190,7 +1190,7 @@
       "id": "SPR-022",
       "type": "sprint",
       "title": "SPR-022 · v0.62.0 ara sürüm: keel setup'a PowerShell execution policy denetimi (npm shim/keel.ps1 sorunu) ve RemoteSigned öneri/uygulama akışı.",
-      "status": "open",
+      "status": "closed",
       "path": "docs/sprint-022.md"
     }
   ],

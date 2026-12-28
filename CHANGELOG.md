@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.62.0] - 2026-12-29
+
 - **Özellik — `keel setup` PowerShell betik izni denetimi (Q-105):** Windows + npm kurulumu algılanırsa (`%APPDATA%\npm\keel.ps1` shim'i var) effective execution policy sorgulanır; `Restricted`/`Undefined`/`AllSigned` ise interaktif kurulumda `RemoteSigned`/`CurrentUser` ayarı sorulur, `--ps-policy remote-signed` ile onaysız uygulanır, aksi hâlde çıktıa elle çözüm komutu yazılır. PowerShell yoksa ya da npm shim'i yoksa sessizdir.
 
 ## [0.61.0] - 2026-12-29

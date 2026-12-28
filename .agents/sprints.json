@@ -506,9 +506,34 @@
     {
       "no": "022",
       "file": "docs/sprint-022.md",
-      "status": "open",
+      "status": "closed",
       "openedAt": "2026-12-29T01:55:04",
-      "strategy": "develop-master"
+      "strategy": "develop-master",
+      "closedAt": "2026-12-29T02:08:41",
+      "gates": [
+        {
+          "gate": "node scripts/keel.mjs verify --strict",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs doc-check",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs step secrets",
+          "ok": true
+        },
+        {
+          "gate": "step run",
+          "ok": true
+        },
+        {
+          "gate": "verify --strict",
+          "ok": true
+        }
+      ],
+      "tag": "v0.62.0",
+      "kanit": "CI: 52403470612 yesil (develop HEAD 888d063; node-only 1m14s + keel 9m23s, tum adimlar); yukseltme: npm run release:local ile global keel-kit 0.62.0 kuruldu, keel --version dogrulandi; linux: CI 52403470612 (ubuntu job)"
     }
   ]
 }
