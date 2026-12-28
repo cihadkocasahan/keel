@@ -131,12 +131,13 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 |---|---|
 | `node scripts/keel.mjs adopt` | kilitsiz eski projeyi içeri alır (geriye dönük kilit, AGENTS.md bloğu), sonra yükseltir |
 | `node scripts/keel.mjs adr` | mimari karar kaydı: numarayı verir, şablondan yazar, docs/adr/README.md listesini yeniler |
-| `node scripts/keel.mjs agent` | runtime alt ajan tanımı üretir (.claude/agents/<ad>.md) ve yetenek kaydına girer |
+| `node scripts/keel.mjs agent` | runtime alt ajan tanımı üretir ve yetenek kaydına girer; --role .agents/roles/<rol>.md sözleşmesini enjekte eder |
 | `node scripts/keel.mjs align` | [keel] eski projeye boşluk raporu; --apply ile kayıpsız hizalar |
 | `node scripts/keel.mjs alignment-test` | [keel] MCP ile yeni proje doğurur, 28 maddelik hizalama denetimi |
 | `node scripts/keel.mjs archive` | kapanmış talimat ve işleri sürüm klasörüne taşır; sprint close kendisi çağırır |
 | `node scripts/keel.mjs ask` | şemanın sorularını sorar, .answers/<id>.json yazar |
 | `node scripts/keel.mjs attach` | projeyi kurulu Keel harness'ına bağlar: thin (varsayılan) veya --mode attached (sıfır-iz); --pack <id|yol> --vcs git|none; --migrate eski projeyi geçirir |
+| `node scripts/keel.mjs board` | birleşik iş görünümü: aktif/sıradaki kuyruk işi, oturumlar, akış dosyası, okunmamış posta |
 | `node scripts/keel.mjs capability` | yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json |
 | `node scripts/keel.mjs chat` | sohbet kaydı (ADR 0036): özet docs/chats/ (git), tam döküm .agentwork/chats/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır |
 | `node scripts/keel.mjs checkpoint` | kapıları koşar ve seçilen dosyaları commit eder |
@@ -198,6 +199,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `node scripts/keel.mjs update` | global Keel CLI'yi GitHub'dan veya yerel repodan günceller |
 | `node scripts/keel.mjs upgrade` | projeyi Keel’in sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .keel-new + manual |
 | `node scripts/keel.mjs verify` | audit.rules kurallarını uygular |
+| `node scripts/keel.mjs version` | kurulu Keel sürümünü basar |
 | `node scripts/keel.mjs workflow-init` | [keel] projeye ekip ve kapı profilini yazar, varsa korur |
 | `node scripts/keel.mjs workspaces` | makinede bağlı tüm harness workspace'lerini listeler |
 
@@ -351,4 +353,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 63 · Ekip: 3 · Script: 71 · Doküman: 112
+- Şablon: 17 · Şema: 16 · Skill: 63 · Ekip: 3 · Script: 73 · Doküman: 112

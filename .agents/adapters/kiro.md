@@ -18,7 +18,7 @@
 
 ## 3. Subagent / Swarm / Loop Eşlemesi (`.agents/workflows/orchestration.md`)
 
-- **Alt ajan ve paralel yürütme:** Kiro'nun alt ajan mekanizması bu repodaki araştırmada **kayıtlı değil**; doğrulanmadan varsayma. Yoksa seri ilerle ve raporda yaz.
+- **Alt ajan ve paralel yürütme:** Proje düzeyi tanım `.kiro/agents/<ad>.md` ya da `.json` (frontmatter: `name`, `description`, `tools`, `permissions`, `resources`, `prompt`, `model`). `keel.mjs agent new "<ad>" --runtime kiro [--role <rol>]` üretir. Araç yoksa seri ilerle ve raporda yaz.
 - **Bağımsız inceleme:** Ayrı oturum/ajan; `implementer != reviewer`.
 - **Doğrulama Döngüsü (Loop):** `uygula → test/verify → düzelt`; aynı komut iki kez birebir tekrarlanıyorsa dur ve tek soru sor (tekrar kilidi).
 - **Kısıt / Sınır:** derinlik en fazla 2.

@@ -896,7 +896,7 @@
       "id": "Q-086",
       "type": "queue",
       "title": "Rol bazli alt ajan hareket tarzilari (workflow-runner, spec-yazari, planlayici vb.) + agent new'a rol destegi + coklu runtime ajan dosyasi (claude-code disinda) + birlesik is takip gorunumu",
-      "status": "queued",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {

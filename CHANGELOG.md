@@ -5,6 +5,9 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Özellik — Rol bazlı alt ajan stilleri ve çoklu runtime desteği (Q-086):** `.agents/roles/` altında beş davranış sözleşmesi (workflow-runner, spec-writer, plan-author, builder, reviewer) eklendi; `keel agent new "<ad>" --role <rol>` rol metnini ajan dosyasına enjekte eder. `agent new` artık claude-code dışında devin (`.devin/agents/`), kiro (`.kiro/agents/`) ve antigravity (`.agents/agents/`) dosya biçimlerini üretir; mekanizması olmayan runtime'da (codex) yetenek kaydı + rol notu düşer. Platform çıkarımı `.devin`/`.kiro`/`.agents/agents` dizinlerini de tanır. Adaptör §3 bölümleri ve `adapters/README.md` gerçek mekanizmalarla güncellendi.
+- **Özellik — Birleşik iş panosu ve sürüm komutu:** `keel board` kuyruk (aktif/sıradaki/değerlendirilecek), oturumlar, `.agents/project-workflow.json` özeti (ekip/rol/kapı sayısı) ve okunmamış posta sayısını tek çıktıda verir; `keel version` (ayrıca `--version`/`-v`) kurulu sürümü basar. İkisi de `command-bindings`'e bağlandı, `payload.json` lite dosya listesine `board.mjs` + rol dosyaları eklendi.
+
 ## [0.59.1] - 2026-12-28
 
 - **Değişiklik — Yaşayan dokümanlar İngilizce:** `docs/working-guide.md` (eski `calisma-duzeni.md`), `docs/how-to-update.md` (eski `nasil-guncellenir.md`), `docs/harness-runtime.md`, `docs/project-workflow.md`, `docs/index.md`, `docs/handoff.md` İngilizce'ye çevrildi; `mkdocs.yml` nav İngilizce, README EN'deki `(Turkish)` etiketleri kaldırıldı, TR README EN bağlantıları `(EN)` olarak işaretlendi. ADR, sprint, karar ve sohbet kayıtları Türkçe kalır. (Trivial)

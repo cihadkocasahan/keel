@@ -32,3 +32,13 @@
 - **Bitti ölçütü:** npm test yesil; thin projede adopt/upgrade/capability/step apply dogru calisir
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** devin
+
+## T-20261228-05 · açık
+
+- **Tarih:** 2026-12-28
+- **Söylenen:** Q-086: ise gore hareket tarzi (rol) tanimlari, agent new --role, coklu runtime alt ajan dosyasi, birlesik is panosu ve keel version komutu
+- **Anlaşılan:** Roller runtime-agnostic .agents/roles/ sozlesmeleri; agent new role enjekte eder; her runtime icin alt ajan dosya bicimi adaptore islenir; board komutu queue+session+workflow+mail birlestirir; version komutu eklenir
+- **Plan:** 1) spec yaz (ask/fill spec) 2) rol dosyalari + agent.mjs --role 3) runtime arastirmasi + adaptör/esleme 4) board + version komutlari 5) testler + docs
+- **Bitti ölçütü:** npm test yesil; agent new --role rol bolumunu enjekte eder; board tek komutta durum gorunumu verir; verify 0 FAIL
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin

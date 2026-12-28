@@ -49,7 +49,7 @@
 // PowerShell betikleri (scripts/*.ps1) geçiş süresince çalışmaya devam eder; taşınan
 // komutlar burada aynı çıktı ve çıkış koduyla sunulur (0 geçti, 1 FAIL, 2 fark var).
 import { spawnSync } from 'node:child_process';
-import { existsSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runVerifyCli } from './lib/verify.mjs';
@@ -189,6 +189,19 @@ const COMMANDS = {
   graph: (o) => lazy('./lib/graph.mjs', 'runGraphCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, format: o.format, focus: o.focus, depth: o.depth, json: !!o.json }),
   toolbox: (o) => lazy('./lib/toolbox.mjs', 'runToolboxCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, desc: o.desc, run: o.run, file: o.file, force: !!o.force, json: !!o.json }),
   agent: (o) => lazy('./lib/agent.mjs', 'runAgentCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, env: process.env }),
+  board: (o) => lazy('./lib/board.mjs', 'runBoardCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, log: console.log }),
+  version: () => {
+    // Sürüm kaynağı: repo'da package.json + .agents/VERSION; projede .agents/bin altından .agents/VERSION.
+    for (const c of [path.join(here, '..', 'package.json'), path.join(here, '..', '..', '.agents', 'VERSION'), path.join(here, '..', 'VERSION')]) {
+      try {
+        const t = readFileSync(c, 'utf8');
+        const m = /"version"\s*:\s*"([^"]+)"/.exec(t) ?? /^(\d+\.\d+\.\d+\S*)/m.exec(t.trim());
+        if (m) { console.log(`keel ${m[1]}`); return 0; }
+      } catch { /* sonraki aday */ }
+    }
+    console.log('keel: sürüm okunamadı');
+    return 1;
+  },
   recon: (o) => lazy('./lib/repo-scan.mjs', 'runKesifCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, write: !o['dry-run'], asJson: !!o.json, env: process.env }),
   conform: (o) => lazy('./lib/conform.mjs', 'runConformCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, fix: !!o.fix, asJson: !!o.json }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
@@ -286,7 +299,10 @@ komutlar:
   chat     sohbet kaydı (ADR 0036): özet docs/chats/ (git), tam döküm .agentwork/chats/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır
            (save --name <kisa-ad> --source <kayit.jsonl> --tz | list | check: 0 temiz, 2 bulgu | new | processed; eski: kaydet, yeni, islendi)
   recon    repo taraması (Q-011): eksik ekip/alt-ajan/pack önerilerini kanıtla kuyruğa ve capabilities.json'a yazar  (scan | list [--dry-run] [--json]; eski: kesif)
-  agent    runtime alt ajan tanımı üretir (.claude/agents/<ad>.md) ve yetenek kaydına girer  (new "<ad>" --desc --scope --verify --runtime)
+  agent    runtime alt ajan tanımı üretir ve yetenek kaydına girer; --role .agents/roles/<rol>.md sözleşmesini enjekte eder
+           (new "<ad>" --desc --scope --verify --role <rol> --runtime claude-code|devin|kiro|antigravity)
+  board    birleşik iş görünümü: aktif/sıradaki kuyruk işi, oturumlar, akış dosyası, okunmamış posta  (--root <klasör>)
+  version  kurulu Keel sürümünü basar  (version | --version | -v)
   toolbox  araç disiplini: araç sırası, projenin kayıtlı araçları (.agents/toolbox.json), tekrar eden betiği kalıcı araca çevirme
            (list | new <ad> --desc | add <ad> --run|--file --desc | remove <ad> | run <ad> [arg] | scan: 0 temiz, 2 bulgu)
   conform  keel standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack paketi; 0 uyumlu, 2 bulgu  (--root <proje> --fix --json)
@@ -400,7 +416,7 @@ const b64 = argv.find((a) => a.startsWith('--powershell-args='));
 if (b64) argv = JSON.parse(Buffer.from(b64.slice('--powershell-args='.length), 'base64').toString('utf8')).map(String);
 const [rawCmd = 'help', ...rest] = argv;
 const cmd = canonCommand(rawCmd);
-const fn = COMMANDS[cmd];
+const fn = COMMANDS[cmd] ?? (['--version', '-v'].includes(rawCmd) ? COMMANDS.version : null);
 if (!fn) { console.error(`bilinmeyen komut: ${rawCmd}  (node ${self} help)`); process.exit(2); }
 const given = parseArgs(rest, cmd);
 // `toolbox run <ad> …`: addan sonrası aracın kendi argümanıdır, Keel bayrağı sayılmaz.

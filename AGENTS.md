@@ -115,6 +115,7 @@ agent.config.json      kimlik kartı: kind, keelVersion, şablonlar, init geçmi
   rules/skills.rules   skill türleri: component | capability (TSV)
   rules/terminology.md terim sözlüğü ve yasaklılar
   personas/            analyst · architect · builder · reviewer
+  roles/               alt ajan davranış sözleşmeleri (workflow-runner · spec-writer · plan-author · builder · reviewer; `agent new --role` enjekte eder)
   workflows/           lifecycle.md · orchestration.md (subagent/swarm/loop/oturum/doküman)
   schemas/             *.json — şablonun soru listesi ve çıktı yolu
 designer/              initiator katmanı: DESIGNER.md + briefs/ (şablon tasarımı)

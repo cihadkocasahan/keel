@@ -136,7 +136,13 @@
       ".agents/bin/lib/capabilities.mjs": "scripts/lib/capabilities.mjs",
       ".agents/bin/lib/repo-scan.mjs": "scripts/lib/repo-scan.mjs",
       ".agents/bin/lib/agent.mjs": "scripts/lib/agent.mjs",
-      ".agents/bin/lib/mail.mjs": "scripts/lib/mail.mjs"
+      ".agents/bin/lib/mail.mjs": "scripts/lib/mail.mjs",
+      ".agents/bin/lib/board.mjs": "scripts/lib/board.mjs",
+      ".agents/roles/workflow-runner.md": ".agents/roles/workflow-runner.md",
+      ".agents/roles/spec-writer.md": ".agents/roles/spec-writer.md",
+      ".agents/roles/plan-author.md": ".agents/roles/plan-author.md",
+      ".agents/roles/builder.md": ".agents/roles/builder.md",
+      ".agents/roles/reviewer.md": ".agents/roles/reviewer.md"
     },
     "packs": {
       "base": [
