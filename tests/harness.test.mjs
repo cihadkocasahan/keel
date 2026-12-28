@@ -207,7 +207,7 @@ describe('Keel Harness (thin & attached)', () => {
 
     const hooks = JSON.parse(readFileSync(path.join(proj, '.codex', 'hooks.json'), 'utf8'));
     const cmd = hooks.hooks.SessionStart[0].hooks[0].command;
-    assert.match(cmd, /keel-hidden\.py" open --hook/, 'codex hook normalize edilmeli');
+    assert.match(cmd, /keel-hidden\.py" open --hook|keel open --hook/, 'codex hook normalize edilmeli (pythonw varsa gizli sarmalayıcı, yoksa keel)');
     assert.doesNotMatch(cmd, /C:[\\/]/, 'mutlak yol kalmamalı');
   });
 
