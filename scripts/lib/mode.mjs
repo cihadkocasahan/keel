@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { projectProfile } from './profile.mjs';
 import { readCardPacks } from './packs.mjs';
-import { cardFileFor } from './harness.mjs';
+import { cardFileFor, ENGINE_ROOT } from './harness.mjs';
 
 const MODE_DIRS = ['modes', '.agents/modes'];
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8').replace(/^﻿/, ''));
@@ -44,8 +44,11 @@ export function validateMode(m) {
 const readCard = (root) => { try { return readJson(cardFileFor(root)); } catch { return null; } };
 
 // Projenin modu: künyedeki seçim, yoksa algılanan. { id, source: 'card'|'detected', detected, mode }
+// Mod tanımı arama sırası: proje (modes/, .agents/modes/) → projenin kayıtlı motoru (keelRoot) →
+// çalışmakta olan motor (ENGINE_ROOT). Thin/attached projelerde tanım yalnız motorda yaşar (ADR 0053).
 export function resolveMode(root, { modes = null, keelRoot = null } = {}) {
-  const all = modes ?? (Object.keys(loadModes(root)).length ? loadModes(root) : (keelRoot ? loadModes(keelRoot) : {}));
+  const found = [loadModes(root), keelRoot ? loadModes(keelRoot) : {}, loadModes(ENGINE_ROOT)].find((m) => Object.keys(m).length);
+  const all = modes ?? found ?? {};
   const kind = projectProfile(root).projectKind;
   const detected = Object.values(all).find((m) => (m.match?.projectKind ?? []).includes(kind))?.id ?? (all.generic ? 'generic' : null);
   const chosen = String(readCard(root)?.mode ?? '').trim();
@@ -54,7 +57,8 @@ export function resolveMode(root, { modes = null, keelRoot = null } = {}) {
 }
 
 export function runModeCli({ root, set = '', asJson = false, keelRoot = null, log = console.log, err = console.error }) {
-  const modes = Object.keys(loadModes(root)).length ? loadModes(root) : loadModes(keelRoot ?? root);
+  const projectModes = loadModes(root);
+  const modes = Object.keys(projectModes).length ? projectModes : (Object.keys(loadModes(keelRoot ?? ENGINE_ROOT)).length ? loadModes(keelRoot ?? ENGINE_ROOT) : loadModes(ENGINE_ROOT));
   if (!Object.keys(modes).length) { err('mode: mod tanımı bulunamadı (modes/ ya da .agents/modes/)'); return 2; }
   for (const m of Object.values(modes)) {
     const e = validateMode(m);

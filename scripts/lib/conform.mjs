@@ -116,8 +116,8 @@ export function conform(rootArg, { fix = false } = {}) {
   // Proje bölümü (keel bloğu dışı) uzarsa kurallar gözden kaçar: ayrıntı docs/ ya da skill'e, kökte tek satır tetikleyici.
   if (!keel && existsSync(agents)) {
     const text = readFileSync(agents, 'utf8');
-    const a = text.indexOf('<!-- keel:begin -->'), b = text.indexOf('<!-- keel:end -->');
-    const own = text.length - (a >= 0 && b > a ? b - a : 0);
+    const m = /<!--\s*keel:begin(?:\s[^>]*)?-->[\s\S]*?<!--\s*keel:end\s*-->/.exec(text);
+    const own = text.length - (m ? m[0].length : 0);
     if (own > AGENTS_PROJECT_MAX) findings.push({ kind: 'uzunluk', path: 'AGENTS.md', message: `proje bölümü ${own} karakter (sınır ${AGENTS_PROJECT_MAX}): ayrıntıyı docs/ ya da skill'e taşı, kökte "<konu> işinde önce <dosya> oku" tetikleyicisi ve zorlayan komutu bırak` });
   }
 

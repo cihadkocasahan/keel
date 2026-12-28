@@ -171,6 +171,9 @@ export function decide(root, alan, { deger = '', why = '', by = '' } = {}) {
     if (/^yok$/i.test(deger) && have.length) return `kayıtlı ${a} var (${have.map((e) => e.name).join(', ')}); "yok" denemez`;
     // Kanıt varken toplu "yok" yazılmaz: o alan kendi gerekçesiyle tek başına karara bağlanır.
     if (list.length > 1 && /^yok$/i.test(deger) && now[a].length) return `${a}: kanıt var (${now[a].join(', ')}); ayrı karar ve gerekçe ister`;
+    // Kullanıcı onaylı karar ajan tarafından sessizce ezilemez; yeniden karar --by user ister.
+    const prev = setup(cap)[a];
+    if (prev?.by === 'user' && by === 'agent') return `${a}: kullanıcı onaylı karar var ("${prev.deger}"); ajan ezemez, --by user ile yeniden karar ver`;
   }
   cap.kurulum = { ...setup(cap), ...Object.fromEntries(list.map((a) => [a, { deger, why, by, at: today(), kanit: now[a] }])) };
   saveCapabilities(root, cap);
@@ -187,7 +190,11 @@ export function addAbility(root, alan, ad, { kaynak = '', why = '', by = '', adr
   if (bad) return bad;
   cap.entries = cap.entries.filter((x) => !((x.kind === alan || x.kind === KIND[alan]) && x.name === ad));
   cap.entries.push(e);
-  cap.kurulum = { ...setup(cap), [alan]: { deger: entriesOf(cap, alan).map((x) => x.name).join(', '), why, by, at: today(), kanit: signals(root)[alan] } };
+  // Var olan kullanıcı kararının by/why/onay kimliği korunur; yalnız değer ve kanıt tazelenir.
+  const prev = setup(cap)[alan];
+  cap.kurulum = { ...setup(cap), [alan]: prev?.by === 'user'
+    ? { ...prev, deger: entriesOf(cap, alan).map((x) => x.name).join(', '), kanit: signals(root)[alan] }
+    : { deger: entriesOf(cap, alan).map((x) => x.name).join(', '), why, by, at: today(), kanit: signals(root)[alan] } };
   saveCapabilities(root, cap);
   return '';
 }
