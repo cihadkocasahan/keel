@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 91,
+  "queueLastId": 92,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -932,6 +932,13 @@
       "type": "queue",
       "title": "repo inceltme: ps1 sadelestirme, compat shim temizligi (kit alias, kitVersion, env alias), migrations/archive triaj",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-092",
+      "type": "queue",
+      "title": "thin/attached projelerde paket skill kapisi proje skills/ yerine motor skills/ kontrol etmeli",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {

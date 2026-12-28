@@ -19,6 +19,7 @@
 ## Son kararlar (ADR)
 <!-- @id:DECISIONS @required:false -->
 
+- Q-092: `step check` paket kapısı thin/attached kipte skill varlığını motorun (keel) `skills/` dizininde arar; projeye skill yazılmadığı için kapı artık yanlış eksik üretmez, eksik motor güncellemesi ister.
 - ADR 0034: commit kimliği makine geneline bir kez kaydedilir (`keel.mjs committer`); checkpoint + pre-commit kapısı ajan/eksik kimliği kullanıcı kimliğiyle düzeltir ya da durdurur; bootstrap commit'i de kullanıcı kimliğini kullanır, `agent-Keel` yalnız son çare.
 - ADR 0032: Keel'in adı Keel; eski adlar (AGENT_KIT_DIR, agent-env-setup/config.json, ~/.agent-env-setup) geçişte okunur ve yazılır, mem0 user_id eski adla kalır.
 - README standardı: `readme` (İngilizce kanonik `README.md`) ve `readme-tr` (opsiyonel `README.tr.md`) şema/şablon çiftleri `new-template` ile üretildi; 4 zorunlu + 7 opsiyonel başlık; ajan opsiyonel bölüm ve ek dili kendisi seçer, kullanıcıya yalnız Keel'le/dil belirsizse sorar. Lite projelere `.agents/templates|schemas/` altında gider (payload lite.files), bootstrap `README.md.tpl` aynı başlıklara hizalandı, lite audit'e R39/R40 WARN eklendi. (T-20261224-12)

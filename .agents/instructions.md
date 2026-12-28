@@ -86,3 +86,13 @@
 - **Bitti ölçütü:** compat referanslari yok, testler yesil, verify 0 FAIL
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** devin
+
+## T-20261228-10 · açık
+
+- **Tarih:** 2026-12-28
+- **Söylenen:** thin projelerde step check paket kapisi hicbir zaman gecmiyor
+- **Anlaşılan:** paket skill'leri thin/attached'ta projeye yazilmaz, motor skills/ altindan okunur; kapi proje skills/ ariyor
+- **Plan:** step.mjs'te managed modda skill kokunu motor kokune cevir
+- **Bitti ölçütü:** thin proje step check'te paket eksikleri düşer, step.test yeşil
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin

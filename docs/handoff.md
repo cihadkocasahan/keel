@@ -118,6 +118,7 @@
 - 2026-12-28 — [milestone sprint-018] chore: close sprint 018
 - 2026-12-28 — feat(hooks): windowless pythonw hook launcher (Q-090)
 - 2026-12-28 — chore: Q-091 kapanis kayitlari ve oturum durumu
+- 2026-12-28 — fix(step): check pack skills against engine root in thin/attached modes
 <!-- @end -->
 ## 2. Work in progress
 <!-- @id:WIP @required:true -->
