@@ -412,11 +412,11 @@ export async function checkpoint(keelRoot, o, log = console.log) {
       // commit'e girer; yoksa bir sonraki index --check ya da CI "bayat" bulur — release-prepare commit'i
       // bunu atlamıştı. İzole oturum dalında INDEX.md yazılmaz (session end --merge tazeler, ADR 0025).
       const INDEX_INPUT = /^(?:\.agents\/VERSION|\.agents\/rules\/skills(?:\.local)?\.rules|templates\/|\.agents\/schemas\/|skills\/|teams\/|docs\/adr\/)/;
-      if (!o.dryRun && !own?.worktree && existsSync(path.join(target, 'INDEX.md')) && selected.some((f) => INDEX_INPUT.test(f))) {
+      if (!o.dryRun && !own?.isolated && existsSync(path.join(target, 'INDEX.md')) && selected.some((f) => INDEX_INPUT.test(f))) {
         const r = spawnSync(process.execPath, [path.join(target, toolRel(target, 'keel.mjs') ?? 'scripts/keel.mjs'), 'index', '--root', target], { cwd: target, encoding: 'utf8' });
         if (r.status !== 0) throw fail(`INDEX.md tazelenemedi: ${(r.stderr || r.stdout || '').trim().split('\n').at(-1)}`);
         if (git(target, ['status', '--porcelain', '--', 'INDEX.md']).stdout.trim() && !selected.includes('INDEX.md')) { selected.push('INDEX.md'); log('  INDEX.md tazelendi'); }
-      } else if (o.dryRun && selected.some((f) => INDEX_INPUT.test(f)) && existsSync(path.join(target, 'INDEX.md')) && !own?.worktree) {
+      } else if (o.dryRun && selected.some((f) => INDEX_INPUT.test(f)) && existsSync(path.join(target, 'INDEX.md')) && !own?.isolated) {
         log('  INDEX.md: girdi değişti, gerçek koşuda tazelenir');
       }
 
