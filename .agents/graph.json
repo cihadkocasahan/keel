@@ -1171,6 +1171,13 @@
       "title": "SPR-020 · v0.60.1 yamalı sürüm: checkpoint INDEX kapısının sürüm girdilerinde INDEX.md'yi tazelemesi, ADR/sohbet özetlerindeki eski yol referanslarının onarımı develop üzerinden master'a çıkar.",
       "status": "closed",
       "path": "docs/sprint-020.md"
+    },
+    {
+      "id": "SPR-021",
+      "type": "sprint",
+      "title": "SPR-021 · v0.61.0 ara sürüm: Agent Plugins 1.1.0 uyumluluğu + kalıcı denetim, secrets taramasının iç içe projelere genişlemesi, CLI karşılama logosu ve biriken test/ledger borçlarının kapanışı.",
+      "status": "open",
+      "path": "docs/sprint-021.md"
     }
   ],
   "edges": [
@@ -2643,6 +2650,21 @@
       "from": "SPR-020",
       "to": "Q-103",
       "kind": "scope"
+    },
+    {
+      "from": "SPR-021",
+      "to": "ADR-0025",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-021",
+      "to": "ADR-0041",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-021",
+      "to": "Q-104",
+      "kind": "refs"
     }
   ]
 }

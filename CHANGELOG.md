@@ -5,6 +5,12 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Özellik — Agent Plugins 1.1.0 uyumluluğu ve kalıcı denetim (Q-104):** `plugin.json`/`mcp.json` `$schema` adresleri `agent-plugins.org/schemas/1.1.0/` altına çekildi; `verify.mjs`'e `plugin-spec` handler'ı eklendi (audit kuralı R39) — kapalı alan kümeleri, `name` kısıtları, dosyalar arası `$schema` sürüm eşleşmesi, MCP server/handler şekilleri ve `PLUGIN_ROOT`/`PLUGIN_DATA` env koruması doğrulanır, `plugin.json` olmayan projelerde sessizdir. Bilinmeyen spec sürümü WARN verir; capability ekosistem taramasına `agent-plugins.org/specification` standing kaynak olarak eklendi. `hooks.json` bilinçli eklenmedi (opsiyonel).
+- **Düzeltme — Özel proje adı taraması iç içe projelere ulaşıyor:** `privateNames()` artık proje olmayan kapsayıcı klasörlerin (araştırma depoları, worktrees gibi) bir seviye altındaki projeleri de toplar; `node_modules` ve nokta klasörleri iki düzeyde de atlanır. Kapsam: paylaşılan/keel repolarında commit kapısı, `step secrets`, `scanRepo`/`scanHistory`.
+- **Özellik — CLI karşılama logosu:** argümansız `keel` ve `keel help` çıktısının başında figlet `banner` fontuyla `KEEL` wordmark'ı gösterilir.
+- **Test — İzole oturum INDEX davranışı sabitlendi:** `session-worktree.test.mjs`'e senaryo eklendi — izole oturum `.agents/VERSION` gibi INDEX girdisi commit'lerken `INDEX.md`'yi tazelemez (dalda bayat kalır), son oturum kapanışı ana ağaçta tazeler. `secrets.test.mjs`'e `privateNames` kapsayıcı-altı testi eklendi.
+- **Düzeltme — SKILL.md frontmatter uyumu (T-20261228-15):** PC geneli taramada bozulan YAML (`description` içindeki tırnaksız `: `) onarıldı; spec dışı üst düzey frontmatter alanları (`version`, `hidden`, `user-invocable`, `argument-hint`) `metadata:` altına taşındı. Repoya dokunan kısım `is-degerlendirmesi` skill'i.
+
 ## [0.60.1] - 2026-12-28
 
 - **Düzeltme — Checkpoint INDEX.md'yi girdi değişiminde tazeler:** `.agents/VERSION` ya da INDEX girdileri (şablon, şema, skill, ekip, ADR, `skills*.rules`) seçilen commit'lerde `keel.mjs index` koşar; `INDEX.md` değiştiyse commit'e katılır, oturum dahil her kipte bayat dizin kalmaz. İzole oturum dalında yazılmaz — `session end --merge` tazeler (ADR 0025). Gerekçe: release-prepare commit'i sürümü yükseltip `INDEX.md`'yi bayat bıraktı, `index --check` bir sonraki kapıda/CI'da kırmızı verdi.

@@ -470,6 +470,13 @@
       ],
       "tag": "v0.60.1",
       "kanit": "CI: 52373226232 yeşil (c36daed); yükseltme: npm run release:local ile global keel 0.60.1 kuruldu; inceleme: ikinci göz — checkpoint INDEX koşulu own?.isolated olarak netleştirildi (941533f); linux: CI 52373226232"
+    },
+    {
+      "no": "021",
+      "file": "docs/sprint-021.md",
+      "status": "open",
+      "openedAt": "2026-12-29T01:09:26",
+      "strategy": "develop-master"
     }
   ]
 }
