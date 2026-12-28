@@ -470,6 +470,38 @@
       ],
       "tag": "v0.60.1",
       "kanit": "CI: 52373226232 yeşil (c36daed); yükseltme: npm run release:local ile global keel 0.60.1 kuruldu; inceleme: ikinci göz — checkpoint INDEX koşulu own?.isolated olarak netleştirildi (941533f); linux: CI 52373226232"
+    },
+    {
+      "no": "021",
+      "file": "docs/sprint-021.md",
+      "status": "closed",
+      "openedAt": "2026-12-29T01:09:26",
+      "strategy": "develop-master",
+      "closedAt": "2026-12-29T01:29:36",
+      "gates": [
+        {
+          "gate": "node scripts/keel.mjs verify --strict",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs doc-check",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs step secrets",
+          "ok": true
+        },
+        {
+          "gate": "step run -- npm.cmd test",
+          "ok": true
+        },
+        {
+          "gate": "verify --strict",
+          "ok": true
+        }
+      ],
+      "tag": "v0.61.0",
+      "kanit": "CI: 52396601245 yeşil (develop HEAD 5884ea6; node-only + keel job tüm adımlar); yükseltme: npm run release:local ile global keel 0.61.0 kuruldu; inceleme: bağımsız subagent secrets.mjs diff'ini inceledi — 2 SHOULD-FIX (nokta-klasör tutarlılığı, sembolik bağ) buldu, 5884ea6'de düzeltildi; linux: CI 52396601245 (ubuntu job)."
     }
   ]
 }

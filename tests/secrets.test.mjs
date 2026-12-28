@@ -121,11 +121,17 @@ test('privateNames: kardeş ve proje olmayan kapsayıcının bir seviye altında
     writeFileSync(path.join(parent, 'kardes', 'agent.config.json'), JSON.stringify({ kind: 'project' }));
     mkdirSync(path.join(parent, 'kapsayici', 'icproje'), { recursive: true });
     writeFileSync(path.join(parent, 'kapsayici', 'icproje', 'agent.config.json'), JSON.stringify({ kind: 'project' }));
+    mkdirSync(path.join(parent, 'kapsayici', 'node_modules', 'sahte'), { recursive: true });
+    writeFileSync(path.join(parent, 'kapsayici', 'node_modules', 'sahte', 'agent.config.json'), JSON.stringify({ kind: 'project' }));
+    mkdirSync(path.join(parent, '.gizli-proje'), { recursive: true });
+    writeFileSync(path.join(parent, '.gizli-proje', 'agent.config.json'), JSON.stringify({ kind: 'project' }));
     mkdirSync(root, { recursive: true });
     const names = privateNames(root, { config: { gizli: { adlar: [], haric: [] } } });
     assert.ok(names.includes('kardes'));
     assert.ok(names.includes('icproje'), 'iç içe proje adı da listeye girer');
     assert.ok(!names.includes('kapsayici'), 'proje olmayan klasörün adı eklenmez');
+    assert.ok(!names.includes('sahte'), 'node_modules altı taranmaz');
+    assert.ok(!names.includes('.gizli-proje'), 'nokta klasörler taranmaz');
     assert.ok(!names.includes('repo'), 'kendi deposu eklenmez');
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });
