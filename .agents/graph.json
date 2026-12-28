@@ -1000,7 +1000,7 @@
     {
       "id": "Q-101",
       "type": "queue",
-      "title": "attach mod gecisi birinci sinif degil: thin↔attached ceviriminde id+state korunup repo ayak izi hedef kie cevrilmeli ya da net hata; attach oncesi keel.json/dirty kontrolu; ayrica --migrate .agentwork/worktrees (nested git worktree) kopyasinda EPERM — atlaniyor ya da yeniden kuruluyor",
+      "title": "attach mod gecisi birinci sinif degil: thin↔attached ceviriminde id+state korunup repo ayak izi hedef kie cevrilmeli ya da net hata; attach oncesi keel.json/dirty kontrolu + detach/attach oncesi otomatik keel export yedegi (state korunuyor ama sigorta; kullanici geri donebilsin ya da tasidigi yerde import etsin); ayrica --migrate .agentwork/worktrees (nested git worktree) kopyasinda EPERM — atlaniyor ya da yeniden kuruluyor",
       "status": "queued",
       "path": ".agents/queue.md"
     },

@@ -12,7 +12,7 @@
 ## Sırada
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
-- [P1] Q-101 attach mod gecisi birinci sinif degil: thin↔attached ceviriminde id+state korunup repo ayak izi hedef kie cevrilmeli ya da net hata; attach oncesi keel.json/dirty kontrolu; ayrica --migrate .agentwork/worktrees (nested git worktree) kopyasinda EPERM — atlaniyor ya da yeniden kuruluyor · eklendi 2026-12-28
+- [P1] Q-101 attach mod gecisi birinci sinif degil: thin↔attached ceviriminde id+state korunup repo ayak izi hedef kie cevrilmeli ya da net hata; attach oncesi keel.json/dirty kontrolu + detach/attach oncesi otomatik keel export yedegi (state korunuyor ama sigorta; kullanici geri donebilsin ya da tasidigi yerde import etsin); ayrica --migrate .agentwork/worktrees (nested git worktree) kopyasinda EPERM — atlaniyor ya da yeniden kuruluyor · eklendi 2026-12-28
 - [P1] Q-102 20 thin workspace attached'a cevrilir: her repoda detach + keel.json/.agents/keel-hidden.py/AGENTS.md keel blogu/hook izleri silinir + attach --mode attached --name <ayni ad> (id korunur, state tasinir) + tek commit; oncesinde Q-101 converter karari gerekebilir · eklendi 2026-12-28
 
 ## Değerlendirilecek
