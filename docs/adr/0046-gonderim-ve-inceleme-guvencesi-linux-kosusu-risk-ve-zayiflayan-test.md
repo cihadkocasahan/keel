@@ -11,7 +11,7 @@ v0.49.0 adayında bir hata yalnız Linux CI'da göründü; yerelde testler yaln�
 
 ## 2. Karar
 <!-- @id:DECISION @required:true -->
-Üç güvence eklenir; hepsi ölçülebilen izden çalışır (`scripts/lib/guvence.mjs`).
+Üç güvence eklenir; hepsi ölçülebilen izden çalışır (`scripts/lib/safety.mjs`).
 
 - **Linux:** `kit.mjs linux -- "<test>"` commit edilmiş hâli konteynerin içinde klonlayıp koşar. Proje salt okunur bağlanır. Docker isteğe bağlıdır; komut kurmaz ve imaj indirmez. Kitin kendi sürümü bu koşuyu ya da CI'ın Linux sonucunu ister; ürün sürümü istemez.
 - **Risk:** belge ve test düşük, kod normal, kapı, yetki, ödeme, veri göçü ve altyapı yüksek sayılır. Checkpoint yüksek riski söyler, sürüm `--kanit "…; inceleme: <kim, ne buldu>"` ister.

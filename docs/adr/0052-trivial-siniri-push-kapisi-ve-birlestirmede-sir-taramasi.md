@@ -11,7 +11,7 @@
 
 ## 2. Karar
 <!-- @id:DECISION @required:true -->
-Üç kapı eklenir; kod `scripts/lib/guvence.mjs` ve `scripts/lib/gizli.mjs` içindedir.
+Üç kapı eklenir; kod `scripts/lib/safety.mjs` ve `scripts/lib/secrets.mjs` içindedir.
 
 - **Trivial:** en çok 100 kod satırı (eklenen + silinen). Test, belge ve kitin kendi dosyaları sayılmaz; CSS ve HTML yalnız kod klasöründe sayılır. Kod dosyasının ad değişikliği satır saymaz. Talimatsız geçen kit bakım commit'lerinde de aynı sınır eklenen satırlara uygulanır; ölçülemeyen değişiklik geçmez. checkpoint ve commit-msg ölçer. Sınırın dayanağı: istisnanın Keel ile çalışan projelerdeki 31 kullanımının hepsi 100 satırın altında.
 - **Push:** `.githooks/pre-push` uzakta bizde olmayan commit varken ortak dalı göndermez, silmez. Ortak dal: stratejinin dalları ve `main`. Kişisel dalda force serbesttir.
