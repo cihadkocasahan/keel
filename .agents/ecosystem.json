@@ -2,6 +2,15 @@
   "schema": 1,
   "taramalar": [
     {
+      "surum": "0.59.0",
+      "tarih": "2026-12-28",
+      "sonuc": "0.59.0 icin mevcut standartlarla uyumluluk kontrol edildi: AGENTS.md hala surumsuz acik format (AAIF/ Linux Foundation, Technical Charter Eylul 2026), MCP stabil surum 2026-07-28 (sonraki revizyon 2027-03-30 hedefli); Keel'in MCP adaptoru iki el sikismasini da destekliyor, yeni standart/ozellik eklenmedi, agentskills spec degisikligi bu surumde gerektirmedi",
+      "kaynaklar": [
+        "https://agents.md/",
+        "https://modelcontextprotocol.io/specification"
+      ]
+    },
+    {
       "surum": "0.58.0",
       "tarih": "2026-12-28",
       "sonuc": "0.58.0 icin mevcut standartlarla uyumluluk kontrol edildi; AGENTS.md (15.9KB) ve MCP 2026-07-28/2024-11-05 uyumu korundu, yeni 3-kok harness + Domain Pack + paralel queue ozellikleri eklendi",
