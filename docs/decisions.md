@@ -369,3 +369,13 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** chatHooks varsayilani acik → opt-in (kapali)
 - **Kapsam:** hooks
 - **Onaylayan:** cihad
+
+## 2026-12-28T16:40:15 — chat hook'u ozet iskeleti acmaz, yalniz dokum yazar; iskelet chat save/close'da olusur; ozet normal projelerde docs/chats (git), thin/attached'de .agentwork/chats (state); sohbet.dokum yalniz ham dokumu yonetir
+
+<!-- karar:K-043 class:ajan -->
+- **Tarih:** 2026-12-28T16:40:15
+- **Sınıf:** ajan (yerel, geri alınabilir, kapsam içi)
+- **Ajan:** devin
+- **Ne:** chat hook'u ozet iskeleti acmaz, yalniz dokum yazar; iskelet chat save/close'da olusur; ozet normal projelerde docs/chats (git), thin/attached'de .agentwork/chats (state); sohbet.dokum yalniz ham dokumu yonetir
+- **Gerekçe:** hook'un biraktigi TODO'lu taslaklar docs/chats'te birikip verify R08/chatProblems/close kapilarini baska oturumlar adina blokluyordu (Q-097); kullanici 'fallback kaygisi olmadan cesurca' dedi
+- **Kapsam:** chat
