@@ -8,9 +8,9 @@
 //
 // Kaydedilenler:
 //   yapılandırma  Windows %APPDATA%\keel\config.json · diğerleri $XDG_CONFIG_HOME (~/.config)/keel/config.json
-//                 (KEEL_CONFIG ile değişir): keelDir, araçlar, kurulan dosyalar. Eski ad (agent-env-setup/config.json)
+//                 (KEEL_CONFIG ile değişir): keelDir, araçlar, kurulan dosyalar. eski adlar okunmaz
 //                 aynı içerikle yazılır: eski keel kopyasını taşıyan projeler onu okur (ADR 0032)
-//   ortam         KEEL_HOME ve eski AGENT_KIT_DIR — Windows kullanıcı ortamı (HKCU\Environment, setx); diğerleri
+//   ortam         KEEL_HOME — Windows kullanıcı ortamı (HKCU\Environment, setx); diğerleri
 //                 ~/.profile, varsa ~/.bashrc ve ~/.zshrc içinde işaretli blok
 //   komut         ~/.local/bin/keel ve keel → <keel>/scripts/keel.mjs (bulunulan projeyi hedefler). Windows'ta PowerShell ve cmd için .cmd, Git Bash
 //                 için uzantısız dosya; ~/.local/bin PATH'te değil ama npm klasörü PATH'teyse oraya yazılır
@@ -21,15 +21,14 @@ import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rm
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { KEEL_ENV_WRITE, KEEL_ENV_CLEAR, KEEL_NAME, LEGACY_KEEL_NAME, configPath, isKeelRoot, keelVersionAt, legacyConfigPath, readConfig, versionNewer } from './util.mjs';
+import { KEEL_ENV_WRITE, KEEL_ENV_CLEAR, KEEL_NAME, configPath, isKeelRoot, keelVersionAt, readConfig, versionNewer } from './util.mjs';
 
 export { configPath, readConfig };
 
 export const GLOBAL_SKILLS = ['project-bootstrap', 'keel-kurulum'];
 const BEGIN = `# >>> ${KEEL_NAME} >>>`;
 const END = `# <<< ${KEEL_NAME} <<<`;
-// Eski adla yazılmış blok da tanınır ve yenisiyle değişir.
-const MARKERS = [[BEGIN, END], [`# >>> ${LEGACY_KEEL_NAME} >>>`, `# <<< ${LEGACY_KEEL_NAME} <<<`]];
+const MARKERS = [[BEGIN, END]];
 const SHIMS = [KEEL_NAME, 'kit'];
 
 // Araç → kullanıcı düzeyindeki skill klasörü ve algılama ipuçları (open.mjs skillDirs ile aynı yerler).
@@ -123,7 +122,7 @@ function shimFiles(dir, keelDir, platform) {
   return out;
 }
 // Yalnız bizim yazdığımız dosya ezilir ve silinir; npm ya da başka bir program aynı adı kullanabilir.
-const OURS = /^(?:#|rem|\/\/) (?:keel|agent-env-setup): (?:keel|kit) komutu/m;
+const OURS = /^(?:#|rem|\/\/) keel: (?:keel|kit) komutu/m;
 const isOurs = (p) => { try { return OURS.test(readFileSync(p, 'utf8')); } catch { return false; } };
 
 function winEnv(name, value) {
@@ -211,9 +210,7 @@ export function install(keelRoot, {
     shim: allShims[0], shims: allShims.length ? allShims : undefined, env: !noEnv, installedAt: previous?.installedAt ?? new Date().toISOString(), updatedAt: new Date().toISOString(),
   };
   actions.push({ kind: 'yapılandırma', path: cfgFile, note: previous ? 'güncellendi' : 'yazıldı' });
-  const legacy = legacyConfigPath({ env, home, platform });
-  if (legacy) actions.push({ kind: 'yapılandırma', path: legacy, note: 'eski ad, eski keel kopyalı projeler için' });
-  if (!dryRun) for (const f of [cfgFile, legacy].filter(Boolean)) { mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, JSON.stringify(config, null, 2) + '\n'); }
+  if (!dryRun) { mkdirSync(path.dirname(cfgFile), { recursive: true }); writeFileSync(cfgFile, JSON.stringify(config, null, 2) + '\n'); }
   return { keelDir: keel.dir, tools: chosen, config: cfgFile, actions };
 }
 
@@ -252,7 +249,7 @@ export function uninstall({ env = process.env, home = os.homedir(), platform = p
       if (!dryRun) { if (rest.trim()) writeFileSync(f, rest); else rmSync(f, { force: true }); }
     }
   }
-  for (const f of [cfgFile, legacyConfigPath({ env, home, platform })].filter(Boolean)) {
+  for (const f of [cfgFile].filter(Boolean)) {
     if (!existsSync(f)) continue;
     actions.push({ kind: 'yapılandırma', path: f, note: 'silindi' });
     if (!dryRun) rmSync(f, { force: true });

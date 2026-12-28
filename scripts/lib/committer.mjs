@@ -15,7 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { beforeSince, configPath, legacyConfigPath, readText, writeAtomic } from './util.mjs';
+import { beforeSince, configPath, readText, writeAtomic } from './util.mjs';
 import { cardFor } from './harness.mjs';
 
 // Ajan/araç kimlikleri: commit author ya da committer bunlardan biriyse "ajan kimliği" sayılır.
@@ -68,7 +68,7 @@ export function committerStatus(root, { env = process.env } = {}) {
 
 // Makine düzeyi kayıt: keel kurulum yapılandırması (configPath) → committer {name,email,members?}.
 export function machineCommitter({ env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = {}) {
-  for (const f of [configPath({ env, home, platform }), legacyConfigPath({ env, home, platform })]) {
+  for (const f of [configPath({ env, home, platform })]) {
     if (!f || !existsSync(f)) continue;
     try {
       const c = JSON.parse(readFileSync(f, 'utf8').replace(/^﻿/, ''))?.committer;
@@ -102,7 +102,7 @@ export function saveMachineMember(member, { by = '', ...opts } = {}) {
     throw new Error(`ajan kimliği ekip üyesi olarak eklenemez (${name} <${email}>). Kullanıcıya sorun.`);
   }
   const { env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = opts;
-  const files = [...new Set([configPath({ env, home, platform }), legacyConfigPath({ env, home, platform })].filter(Boolean))];
+  const files = [...new Set([configPath({ env, home, platform })].filter(Boolean))];
   for (const f of files) {
     let cfg = {};
     try { cfg = JSON.parse(readFileSync(f, 'utf8').replace(/^﻿/, '')) ?? {}; } catch { /* yoksa yeni */ }
@@ -126,7 +126,7 @@ export function removeMachineMember(email, { by = '', ...opts } = {}) {
   if (!targetEmail) throw new Error('--email gerekli.');
   const { env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = opts;
   let removed = 0;
-  for (const f of [configPath({ env, home, platform }), legacyConfigPath({ env, home, platform })].filter(Boolean)) {
+  for (const f of [configPath({ env, home, platform })].filter(Boolean)) {
     try {
       const cfg = JSON.parse(readFileSync(f, 'utf8').replace(/^﻿/, ''));
       if (!cfg?.committer?.members) continue;
@@ -272,10 +272,10 @@ export function committerForBootstrap(root, { env = process.env, log = () => {} 
   return { args: ['-c', 'user.name=agent-keel', '-c', 'user.email=agent@local'], env: { KEEL_ALLOW_AGENT_COMMITTER: '1' } };
 }
 
-// Makine yapılandırmasına committer yazar (mevcut alanlar korunur); configPath + legacyConfigPath ikisine de.
+// Makine yapılandırmasına committer yazar (mevcut alanlar korunur); configPath'e.
 export function saveMachineCommitter(who, opts = {}) {
   const { env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = opts;
-  const files = [...new Set([configPath({ env, home, platform }), legacyConfigPath({ env, home, platform })].filter(Boolean))];
+  const files = [...new Set([configPath({ env, home, platform })].filter(Boolean))];
   for (const f of files) {
     let cfg = {};
     try { cfg = JSON.parse(readFileSync(f, 'utf8').replace(/^﻿/, '')) ?? {}; } catch { /* yoksa yeni */ }
@@ -289,7 +289,7 @@ export function saveMachineCommitter(who, opts = {}) {
 
 export function clearMachineCommitter(opts = {}) {
   const { env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = opts;
-  for (const f of [configPath({ env, home, platform }), legacyConfigPath({ env, home, platform })].filter(Boolean)) {
+  for (const f of [configPath({ env, home, platform })].filter(Boolean)) {
     try {
       const cfg = JSON.parse(readFileSync(f, 'utf8').replace(/^﻿/, ''));
       if (cfg && typeof cfg === 'object' && 'committer' in cfg) { delete cfg.committer; writeAtomic(f, JSON.stringify(cfg, null, 2) + '\n'); }

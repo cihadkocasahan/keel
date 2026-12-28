@@ -66,12 +66,12 @@ const lazy = (mod, fn) => async (o) => (await import(mod))[fn](o);
 // Kök: keel deposunda <kök>/scripts, üretilen projede <kök>/.agents/bin (ADR 0016).
 const here = path.dirname(fileURLToPath(import.meta.url));
 const defaultRoot = rootFromBin(here);
-// Projede `upgrade`/`adopt` Keel’de çalışır: proje Keel’i künyeden (sourceKeel), KEEL_HOME/AGENT_KIT_DIR'den ya da
+// Projede `upgrade`/`adopt` Keel’de çalışır: proje Keel’i künyeden (sourceKeel), KEEL_HOME'dan ya da
 // ~/.keel'den bulur ve aynı komutu orada bu proje için çağırır. Ajan tek komutla yükseltir.
 function viaKeel(cmd, o) {
   const keel = findKeel(defaultRoot);
   if (!keel) {
-    console.error(`${cmd}: keel bulunamadı — agent.config.json → sourceKeel, KEEL_HOME (eski: AGENT_KIT_DIR), makine kurulumu (node <keel>/scripts/keel.mjs install) ya da ~/.keel bir Keel keel klasörünü göstermeli.`);
+    console.error(`${cmd}: keel bulunamadı — agent.config.json → sourceKeel, KEEL_HOME, makine kurulumu (node <keel>/scripts/keel.mjs install) ya da ~/.keel bir Keel keel klasörünü göstermeli.`);
     return 2;
   }
   const target = o._[0] ? path.resolve(String(o._[0])) : defaultRoot;

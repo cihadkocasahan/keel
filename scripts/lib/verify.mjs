@@ -7,7 +7,7 @@ import path from 'node:path';
 import { checkBranches } from './branch.mjs';
 import { buildGraph, checkGraph, GRAPH_PATH } from './graph.mjs';
 import { blocking, describe, scanEncoding } from './encoding.mjs';
-import { readConfig } from './util.mjs';
+import { KEEL_ENV_VARS, readConfig } from './util.mjs';
 import { committerStatus } from './committer.mjs';
 import { scanI18n } from './i18n.mjs';
 import { ignoreMatcher } from './gitignore.mjs';
@@ -323,10 +323,10 @@ export function verify(rootArg, { env = process.env } = {}) {
           if (sk) {
             const keelAt = (dir) => ['scripts/keel.mjs', 'scripts/init-project.ps1'].some((s) => existsSync(path.join(dir, s)));
             let ok = sk.startsWith('$') || existsSync(sk) || (Array.isArray(card.sourceKeels) && card.sourceKeels.some((d) => d && existsSync(String(d))));
-            for (const k of ['KEEL_HOME', 'AGENT_KIT_DIR']) if (!ok && env[k]) ok = keelAt(env[k]);
+            for (const k of KEEL_ENV_VARS) if (!ok && env[k]) ok = keelAt(env[k]);
             const home = env.USERPROFILE || env.HOME;
             if (!ok) { const cfg = readConfig({ env, ...(home ? { home } : {}) }); if (cfg?.keelDir) ok = keelAt(cfg.keelDir); }
-            if (!ok && home) ok = keelAt(path.join(home, '.keel')) || keelAt(path.join(home, '.agent-env-setup'));
+            if (!ok && home) ok = keelAt(path.join(home, '.keel'));
             if (!ok) add('WARN', r.id, 'sourceKeel yolu erişilemiyor: ' + sk, 'agent.config.json');
           }
         } catch (e) {

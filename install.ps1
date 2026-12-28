@@ -9,14 +9,14 @@
 # Kaldirmak: node <Keel>\scripts\keel.mjs uninstall
 [CmdletBinding()]
 param(
-    [string]$RepoUrl = $(if (-not [string]::IsNullOrWhiteSpace($env:KEEL_KEEL_REPO)) { $env:KEEL_KEEL_REPO } else { $env:AGENT_KEEL_REPO }),
+    [string]$RepoUrl = $(if (-not [string]::IsNullOrWhiteSpace($env:KEEL_KEEL_REPO)) { $env:KEEL_KEEL_REPO } else { '' }),
 
-    [string]$InstallDir = $(if (-not [string]::IsNullOrWhiteSpace($env:KEEL_HOME)) { $env:KEEL_HOME } elseif (-not [string]::IsNullOrWhiteSpace($env:AGENT_KIT_DIR)) { $env:AGENT_KIT_DIR } elseif ($PSScriptRoot -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'scripts\keel.mjs'))) { $PSScriptRoot } else { Join-Path $env:USERPROFILE '.keel' }),
+    [string]$InstallDir = $(if (-not [string]::IsNullOrWhiteSpace($env:KEEL_HOME)) { $env:KEEL_HOME } elseif ($PSScriptRoot -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'scripts\keel.mjs'))) { $PSScriptRoot } else { Join-Path $env:USERPROFILE '.keel' }),
 
-    [string]$ProjectPath = $(if (-not [string]::IsNullOrWhiteSpace($env:KEEL_KEEL_TARGET)) { $env:KEEL_KEEL_TARGET } else { $env:AGENT_KEEL_TARGET }),
+    [string]$ProjectPath = $(if (-not [string]::IsNullOrWhiteSpace($env:KEEL_KEEL_TARGET)) { $env:KEEL_KEEL_TARGET } else { '' }),
 
     [ValidateSet('auto', 'generic', 'rust', 'ts', 'py', 'go', 'delphi', 'dotnet')]
-    [string]$Stack = $(if (-not [string]::IsNullOrWhiteSpace($env:KEEL_KEEL_STACK)) { $env:KEEL_KEEL_STACK } elseif (-not [string]::IsNullOrWhiteSpace($env:AGENT_KEEL_STACK)) { $env:AGENT_KEEL_STACK } else { 'auto' }),
+    [string]$Stack = $(if (-not [string]::IsNullOrWhiteSpace($env:KEEL_KEEL_STACK)) { $env:KEEL_KEEL_STACK } else { 'auto' }),
 
     # Araclar: claude, codex, kiro, antigravity (bos: makinede bulunanlar)
     [string[]]$Tools = @(),

@@ -8,7 +8,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { configPath, detectTools, install, installed, uninstall } from '../scripts/lib/install.mjs';
-import { legacyConfigPath, readConfig } from '../scripts/lib/util.mjs';
 import { findKeel } from '../scripts/lib/util.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,7 +28,7 @@ test('install keel klasörünü kaydeder, seçilen araçlara skill kurar; ikinci
     assert.ok(existsSync(path.join(home, dir, 'keel-kurulum/SKILL.md')));
   }
   assert.ok(!existsSync(path.join(home, '.kiro')), 'seçilmeyen araca dokunulmaz');
-  for (const f of ['.profile', '.bashrc']) for (const v of ['KEEL_HOME', 'AGENT_KIT_DIR']) assert.match(readFileSync(path.join(home, f), 'utf8'), new RegExp(`export ${v}="${keel.replace(/[\\]/g, '\\\\')}"`));
+  for (const f of ['.profile', '.bashrc']) assert.match(readFileSync(path.join(home, f), 'utf8'), new RegExp(`export KEEL_HOME="${keel.replace(/[\\]/g, '\\\\')}"`));
   assert.match(readFileSync(path.join(home, '.bashrc'), 'utf8'), /^export X=1\n/, 'mevcut satırlar korunur');
   for (const b of ['keel', 'kit']) assert.match(readFileSync(path.join(home, '.local/bin', b), 'utf8'), /exec node '.*scripts[\\/]keel\.mjs' "\$@"/);
   const cfg = JSON.parse(readFileSync(configPath(unix(home)), 'utf8'));
@@ -51,20 +50,20 @@ test('bayrak yoksa makinede bulunan araçlar seçilir; uninstall hepsini geri al
   assert.ok(!existsSync(path.join(home, '.kiro/skills/keel-kurulum')));
   assert.ok(!existsSync(path.join(home, '.local/bin/keel')) && !existsSync(path.join(home, '.local/bin/keel')));
   assert.ok(!existsSync(path.join(home, '.profile')), 'kurulumun açtığı boş profil kalmaz');
-  assert.ok(!existsSync(configPath(unix(home))) && !existsSync(legacyConfigPath(unix(home))), 'yeni ve eski yapılandırma silinir');
+  assert.ok(!existsSync(configPath(unix(home))), 'yapılandırma silinir');
   assert.ok(existsSync(path.join(keel, 'scripts/keel.mjs')), 'keel klasörüne dokunulmaz');
 }));
 
-test('Windows: KEEL_HOME ve eski AGENT_KIT_DIR kullanıcı ortamına, yapılandırma APPDATA altına yazılır', () => withHome((home) => {
+test('Windows: KEEL_HOME kullanıcı ortamına, yapılandırma APPDATA altına yazılır', () => withHome((home) => {
   const calls = [];
   const opts = { home, env: { APPDATA: path.join(home, 'Roaming'), PATH: '' }, platform: 'win32', setWinEnv: (n, v) => { calls.push([n, v]); return true; } };
   install(keel, { ...opts, tools: ['claude'] });
-  assert.deepEqual(calls, [['KEEL_HOME', keel], ['AGENT_KIT_DIR', keel]]);
-  for (const n of ['keel', 'agent-env-setup']) assert.ok(existsSync(path.join(home, 'Roaming', n, 'config.json')), n);
+  assert.deepEqual(calls, [['KEEL_HOME', keel]]);
+  assert.ok(existsSync(path.join(home, 'Roaming', 'keel', 'config.json')));
   assert.ok(existsSync(path.join(home, '.local/bin/keel.cmd')));
   uninstall(opts);
-  assert.deepEqual(calls.slice(-2), [['KEEL_HOME', null], ['AGENT_KIT_DIR', null]]);
-  for (const n of ['keel', 'agent-env-setup']) assert.ok(!existsSync(path.join(home, 'Roaming', n, 'config.json')), n);
+  assert.deepEqual(calls.slice(-3), [['KEEL_KIT_DIR', null], ['AGENT_KIT_DIR', null], ['KEEL_HOME', null]]);
+  assert.ok(!existsSync(path.join(home, 'Roaming', 'keel', 'config.json')));
 }));
 
 test('Windows: keel komutu cmd ve Git Bash için yazılır, çalışır, uninstall siler', () => withHome((home) => {
@@ -209,14 +208,14 @@ test('npx önbelleğindeki keel kalıcı klasöre kopyalanır, yeni sürüm eski
     writeFileSync(path.join(dir, '.agents/VERSION'), version + '\n');
     for (const s of ['project-bootstrap', 'keel-kurulum']) { mkdirSync(path.join(dir, 'skills', s), { recursive: true }); writeFileSync(path.join(dir, 'skills', s, 'SKILL.md'), `---\nname: ${s}\n---\nnode scripts/keel.mjs open\n`); }
   };
-  const npx1 = path.join(home, 'cache/_npx/a/node_modules/agent-env-setup');
+  const npx1 = path.join(home, 'cache/_npx/a/node_modules/keel-kit');
   fake(npx1, '1.0.0');
   const r = install(npx1, { ...unix(home), tools: ['claude'], noEnv: true });
   const stable = path.join(home, '.keel');
   assert.equal(r.keelDir, stable);
   assert.equal(readFileSync(path.join(stable, '.agents/VERSION'), 'utf8').trim(), '1.0.0');
   assert.match(readFileSync(path.join(home, '.claude/skills/keel-kurulum/SKILL.md'), 'utf8'), new RegExp(`node "${stable.split(path.sep).join('/')}/scripts/keel\\.mjs" open`));
-  const npx2 = path.join(home, 'cache/_npx/b/node_modules/agent-env-setup');
+  const npx2 = path.join(home, 'cache/_npx/b/node_modules/keel-kit');
   fake(npx2, '1.1.0');
   install(npx2, { ...unix(home), tools: ['claude'], noEnv: true });
   assert.equal(readFileSync(path.join(stable, '.agents/VERSION'), 'utf8').trim(), '1.1.0');
@@ -248,15 +247,8 @@ test('install/uninstall bilinmeyen bayrak ve konumsal argümanda hiçbir şey ya
   } finally { rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });
 
-test('Keel geçişi: eski adlı kabuk bloğu yenisiyle değişir, eski yapılandırma ve AGENT_KIT_DIR hâlâ okunur', () => withHome((home) => {
-  writeFileSync(path.join(home, '.bashrc'), 'export X=1\n# >>> agent-env-setup >>>\nexport AGENT_KIT_DIR="/eski"\n# <<< agent-env-setup <<<\n');
+test('Keel geçişi: AGENT_KIT_DIR ortam değişkeni hâlâ okunur, KEEL_HOME önce gelir', () => withHome((home) => {
   install(keel, { ...unix(home), tools: ['claude'], noShim: true });
-  const rc = readFileSync(path.join(home, '.bashrc'), 'utf8');
-  assert.ok(!rc.includes('# >>> agent-env-setup') && !rc.includes('"/eski"'), rc);
-  assert.equal((rc.match(/# >>> keel >>>/g) ?? []).length, 1);
-  // Yalnız eski yapılandırma varsa o okunur (eski kurulum, yeni keel).
-  rmSync(configPath(unix(home)), { force: true });
-  assert.equal(readConfig({ ...unix(home) }).keelDir, keel);
   const project = path.join(home, 'p');
   mkdirSync(project);
   writeFileSync(path.join(project, 'agent.config.json'), JSON.stringify({ kind: 'project', sourceKeel: path.join(home, 'yok') }));

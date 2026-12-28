@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 88,
+  "queueLastId": 89,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -911,6 +911,13 @@
       "type": "queue",
       "title": "ince: thin projelerde hook komutlari bare `keel` yaziyor — Windows'ta keel.cmd shim'i her hook ateslemesinde gorunur cmd penceresi acip kapatiyor (kullanici sikayeti). rewriteHookCmd node+keel.mjs yoluna cevrilmeli ya da platforma gore dogru bicim secilmeli; mutlak yol commit'lenen dosyaya sizmamali",
       "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-089",
+      "type": "queue",
+      "title": "legacy agent-env-setup kalintilarini kaldir: configPath fallback, ~/.agent-env-setup, MARKERS/OURS regex, verify fallback, committer cift yazim, testler (tek makine, eski kurulum yok)",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
