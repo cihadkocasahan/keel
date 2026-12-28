@@ -125,6 +125,7 @@
 - 2026-12-28 — [milestone sprint-019] chore: close sprint 019
 - 2026-12-28 — [milestone sprint-020] chore: close sprint 020
 - 2026-12-29 — [milestone sprint-021] chore: close sprint 021
+- 2026-12-29 — [milestone sprint-022] chore: close sprint 022
 <!-- @end -->
 ## 2. Work in progress
 <!-- @id:WIP @required:true -->

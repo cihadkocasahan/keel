@@ -300,6 +300,9 @@ keel update
 # 2) Configure defaults (interactive wizard or flags)
 keel setup
 keel setup --default-mode thin --lang auto --committer-name "Your Name" --committer-email "you@example.com"
+# Windows + npm install: setup detects a restrictive PowerShell execution policy
+# (keel.ps1 shim won't run) and offers RemoteSigned, or apply it directly:
+keel setup --ps-policy remote-signed
 ```
 
 Attach any workspace in the mode you need:

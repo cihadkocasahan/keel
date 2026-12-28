@@ -308,6 +308,9 @@ keel update
 # 2) Yapılandırma (etkileşimli sorular veya parametrelerle)
 keel setup
 keel setup --default-mode thin --lang auto --committer-name "Ad Soyad" --committer-email "ad@ornek.com"
+# Windows + npm kurulumu: setup kısıtlı PowerShell betik iznini algılar
+# (keel.ps1 shim'i çalışmaz) ve RemoteSigned önerir ya da doğrudan uygular:
+keel setup --ps-policy remote-signed
 ```
 
 İhtiyacına göre çalışma alanını bağla:

@@ -5,6 +5,10 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.62.0] - 2026-12-29
+
+- **Özellik — `keel setup` PowerShell betik izni denetimi (Q-105):** Windows + npm kurulumu algılanırsa (`%APPDATA%\npm\keel.ps1` shim'i var) effective execution policy sorgulanır; `Restricted`/`Undefined`/`AllSigned` ise interaktif kurulumda `RemoteSigned`/`CurrentUser` ayarı sorulur, `--ps-policy remote-signed` ile onaysız uygulanır, aksi hâlde çıktıa elle çözüm komutu yazılır. PowerShell yoksa ya da npm shim'i yoksa sessizdir.
+
 ## [0.61.0] - 2026-12-29
 
 - **Özellik — Agent Plugins 1.1.0 uyumluluğu ve kalıcı denetim (Q-104):** `plugin.json`/`mcp.json` `$schema` adresleri `agent-plugins.org/schemas/1.1.0/` altına çekildi; `verify.mjs`'e `plugin-spec` handler'ı eklendi (audit kuralı R39) — kapalı alan kümeleri, `name` kısıtları, dosyalar arası `$schema` sürüm eşleşmesi, MCP server/handler şekilleri ve `PLUGIN_ROOT`/`PLUGIN_DATA` env koruması doğrulanır, `plugin.json` olmayan projelerde sessizdir. Bilinmeyen spec sürümü WARN verir; capability ekosistem taramasına `agent-plugins.org/specification` standing kaynak olarak eklendi. `hooks.json` bilinçli eklenmedi (opsiyonel).
