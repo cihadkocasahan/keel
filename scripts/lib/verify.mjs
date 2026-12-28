@@ -401,6 +401,98 @@ export function verify(rootArg, { env = process.env } = {}) {
         if (v) add(r.severity, r.id, `${r.message} (açılmamış değişken: ${v[0]})`, f);
       }
     },
+    // Agent Plugins uyumluluğu (spec 1.1.0): kökte plugin.json varsa paket spec'e göre doğrulanır.
+    // plugin.json/mcp.json/hooks.json — kapalı alan kümeleri, $schema sürümü, ad kısıtları.
+    // plugin.json yoksa sessiz (normal proje plugin paketi değildir). Spec bump'ında
+    // PLUGIN_KNOWN ve aşağıdaki kurallar ekosistem taramasıyla birlikte güncellenir.
+    'plugin-spec'(r) {
+      const pj = path.join(root, 'plugin.json');
+      if (!existsSync(pj)) return;
+      const KNOWN = new Set(['1.1.0']);
+      const SCH = /^https:\/\/agent-plugins\.org\/schemas\/(\d+\.\d+\.\d+)\/(plugin|mcp|hooks)\.schema\.json$/;
+      const MANIFEST_FIELDS = new Set(['$schema', 'name', 'displayName', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'privacyPolicyUrl', 'termsOfServiceUrl', 'keywords', 'extensions']);
+      const AUTHOR_FIELDS = new Set(['name', 'email', 'url']);
+      const CWD_RE = /^(\.\/|\$\{PLUGIN_ROOT\}(\/|$)|\$\{PLUGIN_DATA\}(\/|$))/;
+      const j = (f) => { try { return JSON.parse(read(f)); } catch (e) { add('FAIL', r.id, `${r.message} — ${path.basename(f)} JSON bozuk: ${e.message}`, path.basename(f)); return null; } };
+      const specOf = (obj, file, kind) => {
+        const m = String(obj?.$schema ?? '').match(SCH);
+        if (!m || m[2] !== kind) { add('FAIL', r.id, `${r.message} — ${file} $schema ${kind} şeması değil`, file); return ''; }
+        if (!KNOWN.has(m[1])) add('WARN', r.id, `${r.message} — ${file} bilinmeyen spec sürümü ${m[1]} (bilinen: ${[...KNOWN].join(', ')}); ekosistem taraması ve doğrulama güncellemesi gerekir`, file);
+        return m[1];
+      };
+      const man = j(pj);
+      if (!man || typeof man !== 'object' || Array.isArray(man)) { if (man !== null) add('FAIL', r.id, `${r.message} — plugin.json kök nesne değil`, 'plugin.json'); return; }
+      const manVer = specOf(man, 'plugin.json', 'plugin');
+      const name = String(man.name ?? '');
+      if (!name) add('FAIL', r.id, `${r.message} — plugin.json name eksik`, 'plugin.json');
+      else if (name.length > 64 || !/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(name) || name.includes('--') || name.includes('..')) {
+        add('FAIL', r.id, `${r.message} — plugin adı kısıt dışı: '${name}'`, 'plugin.json');
+      }
+      for (const k of Object.keys(man)) if (!MANIFEST_FIELDS.has(k)) add('WARN', r.id, `${r.message} — plugin.json bilinmeyen üst alan '${k}' (spec: yok sayılır)`, 'plugin.json');
+      if (man.author && typeof man.author === 'object' && !Array.isArray(man.author)) {
+        for (const k of Object.keys(man.author)) if (!AUTHOR_FIELDS.has(k)) add('FAIL', r.id, `${r.message} — author kapalı alan kümesi dışında: '${k}'`, 'plugin.json');
+      } else if (man.author !== undefined) add('FAIL', r.id, `${r.message} — author nesne değil`, 'plugin.json');
+      if (man.keywords !== undefined && (!Array.isArray(man.keywords) || man.keywords.some((k) => typeof k !== 'string'))) add('FAIL', r.id, `${r.message} — keywords string dizisi değil`, 'plugin.json');
+      const vv = existsSync(path.join(root, '.agents/VERSION')) ? read(path.join(root, '.agents/VERSION')).trim() : '';
+      if (man.version && vv && String(man.version) !== vv) add('WARN', r.id, `${r.message} — plugin.json version ${man.version}, .agents/VERSION ${vv} uyumsuz`, 'plugin.json');
+
+      const mj = path.join(root, 'mcp.json');
+      if (existsSync(mj)) {
+        const mcp = j(mj);
+        if (mcp && typeof mcp === 'object' && !Array.isArray(mcp)) {
+          const mv = specOf(mcp, 'mcp.json', 'mcp');
+          if (manVer && mv && mv !== manVer) add('FAIL', r.id, `${r.message} — mcp.json spec sürümü (${mv}) plugin.json (${manVer}) ile aynı olmalı`, 'mcp.json');
+          const servers = mcp.mcpServers;
+          if (!servers || typeof servers !== 'object' || Array.isArray(servers)) add('FAIL', r.id, `${r.message} — mcp.json mcpServers nesne değil`, 'mcp.json');
+          else for (const [sid, s] of Object.entries(servers)) {
+            const f = `mcp.json → ${sid}`;
+            if (!s || typeof s !== 'object' || Array.isArray(s)) { add('FAIL', r.id, `${r.message} — ${f} nesne değil`, 'mcp.json'); continue; }
+            const t = s.type;
+            if (t === 'stdio') {
+              for (const k of Object.keys(s)) if (!['type', 'command', 'args', 'env', 'cwd', 'extensions'].includes(k)) add('FAIL', r.id, `${r.message} — ${f} stdio kapalı alan dışı: '${k}'`, 'mcp.json');
+              if (!String(s.command ?? '').trim()) add('FAIL', r.id, `${r.message} — ${f} command eksik`, 'mcp.json');
+              if (s.args !== undefined && (!Array.isArray(s.args) || s.args.some((a) => typeof a !== 'string'))) add('FAIL', r.id, `${r.message} — ${f} args string dizisi değil`, 'mcp.json');
+              if (s.env !== undefined) {
+                if (!s.env || typeof s.env !== 'object' || Array.isArray(s.env)) add('FAIL', r.id, `${r.message} — ${f} env nesne değil`, 'mcp.json');
+                else for (const [ek, ev] of Object.entries(s.env)) {
+                  if (ek === 'PLUGIN_ROOT' || ek === 'PLUGIN_DATA') add('FAIL', r.id, `${r.message} — ${f} env '${ek}' rezerve (istemci sağlar)`, 'mcp.json');
+                  else if (typeof ev !== 'string') add('FAIL', r.id, `${r.message} — ${f} env.${ek} string değil`, 'mcp.json');
+                }
+              }
+              if (s.cwd !== undefined && (typeof s.cwd !== 'string' || !CWD_RE.test(s.cwd))) add('FAIL', r.id, `${r.message} — ${f} cwd plugin-relative/PLUGIN_* olmalı: '${s.cwd}'`, 'mcp.json');
+            } else if (t === 'streamable-http' || t === 'sse') {
+              for (const k of Object.keys(s)) if (!['type', 'url', 'headers', 'extensions'].includes(k)) add('FAIL', r.id, `${r.message} — ${f} ${t} kapalı alan dışı: '${k}'`, 'mcp.json');
+              if (!String(s.url ?? '').trim()) add('FAIL', r.id, `${r.message} — ${f} url eksik`, 'mcp.json');
+            } else add('FAIL', r.id, `${r.message} — ${f} bilinmeyen type: '${t}'`, 'mcp.json');
+          }
+        }
+      }
+
+      const hj = path.join(root, 'hooks.json');
+      if (existsSync(hj)) {
+        const hk = j(hj);
+        if (hk && typeof hk === 'object' && !Array.isArray(hk)) {
+          const hv = specOf(hk, 'hooks.json', 'hooks');
+          if (manVer && hv && hv !== manVer) add('FAIL', r.id, `${r.message} — hooks.json spec sürümü (${hv}) plugin.json (${manVer}) ile aynı olmalı`, 'hooks.json');
+          const extraTop = Object.keys(hk).filter((k) => !['$schema', 'hooks'].includes(k));
+          for (const k of extraTop) add('FAIL', r.id, `${r.message} — hooks.json kapalı üst alan dışı: '${k}'`, 'hooks.json');
+          const events = hk.hooks;
+          if (!events || typeof events !== 'object' || Array.isArray(events)) add('FAIL', r.id, `${r.message} — hooks.json hooks nesne değil`, 'hooks.json');
+          else for (const [ev, list] of Object.entries(events)) {
+            if (!Array.isArray(list) || !list.length) { add('FAIL', r.id, `${r.message} — hooks.${ev} boş olmayan dizi olmalı`, 'hooks.json'); continue; }
+            for (const [i, h] of list.entries()) {
+              const f = `hooks.json → ${ev}[${i}]`;
+              if (!h || typeof h !== 'object' || Array.isArray(h)) { add('FAIL', r.id, `${r.message} — ${f} nesne değil`, 'hooks.json'); continue; }
+              for (const k of Object.keys(h)) if (!['command', 'args', 'extensions'].includes(k)) add('FAIL', r.id, `${r.message} — ${f} kapalı alan dışı: '${k}'`, 'hooks.json');
+              const cmd = String(h.command ?? '');
+              if (!cmd.trim()) add('FAIL', r.id, `${r.message} — ${f} command eksik`, 'hooks.json');
+              else if (/\s/.test(cmd)) add('WARN', r.id, `${r.message} — ${f} command tek token olmalı (shell string değil): '${cmd}'`, 'hooks.json');
+              if (h.args !== undefined && (!Array.isArray(h.args) || h.args.some((a) => typeof a !== 'string'))) add('FAIL', r.id, `${r.message} — ${f} args string dizisi değil`, 'hooks.json');
+            }
+          }
+        }
+      }
+    },
   };
 
   const ws = resolveWorkspace(root, env);

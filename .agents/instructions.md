@@ -3,3 +3,23 @@
 > Kullanıcı talimatlarının niyet kaydı. Ajan işe başlamadan önce her talimatı buraya yazar: söylenen, anlaşılan, plan ve bitti ölçütü (`keel.mjs instruction add`).
 > İş bitince kayda sonuç ve kanıt eklenir (`instruction done`). Commit ve CHANGELOG satırı kimliği (`T-YYYYMMDD-NN`) taşır.
 > Söylenen alanı kullanıcının sözünün niyet aktarımıdır (kelime kelime alıntı değil); sır, token, parola ve kişisel yol yazılmaz.
+
+## T-20261228-15 · açık
+
+- **Tarih:** 2026-12-28
+- **Söylenen:** skills pack ve PC genelinde SKILL.md Agent Skills uyumluluk duzeltmesi
+- **Anlaşılan:** bozuk YAML ve spec disi frontmatter duzeltilecek
+- **Plan:** her repoda tek dosya fix commit
+- **Bitti ölçütü:** frontmatterlar parse ediliyor ve commit'li
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin
+
+## T-20261228-16 · açık
+
+- **Tarih:** 2026-12-28
+- **Söylenen:** plugin skill vs her ne varsa standarda uygun olsun, standartlar değişebilir önlemi de al
+- **Anlaşılan:** keel plugin paketini Agent Plugins 1.1.0'a uydur; spec değişimini yakalayan kalıcı denetim ekle
+- **Plan:** plugin.json/mcp.json 1.1.0; verify'e plugin-spec handler + R39; ecosystem tarama ipucuna agent-plugins.org
+- **Bitti ölçütü:** verify --strict temiz, plugin-spec testleri yeşil, commit atılmış
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin

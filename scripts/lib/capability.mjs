@@ -53,7 +53,7 @@ export function ecosystemRow(root) {
   // Yama sürümü yeni özellik taşımaz: tarama ana.ara sürüm başına bir kez istenir.
   const minor = (x) => String(x ?? '').split('.').slice(0, 2).join('.');
   const ok = minor(last?.surum) === minor(v);
-  return { id: 'ekosistem', deger: last?.surum ?? '', durum: ok ? 'tamam' : 'onaysiz', not: ok ? '' : `${v} için ajan ekosistemi taranmamış (yeni standart, başlık, araç özelliği)`, duzelt: ok ? '' : 'güncel kaynaklardan ara, sonra node scripts/keel.mjs capability ecosystem --sources <url,url> --why "<ne bulundu, ne eklendi, ne ertelendi>"' };
+  return { id: 'ekosistem', deger: last?.surum ?? '', durum: ok ? 'tamam' : 'onaysiz', not: ok ? '' : `${v} için ajan ekosistemi taranmamış (yeni standart, başlık, araç özelliği)`, duzelt: ok ? '' : 'güncel kaynaklardan ara (agentskills.io/specification, agent-plugins.org/specification, modelcontextprotocol.io/specification, agents.md), sonra node scripts/keel.mjs capability ecosystem --sources <url,url> --why "<ne bulundu, ne eklendi, ne ertelendi>"' };
 }
 
 // Kararı yeniden açan kanıtlar: projede ölçülen izler. Karar verilirken görülen izler kayda yazılır;
