@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 95,
+  "queueLastId": 96,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -959,7 +959,14 @@
       "id": "Q-095",
       "type": "queue",
       "title": "chatHooks ayari olu: setup yaziyor ama hicbir kod okumuyor; kapaliysa sohbet hook'lari kurulmamali/kaldirilmali",
-      "status": "active",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-096",
+      "type": "queue",
+      "title": "adopt/upgrade 0.34.0 projesinde uretilen AGENTS.md/CHANGELOG bozuk cikti: cozulmemis PS degiskenleri ($stackDisplay, $topDirsLine) ve U+0007 zil karakteri (\\a kacisi) literal kaldi; R32 yakaladi, elle duzeltildi — template/fill tarafinda eski cevaplarda kacis ve degisken sanitizasyonu denetlenmeli",
+      "status": "queued",
       "path": ".agents/queue.md"
     },
     {
