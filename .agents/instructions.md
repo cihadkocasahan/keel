@@ -33,7 +33,7 @@
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** devin
 
-## T-20261228-05 · açık
+## T-20261228-05 · bitti
 
 - **Tarih:** 2026-12-28
 - **Söylenen:** Q-086: ise gore hareket tarzi (rol) tanimlari, agent new --role, coklu runtime alt ajan dosyasi, birlesik is panosu ve keel version komutu
@@ -42,3 +42,5 @@
 - **Bitti ölçütü:** npm test yesil; agent new --role rol bolumunu enjekte eder; board tek komutta durum gorunumu verir; verify 0 FAIL
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** devin
+- **Sonuç:** 5 rol sozlesmesi (.agents/roles/), agent new --role + 4 runtime dosya uretimi (claude-code/devin/kiro/antigravity; codex kayit-only), board birlesik gorunum, version/--version komutu; adaptörler gercek mekanizmalarla guncel
+- **Kanıt:** commit 0020bba; tests/agent-roles.test.mjs 5/5; verify --strict 0 FAIL; INDEX guncel; github/develop push'lu

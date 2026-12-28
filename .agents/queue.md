@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-086 Rol bazli alt ajan hareket tarzilari (workflow-runner, spec-yazari, planlayici vb.) + agent new'a rol destegi + coklu runtime ajan dosyasi (claude-code disinda) + birlesik is takip gorunumu · eklendi 2026-12-28 · başladı 2026-12-28 · not: mevcut: mail.jsonl, handoff, workflow.mjs inspect/follow, modplan, agent new (yalniz claude-code); eksik: rol stili sozlesmesi ve runtime eslemesi; ayrica `keel version`/`--version` komutu yok — ekle (surum bilgisi yardimda gorunuyor ama dogrudan komut talep edildi)
 
 ## Sırada
 
@@ -21,3 +20,4 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-086 Rol bazli alt ajan hareket tarzilari (workflow-runner, spec-yazari, planlayici vb.) + agent new'a rol destegi + coklu runtime ajan dosyasi (claude-code disinda) + birlesik is takip gorunumu · eklendi 2026-12-28 · bitti 2026-12-28 · not: commit 0020bba; roles+agent new --role+coklu runtime+board+version; verify 0 FAIL; hedefli suitler yesil; tam suit CI'da
