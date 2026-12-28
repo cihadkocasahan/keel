@@ -323,3 +323,21 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ajan:** devin
 - **Ne:** Thin/attached künye çözümü → cardFileFor/cardFor (keel.json / stateRoot) ve stateFileFor/stateRootFor (.agents/*) tek nokta; step check profili thin|attached kabul eder
 - **Kapsam:** harness
+
+## 2026-12-28T06:11:10 — v0.59.1 sürümü
+
+<!-- karar:K-038 class:kullanici -->
+- **Tarih:** 2026-12-28T06:11:10
+- **Sınıf:** kullanıcı onayı
+- **Ajan:** devin
+- **Ne:** v0.59.1 sürümü
+- **Kapsam:** surum/v0.59.1
+
+## 2026-12-28T06:11:10 — onay: v0.59.1 sürümü
+
+<!-- onay:K-039 by:Cihad Kocaşahan for:K-038 -->
+- **Tarih:** 2026-12-28T06:11:10
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.59.1 sürümü
+- **Kapsam:** surum/v0.59.1
+- **Onaylayan:** Cihad Kocaşahan

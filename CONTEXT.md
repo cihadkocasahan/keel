@@ -75,5 +75,5 @@
 
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
-Harness CLI, Domain Pack, `export`/`import`, `setup`, `chat hook --bg` ve otomatik istemci tespiti `develop`'ta tamamlandı ve makinede global kurulu; sıradaki adım: Docker/Gitea açılınca 20 proje + `keel` push'u ve kullanıcı onayıyla `v0.58.0` (veya `npm publish`).
+Thin/attached profil düzeltmeleri (Q-082–Q-085) `develop`'ta, `github/develop` güncel (`a75fbf8`+), global `keel-kit` `release:local` ile taze. **v0.59.1 onaylandı** (K-039, Cihad Kocaşahan). Restart sonrası kalan: (1) `npm test` tam süit yeşil + CI koşusu bekle, (2) `node scripts/keel.mjs linux -- npm test` — Docker restart'ta açılırsa; açılmazsa `--evidence "…; linux: Docker yok, CI <koşu>"`, (3) `sprint open 018` + `sprint close 018 --tag v0.59.1 --evidence "CI: <koşu>; yükseltme: <deneme>; inceleme: subagent df7e4871 güvenli + session.mjs mkdir düzeltmesi; linux: …"`, (4) `release:local` + `git push github master develop`. Sonra Q-086 (rol bazlı alt ajan stilleri) tasarımı. `origin` (Gitea localhost:3000) kapalı — açılınca `git push origin develop` (~40 commit geride).
 <!-- @end -->
