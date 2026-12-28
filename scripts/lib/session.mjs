@@ -613,7 +613,7 @@ function remoteCommand(coord, o, log) {
     writeCard(name);
     writeSessions(coord, fetchRegistry(remote).sessions);
     log(`[session] uzak dal modu acik: ${name}. Oturum kaydi ${REGISTRY_REF} basvurusunda; oturum dallari feature/... olarak gonderilir.`);
-    log('[session] agent.config.json degisti: commit edip gonderin ki diger klonlar da bu modda calissin.');
+    log('[session] künye değişti: commit edip gönderin ki diğer klonlar da bu modda çalışsın.');
     return 0;
   }
   if (mode === 'off') {
@@ -621,7 +621,7 @@ function remoteCommand(coord, o, log) {
     const mine = readSessions(coord).filter((s) => s.status === 'active' && localSession(s, coord));
     if (mine.length) throw fail(`Bu klonda aktif oturum var (${mine.map((s) => s.id).join(', ')}); önce kapatın ya da teslim edin.`);
     writeCard('');
-    log('[session] uzak dal modu kapandi. Uzaktaki kayit ve dallar silinmedi; agent.config.json degisikligini commit edin.');
+    log('[session] uzak dal modu kapandı. Uzaktaki kayıt ve dallar silinmedi; künye değişikliğini commit edin.');
     return 0;
   }
   throw fail('session remote: on [--remote <ad>] | off | status', 2);
@@ -719,7 +719,7 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
   if (o.stage && !STAGES.includes(o.stage)) throw fail(`session: --stage şunlardan biri olmalı: ${STAGES.join(', ')}`, 2);
   if (!existsSync(root)) throw fail(`Proje klasörü yok: ${root}`);
   const coord = coordRoot(root);
-  mkdirSync(path.join(coord, '.agents/logs'), { recursive: true });
+  mkdirSync(path.join(stateRootFor(coord), '.agents/logs'), { recursive: true });
   if (action === 'remote') return remoteCommand(coord, o, log);
   if (['send', 'inbox', 'reply', 'ask'].includes(action)) return mailCommand(coord, action, o, log);
   const remote = remoteOf(coord);
