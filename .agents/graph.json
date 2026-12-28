@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 92,
+  "queueLastId": 93,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -939,6 +939,13 @@
       "type": "queue",
       "title": "thin/attached projelerde paket skill kapisi proje skills/ yerine motor skills/ kontrol etmeli",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-093",
+      "type": "queue",
+      "title": "attach idempotent degil: thin manifest alanlarini (skillPacks, mode, sdlc, strictHooks) yeniden attach'te dusuruyor",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {

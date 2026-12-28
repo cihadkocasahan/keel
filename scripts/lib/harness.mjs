@@ -363,7 +363,7 @@ export function removeThinHooks(projectRoot, { dryRun = false } = {}) {
 // keel.mjs biçimleri ve çıplak `keel` hook'ları da aynı hedefe çekilir (idempotent).
 const THIN_HIDDEN_REL = '.agents/keel-hidden.py';
 function normalizeAgentHookFiles(projectRoot, { dryRun = false } = {}) {
-  const hookFiles = [['.claude/settings.json', true], ['.devin/hooks.v1.json', false]]
+  const hookFiles = [['.claude/settings.json', true], ['.codex/hooks.json', true], ['.devin/hooks.v1.json', false]]
     .filter(([rel]) => existsSync(path.join(projectRoot, rel)));
   if (!hookFiles.length) return; // hook dosyası yoksa projeye hiçbir şey yazma (thin/attached sıfır iz)
   const hiddenOk = pythonwAvailable();
@@ -602,7 +602,10 @@ export function attachProject({
   // sıfır-izdir: kullanıcının hook dosyalarına bile dokunulmaz.
   if (mode === 'thin') normalizeAgentHookFiles(root, { dryRun });
 
+  // Yeniden attach mevcut ince manifestin alanlarını korur (secimler, mode, skillPacks,
+  // sdlc, strictHooks, pack): yalnız açıkça verilenler ya da hesaplananlar üzerine yazılır.
   const manifest = {
+    ...(existingThin ?? {}),
     schema: 1,
     kind: 'project',
     profile: mode,
@@ -611,16 +614,20 @@ export function attachProject({
     slug: slugify(resolvedName) || id,
     keelVersion: `^${keelVer}`,
     vcs: resolvedVcs,
-    ...(pack ? { pack: packMeta.id, ...(packRoot !== path.join(ENGINE_ROOT, 'packs', packMeta.id) && packRoot !== path.join(stateHome(env), 'packs', packMeta.id) ? { packPath: packRoot } : {}) } : {}),
+    ...(pack ? { pack: packMeta.id } : {}),
     stack: resolvedStack,
     ...(resolvedVcs === 'git' ? { branchStrategy: resolvedBranch } : {}),
     ...(legacyCard?.mode ? { mode: legacyCard.mode } : {}),
     ...(Array.isArray(legacyCard?.skillPacks) ? { skillPacks: legacyCard.skillPacks } : {}),
     ...(strictHooks ? { strictHooks: true } : {}),
-    sdlc: legacyCard?.sdlc ?? { enforce: resolvedVcs === 'git', since: now },
+    sdlc: legacyCard?.sdlc ?? existingThin?.sdlc ?? { enforce: resolvedVcs === 'git', since: now },
     attachedAt: existingThin?.attachedAt || now,
     updatedAt: now,
   };
+  if (pack) {
+    if (packRoot !== path.join(ENGINE_ROOT, 'packs', packMeta.id) && packRoot !== path.join(stateHome(env), 'packs', packMeta.id)) manifest.packPath = packRoot;
+    else delete manifest.packPath;
+  }
 
   const written = [];
   if (!dryRun) {

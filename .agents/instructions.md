@@ -110,3 +110,13 @@
 - **Ajan:** devin
 - **Sonuç:** step.mjs managed modda skill kökünü motor köküne çeviriyor; pilot thin projenin paket kapıları temizlendi
 - **Kanıt:** commit 2035455; step.test 10/10; pilot step check 3 eksik (hepsi insan/oturum)
+
+## T-20261228-11 · açık
+
+- **Tarih:** 2026-12-28
+- **Söylenen:** attach idempotent degil; codex hook dosyalari normalize edilmiyor
+- **Anlaşılan:** yeniden attach thin manifest alanlarini (secimler, skillPacks, sdlc, strictHooks, pack) dusuruyor; normalizeAgentHookFiles .codex/hooks.json'i kapsamiyor
+- **Plan:** manifest'i existingThin uzerine kur; codex hooks dosyasini hookFiles listesine ekle; test ekle
+- **Bitti ölçütü:** harness.test re-attach senaryosu yesil, pilot projede alanlar korunuyor
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin

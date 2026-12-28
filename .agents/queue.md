@@ -3,11 +3,12 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/keel.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 92 -->
+<!-- queue:last-id 93 -->
 
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
+- [P1] Q-093 attach idempotent degil: thin manifest alanlarini (skillPacks, mode, sdlc, strictHooks) yeniden attach'te dusuruyor · eklendi 2026-12-28 · başladı 2026-12-28
 
 ## Sırada
 

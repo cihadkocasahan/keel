@@ -163,4 +163,38 @@ describe('Keel Harness (thin & attached)', () => {
     assert.match(iList.stdout, /korunacak/);
     assert.doesNotMatch(iList.stdout, /henüz yok/);
   });
+
+  it('re-attach is idempotent: preserves thin manifest fields and normalizes codex hooks', () => {
+    const proj = path.join(tmpRoot, 'reattach-app');
+    initGitRepo(proj);
+    const att = runKeel(['attach', proj, '--name', 'Reattach App', '--json']);
+    assert.equal(att.status, 0, att.stderr + att.stdout);
+
+    // Kayıtları ve seçimleri taklit et (packs --add + step approve yerine doğrudan künyeye yaz)
+    const mf = path.join(proj, 'keel.json');
+    const card = JSON.parse(readFileSync(mf, 'utf8'));
+    card.skillPacks = ['base'];
+    card.secimler = { paketler: { deger: 'base', by: 'agent', at: '2026-01-01' } };
+    card.sdlc = { enforce: true, since: '2026-01-01T00:00:00.000Z', isBirimi: '2026-01-01T00:00:00.000Z' };
+    writeFileSync(mf, JSON.stringify(card, null, 2) + '\n', 'utf8');
+
+    // Bayat mutlak yollu codex hook dosyası
+    mkdirSync(path.join(proj, '.codex'), { recursive: true });
+    writeFileSync(path.join(proj, '.codex', 'hooks.json'), JSON.stringify({
+      hooks: { SessionStart: [{ matcher: '*', hooks: [{ type: 'command', command: 'pythonw "C:/Users/User/.agents/hooks/keel-hidden.py" open --hook' }] }] },
+    }), 'utf8');
+
+    const re = runKeel(['attach', proj, '--json']);
+    assert.equal(re.status, 0, re.stderr + re.stdout);
+
+    const after = JSON.parse(readFileSync(mf, 'utf8'));
+    assert.deepEqual(after.skillPacks, ['base'], 'skillPacks korunmalı');
+    assert.deepEqual(after.secimler, card.secimler, 'secimler korunmalı');
+    assert.equal(after.sdlc.since, '2026-01-01T00:00:00.000Z', 'sdlc zaman damgaları korunmalı');
+
+    const hooks = JSON.parse(readFileSync(path.join(proj, '.codex', 'hooks.json'), 'utf8'));
+    const cmd = hooks.hooks.SessionStart[0].hooks[0].command;
+    assert.match(cmd, /keel-hidden\.py" open --hook/, 'codex hook normalize edilmeli');
+    assert.doesNotMatch(cmd, /C:[\\/]/, 'mutlak yol kalmamalı');
+  });
 });
