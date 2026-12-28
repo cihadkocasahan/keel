@@ -6,7 +6,6 @@
       ".githooks/pre-commit": ".githooks/pre-commit",
       ".githooks/commit-msg": ".githooks/commit-msg",
       ".githooks/pre-push": ".githooks/pre-push",
-      ".agents/bin/kit.mjs": "scripts/kit.mjs",
       ".agents/bin/keel.mjs": "scripts/keel.mjs",
       ".agents/bin/lib/verify.mjs": "scripts/lib/verify.mjs",
       ".agents/bin/lib/skill-frontmatter.mjs": "scripts/lib/skill-frontmatter.mjs",
@@ -136,7 +135,14 @@
       ".agents/bin/lib/capabilities.mjs": "scripts/lib/capabilities.mjs",
       ".agents/bin/lib/repo-scan.mjs": "scripts/lib/repo-scan.mjs",
       ".agents/bin/lib/agent.mjs": "scripts/lib/agent.mjs",
-      ".agents/bin/lib/mail.mjs": "scripts/lib/mail.mjs"
+      ".agents/bin/lib/mail.mjs": "scripts/lib/mail.mjs",
+      ".agents/bin/lib/board.mjs": "scripts/lib/board.mjs",
+      ".agents/roles/workflow-runner.md": ".agents/roles/workflow-runner.md",
+      ".agents/roles/spec-writer.md": ".agents/roles/spec-writer.md",
+      ".agents/roles/plan-author.md": ".agents/roles/plan-author.md",
+      ".agents/roles/builder.md": ".agents/roles/builder.md",
+      ".agents/roles/reviewer.md": ".agents/roles/reviewer.md",
+      ".agents/bin/keel-hidden.py": "scripts/keel-hidden.py"
     },
     "packs": {
       "base": [
@@ -229,7 +235,7 @@
       "scripts/index.ps1": ".agents/bin/index.ps1",
       "scripts/link-skills.ps1": null,
       "scripts/link-skills.mjs": ".agents/bin/link-skills.mjs",
-      "scripts/kit.mjs": ".agents/bin/kit.mjs",
+      "scripts/kit.mjs": null,
       "scripts/lib/verify.mjs": ".agents/bin/lib/verify.mjs",
       "scripts/lib/open.mjs": ".agents/bin/lib/open.mjs",
       "scripts/lib/lock.mjs": ".agents/bin/lib/lock.mjs",
@@ -248,7 +254,11 @@
       "scripts/lib/karar.mjs": ".agents/bin/lib/decision.mjs",
       "scripts/lib/capabilities.mjs": ".agents/bin/lib/capabilities.mjs",
       "scripts/lib/kesif.mjs": ".agents/bin/lib/repo-scan.mjs",
-      "scripts/lib/agent.mjs": ".agents/bin/lib/agent.mjs"
+      "scripts/lib/agent.mjs": ".agents/bin/lib/agent.mjs",
+      ".agents/bin/kit.mjs": null
+    },
+    "rewriteOnly": {
+      ".agents/bin/kit.mjs": "scripts/kit.mjs"
     }
   },
   "full": {

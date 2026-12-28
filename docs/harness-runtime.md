@@ -70,9 +70,17 @@ keel attach <folder>
 # Zero-footprint: attached mode (not a single file is written to the target)
 keel attach <folder> --mode attached
 
-# List all attached workspaces / detach
+# Mode switch is first-class: id + stateRoot are preserved and the repo
+# footprint is converted to the target mode (thin→attached removes keel.json,
+# the AGENTS.md keel block, CONTEXT.md and agent-hook keel entries; the live
+# CONTEXT.md and docs/ are copied into stateRoot first). A dirty git tree is
+# refused unless --allow-dirty; a managed project is state-backed-up first
+# (~/.keel/backups/<timestamp>-<id>/, skip with --no-backup).
+keel attach <folder> --mode attached --allow-dirty
+
+# List all attached workspaces / detach (state backup taken first; --no-backup skips)
 keel workspaces
-keel detach <folder> [--purge-state]
+keel detach <folder> [--purge-state] [--no-backup]
 ```
 
 ### Flow B — Daily Agent Session
@@ -171,10 +179,10 @@ The end-to-end discovery, pack production and verification flow for a new busine
 # Interactive (with questions)
 keel setup
 
-# Parameterized (CI or one-command setup; chatHooks off by default, can be enabled on request)
+# Parameterized (CI or one-command setup; chat hooks are opt-in — off unless enabled)
 keel setup --default-mode thin --lang auto --committer-name "Full Name" --committer-email "name@example.com"
-keel setup --chat-hooks            # enable zero-wait chat dump recording in the background
-keel setup --no-chat-hooks         # turn it off later
+keel setup --chat-hooks            # opt in: zero-wait chat dump recording in the background
+keel setup --no-chat-hooks         # default; chat hooks (Stop/PreCompact/SessionEnd `sohbet|chat hook`) are stripped from agent hook files on the next reconcile/attach and never reinstalled; the SessionStart `open --hook` session hook is unaffected
 keel chat hook --bg                # 0ms detached call from the agent hook (Stop/PreCompact/SessionEnd)
 
 # Restore both settings and backup after a format

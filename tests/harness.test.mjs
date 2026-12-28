@@ -137,6 +137,14 @@ describe('Keel Harness (thin & attached)', () => {
     mkdirSync(path.join(proj, 'skills', 'custom-project-skill'), { recursive: true });
     writeFileSync(path.join(proj, 'skills', 'custom-project-skill', 'SKILL.md'), '---\nname: custom-project-skill\ndescription: Project specific skill\n---\n', 'utf8');
 
+    // Kart alanları ince manifest'e taşınmalı: brief (step tarif), secimler (onaylar), conformSkip (istisna)
+    const cardFile = path.join(proj, 'agent.config.json');
+    const card = JSON.parse(readFileSync(cardFile, 'utf8'));
+    card.brief = { goal: 'eski kart amacı', domain: 'test', done: ['taşındı'] };
+    card.secimler = { paket: { deger: 'rust', by: 'test', at: '2026-01-01' } };
+    card.conformSkip = ['release'];
+    writeFileSync(cardFile, JSON.stringify(card, null, 2));
+
     // Dry-run hiçbir şeyi bozmamalı
     const dry = runKeel(['attach', proj, '--migrate', '--dry-run', '--json']);
     assert.equal(dry.status, 0, dry.stderr + dry.stdout);
@@ -153,6 +161,11 @@ describe('Keel Harness (thin & attached)', () => {
     assert.ok(!existsSync(path.join(proj, '.githooks')), 'eski .githooks temizlenmeli');
     assert.ok(existsSync(path.join(proj, 'skills', 'custom-project-skill', 'SKILL.md')), 'projeye özel skill korunmalı');
 
+    const thinCard = JSON.parse(readFileSync(path.join(proj, 'keel.json'), 'utf8'));
+    assert.equal(thinCard.brief?.goal, 'eski kart amacı', 'brief taşınmalı');
+    assert.equal(thinCard.secimler?.paket?.deger, 'rust', 'secimler taşınmalı');
+    assert.deepEqual(thinCard.conformSkip, ['release'], 'conformSkip taşınmalı');
+
     // Taşınan queue & instruction okunabilmeli
     const qList = runKeel(['queue', 'list'], { cwd: proj });
     assert.equal(qList.status, 0, qList.stderr + qList.stdout);
@@ -162,5 +175,83 @@ describe('Keel Harness (thin & attached)', () => {
     assert.equal(iList.status, 0, iList.stderr + iList.stdout);
     assert.match(iList.stdout, /korunacak/);
     assert.doesNotMatch(iList.stdout, /henüz yok/);
+  });
+
+  it('re-attach is idempotent: preserves thin manifest fields and normalizes codex hooks', () => {
+    const proj = path.join(tmpRoot, 'reattach-app');
+    initGitRepo(proj);
+    const att = runKeel(['attach', proj, '--name', 'Reattach App', '--json']);
+    assert.equal(att.status, 0, att.stderr + att.stdout);
+
+    // Kayıtları ve seçimleri taklit et (packs --add + step approve yerine doğrudan künyeye yaz)
+    const mf = path.join(proj, 'keel.json');
+    const card = JSON.parse(readFileSync(mf, 'utf8'));
+    card.skillPacks = ['base'];
+    card.secimler = { paketler: { deger: 'base', by: 'agent', at: '2026-01-01' } };
+    card.sdlc = { enforce: true, since: '2026-01-01T00:00:00.000Z', isBirimi: '2026-01-01T00:00:00.000Z' };
+    writeFileSync(mf, JSON.stringify(card, null, 2) + '\n', 'utf8');
+
+    // Bayat mutlak yollu codex hook dosyası
+    mkdirSync(path.join(proj, '.codex'), { recursive: true });
+    writeFileSync(path.join(proj, '.codex', 'hooks.json'), JSON.stringify({
+      hooks: { SessionStart: [{ matcher: '*', hooks: [{ type: 'command', command: 'pythonw "C:/Users/User/.agents/hooks/keel-hidden.py" open --hook' }] }] },
+    }), 'utf8');
+
+    const re = runKeel(['attach', proj, '--allow-dirty', '--json']);
+    assert.equal(re.status, 0, re.stderr + re.stdout);
+
+    const after = JSON.parse(readFileSync(mf, 'utf8'));
+    assert.deepEqual(after.skillPacks, ['base'], 'skillPacks korunmalı');
+    assert.deepEqual(after.secimler, card.secimler, 'secimler korunmalı');
+    assert.equal(after.sdlc.since, '2026-01-01T00:00:00.000Z', 'sdlc zaman damgaları korunmalı');
+
+    const hooks = JSON.parse(readFileSync(path.join(proj, '.codex', 'hooks.json'), 'utf8'));
+    const cmd = hooks.hooks.SessionStart[0].hooks[0].command;
+    assert.match(cmd, /keel-hidden\.py" open --hook|keel open --hook/, 'codex hook normalize edilmeli (pythonw varsa gizli sarmalayıcı, yoksa keel)');
+    assert.doesNotMatch(cmd, /C:[\\/]/, 'mutlak yol kalmamalı');
+  });
+
+  it('mode transition thin↔attached: id+state preserved, repo footprint follows target mode, dirty gate enforced', () => {
+    const proj = path.join(tmpRoot, 'mode-switch');
+    initGitRepo(proj);
+    const att = runKeel(['attach', proj, '--name', 'Mode Switch', '--json']);
+    assert.equal(att.status, 0, att.stderr + att.stdout);
+    const info = JSON.parse(att.stdout);
+    const qAdd = runKeel(['queue', 'add', 'korunacak iş', '--p', 'P1'], { cwd: proj });
+    assert.equal(qAdd.status, 0, qAdd.stderr + qAdd.stdout);
+
+    // thin ayak izi commit'sizken geçiş reddedilir (dirty gate)
+    const blocked = runKeel(['attach', proj, '--mode', 'attached', '--json']);
+    assert.equal(blocked.status, 2, blocked.stdout);
+    assert.match(blocked.stderr + blocked.stdout, /kirli/);
+
+    const toAtt = runKeel(['attach', proj, '--mode', 'attached', '--allow-dirty', '--json']);
+    assert.equal(toAtt.status, 0, toAtt.stderr + toAtt.stdout);
+    const info2 = JSON.parse(toAtt.stdout);
+    assert.equal(info2.id, info.id, 'id korunmalı');
+    assert.equal(info2.mode, 'attached');
+    assert.equal(info2.transitionedFrom, 'thin');
+    assert.ok(!existsSync(path.join(proj, 'keel.json')), 'keel.json silinmeli');
+    assert.ok(!existsSync(path.join(proj, 'CONTEXT.md')), 'CONTEXT.md stateRoot\'a taşınıp repodan silinmeli');
+    assert.ok(!existsSync(path.join(proj, 'AGENTS.md')), 'sadece keel bloğu vardı — dosya silinmeli');
+    assert.ok(existsSync(path.join(info.stateRoot, 'CONTEXT.md')), 'CONTEXT stateRoot\'ta olmalı');
+
+    // state korundu: queue okunuyor
+    const q = runKeel(['queue', 'list'], { cwd: proj });
+    assert.equal(q.status, 0, q.stderr + q.stdout);
+    assert.match(q.stdout, /korunacak iş/);
+
+    // attached→thin dönüşü: aynı id, ayak izi geri gelir, state yine korunur
+    const toThin = runKeel(['attach', proj, '--mode', 'thin', '--allow-dirty', '--json']);
+    assert.equal(toThin.status, 0, toThin.stderr + toThin.stdout);
+    const info3 = JSON.parse(toThin.stdout);
+    assert.equal(info3.id, info.id, 'dönüşte de id korunmalı');
+    assert.equal(info3.transitionedFrom, 'attached');
+    assert.ok(existsSync(path.join(proj, 'keel.json')));
+    assert.ok(existsSync(path.join(proj, 'CONTEXT.md')));
+    assert.ok(existsSync(path.join(proj, 'AGENTS.md')));
+    const q2 = runKeel(['queue', 'list'], { cwd: proj });
+    assert.equal(q2.status, 0, q2.stderr + q2.stdout);
+    assert.match(q2.stdout, /korunacak iş/);
   });
 });

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { sprintGates, sprintNo } from '../scripts/lib/sprint.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const keelCli = path.join(keel, 'scripts/kit.mjs');
+const keelCli = path.join(keel, 'scripts/keel.mjs');
 const node = (cli, args, cwd) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', cwd });
 const git = (cwd, args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
 const out = (r) => r.stdout + r.stderr;
@@ -43,6 +43,7 @@ const tags = (root) => git(root, ['tag']).stdout.split('\n').filter(Boolean);
 const state = (root) => JSON.parse(readFileSync(path.join(root, '.agents/sprints.json'), 'utf8'));
 const isAncestor = (root, a, b) => git(root, ['merge-base', '--is-ancestor', a, b]).status === 0;
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('sprint numarası ve kapı ayrıştırma', () => {
   assert.equal(sprintNo('1'), '001');
   assert.equal(sprintNo('S12'), '012');

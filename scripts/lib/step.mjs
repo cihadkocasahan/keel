@@ -36,7 +36,7 @@ import { loadLedger, openEntries, unrecordedWork } from './instruction.mjs';
 import { beforeSince, binRel, findKeel, isKeelRoot, isoLocal } from './util.mjs';
 import { workPath } from './workspace.mjs';
 import { canonSub } from './aliases.mjs';
-import { cardFileFor, cardFor, stateFileFor } from './harness.mjs';
+import { cardFileFor, cardFor, isManagedMode, stateFileFor } from './harness.mjs';
 
 const OPEN_HOURS = 24;
 const WORKFLOW = '.agents/project-workflow.json';
@@ -161,9 +161,11 @@ export function choices(root, { keelRoot = null } = {}) {
     const detected = detectPacks(root, { stack: card.stack, profile: projectProfile(root) }).filter((p) => !list.includes(p) && !skipped.includes(p));
     add('paketler', list.join('+'), { bad: unknown.length ? `tanımsız paket: ${unknown.join(', ')}` : '', unapplied: detected.length ? `algılanan ama seçilmeyen paket: ${detected.join(', ')}` : '', fix: detected.length ? `${bin} packs --add ${detected.join(',')} ya da --remove ${detected.join(',')}` : `${bin} packs` });
     const payload = keel ? json(path.join(keel, 'payload/payload.json')) : null;
+    // thin/attached kipinde paket skill'leri projeye yazılmaz; ajan motorun (keel) skills/ dizininden okur (open.mjs).
+    const skillRoot = isManagedMode(card.profile) && keel ? keel : root;
     for (const p of payload ? list.filter((x) => PACKS.includes(x)) : []) {
-      const lost = packSkills(payload, [p]).filter((s) => !existsSync(path.join(root, 'skills', s, 'SKILL.md')));
-      part(`paket.${p}`, p, !lost.length, `skill dosyası yok: ${lost.join(', ')}`, `${bin} upgrade`);
+      const lost = packSkills(payload, [p]).filter((s) => !existsSync(path.join(skillRoot, 'skills', s, 'SKILL.md')));
+      part(`paket.${p}`, p, !lost.length, `skill dosyası yok: ${lost.join(', ')}`, isManagedMode(card.profile) ? 'keel update (motor skills eksik)' : `${bin} upgrade`);
     }
   }
 

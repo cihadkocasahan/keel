@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chatLevel, ensureChatHooks, ensureSessionHook, toolSurfaces, TOOLS } from '../scripts/lib/tools.mjs';
+import { pythonwAvailable } from '../scripts/lib/util.mjs';
 import { planUpgrade, upgradeProject } from '../scripts/lib/upgrade.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,10 +20,21 @@ async function withTmp(fn) {
   try { return await fn(tmp); } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 function initLite(root) {
-  const r = spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), 'init', 'Arac', '--path', root, '--non-interactive'], { cwd: keel, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [path.join(keel, 'scripts/keel.mjs'), 'init', 'Arac', '--path', root, '--non-interactive'], { cwd: keel, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 }
 
+// chatHooks opt-in'dir: kurulum bekleyen testler ayarı açıkça açar.
+function chatOn(dir) {
+  const stateDir = path.join(dir, 'state');
+  mkdirSync(stateDir, { recursive: true });
+  writeFileSync(path.join(stateDir, 'settings.json'), JSON.stringify({ chatHooks: true }), 'utf8');
+  const prev = process.env.KEEL_STATE_DIR;
+  process.env.KEEL_STATE_DIR = stateDir;
+  return () => { if (prev === undefined) delete process.env.KEEL_STATE_DIR; else process.env.KEEL_STATE_DIR = prev; };
+}
+
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('lite kurulum skill köprülerini ve Claude Code / Codex oturum hook\'unu kurar, köprüler git dışı', () => withTmp((tmp) => {
   const root = path.join(tmp, 'p');
   initLite(root);
@@ -30,8 +42,10 @@ test('lite kurulum skill köprülerini ve Claude Code / Codex oturum hook\'unu k
     assert.ok(lstatSync(path.join(root, b)).isSymbolicLink(), b);
     assert.equal(realpathSync(path.join(root, b)), realpathSync(path.join(root, 'skills')));
   }
-  assert.deepEqual(hookCmds(path.join(root, '.claude/settings.json')), ['node .agents/bin/keel.mjs open --hook']);
-  assert.deepEqual(hookCmds(path.join(root, '.codex/hooks.json')), ['node .agents/bin/keel.mjs open --hook']);
+  // pythonw varsa hook'lar .agents/bin/keel-hidden.py sarmalayıcısıyla kurulur (konsol flash yok).
+  const openCmd = pythonwAvailable() ? 'pythonw ".agents/bin/keel-hidden.py" open --hook' : 'node .agents/bin/keel.mjs open --hook';
+  assert.deepEqual(hookCmds(path.join(root, '.claude/settings.json')), [openCmd]);
+  assert.deepEqual(hookCmds(path.join(root, '.codex/hooks.json')), [openCmd]);
   const gi = readFileSync(path.join(root, '.gitignore'), 'utf8');
   for (const b of ['/.claude/skills', '/.agents/skills', '/.kiro/skills']) assert.ok(gi.includes(b), b);
   const hook = spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), 'open', '--hook'], { cwd: root, encoding: 'utf8' });
@@ -80,6 +94,8 @@ test('yükseltme silinen araç tanımlarını geri kurar ve planda gösterir', (
 }));
 
 test('sohbet hook\'ları: arka planda, bir kez kurulur, kullanıcının hook\'u kalır; olmayan hook otomatik sayılmaz', () => withTmp((root) => {
+  const restore = chatOn(root);
+  try {
   mkdirSync(path.join(root, '.claude'));
   const file = path.join(root, '.claude/settings.json');
   writeFileSync(file, JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: 'echo bitti' }] }] } }));
@@ -100,6 +116,49 @@ test('sohbet hook\'ları: arka planda, bir kez kurulur, kullanıcının hook\'u 
   assert.deepEqual(json(file).hooks.Stop.flatMap((g) => g.hooks.map((h) => h.command)), ['echo bitti', 'node "${CLAUDE_PROJECT_DIR}/scripts/keel.mjs" sohbet hook', 'echo iki'], 'yinelenen kalkar, kullanıcınınki kalır');
   assert.equal(ensureChatHooks(root, '.claude/settings.json'), null);
   assert.equal(chatLevel(root, 'kiro'), 'hatırlatmalı');
+  } finally { restore(); }
+}));
+
+test('chatHooks=false: kendi sohbet hook\'ları sökülür, yenisi kurulmaz', () => withTmp((tmp) => {
+  const stateDir = path.join(tmp, 'state');
+  mkdirSync(stateDir, { recursive: true });
+  writeFileSync(path.join(stateDir, 'settings.json'), JSON.stringify({ chatHooks: false }), 'utf8');
+  const prev = process.env.KEEL_STATE_DIR;
+  process.env.KEEL_STATE_DIR = stateDir;
+  try {
+    const root = path.join(tmp, 'p');
+    mkdirSync(path.join(root, '.claude'), { recursive: true });
+    const file = path.join(root, '.claude/settings.json');
+    writeFileSync(file, JSON.stringify({
+      hooks: {
+        Stop: [{ hooks: [{ type: 'command', command: 'node "${CLAUDE_PROJECT_DIR}/scripts/keel.mjs" sohbet hook' }, { type: 'command', command: 'echo bitti' }] }],
+        SessionEnd: [{ hooks: [{ type: 'command', command: 'pythonw ".agents/keel-hidden.py" chat hook --bg' }] }],
+      },
+    }));
+    const r = ensureChatHooks(root, '.claude/settings.json');
+    assert.ok(r, 'kendi hook\'ları sökülünce değişiklik bildirilir');
+    const data = json(file).hooks;
+    assert.deepEqual(data.Stop.flatMap((g) => g.hooks.map((h) => h.command)), ['echo bitti'], 'kullanıcının hook\'u kalır');
+    assert.equal(data.SessionEnd, undefined, 'SessionEnd sohbet hook\'u da sökülür');
+    assert.equal(ensureChatHooks(root, '.claude/settings.json'), null, 'ikinci kez değişiklik yok');
+  } finally { process.env.KEEL_STATE_DIR = prev; }
+}));
+
+test('devin sohbet hook\'u: yalnız SessionEnd kurulur, eski Stop kaydı temizlenir (konsol flash)', () => withTmp((root) => {
+  const restore = chatOn(root);
+  try {
+  const file = path.join(root, '.devin/hooks.v1.json');
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify({
+    Stop: [{ hooks: [{ type: 'command', command: 'node scripts/keel.mjs sohbet hook', timeout: 10 }] }],
+    SessionEnd: [{ hooks: [{ type: 'command', command: 'node scripts/keel.mjs sohbet hook', timeout: 10 }] }],
+  }));
+  assert.ok(ensureChatHooks(root, '.devin/hooks.v1.json'));
+  const data = json(file);
+  assert.equal(data.Stop, undefined, 'Stop hook\'u kaldırılır');
+  assert.equal(data.SessionEnd[0].hooks[0].command, 'node scripts/keel.mjs sohbet hook');
+  assert.equal(ensureChatHooks(root, '.devin/hooks.v1.json'), null);
+  } finally { restore(); }
 }));
 
 test('her adaptör sohbet kaydı düzeyini yazar ve kodla aynı düzeyi söyler', () => {

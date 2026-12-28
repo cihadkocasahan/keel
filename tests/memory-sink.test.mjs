@@ -15,6 +15,7 @@ function withTemp(fn) {
   return Promise.resolve(fn(dir)).finally(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 }
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('yerel not her zaman yazılır; MCP başarılıysa REST denenmez', () => withTemp(async (root) => {
   const lines = [];
   const calls = [];
@@ -55,7 +56,7 @@ test('addViaMcp: stdio sunucusu id 2 yanıtı verirse başarılı, hata verirse 
 }));
 
 test('keel.mjs memory-sink: CLI yerel notu yazar', () => withTemp((root) => {
-  const r = spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), 'memory-sink', '--root', root, '--message', 'cli notu'],
+  const r = spawnSync(process.execPath, [path.join(keel, 'scripts/keel.mjs'), 'memory-sink', '--root', root, '--message', 'cli notu'],
     { encoding: 'utf8', env: { ...process.env, APPDATA: '', MEM0_BASE_URL: '', MEM0_API_KEY: '' } });
   assert.equal(r.status, 0, r.stderr);
   assert.match(readFileSync(path.join(root, '.agentwork/memory/notes.jsonl'), 'utf8'), /"message":"cli notu"/);

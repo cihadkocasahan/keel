@@ -10,7 +10,7 @@ import { loadCapabilities, pendingSuggestions } from '../scripts/lib/capabilitie
 import { runAgentCli } from '../scripts/lib/agent.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = path.join(keel, 'scripts/kit.mjs');
+const cli = path.join(keel, 'scripts/keel.mjs');
 
 function withTemp(fn) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'keel-kesif-'));
@@ -27,6 +27,7 @@ const project = (root, { team = false, workflow = true } = {}) => {
   }));
 };
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('tarama: ekip yok + bağımsız inceleme → team önerisi, kanıtla', () => withTemp((root) => {
   project(root);
   const r = scanProject(root, { env: {} });
@@ -42,6 +43,15 @@ test('tarama: ekip tanımlıysa team önerisi yok; workflow yoksa da yok', () =>
   const bare = mkdtempSync(path.join(os.tmpdir(), 'keel-kesif-'));
   try { assert.equal(scanProject(bare, { env: {} }).suggestions.length, 0, 'kanıtsız dizin sessiz'); }
   finally { rmSync(bare, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+}));
+
+test('tarama: alt ajan önerisi rol sözleşmesiyle gelir (builder varsayılanı, Q-087)', () => withTemp((root) => {
+  project(root);
+  mkdirSync(path.join(root, '.claude', 'agents'), { recursive: true });
+  const a = scanProject(root, { env: {} }).suggestions.find((s) => s.kind === 'agent');
+  assert.ok(a, 'agent önerisi üretilmeli');
+  assert.match(a.cmd, /--role builder/);
+  assert.match(a.why, /roles\/builder\.md/);
 }));
 
 test('runKesif: capabilities + kuyruk önerisi yazar, ikinci tarama dedup', () => withTemp((root) => {

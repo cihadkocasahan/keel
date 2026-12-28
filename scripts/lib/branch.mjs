@@ -54,6 +54,13 @@ export function strategyFromAnswers(file) {
 
 export const git = (cwd, args) => spawnSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 export const isRepo = (root) => git(root, ['rev-parse', '--is-inside-work-tree']).stdout.trim() === 'true';
+// Git'te izlenmeyen dosyalar (alt dizin verilirse o kapsamda); repo değilse boş küme.
+export function untrackedFiles(root, subdir = '') {
+  const args = ['ls-files', '-o', '--exclude-standard', '--', ...(subdir ? [subdir] : [])];
+  const r = git(root, args);
+  if (r.status !== 0) return new Set();
+  return new Set(r.stdout.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => path.resolve(root, ...l.split('/'))));
+}
 // Yerel ya da origin üzerinde dal var mı (CI tam klonda yerel dal yalnız HEAD olabilir).
 export function hasBranch(root, name) {
   return git(root, ['rev-parse', '--verify', '--quiet', `refs/heads/${name}`]).status === 0

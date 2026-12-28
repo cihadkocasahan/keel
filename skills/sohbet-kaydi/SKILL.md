@@ -43,8 +43,8 @@ metadata:
 
 ## 4. Çıktılar
 <!-- @id:OUTPUTS @required:true -->
-- `docs/chats/` altında `<tarih>-<konu>-ozet.md` (git'te)
-- `.agentwork/chats/` altında `<tarih>-<konu>-dokum.md` (yalnız bu bilgisayarda; `agent.config.json` → `sohbet.dokum: "git"` ise özetin yanında)
+- `docs/chats/` altında `<tarih>-<konu>-ozet.md` (git'te); thin/attached projelerde repo ayak izi sıfır kalır, özet `.agentwork/chats/` altına (state) yazılır
+- `.agentwork/chats/` altında `<tarih>-<konu>-dokum.md` (yalnız bu bilgisayarda; `agent.config.json` → `sohbet.dokum: "git"` ise özetin yanında, `docs/chats/` altına)
 <!-- @end -->
 
 ## 5. Kontrol listesi

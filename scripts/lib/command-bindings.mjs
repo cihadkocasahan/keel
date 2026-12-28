@@ -39,6 +39,8 @@ export const BAGLAR = {
   toolbox: { skill: 'arac-disiplini', kapi: ['arac'] },
   capability: { skill: 'proje-tarifi', kapi: ['secim'] },
   agent: { skill: 'proje-tarifi', kapi: ['secim'] },
+  board: oku('queue, oturum, akış ve posta özetini okur'),
+  version: oku('yalnız sürümü basar'),
   recon: { skill: 'proje-tarifi', kapi: ['secim'], sessiz: true },
   packs: { skill: 'proje-tarifi', kapi: ['secim'], sessiz: true },
   mode: { skill: 'kesif-gorusmesi', kapi: ['secim'] },

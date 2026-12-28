@@ -1,6 +1,6 @@
 # Working Guide — from session open to close
 
-This guide explains how work progresses in a Keel-bound project and which steps cannot be skipped. In harness (`thin`/`attached`) mode commands run directly as global `keel …` and process records live under `~/.keel/workspaces/<id>/` (in legacy `lite`/`full` projects `node .agents/bin/keel.mjs …` or `node scripts/keel.mjs …` keep working). For the detailed 3-root architecture see `docs/harness-runtime.md` in the Keel repository.
+This guide explains how work progresses in a Keel-bound project and which steps cannot be skipped. In harness (`thin`/`attached`) mode commands run directly as global `keel …` and process records live under `~/.keel/workspaces/<id>/` (in legacy `lite`/`full` projects `node keel.mjs …` keeps working). For the detailed 3-root architecture see `docs/harness-runtime.md` in the Keel repository.
 
 ## One session
 
@@ -38,7 +38,7 @@ In new projects the gates are on (`agent.config.json` → `sdlc.enforce`). Full 
 | Shared branch (`master`, `develop`, `main`): not pushed while the remote has commits we lack, not deleted remotely. Personal branches are free. The project's own push step (e.g. Git LFS) runs in `.githooks/pre-push.local` (line endings must be LF) | pre-push | none |
 | Choices recorded and applied | close, release | `--allow-open "<reason>"` |
 
-In harness (`thin`/`attached`) projects a 3-line bridge that does not enter Git (`keel hook pre-commit`, `commit-msg`, `pre-push`) is installed under `.git/hooks/`; this way all projects' hooks instantly use the new version when global `keel-kit` is updated. In legacy `lite`/`full` projects the `.githooks/` scripts call the `.agents/bin/keel.mjs` copy inside the project and are refreshed by `keel upgrade`. Do not edit `.agents/bin` by hand — it breaks alignment.
+In harness (`thin`/`attached`) projects a 3-line bridge that does not enter Git (`keel hook pre-commit`, `commit-msg`, `pre-push`) is installed under `.git/hooks/`; this way all projects' hooks instantly use the new version when global `keel-kit` is updated. In legacy `lite`/`full` projects the `.githooks/` scripts call the `keel.mjs` copy inside the project and are refreshed by `keel upgrade`. Do not edit the project bin folder by hand — it breaks alignment.
 
 Reasons are written into the commit body and can be found later. Code cannot measure: that the agent understood correctly, that the doc is correct, that the test is sufficient, that the commit type was chosen correctly, that the approval really came from the user, that the reported CI result is correct. `git commit --no-verify` skips the hooks; such a commit is caught at close; it is not caught only if it was bound to a closed instruction.
 
@@ -91,6 +91,28 @@ keel.mjs capability add plugin <name> --source official --url https://… --vers
 `keel.mjs capability gap` shows in which area Keel offers no producer, audit, trial, transport or tool support, with the reason.
 
 An MCP server, plugin, hook or subagent found in the project but not recorded stops the close.
+
+## Thin project decision-record backlog
+
+A freshly attached thin project accumulates `keel step check` findings until its first close. Fleet scan 2026-12-28: 19 of 20 workspaces carry 12–22 findings each. **Fleet pass done 2026-12-28 (Q-092/Q-093 + batch):** every workspace is now at 0–6 findings; one workspace is fully clean. Two keel bugs were fixed along the way — the `paket.*` gate now checks the engine's `skills/` for thin/attached (Q-092), and `attach` is idempotent, preserving `secimler`/`skillPacks`/`sdlc`/`pack` and normalizing `.codex/hooks.json` (Q-093). Remaining findings are owner/session-bound only:
+
+| Finding | Clear with |
+|---|---|
+| Choices without a recorded decider (`profil`, `mod`, `kapilar`, `dal-stratejisi`, `paketler`) | `keel step approve <choice> --by agent\|user` |
+| ~19 undecided capability areas | `keel capability decide <areas> --value none --why "…" --by agent` |
+| Unregistered hooks in `.claude/settings.json` | `keel capability add hook <Event> --source .claude/settings.json --why "chat record" --by agent` |
+| Missing `mod.kapi.keel-verify` gate | `keel step apply` |
+| Detected-but-unselected packs | `keel packs --add <p>` / `--remove <p>` |
+| No opening report in 24h | `keel open --task "…"` (clears naturally) |
+| Unclosed previous session | `keel step takeover --note "…"` — needs judgment |
+| Missing project brief (`tarif`) | `proje-tarifi` skill — needs user answers |
+| Discovery questions (`kesif.*`) | `keel discover` — user decisions (release scope, store, platform order, permissions) |
+| Commits without instruction records | backfill `keel instruction add` |
+| Missing `master` branch | create per branch strategy |
+| Unfilled chat summary | `keel chat` flow at session close |
+| Pre-existing open instructions (`kapat`) | project session verifies outcome, then `instruction done`/`drop` — do not bulk-close without checking |
+
+Agent-decidable rows were cleared in one pass per project; `tarif`, `discover`, `takeover`, `kapat` and `sohbet` still need the project owner or a dedicated session.
 
 ## Closing a session
 
@@ -169,6 +191,8 @@ So the same mistake is not made twice, every lesson is written together with its
 
 This writing makes no model call, adds nothing to the chat, spends no token. The opening report states the level.
 
+On Windows, agent hosts spawn hook commands with a visible console, so every hook fire flashed a `cmd` window. When `pythonw` is on PATH, Keel writes hook commands through the `keel-hidden.py` launcher shipped next to `keel.mjs` (in `scripts/` for full projects, in the bin folder for lite): `pythonw` is a GUI-subsystem executable that forwards stdin/stdout and starts `node keel.mjs` with `CREATE_NO_WINDOW`, so hooks run with no window. Without `pythonw` the plain `node keel.mjs …` form is kept; the wrapper always exits 0 so a hook failure can never block a turn.
+
 Only the agent can write the summary. If new messages arrived after the summary, `close` and release stop: `keel.mjs chat new` shows unprocessed messages, the summary is updated, `keel.mjs chat processed` marks it.
 
 To turn reading off: `KEEL_SOHBET=0`.
@@ -187,3 +211,5 @@ If the repo is public to everyone, write `"paylasim": "public"` into the card. F
 - **Client detection:** `instruction add`, `decision add`, `lesson add` and `deliver` records automatically write the running client (`detectAgent`) into the `- **Ajan:** <client>` field.
 - **Non-software domains (`vcs: none`):** `keel pack init|verify|list` produces sector-specific Domain Packs (`packs/ops-generic/` is the built-in reference); instead of commit use `keel deliver --summary "…" --approved-by "…"`.
 - **Setup and backup:** `keel setup` (interactive/parameterized), `keel export --all` / single project and `keel import [--project <new-path>]`.
+- **Subagent roles:** `.agents/roles/<role>.md` holds reusable behavior contracts (spec-writer, plan-author, builder, reviewer, workflow-runner); `keel agent new "<name>" --role <role>` injects the contract into the generated agent file for claude-code, devin, kiro and antigravity runtimes (codex keeps a capability record only). `orchestration.md` maps work stages to suggested roles and `recon` proposes `--role` in its agent suggestion.
+- **Work board and version:** `keel board` prints one screen with the active/queued queue items, sessions, workflow summary and unread mail; `keel version` (or `--version`) prints the installed release.

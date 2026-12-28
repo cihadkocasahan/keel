@@ -103,9 +103,9 @@ test('eski adlar lib düzeyinde de çalışır; bilinmeyen alt komut 2 döner', 
   assert.match(lines.at(-1), /takeover.*pre-commit \| pre-push/);
 }));
 
-test('hook\'lar: geçici günlük süreç başına ayrıdır; araç hook\'ları iki sürümün de bildiği adı çağırır', () => {
+test('hook\'lar: geçici günlük süreç başına ayrıdır; chatHooks kapalıyken sohbet hook\'u kalmaz', () => {
   assert.match(read('.githooks/pre-commit'), /keel_verify_precommit\.\$\$\.log/);
-  for (const f of ['.claude/settings.json', '.codex/hooks.json']) assert.equal(read(f).match(/ sohbet hook"/g).length, 3, f);
+  for (const f of ['.claude/settings.json', '.codex/hooks.json']) assert.equal(read(f).match(/ sohbet hook"/g)?.length ?? 0, 0, f);
 });
 
 test('komut tablosu eski bayrağı tek başına okumaz: normalizeOpts onu yeni ada taşır, eski ad hep boştur', () => {

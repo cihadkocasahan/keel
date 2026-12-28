@@ -71,7 +71,7 @@ test('kapat: eksikte durur, düzelince kaldığı yerden sürer, yalnız yerel d
   Object.assign(ENV, { KEEL_SOHBET: '1', CLAUDE_CONFIG_DIR: path.join(tmp, 'claude') });
   const kayit = path.join(root, '.agentwork/kapat.json');
   const st = JSON.parse(readFileSync(kayit, 'utf8')); delete st.sohbetYok; writeFileSync(kayit, JSON.stringify(st));
-  assert.match(run('kapat').out, /\[DUR\] sohbet: özet yazılmamış/);
+  assert.match(run('kapat').out, /\[DUR\] sohbet: özet (yazılmamış|geride kaldı)/);
   const ozet = path.join(root, 'docs/chats/2026-12-23-test-a-ozet.md');
   writeFileSync(ozet, readFileSync(ozet, 'utf8').replaceAll('(doldurulacak)', 'yazıldı'));
   assert.equal(run('sohbet', 'islendi').rc, 0);

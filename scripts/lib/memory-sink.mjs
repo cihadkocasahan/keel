@@ -94,7 +94,7 @@ async function addViaRest(text, metadata, log) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Token ${key}` },
       // user_id eski adla kalır: mem0 kayıtları bu kimlikte (ADR 0032).
-      body: JSON.stringify({ messages: [{ role: 'user', content: text }], user_id: 'agent-env-setup', metadata }),
+      body: JSON.stringify({ messages: [{ role: 'user', content: text }], user_id: 'keel', metadata }),
       signal: AbortSignal.timeout(10000),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

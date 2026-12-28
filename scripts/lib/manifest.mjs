@@ -54,7 +54,9 @@ export function loadPayload(keelRoot) {
 // Hem / hem \ yazımı çevrilir: dokümanlarda PowerShell komutları ters bölüyle yazılır.
 export function pathRewrites(payload) {
   const pairs = [];
-  for (const [target, source] of Object.entries(payload.lite.files)) {
+  // rewriteOnly: projeye yazılmayan ama eski belge metinlerinde geçebilecek yol eşleşmeleri
+  // (kaldırılan kit.mjs shim'i gibi) — adopt/unlock hash tanıması için.
+  for (const [target, source] of Object.entries({ ...(payload.lite.rewriteOnly ?? {}), ...payload.lite.files })) {
     if (target === source) continue;
     pairs.push([source, target], [source.replace(/\//g, '\\'), target.replace(/\//g, '\\')]);
   }

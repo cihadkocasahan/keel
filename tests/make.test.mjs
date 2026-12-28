@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { team } from '../scripts/lib/team.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = path.join(keel, 'scripts/kit.mjs');
+const cli = path.join(keel, 'scripts/keel.mjs');
 const run = (args, cwd = keel) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', cwd });
 
 // Full proje Keel’in üreticilerini ve şablonlarını taşır; testler onun içinde üretir.
@@ -24,6 +24,7 @@ function withProject(fn) {
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('new-team üye tablosuyla, new-skill --team ekibe satır ekler', () => withProject((root) => {
   const t = run(['new-team', 'Teslim Ekibi', '--members', 'audit-triage,yok-skill', '--non-interactive', '--root', root]);
   assert.equal(t.status, 0, t.stdout + t.stderr);

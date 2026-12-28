@@ -10,10 +10,11 @@ import { fileURLToPath } from 'node:url';
 import { adoptProject, convertAgents } from '../scripts/lib/adopt.mjs';
 import { KEEL_BEGIN, KEEL_END, findBlock } from '../scripts/lib/block.mjs';
 import { readLock } from '../scripts/lib/lock.mjs';
+import { verify } from '../scripts/lib/verify.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fixture = path.join(keel, 'tests/fixtures/lite-0.34.0');
-const cli = (...a) => spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), ...a], { encoding: 'utf8' });
+const cli = (...a) => spawnSync(process.execPath, [path.join(keel, 'scripts/keel.mjs'), ...a], { encoding: 'utf8' });
 
 function withCopy(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-adopt-'));
@@ -35,6 +36,7 @@ function snapshot(root) {
   return out;
 }
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('fikstür: 0.34.0 lite proje adopt ile yeni düzene geçer, denetim temiz', () => withCopy(async (project) => {
   const { adopt, plan } = await adoptProject(keel, project, { git: false });
   assert.deepEqual(adopt.unknown, [], 'Keel’in geçmişindeki her kopya tanınır');
@@ -65,6 +67,19 @@ test('fikstür: 0.34.0 lite proje adopt ile yeni düzene geçer, denetim temiz',
   assert.equal(cli('adopt', project).status, 2, 'kilitli proje ikinci kez alınmaz');
   const again = JSON.parse(cli('upgrade', project, '--json').stdout);
   assert.deepEqual([again.actions, again.manual], [[], []], 'adopt sonrası proje güncel');
+}));
+
+// Q-096: eski kit'in here-string bozulması kontrol karakteri olmadan da görünebilir
+// (ör. profil nesnesinin $(@{...}) dökümü). R32 bu kalıbı da yakalamalı.
+test('üretilmiş dokümanda eski-kit değişken dökümü verify R32 ile yakalanır', () => withCopy(async (project) => {
+  const { adopt } = await adoptProject(keel, project, { git: false });
+  assert.ok(adopt.agents);
+  const agents = path.join(project, 'AGENTS.md');
+  writeFileSync(agents, readFileSync(agents, 'utf8') + '\n- **Tür:** $(@{primaryStack=generic; stacks=System.Object[]; projectKind=ops-infra}.projectKind)\n');
+  const res = verify(project);
+  const hit = res.findings.filter((f) => f.id === 'R32' && f.file === 'AGENTS.md');
+  assert.ok(hit.length >= 1, 'R32 bulgusu bekleniyor: ' + JSON.stringify(res.findings.filter((f) => f.id === 'R32')));
+  assert.match(hit[0].message, /açılmamış değişken: \$\(@\{/);
 }));
 
 test('elle değişen eski kopya tanınmaz, korunur ve manual satırı açar', () => withCopy(async (project) => {

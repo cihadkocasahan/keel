@@ -12,7 +12,7 @@ import { projectProfile } from '../scripts/lib/profile.mjs';
 import { inspect } from '../scripts/lib/project-workflow.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = path.join(keel, 'scripts/kit.mjs');
+const cli = path.join(keel, 'scripts/keel.mjs');
 const run = (args, cwd = keel) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', cwd });
 const git = (cwd, ...args) => spawnSync('git', ['-C', cwd, '-c', 'user.email=t@t', '-c', 'user.name=t', ...args], { encoding: 'utf8' });
 
@@ -21,6 +21,7 @@ function withTmp(fn) {
   try { return fn(tmp); } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('sync: künyeli proje upgrade ile, keel kopyası klasör kopyasıyla; dry-run fark varsa 2', () => withTmp((tmp) => {
   const lite = path.join(tmp, 'lite');
   const full = path.join(tmp, 'full');

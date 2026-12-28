@@ -10,7 +10,7 @@ import { chooseStrategy, checkBranches, normalizeStrategy, readStrategy } from '
 import { addMissingRules } from '../migrations/0.35.0.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const keelCli = path.join(keel, 'scripts/kit.mjs');
+const keelCli = path.join(keel, 'scripts/keel.mjs');
 const node = (cli, args, cwd) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', cwd });
 const git = (cwd, args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
 const branches = (root) => git(root, ['branch', '--format=%(refname:short)']).stdout.split('\n').filter(Boolean).sort();
@@ -26,6 +26,7 @@ const initLite = (root, extra = []) => {
 };
 const card = (root) => JSON.parse(readFileSync(path.join(root, 'agent.config.json'), 'utf8'));
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('strateji adları ve takma adlar; seçim sırası açık > cevap > önceki > varsayılan', () => withTmp((tmp) => {
   assert.equal(normalizeStrategy('R8'), 'develop-master');
   assert.equal(normalizeStrategy('trunk-based'), 'trunk');

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 86,
+  "queueLastId": 103,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -896,8 +896,134 @@
       "id": "Q-086",
       "type": "queue",
       "title": "Rol bazli alt ajan hareket tarzilari (workflow-runner, spec-yazari, planlayici vb.) + agent new'a rol destegi + coklu runtime ajan dosyasi (claude-code disinda) + birlesik is takip gorunumu",
-      "status": "queued",
+      "status": "done",
+      "path": ".agents/archive/v0.60.0/items.md"
+    },
+    {
+      "id": "Q-087",
+      "type": "queue",
+      "title": "Mod->rol eslemesi: orchestration.md'ye asama->onerirol tablosu + recon'a rol onerisi (Q-086 takip isi)",
+      "status": "done",
+      "path": ".agents/archive/v0.60.0/items.md"
+    },
+    {
+      "id": "Q-088",
+      "type": "queue",
+      "title": "ince: thin projelerde hook komutlari bare `keel` yaziyor — Windows'ta keel.cmd shim'i her hook ateslemesinde gorunur cmd penceresi acip kapatiyor (kullanici sikayeti). rewriteHookCmd node+keel.mjs yoluna cevrilmeli ya da platforma gore dogru bicim secilmeli; mutlak yol commit'lenen dosyaya sizmamali",
+      "status": "done",
+      "path": ".agents/archive/v0.60.0/items.md"
+    },
+    {
+      "id": "Q-089",
+      "type": "queue",
+      "title": "legacy agent-env-setup kalintilarini kaldir: configPath fallback, ~/.agent-env-setup, MARKERS/OURS regex, verify fallback, committer cift yazim, testler (tek makine, eski kurulum yok)",
+      "status": "done",
+      "path": ".agents/archive/v0.60.0/items.md"
+    },
+    {
+      "id": "Q-090",
+      "type": "queue",
+      "title": "penceresiz hook sarmalayicisi: pythonw+keel-hidden.py (stdin/stdout ileten, CREATE_NO_WINDOW) — keele gom, relative path ile commit'lenebilir hook komutu uret; pythonw yoksa node fallback",
+      "status": "done",
+      "path": ".agents/archive/v0.60.0/items.md"
+    },
+    {
+      "id": "Q-091",
+      "type": "queue",
+      "title": "repo inceltme: ps1 sadelestirme, compat shim temizligi (kit alias, kitVersion, env alias), migrations/archive triaj",
+      "status": "done",
+      "path": ".agents/archive/v0.60.0/items.md"
+    },
+    {
+      "id": "Q-092",
+      "type": "queue",
+      "title": "thin/attached projelerde paket skill kapisi proje skills/ yerine motor skills/ kontrol etmeli",
+      "status": "done",
+      "path": ".agents/archive/v0.60.0/items.md"
+    },
+    {
+      "id": "Q-093",
+      "type": "queue",
+      "title": "attach idempotent degil: thin manifest alanlarini (skillPacks, mode, sdlc, strictHooks) yeniden attach'te dusuruyor",
+      "status": "done",
+      "path": ".agents/archive/v0.60.0/items.md"
+    },
+    {
+      "id": "Q-094",
+      "type": "queue",
+      "title": "fleet karar-kaydi gecisi: 20 thin proje step check mekanik borc",
+      "status": "done",
+      "path": ".agents/archive/v0.60.0/items.md"
+    },
+    {
+      "id": "Q-095",
+      "type": "queue",
+      "title": "chatHooks ayari olu: setup yaziyor ama hicbir kod okumuyor; kapaliysa sohbet hook'lari kurulmamali/kaldirilmali",
+      "status": "done",
+      "path": ".agents/archive/v0.60.0/items.md"
+    },
+    {
+      "id": "Q-096",
+      "type": "queue",
+      "title": "adopt/upgrade 0.34.0 projesinde uretilen AGENTS.md/CHANGELOG bozuk cikti: cozulmemis PS degiskenleri ($stackDisplay, $topDirsLine) ve U+0007 zil karakteri (\\a kacisi) literal kaldi; R32 yakaladi, elle duzeltildi — template/fill tarafinda eski cevaplarda kacis ve degisken sanitizasyonu denetlenmeli",
+      "status": "done",
+      "path": ".agents/archive/v0.60.0/items.md"
+    },
+    {
+      "id": "Q-097",
+      "type": "queue",
+      "title": "chat export/hook'un yazdigi docs/chats/*-ozet.md iskeleti (doldurulacak TODO) git'te untracked iken verify R08 + chatProblems + close kapisini blokluyor; untracked ozet taslak sayilmali, commit'lenen TODO'lu özet bulgu kalmali",
+      "status": "done",
+      "path": ".agents/archive/v0.60.0/items.md"
+    },
+    {
+      "id": "Q-098",
+      "type": "queue",
+      "title": "spec disiplini — plan-author/spec-writer rollerine self-contained spec sablonu (hedef, degisiklik, kisitlar, duzenlenebilir dosyalar, kanit kriteri)",
+      "status": "done",
+      "path": ".agents/archive/v0.60.0/items.md"
+    },
+    {
+      "id": "Q-099",
+      "type": "queue",
+      "title": "alt ajan isci durum kaydi — dispatch benzeri JSONL + board yansimasi; suskunluk/timeout basari sayilmaz, kor-kor retry yok kurali workflow-runner'a",
+      "status": "done",
+      "path": ".agents/archive/v0.60.0/items.md"
+    },
+    {
+      "id": "Q-100",
+      "type": "queue",
+      "title": "lite→thin migrate kart alanlarini dusuruyor: brief/secimler/conformSkip keel.json'a tasinmali; ardindan 3 vendored lite urun thin'e cevrilir",
+      "status": "done",
+      "path": ".agents/archive/v0.60.0/items.md"
+    },
+    {
+      "id": "Q-101",
+      "type": "queue",
+      "title": "attach mod gecisi birinci sinif degil: thin↔attached ceviriminde id+state korunup repo ayak izi hedef kie cevrilmeli ya da net hata; attach oncesi keel.json/dirty kontrolu + detach/attach oncesi otomatik keel export yedegi (state korunuyor ama sigorta; kullanici geri donebilsin ya da tasidigi yerde import etsin); ayrica --migrate .agentwork/worktrees (nested git worktree) kopyasinda EPERM — atlaniyor ya da yeniden kuruluyor",
+      "status": "done",
+      "path": ".agents/archive/v0.60.0/items.md"
+    },
+    {
+      "id": "Q-102",
+      "type": "queue",
+      "title": "20 thin workspace attached'a cevrilir: her repoda detach + keel.json/.agents/keel-hidden.py/AGENTS.md keel blogu/hook izleri silinir + attach --mode attached --name <ayni ad> (id korunur, state tasinir) + tek commit; oncesinde Q-101 converter karari gerekebilir",
+      "status": "done",
+      "path": ".agents/archive/v0.60.0/items.md"
+    },
+    {
+      "id": "Q-103",
+      "type": "queue",
+      "title": "v0.60.0 release: onay kaydi + kanit + VERSION bump + tag",
+      "status": "active",
       "path": ".agents/queue.md"
+    },
+    {
+      "id": "SPEC-086-agent-roles",
+      "type": "spec",
+      "title": "Spec — Q-086 rol bazli alt ajan stilleri: .agents/roles sozlesmeleri, agent new --role, coklu runtime ajan dosyasi, board ve version komutlari",
+      "status": "open",
+      "path": "specs/086-agent-roles/spec.md"
     },
     {
       "id": "SPR-001",
@@ -1024,6 +1150,13 @@
       "title": "SPR-018 · v0.59.1 yamalı sürüm: thin/attached profil düzeltmeleri (Q-082–Q-085), oturum log dizini düzeltmesi ve yaşayan dokümanların İngilizce'ye çevrilmesi develop üzerinden master'a çıkar.",
       "status": "closed",
       "path": "docs/sprint-018.md"
+    },
+    {
+      "id": "SPR-019",
+      "type": "sprint",
+      "title": "SPR-018 · v0.59.1 yamalı sürüm: thin/attached profil düzeltmeleri (Q-082–Q-085), oturum log dizini düzeltmesi ve yaşayan dokümanların İngilizce'ye çevrilmesi develop üzerinden master'a çıkar.",
+      "status": "closed",
+      "path": "docs/sprint-019.md"
     }
   ],
   "edges": [
@@ -1813,6 +1946,31 @@
       "kind": "refs"
     },
     {
+      "from": "SPEC-086-agent-roles",
+      "to": "ADR-0012",
+      "kind": "refs"
+    },
+    {
+      "from": "SPEC-086-agent-roles",
+      "to": "ADR-0016",
+      "kind": "refs"
+    },
+    {
+      "from": "SPEC-086-agent-roles",
+      "to": "ADR-0033",
+      "kind": "refs"
+    },
+    {
+      "from": "SPEC-086-agent-roles",
+      "to": "ADR-0053",
+      "kind": "refs"
+    },
+    {
+      "from": "SPEC-086-agent-roles",
+      "to": "Q-086",
+      "kind": "refs"
+    },
+    {
       "from": "SPR-001",
       "to": "ADR-0025",
       "kind": "refs"
@@ -2389,6 +2547,66 @@
     },
     {
       "from": "SPR-018",
+      "to": "Q-085",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-019",
+      "to": "ADR-0037",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-019",
+      "to": "ADR-0039",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-019",
+      "to": "ADR-0041",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-019",
+      "to": "ADR-0053",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-019",
+      "to": "Q-082",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-019",
+      "to": "Q-082",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-019",
+      "to": "Q-083",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-019",
+      "to": "Q-083",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-019",
+      "to": "Q-084",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-019",
+      "to": "Q-084",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-019",
+      "to": "Q-085",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-019",
       "to": "Q-085",
       "kind": "scope"
     }

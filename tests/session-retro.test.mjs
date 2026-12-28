@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = (...args) => spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), ...args], { encoding: 'utf8' });
+const cli = (...args) => spawnSync(process.execPath, [path.join(keel, 'scripts/keel.mjs'), ...args], { encoding: 'utf8' });
 
 function withTemp(fn) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'keel-retro-'));
@@ -29,6 +29,7 @@ function fixture(root) {
   return { a, b, c };
 }
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('metrikler, açık devir, sıcak kapsam ve kural taslakları', () => withTemp((root) => {
   const { a } = fixture(root);
   const r = cli('session-retro', `--root=${root}`, '--json');

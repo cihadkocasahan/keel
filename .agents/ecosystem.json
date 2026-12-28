@@ -2,6 +2,16 @@
   "schema": 1,
   "taramalar": [
     {
+      "surum": "0.60.0",
+      "tarih": "2026-12-28",
+      "sonuc": "0.60.0 icin tarama: MCP stabil 2026-07-28 (stateless cekirdek, MRTR, header routing) — keel MCP adaptoru stdio salt-okunur oldugundan etkilenmiyor; AGENTS.md surumsuz acik format, degisiklik yok; Agent Skills spec guncel (name/description zorunlu, allowed-tools deneysel) — keel skill'leri uyumlu; yeni standart/ozellik eklenmedi",
+      "kaynaklar": [
+        "https://modelcontextprotocol.io/specification",
+        "https://agentskills.io/specification",
+        "https://agents.md/"
+      ]
+    },
+    {
       "surum": "0.59.0",
       "tarih": "2026-12-28",
       "sonuc": "0.59.0 icin mevcut standartlarla uyumluluk kontrol edildi: AGENTS.md hala surumsuz acik format (AAIF/ Linux Foundation, Technical Charter Eylul 2026), MCP stabil surum 2026-07-28 (sonraki revizyon 2027-03-30 hedefli); Keel'in MCP adaptoru iki el sikismasini da destekliyor, yeni standart/ozellik eklenmedi, agentskills spec degisikligi bu surumde gerektirmedi",

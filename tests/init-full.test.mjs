@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { buildManifest, sha256 } from '../scripts/lib/manifest.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = path.join(keel, 'scripts/kit.mjs');
+const cli = path.join(keel, 'scripts/keel.mjs');
 const run = (args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
 
 function withTmp(fn) {
@@ -18,6 +18,7 @@ function withTmp(fn) {
   try { return fn(tmp); } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('yeni full proje: keel dosyaları birebir, kilit full, künye full, denetim 0 FAIL', () => withTmp((tmp) => {
   const target = path.join(tmp, 'siparis');
   const r = run(['init', 'Sipariş Servisi', '--profile', 'full', '--path', target, '--non-interactive']);

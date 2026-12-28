@@ -5,30 +5,8 @@
       "hooks": [
         {
           "type": "command",
-          "command": "node scripts/keel.mjs open --hook",
+          "command": "pythonw \"scripts/keel-hidden.py\" open --hook",
           "timeout": 60
-        }
-      ]
-    }
-  ],
-  "Stop": [
-    {
-      "hooks": [
-        {
-          "type": "command",
-          "command": "node scripts/keel.mjs sohbet hook",
-          "timeout": 10
-        }
-      ]
-    }
-  ],
-  "SessionEnd": [
-    {
-      "hooks": [
-        {
-          "type": "command",
-          "command": "node scripts/keel.mjs sohbet hook",
-          "timeout": 10
         }
       ]
     }

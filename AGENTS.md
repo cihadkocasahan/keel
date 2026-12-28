@@ -115,6 +115,7 @@ agent.config.json      kimlik kartı: kind, keelVersion, şablonlar, init geçmi
   rules/skills.rules   skill türleri: component | capability (TSV)
   rules/terminology.md terim sözlüğü ve yasaklılar
   personas/            analyst · architect · builder · reviewer
+  roles/               alt ajan davranış sözleşmeleri (workflow-runner · spec-writer · plan-author · builder · reviewer; `agent new --role` enjekte eder)
   workflows/           lifecycle.md · orchestration.md (subagent/swarm/loop/oturum/doküman)
   schemas/             *.json — şablonun soru listesi ve çıktı yolu
 designer/              initiator katmanı: DESIGNER.md + briefs/ (şablon tasarımı)
@@ -122,7 +123,7 @@ templates/             *.md — üretilmiş anchor'lı şablonlar (15 adet)
 skills/                tek başına yetenekler (SKILL.md) — paketler ve proje türevleri
 payload/               projeye giden yük (payload.json + lite/*.tpl)
 packs/                 yerleşik Domain Pack'ler (ops-generic/)
-scripts/               keel.mjs + lib/ (tek giriş: `node scripts/keel.mjs help`), shotocr.mjs
+scripts/               keel.mjs + lib/ (tek giriş: `node scripts/keel.mjs help`), keel-hidden.py (penceresiz hook sarmalayıcı), shotocr.mjs
 teams/                 ekipler (TEAM.md + members/<slug>/SKILL.md)
 tests/                 yalnız Keel kökü için kalıcı testler: `evals.ps1`, `verify-parity.ps1`, `fixtures/`; PowerShell'siz çalışanlar `lint-ps-strings.mjs`, `mcp-smoke.mjs`, `*.test.mjs` (projelere taşınmaz)
 docs/adr/              bu Keel'in kendi kararları

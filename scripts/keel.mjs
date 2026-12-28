@@ -49,7 +49,7 @@
 // PowerShell betikleri (scripts/*.ps1) geçiş süresince çalışmaya devam eder; taşınan
 // komutlar burada aynı çıktı ve çıkış koduyla sunulur (0 geçti, 1 FAIL, 2 fark var).
 import { spawnSync } from 'node:child_process';
-import { existsSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runVerifyCli } from './lib/verify.mjs';
@@ -66,12 +66,12 @@ const lazy = (mod, fn) => async (o) => (await import(mod))[fn](o);
 // Kök: keel deposunda <kök>/scripts, üretilen projede <kök>/.agents/bin (ADR 0016).
 const here = path.dirname(fileURLToPath(import.meta.url));
 const defaultRoot = rootFromBin(here);
-// Projede `upgrade`/`adopt` Keel’de çalışır: proje Keel’i künyeden (sourceKeel), KEEL_HOME/AGENT_KIT_DIR'den ya da
+// Projede `upgrade`/`adopt` Keel’de çalışır: proje Keel’i künyeden (sourceKeel), KEEL_HOME'dan ya da
 // ~/.keel'den bulur ve aynı komutu orada bu proje için çağırır. Ajan tek komutla yükseltir.
 function viaKeel(cmd, o) {
   const keel = findKeel(defaultRoot);
   if (!keel) {
-    console.error(`${cmd}: keel bulunamadı — agent.config.json → sourceKeel, KEEL_HOME (eski: AGENT_KIT_DIR), makine kurulumu (node <keel>/scripts/keel.mjs install) ya da ~/.keel bir Keel keel klasörünü göstermeli.`);
+    console.error(`${cmd}: keel bulunamadı — agent.config.json → sourceKeel, KEEL_HOME, makine kurulumu (node <keel>/scripts/keel.mjs install) ya da ~/.keel bir Keel keel klasörünü göstermeli.`);
     return 2;
   }
   const target = o._[0] ? path.resolve(String(o._[0])) : defaultRoot;
@@ -189,6 +189,19 @@ const COMMANDS = {
   graph: (o) => lazy('./lib/graph.mjs', 'runGraphCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, format: o.format, focus: o.focus, depth: o.depth, json: !!o.json }),
   toolbox: (o) => lazy('./lib/toolbox.mjs', 'runToolboxCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, _: o._, raw: o.__raw, desc: o.desc, run: o.run, file: o.file, force: !!o.force, json: !!o.json }),
   agent: (o) => lazy('./lib/agent.mjs', 'runAgentCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, env: process.env }),
+  board: (o) => lazy('./lib/board.mjs', 'runBoardCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, log: console.log }),
+  version: () => {
+    // Sürüm kaynağı: repo'da package.json + .agents/VERSION; projede .agents/bin altından .agents/VERSION.
+    for (const c of [path.join(here, '..', 'package.json'), path.join(here, '..', '..', '.agents', 'VERSION'), path.join(here, '..', 'VERSION')]) {
+      try {
+        const t = readFileSync(c, 'utf8');
+        const m = /"version"\s*:\s*"([^"]+)"/.exec(t) ?? /^(\d+\.\d+\.\d+\S*)/m.exec(t.trim());
+        if (m) { console.log(`keel ${m[1]}`); return 0; }
+      } catch { /* sonraki aday */ }
+    }
+    console.log('keel: sürüm okunamadı');
+    return 1;
+  },
   recon: (o) => lazy('./lib/repo-scan.mjs', 'runKesifCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, args: o._, write: !o['dry-run'], asJson: !!o.json, env: process.env }),
   conform: (o) => lazy('./lib/conform.mjs', 'runConformCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, fix: !!o.fix, asJson: !!o.json }),
   status: (o) => lazy('./lib/lock.mjs', 'runStatusCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, asJson: !!o.json }),
@@ -286,13 +299,17 @@ komutlar:
   chat     sohbet kaydı (ADR 0036): özet docs/chats/ (git), tam döküm .agentwork/chats/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır
            (save --name <kisa-ad> --source <kayit.jsonl> --tz | list | check: 0 temiz, 2 bulgu | new | processed; eski: kaydet, yeni, islendi)
   recon    repo taraması (Q-011): eksik ekip/alt-ajan/pack önerilerini kanıtla kuyruğa ve capabilities.json'a yazar  (scan | list [--dry-run] [--json]; eski: kesif)
-  agent    runtime alt ajan tanımı üretir (.claude/agents/<ad>.md) ve yetenek kaydına girer  (new "<ad>" --desc --scope --verify --runtime)
+  agent    runtime alt ajan tanımı üretir ve yetenek kaydına girer; --role .agents/roles/<rol>.md sözleşmesini enjekte eder
+           (new "<ad>" --desc --scope --verify --role <rol> --runtime claude-code|devin|kiro|antigravity)
+  board    birleşik iş görünümü: aktif/sıradaki kuyruk işi, oturumlar, akış dosyası, okunmamış posta  (--root <klasör>)
+  version  kurulu Keel sürümünü basar  (version | --version | -v)
   toolbox  araç disiplini: araç sırası, projenin kayıtlı araçları (.agents/toolbox.json), tekrar eden betiği kalıcı araca çevirme
            (list | new <ad> --desc | add <ad> --run|--file --desc | remove <ad> | run <ad> [arg] | scan: 0 temiz, 2 bulgu)
   conform  keel standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack paketi; 0 uyumlu, 2 bulgu  (--root <proje> --fix --json)
   status   projenin keel kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
   attach   projeyi kurulu Keel harness'ına bağlar: thin (varsayılan) veya --mode attached (sıfır-iz); --pack <id|yol> --vcs git|none; --migrate eski projeyi geçirir
-  detach   projeyi harness kaydından çıkarır ve ince hook'ları temizler  ([<klasör>] --purge-state --keep-hooks --dry-run --json)
+           mod geçişi (thin↔attached) birinci sınıftır: id+state korunur, repo ayak izi hedef kipe çevrilir; kirli ağaçta --allow-dirty gerekir; yönetilen projede önce state yedeği alınır (--no-backup ile atlanır)
+  detach   projeyi harness kaydından çıkarır ve ince hook'ları temizler; önce state yedeği alınır (--no-backup)  ([<klasör>] --purge-state --keep-hooks --dry-run --json)
   workspaces  makinede bağlı tüm harness workspace'lerini listeler  (--json)
   hook     .git/hooks/ ince köprüsünün tek girişi  (pre-commit | commit-msg | pre-push)
   pack     sektör/işletme Domain Pack yönetimi  (list | init "<Ad>" [--path --domain --vcs none|git] | verify <klasör>)
@@ -327,7 +344,7 @@ Aynı adlı .ps1 betikleri bu komutlara devreder; Keel’in kendi PowerShell ara
 };
 
 // ── Makine girişi (eski scripts/keel.mjs sarmalayıcısı, ADR 0021 eki) ──
-// İki rol tek dosyada: üretilen projedeki .agents/bin/keel.mjs (ve shim .agents/bin/kit.mjs) doğrudan CLI çalıştırır.
+// İki rol tek dosyada: üretilen projedeki .agents/bin/keel.mjs doğrudan CLI çalıştırır.
 // Keel kökündeki scripts/keel.mjs ise global `keel` komutudur: projeyi bulur, onun kendi kopyasına devreder.
 const SELF = path.resolve(fileURLToPath(import.meta.url));
 const IS_BIN_COPY = /[\\/]\.agents[\\/]bin[\\/]/.test(SELF) || process.env.KEEL_DELEGATED === '1';
@@ -348,7 +365,7 @@ if (!IS_BIN_COPY) {
     if (isManagedMode(ws.mode)) return { root: ws.projectRoot, keel: SELF, managed: true };
     for (let d = path.resolve(from); ; d = path.dirname(d)) {
       if (existsSync(path.join(d, 'agent.config.json'))) {
-        const cands = ['.agents/bin/keel.mjs', '.agents/bin/kit.mjs', 'scripts/keel.mjs', 'scripts/kit.mjs'];
+        const cands = ['.agents/bin/keel.mjs', 'scripts/keel.mjs'];
         return { root: d, keel: cands.map((f) => path.join(d, f)).find((f) => existsSync(f)), managed: false };
       }
       if (path.dirname(d) === d) return null;
@@ -400,7 +417,7 @@ const b64 = argv.find((a) => a.startsWith('--powershell-args='));
 if (b64) argv = JSON.parse(Buffer.from(b64.slice('--powershell-args='.length), 'base64').toString('utf8')).map(String);
 const [rawCmd = 'help', ...rest] = argv;
 const cmd = canonCommand(rawCmd);
-const fn = COMMANDS[cmd];
+const fn = COMMANDS[cmd] ?? (['--version', '-v'].includes(rawCmd) ? COMMANDS.version : null);
 if (!fn) { console.error(`bilinmeyen komut: ${rawCmd}  (node ${self} help)`); process.exit(2); }
 const given = parseArgs(rest, cmd);
 // `toolbox run <ad> …`: addan sonrası aracın kendi argümanıdır, Keel bayrağı sayılmaz.

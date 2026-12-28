@@ -20,10 +20,11 @@ function withTmp(fn) {
   return Promise.resolve(fn(tmp)).finally(() => rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 }
 function init(root, extra = []) {
-  const r = spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), 'init', 'Dizin', '--path', root, '--non-interactive', ...extra], { cwd: keel, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [path.join(keel, 'scripts/keel.mjs'), 'init', 'Dizin', '--path', root, '--non-interactive', ...extra], { cwd: keel, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 }
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('lite: AGENTS.md dizinindeki ve orkestratördeki her skill projede var; open akış satırını verir', () => withTmp((tmp) => {
   const root = path.join(tmp, 'p');
   init(root);

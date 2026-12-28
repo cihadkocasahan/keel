@@ -463,12 +463,8 @@ function Test-Rule {
                         if (-not $skOk -and -not [string]::IsNullOrWhiteSpace($env:KEEL_HOME)) {
                             $skOk = Test-Path -LiteralPath (Join-Path $env:KEEL_HOME 'scripts/keel.mjs')
                         }
-                        if (-not $skOk -and -not [string]::IsNullOrWhiteSpace($env:AGENT_KIT_DIR)) {
-                            $skOk = Test-Path -LiteralPath (Join-Path $env:AGENT_KIT_DIR 'scripts/init-project.ps1')
-                        }
                         if (-not $skOk -and -not [string]::IsNullOrWhiteSpace($env:USERPROFILE)) {
                             $skOk = Test-Path -LiteralPath (Join-Path $env:USERPROFILE '.keel/scripts/keel.mjs')
-                            if (-not $skOk) { $skOk = Test-Path -LiteralPath (Join-Path $env:USERPROFILE '.agent-env-setup/scripts/init-project.ps1') }
                         }
                         if (-not $skOk) {
                             Add-Finding -Severity 'WARN' -Id $Id -Message ("sourceKeel yolu erişilemiyor: $sk") -File 'agent.config.json'

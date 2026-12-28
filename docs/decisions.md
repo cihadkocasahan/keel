@@ -341,3 +341,77 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** v0.59.1 sürümü
 - **Kapsam:** surum/v0.59.1
 - **Onaylayan:** Cihad Kocaşahan
+
+## 2026-12-28T08:25:37 — devin Stop hook'u kaldirildi: host her turda gorunur konsol penceresi aciyordu; SessionEnd tek basina dokum+ozet yaziyor, eszamanli oturumda eslesme▒stiriligi kabul edildi
+
+<!-- karar:K-040 class:ajan -->
+- **Tarih:** 2026-12-28T08:25:37
+- **Sınıf:** ajan (yerel, geri alınabilir, kapsam içi)
+- **Ajan:** devin
+- **Ne:** devin Stop hook'u kaldirildi: host her turda gorunur konsol penceresi aciyordu; SessionEnd tek basina dokum+ozet yaziyor, eszamanli oturumda eslesme▒stiriligi kabul edildi
+- **Kapsam:** tools/chat-hooks
+
+## 2026-12-28T16:03:40 — chatHooks varsayilani acik → opt-in (kapali)
+
+<!-- karar:K-041 class:kullanici -->
+- **Tarih:** 2026-12-28T16:03:40
+- **Sınıf:** kullanıcı onayı
+- **Ajan:** devin
+- **Ne:** chatHooks varsayilani acik → opt-in (kapali)
+- **Gerekçe:** host birden cok hook dosyasini ayni event'te calistiriyor; Windows'ta gorunur konsol flash uretiyor; isteyen keel setup --chat-hooks ile acar
+- **Kapsam:** hooks
+
+## 2026-12-28T16:03:41 — onay: chatHooks varsayilani acik → opt-in (kapali)
+
+<!-- onay:K-042 by:cihad for:K-041 -->
+- **Tarih:** 2026-12-28T16:03:41
+- **Sınıf:** kullanıcı onayı
+- **Ne:** chatHooks varsayilani acik → opt-in (kapali)
+- **Kapsam:** hooks
+- **Onaylayan:** cihad
+
+## 2026-12-28T16:40:15 — chat hook'u ozet iskeleti acmaz, yalniz dokum yazar; iskelet chat save/close'da olusur; ozet normal projelerde docs/chats (git), thin/attached'de .agentwork/chats (state); sohbet.dokum yalniz ham dokumu yonetir
+
+<!-- karar:K-043 class:ajan -->
+- **Tarih:** 2026-12-28T16:40:15
+- **Sınıf:** ajan (yerel, geri alınabilir, kapsam içi)
+- **Ajan:** devin
+- **Ne:** chat hook'u ozet iskeleti acmaz, yalniz dokum yazar; iskelet chat save/close'da olusur; ozet normal projelerde docs/chats (git), thin/attached'de .agentwork/chats (state); sohbet.dokum yalniz ham dokumu yonetir
+- **Gerekçe:** hook'un biraktigi TODO'lu taslaklar docs/chats'te birikip verify R08/chatProblems/close kapilarini baska oturumlar adina blokluyordu (Q-097); kullanici 'fallback kaygisi olmadan cesurca' dedi
+- **Kapsam:** chat
+
+## 2026-12-28T18:00:31 — attach mod gecisi artik birinci sinif: thin↔attached'ta id+stateRoot korunur, repo ayak izi hedef kie cevrilir; dirty agac reddedilir (--allow-dirty), yonetilen projede attach/detach oncesi ~/.keel/backups altina otomatik state yedegi alinir (--no-backup); migrate .agentwork/worktrees'i repo-ici birakir (worktree.mjs stateRoot kullanmaz, nested git worktree EPERM)
+
+<!-- karar:K-044 class:ajan -->
+- **Tarih:** 2026-12-28T18:00:31
+- **Sınıf:** ajan (yerel, geri alınabilir, kapsam içi)
+- **Ajan:** devin
+- **Ne:** attach mod gecisi artik birinci sinif: thin↔attached'ta id+stateRoot korunur, repo ayak izi hedef kie cevrilir; dirty agac reddedilir (--allow-dirty), yonetilen projede attach/detach oncesi ~/.keel/backups altina otomatik state yedegi alinir (--no-backup); migrate .agentwork/worktrees'i repo-ici birakir (worktree.mjs stateRoot kullanmaz, nested git worktree EPERM)
+- **Kapsam:** harness
+
+## 2026-12-28T18:28:08 — Q-098/099 degerlendirme: self-contained spec disiplini spec-writer+plan-author rollerine, sessizlik/timeout≠basari + kor retry yok kurali workflow-runner'a islendi; agir dispatch JSONL+board makinesi alinmadi — board/mailbox zaten var, marjinal deger dusuk
+
+<!-- karar:K-045 class:ajan -->
+- **Tarih:** 2026-12-28T18:28:08
+- **Sınıf:** ajan (yerel, geri alınabilir, kapsam içi)
+- **Ajan:** devin
+- **Ne:** Q-098/099 degerlendirme: self-contained spec disiplini spec-writer+plan-author rollerine, sessizlik/timeout≠basari + kor retry yok kurali workflow-runner'a islendi; agir dispatch JSONL+board makinesi alinmadi — board/mailbox zaten var, marjinal deger dusuk
+- **Kapsam:** roller
+
+## 2026-12-28T20:34:01 — v0.60.0 sürümü
+
+<!-- karar:K-046 class:kullanici -->
+- **Tarih:** 2026-12-28T20:34:01
+- **Sınıf:** kullanıcı onayı
+- **Ajan:** devin
+- **Ne:** v0.60.0 sürümü
+- **Kapsam:** surum/v0.60.0
+
+## 2026-12-28T20:34:01 — onay: v0.60.0 sürümü
+
+<!-- onay:K-047 by:Cihad Kocaşahan for:K-046 -->
+- **Tarih:** 2026-12-28T20:34:01
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.60.0 sürümü
+- **Kapsam:** surum/v0.60.0
+- **Onaylayan:** Cihad Kocaşahan

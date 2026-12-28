@@ -13,6 +13,7 @@ const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = readFileSync(path.join(keel, 'scripts/keel.mjs'), 'utf8');
 const commands = [...src.slice(src.indexOf('const COMMANDS = {'), src.indexOf('\n};', src.indexOf('const COMMANDS = {'))).matchAll(/^ {2}'?([a-z][\w-]*)'?(?:: |\(\) ?\{|: *\()/gm)].map((m) => m[1]);
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('her komutun bağı var; bağ gerçek komutu, skill\'i, kontrol listesini ve kapıyı gösterir', () => {
   assert.ok(commands.length > 45, `komutlar okunamadı: ${commands.length}`);
   assert.deepEqual(commands.filter((c) => !BAGLAR[c]), [], 'bağı olmayan komut');
@@ -65,7 +66,7 @@ test('kontrol listesi oturumda bir kez, kısa çıkar; json, hook ve iç çağr�
 test('keel.mjs girişi bağı uygular; komutun stdout çıktısı değişmez', () => withRoot(({ root }) => {
   const env = { ...process.env, CLAUDE_CODE_SESSION_ID: 'z' };
   delete env.KEEL_BAG_IC; delete env.KEEL_BAG;
-  const run = () => spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), 'queue', '--root', root], { encoding: 'utf8', env, input: '' });
+  const run = () => spawnSync(process.execPath, [path.join(keel, 'scripts/keel.mjs'), 'queue', '--root', root], { encoding: 'utf8', env, input: '' });
   const r1 = run(), r2 = run();
   assert.match(r1.stderr, /\[bağ\] queue/);
   assert.doesNotMatch(r2.stderr, /\[bağ\]/);

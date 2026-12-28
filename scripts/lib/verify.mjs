@@ -4,10 +4,10 @@ import { checkSkillFrontmatter } from './skill-frontmatter.mjs';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { checkBranches } from './branch.mjs';
+import { checkBranches, untrackedFiles } from './branch.mjs';
 import { buildGraph, checkGraph, GRAPH_PATH } from './graph.mjs';
 import { blocking, describe, scanEncoding } from './encoding.mjs';
-import { readConfig } from './util.mjs';
+import { KEEL_ENV_VARS, readConfig } from './util.mjs';
 import { committerStatus } from './committer.mjs';
 import { scanI18n } from './i18n.mjs';
 import { ignoreMatcher } from './gitignore.mjs';
@@ -94,7 +94,11 @@ export function verify(rootArg, { env = process.env } = {}) {
       }
     },
     placeholders(r) {
+      // Git'te izlenmeyen sohbet-özeti iskeletleri taslaktır (hook hazırlar, sahibi
+      // doldurur); commit'lenmeden verify/close kapısını bloklamasın (Q-097).
+      const drafts = untrackedFiles(root, 'docs/chats');
       for (const f of generatedDocs()) {
+        if (drafts.has(f) && f.endsWith('-ozet.md')) continue;
         const scan = read(f).replace(CODE_SPAN, '');
         const hits = [];
         if (scan.includes('{{ANS:')) hits.push('{{ANS:...}}');
@@ -323,10 +327,10 @@ export function verify(rootArg, { env = process.env } = {}) {
           if (sk) {
             const keelAt = (dir) => ['scripts/keel.mjs', 'scripts/init-project.ps1'].some((s) => existsSync(path.join(dir, s)));
             let ok = sk.startsWith('$') || existsSync(sk) || (Array.isArray(card.sourceKeels) && card.sourceKeels.some((d) => d && existsSync(String(d))));
-            for (const k of ['KEEL_HOME', 'AGENT_KIT_DIR']) if (!ok && env[k]) ok = keelAt(env[k]);
+            for (const k of KEEL_ENV_VARS) if (!ok && env[k]) ok = keelAt(env[k]);
             const home = env.USERPROFILE || env.HOME;
             if (!ok) { const cfg = readConfig({ env, ...(home ? { home } : {}) }); if (cfg?.keelDir) ok = keelAt(cfg.keelDir); }
-            if (!ok && home) ok = keelAt(path.join(home, '.keel')) || keelAt(path.join(home, '.agent-env-setup'));
+            if (!ok && home) ok = keelAt(path.join(home, '.keel'));
             if (!ok) add('WARN', r.id, 'sourceKeel yolu erişilemiyor: ' + sk, 'agent.config.json');
           }
         } catch (e) {
@@ -393,7 +397,7 @@ export function verify(rootArg, { env = process.env } = {}) {
           const line = t.slice(0, ctrl.index).split('\n').length;
           add(r.severity, r.id, `${r.message} (kontrol karakteri U+${ctrl[0].charCodeAt(0).toString(16).padStart(4, '0').toUpperCase()}, satır ${line})`, f);
         }
-        const v = t.replace(CODE_SPAN, '').match(/\$\(\$[A-Za-z_]|\$(stackDisplay|topDirsLine|projProfile|slug|Name|Stack)\b/);
+        const v = t.replace(CODE_SPAN, '').match(/\$\(\$[A-Za-z_]|\$\(@\{|\$(stackDisplay|topDirsLine|projProfile|slug|Name|Stack)\b/);
         if (v) add(r.severity, r.id, `${r.message} (açılmamış değişken: ${v[0]})`, f);
       }
     },

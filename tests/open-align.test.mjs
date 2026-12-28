@@ -15,12 +15,13 @@ async function withLite(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-align-'));
   const root = path.join(tmp, 'p');
   try {
-    const r = spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), 'init', 'Hiza', '--path', root, '--non-interactive'], { cwd: keel, encoding: 'utf8' });
+    const r = spawnSync(process.execPath, [path.join(keel, 'scripts/keel.mjs'), 'init', 'Hiza', '--path', root, '--non-interactive'], { cwd: keel, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stdout + r.stderr);
     return await fn(root, tmp);
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('keel bulunursa hizalı / bekleyen değişiklik; open çıktısında Keel hizası satırı', () => withLite(async (root) => {
   const env = { ...process.env, AGENT_KIT_DIR: '', KEEL_HOME: '', KEEL_KIT_DIR: '' };
   assert.equal((await keelAlignment(root, { env })).state, 'aligned');
@@ -40,7 +41,7 @@ test('keel klasörü bilinmiyorsa ajan kullanıcıya sorar', () => withLite(asyn
   const a = await keelAlignment(root, { env });
   assert.equal(a.state, 'unknown');
   assert.match(formatAlignment(a, '.agents/bin'), /kullanıcıya keel klasörünü sor; KEEL_HOME=<keel>/);
-  assert.equal((await keelAlignment(root, { env: { ...env, AGENT_KIT_DIR: keel } })).state, 'aligned');
+  assert.equal((await keelAlignment(root, { env: { ...env, KEEL_HOME: keel } })).state, 'aligned');
 }));
 
 test('keel kökünde hizalama ölçülmez', async () => {

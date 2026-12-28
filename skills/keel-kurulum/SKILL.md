@@ -39,7 +39,7 @@ metadata:
 ## 4. Çıktılar
 <!-- @id:OUTPUTS @required:true -->
 - Yapılandırma dosyası (Windows `%APPDATA%\keel\config.json`, diğerleri `~/.config/keel/config.json`)
-- `KEEL_HOME` ve geriye uyum için eski `AGENT_KIT_DIR` (Windows kullanıcı ortamı; Linux/macOS `~/.profile` içinde işaretli blok)
+- `KEEL_HOME` (Windows kullanıcı ortamı; Linux/macOS `~/.profile` içinde işaretli blok)
 - Araçların global skill klasöründe `project-bootstrap` ve `keel-kurulum`; `~/.local/bin` altında `keel` ve `Keel` komutu (Windows'ta `.cmd` dosyasıyla birlikte)
 <!-- @end -->
 

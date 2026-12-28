@@ -21,6 +21,7 @@ const cli = (root, args, extra = {}) => {
 };
 const put = (root, rel, text) => { mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); writeFileSync(path.join(root, rel), text); };
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('list araç sırasını verir; new Node iskeleti yazıp kaydeder; add/remove; yinelenen ad reddedilir', () => withTmp((root) => {
   put(root, 'package.json', JSON.stringify({ scripts: { build: 'x', test: 'y' } }));
   const l = cli(root, ['list']);
@@ -42,7 +43,7 @@ test('list araç sırasını verir; new Node iskeleti yazıp kaydeder; add/remov
 test('run: araç argümanları Keel’in seçenek ayrıştırıcısından geçmeden gider', () => withTmp((root) => {
   put(root, 'tools/echo-args.mjs', 'console.log(JSON.stringify(process.argv.slice(2)));\n');
   assert.equal(cli(root, ['add', 'echo-args'], { file: 'tools/echo-args.mjs', desc: 'argümanları yazar' }).code, 0);
-  const r = spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), 'toolbox', '--root', root, 'run', 'echo-args', '--x', '1', 'düz'], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [path.join(keel, 'scripts/keel.mjs'), 'toolbox', '--root', root, 'run', 'echo-args', '--x', '1', 'düz'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(JSON.parse(r.stdout.trim()), ['--x', '1', 'düz']);
 }));

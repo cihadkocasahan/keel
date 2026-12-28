@@ -25,7 +25,7 @@ function touch(root, rel, text = '') {
   writeFileSync(path.join(root, rel), text);
 }
 function keelCli(args, cwd = keel) {
-  return spawnSync(process.execPath, [path.join(keel, 'scripts/kit.mjs'), ...args], { cwd, encoding: 'utf8' });
+  return spawnSync(process.execPath, [path.join(keel, 'scripts/keel.mjs'), ...args], { cwd, encoding: 'utf8' });
 }
 function init(root, extra = []) {
   const r = keelCli(['init', 'Paket', '--path', root, '--non-interactive', ...extra]);
@@ -33,6 +33,7 @@ function init(root, extra = []) {
   return r;
 }
 
+process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('paket listesi: payload ile kod aynı, her skill Keel’de var ve skills.rules satırı var', () => {
   const payload = loadPayload(keel);
   assert.deepEqual(Object.keys(payload.lite.packs), PACKS);

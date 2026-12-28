@@ -10,7 +10,8 @@
 // Fonksiyonlar tekrar çalıştırılabilir; dryRun yazmaz. Dönen dizi { path, reason } (değişen / değişecek).
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { cardFor } from './harness.mjs';
+import { cardFor, chatHooksEnabled } from './harness.mjs';
+import { pythonwAvailable } from './util.mjs';
 
 // chat: sohbet kaydı düzeyi. otomatik = hook her yanıtta yazar; hatırlatmalı = araç kayıt yolunu vermez, checkpoint ve
 // kapat hatırlatır; yok = kayıt tutulamaz. Adaptör dosyası aynı düzeyi yazar (tests/tools.test.mjs karşılaştırır).
@@ -22,7 +23,18 @@ export const TOOLS = {
   devin: { skills: '.agents/skills', hook: '.devin/hooks.v1.json', chat: 'otomatik' },
 };
 export const BRIDGES = [...new Set(Object.values(TOOLS).map((t) => t.skills))];
-const HOOK_MARK = /keel\.mjs["']?\s+open\b/;
+const HOOK_MARK = /keel\.mjs["']?\s+open\b|keel-hidden\.py["']?\s+open\b/;
+
+// Hook komutunun gizli sarmalanabileceği bin kökünü döner; sarmalanamıyorsa null.
+export function hiddenHookBin(root) {
+  if (!pythonwAvailable()) return null;
+  const bin = existsSync(path.join(root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts';
+  return existsSync(path.join(root, bin, 'keel-hidden.py')) ? bin : null;
+}
+
+export function hookBin(root) {
+  return existsSync(path.join(root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts';
+}
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8').replace(/^﻿/, ''));
 // `.devin/hooks.v1.json` olayları dosyanın kendisinde tutar; öbür ayar dosyaları "hooks" anahtarının altında.
@@ -61,8 +73,9 @@ export function linkSkill(root, rel, { dryRun = false } = {}) {
 }
 
 export function hookCommand(root) {
-  const bin = existsSync(path.join(root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts';
-  return `node ${bin}/keel.mjs open --hook`;
+  const bin = hookBin(root);
+  const hidden = hiddenHookBin(root);
+  return hidden ? `pythonw "${hidden}/keel-hidden.py" open --hook` : `node ${bin}/keel.mjs open --hook`;
 }
 
 // SessionStart girdisini ekler ya da (keel'in yönettiği girdi değiştiyse) günceller; diğer ayarlara dokunmaz.
@@ -92,15 +105,14 @@ export function ensureSessionHook(root, rel, { dryRun = false } = {}) {
 
 // Sohbet kaydı hook'ları (ADR 0042). Çalışma klasörü oturumda değişebilir: Claude Code proje kökünü kendisi verir.
 // Araç ayarı ile Keel kopyası aynı sürümde olmayabilir: `sohbet hook` adını 0.52.0 ve öncesi de bilir, `chat hook` adını bilmez.
-const CHAT_MARK = /keel\.mjs["']?\s+(?:sohbet|chat)\s+hook\b/;
+const CHAT_MARK = /keel\.mjs["']?\s+(?:sohbet|chat)\s+hook\b|keel-hidden\.py["']?\s+(?:sohbet|chat)\s+hook\b/;
 const CHAT_HOOKS = {
-  '.claude/settings.json': { cmd: (bin) => `node "\${CLAUDE_PROJECT_DIR}/${bin}/keel.mjs" sohbet hook`, end: 10 },
-  '.codex/hooks.json': { cmd: (bin) => `node ${bin}/keel.mjs sohbet hook`, end: 3 }, // Codex SessionEnd üst sınırı 3 sn
+  '.claude/settings.json': { cmd: (bin, hidden) => hidden ? `pythonw "\${CLAUDE_PROJECT_DIR}/${hidden}/keel-hidden.py" sohbet hook` : `node "\${CLAUDE_PROJECT_DIR}/${bin}/keel.mjs" sohbet hook`, end: 10 },
+  '.codex/hooks.json': { cmd: (bin, hidden) => hidden ? `pythonw ${hidden}/keel-hidden.py sohbet hook` : `node ${bin}/keel.mjs sohbet hook`, end: 3 }, // Codex SessionEnd üst sınırı 3 sn
   // Devin transcript_path vermez; history_*.md SessionEnd'de bulunur (sohbet.mjs). Stop her turda
-  // ateşlenir ama dev dosya sürekli yeniden yazıldığından orada yalnız session_id→dosya eşleşmesi
-  // tazelenir (devin-oturum.json); döküm ve özet iskeleti SessionEnd'de yazılır. Devin şemasında
-  // `async` alanı yok: komut eşzamanlı, kısa timeout ile çağrılır.
-  '.devin/hooks.v1.json': { cmd: (bin) => `node ${bin}/keel.mjs sohbet hook`, events: ['Stop', 'SessionEnd'], end: 10, sync: true },
+  // ateşlenir ve host konsol penceresini gizlemediğinden görünür flash üretir; SessionEnd tek başına
+  // döküm + özeti yazdığından Stop hook'u kurulmaz (oturum→dosya eşleşmesi yalnız session sonunu yakalar).
+  '.devin/hooks.v1.json': { cmd: (bin, hidden) => hidden ? `pythonw ${hidden}/keel-hidden.py sohbet hook` : `node ${bin}/keel.mjs sohbet hook`, events: ['SessionEnd'], end: 10, sync: true },
 };
 export function ensureChatHooks(root, rel, { dryRun = false } = {}) {
   const spec = CHAT_HOOKS[rel];
@@ -109,9 +121,24 @@ export function ensureChatHooks(root, rel, { dryRun = false } = {}) {
   let data = {};
   if (existsSync(file)) { try { data = readJson(file); } catch { return null; } } // bozuk JSON'u ensureSessionHook bildirir
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
-  const command = spec.cmd(existsSync(path.join(root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts');
-  const events = spec.events ?? ['Stop', 'PreCompact', 'SessionEnd'];
   const hooks = hookBox(data, rel);
+  // Makine ayarı chatHooks=false: kendi sohbet hook'larımızı tüm olaylardan sökeriz.
+  if (!chatHooksEnabled()) {
+    let stripped = false;
+    for (const event of Object.keys(hooks)) {
+      if (!Array.isArray(hooks[event])) continue;
+      const kept = hooks[event].map((g) => (Array.isArray(g?.hooks) ? { ...g, hooks: g.hooks.filter((h) => !CHAT_MARK.test(String(h?.command ?? ''))) } : g)).filter((g) => !Array.isArray(g?.hooks) || g.hooks.length);
+      if (JSON.stringify(kept) !== JSON.stringify(hooks[event])) {
+        if (kept.length) hooks[event] = kept; else delete hooks[event];
+        stripped = true;
+      }
+    }
+    if (!stripped) return null;
+    if (!dryRun) { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(data, null, 2) + '\n'); }
+    return { path: rel, reason: 'sohbet hook\'ları kapalı (chatHooks=false) — kendi kayıtlar söküldü' };
+  }
+  const command = spec.cmd(hookBin(root), hiddenHookBin(root));
+  const events = spec.events ?? ['Stop', 'PreCompact', 'SessionEnd'];
   let changed = false;
   for (const event of events) {
     const groups = Array.isArray(hooks[event]) ? hooks[event] : (hooks[event] = []);
@@ -127,6 +154,16 @@ export function ensureChatHooks(root, rel, { dryRun = false } = {}) {
     const entry = spec.sync || event === 'SessionEnd' ? { type: 'command', command, timeout: spec.end } : { type: 'command', command, async: true, timeout: 60 };
     groups.push({ hooks: [entry] });
     changed = true;
+  }
+  // Kapsam daraldıysa (ör. devin Stop kaldırıldı) eski olaylarda kalan kendi hook'larımızı da temizle.
+  for (const event of Object.keys(hooks)) {
+    if (events.includes(event) || !Array.isArray(hooks[event])) continue;
+    const groups = hooks[event];
+    const kept = groups.map((g) => (Array.isArray(g?.hooks) ? { ...g, hooks: g.hooks.filter((h) => !CHAT_MARK.test(String(h?.command ?? ''))) } : g)).filter((g) => !Array.isArray(g?.hooks) || g.hooks.length);
+    if (JSON.stringify(kept) !== JSON.stringify(groups)) {
+      if (kept.length) hooks[event] = kept; else delete hooks[event];
+      changed = true;
+    }
   }
   if (!changed) return null;
   if (!dryRun) { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(data, null, 2) + '\n'); }

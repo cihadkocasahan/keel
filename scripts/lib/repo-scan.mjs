@@ -6,7 +6,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { readText } from './util.mjs';
-import { cardFor } from './harness.mjs';
+import { cardFor, ENGINE_ROOT } from './harness.mjs';
 import { addCapability, loadCapabilities, markScanned, pendingSuggestions, saveCapabilities } from './capabilities.mjs';
 import { detectPacks, readCardPacks, readSkippedPacks } from './packs.mjs';
 import { loadQueue, addItem, saveQueue } from './queue.mjs';
@@ -42,11 +42,16 @@ export function scanProject(root, { env = process.env } = {}) {
   const cap = loadCapabilities(root);
   const hasAgentCap = cap.entries.some((e) => e.kind === 'agent' && e.status !== 'kaldirildi');
   if (claudeCapable && !hasAgentDefs && !hasAgentCap) {
+    // Rol sözleşmesi önerisi (Q-087): proje .agents/roles, yoksa motorunkiler; genel
+    // uygulayıcı için 'builder' varsayılan, aşamaya göre orchestration.md tablosu seçer.
+    const roleNames = (dir) => { try { return readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3)); } catch { return []; } };
+    const roles = [...new Set([...roleNames(path.join(root, '.agents', 'roles')), ...roleNames(path.join(ENGINE_ROOT, '.agents', 'roles'))])];
+    const role = roles.includes('builder') ? 'builder' : roles[0] ?? '';
     out.push({
       kind: 'agent', name: 'genel-uygulayici',
-      why: 'mod kararı subagent önerdiğinde runtime tanımı yok; .claude/agents boş',
+      why: `mod kararı subagent önerdiğinde runtime tanımı yok; .claude/agents boş${role ? `; rol sözleşmesi .agents/roles/${role}.md` : ''}`,
       evidence: 'CLAUDECODE env ya da .claude/agents dizini var + *.md tanım yok + capabilities agent kaydı yok',
-      cmd: 'node <bin>/keel.mjs agent new "<ad>" --desc "<ne yapar>"',
+      cmd: `node <bin>/keel.mjs agent new "<ad>" --desc "<ne yapar>"${role ? ` --role ${role}` : ''}`,
     });
   }
 

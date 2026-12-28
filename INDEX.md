@@ -1,6 +1,6 @@
 # INDEX — Keel
 
-> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.59.1` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.60.0` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/keel.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -131,12 +131,13 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 |---|---|
 | `node scripts/keel.mjs adopt` | kilitsiz eski projeyi içeri alır (geriye dönük kilit, AGENTS.md bloğu), sonra yükseltir |
 | `node scripts/keel.mjs adr` | mimari karar kaydı: numarayı verir, şablondan yazar, docs/adr/README.md listesini yeniler |
-| `node scripts/keel.mjs agent` | runtime alt ajan tanımı üretir (.claude/agents/<ad>.md) ve yetenek kaydına girer |
+| `node scripts/keel.mjs agent` | runtime alt ajan tanımı üretir ve yetenek kaydına girer; --role .agents/roles/<rol>.md sözleşmesini enjekte eder |
 | `node scripts/keel.mjs align` | [keel] eski projeye boşluk raporu; --apply ile kayıpsız hizalar |
 | `node scripts/keel.mjs alignment-test` | [keel] MCP ile yeni proje doğurur, 28 maddelik hizalama denetimi |
 | `node scripts/keel.mjs archive` | kapanmış talimat ve işleri sürüm klasörüne taşır; sprint close kendisi çağırır |
 | `node scripts/keel.mjs ask` | şemanın sorularını sorar, .answers/<id>.json yazar |
 | `node scripts/keel.mjs attach` | projeyi kurulu Keel harness'ına bağlar: thin (varsayılan) veya --mode attached (sıfır-iz); --pack <id|yol> --vcs git|none; --migrate eski projeyi geçirir |
+| `node scripts/keel.mjs board` | birleşik iş görünümü: aktif/sıradaki kuyruk işi, oturumlar, akış dosyası, okunmamış posta |
 | `node scripts/keel.mjs capability` | yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json |
 | `node scripts/keel.mjs chat` | sohbet kaydı (ADR 0036): özet docs/chats/ (git), tam döküm .agentwork/chats/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır |
 | `node scripts/keel.mjs checkpoint` | kapıları koşar ve seçilen dosyaları commit eder |
@@ -146,7 +147,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `node scripts/keel.mjs context` | oturum açılış/kapanış kontrolü; çıkış sorun sayısı |
 | `node scripts/keel.mjs decision` | çalışma zamanı karar/onay günlüğü (Q-008): ajan sınıfı anında yazılır, kullanıcı sınıfı onaysız durur |
 | `node scripts/keel.mjs deliver` | vcs=none (ve genel) projelerde onaylı teslim kaydı |
-| `node scripts/keel.mjs detach` | projeyi harness kaydından çıkarır ve ince hook'ları temizler |
+| `node scripts/keel.mjs detach` | projeyi harness kaydından çıkarır ve ince hook'ları temizler; önce state yedeği alınır |
 | `node scripts/keel.mjs discover` | keşif görüşmesi: modun karar noktaları seçenek ve öneriyle; cevaplar docs/decisions.md karar günlüğüne |
 | `node scripts/keel.mjs doc-check` | dokümandaki yolları (docs/** dahil), kod-doküman sapmasını, CHANGELOG ve ADR listesini denetler |
 | `node scripts/keel.mjs docs-site` | MkDocs iskeleti, derleme, önizleme |
@@ -198,6 +199,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `node scripts/keel.mjs update` | global Keel CLI'yi GitHub'dan veya yerel repodan günceller |
 | `node scripts/keel.mjs upgrade` | projeyi Keel’in sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .keel-new + manual |
 | `node scripts/keel.mjs verify` | audit.rules kurallarını uygular |
+| `node scripts/keel.mjs version` | kurulu Keel sürümünü basar |
 | `node scripts/keel.mjs workflow-init` | [keel] projeye ekip ve kapı profilini yazar, varsa korur |
 | `node scripts/keel.mjs workspaces` | makinede bağlı tüm harness workspace'lerini listeler |
 
@@ -263,9 +265,14 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/chats/2026-12-24-fbf5fa9a-ozet.md` | Sohbet özeti — 2026-12-24 |
 | `docs/chats/2026-12-26-devin-71-ozet.md` | Sohbet özeti — 2026-12-26 |
 | `docs/chats/2026-12-27-keel-v055-v057-ozet.md` | Sohbet özeti — 2026-12-27 |
+| `docs/chats/2026-12-28-devin-29-ozet.md` | Sohbet özeti — 2026-12-28 |
+| `docs/chats/2026-12-28-devin-5c-ozet.md` | Sohbet özeti — 2026-12-28 |
+| `docs/chats/2026-12-28-devin-8f-ozet.md` | Sohbet özeti — 2026-12-28 |
 | `docs/chats/2026-12-28-devin-99-ozet.md` | Sohbet özeti — 2026-12-28 |
+| `docs/chats/2026-12-28-devin-aa-ozet.md` | Sohbet özeti — 2026-12-28 |
 | `docs/chats/2026-12-28-devin-b8-ozet.md` | Sohbet özeti — 2026-12-28 |
 | `docs/chats/2026-12-28-devin-de-ozet.md` | Sohbet özeti — 2026-12-28 |
+| `docs/chats/2026-12-28-devin-e8-ozet.md` | Sohbet özeti — 2026-12-28 |
 | `docs/decisions.md` | Karar günlüğü |
 | `docs/handoff.md` | Handoff — Keel |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
@@ -285,6 +292,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/handoffs/2026-12-28-sprint-016-024331561-7812357e.md` | Milestone Handoff — sprint-016 |
 | `docs/handoffs/2026-12-28-sprint-017-042230398-1cea7dba.md` | Milestone Handoff — sprint-017 |
 | `docs/handoffs/2026-12-28-sprint-018-063757902-b5e91739.md` | Milestone Handoff — sprint-018 |
+| `docs/handoffs/2026-12-28-sprint-019-204426756-d5bd0ce3.md` | Milestone Handoff — sprint-019 |
 | `docs/harness-runtime.md` | Keel Harness Runtime |
 | `docs/how-to-update.md` | Documentation Update Guide |
 | `docs/index.md` | Keel — Documentation |
@@ -307,6 +315,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/sprint-016.md` | Sprint — SPR-016 · v0.58.0 sürümü: Kurulu CLI / Harness çalışma zamanı (thin, attached, --migrate), Domain Pack motoru (ops-generic, vcs:none, deliver), export/import, setup, chat hook --bg, otomatik Ajan tespiti ve paralel queue orkestrasyonu. |
 | `docs/sprint-017.md` | Sprint — SPR-017 · v0.59.0 sürümü: keel update komutu, committer ekip üyesi izin listesi ve harness migrate/yol düzeltmeleri develop üzerinden master'a çıkar. |
 | `docs/sprint-018.md` | Sprint — SPR-018 · v0.59.1 yamalı sürüm: thin/attached profil düzeltmeleri (Q-082–Q-085), oturum log dizini düzeltmesi ve yaşayan dokümanların İngilizce'ye çevrilmesi develop üzerinden master'a çıkar. |
+| `docs/sprint-019.md` | Sprint — SPR-018 · v0.59.1 yamalı sürüm: thin/attached profil düzeltmeleri (Q-082–Q-085), oturum log dizini düzeltmesi ve yaşayan dokümanların İngilizce'ye çevrilmesi develop üzerinden master'a çıkar. |
 | `docs/working-guide.md` | Working Guide — from session open to close |
 | `research/2026-11-16-ekip-tasarimi.md` | Ekip Tasarımı — Çok Ajanlı Organizasyon Desenleri |
 | `research/2026-11-16-forge-alternatifleri.md` | Forge Alternatifleri — Şablon ve Ajan Keel'i Taraması |
@@ -351,4 +360,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 63 · Ekip: 3 · Script: 71 · Doküman: 112
+- Şablon: 17 · Şema: 16 · Skill: 63 · Ekip: 3 · Script: 73 · Doküman: 119

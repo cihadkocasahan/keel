@@ -374,7 +374,7 @@ export function formatOpen(r) {
 }
 
 // Proje Keel’le hizalı mı (sürüm aynı olsa da): keel bulunursa onun yükseltme planı kuru çalıştırılır (dosya yazmaz).
-// Keel yolu künyedeki sourceKeel, KEEL_HOME (eski AGENT_KIT_DIR), makine kurulumu (keel.mjs install) ya da ~/.keel; hiçbiri yoksa ajan kullanıcıya sorar.
+// Keel yolu künyedeki sourceKeel, KEEL_HOME (eski adlar da okunur), makine kurulumu (keel.mjs install) ya da ~/.keel; hiçbiri yoksa ajan kullanıcıya sorar.
 export async function keelAlignment(root, { env = process.env } = {}) {
   const card = cardFor(root) || {};
   if (isKeelRoot(root) || (card.kind && card.kind !== 'project')) return null;

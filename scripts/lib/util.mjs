@@ -65,32 +65,22 @@ export function toolRel(root, name) {
 }
 export const hasTool = (root, ...names) => names.some((n) => toolRel(root, n) !== null);
 // Komut örneklerinde gösterilecek klasör: projede .agents/bin varsa o, yoksa scripts.
-export const binRel = (root) => (existsSync(path.join(root, '.agents/bin/keel.mjs')) || existsSync(path.join(root, '.agents/bin/kit.mjs')) ? '.agents/bin' : 'scripts');
+export const binRel = (root) => (existsSync(path.join(root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts');
 // keel.mjs'in bulunduğu klasörden kök: <kök>/.agents/bin veya <kök>/scripts.
 // Projeyi yükseltecek Keel’i bulur (ADR 0016, 0021): aşağıdaki findKeel.
 // Keel = scripts/keel.mjs ve payload/payload.json taşıyan klasör; bulunamazsa null.
 export const isKeelRoot = (dir) => Boolean(dir) && existsSync(path.join(dir, 'scripts/keel.mjs')) && existsSync(path.join(dir, 'payload/payload.json'));
 
-// Eski ad alanları: kit dönemi künyeleri kind:'kit', kitVersion, sourceKit/sourceKits taşır; okunurken keel'e çevrilir.
+// Künye kartı: eski ad alanları (kitVersion, sourceKit) eşlemesi kaldırıldı; kart sığ kopyayla geçer.
 export function normalizeCard(c) {
-  if (!c || typeof c !== 'object') return c;
-  const out = { ...c };
-  if (out.kind === 'kit') out.kind = 'keel';
-  if (out.keelVersion === undefined && out.kitVersion !== undefined) out.keelVersion = out.kitVersion;
-  if (out.sourceKeel === undefined && out.sourceKit !== undefined) out.sourceKeel = out.sourceKit;
-  if (out.sourceKeels === undefined && out.sourceKits !== undefined) out.sourceKeels = out.sourceKits;
-  // Eski alanlar kopyada tutulmaz: künyeyi yeniden yazan her yol (upgrade, init) temiz hâli yazar.
-  delete out.kitVersion; delete out.sourceKit; delete out.sourceKits;
-  return out;
+  return c && typeof c === 'object' ? { ...c } : c;
 }
-// Keel’in adı Keel (ADR 0032); eski ad agent-env-setup kayıtlarda geriye uyum için okunur ve yazılır.
+// Keel’in adı Keel (ADR 0032).
 export const KEEL_NAME = 'keel';
-export const LEGACY_KEEL_NAME = 'agent-env-setup';
-// Keel klasörünü gösteren ortam değişkenleri: önce yeni, sonra eski (eski keel kopyalı projeler eskisini okur).
-export const KEEL_ENV_VARS = ['KEEL_HOME', 'KEEL_KIT_DIR', 'AGENT_KIT_DIR'];
-// Kurulumun yazdığı/sildiği değişkenler: ara ad KEEL_KIT_DIR (0.47-0.50) artık yalnız okunur.
-export const KEEL_ENV_WRITE = ['KEEL_HOME', 'AGENT_KIT_DIR'];
-export const KEEL_ENV_CLEAR = ['KEEL_KIT_DIR', ...KEEL_ENV_WRITE];
+// Kurulum yalnız KEEL_HOME yazar ve okur.
+export const KEEL_ENV_VARS = ['KEEL_HOME'];
+export const KEEL_ENV_WRITE = ['KEEL_HOME'];
+export const KEEL_ENV_CLEAR = ['KEEL_KIT_DIR', 'AGENT_KIT_DIR', ...KEEL_ENV_WRITE];
 
 // Makine kurulumunun yapılandırması (ADR 0021, keel.mjs install): keelDir burada kayıtlıdır.
 function configIn(name, { env, home, platform }) {
@@ -98,31 +88,22 @@ function configIn(name, { env, home, platform }) {
   return path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), name, 'config.json');
 }
 export function configPath({ env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = {}) {
-  const override = env.KEEL_CONFIG || env.KEEL_KIT_CONFIG || env.AGENT_KIT_CONFIG;
+  const override = env.KEEL_CONFIG;
   if (override) return path.resolve(override);
   return configIn(KEEL_NAME, { env, home, platform });
 }
-// Eski ad altındaki yapılandırma; açık bir yol verildiyse (KEEL_CONFIG/AGENT_KIT_CONFIG) yoktur.
-export function legacyConfigPath({ env = process.env, home = env.USERPROFILE || env.HOME || os.homedir(), platform = process.platform } = {}) {
-  if (env.KEEL_CONFIG || env.KEEL_KIT_CONFIG || env.AGENT_KIT_CONFIG) return '';
-  return configIn(LEGACY_KEEL_NAME, { env, home, platform });
-}
 export function readConfig(opts = {}) {
-  for (const f of [configPath(opts), legacyConfigPath(opts)]) {
-    if (!f) continue;
-    try { return JSON.parse(readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { /* sıradaki */ }
-  }
-  return null;
+  try { return JSON.parse(readFileSync(configPath(opts), 'utf8').replace(/^\uFEFF/, '')); } catch { return null; }
 }
 
-// Keel klasörü sırası: künyedeki sourceKeel, sourceKeels (diğer makinelerin yolları), KEEL_HOME/AGENT_KIT_DIR, makine kurulumunun yapılandırması, ~/.keel, ~/.agent-env-setup.
+// Keel klasörü sırası: künyedeki sourceKeel, sourceKeels (diğer makinelerin yolları), KEEL_HOME, makine kurulumunun yapılandırması, ~/.keel.
 export function findKeel(root, env = process.env) {
   let card = {};
   try { card = normalizeCard(JSON.parse(readText(path.join(root, 'agent.config.json')))) ?? {}; } catch { /* künyesiz */ }
   const home = env.USERPROFILE || env.HOME;
   const cfg = readConfig({ env, ...(home ? { home } : {}) });
   const known = Array.isArray(card.sourceKeels) ? card.sourceKeels : [];
-  for (const c of [card.sourceKeel, ...known, ...KEEL_ENV_VARS.map((k) => env[k]), cfg?.keelDir ?? cfg?.kitDir, ...(home ? [path.join(home, `.${KEEL_NAME}`), path.join(home, `.${LEGACY_KEEL_NAME}`)] : [])]) {
+  for (const c of [card.sourceKeel, ...known, env.KEEL_HOME, cfg?.keelDir, ...(home ? [path.join(home, `.${KEEL_NAME}`)] : [])]) {
     const d = String(c ?? '').trim();
     if (d && !d.startsWith('$') && isKeelRoot(path.resolve(d))) return path.resolve(d);
   }
@@ -214,4 +195,17 @@ export function skillDescription(text) {
   if (!m) return '';
   const first = /^[>|][+-]?\d*$/.test(m[1].trim()) ? '' : m[1].trim();
   return [first, ...m[2].split('\n').map((l) => l.trim())].filter(Boolean).join(' ').replace(/^(["'])([\s\S]*)\1$/, '$2');
+}
+
+// Windows'ta ajan host'ları hook komutlarını görünür konsolla spawn eder; node/cmd.exe
+// konsol uygulaması olduğu için her hook ateşlemesinde bir cmd penceresi belirir.
+// pythonw.exe (GUI alt sistemi) + keel-hidden.py (stdin/stdout ileten, CREATE_NO_WINDOW
+// sarmalayıcı) penceresiz çalıştırır. pythonw yoksa hook'lar node'a/`keel`e düşer.
+let pythonwCache;
+export function pythonwAvailable(env = process.env) {
+  if (pythonwCache === undefined) {
+    pythonwCache = process.platform === 'win32'
+      && spawnSync('where.exe', ['pythonw'], { encoding: 'utf8', windowsHide: true }).status === 0;
+  }
+  return pythonwCache;
 }

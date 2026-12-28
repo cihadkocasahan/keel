@@ -13,7 +13,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, re
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isKeelRoot, isoLocal, keelVersionAt, normalizeCard, readText, slugify, today, writeAtomic } from './util.mjs';
+import { isKeelRoot, isoLocal, keelVersionAt, normalizeCard, pythonwAvailable, readText, slugify, today, writeAtomic } from './util.mjs';
 import { readLock } from './lock.mjs';
 import { sameContent } from './manifest.mjs';
 
@@ -48,6 +48,14 @@ export function stateHome(env = process.env) {
 
 export const registryPath = (env = process.env) => path.join(stateHome(env), 'registry.json');
 export const workspacesDir = (env = process.env) => path.join(stateHome(env), 'workspaces');
+
+// Makine ayarı `chatHooks`: setup sorar, settings.json'a yazar. Opt-in'dir: dosya yoksa,
+// alan yoksa ya da false ise sohbet hook'ları kurulmaz (sökülür bile).
+export function chatHooksEnabled(env = process.env) {
+  const f = path.join(stateHome(env), 'settings.json');
+  if (!existsSync(f)) return false;
+  try { return JSON.parse(readText(f))?.chatHooks === true; } catch { return false; }
+}
 
 // Döngüsel import olmadan pack kökü çözümleme: doğrudan yol -> ~/.keel/packs/<id> -> ENGINE_ROOT/packs/<id>
 export function resolvePackDir(ref, env = process.env) {
@@ -357,6 +365,115 @@ export function removeThinHooks(projectRoot, { dryRun = false } = {}) {
   return removed;
 }
 
+// ── Ajan hook dosyalarını (.claude/settings.json, .devin/hooks.v1.json) thin biçimine normalize et ──
+// Hedef biçim: Windows + pythonw varsa `pythonw ".agents/keel-hidden.py" <iç komut>` (konsol
+// penceresiz; stdin/stdout iletilir), değilse `keel <iç komut>`. Eski node .agents/bin|scripts
+// keel.mjs biçimleri ve çıplak `keel` hook'ları da aynı hedefe çekilir (idempotent).
+const THIN_HIDDEN_REL = '.agents/keel-hidden.py';
+const isKeelHookCmd = (c) => /\bkeel\b|keel-hidden\.py|keel\.mjs|kit\.mjs/.test(c);
+const AGENT_HOOK_FILES = [['.claude/settings.json', true], ['.codex/hooks.json', true], ['.devin/hooks.v1.json', false]];
+function normalizeAgentHookFiles(projectRoot, { dryRun = false } = {}) {
+  const hookFiles = AGENT_HOOK_FILES
+    .filter(([rel]) => existsSync(path.join(projectRoot, rel)));
+  if (!hookFiles.length) return; // hook dosyası yoksa projeye hiçbir şey yazma (thin/attached sıfır iz)
+  const hiddenOk = pythonwAvailable();
+  if (hiddenOk && !dryRun) {
+    const src = path.join(ENGINE_ROOT, 'scripts', 'keel-hidden.py');
+    const dst = path.join(projectRoot, THIN_HIDDEN_REL);
+    if (existsSync(src) && (!existsSync(dst) || readFileSync(dst).compare(readFileSync(src)) !== 0)) {
+      mkdirSync(path.dirname(dst), { recursive: true });
+      writeFileSync(dst, readFileSync(src));
+    }
+  }
+  const target = (inner) => (hiddenOk ? `pythonw "${THIN_HIDDEN_REL}" ${inner}` : `keel ${inner}`);
+  const isChatHook = (c) => /(keel-hidden\.py|keel\.mjs|kit\.mjs)["']?\s+(?:sohbet|chat)\s+hook|\bkeel\s+(?:sohbet|chat)\s+hook/.test(c);
+  const chatOff = !chatHooksEnabled();
+  const rewriteHookCmd = (cmd) => {
+    const c = String(cmd ?? '');
+    const inner = /\bopen\s+--hook\b/.test(c) ? 'open --hook'
+      : /\b(?:sohbet|chat)\s+hook\b/.test(c) ? 'chat hook --bg'
+      : null;
+    if (inner) return isKeelHookCmd(c) ? target(inner) : c;
+    if (!/\.agents[\\/]bin[\\/](keel|kit)\.mjs|scripts[\\/](keel|kit)\.mjs/.test(c)) return c;
+    return c.replace(/node\s+"?(?:\$\{CLAUDE_PROJECT_DIR\}[\\/])?(?:\.agents[\\/]bin|scripts)[\\/](?:keel|kit)\.mjs"?/g, hiddenOk ? `pythonw "${THIN_HIDDEN_REL}"` : 'keel');
+  };
+  for (const [rel, nested] of hookFiles) {
+    const hf = path.join(projectRoot, rel);
+    if (!existsSync(hf)) continue;
+    const data = readJsonSafe(hf);
+    const tbl = nested ? data?.hooks : data;
+    if (!tbl || typeof tbl !== 'object') continue;
+    let changed = false;
+    for (const [ev, groups] of Object.entries(tbl)) {
+      if (!Array.isArray(groups)) continue;
+      const before = JSON.stringify(groups);
+      const seen = new Set();
+      const nextGroups = [];
+      for (const grp of groups) {
+        if (!grp || typeof grp !== 'object' || !Array.isArray(grp.hooks)) { nextGroups.push(grp); continue; }
+        const nh = [];
+        for (const h of grp.hooks) {
+          if (h && typeof h === 'object' && typeof h.command === 'string') {
+            if (chatOff && isChatHook(h.command)) continue; // chatHooks=false: sohbet hook'u sökülür
+            const nc = rewriteHookCmd(h.command);
+            if (seen.has(nc) && /^(?:keel\s|pythonw\s+"[^"]*keel-hidden\.py")/.test(nc)) continue;
+            seen.add(nc);
+            nh.push({ ...h, command: nc });
+          } else nh.push(h);
+        }
+        if (nh.length) nextGroups.push({ ...grp, hooks: nh });
+      }
+      if (JSON.stringify(nextGroups) !== before) { tbl[ev] = nextGroups; changed = true; }
+    }
+    if (changed && !dryRun) writeAtomic(hf, JSON.stringify(data, null, 2) + '\n');
+  }
+}
+
+// ── Ajan hook dosyalarından keel hook kayıtlarını sök (attached sıfır-iz geçişi) ──
+// normalizeAgentHookFiles'ın tersi: command'ı keel'e ait hook entry'leri çıkarılır,
+// kullanıcının kendi hook'larına dokunulmaz. .agents/keel-hidden.py de silinir.
+function removeAgentKeelHooks(projectRoot, { dryRun = false } = {}) {
+  const removed = [];
+  for (const [rel, nested] of AGENT_HOOK_FILES) {
+    const hf = path.join(projectRoot, rel);
+    if (!existsSync(hf)) continue;
+    const data = readJsonSafe(hf);
+    const tbl = nested ? data?.hooks : data;
+    if (!tbl || typeof tbl !== 'object') continue;
+    let changed = false;
+    for (const [ev, groups] of Object.entries(tbl)) {
+      if (!Array.isArray(groups)) continue;
+      const nextGroups = [];
+      for (const grp of groups) {
+        if (!grp || typeof grp !== 'object' || !Array.isArray(grp.hooks)) { nextGroups.push(grp); continue; }
+        const nh = grp.hooks.filter((h) => !(h && typeof h === 'object' && typeof h.command === 'string' && isKeelHookCmd(h.command)));
+        if (nh.length !== grp.hooks.length) changed = true;
+        if (nh.length) nextGroups.push({ ...grp, hooks: nh });
+      }
+      if (JSON.stringify(nextGroups) !== JSON.stringify(groups)) { tbl[ev] = nextGroups; changed = true; }
+    }
+    if (changed) {
+      if (!dryRun) writeAtomic(hf, JSON.stringify(data, null, 2) + '\n');
+      removed.push(rel);
+    }
+  }
+  const hiddenPy = path.join(projectRoot, THIN_HIDDEN_REL);
+  if (existsSync(hiddenPy)) {
+    if (!dryRun) rmSync(hiddenPy, { force: true });
+    removed.push(THIN_HIDDEN_REL);
+  }
+  const agentsDir = path.join(projectRoot, '.agents');
+  if (existsSync(agentsDir)) {
+    try {
+      if (readdirSync(agentsDir).length === 0) {
+        if (!dryRun) rmSync(agentsDir, { recursive: true, force: true });
+        removed.push('.agents/');
+      }
+    } catch { /* ignore */ }
+  }
+  return removed;
+}
+
 // ── Eski lite/full projeyi thin/attached'a kayıpsız geçirme ──
 function migrateLegacyProject(projectRoot, stateRoot, { mode, dryRun }) {
   const report = { movedState: [], removedVendor: [], backedUpModified: [], preserved: [] };
@@ -379,16 +496,31 @@ function migrateLegacyProject(projectRoot, stateRoot, { mode, dryRun }) {
     }
   }
 
-  // 2) .agentwork/ klasörünü stateRoot/.agentwork/ altına taşı
+  // 2) .agentwork/ klasörünü stateRoot/.agentwork/ altına taşı.
+  //    worktrees/ HARİÇ: paralel oturum worktree'leri repo-içi .agentwork/worktrees altında
+  //    yaşar (worktree.mjs stateRoot'a yönelmez) ve nested git worktree kopyası EPERM verebilir.
   const srcAw = path.join(projectRoot, '.agentwork');
   const dstAw = path.join(stateRoot, '.agentwork');
   if (existsSync(srcAw)) {
+    const wtDir = path.join(srcAw, 'worktrees');
+    const hasWorktrees = existsSync(wtDir) && readdirSync(wtDir).length > 0;
     if (!dryRun) {
       mkdirSync(path.dirname(dstAw), { recursive: true });
-      cpSync(srcAw, dstAw, { recursive: true, force: true });
-      rmSync(srcAw, { recursive: true, force: true });
+      cpSync(srcAw, dstAw, {
+        recursive: true, force: true,
+        filter: (s) => {
+          const rel = path.relative(srcAw, s);
+          return rel !== 'worktrees' && !rel.startsWith(`worktrees${path.sep}`);
+        },
+      });
+      // Kopyalanan her şeyi kaynaktan sil; worktrees/ (varsa) repo-içi kalır.
+      for (const e of readdirSync(srcAw)) {
+        if (e === 'worktrees') continue;
+        rmSync(path.join(srcAw, e), { recursive: true, force: true });
+      }
+      if (!hasWorktrees) rmSync(srcAw, { recursive: true, force: true });
     }
-    report.movedState.push('.agentwork/');
+    report.movedState.push(hasWorktrees ? '.agentwork/ (worktrees/ hariç — repo-içi kalır)' : '.agentwork/');
   }
 
   // 3) Kilit dosyasındaki Keel malı (owner === 'keel') dosyaları temizle; elle değişenleri yedekle
@@ -436,43 +568,7 @@ function migrateLegacyProject(projectRoot, stateRoot, { mode, dryRun }) {
     } catch { /* ignore */ }
   }
 
-  // .claude/settings.json ve .devin/hooks.v1.json içindeki eski .agents/bin/(keel|kit).mjs hook'larını global keel CLI'a taşı
-  const rewriteHookCmd = (cmd) => {
-    const c = String(cmd ?? '');
-    if (!/\.agents[\\/]bin[\\/](keel|kit)\.mjs|scripts[\\/](keel|kit)\.mjs/.test(c)) return c;
-    if (/\bopen\s+--hook\b/.test(c)) return 'keel open --hook';
-    if (/\b(sohbet|chat)\s+hook\b/.test(c)) return 'keel chat hook --bg';
-    return c.replace(/node\s+"?(?:\$\{CLAUDE_PROJECT_DIR\}[\\/])?(?:\.agents[\\/]bin|scripts)[\\/](?:keel|kit)\.mjs"?/g, 'keel');
-  };
-  for (const [rel, nested] of [['.claude/settings.json', true], ['.devin/hooks.v1.json', false]]) {
-    const hf = path.join(projectRoot, rel);
-    if (!existsSync(hf)) continue;
-    const data = readJsonSafe(hf);
-    const tbl = nested ? data?.hooks : data;
-    if (!tbl || typeof tbl !== 'object') continue;
-    let changed = false;
-    for (const [ev, groups] of Object.entries(tbl)) {
-      if (!Array.isArray(groups)) continue;
-      const before = JSON.stringify(groups);
-      const seen = new Set();
-      const nextGroups = [];
-      for (const grp of groups) {
-        if (!grp || typeof grp !== 'object' || !Array.isArray(grp.hooks)) { nextGroups.push(grp); continue; }
-        const nh = [];
-        for (const h of grp.hooks) {
-          if (h && typeof h === 'object' && typeof h.command === 'string') {
-            const nc = rewriteHookCmd(h.command);
-            if (seen.has(nc) && nc.startsWith('keel ')) continue;
-            seen.add(nc);
-            nh.push({ ...h, command: nc });
-          } else nh.push(h);
-        }
-        if (nh.length) nextGroups.push({ ...grp, hooks: nh });
-      }
-      if (JSON.stringify(nextGroups) !== before) { tbl[ev] = nextGroups; changed = true; }
-    }
-    if (changed && !dryRun) writeAtomic(hf, JSON.stringify(data, null, 2) + '\n');
-  }
+  if (mode === 'thin') normalizeAgentHookFiles(projectRoot, { dryRun });
 
   // AGENTS.md / CONTEXT.md / README*.md içindeki eski CLI çağrılarını global `keel` komutuna çevir
   for (const rel of ['AGENTS.md', 'CONTEXT.md', 'README.md', 'README.tr.md']) {
@@ -552,20 +648,40 @@ export function attachProject({
 
   const top = resolvedVcs === 'git' ? gitTop(projectRoot) : null;
   const root = top || projectRoot;
-  if (migrate && top && gitDirty(root) && !allowDirty && !dryRun) {
+
+  // Mevcut yönetilen kip: aynı repoda thin/attached kaydı varsa mod geçişi birinci sınıftır
+  // (id + stateRoot korunur, repo ayak izi hedef kipe çevrilir). RegEntry ayrıca attached
+  // projelerde ad/id'yi korur — aksi halde varsayılan adla yeni id üretilip state yetim kalır.
+  const wsNow = resolveWorkspace(root, env);
+  const currentMode = isManagedMode(wsNow.mode) && normPath(wsNow.projectRoot) === normPath(root) ? wsNow.mode : null;
+  const transitioning = Boolean(currentMode && currentMode !== mode);
+
+  // Repo'ya yazan/silen her attach temiz ağaç ister: thin yazımında, thin→attached
+  // ayak-izi temizliğinde, attached→thin dönüşünde ve --migrate geçişinde.
+  const touchesRepo = mode === 'thin' || currentMode === 'thin' || migrate;
+  if (touchesRepo && top && gitDirty(root) && !allowDirty && !dryRun) {
     throw new Error('Git çalışma ağacı kirli. Önce commit atın veya --allow-dirty / --dry-run kullanın.');
   }
 
   const legacyCardPath = path.join(root, 'agent.config.json');
   const legacyCard = normalizeCard(readJsonSafe(legacyCardPath));
   const existingThin = readJsonSafe(path.join(root, KEEL_MANIFEST));
-  const resolvedName = name || existingThin?.name || legacyCard?.name || path.basename(root);
+  const regNow = readRegistry(env);
+  const regEntry = Object.values(regNow.workspaces)
+    .find((w) => w?.projectRoot && normPath(w.projectRoot) === normPath(root)) || null;
+  const priorId = existingThin?.id || regEntry?.id || '';
+  const stateRoot = path.join(workspacesDir(env), priorId || workspaceIdFor(root, name || existingThin?.name || regEntry?.name || legacyCard?.name || path.basename(root)));
+  // attached→thin geçişinde kart stateRoot/agent.config.json'da yaşar; alan kaybolmasın.
+  const priorStateCard = !existingThin && currentMode === 'attached'
+    ? readJsonSafe(path.join(stateRoot, 'agent.config.json')) : null;
+  const priorManifest = existingThin || priorStateCard || null;
+
+  const resolvedName = name || priorManifest?.name || regEntry?.name || legacyCard?.name || path.basename(root);
   const resolvedStack = resolvedVcs === 'none'
     ? (packMeta?.domain || 'operations')
-    : (stack === 'auto' ? (existingThin?.stack || legacyCard?.stack || detectStackBasic(root)) : stack);
-  const resolvedBranch = existingThin?.branchStrategy || legacyCard?.branchStrategy || branchStrategy;
-  const id = existingThin?.id || workspaceIdFor(root, resolvedName);
-  const stateRoot = path.join(workspacesDir(env), id);
+    : (stack === 'auto' ? (priorManifest?.stack || regEntry?.stack || legacyCard?.stack || detectStackBasic(root)) : stack);
+  const resolvedBranch = priorManifest?.branchStrategy || legacyCard?.branchStrategy || branchStrategy;
+  const id = priorId || workspaceIdFor(root, resolvedName);
   const keelVer = keelVersionAt(ENGINE_ROOT) || '0.0.0';
   const now = isoLocal();
 
@@ -573,8 +689,15 @@ export function attachProject({
   if (migrate && (legacyCard || existsSync(path.join(root, '.agents/bin')))) {
     migration = migrateLegacyProject(root, stateRoot, { mode, dryRun });
   }
+  // Ajan hook dosyaları (.claude/settings.json, .devin/hooks.v1.json) thin'de hedef
+  // biçime normalize edilir; pythonw varsa .agents/keel-hidden.py yazılır. attached
+  // sıfır-izdir: kullanıcının hook dosyalarına bile dokunulmaz.
+  if (mode === 'thin') normalizeAgentHookFiles(root, { dryRun });
 
+  // Yeniden attach mevcut ince manifestin alanlarını korur (secimler, mode, skillPacks,
+  // sdlc, strictHooks, pack): yalnız açıkça verilenler ya da hesaplananlar üzerine yazılır.
   const manifest = {
+    ...(priorManifest ?? {}),
     schema: 1,
     kind: 'project',
     profile: mode,
@@ -583,18 +706,28 @@ export function attachProject({
     slug: slugify(resolvedName) || id,
     keelVersion: `^${keelVer}`,
     vcs: resolvedVcs,
-    ...(pack ? { pack: packMeta.id, ...(packRoot !== path.join(ENGINE_ROOT, 'packs', packMeta.id) && packRoot !== path.join(stateHome(env), 'packs', packMeta.id) ? { packPath: packRoot } : {}) } : {}),
+    ...(pack ? { pack: packMeta.id } : {}),
     stack: resolvedStack,
     ...(resolvedVcs === 'git' ? { branchStrategy: resolvedBranch } : {}),
     ...(legacyCard?.mode ? { mode: legacyCard.mode } : {}),
     ...(Array.isArray(legacyCard?.skillPacks) ? { skillPacks: legacyCard.skillPacks } : {}),
+    // Kart alanları kaybolmasın: brief step 'tarif' kapısını, secimler onayları,
+    // conformSkip conform istisnalarını besler; agent.config.json migrate'te silinir.
+    ...(legacyCard?.brief && typeof legacyCard.brief === 'object' ? { brief: legacyCard.brief } : {}),
+    ...(legacyCard?.secimler && typeof legacyCard.secimler === 'object' ? { secimler: legacyCard.secimler } : {}),
+    ...(Array.isArray(legacyCard?.conformSkip) ? { conformSkip: legacyCard.conformSkip } : {}),
     ...(strictHooks ? { strictHooks: true } : {}),
-    sdlc: legacyCard?.sdlc ?? { enforce: resolvedVcs === 'git', since: now },
-    attachedAt: existingThin?.attachedAt || now,
+    sdlc: legacyCard?.sdlc ?? priorManifest?.sdlc ?? { enforce: resolvedVcs === 'git', since: now },
+    attachedAt: priorManifest?.attachedAt || now,
     updatedAt: now,
   };
+  if (pack) {
+    if (packRoot !== path.join(ENGINE_ROOT, 'packs', packMeta.id) && packRoot !== path.join(stateHome(env), 'packs', packMeta.id)) manifest.packPath = packRoot;
+    else delete manifest.packPath;
+  }
 
   const written = [];
+  const removed = [];
   if (!dryRun) {
     mkdirSync(path.join(stateRoot, '.agents'), { recursive: true });
     mkdirSync(path.join(stateRoot, '.agentwork'), { recursive: true });
@@ -621,11 +754,23 @@ export function attachProject({
     }
     written.push('AGENTS.md');
 
-    // 3) CONTEXT.md (yoksa oluştur)
+    // 3) CONTEXT.md — attached'tan dönüşte state'teki canlı dosya repoya taşınır
     const ctxPath = path.join(root, 'CONTEXT.md');
-    if (!existsSync(ctxPath)) {
+    const stateCtxPath = path.join(stateRoot, 'CONTEXT.md');
+    if (transitioning && currentMode === 'attached' && existsSync(stateCtxPath)) {
+      if (!dryRun) writeAtomic(ctxPath, readText(stateCtxPath));
+      written.push('CONTEXT.md (state\'ten)');
+    } else if (!existsSync(ctxPath)) {
       if (!dryRun) writeAtomic(ctxPath, initialContext(resolvedName));
       written.push('CONTEXT.md');
+    }
+
+    // attached→thin: state docs'u repoda yoksa docsRoot=projectRoot için geri taşınır
+    const stateDocs = path.join(stateRoot, 'docs');
+    const repoDocs = path.join(root, 'docs');
+    if (transitioning && currentMode === 'attached' && existsSync(stateDocs) && !existsSync(repoDocs)) {
+      if (!dryRun) cpSync(stateDocs, repoDocs, { recursive: true, force: true });
+      written.push('docs/ (state\'ten)');
     }
   } else {
     // attached: hedef projeye TEK DOSYA BİLE yazılmaz! Manifest + CONTEXT stateRoot'a yazılır.
@@ -634,6 +779,38 @@ export function attachProject({
     if (!dryRun) {
       writeAtomic(stateCard, JSON.stringify(manifest, null, 2) + '\n');
       if (!existsSync(stateCtx)) writeAtomic(stateCtx, initialContext(resolvedName));
+    }
+
+    // thin→attached geçişi: repo ayak izi sıfırlanır (keel.json, AGENTS.md keel bloğu,
+    // CONTEXT.md, .agents/keel-hidden.py, ajan hook'larındaki keel kayıtları).
+    // Canlı CONTEXT.md ve docs/ önce stateRoot'a kopyalanır (attached docsRoot=stateRoot);
+    // docs/ repo'da proje dokümanı olarak kalır, CONTEXT.md git geçmişinde korunur.
+    if (transitioning && currentMode === 'thin') {
+      if (!dryRun) {
+        const ctxSrc = path.join(root, 'CONTEXT.md');
+        if (existsSync(ctxSrc)) {
+          cpSync(ctxSrc, stateCtx, { force: true });
+          rmSync(ctxSrc, { force: true });
+          removed.push('CONTEXT.md');
+        }
+        const docsSrc = path.join(root, 'docs');
+        if (existsSync(docsSrc)) cpSync(docsSrc, path.join(stateRoot, 'docs'), { recursive: true, force: true });
+
+        rmSync(path.join(root, KEEL_MANIFEST), { force: true });
+        removed.push(KEEL_MANIFEST);
+
+        const agentsPath = path.join(root, 'AGENTS.md');
+        if (existsSync(agentsPath)) {
+          const cur = readText(agentsPath);
+          const next = cur.replace(/<!-- keel:begin[^>]*-->[\s\S]*?<!-- keel:end -->\s*/, '').trim();
+          if (next) writeAtomic(agentsPath, next + '\n');
+          else rmSync(agentsPath, { force: true });
+          removed.push('AGENTS.md (keel bloğu)');
+        }
+        removed.push(...removeAgentKeelHooks(root));
+      } else {
+        removed.push(KEEL_MANIFEST, 'AGENTS.md (keel bloğu)', 'ajan hook kayıtları');
+      }
     }
   }
 
@@ -658,7 +835,7 @@ export function attachProject({
     ? { installed: [], skipped: [resolvedVcs === 'none' ? 'vcs=none' : '--no-hooks'] }
     : installThinHooks(root, { strict: strictHooks, dryRun });
 
-  return { id, name: resolvedName, mode, vcs: resolvedVcs, pack: packMeta?.id || '', packRoot, projectRoot: root, stateRoot, keelVersion: keelVer, written, hooks, migration, dryRun };
+  return { id, name: resolvedName, mode, vcs: resolvedVcs, pack: packMeta?.id || '', packRoot, projectRoot: root, stateRoot, keelVersion: keelVer, written, removed, hooks, migration, transitionedFrom: transitioning ? currentMode : '', dryRun };
 }
 
 // ── detach ──
@@ -694,12 +871,34 @@ export function listWorkspaces({ env = process.env } = {}) {
 }
 
 // ── CLI girişleri ──
-export function runAttachCli(o) {
+// Mod geçişi (thin↔attached) ve detach öncesi state yedeği: ~/.keel/backups/<zaman>-<id>/ altına
+// `keel export` eşdeğeri alınır; --no-backup ile atlanır, --dry-run'da yedek alınmaz.
+async function autoStateBackup(target, { env = process.env } = {}) {
+  const ws = resolveWorkspace(target, env);
+  if (!isManagedMode(ws.mode) || !existsSync(ws.stateRoot)) return '';
+  try {
+    const { exportBackup } = await import('./backup.mjs');
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const out = path.join(stateHome(env), 'backups', `${stamp}-${ws.id}`);
+    const bk = exportBackup({ target: ws.id, out, env });
+    return bk.outDir;
+  } catch (e) {
+    console.error(`  [keel] yedek alınamadı, devam ediliyor: ${e.message}`);
+    return '';
+  }
+}
+
+export async function runAttachCli(o) {
   try {
     const target = o._?.[0] ? String(o._[0]) : (o.path && o.path !== true ? String(o.path) : process.cwd());
     const userSettings = readJsonSafe(path.join(stateHome(), 'settings.json')) || {};
     const mode = o.mode && o.mode !== true ? String(o.mode).toLowerCase() : (userSettings.defaultMode || 'thin');
     const strictHooks = o['strict-hooks'] !== undefined ? !!o['strict-hooks'] : Boolean(userSettings.strictHooks);
+    const dryRun = !!o['dry-run'];
+    // Zaten yönetilen projede attach = mod geçişi ya da yeniden bağlanma: state yedeği al.
+    const wsPre = resolveWorkspace(target);
+    const backupDir = (!dryRun && !o['no-backup'] && isManagedMode(wsPre.mode))
+      ? await autoStateBackup(target) : '';
     const res = attachProject({
       target,
       mode,
@@ -711,16 +910,18 @@ export function runAttachCli(o) {
       migrate: !!o.migrate,
       noHooks: !!o['no-hooks'],
       strictHooks,
-      dryRun: !!o['dry-run'],
+      dryRun,
       allowDirty: !!o['allow-dirty'],
     });
-    if (o.json) { console.log(JSON.stringify(res, null, 2)); return 0; }
-    console.log(`${res.dryRun ? '[dry-run] ' : ''}Bağlandı: ${res.name} (${res.id}) · kip=${res.mode} · vcs=${res.vcs}${res.pack ? ` · pack=${res.pack}` : ''}`);
+    if (o.json) { console.log(JSON.stringify({ ...res, backupDir }, null, 2)); return 0; }
+    console.log(`${dryRun ? '[dry-run] ' : ''}Bağlandı: ${res.name} (${res.id}) · kip=${res.mode} · vcs=${res.vcs}${res.pack ? ` · pack=${res.pack}` : ''}${res.transitionedFrom ? ` · geçiş: ${res.transitionedFrom}→${res.mode}` : ''}`);
     console.log(`  Proje : ${res.projectRoot}`);
     console.log(`  State : ${res.stateRoot}`);
     console.log(`  Motor : ${ENGINE_ROOT} (v${res.keelVersion})`);
+    if (backupDir) console.log(`  Yedek : ${backupDir}`);
     if (res.written.length) console.log(`  Yazılan (proje): ${res.written.join(', ')}`);
     else console.log('  Yazılan (proje): yok (sıfır-iz)');
+    if (res.removed?.length) console.log(`  Temizlenen (proje): ${res.removed.join(', ')}`);
     if (res.hooks.installed.length) console.log(`  Hooks : ${res.hooks.installed.join(', ')}`);
     if (res.migration) {
       console.log(`  Göç   : ${res.migration.movedState.length} state taşındı, ${res.migration.removedVendor.length} motor dosyası temizlendi, ${res.migration.backedUpModified.length} değiştirilmiş dosya yedeklendi`);
@@ -732,17 +933,20 @@ export function runAttachCli(o) {
   }
 }
 
-export function runDetachCli(o) {
+export async function runDetachCli(o) {
   try {
     const target = o._?.[0] ? String(o._[0]) : (o.path && o.path !== true ? String(o.path) : process.cwd());
+    const dryRun = !!o['dry-run'];
+    const backupDir = (!dryRun && !o['no-backup']) ? await autoStateBackup(target) : '';
     const res = detachProject({
       target,
       purgeState: !!o['purge-state'],
       keepHooks: !!o['keep-hooks'],
-      dryRun: !!o['dry-run'],
+      dryRun,
     });
-    if (o.json) { console.log(JSON.stringify(res, null, 2)); return 0; }
-    console.log(`${res.dryRun ? '[dry-run] ' : ''}Ayrıldı: ${res.name} (${res.id}) · kip=${res.mode}`);
+    if (o.json) { console.log(JSON.stringify({ ...res, backupDir }, null, 2)); return 0; }
+    console.log(`${dryRun ? '[dry-run] ' : ''}Ayrıldı: ${res.name} (${res.id}) · kip=${res.mode}`);
+    if (backupDir) console.log(`  Yedek : ${backupDir}`);
     if (res.removedHooks.length) console.log(`  Kaldırılan hooks: ${res.removedHooks.join(', ')}`);
     console.log(`  State : ${res.purgedState ? 'silindi' : `korundu (${res.stateRoot})`}`);
     return 0;

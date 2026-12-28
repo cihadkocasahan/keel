@@ -6,9 +6,11 @@
 //   node <bin>/keel.mjs chat processed [--reason "<özet neden değişmedi>"]   özet buraya kadar işlendi
 //   node <bin>/keel.mjs chat hook              araç hook'u (Stop, PreCompact, SessionEnd): stdin JSON, çıktı yok, çıkış hep 0
 //
-// Özet  : docs/sohbet/<tarih>-<ad>-ozet.md — git'te; ajan yazar (skills/sohbet-kaydi/SKILL.md). Var olan özet ezilmez.
-// Döküm : .agentwork/sohbet/<tarih>-<ad>-dokum.md — yalnız bu bilgisayarda. Künyede `sohbet.dokum: "git"` ise
-//         özetin yanına, docs/sohbet/ altına yazılır.
+// Özet  : docs/chats/<tarih>-<ad>-ozet.md — git'te, ajan yazar (skills/sohbet-kaydi/SKILL.md);
+//         thin/attached projelerde state'e (.agentwork/chats) yazılır. Hook asla özet açmaz;
+//         iskelet `chat save`/`close` sırasında oluşur. Var olan özet ezilmez.
+// Döküm : .agentwork/chats/<tarih>-<ad>-dokum.md — yalnız bu bilgisayarda. Künyede `sohbet.dokum: "git"` ise
+//         docs/chats/ altına yazılır.
 // Aynı sohbet ikinci kez kaydedilince `<!-- sohbet:<kimlik> -->` işaretiyle bulunup aynı dosya yenilenir.
 // Ara adım: her checkpoint dökümü yeniler (ADR 0038); oturum yarım kalsa da son commit'e kadar kayıtlıdır.
 // KEEL_SOHBET=0 ham kaydı okumayı kapatır.
@@ -29,6 +31,7 @@ import { writeAtomic } from './util.mjs';
 import { workPath, workRel } from './workspace.mjs';
 import { cardFor } from './harness.mjs';
 import { canonSub } from './aliases.mjs';
+import { untrackedFiles } from './branch.mjs';
 
 export const SUMMARY_DIR = 'docs/chats';
 export const TODO = '(doldurulacak)';
@@ -325,6 +328,13 @@ ${items.map((x) => renderItem(x, tz)).join('\n\n')}
 `;
 }
 
+// Özet daima docs/chats'e (git'te commit'lenen kayıt) gider; tek istisna thin/attached
+// projelerdir — repo ayak izi sıfır kalır, özet state'e (.agentwork/chats) yazılır.
+// `sohbet.dokum` bayrağı yalnız ham dökümü ilgilendirir, özet konumunu belirlemez.
+const summaryDirs = (root) => [...new Set([path.join(root, SUMMARY_DIR), workPath(root, 'chats')])];
+const allSummaries = (root) => summaryDirs(root).flatMap(mdFiles);
+const summaryDirFor = (root) => ['thin', 'attached'].includes(String(card(root)?.profile ?? '')) ? workPath(root, 'chats') : path.join(root, SUMMARY_DIR);
+
 function summarySkeleton({ id, title, dumpRel, tids, oturum = '' }) {
   return `<!-- sohbet:${id} -->
 # Sohbet özeti — ${title}
@@ -367,7 +377,8 @@ export function saveChat(root, { name = '', source = '', tz = 'Europe/Istanbul',
     out.missing = talk.filter((x) => { const i = back.indexOf(renderItem(x, tz).replace(/\r\n/g, '\n'), pos); if (i < 0) return true; pos = i; return false; }).length;
   }
   if (!summary) return out;
-  const dir = path.join(root, SUMMARY_DIR);
+  const dir = summaryDirFor(root);
+  // Tekilleştirme hedef klasör içinde: eski konumda kalan aynı-işaretli özet varsa ona dokunulur.
   const old = mdFiles(dir).find((f) => !isDump(f) && markOf(f) === id);
   const target = old ?? path.join(dir, `${base}-ozet.md`);
   if (!old && !existsSync(target)) {
@@ -382,8 +393,13 @@ export function saveChat(root, { name = '', source = '', tz = 'Europe/Istanbul',
 
 export function chatProblems(root) {
   const problems = [];
+  // Sahibi henüz doldurmamış iskeletler (git'te izlenmeyen -ozet.md) taslaktır; başka
+  // oturumların close/verify kapısını bloke etmesin diye sayılmaz. Commit'lenip TODO
+  // kalan özet gerçek bulgudur.
+  const drafts = untrackedFiles(root, SUMMARY_DIR);
   for (const f of mdFiles(path.join(root, SUMMARY_DIR))) {
     if (isDump(f) || !markOf(f)) continue;
+    if (drafts.has(f) && f.endsWith('-ozet.md')) continue;
     const text = read(f);
     const rel = path.relative(root, f).split(path.sep).join('/');
     const n = text.split(TODO).length - 1;
@@ -402,10 +418,10 @@ export function pendingMessages(root, { env = process.env, source = '' } = {}) {
   const src = source || findTranscript(root, env);
   if (!src || !existsSync(src)) return null;
   const chat = readChatSource(src);
-  const file = mdFiles(path.join(root, SUMMARY_DIR)).find((f) => !isDump(f) && markOf(f) === chat.id);
-  if (!file) return null;
+  const file = allSummaries(root).find((f) => !isDump(f) && markOf(f) === chat.id);
   // Araç komutu (/compact) ve kesme bildirimi konuşma değildir. Dosya sırası zaman sırası olmayabilir.
   const users = chat.items.filter((x) => x.at && x.who.startsWith('Kullanıcı') && !/^\s*(<(command-|local-command)|\[Request interrupted)/.test(x.text));
+  if (!file) return users.length ? { file: null, rel: '(özet yok)', pending: users, last: users.at(-1)?.at ?? '' } : null;
   const after = DONE.exec(read(file))?.[1] ?? '';
   return { file, rel: path.relative(root, file).split(path.sep).join('/'), pending: users.filter((x) => x.at > after), last: users.reduce((m, x) => (x.at > m ? x.at : m), after) };
 }
@@ -417,7 +433,7 @@ export function staleSummary(root, opts = {}) {
 
 function markProcessed(root, { env, source, neden }) {
   const p = pendingMessages(root, { env, source });
-  if (!p) return { error: 'bu sohbetin özeti ya da ham kaydı yok (önce chat save)' };
+  if (!p?.file) return { error: 'bu sohbetin özeti ya da ham kaydı yok (önce chat save)' };
   const text = read(p.file);
   if (text.includes(TODO)) return { error: `${p.rel}: yazılmamış bölüm var` };
   const old = DONE.exec(text);
@@ -448,8 +464,10 @@ export function chatHook(root, input, env = process.env) {
   const failed = hookFile(root, 'son-hata.json');
   try {
     // Çok büyük kayıt her yanıtta baştan okunmaz; oturum sonu ve sıkıştırma öncesi yine yazılır.
-    if (input.hook_event_name === 'Stop' && existsSync(src) && existsSync(last) && statSync(src).size > BIG && Date.now() - statSync(last).mtimeMs < 300000) return;
-    const r = saveChat(root, { source: src, env, summary: true, local: true });
+    if (input?.hook_event_name === 'Stop' && existsSync(src) && existsSync(last) && statSync(src).size > BIG && Date.now() - statSync(last).mtimeMs < 300000) return;
+    // Hook yalnız döküm yazar; özet iskeletini close/chat save açar — sahibi doldurmadan
+    // docs/chats'te TODO'lu taslak birikip başka oturumların kapılarını bloklamasın (Q-097).
+    const r = saveChat(root, { source: src, env, summary: false, local: true });
     if (r.error || r.missing) throw new Error(r.error ?? `${r.missing} mesaj dökümde yok`);
     writeAtomic(last, JSON.stringify({ id: r.id, path: src }) + '\n');
     if (devin) {
@@ -466,7 +484,7 @@ export const chatHookError = (root) => json(hookFile(root, 'son-hata.json'))?.er
 
 // Açılış raporu: devralan ajanın okuyacağı son özet (ada göre değil, sohbet tarihine göre: ad tarihle başlar).
 export function latestSummary(root) {
-  const all = mdFiles(path.join(root, SUMMARY_DIR)).filter((f) => !isDump(f) && markOf(f));
+  const all = allSummaries(root).filter((f) => !isDump(f) && markOf(f));
   const last = all.sort((a, b) => statSync(a).mtimeMs - statSync(b).mtimeMs).at(-1);
   return last ? path.relative(root, last).split(path.sep).join('/') : '';
 }

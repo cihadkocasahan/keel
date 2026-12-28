@@ -9,7 +9,7 @@ Bu dizin, farklı AI agent runtime'larının (Antigravity, Claude Code, Codex, D
 3. **Kendi Kendini Genişletme (Self-Extension):** Kullandığın runtime için burada henüz adaptör yoksa veya yeni bir özel ihtiyaç keşfettiysen:
    - [`_template.md`](_template.md) şablonundan `.agents/adapters/<runtime>.md` oluştur.
    - Aşağıdaki **Kayıtlı Adaptörler** tablosuna satır ekle.
-   - Runtime alt ajan tanımı gerekirse `node <bin>/keel.mjs agent new "<ad>"` üretir (Claude Code → `.claude/agents/<ad>.md`); eksik ekip/pack/alt-ajan önerilerini `keel.mjs recon` taraması kanıtla iş sırasına ve `.agents/capabilities.json` kaydına düşürür (Q-011, ADR 0033).
+   - Runtime alt ajan tanımı gerekirse `node <bin>/keel.mjs agent new "<ad>" --runtime <rt> [--role <rol>]` üretir (claude-code → `.claude/agents/<ad>.md`, devin → `.devin/agents/<ad>.md`, kiro → `.kiro/agents/<ad>.md`, antigravity → `.agents/agents/<ad>.md`; `--role` `.agents/roles/<rol>.md` davranış sözleşmesini enjekte eder); mekanizması olmayan runtime'da yetenek kaydı düşer. Eksik ekip/pack/alt-ajan önerilerini `keel.mjs recon` taraması kanıtla iş sırasına ve `.agents/capabilities.json` kaydına düşürür (Q-011/Q-086, ADR 0033).
 4. **Kök Dizin Kuralı (ADR 0001):** Bir araç kök dizinde kendi dosyasını zorunlu kılıyorsa (ör. `CLAUDE.md`, `.cursor/rules/`), kuralları kopyalama; yalnızca `AGENTS.md` ve `.agents/adapters/<runtime>.md` dosyalarına işaretçi bırak.
 
 ## Kayıtlı Adaptörler
