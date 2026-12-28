@@ -406,6 +406,38 @@
       ],
       "tag": "v0.59.1",
       "kanit": "CI: GitHub Actions verify run 52216655950 success (windows); yükseltme: upgrade/adopt dry-run planları ve tam test süiti yeşil, canlı proje yükseltmesi yok; inceleme: bağımsız subagent diff incelemesi temiz, session.mjs mkdir düzeltmesi a75fbf8; linux: Docker kullanılamıyor (daemon kapalı), değişiklikler platformdan bağımsız path çözümlemesi — windows CI 52216655950"
+    },
+    {
+      "no": "019",
+      "file": "docs/sprint-019.md",
+      "status": "closed",
+      "openedAt": "2026-12-28T20:42:06",
+      "strategy": "develop-master",
+      "closedAt": "2026-12-28T20:44:26",
+      "gates": [
+        {
+          "gate": "node scripts/keel.mjs verify --strict",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs doc-check",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs step secrets",
+          "ok": true
+        },
+        {
+          "gate": "step run -- npm.cmd test",
+          "ok": true
+        },
+        {
+          "gate": "verify --strict",
+          "ok": true
+        }
+      ],
+      "tag": "v0.60.0",
+      "kanit": "CI: GitHub Actions run 52348608737 yesil (node-only + keel isleri, Linux); yukseltme: 23 filo workspace'i yeni attach --mode attached converter'iyla thin'den attached'a gecirildi, id+state korundu, repo ayak izi sifirlandi; inceleme: bagimsiz alt ajan committer.mjs -w diff'ini inceledi — 7 satir mekanik legacyConfigPath temizligi, kimlik mantigina dokunmuyor, dusuk risk (tek makine fleet); linux: ayni CI kosusu Linux'ta yesil"
     }
   ]
 }

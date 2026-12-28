@@ -1,6 +1,6 @@
 # INDEX — Keel
 
-> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.59.1` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.60.0` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/keel.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -292,6 +292,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/handoffs/2026-12-28-sprint-016-024331561-7812357e.md` | Milestone Handoff — sprint-016 |
 | `docs/handoffs/2026-12-28-sprint-017-042230398-1cea7dba.md` | Milestone Handoff — sprint-017 |
 | `docs/handoffs/2026-12-28-sprint-018-063757902-b5e91739.md` | Milestone Handoff — sprint-018 |
+| `docs/handoffs/2026-12-28-sprint-019-204426756-d5bd0ce3.md` | Milestone Handoff — sprint-019 |
 | `docs/harness-runtime.md` | Keel Harness Runtime |
 | `docs/how-to-update.md` | Documentation Update Guide |
 | `docs/index.md` | Keel — Documentation |
@@ -314,6 +315,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/sprint-016.md` | Sprint — SPR-016 · v0.58.0 sürümü: Kurulu CLI / Harness çalışma zamanı (thin, attached, --migrate), Domain Pack motoru (ops-generic, vcs:none, deliver), export/import, setup, chat hook --bg, otomatik Ajan tespiti ve paralel queue orkestrasyonu. |
 | `docs/sprint-017.md` | Sprint — SPR-017 · v0.59.0 sürümü: keel update komutu, committer ekip üyesi izin listesi ve harness migrate/yol düzeltmeleri develop üzerinden master'a çıkar. |
 | `docs/sprint-018.md` | Sprint — SPR-018 · v0.59.1 yamalı sürüm: thin/attached profil düzeltmeleri (Q-082–Q-085), oturum log dizini düzeltmesi ve yaşayan dokümanların İngilizce'ye çevrilmesi develop üzerinden master'a çıkar. |
+| `docs/sprint-019.md` | Sprint — SPR-018 · v0.59.1 yamalı sürüm: thin/attached profil düzeltmeleri (Q-082–Q-085), oturum log dizini düzeltmesi ve yaşayan dokümanların İngilizce'ye çevrilmesi develop üzerinden master'a çıkar. |
 | `docs/working-guide.md` | Working Guide — from session open to close |
 | `research/2026-11-16-ekip-tasarimi.md` | Ekip Tasarımı — Çok Ajanlı Organizasyon Desenleri |
 | `research/2026-11-16-forge-alternatifleri.md` | Forge Alternatifleri — Şablon ve Ajan Keel'i Taraması |
@@ -358,4 +360,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 63 · Ekip: 3 · Script: 73 · Doküman: 117
+- Şablon: 17 · Şema: 16 · Skill: 63 · Ekip: 3 · Script: 73 · Doküman: 119
