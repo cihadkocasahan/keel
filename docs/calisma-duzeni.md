@@ -1,6 +1,6 @@
 # Çalışma Düzeni — oturumun açılışından kapanışına
 
-Bu kılavuz Keel bağlı bir projede işin nasıl ilerlediğini ve hangi adımın atlanamadığını anlatır. Harness (`thin`/`attached`) kipinde komutlar doğrudan global `keel …` ile çalışır ve süreç kayıtları `~/.keel/workspaces/<id>/` altında tutulur (eski `lite`/`full` projelerde `node .agents/bin/keel.mjs …` veya `node scripts/keel.mjs …` geriye dönük çalışmaya devam eder). Ayrıntılı 3-kök mimarisi: [Harness Çalışma Zamanı](harness-runtime.md).
+Bu kılavuz Keel bağlı bir projede işin nasıl ilerlediğini ve hangi adımın atlanamadığını anlatır. Harness (`thin`/`attached`) kipinde komutlar doğrudan global `keel …` ile çalışır ve süreç kayıtları `~/.keel/workspaces/<id>/` altında tutulur (eski `lite`/`full` projelerde `node .agents/bin/keel.mjs …` veya `node scripts/keel.mjs …` geriye dönük çalışmaya devam eder). Ayrıntılı 3-kök mimarisi için Keel deposundaki `docs/harness-runtime.md` dosyasına bakın.
 
 ## Bir oturum
 
