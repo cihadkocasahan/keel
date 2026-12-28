@@ -875,21 +875,21 @@
       "id": "Q-083",
       "type": "queue",
       "title": "capability decide her cagride onceki karari eziyor (harici thin projede bulgu)",
-      "status": "queued",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
       "id": "Q-084",
       "type": "queue",
       "title": "step apply mod kapilarini thin profil icin state'e isleyemiyor (harici thin projede bulgu)",
-      "status": "queued",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
       "id": "Q-085",
       "type": "queue",
       "title": "findBlock attribute'lu keel:begin isaretini tanimiyor; adopt/upgrade kirik (harici thin projede bulgu)",
-      "status": "queued",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
