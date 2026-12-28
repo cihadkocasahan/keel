@@ -9,6 +9,7 @@ import path from 'node:path';
 import { writeAtomic } from './util.mjs';
 import { workPath } from './workspace.mjs';
 import { canonCommand } from './aliases.mjs';
+import { cardFileFor } from './harness.mjs';
 
 // skill: kontrol listesi basılacak skill · kapi: adim.mjs adım kimlikleri · sonra: başarıdan sonraki adım
 // sessiz: açılış ve okuma komutu; skill bağlıdır ama listesi basılmaz · neden: skill'siz komutun gerekçesi
@@ -114,7 +115,7 @@ export function bind(root, cmd, o = {}, { env = process.env, err = console.error
   try {
     const sub = String(o._?.[0] ?? '');
     const bag = bagOf(cmd, sub);
-    if (inner || !bag || !existsSync(path.join(root, 'agent.config.json'))) return none;
+    if (inner || !bag || !existsSync(cardFileFor(root, env))) return none;
     const quiet = o.json || o.hook || env.KEEL_BAG === '0' || sub === 'hook';
     const id = String(env.CLAUDE_CODE_SESSION_ID ?? '').trim() || 'yerel';
     let st = readBag(root);

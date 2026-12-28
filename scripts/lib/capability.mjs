@@ -14,6 +14,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { loadLedger } from './instruction.mjs';
 import { loadCapabilities, saveCapabilities } from './capabilities.mjs';
+import { cardFileFor, stateFileFor } from './harness.mjs';
 import { detectPacks } from './packs.mjs';
 import { binRel, today, writeAtomic } from './util.mjs';
 import { canonSub } from './aliases.mjs';
@@ -42,12 +43,12 @@ export const AREAS = {
 };
 // Liste kapalı değildir: projeye özel başlık `capability field <ad> --what --why` ile eklenir (capabilities.json → ekAlanlar),
 // her projeyi ilgilendiren yeni başlık Keel’de buraya eklenir ve upgrade ile yayılır.
-export const areasOf = (root) => ({ ...AREAS, ...(json(path.join(root, '.agents/capabilities.json'))?.ekAlanlar ?? {}) });
+export const areasOf = (root) => ({ ...AREAS, ...(json(stateFileFor(root, '.agents/capabilities.json'))?.ekAlanlar ?? {}) });
 
 // Keel sürümü çıkmadan önce ekosistem taranır: `capability ecosystem` sonucu kaynaklarıyla yazar (yalnız keel).
 const ECO = '.agents/ecosystem.json';
 export function ecosystemRow(root) {
-  const v = json(path.join(root, 'agent.config.json'))?.keelVersion ?? '';
+  const v = json(cardFileFor(root))?.keelVersion ?? '';
   const last = json(path.join(root, ECO))?.taramalar?.[0];
   // Yama sürümü yeni özellik taşımaz: tarama ana.ara sürüm başına bir kez istenir.
   const minor = (x) => String(x ?? '').split('.').slice(0, 2).join('.');
@@ -61,7 +62,7 @@ const LLM = /(@anthropic-ai\/|anthropic|openai|langchain|llama[-_]?index|@ai-sdk
 const VECTOR = /(pgvector|qdrant|chromadb|weaviate|pinecone|milvus|faiss)/i;
 export function signals(root) {
   const out = Object.fromEntries(Object.keys(areasOf(root)).map((k) => [k, []]));
-  const card = json(path.join(root, 'agent.config.json')) ?? {};
+  const card = json(cardFileFor(root)) ?? {};
   let packs = [];
   try { packs = detectPacks(root, { stack: card.stack }).filter((p) => p !== 'base'); } catch { /* paket algılanamadı */ }
   const has = (p) => existsSync(path.join(root, p));
@@ -97,7 +98,7 @@ export const SOURCES = {
 const read = (p) => { try { return readFileSync(p, 'utf8').replace(/^﻿/, ''); } catch { return ''; } };
 const json = (p) => { try { return JSON.parse(read(p)); } catch { return null; } };
 const setup = (cap) => (cap.kurulum && typeof cap.kurulum === 'object' ? cap.kurulum : {});
-const load = (root) => { const raw = json(path.join(root, '.agents/capabilities.json')); return { ...loadCapabilities(root), kurulum: raw?.kurulum ?? {} }; };
+const load = (root) => { const raw = json(stateFileFor(root, '.agents/capabilities.json')); return { ...loadCapabilities(root), kurulum: raw?.kurulum ?? loadCapabilities(root).kurulum ?? {} }; };
 
 // Projeye yazılmış ama kaydı olmayan yapılandırma: araç farkı gözetmeden okunur.
 export function detected(root) {
@@ -214,7 +215,7 @@ export function runYetenekCli({ root, _ = [], json: asJson = false, log = consol
     return 0;
   }
   if (cmd === 'ecosystem') {
-    const card = json(path.join(root, 'agent.config.json'));
+    const card = json(cardFileFor(root));
     if (card?.kind !== 'keel') { err('capability ecosystem yalnız keel deposunda çalışır'); return 2; }
     const src = String(o.kaynaklar ?? '').split(',').map((x) => x.trim()).filter((x) => /^https:\/\//.test(x));
     if (!src.length || !o.why) { err('capability ecosystem --sources <https://…,https://…> --why "<ne bulundu, ne eklendi, ne ertelendi>"'); return 2; }

@@ -56,7 +56,7 @@ import {
 import {
   appendMail, mailTo, normalizeMail, pendingAsks, readMail, unreadMail, waitForAnswer, writeMail,
 } from './mail.mjs';
-import { stateRootFor } from './harness.mjs';
+import { cardFileFor, stateRootFor } from './harness.mjs';
 
 export const STAGES = ['plan', 'build', 'verify', 'review', 'release'];
 const ACTIONS = ['start', 'heartbeat', 'resume', 'end', 'release', 'list', 'show', 'redact', 'merge', 'remote', 'send', 'inbox', 'reply', 'ask'];
@@ -580,10 +580,10 @@ function integrate(coord, remote, o, log) {
 // session remote on [--remote origin] | off | status: proje için uzak dal modunu açar/kapatır (künyede sessionRemote).
 function remoteCommand(coord, o, log) {
   const mode = String(o.mode || 'status').toLowerCase();
-  const card = path.join(coord, 'agent.config.json');
+  const card = cardFileFor(coord);
   const current = readRemoteSetting(coord);
   const writeCard = (value) => {
-    if (!existsSync(card)) throw fail('Proje künyesi (agent.config.json) yok; önce init/upgrade.');
+    if (!existsSync(card)) throw fail(`Proje künyesi yok (${cardFileFor(coord)}); önce init/attach/upgrade.`);
     const text = readText(card);
     const data = JSON.parse(text);
     if (value) data.sessionRemote = value; else delete data.sessionRemote;

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 81,
+  "queueLastId": 85,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -863,6 +863,34 @@
       "title": "committer ekip uyesi (members) destegi",
       "status": "done",
       "path": ".agents/archive/v0.59.0/items.md"
+    },
+    {
+      "id": "Q-082",
+      "type": "queue",
+      "title": "step check thin profil destegi (ADR 0053): profil kontrolu lite|full disinda thin/attached'i tanisin",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-083",
+      "type": "queue",
+      "title": "capability decide her cagride onceki karari eziyor (harici thin projede bulgu)",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-084",
+      "type": "queue",
+      "title": "step apply mod kapilarini thin profil icin state'e isleyemiyor (harici thin projede bulgu)",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-085",
+      "type": "queue",
+      "title": "findBlock attribute'lu keel:begin isaretini tanimiyor; adopt/upgrade kirik (harici thin projede bulgu)",
+      "status": "queued",
+      "path": ".agents/queue.md"
     },
     {
       "id": "SPR-001",

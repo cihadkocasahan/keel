@@ -10,6 +10,7 @@
 // Fonksiyonlar tekrar çalıştırılabilir; dryRun yazmaz. Dönen dizi { path, reason } (değişen / değişecek).
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { cardFor } from './harness.mjs';
 
 // chat: sohbet kaydı düzeyi. otomatik = hook her yanıtta yazar; hatırlatmalı = araç kayıt yolunu vermez, checkpoint ve
 // kapat hatırlatır; yok = kayıt tutulamaz. Adaptör dosyası aynı düzeyi yazar (tests/tools.test.mjs karşılaştırır).
@@ -30,7 +31,7 @@ const hookBox = (data, rel) => (flatHooks(rel) ? data : (data.hooks ??= {}));
 
 export function selectedTools(root) {
   let list = null;
-  try { list = readJson(path.join(root, 'agent.config.json')).agentTools; } catch { /* künyesiz */ }
+  try { list = cardFor(root)?.agentTools; } catch { /* künyesiz */ }
   const ids = Array.isArray(list) && list.length ? list.map(String).filter((t) => TOOLS[t]) : Object.keys(TOOLS);
   return ids;
 }

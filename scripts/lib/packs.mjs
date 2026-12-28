@@ -7,6 +7,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { projectProfile } from './profile.mjs';
+import { cardFileFor } from './harness.mjs';
 
 // Sıra: rapor ve künye bu sırayı izler. base her projede vardır (doküman ve yapılandırma her projede var).
 export const PACKS = ['base', 'rust', 'ts', 'js', 'react', 'web', 'webtest', 'py', 'go', 'flutter', 'kotlin', 'swift', 'sql', 'shell', 'powershell', 'docker'];
@@ -83,7 +84,7 @@ export function parsePacks(value, detected = ['base']) {
 
 export function readCardPacks(root) {
   try {
-    const card = JSON.parse(read(path.join(root, 'agent.config.json')));
+    const card = JSON.parse(read(cardFileFor(root)));
     return Array.isArray(card?.skillPacks) ? PACKS.filter((p) => p === 'base' || card.skillPacks.includes(p)) : null;
   } catch { return null; }
 }
@@ -91,14 +92,14 @@ export function readCardPacks(root) {
 // Kullanıcının istemediğini söylediği paketler (packs --remove): conform bunları önermez.
 export function readSkippedPacks(root) {
   try {
-    const card = JSON.parse(read(path.join(root, 'agent.config.json')));
+    const card = JSON.parse(read(cardFileFor(root)));
     return Array.isArray(card?.skillPacksSkip) ? PACKS.filter((p) => card.skillPacksSkip.includes(p)) : [];
   } catch { return []; }
 }
 
 // Künyeye yazar; künyenin geri kalanı ve satır sonu korunur. skip verilirse skillPacksSkip de yazılır.
 export function writeCardPacks(root, packs, skip = null) {
-  const file = path.join(root, 'agent.config.json');
+  const file = cardFileFor(root);
   if (!existsSync(file)) throw new Error(`künye yok: ${file}`);
   const raw = readFileSync(file, 'utf8');
   const card = JSON.parse(raw.replace(/^﻿/, ''));
@@ -122,8 +123,8 @@ export function packSkills(payload, packs) {
 
 // node keel.mjs packs — künyedeki seçimi gösterir ya da değiştirir. Dosyaları yükseltme yazar.
 export function runPacksCli({ root, add = '', remove = '', set = '', asJson = false, log = console.log }) {
-  if (!existsSync(path.join(root, 'agent.config.json'))) { console.error(`packs: künye yok (agent.config.json): ${root}`); return 2; }
-  const detected = detectPacks(root, { stack: (() => { try { return JSON.parse(read(path.join(root, 'agent.config.json'))).stack ?? ''; } catch { return ''; } })() });
+  if (!existsSync(cardFileFor(root))) { console.error(`packs: künye yok (keel.json / agent.config.json): ${root}`); return 2; }
+  const detected = detectPacks(root, { stack: (() => { try { return JSON.parse(read(cardFileFor(root))).stack ?? ''; } catch { return ''; } })() });
   const current = readCardPacks(root);
   const skipped = readSkippedPacks(root);
   let next = current ?? detected;

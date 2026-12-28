@@ -4,11 +4,11 @@ import { test } from 'node:test';
 import { isShared } from '../scripts/lib/secrets.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { choices, closeProblems, noteOpening, steps, unfinishedProblem } from '../scripts/lib/step.mjs';
+import { choices, closeProblems, confirmChoice, noteOpening, steps, unfinishedProblem } from '../scripts/lib/step.mjs';
 import { userDocGap } from '../scripts/lib/doc-check.mjs';
 import { initProject } from '../scripts/lib/init.mjs';
 import { isLocalRemote } from '../scripts/lib/close.mjs';
@@ -156,4 +156,30 @@ test('paylaşım kapısı: keel ve public işaretli proje; keel dosyası taşıy
     card({ kind: 'project', paylasim: 'public' }); assert.equal(isShared(tmp), true);
     card({ kind: 'keel' }); assert.equal(isShared(tmp), true);
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+});
+
+test('thin profil: step check tanır; onay keel.json manifestine yazılır, agent.config.json oluşmaz (ADR 0053)', () => {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-thin-step-'));
+  const prev = process.env.KEEL_STATE_DIR;
+  process.env.KEEL_STATE_DIR = path.join(tmp, 'state');
+  try {
+    const root = path.join(tmp, 'p');
+    mkdirSync(root, { recursive: true });
+    writeFileSync(path.join(root, 'keel.json'), JSON.stringify({
+      schema: 1, kind: 'project', profile: 'thin', name: 'Thin', slug: 'thin', keelVersion: '0.59.0', vcs: 'git', stack: 'generic',
+      sdlc: { enforce: true, since: '2026-12-28T00:00:00.000Z', isBirimi: '2026-12-28T00:00:00.000Z', ders: '2026-12-28T00:00:00.000Z' },
+    }, null, 2));
+    const prof = choices(root, { keelRoot: keel }).find((c) => c.id === 'profil');
+    assert.ok(prof, 'profil satırı olmalı');
+    assert.notEqual(prof.durum, 'gecersiz', `thin profil geçersiz sayılmamalı: ${prof.not}`);
+    const r = confirmChoice(root, 'profil', 'user');
+    assert.deepEqual(r.ids, ['profil'], JSON.stringify(r));
+    const after = JSON.parse(readFileSync(path.join(root, 'keel.json'), 'utf8'));
+    assert.equal(after.secimler?.profil?.deger, 'thin');
+    assert.equal(choices(root, { keelRoot: keel }).find((c) => c.id === 'profil').durum, 'tamam');
+    assert.ok(!existsSync(path.join(root, 'agent.config.json')), 'thin projeye agent.config.json yazılmamalı');
+  } finally {
+    if (prev === undefined) delete process.env.KEEL_STATE_DIR; else process.env.KEEL_STATE_DIR = prev;
+    rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  }
 });

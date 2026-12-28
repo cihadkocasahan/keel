@@ -314,3 +314,12 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ajan:** devin
 - **Ne:** v0.59.0 diff incelemesi → dd5a04a committer members diff'i incelendi (yazan: antigravity; ikinci göz: Devin): ajan kimliği ve --by koruması yerinde, members yalnız makine kaydında, foreignIdentity/foreignCommits tutarlı; bloklayan sorun yok (küçük not: same() e-posta büyük/küçük harf duyarlı, removeMachineMember iki dosyada çift sayabilir — kozmetik)
 - **Kapsam:** release/v0.59.0
+
+## 2026-12-28T04:44:14 — Thin/attached künye çözümü → cardFileFor/cardFor (keel.json / stateRoot) ve stateFileFor/stateRootFor (.agents/*) tek nokta; step check profili thin|attached kabul eder
+
+<!-- karar:K-037 class:ajan -->
+- **Tarih:** 2026-12-28T04:44:14
+- **Sınıf:** ajan (yerel, geri alınabilir, kapsam içi)
+- **Ajan:** devin
+- **Ne:** Thin/attached künye çözümü → cardFileFor/cardFor (keel.json / stateRoot) ve stateFileFor/stateRootFor (.agents/*) tek nokta; step check profili thin|attached kabul eder
+- **Kapsam:** harness

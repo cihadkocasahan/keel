@@ -6,6 +6,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { readText } from './util.mjs';
+import { cardFor } from './harness.mjs';
 import { addCapability, loadCapabilities, markScanned, pendingSuggestions, saveCapabilities } from './capabilities.mjs';
 import { detectPacks, readCardPacks, readSkippedPacks } from './packs.mjs';
 import { loadQueue, addItem, saveQueue } from './queue.mjs';
@@ -15,7 +16,7 @@ const json = (p) => { try { return JSON.parse(read(p)); } catch { return null; }
 
 // Taramanın baktığı sinyaller — her biri somut dosya/ayar kanıtı ister, tahminle öneri üretmez.
 export function scanProject(root, { env = process.env } = {}) {
-  const card = json(path.join(root, 'agent.config.json')) || {};
+  const card = cardFor(root) || {};
   const wf = json(path.join(root, '.agents/project-workflow.json')) || {};
   const stack = String(wf.stack || card.stack || '').trim();
   const out = [];
@@ -133,7 +134,7 @@ export function runKesifCli({ root, args = [], write = true, asJson = false, env
     if (!cap.entries.length) log('  kayıt yok');
     return 0;
   }
-  const card = json(path.join(root, 'agent.config.json')) || {};
+  const card = cardFor(root) || {};
   const keelVersion = String(card.keelVersion || '');
   const r = cmd === 'scan' ? runKesif(root, { write, keelVersion, env, log }) : (err(`recon: bilinmeyen komut '${cmd}' (scan|list)`), null);
   if (!r) return 2;

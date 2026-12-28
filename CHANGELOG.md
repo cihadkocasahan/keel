@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Düzeltme — Thin/attached profil desteği (ADR 0053):** `step`, `sdlc`, `capability`, `packs`, `mode`, `close`, `open`, `chat`, `project-workflow`, `committer`, `repo-scan`, `secrets`, `tools`, `command-bindings` ve `session remote` artık kartı `cardFileFor`/`cardFor`, durum dosyalarını `stateFileFor`/`stateRootFor` üzerinden çözer; `keel.json` (thin) ve `stateRoot/agent.config.json` (attached) doğru okunur/yazılır, `agent.config.json` artığı oluşmaz. `step check` profil kontrolü `thin`/`attached`'ı geçerli sayar; `project-workflow` profil takımı state kökünden okur. (T-20261228-03, Q-082)
+
 ## [0.59.0] - 2026-12-28
 
 - **Özellik — Committer Ekip Üyesi İzin Listesi (members):** `scripts/lib/committer.mjs` ve `keel.mjs committer`'a `--add-member`, `--remove-member`, `--list-members` eklendi; ekip arkadaşı commit'leri yabancı kimlik sayılmaz. Ekleme/çıkarma yalnız kullanıcı onayıyla (`--by <kullanıcı>`) yapılır, ajan kimlikleri ekip üyesi olarak eklenemez ve ajan onay veremez. (T-20261228-02, Q-081)

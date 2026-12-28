@@ -152,7 +152,7 @@ Belge eksikse commit durur ve ne yapılacağı yazılır:
 
 ```bash
 # 1) Keel CLI'yi makineye global kur (Node 18+, PowerShell gerekmez)
-npm install -g github:cihadkocasahan/keel#v0.58.0
+npm install -g github:cihadkocasahan/keel#v0.59.0
 
 # 2) Varsayılanları bir kez yapılandır (etkileşimli veya bayraklarla; isteğe bağlı --chat-hooks)
 keel setup
@@ -300,10 +300,10 @@ Keel'i makineye global kur (kaynak depodan bağımsız) ve bir kez yapılandır:
 
 ```bash
 # 1) GitHub'dan global kurulum (veya yerel klondan npm run release:local)
-npm install -g github:cihadkocasahan/keel#v0.58.0
+npm install -g github:cihadkocasahan/keel#v0.59.0
 # Daha sonra tek komutla güncelle:
 keel update
-# (veya: keel update --tag v0.58.0 · keel update --branch develop · keel update --local)
+# (veya: keel update --tag v0.59.0 · keel update --branch develop · keel update --local)
 
 # 2) Yapılandırma (etkileşimli sorular veya parametrelerle)
 keel setup

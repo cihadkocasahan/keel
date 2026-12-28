@@ -62,7 +62,7 @@ The topology shows the **places**, the flow shows the **movement** through them.
 | **4.&nbsp;Session** | Files one agent has claimed; separate git worktree and branch when running in parallel; mailbox (`mail.jsonl`) | Stored in `stateRoot/.agents/sessions.json`, merged back into `develop` |
 | **5.&nbsp;Work** | Written request (`T-YYYYMMDD-NN`), queued item (`Q-NNN`, parallel `claim`/`assign`), and linked commits or deliveries | Every commit (`vcs: git`) or delivery (`vcs: none`) links to a record |
 
-**Three roots stay cleanly separated** (details: [Harness Runtime](docs/harness-runtime.md)):
+**Three roots stay cleanly separated** (details: [Harness Runtime](docs/harness-runtime.md) (Turkish)):
 
 | Root | Default location | What happens on Keel update |
 |---|---|---|
@@ -146,7 +146,7 @@ When the docs are missing, the commit stops and says what to do:
 
 ```bash
 # 1) Install the Keel CLI globally (Node 18+, no PowerShell needed)
-npm install -g github:cihadkocasahan/keel#v0.58.0
+npm install -g github:cihadkocasahan/keel#v0.59.0
 
 # 2) Configure defaults once (interactive or flags; optional --chat-hooks)
 keel setup
@@ -167,7 +167,7 @@ keel attach /path/to/legacy-project --migrate --dry-run
 keel attach /path/to/legacy-project --migrate
 ```
 
-Details: [Installation](#installation) · [Harness Runtime](docs/harness-runtime.md) · [Commands](#commands)
+Details: [Installation](#installation) · [Harness Runtime](docs/harness-runtime.md) (Turkish) · [Commands](#commands)
 
 ## Commands by need
 
@@ -213,7 +213,7 @@ Pass `--no-sdlc` at setup to turn the gates off.
 
 ## Documentation
 
-- [Harness Runtime](docs/harness-runtime.md) — 4-layer topology (`engineRoot`/`stateRoot`/`projectRoot`), `thin`/`attached`, `--migrate`, Domain Packs, `setup`/`export`/`import`, parallel queue
+- [Harness Runtime](docs/harness-runtime.md) (Turkish) — 4-layer topology (`engineRoot`/`stateRoot`/`projectRoot`), `thin`/`attached`, `--migrate`, Domain Packs, `setup`/`export`/`import`, parallel queue
 - [Working Guide](docs/calisma-duzeni.md) — end-to-end session flow, gates, archive, lessons, chat log (Turkish)
 - [Updating Docs](docs/nasil-guncellenir.md) — `doc-check --strict` and MkDocs site build (Turkish)
 - [Project Workflow](docs/project-workflow.md) — team assignment and acceptance loop (Turkish)
@@ -292,10 +292,10 @@ Install Keel globally (isolated from source repo) and configure once:
 
 ```bash
 # 1) Install globally from GitHub (or from a local clone with npm run release:local)
-npm install -g github:cihadkocasahan/keel#v0.58.0
+npm install -g github:cihadkocasahan/keel#v0.59.0
 # Update anytime later:
 keel update
-# (or: keel update --tag v0.58.0 · keel update --branch develop · keel update --local)
+# (or: keel update --tag v0.59.0 · keel update --branch develop · keel update --local)
 
 # 2) Configure defaults (interactive wizard or flags)
 keel setup
@@ -322,7 +322,7 @@ keel setup --from-backup ./keel-backup --non-interactive
 keel import ./project-backup --project <new-path>     # restore into a different folder path on a new PC
 ```
 
-Process state (`queue`, `instructions`, `lessons`, `sessions`, `chats`, `graph`, `deliveries`) lives under `~/.keel/workspaces/<id>/`. Full 4-layer topology, workflows and feature mapping: [Harness Runtime](docs/harness-runtime.md).
+Process state (`queue`, `instructions`, `lessons`, `sessions`, `chats`, `graph`, `deliveries`) lives under `~/.keel/workspaces/<id>/`. Full 4-layer topology, workflows and feature mapping: [Harness Runtime](docs/harness-runtime.md) (Turkish).
 
 What gets recorded: config (`%APPDATA%\keel\config.json` / `~/.config/keel/config.json`), `KEEL_HOME` env var, `project-bootstrap` + `keel-kurulum` skills into each tool's user skill folder, and the `keel` and `Keel` commands into `~/.local/bin` (on Windows they work in PowerShell, cmd and Git Bash; the installer tells you if the folder is not on PATH).
 

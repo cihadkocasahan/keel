@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { projectProfile } from './profile.mjs';
 import { readCardPacks } from './packs.mjs';
+import { cardFileFor } from './harness.mjs';
 
 const MODE_DIRS = ['modes', '.agents/modes'];
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8').replace(/^﻿/, ''));
@@ -40,7 +41,7 @@ export function validateMode(m) {
   return errors;
 }
 
-const readCard = (root) => { try { return readJson(path.join(root, 'agent.config.json')); } catch { return null; } };
+const readCard = (root) => { try { return readJson(cardFileFor(root)); } catch { return null; } };
 
 // Projenin modu: künyedeki seçim, yoksa algılanan. { id, source: 'card'|'detected', detected, mode }
 export function resolveMode(root, { modes = null, keelRoot = null } = {}) {
@@ -60,8 +61,8 @@ export function runModeCli({ root, set = '', asJson = false, keelRoot = null, lo
     if (e.length) { err(`mode: ${m.id} tanımı bozuk — ${e.join('; ')}`); return 2; }
   }
   if (set) {
-    const cardFile = path.join(root, 'agent.config.json');
-    if (!existsSync(cardFile)) { err('mode: agent.config.json yok'); return 2; }
+    const cardFile = cardFileFor(root);
+    if (!existsSync(cardFile)) { err(`mode: künye yok (${cardFile})`); return 2; }
     if (set !== 'auto' && !modes[set]) { err(`mode: bilinmeyen mod ${set} (var olanlar: ${Object.keys(modes).join(', ')})`); return 2; }
     const raw = readFileSync(cardFile, 'utf8');
     const card = JSON.parse(raw.replace(/^﻿/, ''));

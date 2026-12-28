@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { projectProfile } from './profile.mjs';
+import { stateFileFor } from './harness.mjs';
 import { binRel, readText } from './util.mjs';
 
 const fail = (message, exitCode = 1) => Object.assign(new Error(message), { exitCode });
@@ -73,8 +74,11 @@ export function projectPath(root, relative) {
 const readJson = (root, rel) => JSON.parse(readText(projectPath(root, rel)));
 
 function loadProfile(root, stack) {
-  const has = (() => { try { return statSync(projectPath(root, PROFILE_PATH)).isFile(); } catch { return false; } })();
-  return { has, profile: has ? readJson(root, PROFILE_PATH) : workflowProfile(root, stack, projectProfile(root)) };
+  // Profil dosyası süreç durumudur: thin/attached'ta stateRoot altında (ADR 0053); projectPath güvenlik sınırı
+  // kullanıcı girdisi içindir, kendi state dosyamıza burada doğrudan bakılır.
+  const file = stateFileFor(root, PROFILE_PATH);
+  const has = (() => { try { return statSync(file).isFile(); } catch { return false; } })();
+  return { has, profile: has ? JSON.parse(readText(file)) : workflowProfile(root, stack, projectProfile(root)) };
 }
 
 export function inspect(root, { stack = 'generic' } = {}, log = console.log) {
@@ -90,7 +94,7 @@ export function verifyEvidence(root, { stage, revision, evidence, candidate, are
   const gates = [].concat(profile.gates ?? []);
   if (!has || profile.schema !== 1 || !gates.length) throw fail('Gecerli proje profili bulunamadi.');
   let team = false;
-  try { team = statSync(projectPath(root, profile.team)).isFile(); } catch { team = false; }
+  try { team = statSync(stateFileFor(root, profile.team)).isFile(); } catch { team = false; }
   if (!team) throw fail('Proje ekip sozlesmesi bulunamadi.');
   const stageName = ['Review', 'Release'].find((s) => same(s, stage));
   if ((stage && !stageName)) throw fail('--stage Review veya Release olmalı.', 2);

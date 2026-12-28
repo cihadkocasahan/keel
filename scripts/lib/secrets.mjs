@@ -10,6 +10,7 @@ import path from 'node:path';
 import { configPath, isKeelRoot } from './util.mjs';
 import { normalizeCard } from './card.mjs';
 import { canonWord } from './aliases.mjs';
+import { cardFor } from './harness.mjs';
 
 const json = (p) => { try { return JSON.parse(readFileSync(p, 'utf8').replace(/^﻿/, '')); } catch { return null; } };
 const git = (root, ...a) => { const r = spawnSync('git', ['-C', root, '-c', 'core.quotePath=false', ...a], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }); return r.status === 0 ? r.stdout : ''; };
@@ -19,7 +20,7 @@ const BINARY = /\.(png|jpe?g|gif|ico|webp|pdf|zip|woff2?|ttf|lock)$/i;
 const fold = (s) => s.replace(/[ığüşöçİĞÜŞÖÇ]/g, (c) => 'igusocigusoc'['ığüşöçİĞÜŞÖÇ'.indexOf(c)]).toLowerCase();
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-export const isShared = (root) => { const c = normalizeCard(json(path.join(root, 'agent.config.json'))); return c?.paylasim === 'public' || (c?.kind ? c.kind === 'keel' : isKeelRoot(root)); }; // full projede de keel dosyaları vardır; künyenin türü belirler
+export const isShared = (root) => { const c = cardFor(root); return c?.paylasim === 'public' || (c?.kind ? c.kind === 'keel' : isKeelRoot(root)); }; // full projede de keel dosyaları vardır; künyenin türü belirler
 
 export function privateNames(root, { env = process.env, config } = {}) {
   const g = (config ?? json(configPath({ env })) ?? {}).gizli ?? {};

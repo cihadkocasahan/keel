@@ -27,6 +27,7 @@ import { samePath } from './worktree.mjs';
 import { loadLedger } from './instruction.mjs';
 import { writeAtomic } from './util.mjs';
 import { workPath, workRel } from './workspace.mjs';
+import { cardFor } from './harness.mjs';
 import { canonSub } from './aliases.mjs';
 
 export const SUMMARY_DIR = 'docs/chats';
@@ -335,7 +336,7 @@ ${SECTIONS.map(([k, h, hint], i) => `## ${i + 1}. ${h}\n<!-- @id:${k} @required:
 `;
 }
 
-const card = (root) => { try { return JSON.parse(read(path.join(root, 'agent.config.json'))); } catch { return {}; } };
+const card = (root) => cardFor(root) || {};
 const markOf = (file) => MARK.exec(read(file).slice(0, 400))?.[1] ?? '';
 const isDump = (file) => /^# Sohbetin tam dökümü/m.test(read(file).slice(0, 600));
 const slug = (s) => String(s).toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g, (c) => 'cgiosu'['çğıöşü'.indexOf(c)]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48);
