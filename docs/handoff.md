@@ -2,7 +2,7 @@
 # Handoff — Keel
 
 - **Tarih:** 2026-12-28
-- **Son iş:** [milestone sprint-016] chore: close sprint 016
+- **Son iş:** [milestone sprint-017] chore: close sprint 017
 - **Durum:** `v0.58.0` yerel `master` dalına çıkarılıyor (Gitea/Docker kapalı; açılınca `git push origin` ile eşitlenecek).
 ## 1. Biten
 <!-- @id:DONE @required:true -->
@@ -114,6 +114,7 @@
 - 2026-12-27 — docs(chat): save v0.55.0-v0.57.0 session summary
 - 2026-12-27 — docs(chat): save v0.55.0-v057.0 session summary
 - 2026-12-28 — [milestone sprint-016] chore: close sprint 016
+- 2026-12-28 — [milestone sprint-017] chore: close sprint 017
 <!-- @end -->
 ## 2. Yarım kalan
 <!-- @id:WIP @required:true -->

@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.59.0] - 2026-12-28
+
 - **Özellik — Committer Ekip Üyesi İzin Listesi (members):** `scripts/lib/committer.mjs` ve `keel.mjs committer`'a `--add-member`, `--remove-member`, `--list-members` eklendi; ekip arkadaşı commit'leri yabancı kimlik sayılmaz. Ekleme/çıkarma yalnız kullanıcı onayıyla (`--by <kullanıcı>`) yapılır, ajan kimlikleri ekip üyesi olarak eklenemez ve ajan onay veremez. (T-20261228-02, Q-081)
 - **Özellik — `keel update` komutu:** `scripts/lib/update.mjs` ile global Keel kurulumunu tek komutla günceller; `--tag`, `--branch`, `--local` ve `--dry-run` seçenekleri, GitHub latest-tag ve yerel kaynak planları desteklenir. README'ler npm registry yerine GitHub'dan global kurulum anlatacak şekilde güncellendi. (T-20261228-01, Q-080)
 - **Düzeltme — Harness `--migrate` ve yol normalizasyonu:** `--migrate` eski `kit-alignment`/`keel-alignment` dosyalarını, eski persona ve CLI referanslarını temizler; `normPath` Windows 8.3 kısa yollarını `realpathSync.native` ile kanonikleştirir (CI'da `RUNNER~1` → `runneradmin` sorunu). (Trivial)

@@ -855,14 +855,14 @@
       "type": "queue",
       "title": "keel update komutu (GitHub ve yerel)",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.59.0/items.md"
     },
     {
       "id": "Q-081",
       "type": "queue",
       "title": "committer ekip uyesi (members) destegi",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.59.0/items.md"
     },
     {
       "id": "SPR-001",
@@ -980,7 +980,7 @@
       "id": "SPR-017",
       "type": "sprint",
       "title": "SPR-017 · v0.59.0 sürümü: keel update komutu, committer ekip üyesi izin listesi ve harness migrate/yol düzeltmeleri develop üzerinden master'a çıkar.",
-      "status": "open",
+      "status": "closed",
       "path": "docs/sprint-017.md"
     }
   ],
