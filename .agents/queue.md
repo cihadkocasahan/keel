@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-094 fleet karar-kaydi gecisi: 20 thin proje step check mekanik borc · eklendi 2026-12-28 · başladı 2026-12-28
 
 ## Sırada
 
@@ -21,6 +20,7 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-094 fleet karar-kaydi gecisi: 20 thin proje step check mekanik borc · eklendi 2026-12-28 · bitti 2026-12-28 · not: fleet gecisi tamam; kalan bulgular insan/oturum isi
 - [x] Q-093 attach idempotent degil: thin manifest alanlarini (skillPacks, mode, sdlc, strictHooks) yeniden attach'te dusuruyor · eklendi 2026-12-28 · bitti 2026-12-28 · not: commit 133f094; harness.test 4/4 yesil
 - [x] Q-092 thin/attached projelerde paket skill kapisi proje skills/ yerine motor skills/ kontrol etmeli · eklendi 2026-12-28 · bitti 2026-12-28 · not: commit 2035455; step.test 10/10 yesil; verify 0 FAIL
 - [x] Q-091 repo inceltme: ps1 sadelestirme, compat shim temizligi (kit alias, kitVersion, env alias), migrations/archive triaj · eklendi 2026-12-28 · bitti 2026-12-28 · not: compat shim'ler temizlendi (kit.mjs, kitVersion, env alias); ps1 urun yuzeyi olarak korunuyor; migrations filo 0.30-0.51 yuzunden gerekli; archive/handoffs denetim kaydi. capability hook-format fix + thin/attached regresyon fix dahil. npm test: 427 pass / 4 fail -> 4 fail duzeltildi, hedefli suitler yesil

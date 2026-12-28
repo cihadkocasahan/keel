@@ -123,7 +123,7 @@
 - **Sonuç:** manifest existingThin uzerine kuruldu; codex hooks normalize kapsamina alindi; re-attach testi eklendi
 - **Kanıt:** commit 133f094; harness.test 4/4
 
-## T-20261228-12 · açık
+## T-20261228-12 · bitti
 
 - **Tarih:** 2026-12-28
 - **Söylenen:** thin projelerin step check borcu toplu kapatilsin
@@ -132,3 +132,5 @@
 - **Bitti ölçütü:** her projede step check insana bağlı bulgulara düşer; en temiz proje tamamen yeşil
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** devin
+- **Sonuç:** 20 thin projede mekanik karar-kaydi borcu kapatildi; iki keel bug'i (Q-092 paket kapisi, Q-093 attach idempotent) duzeltildi
+- **Kanıt:** fleet.log: tüm projeler 0-6 bulguya indi; bir proje TAMAM; commit'ler 2035455, 133f094, b440d41

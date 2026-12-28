@@ -952,7 +952,7 @@
       "id": "Q-094",
       "type": "queue",
       "title": "fleet karar-kaydi gecisi: 20 thin proje step check mekanik borc",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
