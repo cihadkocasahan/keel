@@ -9,7 +9,7 @@
 // onlar için stateRoot === projectRoot ve docsRoot === projectRoot döner.
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,7 +33,10 @@ const STATE_AGENT_ENTRIES = [
 ];
 
 const normPath = (p) => {
-  const abs = path.resolve(p);
+  let abs = path.resolve(p);
+  try {
+    abs = (realpathSync.native || realpathSync)(abs);
+  } catch { /* yol henüz yoksa path.resolve ile devam */ }
   return process.platform === 'win32' ? abs.toLowerCase() : abs;
 };
 
@@ -402,11 +405,73 @@ function migrateLegacyProject(projectRoot, stateRoot, { mode, dryRun }) {
   }
 
   // Bilinen artık motor klasörleri (boşsa veya sadece keel kilit dosyası kaldıysa)
-  for (const rel of ['.agents/keel.lock.json', '.agents/kit.lock.json', '.agents/VERSION', '.agents/bin', '.agents/schemas', '.agents/templates', '.agents/modes', '.agents/rules', '.agents/adapters', '.agents/workflows', '.githooks', 'agent.config.json']) {
+  for (const rel of ['.agents/keel.lock.json', '.agents/kit.lock.json', '.agents/keel-alignment.json', '.agents/kit-alignment.json', '.agents/VERSION', '.agents/bin', '.agents/schemas', '.agents/templates', '.agents/modes', '.agents/rules', '.agents/adapters', '.agents/workflows', '.githooks', 'agent.config.json']) {
     const abs = path.join(projectRoot, rel);
     if (!existsSync(abs)) continue;
     if (!dryRun) rmSync(abs, { recursive: true, force: true });
     if (!report.removedVendor.includes(rel)) report.removedVendor.push(rel);
+  }
+
+  // Standart Keel personaları dışında özel dosya yoksa .agents/personas temizlenir
+  const personasDir = path.join(projectRoot, '.agents', 'personas');
+  if (existsSync(personasDir)) {
+    const std = new Set(['analyst.md', 'architect.md', 'builder.md', 'reviewer.md']);
+    try {
+      const names = readdirSync(personasDir);
+      if (names.every((n) => std.has(n))) {
+        if (!dryRun) rmSync(personasDir, { recursive: true, force: true });
+        if (!report.removedVendor.includes('.agents/personas')) report.removedVendor.push('.agents/personas');
+      }
+    } catch { /* ignore */ }
+  }
+
+  // .claude/settings.json ve .devin/hooks.v1.json içindeki eski .agents/bin/(keel|kit).mjs hook'larını global keel CLI'a taşı
+  const rewriteHookCmd = (cmd) => {
+    const c = String(cmd ?? '');
+    if (!/\.agents[\\/]bin[\\/](keel|kit)\.mjs|scripts[\\/](keel|kit)\.mjs/.test(c)) return c;
+    if (/\bopen\s+--hook\b/.test(c)) return 'keel open --hook';
+    if (/\b(sohbet|chat)\s+hook\b/.test(c)) return 'keel chat hook --bg';
+    return c.replace(/node\s+"?(?:\$\{CLAUDE_PROJECT_DIR\}[\\/])?(?:\.agents[\\/]bin|scripts)[\\/](?:keel|kit)\.mjs"?/g, 'keel');
+  };
+  for (const [rel, nested] of [['.claude/settings.json', true], ['.devin/hooks.v1.json', false]]) {
+    const hf = path.join(projectRoot, rel);
+    if (!existsSync(hf)) continue;
+    const data = readJsonSafe(hf);
+    const tbl = nested ? data?.hooks : data;
+    if (!tbl || typeof tbl !== 'object') continue;
+    let changed = false;
+    for (const [ev, groups] of Object.entries(tbl)) {
+      if (!Array.isArray(groups)) continue;
+      const before = JSON.stringify(groups);
+      const seen = new Set();
+      const nextGroups = [];
+      for (const grp of groups) {
+        if (!grp || typeof grp !== 'object' || !Array.isArray(grp.hooks)) { nextGroups.push(grp); continue; }
+        const nh = [];
+        for (const h of grp.hooks) {
+          if (h && typeof h === 'object' && typeof h.command === 'string') {
+            const nc = rewriteHookCmd(h.command);
+            if (seen.has(nc) && nc.startsWith('keel ')) continue;
+            seen.add(nc);
+            nh.push({ ...h, command: nc });
+          } else nh.push(h);
+        }
+        if (nh.length) nextGroups.push({ ...grp, hooks: nh });
+      }
+      if (JSON.stringify(nextGroups) !== before) { tbl[ev] = nextGroups; changed = true; }
+    }
+    if (changed && !dryRun) writeAtomic(hf, JSON.stringify(data, null, 2) + '\n');
+  }
+
+  // AGENTS.md / CONTEXT.md / README*.md içindeki eski CLI çağrılarını global `keel` komutuna çevir
+  for (const rel of ['AGENTS.md', 'CONTEXT.md', 'README.md', 'README.tr.md']) {
+    const df = path.join(projectRoot, rel);
+    if (!existsSync(df)) continue;
+    const raw = readText(df);
+    const next = raw
+      .replace(/node\s+(?:\.agents[\\/]bin|scripts)[\\/](?:keel|kit)\.mjs/g, 'keel')
+      .replace(/`(?:\.agents[\\/]bin|scripts)[\\/](?:keel|kit)\.mjs`/g, '`keel`');
+    if (next !== raw && !dryRun) writeAtomic(df, next);
   }
 
   // Boş kalan .agents/ ve skills/ klasörlerini temizle (proje skill'leri varsa skills/ korunur)
