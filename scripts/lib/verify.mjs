@@ -4,7 +4,7 @@ import { checkSkillFrontmatter } from './skill-frontmatter.mjs';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { checkBranches } from './branch.mjs';
+import { checkBranches, untrackedFiles } from './branch.mjs';
 import { buildGraph, checkGraph, GRAPH_PATH } from './graph.mjs';
 import { blocking, describe, scanEncoding } from './encoding.mjs';
 import { KEEL_ENV_VARS, readConfig } from './util.mjs';
@@ -94,7 +94,11 @@ export function verify(rootArg, { env = process.env } = {}) {
       }
     },
     placeholders(r) {
+      // Git'te izlenmeyen sohbet-özeti iskeletleri taslaktır (hook hazırlar, sahibi
+      // doldurur); commit'lenmeden verify/close kapısını bloklamasın (Q-097).
+      const drafts = untrackedFiles(root, 'docs/chats');
       for (const f of generatedDocs()) {
+        if (drafts.has(f) && f.endsWith('-ozet.md')) continue;
         const scan = read(f).replace(CODE_SPAN, '');
         const hits = [];
         if (scan.includes('{{ANS:')) hits.push('{{ANS:...}}');

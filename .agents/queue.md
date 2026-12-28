@@ -3,7 +3,7 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/keel.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 96 -->
+<!-- queue:last-id 97 -->
 
 ## Aktif
 
@@ -13,6 +13,7 @@
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
 - [P1] Q-096 adopt/upgrade 0.34.0 projesinde uretilen AGENTS.md/CHANGELOG bozuk cikti: cozulmemis PS degiskenleri ($stackDisplay, $topDirsLine) ve U+0007 zil karakteri (\a kacisi) literal kaldi; R32 yakaladi, elle duzeltildi — template/fill tarafinda eski cevaplarda kacis ve degisken sanitizasyonu denetlenmeli · eklendi 2026-12-28
+- [P1] Q-097 chat export/hook'un yazdigi docs/chats/*-ozet.md iskeleti (doldurulacak TODO) git'te untracked iken verify R08 + chatProblems + close kapisini blokluyor; untracked ozet taslak sayilmali, commit'lenen TODO'lu özet bulgu kalmali · eklendi 2026-12-28
 
 ## Değerlendirilecek
 

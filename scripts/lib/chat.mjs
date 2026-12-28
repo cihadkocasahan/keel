@@ -29,6 +29,7 @@ import { writeAtomic } from './util.mjs';
 import { workPath, workRel } from './workspace.mjs';
 import { cardFor } from './harness.mjs';
 import { canonSub } from './aliases.mjs';
+import { untrackedFiles } from './branch.mjs';
 
 export const SUMMARY_DIR = 'docs/chats';
 export const TODO = '(doldurulacak)';
@@ -382,8 +383,13 @@ export function saveChat(root, { name = '', source = '', tz = 'Europe/Istanbul',
 
 export function chatProblems(root) {
   const problems = [];
+  // Sahibi henüz doldurmamış iskeletler (git'te izlenmeyen -ozet.md) taslaktır; başka
+  // oturumların close/verify kapısını bloke etmesin diye sayılmaz. Commit'lenip TODO
+  // kalan özet gerçek bulgudur.
+  const drafts = untrackedFiles(root, SUMMARY_DIR);
   for (const f of mdFiles(path.join(root, SUMMARY_DIR))) {
     if (isDump(f) || !markOf(f)) continue;
+    if (drafts.has(f) && f.endsWith('-ozet.md')) continue;
     const text = read(f);
     const rel = path.relative(root, f).split(path.sep).join('/');
     const n = text.split(TODO).length - 1;

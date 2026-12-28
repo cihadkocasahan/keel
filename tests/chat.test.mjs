@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { chatHook, chatHookError, chatProblems, maskChat, pendingMessages, runSohbetCli, saveChat, staleSummary } from '../scripts/lib/chat.mjs';
@@ -49,6 +50,15 @@ test('yeniden çalıştırma yazılmış özete dokunmaz, ikinci dosya açmaz', 
   assert.equal(readFileSync(file, 'utf8'), text);
   assert.equal(readdirSync(path.join(root, 'docs/chats')).length, 1);
   assert.deepEqual(chatProblems(root), []);
+}));
+
+test('izlenmeyen özet iskeleti taslaktır: git\'e girmeden bulgu sayılmaz', () => withChat(({ root, src }) => {
+  const r = saveChat(root, { source: src, name: 'taslak', env: {} });
+  assert.equal(chatProblems(root).length, 1, 'git deposu yoksa eskisi gibi sayılır');
+  spawnSync('git', ['init', '-q'], { cwd: root });
+  assert.deepEqual(chatProblems(root), [], 'untracked iskelet bulgu değil');
+  spawnSync('git', ['add', r.summary], { cwd: root });
+  assert.equal(chatProblems(root).length, 1, 'stage edilen iskelet bulgudur');
 }));
 
 test('ara adım: summary:false yalnız dökümü yazar', () => withChat(({ root, src }) => {
