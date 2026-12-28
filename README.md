@@ -20,11 +20,11 @@
 
 ## What is Keel?
 
-Keel is a **Keel** you install into a project: rules, templates, checklists and the commands that enforce them. Whichever agent you use (Claude Code, Codex, Kiro, Devin, Cursor), it reads the same setup, so work does not have to be explained again when a project moves from one agent to another.
+Keel is an installed **CLI harness and working framework** for AI agents: rules, templates, checklists, Domain Packs and the commands that enforce them. Whichever agent you use (Claude Code, Codex, Kiro, Devin, Cursor, Antigravity), it reads the same setup and shares the same workspace state under `~/.keel/workspaces/<id>/`, so work never has to be explained again when moving from one agent to another.
 
-You say what you want. Keel shows the agent where things stand, what to do next and what is missing, and it stops the commit when a test, a document or an approval is missing.
+You say what you want. Keel shows the agent where things stand, what to do next and what is missing, and it stops the commit (or delivery in non-git `vcs: none` workspaces) when a test, a document or an approval is missing.
 
-Every project you create inherits this setup, adapts it to its own needs and is updated with one command when the Keel improves. Keel itself is developed under the same rules.
+The engine lives once on your machine (`keel-kit`), your process state lives under `~/.keel/`, and your repositories stay clean. Legacy vendored (`lite`/`full`) projects remain supported. Keel itself is developed under the same rules.
 
 ## Why does it exist?
 
@@ -56,26 +56,26 @@ The topology shows the **places**, the flow shows the **movement** through them.
 
 | Level | What it holds | Link to the level above |
 |---|---|---|
-| **1.&nbsp;Keel** | The originals of the rules, templates, skills and commands | The top: changes are made here first |
-| **2.&nbsp;Computer** | The `keel` command, skills shared by agent tools, your commit identity | `install` sets it up from the Keel |
-| **3.&nbsp;Project** | Its own copy of the Keel, plus its code, status and decisions | `init` creates it, `upgrade` refreshes it |
-| **4.&nbsp;Session** | The files one agent has claimed; a separate branch and folder when working in parallel | Recorded in the project, merged back into the work branch such as `develop` |
-| **5.&nbsp;Work** | The written request, the queued item and the commits linked to them | Every commit links to a request |
+| **1.&nbsp;Engine (`engineRoot`)** | Installed `keel-kit` CLI, rules, templates, schemas, core skills, built-in `packs/ops-generic/` and MCP server | Read-only; updated via `npm install -g keel-kit` (or `npm run release:local`) |
+| **2.&nbsp;State (`stateRoot`)** | `~/.keel/registry.json`, `settings.json`, custom `packs/`, and isolated `workspaces/<id>/` (`queue`, `instructions`, `lessons`, `sessions`, `chats`, `deliveries`) | Persistent across engine upgrades; backed up with `keel export` / `import` |
+| **3.&nbsp;Project (`projectRoot`)** | In `thin` (default): only `keel.json`, short `AGENTS.md`, `CONTEXT.md` and `docs/`. In `attached` (zero-footprint): zero Keel files | Linked via `keel attach` (legacy `lite`/`full` still supported) |
+| **4.&nbsp;Session** | Files one agent has claimed; separate git worktree and branch when running in parallel; mailbox (`mail.jsonl`) | Stored in `stateRoot/.agents/sessions.json`, merged back into `develop` |
+| **5.&nbsp;Work** | Written request (`T-YYYYMMDD-NN`), queued item (`Q-NNN`, parallel `claim`/`assign`), and linked commits or deliveries | Every commit (`vcs: git`) or delivery (`vcs: none`) links to a record |
 
-**A project has three owners.** This is why an upgrade does not overwrite what you wrote:
+**Three roots stay cleanly separated** (details: [Harness Runtime](docs/harness-runtime.md)):
 
-| Owner | Files | What an upgrade does |
+| Root | Default location | What happens on Keel update |
 |---|---|---|
-| Keel | `.agents/bin/`, Keel skills, git hooks | Refreshes them; if you edited one, your version is archived (keeps at most the last 3 upgrade archives; unmodified retired files are removed directly) |
-| Shared | The Keel block inside `AGENTS.md` | Refreshes only the block, keeps the text around it |
-| Project | Code, `CONTEXT.md`, `docs/`, request ledger, work queue | Leaves them alone |
+| `engineRoot` | Global npm `keel-kit` package | Replaced atomically — zero diff in target repositories |
+| `stateRoot` | `~/.keel/workspaces/<id>/` (`KEEL_STATE_DIR`) | Untouched — all history, queues, sessions and custom packs survive |
+| `projectRoot` | Your product repo or operations folder | Untouched — only `keel.json`, short `AGENTS.md` and `CONTEXT.md` (`thin`) or zero files (`attached`) |
 
 **Direction rules:**
 
-- **Rules flow down.** A shared defect is fixed in the Keel, not in a project, and then carried to the projects.
+- **Rules flow down.** Fix shared defects once at the Keel source, release globally (`keel-kit`), and every attached workspace picks them up immediately.
 - **Decisions win from the bottom up.** Your message outranks every file; among files, the `AGENTS.md` closest to the working folder applies.
-- **A project stands on its own.** It carries its own copy of the Keel, so checks and commits work without the Keel folder.
-- **The Keel can multiply.** `new-keel` creates a child Keel that produces its own projects, and Keel itself is developed under the same rules.
+- **Core stays domain-agnostic.** Software (`vcs: git`) and non-git business/operations (`vcs: none`) share the same engine via external Domain Packs (`keel pack`).
+- **Backups stay portable.** Export the whole machine (`keel export --all`) or one project (`keel export <dir>`) and restore anywhere with `keel import`.
 
 ## 2. Process flow
 
@@ -83,12 +83,12 @@ The topology shows the **places**, the flow shows the **movement** through them.
 
 | Step | What happens | Command |
 |---|---|---|
-| **1.&nbsp;Open** | The agent reads the status, unfinished work and gaps | `keel session open --task "<request>"` |
-| **2.&nbsp;Plan** | What you asked and what was understood are written down, and the work is queued | `keel.mjs instruction add` · `queue add` · `queue start` |
-| **3.&nbsp;Build** | Code, tests and docs change together; the test run leaves evidence | `keel.mjs step run -- <test>` |
-| **4.&nbsp;Commit** | All gates are checked at once; nothing is committed while something is missing | `keel.mjs checkpoint` |
-| **5.&nbsp;Close** | The request is closed, status and handoff are written, the work branch goes to the local remote | `keel.mjs close` |
-| **6.&nbsp;Release** | A version is proposed; with your approval it is merged into `master` and tagged | `keel.mjs release` · `sprint close <NNN>` |
+| **1.&nbsp;Open** | The agent reads workspace state, unfinished work, matching core/pack skills and gaps | `keel open --task "<request>"` |
+| **2.&nbsp;Plan** | Request and understanding are recorded; work is queued (or claimed/assigned in parallel) | `keel instruction add` · `queue add` · `queue start\|claim\|assign` |
+| **3.&nbsp;Build** | Code, tests and docs change together; test runs leave evidence in `stateRoot` | `keel step run -- <test>` |
+| **4.&nbsp;Commit / Deliver** | Gates run via `.git/hooks/` bridge (`vcs: git`) or delivery check (`vcs: none`) | `keel checkpoint` · `keel deliver` |
+| **5.&nbsp;Close** | Request is closed, status and handoff are written, chat transcript saved if enabled | `keel close` |
+| **6.&nbsp;Release** | Version is proposed; with your approval it is merged into `master` and tagged | `keel release` · `sprint close <NNN>` |
 
 Work that fails step 4 returns to step 3. Small work may skip step 2 with a stated reason, up to 100 lines of code. Steps 1–5 run for every piece of work, step 6 only when you publish.
 
@@ -100,13 +100,13 @@ Each step of the flow runs at a level of the topology, leaves a lasting record t
 
 | Step | Level | Record it leaves | What stops if it is missing |
 |---|---|---|---|
-| Open | Session | Opening record | A commit with no opening report in the last 24 hours |
-| Plan | Work | `.agents/instructions.md`, `.agents/queue.md` | A commit not linked to a written request |
-| Build | Work | Test result, updated docs | A commit without its test or docs |
-| Commit | Project | A commit linked to its request and work item, `CHANGELOG.md` | A commit with a secret key, an agent identity, or daily work on the release branch |
-| Close | Session → project | `CONTEXT.md`, `docs/handoff.md`, chat summary | Closing with an open request; a push that overwrites remote work or carries a secret key |
-| Release | Project | Approval record, tag, `.agents/archive/<version>/` | A release without approval, tests or a required review |
-| Upgrade | Keel → project | `.agents/keel.lock.json`, archive of old files | An upgrade that would write over uncommitted changes |
+| Open | Session | `stateRoot/.agentwork/adim.json` opening stamp | A commit with no opening report in the last 24 hours |
+| Plan | Work | `stateRoot/.agents/instructions.md`, `queue.md` | A commit not linked to a written request |
+| Build | Work | Test result (`stateRoot`), updated docs | A commit without its test or docs |
+| Commit / Deliver | Project | Commit linked to `T-…` / `Q-…` (`vcs: git`) or `deliveries.md` (`vcs: none`) | Secret key, agent committer identity, or daily work on release branch |
+| Close | Session → project | `CONTEXT.md`, `docs/handoff.md`, chat summary | Closing with an open request; unsafe push |
+| Release | Project | Approval record, tag, `stateRoot/.agents/archive/<version>/` | Release without approval, tests or required review |
+| Update | Engine → machine | Global `keel-kit` package version | No repo diff needed for normal harness updates |
 
 That is why a new chat or another agent can pick up where things stopped: the information is in a file at its level, not in the conversation.
 
@@ -145,25 +145,29 @@ When the docs are missing, the commit stops and says what to do:
 ## Getting Started
 
 ```bash
-# 1) Install the Keel on your machine (once; Node 18+, no PowerShell needed)
-node scripts/keel.mjs install --claude --codex
-#    a new terminal now also has the short command: keel session open
+# 1) Install the Keel CLI globally (Node 18+, no PowerShell needed)
+npm install -g keel-kit
 
-# 2) Open a new project — lite profile
-node scripts/keel.mjs init "Order Service" --path D:/projects/order-service --stack rust --git
+# 2) Configure defaults once (interactive or flags; optional --chat-hooks)
+keel setup
 
-# 3) Get the opening report inside the project folder
-node .agents/bin/keel.mjs open --task "first task"
+# 3) Attach a project (thin default, or --mode attached for zero-footprint)
+cd /path/to/my-project
+keel attach
+keel open --task "first task"
+
+# Non-git business / operations folder:
+keel attach /path/to/ops-folder --pack ops-generic
 ```
 
-One-line install (Linux/macOS/Windows):
+Migrate an existing legacy `lite`/`full` project losslessly:
 
 ```bash
-KEEL_KEEL_REPO=<git-url> curl -fsSL <raw-url>/install.sh | sh -s -- --all
-$env:KEEL_KEEL_REPO="<git-url>"; irm <raw-url>/install.ps1 | iex
+keel attach /path/to/legacy-project --migrate --dry-run
+keel attach /path/to/legacy-project --migrate
 ```
 
-Details: [Installation](#installation) · [Commands](#commands)
+Details: [Installation](#installation) · [Harness Runtime](docs/harness-runtime.md) · [Commands](#commands)
 
 ## Commands by need
 
@@ -209,11 +213,12 @@ Pass `--no-sdlc` at setup to turn the gates off.
 
 ## Documentation
 
+- [Harness Runtime](docs/harness-runtime.md) — 4-layer topology (`engineRoot`/`stateRoot`/`projectRoot`), `thin`/`attached`, `--migrate`, Domain Packs, `setup`/`export`/`import`, parallel queue
 - [Working Guide](docs/calisma-duzeni.md) — end-to-end session flow, gates, archive, lessons, chat log (Turkish)
 - [Updating Docs](docs/nasil-guncellenir.md) — `doc-check --strict` and MkDocs site build (Turkish)
 - [Project Workflow](docs/project-workflow.md) — team assignment and acceptance loop (Turkish)
-- [MCP Server](mcp/README.md) — 13 stdio tools (`keel_open`, `keel_queue`, `keel_step_check`, `keel_verify`, …) and MCP `2026-07-28` / `2024-11-05` support
-- [Architecture Decision Records](docs/adr/README.md) — full ADR index
+- [MCP Server](mcp/README.md) — 15 stdio tools (`keel_open`, `keel_queue`, `keel_workspaces`, `keel_workspace_info`, `keel_verify`, …) and MCP `2026-07-28` / `2024-11-05` support
+- [Architecture Decision Records](docs/adr/README.md) — full ADR index (incl. [ADR 0053](docs/adr/0053-harness-runtime.md))
 
 ## Keel repository layout
 
@@ -224,9 +229,10 @@ AGENTS.md            agent contract — first file every agent reads
 CONTEXT.md           living state — read at open, write at close
 .agents/             rules (verify TSV), personas, workflows, schemas, queue
 templates/           anchored markdown templates (PRD, spec, architecture…)
-skills/              capabilities (SKILL.md) — base + stack packs
+packs/               built-in Domain Packs (ops-generic/ with vcs: none)
+skills/              capabilities (SKILL.md) — core, harness-architect + stack packs
 teams/               teams (TEAM.md + members/)
-payload/             payload sent to projects: payload.json + lite/*.tpl
+payload/             legacy vendored payload: payload.json + lite/*.tpl
 scripts/             keel.mjs + lib/ — single entry for all commands
 designer/            template design layer (briefs/) + generation pipeline
 docs/adr/            the Keel's own decision records
@@ -264,7 +270,7 @@ There is no single official universal template; established layers exist and Kee
 |---|---|---|
 | Agent entry contract | [AGENTS.md](https://agents.md/) | `AGENTS.md` + `templates/project-agents.md` |
 | Living state | de-facto practice | `CONTEXT.md`, `docs/handoff.md`, `CHANGELOG.md` |
-| Process skeleton | [GitHub Spec Keel](https://github.github.com/spec-Keel) | `.agents/workflows/lifecycle.md` |
+| Process skeleton | [GitHub Spec Kit](https://github.com/github/spec-kit) | `.agents/workflows/lifecycle.md` |
 | Standard/persona injection | Agent OS, BMAD | `.agents/personas/`, `.agents/rules/` |
 | Template + elicitation | BMAD elicit | `.agents/schemas/` + `keel.mjs ask/fill` |
 | Capability packaging | [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) | `skills/`, `teams/*/members/` |

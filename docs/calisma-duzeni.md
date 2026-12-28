@@ -1,6 +1,6 @@
 # Çalışma Düzeni — oturumun açılışından kapanışına
 
-Bu kılavuz Keel kurulu bir projede işin nasıl ilerlediğini ve hangi adımın atlanamadığını anlatır. Komutlar projede `node .agents/bin/keel.mjs …`, Keel deposunda ve full profilde `node scripts/keel.mjs …` ile çalışır; aşağıda kısaca `keel.mjs` yazılır.
+Bu kılavuz Keel bağlı bir projede işin nasıl ilerlediğini ve hangi adımın atlanamadığını anlatır. Harness (`thin`/`attached`) kipinde komutlar doğrudan global `keel …` ile çalışır ve süreç kayıtları `~/.keel/workspaces/<id>/` altında tutulur (eski `lite`/`full` projelerde `node .agents/bin/keel.mjs …` veya `node scripts/keel.mjs …` geriye dönük çalışmaya devam eder). Ayrıntılı 3-kök mimarisi: [Harness Çalışma Zamanı](harness-runtime.md).
 
 ## Bir oturum
 
@@ -38,7 +38,7 @@ Yeni projelerde kapılar açıktır (`agent.config.json` → `sdlc.enforce`). Ta
 | Ortak dal (`master`, `develop`, `main`): uzakta bizde olmayan commit varken gönderilmez, uzaktan silinmez. Kişisel dal serbesttir. Projenin kendi push adımı (ör. Git LFS) `.githooks/pre-push.local` dosyasında çalışır (satır sonu LF olmalı) | pre-push | yok |
 | Seçimler kayıtlı ve uygulanmış | kapanış, sürüm | `--allow-open "<neden>"` |
 
-Hook'lar projedeki kurulu kopyayı çalıştırır: `.githooks/` betikleri önce `.agents/bin/keel.mjs`'i, yoksa `scripts/` altındakini çağırır. Yani kapıların gücü projenin son `keel upgrade` anındaki sürümüne bağlıdır; kaynak Keel'de yeni kapı eklenip proje yükseltilmediyse hook eski davranışla çalışır. İki dosya (`.githooks/` + `.agents/bin/`) aynı payload'dan birlikte güncellenir, ayrı ayrı kaymaz; bekleyen fark açılış raporundaki "Keel hizası" satırında görünür. Elle `.agents/bin`'i değiştirmek hizalamayı bozar — yapma.
+Harness (`thin`/`attached`) projelerinde `.git/hooks/` içine Git'e girmeyen 3 satırlık köprü (`keel hook pre-commit`, `commit-msg`, `pre-push`) kurulur; böylece global `keel-kit` güncellendiğinde tüm projelerin hook'ları anında yeni sürümü kullanır. Eski `lite`/`full` projelerde ise `.githooks/` betikleri projedeki `.agents/bin/keel.mjs` kopyasını çağırır ve `keel upgrade` ile yenilenir. Elle `.agents/bin`'i değiştirmek hizalamayı bozar — yapma.
 
 Gerekçeler commit gövdesine yazılır, sonradan bulunabilir. Kod şunları ölçemez: ajanın sözü doğru anladığı, belgenin doğru olduğu, testin yeterli olduğu, commit tipinin doğru seçildiği, onayı gerçekten kullanıcının verdiği, yazılan CI sonucunun doğru olduğu. `git commit --no-verify` hook'ları atlar; böyle bir commit kapanışta yakalanır; yalnız kapalı talimata bağlandıysa yakalanmaz.
 
@@ -158,7 +158,7 @@ Aynı hata iki kez yapılmasın diye her ders çözümüyle birlikte yazılır (
 
 ## Sohbet kaydı
 
-`keel.mjs chat save --name <konu>` tam dökümü `.agentwork/chats/` altına (git dışı) yazar ve `docs/chats/` altında özet iskeleti açar. Kapatılmadan biten oturum da kayıtlı kalır, çünkü dökümü araç kendisi yazdırır (ADR 0042):
+`keel chat save --name <konu>` tam dökümü `stateRoot/.agentwork/chats/` altına (git dışı) yazar ve `docs/chats/` altında özet iskeleti açar. İsteğe bağlı olarak `keel setup --chat-hooks` ile arka planda sıfır bekletmeli (`keel chat hook --bg`) otomatik kayıt açılabilir; kapatmak için `keel setup --no-chat-hooks` (ADR 0042, ADR 0053):
 
 | Araç | Düzey | Ne olur |
 |---|---|---|
@@ -179,4 +179,11 @@ Maskeleme Keel'in kopyasında yapılır; aracın diskte tuttuğu ham döküm (De
 
 ## Paylaşılan depo
 
-Depo herkese açıksa künyeye `"paylasim": "public"` yaz. Bundan sonra aynı bilgisayardaki diğer projelerin adı, gerçek e-posta, kullanıcı klasörü ve iç ağ adresi commit'e giremez. Elle tarama: `keel.mjs step secrets`; geçmiş dahil: `keel.mjs step secrets history`. Yanlış uyarı veren ad, kullanıcı yapılandırmasındaki `keel/config.json` dosyasına `gizli.haric` listesiyle eklenir.
+Depo herkese açıksa künyeye `"paylasim": "public"` yaz. Bundan sonra aynı bilgisayardaki diğer projelerin adı, gerçek e-posta, kullanıcı klasörü ve iç ağ adresi commit'e giremez. Elle tarama: `keel step secrets`; geçmiş dahil: `keel step secrets history`. Yanlış uyarı veren ad, kullanıcı yapılandırmasındaki `keel/config.json` dosyasına `gizli.haric` listesiyle eklenir.
+
+## Paralel oturumlar, Domain Pack ve istemci tespiti (ADR 0053)
+
+- **Paralel kuyruk:** Birden çok istemci (Devin, Claude Code, Antigravity, Codex) veya sohbet aynı projede çalışırken `keel queue assign <Q-NNN> --session <id>` (posta kutusu bildirimiyle), `keel queue claim <Q-NNN> --session <id>`, `keel queue release` ve `keel queue done --session <id>` kullanılır.
+- **İstemci tespiti:** `instruction add`, `decision add`, `lesson add` ve `deliver` kayıtları çalışan istemciyi (`detectAgent`) otomatik olarak `- **Ajan:** <istemci>` alanına işler.
+- **Yazılım dışı alanlar (`vcs: none`):** `keel pack init|verify|list` ile sektöre özel Domain Pack üretilir (`packs/ops-generic/` yerleşik referans); commit yerine `keel deliver --summary "…" --approved-by "…"` kullanılır.
+- **Kurulum ve yedekleme:** `keel setup` (etkileşimli/parametreli), `keel export --all` / tek proje ve `keel import [--project <yeni-yol>]`.
