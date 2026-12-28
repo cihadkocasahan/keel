@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 79,
+  "queueLastId": 80,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -849,6 +849,13 @@
       "title": "Paralel oturum is sahiplenme ve orkestrator dagitimi",
       "status": "done",
       "path": ".agents/archive/v0.58.0/items.md"
+    },
+    {
+      "id": "Q-080",
+      "type": "queue",
+      "title": "keel update komutu (GitHub ve yerel)",
+      "status": "done",
+      "path": ".agents/queue.md"
     },
     {
       "id": "SPR-001",
@@ -1741,6 +1748,11 @@
     },
     {
       "from": "Q-079",
+      "to": "ADR-0053",
+      "kind": "refs"
+    },
+    {
+      "from": "Q-080",
       "to": "ADR-0053",
       "kind": "refs"
     },

@@ -12,3 +12,15 @@
 - **Plan:** new-skill ile uret, icerigi doldur, keel-akis+AGENTS.md+skills.rules isle, verify yesil
 - **Bitti ölçütü:** verify 0 FAIL ve skill acilis raporunda gorunur
 - **Mod:** tek ajan — tek kapsam
+
+## T-20261228-01 · bitti
+
+- **Tarih:** 2026-12-28
+- **Söylenen:** global keel icin update komutu ekle
+- **Anlaşılan:** keel update [--tag|--branch|--local|--dry-run] komutu eklenir ve global guncelleme tek komutla yapilir
+- **Plan:** scripts/lib/update.mjs, keel.mjs baglantisi, command-bindings, README ve tests/update.test.mjs
+- **Bitti ölçütü:** update + command-bindings testleri ve verify --strict 0 FAIL
+- **Mod:** tek ajan — 2 bağımsız parça; alt ajan yok, seri [scripts/ | tests/]
+- **Ajan:** antigravity
+- **Sonuç:** keel update komutu eklendi ve dogrulandi
+- **Kanıt:** update + command-bindings 6/6 PASS, verify --strict 0 FAIL
