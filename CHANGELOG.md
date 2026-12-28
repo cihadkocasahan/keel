@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.61.0] - 2026-12-29
+
 - **Özellik — Agent Plugins 1.1.0 uyumluluğu ve kalıcı denetim (Q-104):** `plugin.json`/`mcp.json` `$schema` adresleri `agent-plugins.org/schemas/1.1.0/` altına çekildi; `verify.mjs`'e `plugin-spec` handler'ı eklendi (audit kuralı R39) — kapalı alan kümeleri, `name` kısıtları, dosyalar arası `$schema` sürüm eşleşmesi, MCP server/handler şekilleri ve `PLUGIN_ROOT`/`PLUGIN_DATA` env koruması doğrulanır, `plugin.json` olmayan projelerde sessizdir. Bilinmeyen spec sürümü WARN verir; capability ekosistem taramasına `agent-plugins.org/specification` standing kaynak olarak eklendi. `hooks.json` bilinçli eklenmedi (opsiyonel).
 - **Düzeltme — Özel proje adı taraması iç içe projelere ulaşıyor:** `privateNames()` artık proje olmayan kapsayıcı klasörlerin (araştırma depoları, worktrees gibi) bir seviye altındaki projeleri de toplar; `node_modules` ve nokta klasörleri iki düzeyde de atlanır. Kapsam: paylaşılan/keel repolarında commit kapısı, `step secrets`, `scanRepo`/`scanHistory`.
 - **Özellik — CLI karşılama logosu:** argümansız `keel` ve `keel help` çıktısının başında figlet `banner` fontuyla `KEEL` wordmark'ı gösterilir.

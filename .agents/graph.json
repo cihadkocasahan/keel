@@ -1023,7 +1023,7 @@
       "type": "queue",
       "title": "Agent Plugins 1.1.0 uyumluluğu: plugin.json/mcp.json  bump + verify plugin-spec kuralı (R39) + spec-watch kaynağı",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.61.0/items.md"
     },
     {
       "id": "SPEC-086-agent-roles",
@@ -1176,7 +1176,7 @@
       "id": "SPR-021",
       "type": "sprint",
       "title": "SPR-021 · v0.61.0 ara sürüm: Agent Plugins 1.1.0 uyumluluğu + kalıcı denetim, secrets taramasının iç içe projelere genişlemesi, CLI karşılama logosu ve biriken test/ledger borçlarının kapanışı.",
-      "status": "open",
+      "status": "closed",
       "path": "docs/sprint-021.md"
     }
   ],
