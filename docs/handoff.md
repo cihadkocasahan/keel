@@ -117,6 +117,7 @@
 - 2026-12-28 — [milestone sprint-017] chore: close sprint 017
 - 2026-12-28 — [milestone sprint-018] chore: close sprint 018
 - 2026-12-28 — feat(hooks): windowless pythonw hook launcher (Q-090)
+- 2026-12-28 — chore: Q-091 kapanis kayitlari ve oturum durumu
 <!-- @end -->
 ## 2. Work in progress
 <!-- @id:WIP @required:true -->
@@ -127,7 +128,7 @@
 <!-- @end -->
 ## 3. Next command
 <!-- @id:NEXT @required:true -->
-v0.59.1 çıktı (SPR-018, tag `v0.59.1`, master birleşti, global `keel-kit` 0.59.1). Q-086 (rol stilleri + `agent new --role` + `board`/`version`), Q-087 (mod→rol eşlemesi), Q-088 (devin Stop hook kaldırıldı — konsol flash), Q-089 (`agent-env-setup` legacy adı silindi) tamam. **Q-090 penceresiz hook sarmalayıcısı** (`scripts/keel-hidden.py` + pythonw hook komutları, node fallback) commit'leniyor (T-20261228-08). **Q-091 aktif**: repo inceltme — ps1 sadeleştirme, compat shim temizliği (kit alias, kitVersion, env alias), migrations/archive triaj. v0.60.0 minor sürüm adayı — kullanıcı "şimdilik bekle" dedi; yeniden sorulmadıkça release açılmaz. `origin` (Gitea) push'landı; ara ara "Empty reply" ile düşüyor. Bilinen eski hata: `adopt.test.mjs` "0.0.0 !== 0.34.0" HEAD'de de var (bu işle ilgisiz). Eski düzen projeler `keel adopt` ister.
+v0.59.1 çıktı (SPR-018, tag `v0.59.1`, master birleşti, global `keel-kit` 0.59.1). **Q-086–Q-091 tamam** — son ikisi: Q-090 penceresiz hook sarmalayıcısı (`scripts/keel-hidden.py` + pythonw hook komutları, `5ddb807`); Q-091 repo inceltme (`2688010`, `ead92d5`, `ba62a3a`, `c5c4b45`): kit.mjs silindi, kitVersion/kit alias/AGENT_KIT_DIR/KEEL_KIT_DIR/kitDir okumaları kaldırıldı, capability hook-format ve thin/attached `.agents` yazma regresyonları düzeltildi; ps1'ler ürün yüzeyi (11'i payload'da), migrations filo 0.30–0.51 yüzünden gerekli, archive/handoffs denetim kaydı — hepsi korunuyor. Global `keel-kit` hâlâ 0.59.1; Q-086+ değişiklikler `release:local` ya da v0.60.0 ile dağıtılır. v0.60.0 minor sürüm adayı — kullanıcı "şimdilik bekle" dedi; yeniden sorulmadıkça release açılmaz. `origin` (Gitea) push'landı. Eski düzen projeler `keel adopt` ister. Not: Devin Desktop hook anlarında cmd flaşı sürebilir — devin.exe'de `cmd /c start ""` kalıbı var; PostCompaction mem0-reminder hook'u flaş azaltmak için kullanıcı kararıyla kaldırıldı; kesin çözüm host güncellemesi. Açık backlog: ~18 thin projenin karar-kaydı borcu (working-guide'deki checklist), bir projenin eski agent.config.json shim'i, bir eski-düzen projenin adopt'u.
 <!-- @end -->
 ## 4. Traps
 <!-- @id:TRAPS @required:false -->

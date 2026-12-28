@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-091 repo inceltme: ps1 sadelestirme, compat shim temizligi (kit alias, kitVersion, env alias), migrations/archive triaj · eklendi 2026-12-28 · başladı 2026-12-28
 
 ## Sırada
 
@@ -21,6 +20,7 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-091 repo inceltme: ps1 sadelestirme, compat shim temizligi (kit alias, kitVersion, env alias), migrations/archive triaj · eklendi 2026-12-28 · bitti 2026-12-28 · not: compat shim'ler temizlendi (kit.mjs, kitVersion, env alias); ps1 urun yuzeyi olarak korunuyor; migrations filo 0.30-0.51 yuzunden gerekli; archive/handoffs denetim kaydi. capability hook-format fix + thin/attached regresyon fix dahil. npm test: 427 pass / 4 fail -> 4 fail duzeltildi, hedefli suitler yesil
 - [x] Q-090 penceresiz hook sarmalayicisi: pythonw+keel-hidden.py (stdin/stdout ileten, CREATE_NO_WINDOW) — keele gom, relative path ile commit'lenebilir hook komutu uret; pythonw yoksa node fallback · eklendi 2026-12-28 · bitti 2026-12-28 · not: keel-hidden.py+pythonwAvailable+hiddenHookBin; tools/harness hook komutlari pythonw bicimine cevrildi (fallback node); thin attach normalize; payload+test guncel; T-20261228-08
 - [x] Q-088 ince: thin projelerde hook komutlari bare `keel` yaziyor — Windows'ta keel.cmd shim'i her hook ateslemesinde gorunur cmd penceresi acip kapatiyor (kullanici sikayeti). rewriteHookCmd node+keel.mjs yoluna cevrilmeli ya da platforma gore dogru bicim secilmeli; mutlak yol commit'lenen dosyaya sizmamali · eklendi 2026-12-28 · bitti 2026-12-28 · not: teshis duzeltildi: sorun bare keel degil, Devin host'unun hook spawn'unda pencere gizlememesi; her tur Stop flash'i -> devin CHAT_HOOKS events=['SessionEnd'], ensureChatHooks eski olaylardan kendi hook'unu temizler; repo .devin/hooks.v1.json Stop silindi; SessionStart/End'de tek seferlik flash kalir (kabul)
 - [x] Q-089 legacy agent-env-setup kalintilarini kaldir: configPath fallback, ~/.agent-env-setup, MARKERS/OURS regex, verify fallback, committer cift yazim, testler (tek makine, eski kurulum yok) · eklendi 2026-12-28 · bitti 2026-12-28 · not: agent-env-setup legacy: configPath fallback, ~/.agent-env-setup, MARKERS/OURS, verify fallback, committer cift yazim, kitVersion/sourceKit normalize, AGENT_* env yazimi KEEL_HOME'a indirildi (okuma korunur), memory-sink user_id=keel, install.ps1 AGENT_* fallback temizligi; install+committer testleri 33/33 yesil
