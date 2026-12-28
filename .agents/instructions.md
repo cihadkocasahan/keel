@@ -14,7 +14,7 @@
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** devin
 
-## T-20261228-16 · açık
+## T-20261228-16 · bitti
 
 - **Tarih:** 2026-12-28
 - **Söylenen:** plugin skill vs her ne varsa standarda uygun olsun, standartlar değişebilir önlemi de al
@@ -23,3 +23,5 @@
 - **Bitti ölçütü:** verify --strict temiz, plugin-spec testleri yeşil, commit atılmış
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** devin
+- **Sonuç:** plugin.json/mcp.json 1.1.0'a cekildi; verify'e plugin-spec handler + audit.rules R39 eklendi; ecosystemRow ipucuna agent-plugins.org kaynak olarak islendi
+- **Kanıt:** commit 225c9b5; verify --strict 0 FAIL 0 WARN; tests/plugin-spec.test.mjs 5/5 PASS

@@ -1022,7 +1022,7 @@
       "id": "Q-104",
       "type": "queue",
       "title": "Agent Plugins 1.1.0 uyumluluğu: plugin.json/mcp.json  bump + verify plugin-spec kuralı (R39) + spec-watch kaynağı",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
