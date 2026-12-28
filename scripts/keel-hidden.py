@@ -30,7 +30,7 @@ def _keel_mjs():
     if os.path.exists(sibling):
         return sibling
     candidates = []
-    for var in ("KEEL_HOME", "KEEL_KIT_DIR", "AGENT_KIT_DIR"):
+    for var in ("KEEL_HOME",):
         v = os.environ.get(var, "").strip()
         if v:
             candidates.append(os.path.join(v, "scripts", "keel.mjs"))
@@ -40,7 +40,7 @@ def _keel_mjs():
     try:
         with open(cfg, "r", encoding="utf-8-sig") as f:
             data = json.load(f)
-        kit = str(data.get("keelDir") or data.get("kitDir") or "").strip()
+        kit = str(data.get("keelDir") or "").strip()
         if kit:
             candidates.append(os.path.join(kit, "scripts", "keel.mjs"))
     except Exception:
