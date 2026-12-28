@@ -12,6 +12,7 @@
 - Çapraz platform paritesi: Windows'a özel kodlarda Unix alternatifi/stub bırak.
 - Daldan dala atlama yok: farklı konuda yeni istek gelirse elindeki işi bitirmeden geçme; `keel.mjs queue add` ile sıraya al (ADR 0023), elindekini bitirip sırayı yeniden düzenle, sonra geç.
 - Aynı ihtiyaç için tekrar tekrar betik yazma: önce MCP, Keel komutu ve kayıtlı araç (`keel.mjs toolbox`); ikinci kez gelen iş kalıcı araca çevrilir.
+- Keel deposunda yerel makinedeki proje/klasör adlarından bahsetme; gerekiyorsa keel workspace `id`'si ya da oturum `session id`'si kullan ("harici thin proje" gibi genel ifade de olur).
 
 ## 3. Aktif İsterler ve Öncelikler
 - **[P0]** Evrensel Keel: tüm AI platformlarında (`lite`/`full`) ekip, orkestrasyon, oturum takibi, milestone handoff ve kullanıcı profili otomatik çalışsın.
