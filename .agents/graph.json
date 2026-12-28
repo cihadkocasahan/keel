@@ -1016,7 +1016,7 @@
       "type": "queue",
       "title": "v0.60.0 release: onay kaydi + kanit + VERSION bump + tag",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.60.1/items.md"
     },
     {
       "id": "SPEC-086-agent-roles",
@@ -1157,6 +1157,13 @@
       "title": "SPR-018 · v0.59.1 yamalı sürüm: thin/attached profil düzeltmeleri (Q-082–Q-085), oturum log dizini düzeltmesi ve yaşayan dokümanların İngilizce'ye çevrilmesi develop üzerinden master'a çıkar.",
       "status": "closed",
       "path": "docs/sprint-019.md"
+    },
+    {
+      "id": "SPR-020",
+      "type": "sprint",
+      "title": "SPR-020 · v0.60.1 yamalı sürüm: checkpoint INDEX kapısının sürüm girdilerinde INDEX.md'yi tazelemesi, ADR/sohbet özetlerindeki eski yol referanslarının onarımı develop üzerinden master'a çıkar.",
+      "status": "closed",
+      "path": "docs/sprint-020.md"
     }
   ],
   "edges": [
@@ -2608,6 +2615,26 @@
     {
       "from": "SPR-019",
       "to": "Q-085",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-020",
+      "to": "ADR-0025",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-020",
+      "to": "ADR-0041",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-020",
+      "to": "Q-103",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-020",
+      "to": "Q-103",
       "kind": "scope"
     }
   ]

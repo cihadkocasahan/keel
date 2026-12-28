@@ -415,3 +415,21 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** v0.60.0 sürümü
 - **Kapsam:** surum/v0.60.0
 - **Onaylayan:** Cihad Kocaşahan
+
+## 2026-12-28T23:12:49 — v0.60.1 sürümü
+
+<!-- karar:K-048 class:kullanici -->
+- **Tarih:** 2026-12-28T23:12:49
+- **Sınıf:** kullanıcı onayı
+- **Ajan:** devin
+- **Ne:** v0.60.1 sürümü
+- **Kapsam:** surum/v0.60.1
+
+## 2026-12-28T23:12:49 — onay: v0.60.1 sürümü
+
+<!-- onay:K-049 by:kullanici for:K-048 -->
+- **Tarih:** 2026-12-28T23:12:49
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.60.1 sürümü
+- **Kapsam:** surum/v0.60.1
+- **Onaylayan:** kullanici
