@@ -16,12 +16,12 @@
 ## Değerlendirilecek
 
 <!-- arada söylenenler: zamanı gelince sıraya al ya da gerekçeyle bırak -->
-- [?] Q-098 spec disiplini — plan-author/spec-writer rollerine self-contained spec sablonu (hedef, degisiklik, kisitlar, duzenlenebilir dosyalar, kanit kriteri) · eklendi 2026-12-28
-- [?] Q-099 alt ajan isci durum kaydi — dispatch benzeri JSONL + board yansimasi; suskunluk/timeout basari sayilmaz, kor-kor retry yok kurali workflow-runner'a · eklendi 2026-12-28
 
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-099 alt ajan isci durum kaydi — dispatch benzeri JSONL + board yansimasi; suskunluk/timeout basari sayilmaz, kor-kor retry yok kurali workflow-runner'a · eklendi 2026-12-28 · bitti 2026-12-28
+- [x] Q-098 spec disiplini — plan-author/spec-writer rollerine self-contained spec sablonu (hedef, degisiklik, kisitlar, duzenlenebilir dosyalar, kanit kriteri) · eklendi 2026-12-28 · bitti 2026-12-28
 - [x] Q-102 20 thin workspace attached'a cevrilir: her repoda detach + keel.json/.agents/keel-hidden.py/AGENTS.md keel blogu/hook izleri silinir + attach --mode attached --name <ayni ad> (id korunur, state tasinir) + tek commit; oncesinde Q-101 converter karari gerekebilir · eklendi 2026-12-28 · bitti 2026-12-28
 - [x] Q-101 attach mod gecisi birinci sinif degil: thin↔attached ceviriminde id+state korunup repo ayak izi hedef kie cevrilmeli ya da net hata; attach oncesi keel.json/dirty kontrolu + detach/attach oncesi otomatik keel export yedegi (state korunuyor ama sigorta; kullanici geri donebilsin ya da tasidigi yerde import etsin); ayrica --migrate .agentwork/worktrees (nested git worktree) kopyasinda EPERM — atlaniyor ya da yeniden kuruluyor · eklendi 2026-12-28 · bitti 2026-12-28
 - [x] Q-100 lite→thin migrate kart alanlarini dusuruyor: brief/secimler/conformSkip keel.json'a tasinmali; ardindan 3 vendored lite urun thin'e cevrilir · eklendi 2026-12-28 · bitti 2026-12-28

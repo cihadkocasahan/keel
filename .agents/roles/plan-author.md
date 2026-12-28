@@ -10,6 +10,7 @@ Kullanıcı isteği/iş kaydı (Q-NNN), `CONTEXT.md`, `docs/` altındaki ilgili 
 
 ## Çıktı
 - Dilim tablosu: sıra, kapsam, bağımlılık, doğrulama komutu
+- Her dilim self-contained devredilebilir: tek başına okunup uygulanabilecek kadar hedef, kısıt ve kanıt içerir
 - Gerekirse `docs/stories/STORY-NNN.md` veya plan dokümanı
 - Açık sorular `[?]` ile işaretli, `CONTEXT.md` Açık sorular'a bağlı
 

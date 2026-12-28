@@ -23,6 +23,7 @@ Kayıtlı iş akışı tarifini sahiplenir, adımları `claim` ile alır, her ad
 - Kapı kanıtı olmadan adımı tamamlandı saymak.
 - Akışta olmayan adım uydurmak ya da sırayı atlamak.
 - Ortak dosyalara (CONTEXT.md, CHANGELOG.md) birden çok oturum varken yazmak.
+- Sessizlik, zaman aşımı ya da süresi dolmuş claim'i başarı saymak; başarısız ya da takılan adımda kör tekrar denemek — önce durumu oku, kanıt üret, çözülemiyorsa tek soru sor.
 
 ## Bitirme kriteri
 Akıştaki tüm adımlar `complete` ya da açıkça `blocked` gerekçesiyle kayıtlı; `keel.mjs step check` yeni eksik üretmedi.

@@ -388,3 +388,12 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ajan:** devin
 - **Ne:** attach mod gecisi artik birinci sinif: thin↔attached'ta id+stateRoot korunur, repo ayak izi hedef kie cevrilir; dirty agac reddedilir (--allow-dirty), yonetilen projede attach/detach oncesi ~/.keel/backups altina otomatik state yedegi alinir (--no-backup); migrate .agentwork/worktrees'i repo-ici birakir (worktree.mjs stateRoot kullanmaz, nested git worktree EPERM)
 - **Kapsam:** harness
+
+## 2026-12-28T18:28:08 — Q-098/099 degerlendirme: self-contained spec disiplini spec-writer+plan-author rollerine, sessizlik/timeout≠basari + kor retry yok kurali workflow-runner'a islendi; agir dispatch JSONL+board makinesi alinmadi — board/mailbox zaten var, marjinal deger dusuk
+
+<!-- karar:K-045 class:ajan -->
+- **Tarih:** 2026-12-28T18:28:08
+- **Sınıf:** ajan (yerel, geri alınabilir, kapsam içi)
+- **Ajan:** devin
+- **Ne:** Q-098/099 degerlendirme: self-contained spec disiplini spec-writer+plan-author rollerine, sessizlik/timeout≠basari + kor retry yok kurali workflow-runner'a islendi; agir dispatch JSONL+board makinesi alinmadi — board/mailbox zaten var, marjinal deger dusuk
+- **Kapsam:** roller
