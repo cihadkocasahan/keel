@@ -2,6 +2,17 @@
   "schema": 1,
   "taramalar": [
     {
+      "surum": "0.61.0",
+      "tarih": "2026-12-29",
+      "sonuc": "Agent Plugins 1.1.0 incelendi ve uyumlandı: plugin.json/mcp.json $schema 1.1.0'a çekildi, verify'e plugin-spec kuralı (R39) eklendi; hooks.json opsiyonel olduğu için ertelendi. Diğer standing kaynaklarda bu sürümü etkileyen değişiklik yok; ek özellik gerekmedi.",
+      "kaynaklar": [
+        "https://agentskills.io/specification",
+        "https://agent-plugins.org/specification",
+        "https://modelcontextprotocol.io/specification",
+        "https://agents.md"
+      ]
+    },
+    {
       "surum": "0.60.0",
       "tarih": "2026-12-28",
       "sonuc": "0.60.0 icin tarama: MCP stabil 2026-07-28 (stateless cekirdek, MRTR, header routing) — keel MCP adaptoru stdio salt-okunur oldugundan etkilenmiyor; AGENTS.md surumsuz acik format, degisiklik yok; Agent Skills spec guncel (name/description zorunlu, allowed-tools deneysel) — keel skill'leri uyumlu; yeni standart/ozellik eklenmedi",
