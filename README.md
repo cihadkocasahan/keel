@@ -146,7 +146,7 @@ When the docs are missing, the commit stops and says what to do:
 
 ```bash
 # 1) Install the Keel CLI globally (Node 18+, no PowerShell needed)
-npm install -g keel-kit
+npm install -g github:cihadkocasahan/keel#v0.58.0
 
 # 2) Configure defaults once (interactive or flags; optional --chat-hooks)
 keel setup
@@ -291,10 +291,8 @@ node scripts/keel.mjs uninstall                  # roll back
 Install Keel globally (isolated from source repo) and configure once:
 
 ```bash
-# 1) Install globally (from npm or local build)
-npm install -g keel-kit
-# or from a local clone:
-npm run release:local
+# 1) Install globally from GitHub (or from a local clone with npm run release:local)
+npm install -g github:cihadkocasahan/keel#v0.58.0
 
 # 2) Configure defaults (interactive wizard or flags)
 keel setup
