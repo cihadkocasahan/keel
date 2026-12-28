@@ -106,6 +106,31 @@ test('sohbet hook\'ları: arka planda, bir kez kurulur, kullanıcının hook\'u 
   assert.equal(chatLevel(root, 'kiro'), 'hatırlatmalı');
 }));
 
+test('chatHooks=false: kendi sohbet hook\'ları sökülür, yenisi kurulmaz', () => withTmp((tmp) => {
+  const stateDir = path.join(tmp, 'state');
+  mkdirSync(stateDir, { recursive: true });
+  writeFileSync(path.join(stateDir, 'settings.json'), JSON.stringify({ chatHooks: false }), 'utf8');
+  const prev = process.env.KEEL_STATE_DIR;
+  process.env.KEEL_STATE_DIR = stateDir;
+  try {
+    const root = path.join(tmp, 'p');
+    mkdirSync(path.join(root, '.claude'), { recursive: true });
+    const file = path.join(root, '.claude/settings.json');
+    writeFileSync(file, JSON.stringify({
+      hooks: {
+        Stop: [{ hooks: [{ type: 'command', command: 'node "${CLAUDE_PROJECT_DIR}/scripts/keel.mjs" sohbet hook' }, { type: 'command', command: 'echo bitti' }] }],
+        SessionEnd: [{ hooks: [{ type: 'command', command: 'pythonw ".agents/keel-hidden.py" chat hook --bg' }] }],
+      },
+    }));
+    const r = ensureChatHooks(root, '.claude/settings.json');
+    assert.ok(r, 'kendi hook\'ları sökülünce değişiklik bildirilir');
+    const data = json(file).hooks;
+    assert.deepEqual(data.Stop.flatMap((g) => g.hooks.map((h) => h.command)), ['echo bitti'], 'kullanıcının hook\'u kalır');
+    assert.equal(data.SessionEnd, undefined, 'SessionEnd sohbet hook\'u da sökülür');
+    assert.equal(ensureChatHooks(root, '.claude/settings.json'), null, 'ikinci kez değişiklik yok');
+  } finally { process.env.KEEL_STATE_DIR = prev; }
+}));
+
 test('devin sohbet hook\'u: yalnız SessionEnd kurulur, eski Stop kaydı temizlenir (konsol flash)', () => withTmp((root) => {
   const file = path.join(root, '.devin/hooks.v1.json');
   mkdirSync(path.dirname(file), { recursive: true });

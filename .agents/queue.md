@@ -3,11 +3,12 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/keel.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 94 -->
+<!-- queue:last-id 95 -->
 
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
+- [P1] Q-095 chatHooks ayari olu: setup yaziyor ama hicbir kod okumuyor; kapaliysa sohbet hook'lari kurulmamali/kaldirilmali · eklendi 2026-12-28 · başladı 2026-12-28
 
 ## Sırada
 

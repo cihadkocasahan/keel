@@ -120,6 +120,7 @@
 - 2026-12-28 — chore: Q-091 kapanis kayitlari ve oturum durumu
 - 2026-12-28 — fix(step): check pack skills against engine root in thin/attached modes
 - 2026-12-28 — docs: record thin-project fleet decision pass results
+- 2026-12-28 — feat(hooks): honor chatHooks=false machine setting for chat hooks
 <!-- @end -->
 ## 2. Work in progress
 <!-- @id:WIP @required:true -->

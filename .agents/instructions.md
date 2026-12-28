@@ -134,3 +134,13 @@
 - **Ajan:** devin
 - **Sonuç:** 20 thin projede mekanik karar-kaydi borcu kapatildi; iki keel bug'i (Q-092 paket kapisi, Q-093 attach idempotent) duzeltildi
 - **Kanıt:** fleet.log: tüm projeler 0-6 bulguya indi; bir proje TAMAM; commit'ler 2035455, 133f094, b440d41
+
+## T-20261228-13 · açık
+
+- **Tarih:** 2026-12-28
+- **Söylenen:** chatHooks ayari olu kod, hook flaşlari icin opt-out gerek
+- **Anlaşılan:** setup chatHooks yaziyor ama hicbir kod okumuyor; false ise sohbet hook'lari kurulmamali
+- **Plan:** chatHooksEnabled() harness'e, ensureChatHooks strip yolu, normalizeAgentHookFiles chatOff, test
+- **Bitti ölçütü:** tools.test 8/8, kapali ayarda hook'lar sokuluyor
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin

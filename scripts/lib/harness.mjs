@@ -49,6 +49,14 @@ export function stateHome(env = process.env) {
 export const registryPath = (env = process.env) => path.join(stateHome(env), 'registry.json');
 export const workspacesDir = (env = process.env) => path.join(stateHome(env), 'workspaces');
 
+// Makine ayarı `chatHooks`: setup sorar, settings.json'a yazar. Dosya yoksa ya da alan
+// yoksa eski davranış (açık) korunur; açıkça false ise sohbet hook'ları kurulmaz.
+export function chatHooksEnabled(env = process.env) {
+  const f = path.join(stateHome(env), 'settings.json');
+  if (!existsSync(f)) return true;
+  try { return JSON.parse(readText(f))?.chatHooks !== false; } catch { return true; }
+}
+
 // Döngüsel import olmadan pack kökü çözümleme: doğrudan yol -> ~/.keel/packs/<id> -> ENGINE_ROOT/packs/<id>
 export function resolvePackDir(ref, env = process.env) {
   if (!ref) return null;
@@ -377,6 +385,8 @@ function normalizeAgentHookFiles(projectRoot, { dryRun = false } = {}) {
   }
   const target = (inner) => (hiddenOk ? `pythonw "${THIN_HIDDEN_REL}" ${inner}` : `keel ${inner}`);
   const isKeelHook = (c) => /\bkeel\b|keel-hidden\.py|keel\.mjs|kit\.mjs/.test(c);
+  const isChatHook = (c) => /(keel-hidden\.py|keel\.mjs|kit\.mjs)["']?\s+(?:sohbet|chat)\s+hook|\bkeel\s+(?:sohbet|chat)\s+hook/.test(c);
+  const chatOff = !chatHooksEnabled();
   const rewriteHookCmd = (cmd) => {
     const c = String(cmd ?? '');
     const inner = /\bopen\s+--hook\b/.test(c) ? 'open --hook'
@@ -403,6 +413,7 @@ function normalizeAgentHookFiles(projectRoot, { dryRun = false } = {}) {
         const nh = [];
         for (const h of grp.hooks) {
           if (h && typeof h === 'object' && typeof h.command === 'string') {
+            if (chatOff && isChatHook(h.command)) continue; // chatHooks=false: sohbet hook'u sökülür
             const nc = rewriteHookCmd(h.command);
             if (seen.has(nc) && /^(?:keel\s|pythonw\s+"[^"]*keel-hidden\.py")/.test(nc)) continue;
             seen.add(nc);

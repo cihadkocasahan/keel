@@ -10,7 +10,7 @@
 // Fonksiyonlar tekrar çalıştırılabilir; dryRun yazmaz. Dönen dizi { path, reason } (değişen / değişecek).
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { cardFor } from './harness.mjs';
+import { cardFor, chatHooksEnabled } from './harness.mjs';
 import { pythonwAvailable } from './util.mjs';
 
 // chat: sohbet kaydı düzeyi. otomatik = hook her yanıtta yazar; hatırlatmalı = araç kayıt yolunu vermez, checkpoint ve
@@ -121,9 +121,24 @@ export function ensureChatHooks(root, rel, { dryRun = false } = {}) {
   let data = {};
   if (existsSync(file)) { try { data = readJson(file); } catch { return null; } } // bozuk JSON'u ensureSessionHook bildirir
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const hooks = hookBox(data, rel);
+  // Makine ayarı chatHooks=false: kendi sohbet hook'larımızı tüm olaylardan sökeriz.
+  if (!chatHooksEnabled()) {
+    let stripped = false;
+    for (const event of Object.keys(hooks)) {
+      if (!Array.isArray(hooks[event])) continue;
+      const kept = hooks[event].map((g) => (Array.isArray(g?.hooks) ? { ...g, hooks: g.hooks.filter((h) => !CHAT_MARK.test(String(h?.command ?? ''))) } : g)).filter((g) => !Array.isArray(g?.hooks) || g.hooks.length);
+      if (JSON.stringify(kept) !== JSON.stringify(hooks[event])) {
+        if (kept.length) hooks[event] = kept; else delete hooks[event];
+        stripped = true;
+      }
+    }
+    if (!stripped) return null;
+    if (!dryRun) { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(data, null, 2) + '\n'); }
+    return { path: rel, reason: 'sohbet hook\'ları kapalı (chatHooks=false) — kendi kayıtlar söküldü' };
+  }
   const command = spec.cmd(hookBin(root), hiddenHookBin(root));
   const events = spec.events ?? ['Stop', 'PreCompact', 'SessionEnd'];
-  const hooks = hookBox(data, rel);
   let changed = false;
   for (const event of events) {
     const groups = Array.isArray(hooks[event]) ? hooks[event] : (hooks[event] = []);
