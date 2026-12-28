@@ -123,3 +123,12 @@
 - **Çözüm düzeyi:** otomatik
 - **Çözüm:** package.json test scriptine --test-concurrency=4 eklendi; keel-yonetimi §10'a push ve surum oncesi keel.mjs linux -- npm test (tam paket) kurali yazildi
 - **Kanıt:** package.json test script + skills/keel-yonetimi/SKILL.md + Ubuntu Docker tam npm test 404/404 PASS
+
+## D-20261228-01 · kapalı
+
+- **Ne oldu:** R33: adapters/README'ye yazilan ciplak .agents/agents/ yolu lite proje verify'sini dusurdu (66 test)
+- **Neden yakalanmadı:** doc-check var olmayan bare dizin yolunu kirik ref sayar; <ad>.md placeholder'i atlar
+- **Çözüm düzeyi:** uyari
+- **Çözüm:** Tarama kapsanan dosyalarda (.agents/adapters, workflows, AGENTS.md) runtime dizinlerini <ad>.md placeholder'iyle ya da 'varsa/yoksa' cumlesiyle an
+- **Kanıt:** commit oncesi npm test 66 fail; placeholder duzeltmesiyle yesil
+- **Ajan:** devin
