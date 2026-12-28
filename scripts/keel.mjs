@@ -63,6 +63,18 @@ import { isManagedMode, resolveWorkspace } from './lib/harness.mjs';
 // bu yüzden yalnız çağrıldıklarında yüklenir.
 const lazy = (mod, fn) => async (o) => (await import(mod))[fn](o);
 
+// assets/logo.svg'nin ASCII karşılığı: omurga hattı + yelkenli.
+const LOGO = [
+  ' #    # ####### ####### #       ',
+  ' #   #  #       #       #       ',
+  ' #  #   #       #       #       ',
+  ' ###    #####   #####   #       ',
+  ' #  #   #       #       #       ',
+  ' #   #  #       #       #       ',
+  ' #    # ####### ####### ####### ',
+  '                                ',
+].join('\n');
+
 // Kök: keel deposunda <kök>/scripts, üretilen projede <kök>/.agents/bin (ADR 0016).
 const here = path.dirname(fileURLToPath(import.meta.url));
 const defaultRoot = rootFromBin(here);
@@ -327,6 +339,7 @@ Aynı adlı .ps1 betikleri bu komutlara devreder; Keel’in kendi PowerShell ara
     if (o.full) { console.log(all); return 0; }
     const items = all.split('\n').slice(3).join('\n').split(/\n(?=  \S)/).map((x) => x.replace(/^\n+/, '')).filter((x) => /^  \S/.test(x));
     const word = String(o._[0] ?? '').toLowerCase();
+    if (!word) console.log(`${LOGO}\n`);
     if (word) {
       const exact = items.filter((x) => x.trim().split(/\s+/)[0] === word);
       const hits = exact.length ? exact : items.filter((x) => x.toLowerCase().includes(word));

@@ -1,6 +1,6 @@
 // gizli.mjs — paylaşılan depoda (keel ya da künyede `paylasim: "public"`) dışarı sızmaması gereken içerik:
 // aynı makinedeki diğer projelerin adları, gerçek e-posta, kullanıcı klasörü ve iç ağ adresi.
-// Adlar depoya YAZILMAZ: kardeş klasörlerdeki künyeli ya da git'li projelerden okunur; ek ad ve istisna makine
+// Adlar depoya YAZILMAZ: kardeş klasörlerdeki (ve proje olmayan kapsayıcıların bir seviye altındaki) künyeli ya da git'li projelerden okunur; ek ad ve istisna makine
 // yapılandırmasındadır (keel/config.json → gizli: { adlar: [], haric: [] }). CI'da yalnız genel kalıplar çalışır.
 // Ayrıca bilinen anahtar biçimleri (R7): bu tarama paylaşıma bakmaz, her projede commit'e giren satırlarda çalışır.
 // Yalnız biçimi belli anahtarları tanır; düz parola ve bağlantı dizesi için gitleaks gerekir.
@@ -29,11 +29,21 @@ export function privateNames(root, { env = process.env, config } = {}) {
   // Çalışma ağacından çağrılınca ana deponun kardeşlerine bakılır.
   const common = git(root, 'rev-parse', '--path-format=absolute', '--git-common-dir').trim();
   const home = common && path.basename(common) === '.git' ? path.dirname(common) : root;
+  const projeMi = (d) => {
+    const card = json(path.join(d, 'agent.config.json'));
+    return card ? normalizeCard(card).kind !== 'keel' : existsSync(path.join(d, '.git'));
+  };
   try {
     for (const e of readdirSync(path.dirname(home), { withFileTypes: true })) {
-      if (!e.isDirectory() || path.join(path.dirname(home), e.name) === path.normalize(home)) continue;
-      const card = json(path.join(path.dirname(home), e.name, 'agent.config.json'));
-      if (card ? normalizeCard(card).kind !== 'keel' : existsSync(path.join(path.dirname(home), e.name, '.git'))) names.add(e.name);
+      if (!e.isDirectory() || e.name === 'node_modules' || path.join(path.dirname(home), e.name) === path.normalize(home)) continue;
+      const dir = path.join(path.dirname(home), e.name);
+      if (projeMi(dir)) { names.add(e.name); continue; }
+      // Proje olmayan kapsayıcı klasörün bir seviye altına bak: iç içe projeler (ör. worktrees, araştırma depoları).
+      try {
+        for (const c of readdirSync(dir, { withFileTypes: true })) {
+          if (c.isDirectory() && c.name !== 'node_modules' && !c.name.startsWith('.') && projeMi(path.join(dir, c.name))) names.add(c.name);
+        }
+      } catch { /* alt klasör okunamıyor */ }
     }
   } catch { /* üst klasör okunamıyor */ }
   return [...names].filter((n) => n.length >= 3 && !GENERIC.has(fold(n)) && !haric.has(fold(n)));

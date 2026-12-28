@@ -160,3 +160,31 @@ test('trunk: dal master\'dan açılır; --no-isolate ana ağaçta tutar; devrala
   assert.match(done.stdout, /yeni is yoktu/);
   assert.equal(worktrees(root), 1);
 }));
+
+test('izole oturum INDEX girdisi commit\'lerken INDEX.md dalda tazelenmez; merge sonrası ana ağaçta tazelenir', () => withProject('develop-master', (root, keelIc) => {
+  const run = keelIc(root);
+  const a = run(['session', 'start', '--agent', 'ana', '--scope', 'src']);
+  assert.equal(a.status, 0, out(a));
+  const idA = last(a);
+  const b = run(['session', 'start', '--agent', 'yan', '--scope', '.agents/VERSION']);
+  assert.equal(b.status, 0, out(b));
+  const idB = last(b);
+  const wt = state(root).find((s) => s.id === idB).worktree;
+  assert.ok(wt, 'ikinci oturum izole ağaçta');
+
+  const vf = path.join(wt, '.agents/VERSION');
+  writeFileSync(vf, readFileSync(vf, 'utf8').trim() + '-dev\n');
+  const cp = keelIc(wt)(['checkpoint', '--session-id', idB, '--files', '.agents/VERSION', '--message', 'chore(release): prepare']);
+  assert.equal(cp.status, 0, out(cp));
+  assert.doesNotMatch(cp.stdout, /INDEX\.md tazelendi/, 'izole dalda INDEX.md yazılmaz');
+  assert.doesNotMatch(git(wt, ['show', '--name-only', '--format=', 'HEAD']).stdout, /INDEX\.md/);
+  assert.equal(keelIc(wt)(['index', '--check']).status !== 0, true, 'VERSION değişti, INDEX bilerek bayat');
+
+  const end = run(['session', 'end', '--id', idB, '--merge', '--skip-gates']);
+  assert.equal(end.status, 0, out(end));
+  assert.match(readFileSync(path.join(root, '.agents/VERSION'), 'utf8'), /-dev/, 'sürüm dosyası iş dalına geldi');
+  // Ana ağaçta hâlâ açık oturum varken INDEX tazelenmez; son oturum kapanınca tazelenir.
+  assert.equal(run(['session', 'end', '--id', idA, '--summary', 'ana iş']).status, 0);
+  assert.equal(run(['index', '--check']).status, 0, 'son oturum kapanınca INDEX tazelendi');
+  assert.equal(git(root, ['status', '--porcelain']).stdout.trim(), '');
+}));

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 103,
+  "queueLastId": 104,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1017,6 +1017,13 @@
       "title": "v0.60.0 release: onay kaydi + kanit + VERSION bump + tag",
       "status": "done",
       "path": ".agents/archive/v0.60.1/items.md"
+    },
+    {
+      "id": "Q-104",
+      "type": "queue",
+      "title": "Agent Plugins 1.1.0 uyumluluğu: plugin.json/mcp.json  bump + verify plugin-spec kuralı (R39) + spec-watch kaynağı",
+      "status": "done",
+      "path": ".agents/queue.md"
     },
     {
       "id": "SPEC-086-agent-roles",
