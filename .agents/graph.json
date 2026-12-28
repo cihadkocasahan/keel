@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 104,
+  "queueLastId": 105,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1026,6 +1026,13 @@
       "path": ".agents/archive/v0.61.0/items.md"
     },
     {
+      "id": "Q-105",
+      "type": "queue",
+      "title": "setup: Windows npm kurulumunda PowerShell execution policy algılama + RemoteSigned önerisi/uygulaması",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
       "id": "SPEC-086-agent-roles",
       "type": "spec",
       "title": "Spec — Q-086 rol bazli alt ajan stilleri: .agents/roles sozlesmeleri, agent new --role, coklu runtime ajan dosyasi, board ve version komutlari",
@@ -1178,6 +1185,13 @@
       "title": "SPR-021 · v0.61.0 ara sürüm: Agent Plugins 1.1.0 uyumluluğu + kalıcı denetim, secrets taramasının iç içe projelere genişlemesi, CLI karşılama logosu ve biriken test/ledger borçlarının kapanışı.",
       "status": "closed",
       "path": "docs/sprint-021.md"
+    },
+    {
+      "id": "SPR-022",
+      "type": "sprint",
+      "title": "SPR-022 · v0.62.0 ara sürüm: keel setup'a PowerShell execution policy denetimi (npm shim/keel.ps1 sorunu) ve RemoteSigned öneri/uygulama akışı.",
+      "status": "open",
+      "path": "docs/sprint-022.md"
     }
   ],
   "edges": [
@@ -2665,6 +2679,21 @@
       "from": "SPR-021",
       "to": "Q-104",
       "kind": "refs"
+    },
+    {
+      "from": "SPR-022",
+      "to": "ADR-0041",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-022",
+      "to": "Q-105",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-022",
+      "to": "Q-105",
+      "kind": "scope"
     }
   ]
 }

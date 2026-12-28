@@ -3,7 +3,7 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/keel.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 104 -->
+<!-- queue:last-id 105 -->
 
 ## Aktif
 
@@ -20,3 +20,4 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-105 setup: Windows npm kurulumunda PowerShell execution policy algılama + RemoteSigned önerisi/uygulaması · eklendi 2026-12-28 · bitti 2026-12-28 · not: setup.mjs psPolicyCheck+applyRemoteSigned; interaktif soru + --ps-policy remote-signed + JSON raporlama; testler yeşil, verify 0 FAIL

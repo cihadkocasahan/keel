@@ -451,3 +451,21 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** v0.61.0 sürümü
 - **Kapsam:** surum/v0.61.0
 - **Onaylayan:** kullanıcı
+
+## 2026-12-29T01:55:04 — v0.62.0 sürümü
+
+<!-- karar:K-052 class:kullanici -->
+- **Tarih:** 2026-12-29T01:55:04
+- **Sınıf:** kullanıcı onayı
+- **Ajan:** devin
+- **Ne:** v0.62.0 sürümü
+- **Kapsam:** surum/v0.62.0
+
+## 2026-12-29T01:55:04 — onay: v0.62.0 sürümü
+
+<!-- onay:K-053 by:kullanıcı for:K-052 -->
+- **Tarih:** 2026-12-29T01:55:04
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.62.0 sürümü
+- **Kapsam:** surum/v0.62.0
+- **Onaylayan:** kullanıcı
