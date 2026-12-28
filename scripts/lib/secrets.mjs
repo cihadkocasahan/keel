@@ -35,13 +35,13 @@ export function privateNames(root, { env = process.env, config } = {}) {
   };
   try {
     for (const e of readdirSync(path.dirname(home), { withFileTypes: true })) {
-      if (!e.isDirectory() || e.name === 'node_modules' || path.join(path.dirname(home), e.name) === path.normalize(home)) continue;
+      if (!e.isDirectory() || e.name === 'node_modules' || e.name.startsWith('.') || path.join(path.dirname(home), e.name) === path.normalize(home)) continue;
       const dir = path.join(path.dirname(home), e.name);
       if (projeMi(dir)) { names.add(e.name); continue; }
       // Proje olmayan kapsayıcı klasörün bir seviye altına bak: iç içe projeler (ör. worktrees, araştırma depoları).
       try {
         for (const c of readdirSync(dir, { withFileTypes: true })) {
-          if (c.isDirectory() && c.name !== 'node_modules' && !c.name.startsWith('.') && projeMi(path.join(dir, c.name))) names.add(c.name);
+          if (c.isDirectory() && !c.isSymbolicLink() && c.name !== 'node_modules' && !c.name.startsWith('.') && projeMi(path.join(dir, c.name))) names.add(c.name);
         }
       } catch { /* alt klasör okunamıyor */ }
     }
