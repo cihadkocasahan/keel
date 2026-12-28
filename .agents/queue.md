@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P0] Q-103 v0.60.0 release: onay kaydi + kanit + VERSION bump + tag · eklendi 2026-12-28 · başladı 2026-12-28
 
 ## Sırada
 
@@ -21,3 +20,4 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-103 v0.60.0 release: onay kaydi + kanit + VERSION bump + tag · eklendi 2026-12-28 · bitti 2026-12-28

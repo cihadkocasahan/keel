@@ -408,6 +408,18 @@ export async function checkpoint(keelRoot, o, log = console.log) {
 
       if (o.dryRun && o.milestone && !o.noHandoff) log(`  DRY-RUN: gerçek koşu docs/handoffs altına milestone notu yazar${existsSync(path.join(target, 'INDEX.md')) ? ' ve INDEX.md dosyasını tazeler' : ''}`);
 
+      // INDEX.md girdileri (sürüm, şablon/şema, skill, ekip, ADR) değişen commit'te dizin tazelenir ve
+      // commit'e girer; yoksa bir sonraki index --check ya da CI "bayat" bulur — release-prepare commit'i
+      // bunu atlamıştı. İzole oturum dalında INDEX.md yazılmaz (session end --merge tazeler, ADR 0025).
+      const INDEX_INPUT = /^(?:\.agents\/VERSION|\.agents\/rules\/skills(?:\.local)?\.rules|templates\/|\.agents\/schemas\/|skills\/|teams\/|docs\/adr\/)/;
+      if (!o.dryRun && !own?.worktree && existsSync(path.join(target, 'INDEX.md')) && selected.some((f) => INDEX_INPUT.test(f))) {
+        const r = spawnSync(process.execPath, [path.join(target, toolRel(target, 'keel.mjs') ?? 'scripts/keel.mjs'), 'index', '--root', target], { cwd: target, encoding: 'utf8' });
+        if (r.status !== 0) throw fail(`INDEX.md tazelenemedi: ${(r.stderr || r.stdout || '').trim().split('\n').at(-1)}`);
+        if (git(target, ['status', '--porcelain', '--', 'INDEX.md']).stdout.trim() && !selected.includes('INDEX.md')) { selected.push('INDEX.md'); log('  INDEX.md tazelendi'); }
+      } else if (o.dryRun && selected.some((f) => INDEX_INPUT.test(f)) && existsSync(path.join(target, 'INDEX.md')) && !own?.worktree) {
+        log('  INDEX.md: girdi değişti, gerçek koşuda tazelenir');
+      }
+
       // Bağ haritası (ADR 0029) varsa commit'ten önce tazelenir ve değiştiyse commit'e girer (oturum commit'i hariç:
       // ortak üretilen dosya, kapsam dışı olabilir). Elle düzenlenen ADR/REFS haritayı bayat bırakmasın.
       if (!o.sessionId && !o.dryRun && existsSync(path.join(target, GRAPH_PATH))) {

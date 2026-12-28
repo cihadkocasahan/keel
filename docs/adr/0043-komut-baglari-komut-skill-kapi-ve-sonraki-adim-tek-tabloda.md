@@ -11,7 +11,7 @@
 
 ## 2. Karar
 <!-- @id:DECISION @required:true -->
-Her komutun skill'i, kapıları ve sonraki adımı tek tabloda durur (`scripts/lib/baglar.mjs`) ve `kit.mjs` girişinde uygulanır.
+Her komutun skill'i, kapıları ve sonraki adımı tek tabloda durur (`scripts/lib/command-bindings.mjs`) ve `kit.mjs` girişinde uygulanır.
 
 - **Önce:** skill'in kontrol listesi oturumda bir kez basılır; en çok altı kısa satır. Ajanın dosyayı açması beklenmez.
 - **Sonra:** komut başarılıysa sonraki adım bir kez söylenir. Son 60 komutun izi `.agentwork/bag.json` dosyasında, yalnız bu bilgisayarda kalır.

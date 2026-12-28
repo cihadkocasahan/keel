@@ -11,7 +11,7 @@ Oturum Q-090 (penceresiz hook sarmalayıcısı) ile başlayıp kullanıcı itira
 
 ## 2. Kararlar
 <!-- @id:KARAR @required:true -->
-- Kullanıcı: "eski kurulum yok, tek kullanıcı bu PC, geriye dönüklük endişesi olmasın; şişkinliği azalt, eski dosyaları sil" — compat shim'ler (kit alias, kitVersion, AGENT_KIT_DIR/KEEL_KIT_DIR env alias), `scripts/kit.mjs`, ps1 sarmalayıcıları, migrations/archive triajı temizlenecek.
+- Kullanıcı: "eski kurulum yok, tek kullanıcı bu PC, geriye dönüklük endişesi olmasın; şişkinliği azalt, eski dosyaları sil" — compat shim'ler (kit alias, kitVersion, AGENT_KIT_DIR/KEEL_KIT_DIR env alias), `kit.mjs`, ps1 sarmalayıcıları, migrations/archive triajı temizlenecek.
 - Kullanıcı: history rewrite'a gerek yok; silmeler ileriye dönük commit'lerle gider.
 - v0.60.0 sürümü kullanıcı kararıyla beklemede (Q-086+Q-087 develop'da).
 - Gitea `origin` push'u yapıldı; iki remote eşit.

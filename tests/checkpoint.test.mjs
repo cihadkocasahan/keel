@@ -193,6 +193,21 @@ test('milestone notu INDEX.md dosyasını bayat bırakmaz; dry-run yalnız söyl
   assert.equal(git(root, 'status', '--porcelain').stdout.trim(), '');
 }));
 
+test('sürüm dosyası commit\'i INDEX.md\'yi tazeler ve commit\'e katar (release-prepare vakası)', () => withProject(({ root, run, session }) => {
+  const index = (...a) => spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), 'index', ...a], { cwd: root, encoding: 'utf8' });
+  assert.equal(index('--check').status, 0);
+  const vf = path.join(root, '.agents/VERSION');
+  writeFileSync(vf, readFileSync(vf, 'utf8').trim() + '-dev\n');
+  // Oturum kapsamında da aynı davranış: INDEX.md commit'e katılır, bayat kalmaz.
+  const id = session('start', '--agent=a', '--scope=.agents/VERSION,INDEX.md').stdout.trim().split(/\r?\n/).at(-1);
+  const r = run('--message=chore(release): prepare v9.9.9', '--files=.agents/VERSION', `--session-id=${id}`);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /INDEX\.md tazelendi/);
+  assert.match(git(root, 'show', '--name-only', '--format=', 'HEAD').stdout, /INDEX\.md/);
+  assert.equal(index('--check').status, 0, 'commit sonrası dizin güncel');
+  assert.equal(git(root, 'status', '--porcelain').stdout.trim(), '');
+}));
+
 test('doküman kapısı: feat/fix CHANGELOG ister, seçilen dokümanda kırık yol durdurur, test kodu kod sayılmaz', () => withProject(({ root, run }) => {
   mkdirSync(path.join(root, 'src'));
   writeFileSync(path.join(root, 'src/app.go'), 'package main\n');

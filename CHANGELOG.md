@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Düzeltme — Checkpoint INDEX.md'yi girdi değişiminde tazeler:** `.agents/VERSION` ya da INDEX girdileri (şablon, şema, skill, ekip, ADR, `skills*.rules`) seçilen commit'lerde `keel.mjs index` koşar; `INDEX.md` değiştiyse commit'e katılır, oturum dahil her kipte bayat dizin kalmaz. İzole oturum dalında yazılmaz — `session end --merge` tazeler (ADR 0025). Gerekçe: release-prepare commit'i sürümü yükseltip `INDEX.md`'yi bayat bıraktı, `index --check` bir sonraki kapıda/CI'da kırmızı verdi.
+
 ## [0.60.0] - 2026-12-28
 
 - **Düzeltme — R32 eski-kit değişken dökümünü de yakalıyor (Q-096):** 0.34.0 dönemi `init-project.ps1` here-string bozulmasının ürettiği `$(@{primaryStack=...; projectKind=...}.projectKind)` profil nesnesi dökümü, kontrol karakteri içermediğinde R32'nin değişken kalıbına takılmıyordu. `generated-integrity` kuralına `\$\(@\{` deseni eklendi; denetim sonucu: bug tamamen eski kit tarafındaydı (kit çağında düzeltilmişti), keel'in `{{VAR}}`/`{{ANS:}}` doldurma yolları saf string-replace olduğundan aynı bozulmayı üretemez; adopt/upgrade proje sahipli bölümleri zaten dokunmadan korur ve R32 bu dosyaları FAIL sayar. Regresyon testi `adopt.test.mjs`'te.

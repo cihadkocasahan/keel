@@ -11,7 +11,7 @@ Bir günde beş hata yaşandı: eski özet, yabancı commit kimliği, aynı sani
 
 ## 2. Karar
 <!-- @id:DECISION @required:true -->
-Ders, çözümüyle birlikte tek deftere yazılır: `.agents/dersler.md` (`kit.mjs ders`).
+Ders, çözümüyle birlikte tek deftere yazılır: `.agents/lessons.md` (`kit.mjs ders`).
 
 - **Dört soru:** ne oldu, neden yakalanmadı, ne değişti, kanıtı ne. Çözüm düzeyi sırası otomatik, kapı, uyarı, yazılı kural. Kanıtsız ders kabul edilmez.
 - **İz:** kodun görebildiği hata belirtisi ders ister: düzeltilen ya da yeniden açılan talimat, geri alınan commit. Cevap ders ya da gerekçeli `ders yok` olur; cevapsız iz kapanışı ve sürümü durdurur. Denetim `sdlc.ders` anından başlar.

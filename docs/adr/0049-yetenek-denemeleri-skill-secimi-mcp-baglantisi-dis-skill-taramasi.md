@@ -11,7 +11,7 @@ Eksik tablosu (ADR 0044) üç değerli boşluk gösteriyordu: doğru anda doğru
 
 ## 2. Karar
 <!-- @id:DECISION @required:true -->
-- **Skill seçimi:** `kit.mjs yetenek dene skill` kullanıcı ağzından cümleleri ve skill açıklamalarını yazdırır; işi bilmeyen yeni bir ajan seçer, `--cevap` ile Keel ölçer. Keel model çağırmaz. Sorular `.agents/skill-tetik.json` dosyasındadır; ürün kendi sorularını yazar.
+- **Skill seçimi:** `kit.mjs yetenek dene skill` kullanıcı ağzından cümleleri ve skill açıklamalarını yazdırır; işi bilmeyen yeni bir ajan seçer, `--cevap` ile Keel ölçer. Keel model çağırmaz. Sorular `.agents/skill-triggers.json` dosyasındadır; ürün kendi sorularını yazar.
 - **MCP:** `yetenek dene mcp` projede tanımlı stdio sunucuyu başlatır, önce yeni sonra eski protokolle araç listesini ister, kapatır.
 - **Dış skill:** `yetenek tara <klasör>` indirip çalıştırma, talimat ezme, gizli karakter, kimlik dosyası gibi kalıpları satırıyla gösterir.
 - **Yazılmayanlar:** persona üreticisi (dört rol yetiyor) ve hook üreticisi (kod çalıştırır, elle ve onayla yazılır).
