@@ -397,7 +397,7 @@ export function verify(rootArg, { env = process.env } = {}) {
           const line = t.slice(0, ctrl.index).split('\n').length;
           add(r.severity, r.id, `${r.message} (kontrol karakteri U+${ctrl[0].charCodeAt(0).toString(16).padStart(4, '0').toUpperCase()}, satır ${line})`, f);
         }
-        const v = t.replace(CODE_SPAN, '').match(/\$\(\$[A-Za-z_]|\$(stackDisplay|topDirsLine|projProfile|slug|Name|Stack)\b/);
+        const v = t.replace(CODE_SPAN, '').match(/\$\(\$[A-Za-z_]|\$\(@\{|\$(stackDisplay|topDirsLine|projProfile|slug|Name|Stack)\b/);
         if (v) add(r.severity, r.id, `${r.message} (açılmamış değişken: ${v[0]})`, f);
       }
     },

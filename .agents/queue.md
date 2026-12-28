@@ -12,7 +12,6 @@
 ## Sırada
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
-- [P1] Q-096 adopt/upgrade 0.34.0 projesinde uretilen AGENTS.md/CHANGELOG bozuk cikti: cozulmemis PS degiskenleri ($stackDisplay, $topDirsLine) ve U+0007 zil karakteri (\a kacisi) literal kaldi; R32 yakaladi, elle duzeltildi — template/fill tarafinda eski cevaplarda kacis ve degisken sanitizasyonu denetlenmeli · eklendi 2026-12-28
 
 ## Değerlendirilecek
 
@@ -21,6 +20,7 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-096 adopt/upgrade 0.34.0 projesinde uretilen AGENTS.md/CHANGELOG bozuk cikti: cozulmemis PS degiskenleri ($stackDisplay, $topDirsLine) ve U+0007 zil karakteri (\a kacisi) literal kaldi; R32 yakaladi, elle duzeltildi — template/fill tarafinda eski cevaplarda kacis ve degisken sanitizasyonu denetlenmeli · eklendi 2026-12-28 · bitti 2026-12-28
 - [x] Q-097 chat export/hook'un yazdigi docs/chats/*-ozet.md iskeleti (doldurulacak TODO) git'te untracked iken verify R08 + chatProblems + close kapisini blokluyor; untracked ozet taslak sayilmali, commit'lenen TODO'lu özet bulgu kalmali · eklendi 2026-12-28 · bitti 2026-12-28
 - [x] Q-095 chatHooks ayari olu: setup yaziyor ama hicbir kod okumuyor; kapaliysa sohbet hook'lari kurulmamali/kaldirilmali · eklendi 2026-12-28 · bitti 2026-12-28
 - [x] Q-094 fleet karar-kaydi gecisi: 20 thin proje step check mekanik borc · eklendi 2026-12-28 · bitti 2026-12-28 · not: fleet gecisi tamam; kalan bulgular insan/oturum isi
