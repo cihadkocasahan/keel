@@ -3,8 +3,8 @@ name: is-degerlendirmesi
 description: "Non-trivial işte (belirsiz kapsam, 3+ dosya, yeni özellik, mimari seçim) işe başlamadan kısa değerlendirme bloğu üretir: kapsam, gereksinim soruları, önerilen plan, riskler, alternatifler ve [ÖNERİ]/[RİSK]/[KARAR] etiketleri. Kullanıcı 'nasıl ilerleyelim', 'plan çıkar', büyük istek geldiğinde ya da agent'ın proaktif yönlendirmesi gerektiğinde kullanılır."
 metadata:
   version: 0.1.0
-  updated: 2026-12-26
-  based_on: -
+  updated: "2026-12-26"
+  based_on: "-"
 ---
 
 # İş Değerlendirmesi — proaktif yönlendirme
