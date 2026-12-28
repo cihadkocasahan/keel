@@ -374,6 +374,13 @@
       ],
       "tag": "v0.59.0",
       "kanit": "CI: GitHub Actions Run 52196787070 (keel Windows + node-only Ubuntu) PASS @af5c3f9, yerel npm test 418/418 PASS; yükseltme: yeni sürüm göçü yok, harness --migrate değişikliği upgrade/harness testleriyle CI'da doğrulandı; inceleme: Devin dd5a04a committer members diff'ini inceledi (yazan antigravity, ikinci göz; bloklayan sorun yok); linux: Docker kapalı, CI node-only Ubuntu job PASS"
+    },
+    {
+      "no": "018",
+      "file": "docs/sprint-018.md",
+      "status": "open",
+      "openedAt": "2026-12-28T06:19:59",
+      "strategy": "develop-master"
     }
   ]
 }
