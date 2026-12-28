@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 80,
+  "queueLastId": 81,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -854,6 +854,13 @@
       "id": "Q-080",
       "type": "queue",
       "title": "keel update komutu (GitHub ve yerel)",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-081",
+      "type": "queue",
+      "title": "committer ekip uyesi (members) destegi",
       "status": "done",
       "path": ".agents/queue.md"
     },
