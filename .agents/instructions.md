@@ -4,7 +4,7 @@
 > İş bitince kayda sonuç ve kanıt eklenir (`instruction done`). Commit ve CHANGELOG satırı kimliği (`T-YYYYMMDD-NN`) taşır.
 > Söylenen alanı kullanıcının sözünün niyet aktarımıdır (kelime kelime alıntı değil); sır, token, parola ve kişisel yol yazılmaz.
 
-## T-20261228-15 · açık
+## T-20261228-15 · bitti
 
 - **Tarih:** 2026-12-28
 - **Söylenen:** skills pack ve PC genelinde SKILL.md Agent Skills uyumluluk duzeltmesi
@@ -13,6 +13,8 @@
 - **Bitti ölçütü:** frontmatterlar parse ediliyor ve commit'li
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** devin
+- **Sonuç:** PC geneli 915 SKILL.md tarandi: 2 bozuk YAML duzeltildi (maestro ornegi x2), 16 dosyada spec-disi ust duzey alanlar metadata:'ya tasindi. Kalan name!=dir uyusmazliklari skill dizini olmayan baglamlarda (samples/docs cikrim klasorleri, packaging, plugin payload) — spec kurali skill dizinleri icin gecerli, oldugu gibi birakildi. mx-space .claude/skills'teki Claude-Code'a ozgu alanlar (argument-hint, disable-model-invocable, user-invocable) host-islevsel oldugundan korundu.
+- **Kanıt:** yamlscan: 915 tarandi 0 bozuk; node checkSkillFrontmatter: spec-alan ihlali kalmadi (name!=dir haric); degisiklikler gitignore'lu samples agaclarinda oldugu icin commit gerektiren tracked dosya yok
 
 ## T-20261228-16 · bitti
 
