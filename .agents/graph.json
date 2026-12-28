@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 97,
+  "queueLastId": 99,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -974,6 +974,20 @@
       "type": "queue",
       "title": "chat export/hook'un yazdigi docs/chats/*-ozet.md iskeleti (doldurulacak TODO) git'te untracked iken verify R08 + chatProblems + close kapisini blokluyor; untracked ozet taslak sayilmali, commit'lenen TODO'lu özet bulgu kalmali",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-098",
+      "type": "queue",
+      "title": "Orca analizinden: spec disiplini — plan-author/spec-writer rollerine self-contained spec sablonu (hedef, degisiklik, kisitlar, duzenlenebilir dosyalar, kanit kriteri)",
+      "status": "later",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-099",
+      "type": "queue",
+      "title": "Orca analizinden: alt ajan isci durum kaydi — dispatch benzeri JSONL + board yansimasi; suskunluk/timeout basari sayilmaz, kor-kor retry yok kurali workflow-runner'a",
+      "status": "later",
       "path": ".agents/queue.md"
     },
     {
