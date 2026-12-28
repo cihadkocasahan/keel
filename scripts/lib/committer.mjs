@@ -16,6 +16,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { beforeSince, configPath, legacyConfigPath, readText, writeAtomic } from './util.mjs';
+import { cardFor } from './harness.mjs';
 
 // Ajan/araç kimlikleri: commit author ya da committer bunlardan biriyse "ajan kimliği" sayılır.
 // Liste kasıtlı olarak dardır; gerçek kişi adlarıyla çakışma riskine karşı eşleşme sözcük başında aranır.
@@ -366,7 +367,7 @@ export async function runCommitterCli({ root = process.cwd(), name = '', email =
     const f = inRepo ? foreignIdentity(root, { env }) : null;
     // Yalnız kullanıcıya gösterilen kimlik onaylanır: etkin kimlik ya da adıyla yazılan eski commit sahibi.
     let since = '';
-    try { since = JSON.parse(readText(path.join(root, 'agent.config.json'))).sdlc?.since ?? ''; } catch { /* künyesiz */ }
+    try { since = cardFor(root)?.sdlc?.since ?? ''; } catch { /* künyesiz */ }
     const past = inRepo ? [...new Map(foreignCommits(root, { since, env }).map((x) => [show(x.who), x.who])).values()] : [];
     const named = typeof onayla === 'string' ? onayla.trim() : '';
     const pick = named ? [...(f ? [f.who] : []), ...past].find((w) => show(w) === named) : f?.who;

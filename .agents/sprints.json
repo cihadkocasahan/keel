@@ -374,6 +374,38 @@
       ],
       "tag": "v0.59.0",
       "kanit": "CI: GitHub Actions Run 52196787070 (keel Windows + node-only Ubuntu) PASS @af5c3f9, yerel npm test 418/418 PASS; yükseltme: yeni sürüm göçü yok, harness --migrate değişikliği upgrade/harness testleriyle CI'da doğrulandı; inceleme: Devin dd5a04a committer members diff'ini inceledi (yazan antigravity, ikinci göz; bloklayan sorun yok); linux: Docker kapalı, CI node-only Ubuntu job PASS"
+    },
+    {
+      "no": "018",
+      "file": "docs/sprint-018.md",
+      "status": "closed",
+      "openedAt": "2026-12-28T06:19:59",
+      "strategy": "develop-master",
+      "closedAt": "2026-12-28T06:37:54",
+      "gates": [
+        {
+          "gate": "node scripts/keel.mjs verify --strict",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs doc-check",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs step secrets",
+          "ok": true
+        },
+        {
+          "gate": "step run -- npm.cmd test",
+          "ok": true
+        },
+        {
+          "gate": "verify --strict",
+          "ok": true
+        }
+      ],
+      "tag": "v0.59.1",
+      "kanit": "CI: GitHub Actions verify run 52216655950 success (windows); yükseltme: upgrade/adopt dry-run planları ve tam test süiti yeşil, canlı proje yükseltmesi yok; inceleme: bağımsız subagent diff incelemesi temiz, session.mjs mkdir düzeltmesi a75fbf8; linux: Docker kullanılamıyor (daemon kapalı), değişiklikler platformdan bağımsız path çözümlemesi — windows CI 52216655950"
     }
   ]
 }

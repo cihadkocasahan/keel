@@ -64,7 +64,7 @@ export function copyKeelItem(keelRoot, target, item, local = new RegExp(loadPayl
       return !local.test(p) || (p === '.agents/claims.md' && !existsSync(path.join(target, p)));
     }
     : item === 'docs'
-      ? (rel) => ['project-workflow.md', 'calisma-duzeni.md'].includes(rel) // Yalnız genel kullanım kılavuzları projeye gider; Keel’in kendi ADR/handoff/sprint/site dokümanları (ve docs/adr/README'sindeki keel listesi) proje bağlamına ait değildir — projelerin dokümanları fill/şema hattıyla üretilir (Q-016).
+      ? (rel) => ['project-workflow.md', 'working-guide.md'].includes(rel) // Yalnız genel kullanım kılavuzları projeye gider; Keel’in kendi ADR/handoff/sprint/site dokümanları (ve docs/adr/README'sindeki keel listesi) proje bağlamına ait değildir — projelerin dokümanları fill/şema hattıyla üretilir (Q-016).
       : () => true;
   copyTree(src, dest, filter);
   if (item === '.agents') writeSeeds(keelRoot, target, seeds);

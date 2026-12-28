@@ -28,6 +28,7 @@ import { isoLocal, makeHooksExecutable, readText, slugify, today } from './util.
 import { chooseStrategy, readStrategy, setupBranches, writeStrategy } from './branch.mjs';
 import { findMem0, memoryLine } from './memory-sink.mjs';
 import { detectPacks, parsePacks, readCardPacks } from './packs.mjs';
+import { stateFileFor } from './harness.mjs';
 import { committerForBootstrap } from './committer.mjs';
 import { missingIgnores, reconcile } from './reconcile.mjs';
 
@@ -141,10 +142,11 @@ export function initCoordination(keelRoot, target) {
 
 // Ekip sözleşmesi ve kapı profili; ikisi de yalnız yoksa yazılır (proje malıdır).
 export function initWorkflow(keelRoot, target, stack, prof = projectProfile(target), log = console.log) {
-  const wfFile = path.join(target, '.agents/project-workflow.json');
+  // Süreç dosyaları kiple çözülür: thin/attached'ta stateRoot altına yazılır, repo temiz kalır (ADR 0053).
+  const wfFile = stateFileFor(target, '.agents/project-workflow.json');
   if (existsSync(wfFile)) { log('[korundu] .agents/project-workflow.json'); return false; }
   const wf = workflowProfile(target, stack === 'auto' ? 'generic' : stack, prof);
-  const teamFile = path.join(target, wf.team);
+  const teamFile = stateFileFor(target, wf.team);
   if (!existsSync(teamFile)) {
     const rows = wf.roles.map((r) => `- **${r}** — ${DUTIES[r]}`).join(os.EOL);
     mkdirSync(path.dirname(teamFile), { recursive: true });

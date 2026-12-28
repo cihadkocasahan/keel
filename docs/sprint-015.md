@@ -8,7 +8,7 @@
 
 ## 1. Kapsam
 <!-- @id:SCOPE @required:true -->
-- `202875f` / `T-20261226-10` / `Q-076`: `mcp/keel-server.mjs` (`os.homedir()` + `keel_open`, `keel_queue`, `keel_step_check`), `mcp/README.md` EN, kök `README.md` (EN kanonik, `Getting Started` + `Documentation`) + `README.tr.md` (TR ikincil), `docs/calisma-duzeni.md` senkronizasyonu
+- `202875f` / `T-20261226-10` / `Q-076`: `mcp/keel-server.mjs` (`os.homedir()` + `keel_open`, `keel_queue`, `keel_step_check`), `mcp/README.md` EN, kök `README.md` (EN kanonik, `Getting Started` + `Documentation`) + `README.tr.md` (TR ikincil), `docs/working-guide.md` senkronizasyonu
 - `d426163`: `tests/step.test.mjs` `README.tr.md` düzeltmesi
 <!-- @end -->
 

@@ -23,6 +23,7 @@ import { binRel, detectAgent, isoLocal } from './util.mjs';
 import { runVerifyCli } from './verify.mjs';
 import { coordRoot, currentBranch, samePath } from './worktree.mjs';
 import { workPath } from './workspace.mjs';
+import { cardFor } from './harness.mjs';
 
 export const LINKS = ['denetim', 'talimat', 'is-commit', 'birlestir', 'sohbet', 'durum', 'durum-commit', 'gonder'];
 const STATE_FILE = /^(CONTEXT\.md|CHANGELOG\.md|INDEX\.md|docs\/(handoff\.md|decisions\.md|handoffs\/.*|chats\/.*|sohbet\/.*)|\.agents\/(instructions|talimatlar|queue|lessons|dersler)\.md|\.agents\/(archive|arsiv)\/.*|\.agents\/(graph|toolbox|capabilities)\.json)$/;
@@ -43,8 +44,7 @@ export function isLocalRemote(url) {
 
 function pushTargets(root, o) {
   const all = git(root, 'remote').out.split('\n').filter(Boolean).map((name) => ({ name, url: git(root, 'remote', 'get-url', '--push', name).out }));
-  let card = null;
-  try { card = JSON.parse(readFileSync(path.join(root, 'agent.config.json'), 'utf8').replace(/^﻿/, '')); } catch { /* künye yok */ }
+  const card = cardFor(root);
   const want = o.push ? String(o.push).split(',').map((x) => x.trim()) : Array.isArray(card?.kapat?.push) ? card.kapat.push : null;
   const pick = want ? all.filter((r) => want.includes(r.name)) : all.filter((r) => isLocalRemote(r.url));
   return { pick, skip: all.filter((r) => !pick.includes(r)), unknown: (want ?? []).filter((w) => !all.some((r) => r.name === w)) };

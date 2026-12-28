@@ -10,7 +10,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { readStrategy, STRATEGIES } from './branch.mjs';
 import { baseFor, closingRecordFindings, talimatFindings, workFindings, workIds } from './work-unit.mjs';
-import { cardFor } from './harness.mjs';
+import { cardFileFor, cardFor } from './harness.mjs';
 
 export const WORK_TYPES = ['feat', 'fix', 'refactor', 'perf'];
 
@@ -82,10 +82,13 @@ function startMoment(root) {
   const same = r.status === 0 && r.stdout.trim().split(' ').some((x) => Number(x) === Math.floor(now / 1000));
   return new Date(same ? (Math.floor(now / 1000) + 1) * 1000 : now).toISOString();
 }
+// Kart dosyası kip bağlıdır (thin → keel.json, attached → stateRoot/agent.config.json); bkz. harness.mjs cardFileFor.
+const cardFile = cardFileFor;
+
 // Künyede sdlc alanı yoksa zorunlu kapıları açar (init ve 0.43.0 göçü). Kullanıcı `enforce: false` yazdıysa dokunmaz.
 // value:false (init --no-sdlc) kapıları açıkça kapalı yazar; göç bu değeri korur.
 export function enableSdlc(root, { dryRun = false, value = true } = {}) {
-  const file = path.join(root, 'agent.config.json');
+  const file = cardFile(root);
   if (!existsSync(file)) return false;
   const raw = readFileSync(file, 'utf8');
   let card;
@@ -108,7 +111,7 @@ export function enableSdlc(root, { dryRun = false, value = true } = {}) {
 export const startWorkUnits = (root, o) => startGate(root, 'isBirimi', o);
 export const startLessons = (root, o) => startGate(root, 'ders', o);
 function startGate(root, key, { dryRun = false } = {}) {
-  const file = path.join(root, 'agent.config.json');
+  const file = cardFile(root);
   if (!existsSync(file)) return false;
   const raw = readFileSync(file, 'utf8');
   let card;

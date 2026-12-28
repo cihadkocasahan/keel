@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { BAGLAR } from '../scripts/lib/command-bindings.mjs';
 import { DESTEK, gapRows, runBosluk } from '../scripts/lib/capability-gaps.mjs';
 import { loadCapabilities, saveCapabilities } from '../scripts/lib/capabilities.mjs';
-import { AREAS } from '../scripts/lib/capability.mjs';
+import { addAbility, AREAS, decide } from '../scripts/lib/capability.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -39,5 +39,22 @@ test('ürünün eklediği alan satırını yazana kadar eksik görünür', () =>
     save({ destek: { ses: { uret: 'elle', denet: 'elle', dene: 'yok: ölçüt yok', tasi: 'yok: ürüne özel', arac: 'hepsi' } } });
     saveCapabilities(root, loadCapabilities(root)); // başka komut kaydı yazınca satır kaybolmaz
     assert.equal(runBosluk({ root, log: () => {} }), 0);
+  } finally { rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+});
+
+test('decide: ajan kullanıcı onaylı kararı ezemez; addAbility kullanıcı kararını korur', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'keel-karar-'));
+  try {
+    assert.equal(decide(root, 'mcp', { deger: 'yok', why: 'dis sistem yok', by: 'user' }), '');
+    const bad = decide(root, 'mcp', { deger: 'fetch', why: 'gerekli', by: 'agent' });
+    assert.match(bad, /kullanıcı onaylı karar/);
+    assert.equal(loadCapabilities(root).kurulum.mcp.deger, 'yok', 'ajan kararı ezdi');
+    assert.equal(decide(root, 'mcp', { deger: 'fetch', why: 'kullanici araci', by: 'user' }), '');
+    assert.equal(addAbility(root, 'mcp', 'fetch', { kaynak: 'uretim', why: 'kayit', by: 'agent' }), '');
+    const k = loadCapabilities(root).kurulum.mcp;
+    assert.equal(k.by, 'user', 'addAbility kullanıcı onayını ajan adına çevirdi');
+    assert.equal(k.deger, 'fetch');
+    decide(root, 'skill', { deger: 'yok', why: 'skill yok', by: 'agent' });
+    assert.equal(loadCapabilities(root).kurulum.skill.deger, 'yok', 'başka alanın kararı kayboldu');
   } finally { rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 });

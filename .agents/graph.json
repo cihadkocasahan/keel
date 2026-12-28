@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 81,
+  "queueLastId": 86,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -865,6 +865,41 @@
       "path": ".agents/archive/v0.59.0/items.md"
     },
     {
+      "id": "Q-082",
+      "type": "queue",
+      "title": "step check thin profil destegi (ADR 0053): profil kontrolu lite|full disinda thin/attached'i tanisin",
+      "status": "done",
+      "path": ".agents/archive/v0.59.1/items.md"
+    },
+    {
+      "id": "Q-083",
+      "type": "queue",
+      "title": "capability decide her cagride onceki karari eziyor (harici thin projede bulgu)",
+      "status": "done",
+      "path": ".agents/archive/v0.59.1/items.md"
+    },
+    {
+      "id": "Q-084",
+      "type": "queue",
+      "title": "step apply mod kapilarini thin profil icin state'e isleyemiyor (harici thin projede bulgu)",
+      "status": "done",
+      "path": ".agents/archive/v0.59.1/items.md"
+    },
+    {
+      "id": "Q-085",
+      "type": "queue",
+      "title": "findBlock attribute'lu keel:begin isaretini tanimiyor; adopt/upgrade kirik (harici thin projede bulgu)",
+      "status": "done",
+      "path": ".agents/archive/v0.59.1/items.md"
+    },
+    {
+      "id": "Q-086",
+      "type": "queue",
+      "title": "Rol bazli alt ajan hareket tarzilari (workflow-runner, spec-yazari, planlayici vb.) + agent new'a rol destegi + coklu runtime ajan dosyasi (claude-code disinda) + birlesik is takip gorunumu",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
       "id": "SPR-001",
       "type": "sprint",
       "title": "SPR-001 · Her commit hangi oturumun ve işin olduğunu taşır; yarım kalan ve sahipsiz iş `open` açılışında görünür ve karar ister.",
@@ -982,6 +1017,13 @@
       "title": "SPR-017 · v0.59.0 sürümü: keel update komutu, committer ekip üyesi izin listesi ve harness migrate/yol düzeltmeleri develop üzerinden master'a çıkar.",
       "status": "closed",
       "path": "docs/sprint-017.md"
+    },
+    {
+      "id": "SPR-018",
+      "type": "sprint",
+      "title": "SPR-018 · v0.59.1 yamalı sürüm: thin/attached profil düzeltmeleri (Q-082–Q-085), oturum log dizini düzeltmesi ve yaşayan dokümanların İngilizce'ye çevrilmesi develop üzerinden master'a çıkar.",
+      "status": "closed",
+      "path": "docs/sprint-018.md"
     }
   ],
   "edges": [
@@ -2288,6 +2330,66 @@
     {
       "from": "SPR-017",
       "to": "Q-081",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-018",
+      "to": "ADR-0037",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-018",
+      "to": "ADR-0039",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-018",
+      "to": "ADR-0041",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-018",
+      "to": "ADR-0053",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-018",
+      "to": "Q-082",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-018",
+      "to": "Q-082",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-018",
+      "to": "Q-083",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-018",
+      "to": "Q-083",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-018",
+      "to": "Q-084",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-018",
+      "to": "Q-084",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-018",
+      "to": "Q-085",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-018",
+      "to": "Q-085",
       "kind": "scope"
     }
   ]

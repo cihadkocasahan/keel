@@ -2,9 +2,9 @@ site_name: Keel
 docs_dir: docs
 site_dir: site
 nav:
-  - Ana Sayfa: index.md
-  - Çalışma Düzeni: calisma-duzeni.md
-  - Harness Çalışma Zamanı: harness-runtime.md
-  - Nasıl Güncellenir: nasil-guncellenir.md
-  - Proje Ekibi ve Kabul: project-workflow.md
-  - Son Devir: handoff.md
+  - Home: index.md
+  - Working Guide: working-guide.md
+  - Harness Runtime: harness-runtime.md
+  - How to Update Docs: how-to-update.md
+  - Project Team & Acceptance: project-workflow.md
+  - Handoff: handoff.md

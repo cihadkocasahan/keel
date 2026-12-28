@@ -29,7 +29,7 @@ import { decideMode } from './modplan.mjs';
 import { recentEntries } from './decision.mjs';
 import { kesifIfStale } from './repo-scan.mjs';
 import { pendingSuggestions } from './capabilities.mjs';
-import { ENGINE_ROOT, isManagedMode, resolveWorkspace } from './harness.mjs';
+import { cardFor, ENGINE_ROOT, isManagedMode, resolveWorkspace } from './harness.mjs';
 
 const read = (p) => readFileSync(p, 'utf8').replace(/^\uFEFF/, '');
 const json = (p) => { try { return JSON.parse(read(p)); } catch { return null; } };
@@ -376,7 +376,7 @@ export function formatOpen(r) {
 // Proje Keel’le hizalı mı (sürüm aynı olsa da): keel bulunursa onun yükseltme planı kuru çalıştırılır (dosya yazmaz).
 // Keel yolu künyedeki sourceKeel, KEEL_HOME (eski AGENT_KIT_DIR), makine kurulumu (keel.mjs install) ya da ~/.keel; hiçbiri yoksa ajan kullanıcıya sorar.
 export async function keelAlignment(root, { env = process.env } = {}) {
-  const card = json(path.join(root, 'agent.config.json')) || {};
+  const card = cardFor(root) || {};
   if (isKeelRoot(root) || (card.kind && card.kind !== 'project')) return null;
   const keel = findKeel(root, env);
   if (!keel) return { state: 'unknown' };

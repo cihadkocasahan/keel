@@ -227,6 +227,17 @@ export function cardFor(root, env = process.env) {
   return normalizeCard(readJsonSafe(path.join(root, 'agent.config.json')));
 }
 
+// Künyenin fiziksel dosyası: thin → <proje>/keel.json, attached → stateRoot/agent.config.json,
+// lite/full → <proje>/agent.config.json. Kayıtlı kip yoksa eski yol varsayılır.
+export function cardFileFor(root, env = process.env) {
+  return resolveWorkspace(root, env).cardFile || path.join(root, 'agent.config.json');
+}
+
+// Proje-içi süreç dosyasının yolu (.agents/*, teams/*, docs/ iş kayıtları): thin/attached'ta stateRoot altına düşer.
+export function stateFileFor(root, rel, env = process.env) {
+  return path.join(stateRootFor(root, env), rel);
+}
+
 // ── İnce AGENTS.md bloğu (thin kipi) ──
 export function thinAgentsBlock({ name, id, keelVersion, pack = '', vcs = 'git' }) {
   const deliveryLine = vcs === 'none'

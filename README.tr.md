@@ -64,7 +64,7 @@ Topoloji düzenin **yerini**, akış o yerde olan **hareketi** gösterir. İkisi
 | **4.&nbsp;Oturum** | Ajanın kilitlediği dosyalar; paralelde ayrı git worktree + dal ve posta kutusu (`mail.jsonl`) | `stateRoot/.agents/sessions.json` içinde durur, `develop`'a birleşir |
 | **5.&nbsp;İş** | Yazılı istek (`T-YYYYMMDD-NN`), sıradaki iş (`Q-NNN`, paralel `claim`/`assign`) ve bağlı commit/teslim | Her commit (`vcs: git`) ya da teslim (`vcs: none`) bir kayda bağlanır |
 
-**Üç kök birbirinden ayrılır** (ayrıntı: [Harness Çalışma Zamanı](docs/harness-runtime.md)):
+**Üç kök birbirinden ayrılır** (ayrıntı: [Harness Runtime](docs/harness-runtime.md) (EN)):
 
 | Kök | Varsayılan yer | Keel güncellenince ne olur |
 |---|---|---|
@@ -116,7 +116,7 @@ Akışın her adımı topolojinin bir basamağında çalışır, orada kalıcı 
 
 Bu yüzden yeni bir sohbet ya da başka bir ajan kaldığı yeri bulur: bilgi sohbette değil, basamağındaki dosyadadır.
 
-Keel bir ajan ya da yapay zekâ modeli değildir; kullandığın aracın yanında duran dosya ve komutlardır. Ajanın seni doğru anladığını ya da testin yeterli olduğunu ölçemez. Sınırlar ve kapıların tam listesi: [Çalışma düzeni](docs/calisma-duzeni.md).
+Keel bir ajan ya da yapay zekâ modeli değildir; kullandığın aracın yanında duran dosya ve komutlardır. Ajanın seni doğru anladığını ya da testin yeterli olduğunu ölçemez. Sınırlar ve kapıların tam listesi: [Working guide](docs/working-guide.md) (EN).
 
 <a id="karar-matrisi"></a>
 
@@ -152,7 +152,7 @@ Belge eksikse commit durur ve ne yapılacağı yazılır:
 
 ```bash
 # 1) Keel CLI'yi makineye global kur (Node 18+, PowerShell gerekmez)
-npm install -g github:cihadkocasahan/keel#v0.58.0
+npm install -g github:cihadkocasahan/keel#v0.59.0
 
 # 2) Varsayılanları bir kez yapılandır (etkileşimli veya bayraklarla; isteğe bağlı --chat-hooks)
 keel setup
@@ -173,7 +173,7 @@ keel attach /eski/proje --migrate --dry-run
 keel attach /eski/proje --migrate
 ```
 
-Detaylar: [Kurulum](#bilgisayara-kurulum) · [Harness Çalışma Zamanı](docs/harness-runtime.md) · [Komutlar](#komutlar)
+Detaylar: [Kurulum](#bilgisayara-kurulum) · [Harness Runtime](docs/harness-runtime.md) (EN) · [Komutlar](#komutlar)
 
 ## İhtiyaca göre komut
 
@@ -219,10 +219,10 @@ Kurulumda `--no-sdlc` kapıları kapatır.
 
 ## Dokümantasyon
 
-- [Harness Çalışma Zamanı](docs/harness-runtime.md) — 4 katmanlı topoloji (`engineRoot`/`stateRoot`/`projectRoot`), `thin`/`attached`, `--migrate`, Domain Pack, `setup`/`export`/`import`, paralel kuyruk
-- [Çalışma Düzeni](docs/calisma-duzeni.md) — oturum açılışından kapanışına akış, kapılar, arşiv, ders defteri, sohbet kaydı
-- [Dokümantasyon Güncelleme](docs/nasil-guncellenir.md) — `doc-check --strict` ve MkDocs sitesi
-- [Proje Ekibi ve Kabul](docs/project-workflow.md) — ekip ataması ve kabul döngüsü
+- [Harness Runtime](docs/harness-runtime.md) (EN) — 4 katmanlı topoloji (`engineRoot`/`stateRoot`/`projectRoot`), `thin`/`attached`, `--migrate`, Domain Pack, `setup`/`export`/`import`, paralel kuyruk
+- [Working Guide](docs/working-guide.md) (EN) — oturum açılışından kapanışına akış, kapılar, arşiv, ders defteri, sohbet kaydı
+- [How to Update Docs](docs/how-to-update.md) (EN) — `doc-check --strict` ve MkDocs sitesi
+- [Project Team & Acceptance](docs/project-workflow.md) (EN) — ekip ataması ve kabul döngüsü
 - [MCP Sunucusu](mcp/README.md) — 15 stdio aracı (`keel_open`, `keel_queue`, `keel_workspaces`, `keel_workspace_info`, `keel_verify`, …) ve MCP `2026-07-28` / `2024-11-05` desteği
 - [Mimari Karar Kayıtları (ADR)](docs/adr/README.md) — tüm ADR dizini ([ADR 0053](docs/adr/0053-harness-runtime.md) dahil)
 
@@ -300,10 +300,10 @@ Keel'i makineye global kur (kaynak depodan bağımsız) ve bir kez yapılandır:
 
 ```bash
 # 1) GitHub'dan global kurulum (veya yerel klondan npm run release:local)
-npm install -g github:cihadkocasahan/keel#v0.58.0
+npm install -g github:cihadkocasahan/keel#v0.59.0
 # Daha sonra tek komutla güncelle:
 keel update
-# (veya: keel update --tag v0.58.0 · keel update --branch develop · keel update --local)
+# (veya: keel update --tag v0.59.0 · keel update --branch develop · keel update --local)
 
 # 2) Yapılandırma (etkileşimli sorular veya parametrelerle)
 keel setup
@@ -330,7 +330,7 @@ keel setup --from-backup ./keel-yedek --non-interactive
 keel import ./proje-yedek --project <yeni-yol>       # yeni PC'de farklı klasör yoluna bağlayarak geri yükle
 ```
 
-Süreç kayıtları (`queue`, `instructions`, `lessons`, `sessions`, `chats`, `graph`, `deliveries`) `~/.keel/workspaces/<id>/` altında tutulur. Ayrıntılı 4 katmanlı topoloji, iş akışları ve özellik eşlemesi: [Harness Çalışma Zamanı](docs/harness-runtime.md).
+Süreç kayıtları (`queue`, `instructions`, `lessons`, `sessions`, `chats`, `graph`, `deliveries`) `~/.keel/workspaces/<id>/` altında tutulur. Ayrıntılı 4 katmanlı topoloji, iş akışları ve özellik eşlemesi: [Harness Runtime](docs/harness-runtime.md) (EN).
 
 Kaydedilenler: yapılandırma (`%APPDATA%\keel\config.json` / `~/.config/keel/config.json`), `KEEL_HOME` ortam değişkeni, araçların kullanıcı skill klasörüne `project-bootstrap` + `keel-kurulum`, `~/.local/bin` altına `keel` ve `Keel` komutu (Windows'ta PowerShell, cmd ve Git Bash'te çalışır; klasör PATH'te değilse kurulum söyler).
 

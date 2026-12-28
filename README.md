@@ -110,7 +110,7 @@ Each step of the flow runs at a level of the topology, leaves a lasting record t
 
 That is why a new chat or another agent can pick up where things stopped: the information is in a file at its level, not in the conversation.
 
-Keel is not an agent or an AI model. It is a set of files and commands next to the tool you already use. It cannot tell whether the agent understood you or whether the tests are sufficient. The limits and the full gate list are in the [working guide](docs/calisma-duzeni.md) (Turkish).
+Keel is not an agent or an AI model. It is a set of files and commands next to the tool you already use. It cannot tell whether the agent understood you or whether the tests are sufficient. The limits and the full gate list are in the [working guide](docs/working-guide.md).
 
 <a id="decision-matrix"></a>
 
@@ -146,7 +146,7 @@ When the docs are missing, the commit stops and says what to do:
 
 ```bash
 # 1) Install the Keel CLI globally (Node 18+, no PowerShell needed)
-npm install -g github:cihadkocasahan/keel#v0.58.0
+npm install -g github:cihadkocasahan/keel#v0.59.0
 
 # 2) Configure defaults once (interactive or flags; optional --chat-hooks)
 keel setup
@@ -214,9 +214,9 @@ Pass `--no-sdlc` at setup to turn the gates off.
 ## Documentation
 
 - [Harness Runtime](docs/harness-runtime.md) — 4-layer topology (`engineRoot`/`stateRoot`/`projectRoot`), `thin`/`attached`, `--migrate`, Domain Packs, `setup`/`export`/`import`, parallel queue
-- [Working Guide](docs/calisma-duzeni.md) — end-to-end session flow, gates, archive, lessons, chat log (Turkish)
-- [Updating Docs](docs/nasil-guncellenir.md) — `doc-check --strict` and MkDocs site build (Turkish)
-- [Project Workflow](docs/project-workflow.md) — team assignment and acceptance loop (Turkish)
+- [Working Guide](docs/working-guide.md) — end-to-end session flow, gates, archive, lessons, chat log
+- [Updating Docs](docs/how-to-update.md) — `doc-check --strict` and MkDocs site build
+- [Project Workflow](docs/project-workflow.md) — team assignment and acceptance loop
 - [MCP Server](mcp/README.md) — 15 stdio tools (`keel_open`, `keel_queue`, `keel_workspaces`, `keel_workspace_info`, `keel_verify`, …) and MCP `2026-07-28` / `2024-11-05` support
 - [Architecture Decision Records](docs/adr/README.md) — full ADR index (incl. [ADR 0053](docs/adr/0053-harness-runtime.md))
 
@@ -292,10 +292,10 @@ Install Keel globally (isolated from source repo) and configure once:
 
 ```bash
 # 1) Install globally from GitHub (or from a local clone with npm run release:local)
-npm install -g github:cihadkocasahan/keel#v0.58.0
+npm install -g github:cihadkocasahan/keel#v0.59.0
 # Update anytime later:
 keel update
-# (or: keel update --tag v0.58.0 · keel update --branch develop · keel update --local)
+# (or: keel update --tag v0.59.0 · keel update --branch develop · keel update --local)
 
 # 2) Configure defaults (interactive wizard or flags)
 keel setup

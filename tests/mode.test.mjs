@@ -98,3 +98,10 @@ test('SKILL.md başlığı: keel alanları metadata altına taşınır, satır s
   assert.match(checkSkillFrontmatter(next, 'baska').join(), /klasör adıyla aynı değil/);
   assert.match(checkSkillFrontmatter('---\nname: A_B\ndescription: x\n---\n', 'A_B').join(), /standart dışı/);
 });
+
+test('thin profil: mod tanımı motordan gelir, step apply kapıları state içine işler', () => withTmp((root) => {
+  put(root, 'keel.json', JSON.stringify({ schema: 1, kind: 'project', profile: 'thin', id: 't1', name: 't', slug: 't', keelVersion: '^0.59.0', vcs: 'git', stack: 'generic', sdlc: { enforce: true, since: '2026-01-01' } }));
+  const r = resolveMode(root);
+  assert.equal(r.id, 'generic', 'thin projede mod motor tanımlarından çözülmeli');
+  assert.ok(r.mode?.gates?.length, 'mod kapıları boş');
+}));

@@ -1,12 +1,12 @@
-# Proje ekibi ve kabul kanıtı
+# Project team and acceptance evidence
 
-Init her iki profilde `.agents/project-workflow.json` dosyasını ve `teams/project-delivery/TEAM.md` sözleşmesini ilk kez oluşturur. İkisini de Node yazar: lite'ta `node scripts/keel.mjs init`, full'da `init-project.ps1` içinden `keel.mjs workflow-init`; ekip metninin tek kaynağı `payload/lite/team.md.tpl`. `align-project.ps1 -DryRun` öneriyi gösterir. `-Apply` eksikleri tamamlar. `sync-context.ps1 -Mode Open` aktif ekibi gösterir. Proje sahibi profilin ekip yolunu mevcut bir ekibe çevirebilir. Tekrar init profili ve ekip sözleşmesini korur.
+Init creates `.agents/project-workflow.json` and the `teams/project-delivery/TEAM.md` contract for the first time in both profiles. Node writes both: in lite via `node scripts/keel.mjs init`, in full from inside `init-project.ps1` via `keel.mjs workflow-init`; the single source of the team text is `payload/lite/team.md.tpl`. `align-project.ps1 -DryRun` shows the proposal. `-Apply` completes the missing pieces. `sync-context.ps1 -Mode Open` shows the active team. The project owner can turn the profile's team path into an existing team. Re-running init preserves the profile and the team contract.
 
-## Review ve Release
+## Review and Release
 
-İşi yaparken ekip dosyasından sorumluluğu, spec ve görev listesinden kapsamı öğren. Özelleştirilmiş projelerde kabul checklist’ini kullan. Gerekli tasarım veya ürün yönetimi belgelerini ilgili projeler belirler.
+While working, learn the responsibility from the team file and the scope from the spec and task list. Use the acceptance checklist in customized projects. The relevant projects determine which design or product-management documents are required.
 
-Aynı revizyona ait kanıtı projedeki göreli bir yolda JSON olarak tut. İşlem kimliği ve test kanıtı örnek şeması:
+Keep evidence belonging to the same revision as JSON at a project-relative path. Example schema for process identity and test evidence:
 
 ~~~json
 {
@@ -20,44 +20,44 @@ Aynı revizyona ait kanıtı projedeki göreli bir yolda JSON olarak tut. İşle
 }
 ~~~
 
-`Review` kapsam, doğrulama, bağımsız inceleme kanıtını ister. `Release` bunlara ürün kabulünü ve profildeki ilgili yüzeyleri ekler. Profilde tespit edilen yüzeyler varsayılan olarak dahil edilir. Kapsamı daraltacaksa `-Area` değerini yayın iş akışında güvenilir biçimde belirle. Genel `Inspect` çağrısı profil ve adım kimliklerini gösterir.
+`Review` requires scope, verification and independent-review evidence. `Release` adds these to product acceptance and the relevant surfaces in the profile. Surfaces detected in the profile are included by default. If narrowing the scope, determine the `-Area` value reliably in the release workflow. A general `Inspect` call shows the profile and step identities.
 
 ~~~powershell
 $revision = git rev-parse HEAD
 .\scripts\project-workflow.ps1 -Mode Verify -Stage Review -Revision $revision -Evidence evidence/review.json
 ~~~
 
-Bir dağıtım adayı doğrulanıyorsa `-Candidate` ile proje içindeki dosyayı ver. Betik onun SHA-256 değerini kanıttaki `candidateSha256` ile karşılaştırır.
+If verifying a release candidate, pass the in-project file with `-Candidate`. The script compares its SHA-256 with `candidateSha256` in the evidence.
 
-Birleştirme veya yayın koşulu istiyorsan bu komutu ilgili CI işinden çağır ve kontrol sonucunu depo veya yayın kurallarında zorunlu tut. Çalıştırılmamış senaryoların durumunu açık bırak. Betik kimliklerin ve revizyonun kayıt içinde tutarlı ve kanıt dosyalarının mevcut olmasını denetler. Gerçek inceleyen kimliği ve test çıktısı için CI veya inceleme sistemi kendi güvenilir kayıtlarını sağlamalıdır. Betik test, editör, alt ajan, servis veya dağıtım başlatmaz.
+If you want a merge or release condition, call this command from the relevant CI job and enforce the check result in repo or release rules. Leave the status of unrun scenarios open. The script checks that identities and revision are consistent inside the record and that evidence files exist. The real reviewer identity and test output must be provided by CI or the review system's own trusted records. The script does not start tests, editors, subagents, services or deployments.
 
-## Kalıcı iş akışı çalıştırma
+## Running the persistent workflow
 
-Keel, Lite ve Full projelerde aynı PowerShell komutu çalışır. PowerShell giriş noktası Node.js 20+ ile aynı yürütücüyü çağırır. PowerShell olmayan bir kabukta `node scripts/workflow.mjs help` kullanılabilir. Başlatma sırasında tarifin kopyası çalıştırma kaydına alınır.
+The same PowerShell command runs in Keel, Lite and Full projects. The PowerShell entry point calls the same executor with Node.js 20+. In a non-PowerShell shell `node scripts/workflow.mjs help` can be used. A snapshot of the recipe is recorded into the run record at start.
 
 ~~~powershell
 $wf = './scripts/workflow.ps1'
 $run = (& $wf -Action Start -Recipe full | ConvertFrom-Json).id
 & $wf -Action Inspect -RunId $run
 $claim = (& $wf -Action Claim -RunId $run -Step prepare -Role coordinator -Actor planner | ConvertFrom-Json).claim
-# Tanımlı kapsamda hazırlık adımını yap ve kanıtı kaydet.
+# Do the preparation step in the defined scope and record the evidence.
 & $wf -Action Complete -RunId $run -Claim $claim -Result ok
 & $wf -Action Follow -RunId $run -Seconds 30
 ~~~
 
-- **Lite:** hazırlık → doğrulama.
-- **Full:** hazırlık → uygulama → paralel doğrulama ve doküman kontrolü → bağımsız inceleme. İnceleme `approved` ile bitirir, `changes_requested` ile uygulamadan yeniden başlar. İki turdan sonra `resume --extra 1` gibi açık bir karar gerektirir.
-- **Handoff pilotu:** `start --recipe handoffs` ile iki bağımsız denetim adımı açılır. Çalışanlar `Keel` ve `relay` adımlarına ayrılır. Her çalışan ilgili depoda teslimat dosyasını ve Git revizyonunu okur, sonucu `complete --evidence <referans>` ile kaydeder.
+- **Lite:** preparation → verification.
+- **Full:** preparation → implementation → parallel verification and doc check → independent review. Review finishes with `approved`, restarts from implementation with `changes_requested`. After two rounds an explicit decision like `resume --extra 1` is required.
+- **Handoff pilot:** `start --recipe handoffs` opens two independent audit steps. Workers are split into `Keel` and `relay` steps. Each worker reads the delivery file and Git revision in the relevant repo and records the result with `complete --evidence <reference>`.
 
-| İşlem | Davranış |
+| Operation | Behavior |
 | --- | --- |
-| `list`, `inspect --run <run>` | Güncel durum, adımlar, denemeler, kanıt referansları ve canlılık. |
-| `follow --run <run>` | Durum değişikliklerini JSON satırları olarak yayınlar. Terminal durumda veya süre sonunda çıkar. |
-| `pause`, `resume` | Yeni sahiplenmeleri bekletir, mevcut adımlar sonuçlandığında duraklar. Devam aynı kayıttan yapılır. |
-| `stop` | Sonraki adımları ve geç sonuç bildirimlerini engeller. Dış yürütücüdeki iş ayrıca kapatılır, mevcut dosyalar diskte kalır. |
-| `heartbeat --claim <kimlik>` | Aktif adımın süreli sahipliğini uzatır. Süresi dolmuş adımı yeniden açmak için önce önceki yürütücüyü ve yan etkileri kontrol et, ardından `retry --step <adım> --confirm` kullan. |
-| `complete --result retryable --evidence <hata-kodu>` | İki ardışık aynı hata `stalled` beklemesi üretir. `input_required` ve `quota` ayrı nedenlerdir. Giderildiğinde `resume --confirm` ile devam edilir. |
+| `list`, `inspect --run <run>` | Current state, steps, attempts, evidence references and liveness. |
+| `follow --run <run>` | Publishes state changes as JSON lines. Exits on terminal state or after the duration. |
+| `pause`, `resume` | Suspends new claims, pauses when in-flight steps finish. Resume continues from the same record. |
+| `stop` | Blocks subsequent steps and late result notifications. Work in an external executor is closed separately; existing files stay on disk. |
+| `heartbeat --claim <id>` | Extends the timed ownership of the active step. To reopen an expired step first check the previous executor and side effects, then use `retry --step <step> --confirm`. |
+| `complete --result retryable --evidence <error-code>` | Two consecutive identical errors produce a `stalled` wait. `input_required` and `quota` are separate reasons. Continue with `resume --confirm` once resolved. |
 
-Orkestratör ile çalışan aynı terminali, iç içe oturumları veya farklı istemcileri kullanabilir. Ana ajan çalışanı kendi istemcisinden başlatır ve kapsamı iletir. CLI adımı sahiplenir, durum ve teslimat referansı tutar. MCP istemcisi `keel_workflow_status` ile Keel kökündeki durumları salt okunur sorgulayabilir. Mevcut `session.ps1` kapsam kilidini, `project-workflow.ps1` kanıt doğrulamasını sağlar. `claim` değerini yalnızca o adımın çalışanına ilet. Yerel işletim sistemi/dosya erişimi güven sınırıdır.
+The orchestrator and workers may use the same terminal, nested sessions or different clients. The main agent starts the worker from its own client and passes the scope. The CLI claims the step and keeps the state and delivery reference. An MCP client can query states in the Keel root read-only with `keel_workflow_status`. The existing `session.ps1` scope lock and `project-workflow.ps1` evidence verification apply. Pass the `claim` value only to that step's worker. The local OS/file access is the trust boundary.
 
-Proje tarifi `.devin/workflows/` altında sürüm kontrolüne girebilir. `start --file .devin/workflows/teslim.json` ile açıkça seçilir. Tarif `schema: 1` ve `stages` içerir. Her aşama bir `[{"id":"verify","role":"verifier"}]` dizisidir. Aynı aşamadaki adımlar paralel alınabilir. İsteğe bağlı `repeat`, `from`, `review` ve `max` alanlarını alır. Yerel kayıtlar `.agentwork/workflow-runs/` altında, birbirini izleyen atomik dosya revizyonlarıdır. Dosya sistemi sabit bağlantı (hard link) desteklemelidir. Kullanıcı oturumu, credential veya hassas çıktı yerine kanıtın proje içindeki yolunu kaydet.
+The project profile may enter version control under `.devin/workflows/`. It is selected explicitly with `start --file .devin/workflows/delivery.json`. The recipe contains `schema: 1` and `stages`. Each stage is an array like `[{"id":"verify","role":"verifier"}]`. Steps in the same stage may be claimed in parallel. It accepts optional `repeat`, `from`, `review` and `max` fields. Local records live under `.agentwork/workflow-runs/` as consecutive atomic file revisions. The file system must support hard links. Record the in-project path of the evidence instead of the user session, credentials or sensitive output.

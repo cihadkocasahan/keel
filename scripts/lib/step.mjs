@@ -36,13 +36,15 @@ import { loadLedger, openEntries, unrecordedWork } from './instruction.mjs';
 import { beforeSince, binRel, findKeel, isKeelRoot, isoLocal } from './util.mjs';
 import { workPath } from './workspace.mjs';
 import { canonSub } from './aliases.mjs';
-import { cardFor } from './harness.mjs';
+import { cardFileFor, cardFor, stateFileFor } from './harness.mjs';
 
 const OPEN_HOURS = 24;
 const WORKFLOW = '.agents/project-workflow.json';
 const json = (p) => { try { return JSON.parse(readFileSync(p, 'utf8').replace(/^﻿/, '')); } catch { return null; } };
 const git = (root, ...a) => { const r = spawnSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); return r.status === 0 ? r.stdout.trim() : null; };
-const cardFile = (root) => path.join(root, 'agent.config.json');
+// Kart dosyası çalışma alanı kipine göre değişir: thin → keel.json, attached → stateRoot/agent.config.json,
+// lite/full → agent.config.json (ADR 0053). Kayıtlı kip yoksa eski yol varsayılır.
+const cardFile = cardFileFor;
 
 // ── Yerel iz: açılış raporu ve test kanıtı (.agentwork/adim.json, git dışı) ──
 const stampFile = (root) => workPath(root, null, 'adim.json');
@@ -130,7 +132,7 @@ export function choices(root, { keelRoot = null } = {}) {
   });
   if (isKeel) { rows.push(...abilityRows(root), ecosystemRow(root)); return rows; }
 
-  add('profil', card.profile ?? '', { bad: ['lite', 'full'].includes(card.profile) ? '' : `profil lite ya da full olmalı: ${card.profile ?? 'yok'}`, fix: 'agent.config.json → profile' });
+  add('profil', card.profile ?? '', { bad: ['lite', 'full', 'thin', 'attached'].includes(card.profile) ? '' : `profil lite, full, thin ya da attached olmalı: ${card.profile ?? 'yok'}`, fix: 'agent.config.json → profile' });
 
   // Mod ve modun her kırılımı: paket, rol, kapı, doküman.
   const modes = Object.keys(loadModes(root)).length ? loadModes(root) : (keel ? loadModes(keel) : {});
@@ -140,7 +142,7 @@ export function choices(root, { keelRoot = null } = {}) {
   const part = (id, value, ok, why, fix) => rows.push({ id, deger: value, durum: ok ? 'tamam' : 'uygulanmamis', not: ok ? '' : why, duzelt: ok ? '' : fix });
   const packs = readCardPacks(root);
   if (m.mode) {
-    const wf = json(path.join(root, WORKFLOW));
+    const wf = json(stateFileFor(root, WORKFLOW));
     for (const p of m.mode.packs ?? []) part(`mod.paket.${p}`, p, card.profile === 'full' || (packs ?? []).includes(p) || skipped.includes(p), 'modun paketi projede yok', `${bin} packs --add ${p}`);
     for (const r of m.mode.roles ?? []) part(`mod.rol.${r.id}`, r.id, !!wf?.roles?.includes(r.id), `rol ${WORKFLOW} içinde yok`, `${bin} step apply`);
     for (const g of m.mode.gates ?? []) part(`mod.kapi.${g.id}`, g.stage, !!wf?.gates?.some((x) => x.id === `mode-${g.id}`), `kapı ${WORKFLOW} içinde yok`, `${bin} step apply`);
@@ -193,7 +195,7 @@ export function confirmChoice(root, which, by, note = '') {
 
 // Modun rol ve kapıları var olan profile eklenir; projenin kendi ekledikleri korunur.
 export function applyMode(root, { dryRun = false } = {}) {
-  const file = path.join(root, WORKFLOW);
+  const file = stateFileFor(root, WORKFLOW);
   const cur = json(file);
   const want = workflowProfile(root, cur?.stack ?? json(cardFile(root))?.stack ?? 'generic', projectProfile(root));
   if (!cur) return { error: `${WORKFLOW} yok — keel.mjs workflow-init` };
