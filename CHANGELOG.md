@@ -7,6 +7,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 - **Özellik — Rol bazlı alt ajan stilleri ve çoklu runtime desteği (Q-086):** `.agents/roles/` altında beş davranış sözleşmesi (workflow-runner, spec-writer, plan-author, builder, reviewer) eklendi; `keel agent new "<ad>" --role <rol>` rol metnini ajan dosyasına enjekte eder. `agent new` artık claude-code dışında devin (`.devin/agents/`), kiro (`.kiro/agents/`) ve antigravity (`.agents/agents/`) dosya biçimlerini üretir; mekanizması olmayan runtime'da (codex) yetenek kaydı + rol notu düşer. Platform çıkarımı `.devin`/`.kiro`/`.agents/agents` dizinlerini de tanır. Adaptör §3 bölümleri ve `adapters/README.md` gerçek mekanizmalarla güncellendi.
 - **Özellik — Birleşik iş panosu ve sürüm komutu:** `keel board` kuyruk (aktif/sıradaki/değerlendirilecek), oturumlar, `.agents/project-workflow.json` özeti (ekip/rol/kapı sayısı) ve okunmamış posta sayısını tek çıktıda verir; `keel version` (ayrıca `--version`/`-v`) kurulu sürümü basar. İkisi de `command-bindings`'e bağlandı, `payload.json` lite dosya listesine `board.mjs` + rol dosyaları eklendi.
+- **İyileştirme — Mod→rol eşlemesi (Q-087):** `orchestration.md`'ye aşama→önerilen rol tablosu eklendi (spec-writer/plan-author/builder/reviewer/workflow-runner); `recon` alt ajan önerisi artık `.agents/roles/` taraması yapıp `agent new --role builder` komutunu önerir.
 
 ## [0.59.1] - 2026-12-28
 

@@ -44,6 +44,15 @@ test('tarama: ekip tanımlıysa team önerisi yok; workflow yoksa da yok', () =>
   finally { rmSync(bare, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }));
 
+test('tarama: alt ajan önerisi rol sözleşmesiyle gelir (builder varsayılanı, Q-087)', () => withTemp((root) => {
+  project(root);
+  mkdirSync(path.join(root, '.claude', 'agents'), { recursive: true });
+  const a = scanProject(root, { env: {} }).suggestions.find((s) => s.kind === 'agent');
+  assert.ok(a, 'agent önerisi üretilmeli');
+  assert.match(a.cmd, /--role builder/);
+  assert.match(a.why, /roles\/builder\.md/);
+}));
+
 test('runKesif: capabilities + kuyruk önerisi yazar, ikinci tarama dedup', () => withTemp((root) => {
   project(root);
   const r1 = runKesif(root, { keelVersion: '0.47.0', env: {} });

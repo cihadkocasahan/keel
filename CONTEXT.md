@@ -75,5 +75,5 @@
 
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
-v0.59.1 çıktı (SPR-018 kapandı, tag `v0.59.1` github'da, master birleşti, global `keel-kit` 0.59.1). Sıradaki iş: **Q-086** — rol bazlı alt ajan hareket tarzları (workflow-runner, spec-yazarı, planlayıcı), `agent new --role` desteği, çoklu runtime ajan dosyası (claude-code dışı) ve birleşik iş takip görünümü; yapısal özellik, spec akışından geçer. `origin` (Gitea localhost:3000) kapalı — açılınca `git push origin develop` (~45 commit geride). Eski düzen projeler (keel.lock.json yok) `keel adopt` ister, `upgrade` değil.
+v0.59.1 çıktı (SPR-018, tag `v0.59.1`, master birleşti, global `keel-kit` 0.59.1). **Q-086 tamamlandı** (commit `0020bba` + kapanış `0b8e371`, `github/develop`'da): `.agents/roles/` 5 sözleşme, `agent new --role` + devin/kiro/antigravity dosya üretimi (codex kayıt-only), `keel board` birleşik görünüm, `keel version`/`--version`. CI verify koşuyor; yeşilse **v0.60.0** minor sürüm adayı (özellik içeriyor, kullanıcı onayı gerekir — `keel release`). Sırada P2: **Q-087** mod→rol eşlemesi (orchestration tablosu + recon rol önerisi). Global `keel-kit` hâlâ 0.59.1 — Q-086 `release:local` ya da v0.60.0+`keel update` ile gelir. `origin` (Gitea localhost:3000) kapalı — açılınca `git push origin develop`. Eski düzen projeler `keel adopt` ister.
 <!-- @end -->

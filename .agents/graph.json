@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 86,
+  "queueLastId": 87,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -897,6 +897,13 @@
       "type": "queue",
       "title": "Rol bazli alt ajan hareket tarzilari (workflow-runner, spec-yazari, planlayici vb.) + agent new'a rol destegi + coklu runtime ajan dosyasi (claude-code disinda) + birlesik is takip gorunumu",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-087",
+      "type": "queue",
+      "title": "Mod->rol eslemesi: orchestration.md'ye asama->onerirol tablosu + recon'a rol onerisi (Q-086 takip isi)",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {

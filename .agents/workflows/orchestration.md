@@ -25,6 +25,18 @@ Kodlamaya veya doküman yazmaya geçmeden `keel session open` çalıştır: 1–
 | İş `Review`/`Release` aşamasında (birleştirme, sürüm, teslim) ve `.agents/project-workflow.json` bu aşamada `independent-review` kapısı istiyor | **Ekip + Bağımsız İnceleme** | Projenin ekibi (`.agents/project-workflow.json` → `team`) uygulanır; `implementer != reviewer` şarttır. |
 | Derleme / test / `node scripts/keel.mjs verify` başarısız | **Sınırlı Doğrulama Döngüsü (Loop)** | `uygula → test/verify → düzelt` döngüsü yeşil olana kadar çalışır. |
 
+**Alt ajan rolü (Q-086/Q-087):** `keel.mjs agent new "<ad>" --role <rol>` ile üretilen ajan, `.agents/roles/<rol>.md` davranış sözleşmesini dosyasına taşır. İşin aşamasına göre rol seçilir:
+
+| Aşama / iş türü | Önerilen rol |
+|---|---|
+| Keşif, spec yazımı, araştırma | `spec-writer` |
+| Plan, iş bölme, dilimleme | `plan-author` |
+| Kod üretimi, dilim uygulama, genel alt görev | `builder` |
+| Review / Release bağımsız inceleme | `reviewer` |
+| Tekrarlayan adımlı iş akışı yürütme | `workflow-runner` |
+
+Rol dosyası yoksa `--role` verilmez; rol listesi `node scripts/keel.mjs agent new` hatasında ya da `.agents/roles/` dizininde görünür.
+
 ## 2. Subagent, Swarm ve Oturum Takibi Kuralları
 
 1. **Oturum:** `node scripts/keel.mjs session list` ve `git status --short` ile başla. `node scripts/keel.mjs session start --agent "<ajan>" --scope "<dosya/dizin,...>"` ile kapsamı al. Aktif kapsam çakışırsa başka kapsam seç. Başka oturum aktifken açılan oturum kendi git worktree'sinde (`.agentwork/worktrees/<ad>`) ve dal stratejisinin iş dalından açılan kısa ömürlü dalda (`feature/<ad>`) çalışır; kayıt ana ağaçta tektir, kapılar yalnız o ağaçta koşar, iş bitince `session end --id <kimlik> --merge` iş dalına `--no-ff` birleştirir ve ağacı siler, çakışmada durur (ADR 0025). Tek oturumda ağaç açılmaz; `--isolate` zorlar, `--no-isolate` kapatır. Aktif oturum varken `sprint close` ve `align --normalize-branches` dal değiştirmez. Ayrı klonlar (bulut ajanları) için `session remote on`: kayıt uzaktaki `refs/Keel/sessions` başvurusunda karşılaştır-değiştir push ile paylaşılır, oturum dalı checkpoint'te uzağa gider, `end --merge` teslim eder, `session merge` iş dalının olduğu klonda birleştirir; Keel yalnız `feature/...` dalına ve kayıt başvurusuna push eder (ADR 0026). Dört saati geçen etkinlik kaydı inceleme için işaretlenir. İşin durduğunu doğruladıktan sonra `session release --id <kimlik>` kullan.
