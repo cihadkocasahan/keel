@@ -979,14 +979,14 @@
     {
       "id": "Q-098",
       "type": "queue",
-      "title": "Orca analizinden: spec disiplini — plan-author/spec-writer rollerine self-contained spec sablonu (hedef, degisiklik, kisitlar, duzenlenebilir dosyalar, kanit kriteri)",
+      "title": "spec disiplini — plan-author/spec-writer rollerine self-contained spec sablonu (hedef, degisiklik, kisitlar, duzenlenebilir dosyalar, kanit kriteri)",
       "status": "later",
       "path": ".agents/queue.md"
     },
     {
       "id": "Q-099",
       "type": "queue",
-      "title": "Orca analizinden: alt ajan isci durum kaydi — dispatch benzeri JSONL + board yansimasi; suskunluk/timeout basari sayilmaz, kor-kor retry yok kurali workflow-runner'a",
+      "title": "alt ajan isci durum kaydi — dispatch benzeri JSONL + board yansimasi; suskunluk/timeout basari sayilmaz, kor-kor retry yok kurali workflow-runner'a",
       "status": "later",
       "path": ".agents/queue.md"
     },
