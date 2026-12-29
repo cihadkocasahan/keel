@@ -53,3 +53,21 @@ Dil ve teknoloji skill'leri paket olarak gelir. Lite proje yalnız künyedeki (`
 | docker | docker-core | Dockerfile, compose dosyası |
 
 frontend-design ve webapp-testing Anthropic'in herkese açık skill deposundan değiştirilmeden alınmıştır (Apache 2.0); kaynak ve lisans her birinin klasöründe NOTICE.md ve LICENSE.txt dosyalarındadır. sistematik-hata-ayiklama (obra/superpowers) ile test-gudumlu-gelistirme, kod-incelemesi, guvenlik-sikilastirma, api-tasarimi (addyosmani/agent-skills) popüler topluluk repolarından Türkçeye uyarlanmıştır (MIT); kaynak ve lisans yine NOTICE.md + LICENSE.txt içindedir.
+
+## Dış kaynaklar
+
+Skill ihtiyacı çıkınca önce buraya bak: standart ve hazır örnek için resmî kaynaklar, içerik için topluluk depoları, yerel envanter için `local-skill-scout`. Dışarıdan alınan skill/plugin `node scripts/keel.mjs capability scan <klasör>` ile taranır ve `capability add --source resmi|topluluk --url --version --license --by user` ile kaydedilir; içeriği okunmadan alınmaz.
+
+| Kaynak | Ne için |
+|---|---|
+| https://agentskills.io/specification | Agent Skills açık standardı (SKILL.md, frontmatter, `compatibility`) |
+| https://agentskills.io/skill-creation/quickstart | İlk skill'in elden geçişi |
+| https://agentskills.io/skill-creation/best-practices | Skill yazımında iyi/kötü örnekler |
+| https://agentskills.io/skill-creation/optimizing-descriptions | `description`'ın tetiklenme güvenilirliği |
+| https://agentskills.io/skill-creation/evaluating-skills | Skill çıktısını ölçen eval döngüsü |
+| https://agentskills.io/skill-creation/using-scripts | `scripts/` dizini, tek seferlik komutlar (uvx/npx/…), ajan dostu betik arayüzü |
+| https://agent-plugins.org/specification | Agent Plugins 1.1.0: plugin.json, mcp.json, hooks.json manifestleri |
+| https://github.com/anthropics/skills | Anthropic'in resmî skill deposu |
+| https://github.com/obra/superpowers | Topluluk skill koleksiyonu (MIT) |
+| https://github.com/addyosmani/agent-skills | Topluluk skill koleksiyonu (MIT) |
+| yerel mağazalar | Bu makinedeki editör/ajan skill dizinleri — `local-skill-scout` |
