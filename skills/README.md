@@ -60,7 +60,10 @@ Skill ihtiyacı çıkınca önce buraya bak: standart ve hazır örnek için res
 
 | Kaynak | Ne için |
 |---|---|
+| https://agentskills.io/home | Agent Skills'e genel bakış |
 | https://agentskills.io/specification | Agent Skills açık standardı (SKILL.md, frontmatter, `compatibility`) |
+| https://agentskills.io/clients | Hangi ajan/ürünlerin skill formatını desteklediği |
+| https://agentskills.io/client-implementation/adding-skills-support | Bir ajana skill desteği ekleme rehberi (platform-adapter için) |
 | https://agentskills.io/skill-creation/quickstart | İlk skill'in elden geçişi |
 | https://agentskills.io/skill-creation/best-practices | Skill yazımında iyi/kötü örnekler |
 | https://agentskills.io/skill-creation/optimizing-descriptions | `description`'ın tetiklenme güvenilirliği |
