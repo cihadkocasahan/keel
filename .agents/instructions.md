@@ -27,3 +27,15 @@
 - **Ajan:** devin
 - **Sonuç:** checkpoint.mjs keel.mjs'i keel kokunden cozuyor; INDEX tazeleme hasTool kosuluna baglandi (thin projede atlaniyor); 302a95d
 - **Kanıt:** commit 302a95d
+
+## T-20261229-03 · bitti
+
+- **Tarih:** 2026-12-29
+- **Söylenen:** thin projede oturum kapatma
+- **Anlaşılan:** doc-check thin projelerde node_modules ve stateRoot ref'lerinde yanlis pozitif veriyor; duzelt
+- **Plan:** docFiles node_modules/hidden atla, brokenRefs stateRoot'a da baksin
+- **Bitti ölçütü:** thin projede doc-check kirik ref bulmadan TAMAM
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin
+- **Sonuç:** doc-check artik node_modules/hidden dizinleri atliyor ve stateRoot ref'lerini cozumuyor; ce8b942
+- **Kanıt:** commit ce8b942
