@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Özellik — Skill dış kaynak listesi:** `skills/README.md`'ye "Dış kaynaklar" bölümü eklendi — agentskills.io spec'i ve skill-creation rehberleri (quickstart, best-practices, optimizing-descriptions, evaluating-skills, using-scripts), agent-plugins.org spec'i, Anthropic resmî skill deposu, obra/superpowers ve addyosmani/agent-skills topluluk repoları ve yerel mağaza taraması (`local-skill-scout`); dış kaynak edinimi `capability scan` + `capability add --source … --by user` kapısına bağlandı. `skill-uretici` §7 Kaynaklar bu listeye işaret eder. (Trivial)
+
 ## [0.62.0] - 2026-12-29
 
 - **Özellik — `keel setup` PowerShell betik izni denetimi (Q-105):** Windows + npm kurulumu algılanırsa (`%APPDATA%\npm\keel.ps1` shim'i var) effective execution policy sorgulanır; `Restricted`/`Undefined`/`AllSigned` ise interaktif kurulumda `RemoteSigned`/`CurrentUser` ayarı sorulur, `--ps-policy remote-signed` ile onaysız uygulanır, aksi hâlde çıktıa elle çözüm komutu yazılır. PowerShell yoksa ya da npm shim'i yoksa sessizdir.

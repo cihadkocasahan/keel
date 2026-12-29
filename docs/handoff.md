@@ -1,8 +1,8 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — Keel
 
-- **Date:** 2026-12-28
-- **Last work:** [milestone sprint-017] chore: close sprint 017
+- **Date:** 2026-12-29
+- **Last work:** docs(skills): external skill resources in skills/README.md (`ee8c19d`, pushed to origin/develop)
 - **State:** `v0.59.0` released on `master` (tag `v0.59.0`); `develop` carries the thin-profile fix (Q-082); push to `origin` pending until local Gitea is back.
 ## 1. Done
 <!-- @id:DONE @required:true -->
@@ -126,6 +126,7 @@
 - 2026-12-28 — [milestone sprint-020] chore: close sprint 020
 - 2026-12-29 — [milestone sprint-021] chore: close sprint 021
 - 2026-12-29 — [milestone sprint-022] chore: close sprint 022
+- 2026-12-29 — docs(skills): "Dış kaynaklar" section in skills/README.md (agentskills.io spec + skill-creation guides, agent-plugins.org, community repos, local scout); skill-uretici sources pointer; commit ee8c19d on develop, pushed
 <!-- @end -->
 ## 2. Work in progress
 <!-- @id:WIP @required:true -->

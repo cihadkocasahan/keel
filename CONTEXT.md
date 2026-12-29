@@ -1,10 +1,11 @@
 # CONTEXT — keel
 
 > Canlı durum dosyası. Her oturum açılışında okunur, her dilim kapanışında güncellenir.
-> Son güncelleme: 2026-12-28 · Sürüm: 0.58.0
+> Son güncelleme: 2026-12-29 · Sürüm: 0.62.0
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **Skill dış kaynak listesi (2026-12-29):** `skills/README.md`'ye "Dış kaynaklar" bölümü eklendi — agentskills.io spec + skill-creation rehberleri (quickstart, best-practices, optimizing-descriptions, evaluating-skills, using-scripts), agent-plugins.org spec, Anthropic resmî deposu, obra/superpowers ve addyosmani/agent-skills, yerel mağaza taraması; `skill-uretici` §7 Kaynaklar'a işaret eklendi. `ee8c19d`, develop → origin push'landı.
 - **Harness / Kurulu CLI + Domain Pack + Backup/Setup + Paralel Kuyruk (2026-12-28, ADR 0053, T-20261227-01..03, Q-077..079):** `scripts/lib/harness.mjs`, `pack.mjs`, `backup.mjs` ve `setup.mjs` ile 3 kök (`engineRoot`/`stateRoot`/`projectRoot`) ve `vcs: git|none` ayrıldı; `thin`/`attached` kipleri, `--migrate` kayıpsız geçiş, `attach`/`detach`/`workspaces`/`hook`/`pack`/`deliver`/`export`/`import`/`setup`, `queue claim/assign/release`, `packs/ops-generic/`, `skills/harness-architect/`, `chat hook --bg`, opsiyonel `--chat-hooks`, otomatik `Ajan` tespiti, MCP `cwd` araçları ve `release:local` eklendi. Makinedeki 20 proje `thin` kipine geçirildi, global `keel` npm paketi kuruldu.
 - **Proaktif yönlendirme skill'i (2026-12-26):** `skills/is-degerlendirmesi` eklendi — non-trivial işte işe başlamadan değerlendirme bloğu (kapsam/plan/risk/`[ÖNERİ]`/`[RİSK]`/`[KARAR]` etiketleri); advisory, onay kapısı değil. `keel-akis` tablo satırı, `AGENTS.md` §3 ve `skills.rules` (component) işlendi; `odak-sira` adım 2'ye `[ÖNERİ]` ile sıra/birleştirme önerisi eklendi. `checkpoint-commit` ve `arac-disiplini` zaten aynı kapıları taşıdığı için ek değişiklik gerekmedi. `verify` 0 FAIL.
 - **İngilizce dosya ve veri yolu geçişi (2026-12-26, T-20261226-06, Q-074):** `scripts/lib/` altındaki 20 Türkçe modül, `tests/` altındaki 24 Türkçe test/yardımcı (`yalit.mjs` → `isolate.mjs`, `topoloji.test.mjs` → `topology.test.mjs`, `gonderim*.mjs` → `push-gate*.mjs` vb.) ve proje veri yolları (`.agents/instructions.md`, `.agents/lessons.md`, `.agents/archive/`, `.agents/ecosystem.json`, `.agents/skill-triggers.json`, `docs/chats/`, `.agentwork/chats/`) İngilizceye taşındı. Projeler için `migrations/0.55.0.mjs` eklendi; `AGENTS.md`, `payload/lite/agents-block.md.tpl`, `templates/project-agents.md` ve `skills/keel-yonetimi/SKILL.md` talimatlarına R4 İngilizce kuralı işlendi.
