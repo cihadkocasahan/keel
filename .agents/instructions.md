@@ -15,3 +15,15 @@
 - **Ajan:** devin
 - **Sonuç:** skills/README.md'ye Dış kaynaklar bölümü eklendi (agentskills.io spec+5 rehber, agent-plugins.org, topluluk repoları, yerel scout); skill-uretici §7 işaret eklendi; ee8c19d+53a9989 develop'da, push'landı
 - **Kanıt:** commit ee8c19d, 53a9989; verify 0 FAIL
+
+## T-20261229-02 · bitti
+
+- **Tarih:** 2026-12-29
+- **Söylenen:** thin projede docs/adr degisince checkpoint INDEX.md tazelemeye calisiyor ama projede keel.mjs yok, 'scripts/keel.mjs' fallback'i MODULE_NOT_FOUND ile dusuyor
+- **Anlaşılan:** checkpoint.mjs INDEX refresh iki yerde projeye gore keel.mjs ariyor; thin/attached projelerde arac yok, kaynak keelRoot kullanilmali; ayrica INDEX.md thin'de yeniden uretilemez (surum 0.0.0, yanlis yollar) — kapi atlanmali
+- **Plan:** keelCli'yi gates'deki cli cozumuyle ayni kurala bagla, INDEX refresh'i hasTool(target,'keel.mjs') kosuluna bagla
+- **Bitti ölçütü:** thin projede docs/adr iceren checkpoint yesil
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin
+- **Sonuç:** checkpoint.mjs keel.mjs'i keel kokunden cozuyor; INDEX tazeleme hasTool kosuluna baglandi (thin projede atlaniyor); 302a95d
+- **Kanıt:** commit 302a95d
