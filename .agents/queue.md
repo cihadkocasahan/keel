@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-110 Retrospektif ve retrofit yönlendirmesi, iş akışı sözlüğü · eklendi 2026-12-30 · başladı 2026-12-30
 
 ## Sırada
 
@@ -21,6 +20,7 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-110 Retrospektif ve retrofit yönlendirmesi, iş akışı sözlüğü · eklendi 2026-12-30 · bitti 2026-12-30 · not: 0cadce8
 - [x] Q-109 arayuz-metni: terim tutarlılığı maddesi · eklendi 2026-12-30 · bitti 2026-12-30 · not: f382b66
 - [x] Q-108 arayuz-metni: altyapı teknolojisi adı kuralı · eklendi 2026-12-30 · bitti 2026-12-30 · not: f6446f0
 - [x] Q-107 Hesap silme kuralını commit et · eklendi 2026-12-30 · bitti 2026-12-30 · not: Commit develop'da, push yok
