@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-107 Hesap silme kuralını commit et · eklendi 2026-12-30 · başladı 2026-12-30
 
 ## Sırada
 
@@ -21,4 +20,5 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-107 Hesap silme kuralını commit et · eklendi 2026-12-30 · bitti 2026-12-30 · not: Commit develop'da, push yok
 - [x] Q-106 Arayüz metni ve SaaS skill'lerini commit et · eklendi 2026-12-30 · bitti 2026-12-30 · not: Commit develop'da, push yok

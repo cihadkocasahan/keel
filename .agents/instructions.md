@@ -53,7 +53,7 @@
 - **Sonuç:** Commit develop'da, push yok
 - **Kanıt:** dbe08d6
 
-## T-20261230-02 · açık
+## T-20261230-02 · bitti
 
 - **Tarih:** 2026-12-30
 - **Söylenen:** Önce kaydet: yalnız bekleyen değişiklikleri yerelde commit et; push ve kod yok
@@ -63,3 +63,5 @@
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** claude-code
 - **Sohbet:** 9374ac92 · 2026-12-30 18:04
+- **Sonuç:** Commit develop'da, push yok
+- **Kanıt:** cb5ea98
