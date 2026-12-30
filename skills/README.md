@@ -39,8 +39,9 @@ Dil ve teknoloji skill'leri paket olarak gelir. Lite proje yalnız künyedeki (`
 | ts | typescript-core, javascript-core | package.json + TypeScript |
 | js | javascript-core | package.json ya da .js, TypeScript yok |
 | react | react-ui | react, next, preact bağımlılığı |
-| web | html-core, css-core, frontend-design | .html, .css, .scss, .vue, .svelte |
+| web | html-core, css-core, frontend-design, arayuz-metni | .html, .css, .scss, .vue, .svelte |
 | webtest | webapp-testing | yalnız seçimle (Python Playwright ister) |
+| saas | saas-urun-akislari | yalnız seçimle (çok müşterili ürün) |
 | py | python-core | pyproject.toml, requirements.txt |
 | go | go-core | go.mod |
 | flutter | flutter-core | pubspec.yaml |

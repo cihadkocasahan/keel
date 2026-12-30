@@ -5,6 +5,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Özellik — Arayüz metni ve SaaS akış skill'leri:** `arayuz-metni` web paketiyle gelir (gereksiz açıklama, küçümseyen anlatım, doğrulanmamış vaat ve diller arası boy farkı ayıklanır). `saas-urun-akislari` yeni, yalnız seçimle kurulan `saas` paketindedir (rol, süzgeç, duyuru, ayrılış, yönetim paneli).
 - **Düzeltme — Checkpoint ince projede INDEX.md kapısında düşmüyor:** `docs/adr/` gibi INDEX girdileri seçildiğinde checkpoint `index`'i `scripts/keel.mjs` varsayımıyla projede arıyordu; thin/attached projede bu dosya olmadığından `MODULE_NOT_FOUND` ile commit duruyordu. Artık komut satır içi `cli` çözümüyle aynı kural uygulanır — proje kendi `keel.mjs`'ini taşımıyorsa kaynak Keel'den çalışır; ayrıca INDEX.md tam-kit döneminden kalma bayat artefakt olduğu için ince projede tazeleme kapısı atlanır.
 - **Özellik — Skill dış kaynak listesi:** `skills/README.md`'ye "Dış kaynaklar" bölümü eklendi — agentskills.io spec'i ve skill-creation rehberleri (quickstart, best-practices, optimizing-descriptions, evaluating-skills, using-scripts), agent-plugins.org spec'i, Anthropic resmî skill deposu, obra/superpowers ve addyosmani/agent-skills topluluk repoları ve yerel mağaza taraması (`local-skill-scout`); dış kaynak edinimi `capability scan` + `capability add --source … --by user` kapısına bağlandı. `skill-uretici` §7 Kaynaklar bu listeye işaret eder. (Trivial)
 

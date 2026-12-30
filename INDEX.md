@@ -75,11 +75,12 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `upgrade-onarim` | Keel yükseltmesinden (upgrade/adopt) sonra kalanları çözer: [manual] satırları ve arşivdeki eski sürümle birle… | 7 |
 | `uyum-denetimi` | Projenin (ya da Keel'in) Keel standartlarına ve tek komut diline uyumunu denetler: talimatlarda kalan .ps1 kom… | 7 |
 
-### 3.2 Üretilen yetenekler (37)
+### 3.2 Üretilen yetenekler (39)
 
 | Skill | Ne zaman / ne yapar (ilk 110) | Blok |
 |---|---|---:|
 | `api-tasarimi` | REST/GraphQL uçları, modül sınırları, tip kontratları veya ön yüz-arka yüz sınırı tasarlanırken kullanılır; ya… | 8 |
+| `arayuz-metni` | Arayüz, tanıtım sayfası, e-posta ve bildirim metnini yazar ya da ayıklar: gereksiz açıklama, küçümseyen anlatı… | 9 |
 | `coding-work-plan` | Bir kodlama hedefini doğrulanabilir dilimlere böler: kapsam sınırı, bağımlılık sırası, risk, dosya dokunuşu ve… | 8 |
 | `css-core` | CSS yazar ve inceler: tasarım değişkenleri, mobil önce düzen (flex/grid), özgüllüğü düşük seçiciler, erişilebi… | 6 |
 | `docker-core` | Dockerfile ve Docker Compose yazar ve inceler: çok aşamalı derleme, sabit sürümlü taban imaj, katman önbelleği… | 6 |
@@ -106,6 +107,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `rust-db` | sqlx ile PostgreSQL erişimini kurar: migration, transaction sınırı, bağlantı havuzu, N+1 önleme. Veritabanı iş… | 8 |
 | `rust-pro-coder` | Rust'un tüm yüzeyini (ownership/lifetime, trait sistemi, async, unsafe/FFI, makrolar, performans, API/semver, … | 8 |
 | `rust-testing` | Rust test katmanını kurar: birim, entegrasyon, özellik tabanlı testler ve DB fixture'ları. Yeni davranış test … | 8 |
+| `saas-urun-akislari` | Çok müşterili bir hizmetin (SaaS) müşteri paneli ve yönetim paneli akışlarını eksiksiz kurar: roller, liste sü… | 9 |
 | `shell-bash` | Bash/POSIX kabuk betiği yazar ve inceler: set -euo pipefail, tırnaklanmış değişkenler, güvenli geçici dosya, t… | 6 |
 | `sistem-analiz` | Bilinmeyen bir ajan/sistem mimarisini eksen bazında analiz eder — statik topoloji, dinamik akış, sözleşme, güv… | 0 |
 | `sistematik-hata-ayiklama` | Herhangi bir hata, test kırılması veya beklenmeyen davranışla karşılaşıldığında, çözüm önermeden ÖNCE kullanıl… | 8 |
@@ -366,4 +368,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 63 · Ekip: 3 · Script: 73 · Doküman: 125
+- Şablon: 17 · Şema: 16 · Skill: 65 · Ekip: 3 · Script: 73 · Doküman: 125

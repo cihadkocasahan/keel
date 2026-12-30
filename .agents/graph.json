@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 105,
+  "queueLastId": 106,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1031,6 +1031,13 @@
       "title": "setup: Windows npm kurulumunda PowerShell execution policy algılama + RemoteSigned önerisi/uygulaması",
       "status": "done",
       "path": ".agents/archive/v0.62.0/items.md"
+    },
+    {
+      "id": "Q-106",
+      "type": "queue",
+      "title": "Arayüz metni ve SaaS skill'lerini commit et",
+      "status": "active",
+      "path": ".agents/queue.md"
     },
     {
       "id": "SPEC-086-agent-roles",

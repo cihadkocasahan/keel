@@ -39,6 +39,8 @@ javascript-core	capability	stack paketi js/ts: modern JS ve Node
 react-ui	capability	stack paketi react: bileşen ve durum düzeni
 html-core	capability	stack paketi web: anlamsal, erişilebilir HTML
 css-core	capability	stack paketi web: değişkenli, duyarlı CSS
+arayuz-metni	capability	stack paketi web: arayüz ve tanıtım metni, vaat doğrulama, dil uzunluğu
+saas-urun-akislari	capability	stack paketi saas: rol, süzgeç, duyuru, ayrılış ve yönetim paneli akışları
 frontend-design	capability	stack paketi web: görsel tasarım yönü (Anthropic, Apache 2.0)
 webapp-testing	capability	stack paketi webtest: Playwright ile yerel web testi (Anthropic, Apache 2.0)
 markdown-docs	capability	stack paketi base: Markdown doküman yazımı

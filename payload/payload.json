@@ -178,10 +178,14 @@
       "web": [
         "html-core",
         "css-core",
-        "frontend-design"
+        "frontend-design",
+        "arayuz-metni"
       ],
       "webtest": [
         "webapp-testing"
+      ],
+      "saas": [
+        "saas-urun-akislari"
       ],
       "py": [
         "python-core"

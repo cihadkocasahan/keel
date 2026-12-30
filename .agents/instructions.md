@@ -39,3 +39,14 @@
 - **Ajan:** devin
 - **Sonuç:** doc-check artik node_modules/hidden dizinleri atliyor ve stateRoot ref'lerini cozumuyor; ce8b942
 - **Kanıt:** commit ce8b942
+
+## T-20261230-01 · açık
+
+- **Tarih:** 2026-12-30
+- **Söylenen:** Deponun değişikliklerini yerelde commit et, push yapma
+- **Anlaşılan:** İki yeni skill ve paket kaydı tek commit olur; uzağa gönderilmez
+- **Plan:** CHANGELOG yaz, verify, commit
+- **Bitti ölçütü:** Commit develop'da, verify 0 FAIL, push yok
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** claude-code
+- **Sohbet:** 9374ac92 · 2026-12-30 17:22
