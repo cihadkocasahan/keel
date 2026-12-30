@@ -301,6 +301,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/harness-runtime.md` | Keel Harness Runtime |
 | `docs/how-to-update.md` | Documentation Update Guide |
 | `docs/index.md` | Keel — Documentation |
+| `docs/is-akisi-sozlugu.md` | İş akışı sözlüğü |
 | `docs/project-workflow.md` | Project team and acceptance evidence |
 | `docs/sprint-001.md` | Sprint — SPR-001 · Her commit hangi oturumun ve işin olduğunu taşır; yarım kalan ve sahipsiz iş `open` açılışında görünür ve karar ister. |
 | `docs/sprint-002.md` | Sprint — SPR-002 · Çalışma modu ve onay gerekip gerekmediği Keel'de kuralla belirlenir; verilen onay kayda girer ve tekrar sorulmaz. |
@@ -368,4 +369,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 65 · Ekip: 3 · Script: 73 · Doküman: 125
+- Şablon: 17 · Şema: 16 · Skill: 65 · Ekip: 3 · Script: 73 · Doküman: 126

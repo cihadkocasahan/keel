@@ -5,6 +5,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- `keel-akis`: retrospektif ve retrofit birlikte yapılır; iş akışı terimleri `docs/is-akisi-sozlugu.md` dosyasında (T-20261230-05).
 - `arayuz-metni`: ürünün altyapısında kullanılan teknolojinin adı görünen metne yazılmaz; lisans bildirimi ve kişinin işi için gereken ad istisnadır (T-20261230-03).
 - **Özellik — Hesap silme sırası (T-20261230-02):** `saas-urun-akislari` hesap silinirken izlenecek sırayı yazar: iş durur, anahtarlar iptal edilir, uçlar kesilir, oturumlar en son kapanır; hesap geri alınabilir süre bekler.
 - **Özellik — Arayüz metni ve SaaS akış skill'leri:** `arayuz-metni` web paketiyle gelir (gereksiz açıklama, küçümseyen anlatım, doğrulanmamış vaat ve diller arası boy farkı ayıklanır). `saas-urun-akislari` yeni, yalnız seçimle kurulan `saas` paketindedir (rol, süzgeç, duyuru, ayrılış, yönetim paneli).

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 109,
+  "queueLastId": 110,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1058,6 +1058,13 @@
       "type": "queue",
       "title": "arayuz-metni: terim tutarlılığı maddesi",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-110",
+      "type": "queue",
+      "title": "Retrospektif ve retrofit yönlendirmesi, iş akışı sözlüğü",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {

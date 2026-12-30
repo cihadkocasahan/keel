@@ -91,3 +91,16 @@
 - **Sohbet:** 9374ac92 · 2026-12-30 19:09
 - **Sonuç:** Terim kuralı commit edildi
 - **Kanıt:** commit f382b66
+
+## T-20261230-05 · bitti
+
+- **Tarih:** 2026-12-30
+- **Söylenen:** Retrospektif ve retrofit bizim talimatlarda olsa iyi olur, her yerde
+- **Anlaşılan:** Kural ortak talimata ve Keel akışına eklenir
+- **Plan:** sync-rules CANONICAL, keel-akis satırı
+- **Bitti ölçütü:** Beş araçta güncel, verify temiz
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** claude-code
+- **Sohbet:** 9374ac92 · 2026-12-30 21:31
+- **Sonuç:** Kural beş aracın ortak talimatında ve keel-akis içinde; sözlük eklendi
+- **Kanıt:** ortak kural kaynağı bc51067
