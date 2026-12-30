@@ -41,6 +41,7 @@ metadata:
 10. Ayrılış akışını üç başlıkla kur: ne kapanır, ne kalır, kişiye ne düşer. Nedeni sor; satış, kayıp ve taşıma farklı adımlar ister.
 11. Uzaktaki uç çevrimdışıysa erişimi sunucuda hemen kapat, uçtaki temizliği ilk bağlanışa bırak ve bekleyen durumu göster.
 12. Kurumdan ayrılan üyenin işleri birine devredilir; tek sahip devretmeden ayrılamaz. Paket bitince veri silinmez, sınırı aşan kısım bekler.
+    Hesap silinirken sıra: yeni iş durur, erişim veren anahtarlar iptal edilir, uçlar kesilir, oturumlar en son kapanır. Kimlik önce doğrulanır, hesap geri alınabilir bir süre bekler, sonra kalıcı silinir.
 <!-- @end -->
 
 ## 4. Çıktılar

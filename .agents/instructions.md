@@ -40,7 +40,7 @@
 - **Sonuç:** doc-check artik node_modules/hidden dizinleri atliyor ve stateRoot ref'lerini cozumuyor; ce8b942
 - **Kanıt:** commit ce8b942
 
-## T-20261230-01 · açık
+## T-20261230-01 · bitti
 
 - **Tarih:** 2026-12-30
 - **Söylenen:** Deponun değişikliklerini yerelde commit et, push yapma
@@ -50,3 +50,16 @@
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** claude-code
 - **Sohbet:** 9374ac92 · 2026-12-30 17:22
+- **Sonuç:** Commit develop'da, push yok
+- **Kanıt:** dbe08d6
+
+## T-20261230-02 · açık
+
+- **Tarih:** 2026-12-30
+- **Söylenen:** Önce kaydet: yalnız bekleyen değişiklikleri yerelde commit et; push ve kod yok
+- **Anlaşılan:** Hesap silme kuralını commit et; uzağa gönderilmez
+- **Plan:** Sır taraması, seçili dosyalarla commit
+- **Bitti ölçütü:** Commit develop'da, push yok
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** claude-code
+- **Sohbet:** 9374ac92 · 2026-12-30 18:04
