@@ -65,3 +65,16 @@
 - **Sohbet:** 9374ac92 · 2026-12-30 18:04
 - **Sonuç:** Commit develop'da, push yok
 - **Kanıt:** cb5ea98
+
+## T-20261230-03 · bitti
+
+- **Tarih:** 2026-12-30
+- **Söylenen:** Kullanılan teknolojilerin adı gerekmedikçe arayüzde, mesajda ve tanıtımda geçmesin
+- **Anlaşılan:** Altyapı teknolojisi adı görünen metne yazılmaz; lisans bildirimi ve gerekli ad istisna
+- **Plan:** arayuz-metni adım 4
+- **Bitti ölçütü:** verify temiz
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** claude-code
+- **Sohbet:** 9374ac92 · 2026-12-30 18:27
+- **Sonuç:** kural yazıldı
+- **Kanıt:** f6446f0

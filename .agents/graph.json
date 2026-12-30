@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 107,
+  "queueLastId": 108,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1043,6 +1043,13 @@
       "id": "Q-107",
       "type": "queue",
       "title": "Hesap silme kuralını commit et",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-108",
+      "type": "queue",
+      "title": "arayuz-metni: altyapı teknolojisi adı kuralı",
       "status": "done",
       "path": ".agents/queue.md"
     },
