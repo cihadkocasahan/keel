@@ -51,6 +51,7 @@ metadata:
 <!-- @id:CHECKLIST @required:true -->
 - [ ] Her metnin bir işi var; başlığı tekrar eden açıklama kalmadı
 - [ ] Düğme adı ile sonuç bildirimi aynı fiili kullanıyor
+- [ ] Bir söz tek anlamda, bir kavram tek sözle geçiyor; başka ürünün menü adı o ürünün güncel yardım sayfasından alındı
 - [ ] Görünen metinde iç ad, protokol ya da ajan adı yok
 - [ ] Güvenlik, gizlilik ve fiyat cümlelerinin dayanağı var
 - [ ] Bütün diller tamam; en dar ve en geniş ekranda taşma ve kayma yok
