@@ -5,6 +5,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- `arayuz-metni`: ürünün altyapısında kullanılan teknolojinin adı görünen metne yazılmaz; lisans bildirimi ve kişinin işi için gereken ad istisnadır (T-20261230-03).
 - **Özellik — Hesap silme sırası (T-20261230-02):** `saas-urun-akislari` hesap silinirken izlenecek sırayı yazar: iş durur, anahtarlar iptal edilir, uçlar kesilir, oturumlar en son kapanır; hesap geri alınabilir süre bekler.
 - **Özellik — Arayüz metni ve SaaS akış skill'leri:** `arayuz-metni` web paketiyle gelir (gereksiz açıklama, küçümseyen anlatım, doğrulanmamış vaat ve diller arası boy farkı ayıklanır). `saas-urun-akislari` yeni, yalnız seçimle kurulan `saas` paketindedir (rol, süzgeç, duyuru, ayrılış, yönetim paneli).
 - **Düzeltme — Checkpoint ince projede INDEX.md kapısında düşmüyor:** `docs/adr/` gibi INDEX girdileri seçildiğinde checkpoint `index`'i `scripts/keel.mjs` varsayımıyla projede arıyordu; thin/attached projede bu dosya olmadığından `MODULE_NOT_FOUND` ile commit duruyordu. Artık komut satır içi `cli` çözümüyle aynı kural uygulanır — proje kendi `keel.mjs`'ini taşımıyorsa kaynak Keel'den çalışır; ayrıca INDEX.md tam-kit döneminden kalma bayat artefakt olduğu için ince projede tazeleme kapısı atlanır.

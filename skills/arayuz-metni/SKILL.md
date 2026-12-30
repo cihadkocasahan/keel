@@ -31,7 +31,7 @@ metadata:
 1. Metnin işini bir cümleyle söyle: ne olduğunu mu bildiriyor, seçim mi istiyor, engel mi açıklıyor. İşi yoksa metni sil.
 2. Başlık, ikon ya da düğme zaten söylüyorsa açıklama yazma. Temel bilgisayar bilgisi anlatma; uyarıyı yalnız geri alınamayan iş, para ve güvenlikte bırak.
 3. Düğmeye yalnız eylemi yaz ("Çıkış", "Kaydet"). Akış boyunca aynı eylemin adı değişmez; sonuç bildirimi aynı fiili kullanır.
-4. Kişinin sözcüğünü seç. İç ad, protokol ve kısaltma görünen metne girmez; kaçınılmaz terim soru işaretiyle açıklanır.
+4. Kişinin sözcüğünü seç. İç ad, protokol, kısaltma ve ürünün altyapısında kullanılan teknolojinin adı görünen metne, bildirime ve tanıtıma girmez (rakibe ipucu verir; lisans bildirimi ve kişinin işi için gereken ad dışında); kaçınılmaz terim soru işaretiyle açıklanır.
 5. Her cümleyi tek başına oku. Önceki adımı ya da iç kuralı bilmeden anlaşılmıyorsa yeniden yaz.
 6. Neyi sunduğunu doğru söyle: başkasının ürününe bağlanma hakkı veriyorsan o ürünü sunuyormuş gibi yazma.
 7. Vaadi doğrula. Güvenlik ve gizlilik cümlesinin dayanağını kodda ya da karar kaydında göster; bulamazsan yazma. Uzun açıklamayı Sık sorulanlar'a bağla.
