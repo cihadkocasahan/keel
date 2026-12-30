@@ -78,3 +78,16 @@
 - **Sohbet:** 9374ac92 · 2026-12-30 18:27
 - **Sonuç:** kural yazıldı
 - **Kanıt:** f6446f0
+
+## T-20261230-04 · bitti
+
+- **Tarih:** 2026-12-30
+- **Söylenen:** işlerini bitir kaydet koda geçme
+- **Anlaşılan:** Bekleyen metin kuralı commit edilir; uzağa gönderilmez
+- **Plan:** Tek commit
+- **Bitti ölçütü:** Çalışma ağacı temiz
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** claude-code
+- **Sohbet:** 9374ac92 · 2026-12-30 19:09
+- **Sonuç:** Terim kuralı commit edildi
+- **Kanıt:** commit f382b66

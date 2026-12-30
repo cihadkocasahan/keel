@@ -3,7 +3,7 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/keel.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 108 -->
+<!-- queue:last-id 109 -->
 
 ## Aktif
 
@@ -20,6 +20,7 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-109 arayuz-metni: terim tutarlılığı maddesi · eklendi 2026-12-30 · bitti 2026-12-30 · not: f382b66
 - [x] Q-108 arayuz-metni: altyapı teknolojisi adı kuralı · eklendi 2026-12-30 · bitti 2026-12-30 · not: f6446f0
 - [x] Q-107 Hesap silme kuralını commit et · eklendi 2026-12-30 · bitti 2026-12-30 · not: Commit develop'da, push yok
 - [x] Q-106 Arayüz metni ve SaaS skill'lerini commit et · eklendi 2026-12-30 · bitti 2026-12-30 · not: Commit develop'da, push yok
