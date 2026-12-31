@@ -3,3 +3,15 @@
 > Kullanıcı talimatlarının niyet kaydı. Ajan işe başlamadan önce her talimatı buraya yazar: söylenen, anlaşılan, plan ve bitti ölçütü (`keel.mjs instruction add`).
 > İş bitince kayda sonuç ve kanıt eklenir (`instruction done`). Commit ve CHANGELOG satırı kimliği (`T-YYYYMMDD-NN`) taşır.
 > Söylenen alanı kullanıcının sözünün niyet aktarımıdır (kelime kelime alıntı değil); sır, token, parola ve kişisel yol yazılmaz.
+
+## T-20261231-09 · bitti
+
+- **Tarih:** 2026-12-31
+- **Söylenen:** Q-116: Windows'ta hook komutlari gorunur konsol penceresi aciyor; Python'suz ortamlarda da cozum olsun, local setup ve keel'de duzelt
+- **Anlaşılan:** pythonw'a bagimli gizli sarmalayici yerine her Windows'ta var olan wscript.exe + JScript (keel-hidden.js) birincil olsun; pythonw+keel-hidden.py yedek kalsin; hook yazimi, tanima regex'leri, temizlik ve dokuman tek yerde tutulsun
+- **Plan:** keel-hidden.js (wscript WSH) yaz; util'e wscriptAvailable; tools.mjs hiddenHook wscript/pythonw/null; harness thin hook normalizasyonu iki bicimi de tanisin; payload lite.files'a .js mapping; testler guncellensin; verify + commit
+- **Bitti ölçütü:** Windows'ta pythonw olmasa bile hook komutlari wscript ".agents/bin/keel-hidden.js" bicimiyle kurulur; node --test tools+harness yesil; verify 0 FAIL
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin
+- **Sonuç:** wscript+keel-hidden.js birincil sarmalayici; Exec pipe deadlock ve StdOut OEM kodlama tuzaklari dosya yonlendirme + KEEL_ASCII_OUT ile asildi
+- **Kanıt:** node --test tools+harness+session 24/24 yesil; verify 0 FAIL; canli wscript smoke: Devin JSON saf-ASCII gecerli, chat hook rc=0
