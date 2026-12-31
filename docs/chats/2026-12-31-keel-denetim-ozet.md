@@ -1,5 +1,5 @@
 <!-- sohbet:ec210301-339f-4e51-850d-96b14a21a72d -->
-<!-- islendi:2026-12-31T14:51:20.858Z 60e7abea76b2 -->
+<!-- islendi:2026-12-31T15:00:47.368Z 60e7abea76b2 -->
 # Sohbet özeti — keel-denetim
 
 - **Tam döküm:** `.agentwork/chats/2026-12-31-ec210301-dokum.md`
