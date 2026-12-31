@@ -188,3 +188,15 @@
 - **Ajan:** devin
 - **Sonuç:** K-054/K-055 onay kaydi decisions.md'ye islendi
 - **Kanıt:** f875ba8
+
+## T-20261231-08 · bitti
+
+- **Tarih:** 2026-12-31
+- **Söylenen:** CI node-only job kirmizi: adopt/agents-index/load testleri AGENTS.md boyutu ve adopt manual'a dusmesinden kirildi
+- **Anlaşılan:** rewriteOnly retarget sonrasi adopt eski AGENTS.md boilerplate'ini tanimiyor; AGENTS.md 16384 byte sinirini asiyor
+- **Plan:** blockHistory'ye AGENTS.md.tpl gecmisi ekle, knownLines'a rewrite'li varyantlar; AGENTS.md maddeyi kisalt
+- **Bitti ölçütü:** adopt/agents-index/load testleri yesil, AGENTS.md < 16384 byte
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin
+- **Sonuç:** adopt.mjs blockHistory+knownLines fix; AGENTS.md 16317 byte; 3 test dosyasi yesil
+- **Kanıt:** node --test tests/adopt.test.mjs 8/8, agents-index+load 5/5
