@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-115 session end --merge ve uzak handIn yolunda --verification kapisi (Q-111 tamamlayicisi) · eklendi 2026-12-31 · başladı 2026-12-31
 
 ## Sırada
 
@@ -21,6 +20,7 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-115 session end --merge ve uzak handIn yolunda --verification kapisi (Q-111 tamamlayicisi) · eklendi 2026-12-31 · bitti 2026-12-31
 - [x] Q-113 CONTEXT.md 16.3KB > 16KB siniri — biten is kayitlarini docs/handoffs'a tasi · eklendi 2026-12-31 · bitti 2026-12-31
 - [x] Q-112 5 acik devir (antigravity 1, devin 4) bayat mi — devralinmayanlari kapat · eklendi 2026-12-31 · bitti 2026-12-31 · not: Incelendi: session list'teki 'devir' satirlari son 5 kapali oturum; hepsi status=closed, bekleyen devir yok. Aksiyon gerekmedi.
 - [x] Q-114 Klasor reorganizasyonu yol-kaymasi denetimi: keel + local setup'ta eski/yeni path referanslari, eksik dosya, preventive test · eklendi 2026-12-31 · bitti 2026-12-31 · not: aa9fab6

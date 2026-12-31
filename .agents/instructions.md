@@ -165,7 +165,7 @@
 - **Sonuç:** Eski now-bullets docs/handoffs/2026-12-31-context-arsivi.md'ye tasindi, CONTEXT.md 16673->14296 byte
 - **Kanıt:** commit 93035b5
 
-## T-20261231-06 · açık
+## T-20261231-06 · bitti
 
 - **Tarih:** 2026-12-31
 - **Söylenen:** Q-111: session end --verification kapisi end --merge ve uzak handIn yollarinda da zorunlu olmali
@@ -174,3 +174,5 @@
 - **Bitti ölçütü:** merge/handIn yollari da kanitsiz kapanisi reddeder; session testleri yesil
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** devin
+- **Sonuç:** endGuard'a --verification sarti eklendi; end, end --merge ve uzak handIn ucte de kanitsiz kapanisi reddediyor; testler guncellendi
+- **Kanıt:** commit 34c2654; node --test session-worktree+remote+session+retro: 22/22 yesil (retro 3/3 ayri dogrulandi)
