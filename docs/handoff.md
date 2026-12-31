@@ -2,11 +2,10 @@
 # Handoff — Keel
 
 - **Date:** 2026-12-31
-- **Last work:** [milestone sprint-024] chore: close sprint 024
+- **Last work:** [milestone sprint-025] chore: close sprint 025
 - **State:** `v0.64.1` (SPR-025): session close works in linked projects (Q-130).
 ## 1. Done
 <!-- @id:DONE @required:true -->
-- 2026-12-31 — docs(context): archive stale now-bullets to handoffs (Q-113, T-20261231-05)
 - 2026-12-31 — [milestone sprint-023] chore: close sprint 023
 - 2026-12-31 — fix(hooks): windowless wscript+keel-hidden.js launcher, no Python needed (Q-116)
 - 2026-12-31 — fix(doc-check): check agent instructions and stale status, quote step run arguments
@@ -14,6 +13,7 @@
 - 2026-12-31 — chore(queue): close Q-120 doc and code audit
 - 2026-12-31 — docs(context): refresh state and handoff, archive finished work list
 - 2026-12-31 — [milestone sprint-024] chore: close sprint 024
+- 2026-12-31 — [milestone sprint-025] chore: close sprint 025
 <!-- @end -->
 ## 2. Work in progress
 <!-- @id:WIP @required:true -->
