@@ -525,3 +525,21 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** Tanınmayan seçenekte toplu yazan komut durur, öbürleri uyarır → ADR 0055
 - **Gerekçe:** yanlış yazılmış önizleme gerçek yazma olmasın
 - **Kapsam:** scripts/keel.mjs
+
+## 2026-12-31T17:20:30 — v0.64.0 sürümü
+
+<!-- karar:K-060 class:kullanici -->
+- **Tarih:** 2026-12-31T17:20:30
+- **Sınıf:** kullanıcı onayı
+- **Ajan:** claude-code
+- **Ne:** v0.64.0 sürümü
+- **Kapsam:** surum/v0.64.0
+
+## 2026-12-31T17:20:30 — onay: v0.64.0 sürümü
+
+<!-- onay:K-061 by:kullanici (sohbet: 'git testinden geçecekse gönder kur yenile merge et sürüm çık ne gerekirse yap') for:K-060 -->
+- **Tarih:** 2026-12-31T17:20:30
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.64.0 sürümü
+- **Kapsam:** surum/v0.64.0
+- **Onaylayan:** kullanici (sohbet: 'git testinden geçecekse gönder kur yenile merge et sürüm çık ne gerekirse yap')

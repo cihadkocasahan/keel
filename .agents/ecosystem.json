@@ -2,6 +2,17 @@
   "schema": 1,
   "taramalar": [
     {
+      "surum": "0.64.0",
+      "tarih": "2026-12-31",
+      "sonuc": "0.64.0 taraması: MCP kararlı sürüm hâlâ 2026-07-28, taslakta yalnız küçük değişiklikler; Agent Plugins 1.1.0 (Keel uyumlu); Agent Skills alanları ve AGENTS.md değişmedi. Eklenen ya da ertelenen yok.",
+      "kaynaklar": [
+        "https://agentskills.io/specification",
+        "https://agent-plugins.org/specification",
+        "https://modelcontextprotocol.io/specification",
+        "https://agents.md"
+      ]
+    },
+    {
       "surum": "0.63.0",
       "tarih": "2026-12-31",
       "sonuc": "v0.63.0 oncesi standart taramasi: skills ve plugin manifestleri 1.1.0'da, MCP spec guncel, agents.md rakipleri — yeni kirilma yok; capability ekosistemi guncel",
