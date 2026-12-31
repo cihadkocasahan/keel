@@ -1,6 +1,6 @@
 # INDEX — Keel
 
-> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.64.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.64.1` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/keel.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -335,6 +335,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/sprint-022.md` | Sprint — SPR-022 · v0.62.0 ara sürüm: keel setup'a PowerShell execution policy denetimi (npm shim/keel.ps1 sorunu) ve RemoteSigned öneri/uygulama akışı. |
 | `docs/sprint-023.md` | Sprint — SPR-023 · v0.63.0 ara sürüm: session end doğrulama kanıtı kapısı (4 yol), retrospektif+retrofit kapanış kuralı, payload/skill güncellemeleri. |
 | `docs/sprint-024.md` | Sprint — SPR-024 · v0.64.0 ara sürüm: bağlı projeler tek komutla yenilenir, kapılar gerçek kullanımda doğru çalışır ve belgeler kodla eşleşir. |
+| `docs/sprint-025.md` | Sprint — SPR-025 · v0.64.1 yama sürümü: bağlı projede oturum sonuna kadar kapanır ve önerilen komutlar çalışır. |
 | `docs/working-guide.md` | Working Guide — from session open to close |
 | `research/2026-11-16-ekip-tasarimi.md` | Ekip Tasarımı — Çok Ajanlı Organizasyon Desenleri |
 | `research/2026-11-16-forge-alternatifleri.md` | Forge Alternatifleri — Şablon ve Ajan Keel'i Taraması |
@@ -379,4 +380,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 65 · Ekip: 3 · Script: 73 · Doküman: 136
+- Şablon: 17 · Şema: 16 · Skill: 65 · Ekip: 3 · Script: 73 · Doküman: 137

@@ -594,6 +594,13 @@
       ],
       "tag": "v0.64.0",
       "kanit": "CI: GitHub 52985305234 yesil (160f543, iki is); linux: yerel konteyner tam paket yesil (160f543); yükseltme: 16 bagli proje 0.63.1 -> 0.64.0, verify sonuclari ayni, hook PATH eksikken de calisti; inceleme: bagimsiz alt ajan uc tur, engel yok, onemli bulgular (upgrade yanlis proje, geri cekme, attach kipi, vcs=none) duzeltildi ve yeniden denendi; son worktree kaydi duzeltmesi (160f543) ayrica incelenmedi, testi var"
+    },
+    {
+      "no": "025",
+      "file": "docs/sprint-025.md",
+      "status": "open",
+      "openedAt": "2026-12-31T19:46:04",
+      "strategy": "develop-master"
     }
   ]
 }
