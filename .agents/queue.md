@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-120 Keel'i bastan sona denetle: kurallar, betikler, sablonlar, testler, belgeler, kayitlar · eklendi 2026-12-31 · başladı 2026-12-31
 
 ## Sırada
 
@@ -23,6 +22,7 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-120 Keel'i bastan sona denetle: kurallar, betikler, sablonlar, testler, belgeler, kayitlar · eklendi 2026-12-31 · bitti 2026-12-31 · not: abd6cb4
 - [x] Q-123 Trivial istisnasi: 23 Aralik'tan beri 315 commit'in 143'u, 31'i kod; sinir ve kullanim kosulu gozden gecirilsin · eklendi 2026-12-31 · bitti 2026-12-31
 - [x] Q-122 Oturum kapsami sonradan genisletilemiyor (heartbeat --scope yok sayilir); oturum kapatip acmak gerekiyor · eklendi 2026-12-31 · bitti 2026-12-31
 - [x] Q-121 Kapi celiskisi: belge kapisi CHANGELOG ister, acik oturumlu checkpoint CHANGELOG'u reddeder; oturumlu commit fiilen kullanilmiyor · eklendi 2026-12-31 · bitti 2026-12-31

@@ -41,7 +41,7 @@
 - **Sonuç:** Q-121, Q-122, Q-123 kapandi (ADR 0054)
 - **Kanıt:** d2a197d; Docker Linux 451/452 (1 atlandi), Windows 452/452
 
-## T-20261231-12 · açık
+## T-20261231-12 · bitti
 
 - **Tarih:** 2026-12-31
 - **Söylenen:** Denetime devam: skill, sablon ve kilavuzlari kodla karsilastir; push yok
@@ -51,3 +51,5 @@
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** claude-code
 - **Sohbet:** ec210301 · 2026-12-31 09:13
+- **Sonuç:** Belgeler, skill'ler, sablonlar ve help kodla eslendi; kalici test eklendi
+- **Kanıt:** abd6cb4; Docker Linux 454/455 (1 atlandi); Windows ilgili testler yesil
