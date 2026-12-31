@@ -53,3 +53,14 @@
 - **Sohbet:** ec210301 · 2026-12-31 09:13
 - **Sonuç:** Belgeler, skill'ler, sablonlar ve help kodla eslendi; kalici test eklendi
 - **Kanıt:** abd6cb4; Docker Linux 454/455 (1 atlandi); Windows ilgili testler yesil
+
+## T-20261231-13 · açık
+
+- **Tarih:** 2026-12-31
+- **Söylenen:** Islevsiz secenekleri islevli hale getir; notlari dogrula; kirik ve yavas testleri duzelt; karar sistemlerine her yerinden el at; test gecerse commit, merge, push, oturumu kapat, yerel Keel'i guncelle; atlama yok
+- **Anlaşılan:** Q-124 secenekler calisir; Q-125 test suresi olculup dusurulur; Q-126 not, ders ve kapilar gercekten denenir; sonra push, CI, master birlestirme, yerel kurulum, kapanis
+- **Plan:** Q-124, Q-125, Q-126, push/CI, merge, keel update, Q-118, close
+- **Bitti ölçütü:** Testler ve CI yesil, master ve develop uzakta, yerel Keel guncel, oturum kapali
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** claude-code
+- **Sohbet:** ec210301 · 2026-12-31 09:34

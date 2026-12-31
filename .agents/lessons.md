@@ -9,7 +9,7 @@
 - **Neden yakalanmadı:** Denetim yalnız boş bölüme bakıyordu, güncelliğe bakmıyordu
 - **Çözüm düzeyi:** kapi
 - **Çözüm:** Özet işlenen son mesajı taşır; kapat ve sürüm geride kalan özette durur (ADR 0042)
-- **Kanıt:** tests/kapat.test.mjs, tests/surum.test.mjs
+- **Kanıt:** tests/close.test.mjs, tests/release-gate.test.mjs
 
 ## D-20261223-02 · kapalı
 
@@ -25,7 +25,7 @@
 - **Neden yakalanmadı:** Yerelde testler yalnız Windows'ta koşuluyordu
 - **Çözüm düzeyi:** kapi
 - **Çözüm:** Yeni commit'te konu da karşılaştırılır; Keel sürümü yerel Linux koşusu ister (ADR 0046)
-- **Kanıt:** tests/is-birimi.test.mjs
+- **Kanıt:** tests/work-unit.test.mjs
 
 ## D-20261223-04 · kapalı
 
@@ -41,7 +41,7 @@
 - **Neden yakalanmadı:** Kaynak Keel'in kalıcı bir yerde olup olmadığı ölçülmüyordu
 - **Çözüm düzeyi:** otomatik
 - **Çözüm:** Geçici klasördeki Keel kopyası, geçerli kayıtlı Keel yolunun üstüne yazılmaz
-- **Kanıt:** tests/ders.test.mjs
+- **Kanıt:** tests/lesson.test.mjs
 
 ## D-20261223-06 · kapalı
 
@@ -49,7 +49,7 @@
 - **Neden yakalanmadı:** Maske testi tek ve kolay bir örnekle yazılmıştı
 - **Çözüm düzeyi:** otomatik
 - **Çözüm:** Kalıplar genişledi, değer bulunduğu yerde gizlenir; test yaygın biçimlerin listesini koşar
-- **Kanıt:** tests/sohbet.test.mjs
+- **Kanıt:** tests/chat.test.mjs
 
 ## D-20261223-07 · kapalı
 
@@ -57,7 +57,7 @@
 - **Neden yakalanmadı:** Yazan yalnız düşündüğü yolu denedi
 - **Çözüm düzeyi:** kapi
 - **Çözüm:** Yüksek riskli değişiklik sürümden önce yazan dışında birinin incelemesini ister (ADR 0046)
-- **Kanıt:** tests/guvence.test.mjs
+- **Kanıt:** tests/safety.test.mjs
 
 ## D-20261223-08 · kapalı
 
@@ -65,7 +65,7 @@
 - **Neden yakalanmadı:** Testler tek dalda üretilen kayıtla yazılmıştı; paralel dal düşünülmemişti
 - **Çözüm düzeyi:** kapi
 - **Çözüm:** Kimlik çakışınca arşiv durur ve kayıt yerinde kalır; instruction check çakışmayı söyler
-- **Kanıt:** tests/arsiv.test.mjs
+- **Kanıt:** tests/archive.test.mjs
 
 ## D-20261223-09 · kapalı
 
@@ -73,7 +73,7 @@
 - **Neden yakalanmadı:** Git tarihi saniyeye yuvarlı, kayıtlı an milisaniyeli; yerel makinede iki an hiç aynı saniyeye düşmedi
 - **Çözüm düzeyi:** kapi
 - **Çözüm:** Karşılaştırma tek işlevde ve saniye düzeyinde (beforeSince); test o anı bilerek kurar
-- **Kanıt:** tests/adim.test.mjs
+- **Kanıt:** tests/step.test.mjs
 
 ## D-20261223-10 · kapalı
 
@@ -81,7 +81,7 @@
 - **Neden yakalanmadı:** Commit, yalnız ilgili üç testle atıldı; sınırın öbür yanını tutan test başka dosyadaydı
 - **Çözüm düzeyi:** otomatik
 - **Çözüm:** Sınır anı değişince iki yön birlikte sınanır: önceki sorulmaz, sonraki kaçmaz; tam test gönderimden önce koşar
-- **Kanıt:** tests/is-birimi.test.mjs, tests/adim.test.mjs
+- **Kanıt:** tests/work-unit.test.mjs, tests/step.test.mjs
 - **İz:** T-20261223-29#1
 
 ## D-20261223-11 · kapalı
@@ -98,7 +98,7 @@
 - **Neden yakalanmadı:** Testler yalnız düz metin dosyayla yazılmıştı; okunamayan girdinin ne döndüreceği sorulmamıştı
 - **Çözüm düzeyi:** kapi
 - **Çözüm:** Tarama ikili sayılan dosyayı da okur, git okunamazsa commit'i durdurur
-- **Kanıt:** tests/sir.test.mjs
+- **Kanıt:** tests/secrets.test.mjs
 
 ## D-20261224-02 · kapalı
 
@@ -106,7 +106,7 @@
 - **Neden yakalanmadı:** Yeni yol yalnız ekleme ve değiştirme ile sınandı; silme ve süren birleştirme denenmedi, son git komutunun sonucu okunmadı
 - **Çözüm düzeyi:** kapi
 - **Çözüm:** Geçici dizin yolu birleştirmede devre dışı, gerçek dizin reset ile eşitlenir ve sonucu denetlenir
-- **Kanıt:** tests/gonderim-kenar.test.mjs
+- **Kanıt:** tests/push-gate-edge.test.mjs
 
 ## D-20261225-01 · kapalı
 
@@ -114,7 +114,7 @@
 - **Neden yakalanmadı:** Değiştirme sözcüğe göre yapıldı; yazan ve okuyan tarafın aynı alan adını kullandığını ölçen test yoktu
 - **Çözüm düzeyi:** otomatik
 - **Çözüm:** Eşleme tek dosyada (scripts/lib/aliases.mjs), belge ve hook bağlarını koddan ölçen topoloji testi
-- **Kanıt:** tests/topoloji.test.mjs
+- **Kanıt:** tests/topology.test.mjs
 
 ## D-20261227-01 · kapalı
 

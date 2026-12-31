@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { copyOf } from './template.mjs';
 import { fileURLToPath } from 'node:url';
 import { choices, closeProblems, confirmChoice, noteOpening, shellArg, steps, unfinishedProblem } from '../scripts/lib/step.mjs';
 import { userDocGap } from '../scripts/lib/doc-check.mjs';
@@ -24,12 +25,14 @@ function withProject(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-adim-'));
   const root = path.join(tmp, 'p');
   try {
-    initProject(keel, { name: 'Adım Deneme', target: root, stack: 'generic', log: () => {} });
-    git(root, 'init', '-q', '-b', 'master');
-    for (const [k, v] of [['user.name', 'Deneme Kisi'], ['user.email', 'kisi@ornek.com'], ['core.autocrlf', 'false']]) git(root, 'config', k, v);
-    git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'init');
-    git(root, 'switch', '-q', '-c', 'develop');
-    git(root, 'config', 'core.hooksPath', '.githooks');
+    copyOf('p', root, (root) => {
+      initProject(keel, { name: 'Adım Deneme', target: root, stack: 'generic', log: () => {} });
+      git(root, 'init', '-q', '-b', 'master');
+      for (const [k, v] of [['user.name', 'Deneme Kisi'], ['user.email', 'kisi@ornek.com'], ['core.autocrlf', 'false']]) git(root, 'config', k, v);
+      git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'init');
+      git(root, 'switch', '-q', '-c', 'develop');
+      git(root, 'config', 'core.hooksPath', '.githooks');
+    });
     const run = (...args) => { const r = spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), ...args], { cwd: root, encoding: 'utf8', env: ENV }); return { rc: r.status, out: r.stdout + r.stderr }; };
     return fn({ root, run });
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }

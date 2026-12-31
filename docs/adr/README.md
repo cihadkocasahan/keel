@@ -59,4 +59,5 @@ Kilitli kararlar bu klasörde numaralı olarak tutulur. Yeni karar: `node script
 - [ADR 0052 — Trivial sınırı, push kapısı ve birleştirmede sır taraması](0052-trivial-siniri-push-kapisi-ve-birlestirmede-sir-taramasi.md) · Kabul edildi
 - [ADR 0053 — Kurulu CLI / Harness Çalışma Zamanı (thin ve attached kipleri)](0053-harness-runtime.md) · Kabul edildi
 - [ADR 0054 — Kapı düzeltmeleri: oturumlu CHANGELOG, genişleyen kapsam, küçük iş sınırı](0054-gate-fixes-session-changelog-scope-trivial.md) · Kabul edildi
+- [ADR 0055 — Tanınmayan seçenek yutulmaz, --help yalnız yardım yazar](0055-unknown-options-and-help.md) · Kabul edildi
 <!-- adr:list:end -->

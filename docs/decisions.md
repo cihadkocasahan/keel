@@ -505,3 +505,23 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** v0.63.1 sürümü
 - **Kapsam:** surum/v0.63.1
 - **Onaylayan:** kullanici (sohbet: 'gitteki testler geçmediyse düzelt sonra release çıkar')
+
+## 2026-12-31T10:12:49 — CONTEXT'teki 9 bayat açık soru kapatıldı → bugünkü davranış geçerli (lite profil, Node verify, GitHub CI, elle extend-skill)
+
+<!-- karar:K-058 class:ajan -->
+- **Tarih:** 2026-12-31T10:12:49
+- **Sınıf:** ajan (yerel, geri alınabilir, kapsam içi)
+- **Ajan:** claude-code
+- **Ne:** CONTEXT'teki 9 bayat açık soru kapatıldı → bugünkü davranış geçerli (lite profil, Node verify, GitHub CI, elle extend-skill)
+- **Gerekçe:** sorular 0.34 döneminden kaldı, cevapları kodda var
+- **Kapsam:** CONTEXT.md
+
+## 2026-12-31T10:12:50 — Tanınmayan seçenekte toplu yazan komut durur, öbürleri uyarır → ADR 0055
+
+<!-- karar:K-059 class:ajan -->
+- **Tarih:** 2026-12-31T10:12:50
+- **Sınıf:** ajan (yerel, geri alınabilir, kapsam içi)
+- **Ajan:** claude-code
+- **Ne:** Tanınmayan seçenekte toplu yazan komut durur, öbürleri uyarır → ADR 0055
+- **Gerekçe:** yanlış yazılmış önizleme gerçek yazma olmasın
+- **Kapsam:** scripts/keel.mjs

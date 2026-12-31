@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 124,
+  "queueLastId": 126,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -380,6 +380,13 @@
       "title": "Kapı düzeltmeleri: oturumlu CHANGELOG, genişleyen kapsam, küçük iş sınırı",
       "status": "accepted",
       "path": "docs/adr/0054-gate-fixes-session-changelog-scope-trivial.md"
+    },
+    {
+      "id": "ADR-0055",
+      "type": "adr",
+      "title": "Tanınmayan seçenek yutulmaz, --help yalnız yardım yazar",
+      "status": "accepted",
+      "path": "docs/adr/0055-unknown-options-and-help.md"
     },
     {
       "id": "Q-008",
@@ -1169,7 +1176,21 @@
       "id": "Q-124",
       "type": "queue",
       "title": "Taninmayan secenek cogu komutta sessizce yutuluyor (heartbeat --scope ve checkpoint -m bu yuzden fark edilmedi): uyari mi, durdurma mi karari",
-      "status": "queued",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-125",
+      "type": "queue",
+      "title": "Test paketi yavas (Windows ~40 dk, Docker 7-10 dk): en yavas dosyalari olc, kapsam dusmeden hizlandir",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-126",
+      "type": "queue",
+      "title": "Notlar, dersler ve acik sorular tek tek dogrulansin; karar ve kapi sistemlerinin her biri gercek projede kirmizi/yesil denensin",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {

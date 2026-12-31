@@ -33,7 +33,7 @@ import { commitMessageFindings, commitType, enableSdlc, sdlcSettings, startLesso
 import { unapprovedTags } from './release.mjs';
 import { openTraces } from './lesson.mjs';
 import { loadLedger, openEntries, unrecordedWork } from './instruction.mjs';
-import { beforeSince, binRel, findKeel, isKeelRoot, isoLocal } from './util.mjs';
+import { beforeSince, binRel, existingRefs, findKeel, isKeelRoot, isoLocal } from './util.mjs';
 import { workPath } from './workspace.mjs';
 import { canonSub } from './aliases.mjs';
 import { cardFileFor, cardFor, isManagedMode, stateFileFor } from './harness.mjs';
@@ -376,11 +376,11 @@ export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', j
   if (cmd === 'commit-msg') {
     const text = readFileSync(String(_[1]), 'utf8');
     const p = commitMessageFindings(text, { root, hook: true });
-    if (sdlcSettings(root).enforce && !/^Docs: not needed|^Milestone: /m.test(text) && git(root, 'rev-parse', '--verify', '--quiet', 'MERGE_HEAD') === null) {
+    const merging = existingRefs(root, ['MERGE_HEAD']).size > 0;
+    if (sdlcSettings(root).enforce && !/^Docs: not needed|^Milestone: /m.test(text) && !merging) {
       const gap = userDocGap(root, (git(root, '-c', 'core.quotePath=false', 'diff', '--cached', '--name-only', '--relative') ?? '').split('\n').filter(Boolean), text);
       if (gap) p.push(`belge: ${gap}, ya da gövdeye "Docs: not needed (<neden>)"`);
     }
-    const merging = git(root, 'rev-parse', '--verify', '--quiet', 'MERGE_HEAD') !== null;
     if (!merging && sdlcSettings(root).enforce && needsSizeCheck(text)) {
       const big = trivialProblem(root, { base: baseFor(root, text), upkeep: !/^Trivial: /m.test(text), type: commitType(text) });
       if (big) p.push(big);

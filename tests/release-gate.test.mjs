@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { copyOf } from './template.mjs';
 import { fileURLToPath } from 'node:url';
 import { initProject } from '../scripts/lib/init.mjs';
 import { closeProblems, writeStamp } from '../scripts/lib/step.mjs';
@@ -64,9 +65,11 @@ function withProject(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-surum-'));
   const root = path.join(tmp, 'p');
   try {
-    initProject(keel, { name: 'Sürüm Deneme', target: root, stack: 'generic', log: () => {} });
-    git(root, 'init', '-q', '-b', 'master');
-    for (const [k, v] of [['user.name', 'Deneme Kisi'], ['user.email', 'kisi@ornek.com'], ['core.autocrlf', 'false']]) git(root, 'config', k, v);
+    copyOf('p', root, (root) => {
+      initProject(keel, { name: 'Sürüm Deneme', target: root, stack: 'generic', log: () => {} });
+      git(root, 'init', '-q', '-b', 'master');
+      for (const [k, v] of [['user.name', 'Deneme Kisi'], ['user.email', 'kisi@ornek.com'], ['core.autocrlf', 'false']]) git(root, 'config', k, v);
+    });
     let n = 0;
     const commit = (msg) => { writeFileSync(path.join(root, 'is.txt'), `${++n}\n`); git(root, 'add', '-A'); assert.equal(git(root, 'commit', '-q', '--no-verify', '-m', msg).status, 0); };
     commit('init');

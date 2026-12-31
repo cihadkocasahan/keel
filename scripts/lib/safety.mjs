@@ -218,10 +218,11 @@ export function runLinux({ root, raw = [], imaj = '', log = console.log, err = c
   log(`linux: ${image} · ${sha.slice(0, 7)} · ${cmd}`);
   // Komut ortam değişkeniyle geçer: iki kabuk arasında tırnak bozulmaz.
   // Depo tek dosyalık paketle geçer: .git bağlanınca Windows ve macOS'ta binlerce küçük dosya konteynere dakikalarca okunur.
+  // Koşu dışarıdan öldürülürse konteyner arkada kalır; bir saatte kendisi biter (timeout).
   // Paket worktree'de de çalışır. 97: hazırlık başarısız, test koşmadı.
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-linux-'));
   const bundle = path.join(tmp, 'depo.bundle');
-  const script = '{ git config --global --add safe.directory "*" && git clone -q /src.bundle /tmp/p && git -C /tmp/p checkout -q "$KEEL_SHA" && cd "/tmp/p/$KEEL_ALT"; } || exit 97; sh -c "$KEEL_KOMUT"';
+  const script = '{ git config --global --add safe.directory "*" && git clone -q /src.bundle /tmp/p && git -C /tmp/p checkout -q "$KEEL_SHA" && cd "/tmp/p/$KEEL_ALT"; } || exit 97; timeout 3600 sh -c "$KEEL_KOMUT"';
   let r;
   try {
     const b = git(root, 'bundle', 'create', bundle, '--all', 'HEAD');

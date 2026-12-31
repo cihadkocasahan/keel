@@ -134,7 +134,9 @@ export function makeHooksExecutable(root, { dryRun = false } = {}) {
   // Öbür hook'lar izleniyorsa yeni gelen de izinle sahnelenir; Windows'ta düz `git add` onu izinsiz yazardı.
   // Yalnız Keel’in hook'ları: klasördeki öbür dosyalar projenindir.
   const KEEL_HOOKS = ['pre-commit', 'commit-msg', 'pre-push'];
-  const anyTracked = !!spawnSync('git', ['-C', root, 'ls-files', '--', '.githooks'], { encoding: 'utf8' }).stdout?.trim();
+  const modes = new Map((spawnSync('git', ['-C', root, 'ls-files', '-s', '-z', '--', '.githooks'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout ?? '')
+    .split('\0').filter(Boolean).map((l) => [l.slice(l.indexOf('\t') + 1), l.slice(0, 6)]));
+  const anyTracked = modes.size > 0;
   for (const name of readdirSync(dir)) {
     const p = path.join(dir, name);
     if (!statSync(p).isFile() || name.endsWith('.sample')) continue;
@@ -144,12 +146,12 @@ export function makeHooksExecutable(root, { dryRun = false } = {}) {
       need = true;
       if (!dryRun) try { chmodSync(p, 0o755); } catch { /* izin verilemedi */ }
     }
-    const ls = spawnSync('git', ['-C', root, 'ls-files', '-s', '--', rel], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    if (ls.status === 0 && ls.stdout.startsWith('100644 ')) {
+    const mode = modes.get(rel);
+    if (mode === '100644') {
       need = true;
       if (!dryRun) spawnSync('git', ['-C', root, 'update-index', '--chmod=+x', '--', rel]);
     }
-    else if (anyTracked && KEEL_HOOKS.includes(name) && ls.status === 0 && !ls.stdout && process.platform === 'win32'
+    else if (anyTracked && KEEL_HOOKS.includes(name) && mode === undefined && process.platform === 'win32'
       && spawnSync('git', ['-C', root, 'check-ignore', '-q', '--', rel]).status !== 0) {
       need = true;
       if (!dryRun) spawnSync('git', ['-C', root, 'add', '--chmod=+x', '--', rel]);
@@ -213,7 +215,16 @@ export function pythonwAvailable(env = process.env) {
 export function wscriptAvailable(env = process.env) {
   if (wscriptCache === undefined) {
     wscriptCache = process.platform === 'win32'
-      && spawnSync('where.exe', ['wscript'], { encoding: 'utf8', windowsHide: true }).status === 0;
+      // Windows'un kendi dosyasıdır: önce yerine bakılır, bulunmazsa PATH'te aranır (süreç açmak pahalı).
+      && (existsSync(path.join(env.SystemRoot || env.windir || 'C:\\Windows', 'System32', 'wscript.exe')) || spawnSync('where.exe', ['wscript'], { encoding: 'utf8', windowsHide: true }).status === 0);
   }
   return wscriptCache;
+}
+
+// Verilen adlardan (dal, etiket, HEAD, MERGE_HEAD…) çözülenlerin kümesi. Her ad için ayrı git süreci açmaz (Q-125);
+// bütün ref saklama biçimlerinde çalışır.
+export function existingRefs(root, names) {
+  const r = spawnSync('git', ['-C', root, 'cat-file', '--batch-check=%(objecttype)'], { input: names.join('\n') + '\n', encoding: 'utf8', windowsHide: true });
+  const got = (r.stdout ?? '').split(/\r?\n/);
+  return new Set(r.status === 0 ? names.filter((n, i) => /^(commit|tag|tree|blob)$/.test(got[i] ?? '')) : []);
 }

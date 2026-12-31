@@ -30,6 +30,9 @@ const AGENT_TOKENS = [
 const AGENT_RE = new RegExp(`^(${AGENT_TOKENS.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '[-_ ]?')).join('|')})`, 'i');
 const BOT_RE = /(\[bot\]|@users\.noreply\.github\.com$|@localhost$|@agent\.)/i;
 
+// Onayı veren ajan mı: araç adlarına ek olarak "ajan", "agent", "bot" gibi genel sözcükler de onay sayılmaz.
+export const isAgentApprover = (by) => isAgentIdentity(by) || /^(ajan|agent|ai|bot|asistan|assistant|yapay zek\S*)(?![\p{L}\p{N}])/iu.test(String(by ?? '').trim());
+
 // name/email ikilisinin ajan kimliği olup olmadığı. Boş değer "ajan" sayılmaz (eksiklik ayrı ölçülür).
 export function isAgentIdentity(name = '', email = '') {
   const n = String(name ?? '').trim();
@@ -45,12 +48,30 @@ const gitOut = (cwd, args) => { const r = git(cwd, args); return r.status === 0 
 
 const ENV_KEYS = ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL'];
 
+// user.name ve user.email'in bütün katmanları tek git süreciyle: { local, any, global }. Sonraki değer öncekini ezer.
+// --show-scope tanımayan eski git'te (2.26 öncesi) değerler tek tek sorulur.
+function userConfig(root) {
+  const r = git(root, ['config', '-z', '--show-scope', '--get-regexp', '^user\\.(name|email)$']);
+  const out = { local: {}, any: {}, global: {} };
+  if (r.status === 0 || r.status === 1) {
+    const parts = (r.stdout ?? '').split('\0');
+    for (let i = 0; i + 1 < parts.length; i += 2) {
+      const [key, ...v] = parts[i + 1].split('\n'), k = key.slice(5).toLowerCase(), value = v.join('\n').trim();
+      out.any[k] = value;
+      if (out[parts[i]]) out[parts[i]][k] = value;
+    }
+    return out;
+  }
+  for (const k of ['name', 'email']) {
+    out.any[k] = gitOut(root, ['config', '--get', `user.${k}`]);
+    for (const s of ['local', 'global']) out[s][k] = gitOut(root, ['config', `--${s}`, '--get', `user.${k}`]);
+  }
+  return out;
+}
+
 // Etkin kimlik: env (GIT_AUTHOR_*/GIT_COMMITTER_*) git config'i ezer; git config --get yerel+genel+genel sistem sırasıyla çözer.
 export function committerStatus(root, { env = process.env } = {}) {
-  const localName = gitOut(root, ['config', '--local', '--get', 'user.name']);
-  const localEmail = gitOut(root, ['config', '--local', '--get', 'user.email']);
-  const name = gitOut(root, ['config', '--get', 'user.name']);
-  const email = gitOut(root, ['config', '--get', 'user.email']);
+  const { local: { name: localName = '', email: localEmail = '' }, any: { name = '', email = '' } } = userConfig(root);
   const envName = String(env.GIT_COMMITTER_NAME || env.GIT_AUTHOR_NAME || '').trim();
   const envEmail = String(env.GIT_COMMITTER_EMAIL || env.GIT_AUTHOR_EMAIL || '').trim();
   const envAgent = [envName, envEmail].some((v) => isAgentIdentity(v, v));
@@ -145,8 +166,7 @@ export function removeMachineMember(email, { by = '', ...opts } = {}) {
 export function resolveCommitter(root, opts = {}) {
   const m = machineCommitter(opts);
   if (m) return { name: m.name, email: m.email, source: 'machine' };
-  const gname = gitOut(root, ['config', '--global', '--get', 'user.name']);
-  const gemail = gitOut(root, ['config', '--global', '--get', 'user.email']);
+  const { name: gname = '', email: gemail = '' } = userConfig(root).global;
   if (gname && gemail && !isAgentIdentity(gname, gemail)) return { name: gname, email: gemail, source: 'global' };
   return null;
 }
@@ -397,17 +417,17 @@ export async function runCommitterCli({ root = process.cwd(), name = '', email =
     return 0;
   }
 
-  const st = committerStatus(root, { env });
-  const machine = machineCommitter(opts);
-
   if (check) {
     if (env.KEEL_ALLOW_AGENT_COMMITTER) return 0;
     const g = guardCommitter(root, { env, log: () => {} });
     if (g.ok && !g.fixed) return 0;
-    if (g.ok) { log(`committer: ${st.agent || st.missing ? 'düzeltildi' : ''} ${g.fixed ? `${g.fixed.name} <${g.fixed.email}>` : ''}`.trim()); return 0; }
+    if (g.ok) { log(`committer: ${g.status?.agent || g.status?.missing ? 'düzeltildi' : ''} ${g.fixed ? `${g.fixed.name} <${g.fixed.email}>` : ''}`.trim()); return 0; }
     console.error(`committer: ${g.problem}`);
     return 1;
   }
+
+  const st = committerStatus(root, { env });
+  const machine = machineCommitter(opts);
 
   if (apply) {
     const who = resolveCommitter(root, opts);

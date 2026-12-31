@@ -3,7 +3,8 @@ import './isolate.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { thinAgentsBlock } from '../scripts/lib/harness.mjs';
@@ -41,7 +42,7 @@ function problems(text, name) {
 
 test('belgelerdeki her keel komutu ve seçeneği help metninde vardır', () => {
   assert.equal(run.status, 0, run.stderr);
-  assert.deepEqual(problems('`keel checkpoint -m "x"`\n`keel yokboyle`\n`keel queue add "a" --p P1`', 'x'), ['x:1 checkpoint -m', 'x:2 komut yok: yokboyle']);
+  assert.deepEqual(problems('`keel checkpoint --yok "x"`\n`keel yokboyle`\n`keel queue add "a" --p P1`', 'x'), ['x:1 checkpoint --yok', 'x:2 komut yok: yokboyle']);
   const files = live();
   assert.ok(files.length > 60, `${files.length} belge tarandı`);
   assert.deepEqual(files.flatMap((f) => problems(read(f), f)), []);
@@ -59,4 +60,39 @@ test('conform bulgu türlerinin her biri uyum-denetimi tablosunda anlatılır', 
   const doc = read('skills/uyum-denetimi/SKILL.md');
   assert.ok(kinds.size > 5);
   assert.deepEqual([...kinds].filter((k) => !doc.includes(`| \`${k}\` |`)), []);
+});
+
+// ── Seçenek denetimi (Q-124, ADR 0055) ──
+const cli = (cwd, ...a) => spawnSync(process.execPath, [path.join(keel, 'scripts/keel.mjs'), ...a], { cwd, encoding: 'utf8', env: { ...process.env, KEEL_DELEGATED: '1' } });
+
+test('<komut> --help yalnız yardım yazar: aktif iş kapanmaz, kayıt oluşmaz', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'keel-help-'));
+  try {
+    cli(root, 'queue', 'add', 'iş', '--root', root); cli(root, 'queue', 'start', '--root', root);
+    const file = path.join(root, '.agents/queue.md'), before = readFileSync(file, 'utf8');
+    for (const h of ['--help', '-h']) {
+      const r = cli(root, 'queue', 'done', '--root', root, h);
+      assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /^ {2}queue /m);
+    }
+    assert.equal(readFileSync(file, 'utf8'), before);
+    assert.match(cli(root, 'karar', '--help').stdout, /^ {2}decision /m, 'eski ad da yardım verir');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('tanınmayan seçenek: toplu yazan komut durur, öbürü uyarır; PowerShell yazımı tanınır', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'keel-flag-'));
+  try {
+    const stop = cli(root, 'upgrade', root, '--dry-rn');
+    assert.equal(stop.status, 2); assert.match(stop.stderr, /tanınmayan seçenek: --dry-rn — hiçbir şey yazılmadı/);
+    const warn = cli(root, 'queue', '--root', root, '--yok');
+    assert.equal(warn.status, 0); assert.match(warn.stderr, /yok sayıldı: --yok/);
+    const quiet = cli(root, 'queue', 'add', 'iş', '--root', root, '-DryRun');
+    assert.equal(quiet.stderr, ''); assert.equal(existsSync(path.join(root, '.agents/queue.md')), false, '-DryRun yazmaz');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('takma adlar: session --session-id kimliktir, sync --check yazmaz', () => {
+  assert.equal(normalizeOpts('session', { _: ['heartbeat'], 'session-id': 'a-1' }).id, 'a-1');
+  assert.equal(normalizeOpts('checkpoint', { _: [], 'session-id': 'a-1' })['session-id'], 'a-1');
+  assert.deepEqual(normalizeOpts('sync', { _: [], check: true }), { _: [], 'dry-run': true });
 });

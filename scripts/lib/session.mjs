@@ -835,6 +835,9 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
         }
         s.heartbeatAt = now;
         if (o.stage) s.stage = o.stage;
+        // Ara not: oturum yarıda kalırsa devralan son özeti ve sıradaki adımı görür.
+        if (o.summary) s.summary = o.summary;
+        if (o.next) s.next = o.next;
         ctx.save(`${action} ${o.id}`);
         L(`[session] ${action === 'resume' ? 'surduruldu' : 'heartbeat guncellendi'}: ${o.id}`);
         // Q-009: okunmamış posta — ajan bir sonraki komutunda görür.
@@ -891,7 +894,7 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
         if (!o.id) throw fail('Release icin --id zorunludur.');
         const s = active(o.id);
         if (!s) throw fail(`Aktif oturum bulunamadi: ${o.id}`);
-        Object.assign(s, { status: 'released', endedAt: now, summary: o.reason || 'manual release' });
+        Object.assign(s, { status: 'released', endedAt: now, summary: o.reason || o.summary || 'manual release', ...(o.next ? { next: o.next } : {}) });
         // Q-009: --to <yeni oturum> verilirse okunmamış mesajlar ve kapsam devredilir, eskiye handover kaydı düşer.
         if (o.to) {
           const target = sessions.find((x) => x.id === o.to && x.status === 'active');

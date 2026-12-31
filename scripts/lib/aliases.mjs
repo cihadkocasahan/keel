@@ -128,5 +128,8 @@ export function normalizeOpts(canon, opts) {
   }
   // 0.63.1 ve öncesinde bağlanan thin projelerin AGENTS.md'si `checkpoint -m` öğretir; git alışkanlığı da budur.
   if (canon === 'checkpoint' && o.m !== undefined && o.message === undefined) { o.message = o.m; delete o.m; }
+  // checkpoint'in `--session-id`si session'da da geçer; `sync --check` CI alışkanlığıyla yazılır ve yazmamalıdır.
+  if (canon === 'session' && o['session-id'] !== undefined && o.id === undefined) { o.id = o['session-id']; delete o['session-id']; }
+  if (canon === 'sync' && o.check !== undefined) { o['dry-run'] ??= true; delete o.check; }
   return o;
 }

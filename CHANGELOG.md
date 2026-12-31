@@ -5,6 +5,14 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Ekleme — `<komut> --help` güvenli (Q-124, ADR 0055, T-20261231-13):** her komutta ayrıntıyı yazar ve başka hiçbir şey yapmaz; önceden `queue done --help` aktif işi kapatıyordu.
+- **Düzeltme — tanınmayan seçenek sessizce yutulmaz (Q-124):** toplu yazan komutlar (`upgrade`, `sync`, `align`, `sprint`, `close`, `detach`…) hiçbir şey yazmadan durur, öbürleri uyarır ve sürer. PowerShell yazımı (`-DryRun`) her komutta tanınır.
+- **Düzeltme — etkisiz seçenekler çalışır (Q-124):** `session heartbeat --summary --next` ara not yazar, `session release --summary --next` kayda geçer, `session --session-id` kimlik sayılır, `sync --check` yazmadan denetler. Çalışan ama gizli kalan seçenekler `help`'e eklendi.
+- **Belge — skill dış kaynak listesi (T-20261229-01):** `skills/README.md` skill yazımında bakılan resmî ve topluluk kaynaklarını listeler (`ee8c19d`).
+- **İyileştirme — komutlar ve testler daha az Git süreci açar (Q-125):** dal, kimlik, hook izni ve süren birleştirme bilgisi tek çağrıda okunur; test projeleri dosya başına bir kez kurulur. `keel linux` koşusu dışarıdan öldürülürse konteyner en geç bir saatte kendisi kapanır.
+- **Düzeltme — devir 30 satırda kalır (Q-126):** checkpoint'in `docs/handoff.md` biten işler listesine yazdığı satırların yalnız son sekizi durur; elle yazılan satıra dokunulmaz.
+- **Düzeltme — ajan kullanıcı adına onay veremez (Q-126):** `decision add --class kullanici --approved-by agent` (ya da bir araç adı) reddedilir; eskiden yazılmış böyle bir kayıt kritik yüzey ve sürüm kapısını açmaz.
+- **Düzeltme — devir başlığı güncellenir (Q-126):** checkpoint İngilizce yazılmış devirde de tarih ve son iş satırını yeniler; ders defterinin kanıt yolları var olan testlere bağlandı.
 - **Düzeltme — `checkpoint -m` (Q-120, T-20261231-12):** thin projelere yazılan `AGENTS.md` tanınmayan `-m` seçeneğini öğretiyordu; metin `--message` oldu, bağlı projeler için `-m` de kabul edilir.
 - **Düzeltme — belgeler kodla eşitlendi (Q-120):** `docs/project-workflow.md` PowerShell yerine Node komutlarını anlatır; çalışma kılavuzundan Keel'in iç filo raporu çıktı; README kurulumu eski sürüme sabit değil; skill'lerde olmayan betik, eski seçenek ve yanlış varsayılanlar düzeltildi.
 - **Ekleme — `help` tamamlandı, belge-komut testi (Q-120):** kuyruğun `claim`/`assign`/`release` komutları ile `session`, `setup`, `chat`, `align`, `attach` ve `committer` komutlarının eksik seçenekleri `help`'te; `tests/doc-commands.test.mjs` belgelerdeki her Keel komutunu `help` ile karşılaştırır.

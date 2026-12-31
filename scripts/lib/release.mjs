@@ -15,9 +15,9 @@ import { staleSummary } from './chat.mjs';
 import { assuranceProblems } from './safety.mjs';
 import { readStrategy, STRATEGIES } from './branch.mjs';
 import { indexIsCurrent } from './index.mjs';
-import { isAgentIdentity } from './committer.mjs';
+import { isAgentApprover } from './committer.mjs';
 import { loadEntries } from './decision.mjs';
-import { binRel, isKeelRoot } from './util.mjs';
+import { binRel, existingRefs, isKeelRoot } from './util.mjs';
 import { coordRoot } from './worktree.mjs';
 
 const git = (root, ...a) => { const r = spawnSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); return r.status === 0 ? r.stdout.trim() : null; };
@@ -50,10 +50,12 @@ const count = (list) => list.reduce((n, k) => ({ ...n, [k]: n[k] + 1 }), { bozan
 
 // Son sürüm etiketinden beri giren işler; `bekleyen` bunların sürüm dalına gitmemiş olanlarıdır.
 export function unreleased(root) {
-  if (git(root, 'rev-parse', '--verify', '--quiet', 'HEAD') === null) return null;
-  const tag = versionTags(root).at(-1)?.tag ?? '';
   const s = STRATEGIES[readStrategy(root).name];
-  const release = s && s.release !== s.work ? [s.release, `origin/${s.release}`].filter((b) => git(root, 'rev-parse', '--verify', '--quiet', b) !== null) : [];
+  const own = s && s.release !== s.work ? [s.release, `origin/${s.release}`] : [];
+  const refs = existingRefs(root, ['HEAD', ...own]);
+  if (!refs.has('HEAD')) return null;
+  const tag = versionTags(root).at(-1)?.tag ?? '';
+  const release = own.filter((b) => refs.has(b));
   const not = (refs) => (refs.length ? ['--not', ...refs] : []);
   // Etiket yoksa taban sürüm dalıdır; o da yoksa bütün geçmiş.
   const raw = git(root, 'log', '--no-merges', '--format=%H%x1f%B%x1e', 'HEAD', ...not(tag ? [`refs/tags/${tag}`] : release), '--', '.') ?? '';
@@ -73,7 +75,7 @@ export function formatUnreleased(u, bin = 'scripts') {
 }
 
 // Kullanıcı onayı her sürüm için ayrıdır; geri alınmış ya da ajan adıyla yazılmış onay sayılmaz.
-export const releaseApproval = (root, tag) => [...new Set([root, coordRoot(root)])].flatMap((r) => loadEntries(r)).find((e) => e.kind === 'onay' && !e.reversed && e.kapsam.includes(`surum/${tag}`) && e.by && !/^(ajan|agent)$/i.test(e.by) && !isAgentIdentity(e.by, '')) ?? null;
+export const releaseApproval = (root, tag) => [...new Set([root, coordRoot(root)])].flatMap((r) => loadEntries(r)).find((e) => e.kind === 'onay' && !e.reversed && e.kapsam.includes(`surum/${tag}`) && e.by && !isAgentApprover(e.by)) ?? null;
 const approvalHint = (root, tag) => `kullanıcıya sor; onaylarsa node ${binRel(root)}/keel.mjs decision add --class kullanici --what "${tag} sürümü" --scope surum/${tag} --approved-by "<ad>"`;
 
 // Kapı açıldıktan sonra atılmış onaysız sürüm etiketleri (elle git tag ve ön sürümler dahil).

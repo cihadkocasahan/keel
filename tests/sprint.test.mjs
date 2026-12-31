@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { copyOf } from './template.mjs';
 import { fileURLToPath } from 'node:url';
 import { sprintGates, sprintNo } from '../scripts/lib/sprint.mjs';
 
@@ -20,11 +21,13 @@ async function withSprint(strategy, gate, fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-sprint-'));
   const root = path.join(tmp, 'p');
   try {
-    const r = node(keelCli, ['init', 'Sprint Proje', '--path', root, '--git', '--branch-strategy', strategy, '--non-interactive', '--no-sdlc'], keel);
-    assert.equal(r.status, 0, out(r));
-    git(root, ['config', 'user.name', 'test']);
-    git(root, ['config', 'user.email', 'test@example.invalid']);
-    git(root, ['config', 'advice.ignoredHook', 'false']);
+    copyOf(strategy, root, (root) => {
+      const r = node(keelCli, ['init', 'Sprint Proje', '--path', root, '--git', '--branch-strategy', strategy, '--non-interactive', '--no-sdlc'], keel);
+      assert.equal(r.status, 0, out(r));
+      git(root, ['config', 'user.name', 'test']);
+      git(root, ['config', 'user.email', 'test@example.invalid']);
+      git(root, ['config', 'advice.ignoredHook', 'false']);
+    });
     const run = (args) => node(path.join(root, '.agents/bin/keel.mjs'), args, root);
     mkdirSync(path.join(root, '.answers'), { recursive: true });
     writeFileSync(path.join(root, '.answers/sprint-001.json'), JSON.stringify({

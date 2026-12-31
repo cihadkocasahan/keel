@@ -26,7 +26,7 @@ import { verifyEvidence } from './project-workflow.mjs';
 import { docGate, isCodePath } from './doc-check.mjs';
 import { GRAPH_PATH, refreshGraph } from './graph.mjs';
 import { loadLedger, openEntries } from './instruction.mjs';
-import { hasTool, detectAgent, readText, slugify, today, toolRel, withProjectLock } from './util.mjs';
+import { existingRefs, hasTool, detectAgent, readText, slugify, today, toolRel, withProjectLock } from './util.mjs';
 import { currentWork, workIds } from './work-unit.mjs';
 import { guardCommitter } from './committer.mjs';
 import { verify } from './verify.mjs';
@@ -59,6 +59,7 @@ export function rebaseLinks(text, to = 'docs') {
   });
 }
 
+const DONE_KEEP = 8;
 // CONTEXT NEXT → handoff NEXT; son iş ve DONE satırı. Sözleşme iki NEXT'in eşit olmasını ister.
 export function updateHandoff(base, message) {
   const ctx = path.join(base, 'CONTEXT.md'), hf = path.join(base, 'docs/handoff.md');
@@ -83,12 +84,17 @@ export function updateHandoff(base, message) {
     }
     if (!/^- \*\*Son iş:\*\*/m.test(hfText)) hfText = hfText.replace(/^(- \*\*Tarih:\*\*.*)$/m, (m) => `${m}\n- **Son iş:** ${oneLine}`);
   }
-  hfText = hfText.replace(/^- \*\*Tarih:\*\*.*$/m, () => `- **Tarih:** ${day}`);
-  hfText = hfText.replace(/^- \*\*Son iş:\*\*.*$/m, () => `- **Son iş:** ${oneLine}`);
+  // İngilizce yazılmış devirde (Date / Last work) de aynı iki satır yenilenir; yoksa devir eski işi gösterir.
+  hfText = hfText.replace(/^- \*\*(Tarih|Date):\*\*.*$/m, (m, ad) => `- **${ad}:** ${day}`);
+  hfText = hfText.replace(/^- \*\*(Son iş|Last work):\*\*.*$/m, (m, ad) => `- **${ad}:** ${oneLine}`);
   const done = block(hfText, 'DONE');
   if (done) {
     const entry = `- ${day} — ${oneLine}`;
     if (!done.body.includes(entry)) hfText = hfText.slice(0, done.end) + entry + '\r\n' + hfText.slice(done.end);
+    // Devir en fazla 30 satırdır: checkpoint'in yazdığı satırların yalnız son 8'i durur, eskisi git geçmişindedir. Elle yazılan satıra dokunulmaz.
+    const now = block(hfText, 'DONE'), lines = now.body.split('\n'), auto = lines.filter((l) => /^- \d{4}-\d{2}-\d{2} — /.test(l));
+    const drop = new Set(auto.slice(0, -DONE_KEEP));
+    if (drop.size) hfText = hfText.slice(0, now.start) + lines.filter((l) => !drop.has(l)).join('\n') + hfText.slice(now.end);
   }
   writeFileSync(hf, hfText);
   return nextBody.trim();
@@ -265,7 +271,7 @@ function resolveTarget(keelRoot, project, cwd) {
 function commitWithModes(target, staged, msgFile, hasHead) {
   if (!hasHead || git(target, ['config', '--type=bool', '--get', 'core.fileMode']).stdout.trim() !== 'false') return null;
   // Süren birleştirmede kısmi commit öbür tarafın dosyalarını düşürür; git'in kendisi reddetsin.
-  if (['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD'].some((x) => git(target, ['rev-parse', '--verify', '--quiet', x]).status === 0)) return null;
+  if (existingRefs(target, ['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD']).size) return null;
   const exec = (args) => new Set(lines(git(target, ['--literal-pathspecs', '-c', 'core.quotePath=false', ...args, '--', ...staged]).stdout).filter((l) => l.startsWith('100755 ')).map((l) => l.split('\t')[1]));
   const before = exec(['ls-tree', '-r', 'HEAD']);
   const gained = [...exec(['ls-files', '-s'])].filter((f) => !before.has(f));
