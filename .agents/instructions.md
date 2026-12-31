@@ -17,7 +17,7 @@
 - **Sonuç:** bağlı projede close biter, open doğru sürümü ve komutu yazar
 - **Kanıt:** tests/harness.test.mjs gerçek kullanım; gerçek bir attached projede KAPAT: TAMAM
 
-## T-20261231-20 · açık
+## T-20261231-20 · bitti
 
 - **Tarih:** 2026-12-31
 - **Söylenen:** v0.64.1'i çıkar
@@ -27,3 +27,5 @@
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** claude-code
 - **Sohbet:** ec210301 · 2026-12-31 19:46
+- **Sonuç:** v0.64.1 hazırlandı, inceleme bulguları düzeltildi; etiket ve kurulum sprint kapanışında
+- **Kanıt:** docs/sprint-025.md; tests/harness.test.mjs

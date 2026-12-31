@@ -452,10 +452,14 @@ describe('upgrade ve attach doğru projeye yazar (bağımsız inceleme)', () => 
 describe('bağlı projede oturum kapanışı ve öneriler (gerçek kullanım)', () => {
   it('motorda duran Keel dosyası kırık sayılmaz, gerçekten olmayan yol sayılır; komutlar keel adıyla önerilir', () => {
     const proj = path.join(tmpRoot, 'real-close'); initGitRepo(proj);
-    writeFileSync(path.join(proj, 'AGENTS.md'), '# Demo\n`skills/keel-akis/SKILL.md` · `.agents/rules/terminology.md` · `.agents/toolbox.json` · `docs/olmayan-dosya.md`\n');
+    writeFileSync(path.join(proj, 'AGENTS.md'), '# Demo\n`skills/keel-akis/SKILL.md` · `.agents/rules/terminology.md` · `.agents/toolbox.json` · `docs/olmayan-dosya.md` · `docs/how-to-update.md` · `scripts/lib/util.mjs`\n');
     assert.equal(runKeel(['attach', proj, '--mode', 'attached', '--no-hooks']).status, 0);
     const doc = runKeel(['doc-check'], { cwd: proj }).stdout;
     assert.match(doc, /docs\/olmayan-dosya\.md/); assert.doesNotMatch(doc, /keel-akis|terminology|toolbox/);
+    // Keel'de aynı adlı dosya olması projenin kendi kırık yolunu gizlemez.
+    assert.match(doc, /docs\/how-to-update\.md/); assert.match(doc, /scripts\/lib\/util\.mjs/);
+    runKeel(['queue', 'add', 'node scripts/keel.mjs verify dene'], { cwd: proj });
+    assert.match(runKeel(['queue', 'list', '--json'], { cwd: proj }).stdout, /node scripts\/keel\.mjs verify dene/);
     const open = runKeel(['open', '--task', 'x'], { cwd: proj }).stdout;
     assert.match(open, /Keel hizası: hizalı/); assert.doesNotMatch(open, /adopt|scripts\/keel\.mjs/);
     const reg = path.join(stateDir, 'registry.json'), r = JSON.parse(readFileSync(reg, 'utf8'));

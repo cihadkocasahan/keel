@@ -20,7 +20,7 @@ Q-130; tek dal
 ## 3. Kapılar
 <!-- @id:GATES @required:true -->
 - `node scripts/keel.mjs verify --strict` → 0 FAIL, 0 WARN
-- `node scripts/keel.mjs linux -- "node --import ./tests/isolate.mjs --test tests/committer.test.mjs tests/update.test.mjs"` → YEŞİL (tam paket 3dac9a6'da yeşil: 474 geçti, 0 düştü)
+- `node scripts/keel.mjs linux -- "node --import ./tests/isolate.mjs --test tests/committer.test.mjs tests/update.test.mjs"` → YEŞİL (tam paket kanıtı sürüm kaydında)
 - `node scripts/keel.mjs release` → onay, kanıt ve numara tamam
 - `gh run list --branch develop` → success
 <!-- @end -->

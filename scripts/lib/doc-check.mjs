@@ -96,7 +96,10 @@ export function brokenRefs(root, files) {
   const stateRoot = stateRootFor(root);
   // Keel'in kendi dosyaları (skills/keel-akis, .agents/rules…) bağlı projede kurulu motordadır; projede aranmaz.
   const managed = stateRoot !== path.resolve(root);
-  const elsewhere = (ref) => managed && (/^\.agents\/(kit|keel)\.lock\.json$/.test(ref) || [stateRoot, ENGINE_ROOT].some((d) => existsSync(path.join(d, ...ref.split('/')))));
+  // Yalnız Keel'in dağıttığı klasörler: projenin kendi docs/ ve scripts/ yolu, Keel'de aynı adlı dosya var diye geçerli sayılmaz.
+  // Eski kurulumdan kalan ADR'ler Keel'in betiklerini de anar.
+  const elsewhere = (ref, rel) => managed && (/^\.agents\/(kit|keel)\.lock\.json$/.test(ref) || existsSync(path.join(stateRoot, ...ref.split('/')))
+    || ((/^(\.agents|skills|templates|teams)\//.test(ref) || (rel.startsWith('docs/adr/') && ref.startsWith('scripts/'))) && existsSync(path.join(ENGINE_ROOT, ...ref.split('/')))));
   const outputs = keelRoot ? schemaOutputs(root) : new Set();
   const checked = new Set();
   const broken = [];
@@ -119,7 +122,7 @@ export function brokenRefs(root, files) {
         const key = `${rel.includes('/') ? rel : path.basename(rel)} -> ${ref}`;
         if (checked.has(key)) continue;
         checked.add(key);
-        if (!existsSync(path.join(root, ...ref.split('/'))) && !elsewhere(ref)) broken.push(key);
+        if (!existsSync(path.join(root, ...ref.split('/'))) && !elsewhere(ref, rel)) broken.push(key);
       }
     }
   }

@@ -8,7 +8,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 ## [0.64.1] - 2026-12-31
 
 - **Düzeltme — bağlı projede oturum kapanır (Q-130, T-20261231-19):** `keel close` ve `doc-check`, projenin andığı ama kurulu Keel'de duran dosyaları (`skills/keel-akis/SKILL.md` gibi) kırık sayıp duruyordu; attached projede durum notunu da yanlış klasörde arıyordu.
-- **Düzeltme — bağlı projede öneriler çalışır (Q-130):** `open` artık "kilit yok, adopt" demez, bağlı sürümü kurulu Keel ile karşılaştırır; önerilen komutlar projede olmayan `scripts/keel.mjs` yerine `keel` diye yazılır.
+- **Düzeltme — bağlı projede öneriler çalışır (Q-130):** `open` artık "kilit yok, adopt" demez, bağlı sürümü kurulu Keel ile karşılaştırır; önerilen komutlar projede olmayan `scripts/keel.mjs` yerine `keel` diye yazılır. Proje daha yeni Keel ile bağlanmışsa bunu söyler.
 
 ## [0.64.0] - 2026-12-31
 
