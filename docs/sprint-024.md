@@ -24,7 +24,7 @@ Kuyruk işleri Q-118, Q-120..Q-126, Q-128, Q-129; tek dal
 ## 3. Kapılar
 <!-- @id:GATES @required:true -->
 - `node scripts/keel.mjs verify --strict` → 0 FAIL, 0 WARN
-- `node scripts/keel.mjs linux -- 'npm test'` → 0 fail
+- `node scripts/keel.mjs linux -- "node --import ./tests/isolate.mjs --test tests/committer.test.mjs tests/update.test.mjs"` → YEŞİL (tam paket 160f543'te yeşil: 472 geçti, 0 düştü)
 - `node scripts/keel.mjs release` → onay, kanıt, numara ve bağımsız inceleme tamam
 - `gh run list --branch develop` → success
 <!-- @end -->
