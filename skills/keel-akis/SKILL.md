@@ -52,7 +52,7 @@ metadata:
 | "Standarda / tek dile uyuyor muyuz", sprint kapanışı bakımı | `uyum-denetimi` |
 | Dile/teknolojiye özgü kod yazma ya da inceleme (Rust, Python, TS/JS, React, HTML/CSS, Go, SQL, shell, PowerShell, Docker) | stack paketi skill'i: open raporundaki Skill: satırı; paket eksikse `keel.mjs packs --add <paket>` ve `keel.mjs upgrade` |
 | Release derlemesi, exe/paket boyutu, sürüm hazırlığı; `conform` `release` bulgusu | `release-boyut` |
-| "Retrospektif", "retrofit", "eksik kaldı mı"; yeni karar eski işi etkiliyor; aşama kapanıyor | İkisi birlikte: konuşma, karar, plan, tasarım ve kod karşılaştırılır; bulunan eksik benzer yerlerin hepsine eklenir, ertelenen kuyruğa yazılır. Oturum tuzakları için `keel.mjs session-retro --last 5`, sonra `docs-sync`. Öbür iş terimleri: `docs/is-akisi-sozlugu.md` (Keel deposu) |
+| "Retrospektif", "retrofit", "eksik kaldı mı"; yeni karar eski işi etkiliyor; aşama kapanıyor | İkisi birlikte: konuşma, karar, plan, tasarım ve kod karşılaştırılır; bulunan eksik benzer yerlerin hepsine eklenir, ertelenen kuyruğa yazılır. Oturum tuzakları için `keel.mjs session-retro --last 5`, sonra `docs-sync`. Öbür iş terimleri: `<keel>/docs/is-akisi-sozlugu.md` (Keel deposu) |
 | `verify` kırmızısının kök nedeni | `audit-triage` |
 | Üretilen artefaktın kalite denetimi | `quality-review` |
 <!-- @profile:full -->

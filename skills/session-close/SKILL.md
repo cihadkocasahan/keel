@@ -39,7 +39,7 @@ metadata:
 7. Geçiş seçenekleri gerekçe ister ve kayıtta görünür: yarım iş `--handoff "<neden>"`, konuşulan karar yoksa `--no-chat "<neden>"`, gönderilmeyecekse `--no-push "<neden>"`. Gerekçeyi kullanıcı adına uydurma.
 8. Gönderme yalnız yerel ağdaki depoya kendiliğinden yapılır. İnternetteki depoya göndermek (`--push <ad>`), sürüm dalına birleştirmek ve etiketlemek "oturumu kapat" isteğinin kapsamında değildir; kullanıcı açıkça isterse yapılır.
 9. İzole oturumda zincir dalı iş dalına birleştirir; çakışırsa durur: ağaçta `git merge <iş dalı>` ile çöz, commit et, `close`ı yeniden çalıştır. Başka ajana devrederken zincir yerine `node scripts/keel.mjs session end --id <kimlik> --to-agent "<ad>" --verification "<komut ve sonuç>" --next "<komut>"` kullan, `--merge` verme; devralan `session start --from-handoff <kimlik>` ile sürer (ADR 0025). Uzak dal modunda (`sessionRemote`) birleştirme dalı teslim eder; iş dalına alma `session merge` ile yapılır (ADR 0026).
-10. İsteğe bağlı: tekrar eden tuzaklar için `node scripts/keel.mjs session-retro --last 5`.
+10. Retrospektif/retrofit: aşama kapanıyor, yeni karar/rule eski işi etkiliyor veya kullanıcı isterse `node scripts/keel.mjs session-retro --last 5` + kaynak karşılaştırması (konuşma dökümü, kararlar, plan, tasarım, kod, testler) yapılır. Bulunan eksik/çelişki/eskime benzer yerlerin hepsine birlikte eklenir; kapsamı büyüten veya eski kararı değiştiren ekleme önce sorulur, ertelenen `node scripts/keel.mjs queue add` ile sıraya yazılır. Tekrarlayan hata varsa kuralı ilgili skill'e aynı adımda yaz. Küçük tek dosyalık düzeltmede atlanabilir.
 <!-- @end -->
 
 ## 4. Çıktılar

@@ -73,6 +73,7 @@ Paket, servis veya harici sistem etkileyen senaryolarda yetkili izole ortamı ve
 2. Karar niteliğinde bir seçim yapıldıysa `docs/adr/NNNN-*.md` ekle (mevcut ADR'lerin biçimiyle).
 3. Biten talimatı ve işi kapat: `node scripts/keel.mjs instruction done <T-…> --result --evidence`, `node scripts/keel.mjs queue done`.
 4. Zinciri çalıştır: `node scripts/keel.mjs close --summary "<biten ve kalan>" --next "<komut>"`. Commit, birleştirme, sohbet özeti ve yerel depoya gönderim bu zincirdedir; `[DUR]` derse eksiği gider, yeniden çalıştır.
+4a. Retrospektif/retrofit (aşama kapanışında ya da yeni karar eski işi etkilediğinde): konuşma, karar, plan, tasarım ve kod karşılaştırılır; bulunan eksik benzer yerlerin hepsine eklenir, ertelenen `node scripts/keel.mjs queue add` ile sıraya yazılır; tekrarlayan hata varsa kuralı ilgili skill'e yaz. Ayrıntı `skills/session-close/SKILL.md` adım 10.
 Sürüm bu adımda çıkmaz: `node scripts/keel.mjs release` önerir, kullanıcı onaylar, `node scripts/keel.mjs sprint close <NNN>` çıkarır.
 **Çıktı:** güncel `CONTEXT.md`, gerekiyorsa yeni ADR, commit.
 **Kapı:** `AGENTS.md` §6 DoD listesi işaretlenmiş.

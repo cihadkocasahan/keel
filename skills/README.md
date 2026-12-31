@@ -69,7 +69,7 @@ Skill ihtiyacı çıkınca önce buraya bak: standart ve hazır örnek için res
 | https://agentskills.io/skill-creation/best-practices | Skill yazımında iyi/kötü örnekler |
 | https://agentskills.io/skill-creation/optimizing-descriptions | `description`'ın tetiklenme güvenilirliği |
 | https://agentskills.io/skill-creation/evaluating-skills | Skill çıktısını ölçen eval döngüsü |
-| https://agentskills.io/skill-creation/using-scripts | `scripts/` dizini, tek seferlik komutlar (uvx/npx/…), ajan dostu betik arayüzü |
+| https://agentskills.io/skill-creation/using-scripts | scripts dizini, tek seferlik komutlar (uvx/npx/…), ajan dostu betik arayüzü |
 | https://agent-plugins.org/specification | Agent Plugins 1.1.0: plugin.json, mcp.json, hooks.json manifestleri |
 | https://github.com/anthropics/skills | Anthropic'in resmî skill deposu |
 | https://github.com/obra/superpowers | Topluluk skill koleksiyonu (MIT) |

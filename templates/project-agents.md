@@ -105,6 +105,7 @@ templates/X.md ────────────────────┘
 - [ ] `CHANGELOG.md` → Unreleased güncel
 - [ ] `docs/handoff.md` son durumu anlatıyor
 - [ ] `node scripts/keel.mjs verify` → 0 FAIL
+- [ ] Retrospektif/retrofit: aşama kapanıyorsa ya da yeni karar eski işi etkiliyorsa tarama yapıldı; bulunan eksik benzer yerlere eklendi, ertelenen `keel.mjs queue`'da (`skills/session-close` adım 10)
 - [ ] `node scripts/keel.mjs doc-check` → kod-doküman drift ve hayali dosya referansı yok (doküman düzeni seçildi: varsayılan `mkdocs` → `node scripts/keel.mjs docs-site init` + `build`)
 - [ ] {{ANS:DONE_CRITERIA}}
 

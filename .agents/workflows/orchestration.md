@@ -104,4 +104,4 @@ Projenin yerel geliştirici bilgilerini, görev yazar veya bakım sorumlusu bilg
 
 ## 9. Yerel trace ve retrospektif (`keel.mjs session-retro`)
 
-Milestone kapanışında veya tekrarlayan hata/kilit görüldüğünde `node scripts/keel.mjs session-retro --run-checks` çalıştırılır. `.agents/logs/sessions.jsonl`, `.agents/sessions.json` ve canlı doğrulama çıktılarından bayat oturum, doğrulamasız kapanış, maskelenen sır (`[gizlendi]`) ve sıcak kapsam noktaları çıkarılıp kalıcı kural, skill veya test iyileştirmesine çevrilir.
+Milestone/aşama kapanışında, yeni karar ya da kural eski işi etkilediğinde, kullanıcı isterken veya tekrarlayan hata/kilit görüldüğünde retrospektif+retrofit yapılır: `node scripts/keel.mjs session-retro --last 5 --run-checks` oturum izlerinden bayat oturum, doğrulamasız kapanış, maskelenen sır (`[gizlendi]`) ve sıcak kapsam noktalarını çıkarır; ayrıca konuşma dökümü, kararlar, plan, tasarım ve kod karşılaştırılıp bulunan eksik benzer yerlerin hepsine eklenir, ertelenen iş `queue add` ile sıraya yazılır. Küçük tek dosyalık düzeltmede atlanabilir.
