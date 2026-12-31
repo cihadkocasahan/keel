@@ -958,7 +958,7 @@ export async function runAttachCli(o) {
     // Yeniden bağlamada kip ve paket korunur; kip yalnız açık --mode ile değişir.
     // Üst klasör bağlıysa onun kipi ve paketi bu projeye geçmez.
     const wsUp = resolveWorkspace(target);
-    const wsPre = wsUp.projectRoot && normPath(wsUp.projectRoot) === normPath(gitTop(target) ?? target) ? wsUp : { mode: '' };
+    const wsPre = wsUp.projectRoot && [target, gitTop(target) ?? target].some((d) => normPath(d) === normPath(wsUp.projectRoot)) ? wsUp : { mode: '' };
     const mode = o.mode && o.mode !== true ? String(o.mode).toLowerCase() : isManagedMode(wsPre.mode) ? wsPre.mode : (userSettings.defaultMode || 'thin');
     const strictHooks = o['strict-hooks'] !== undefined ? !!o['strict-hooks'] : Boolean(userSettings.strictHooks);
     const dryRun = !!o['dry-run'];
@@ -1022,11 +1022,12 @@ export async function upgradeManaged(target, { dryRun = false, allowDirty = fals
   const hookDir = vcs === 'git' ? gitHooksDir(root) : null;
   const ours = !hookDir ? [] : HOOK_NAMES.map((h) => path.join(hookDir, h)).filter((f) => existsSync(f)).map((f) => readText(f)).filter((t) => t.includes(HOOK_MARKER));
   // Bu klasör ilk kez bağlanıyorsa (taze klon) hook'suzluk bir tercih değildir; kurulur.
-  const known = !!entry?.projectRoot && normPath(entry.projectRoot) === normPath(root);
-  const noHooks = known && !ours.length;
-  if (known && from === to && blockOk) {
-    if (ours.every((t) => t.includes(HOOK_REV))) return { ...out, state: 'current' };
-    // Yalnız hook eski: .git/hooks git'e girmez, repo dosyasına ve çalışma ağacına dokunulmaz.
+  // Aynı deponun worktree'si hook klasörünü paylaşır, taze sayılmaz.
+  const fresh = !entry?.projectRoot || (normPath(entry.projectRoot) !== normPath(root) && !(hookDir && existsSync(entry.projectRoot) && normPath(gitHooksDir(entry.projectRoot) ?? '.') === normPath(hookDir)));
+  const noHooks = !fresh && !ours.length;
+  if (entry && from === to && blockOk) {
+    if (!(fresh && hookDir && !ours.length) && ours.every((t) => t.includes(HOOK_REV))) return { ...out, state: 'current' };
+    // Yalnız hook eski ya da taze klonda yok: .git/hooks git'e girmez, repo dosyasına ve çalışma ağacına dokunulmaz.
     const { installed } = installThinHooks(root, { strict: !!card.strictHooks, dryRun });
     return { ...out, state: dryRun ? 'planned' : 'upgraded', written: [], hooks: installed };
   }

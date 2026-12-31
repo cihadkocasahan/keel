@@ -32,7 +32,7 @@ const BOT_RE = /(\[bot\]|@users\.noreply\.github\.com$|@localhost$|@agent\.)/i;
 
 // Onayı veren ajan mı: araç adlarına ek olarak "ajan", "agent", "bot" gibi genel sözcükler de onay sayılmaz.
 // Araç adı sözcük olarak aranır ("claude", "codex-5"); "Claudette", "Devinder", "Ai Tanaka" kişi adıdır.
-const APPROVER_RE = new RegExp(`${AGENT_RE.source}(?!\\p{L})`, 'iu');
+const APPROVER_RE = new RegExp(`${AGENT_RE.source}(?:(?!\\p{L})|code|cli|pro|ai|bot|agent|ide)`, 'iu');
 const GENERIC_RE = /^(?:(?:ajan|agent|bot|asistan|assistant|yapay zek\S*)(?![\p{L}\p{N}])|ai(?:$|[-_ ]?(?:ajan|agent|bot|asistan|assistant|model)|[^\p{L}\p{N}\s]))/iu;
 export const isAgentApprover = (by) => { const n = String(by ?? '').trim(); return BOT_RE.test(n) || APPROVER_RE.test(n) || GENERIC_RE.test(n); };
 

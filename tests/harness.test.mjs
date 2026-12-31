@@ -428,5 +428,18 @@ describe('upgrade ve attach doğru projeye yazar (bağımsız inceleme)', () => 
     spawnSync('git', ['clone', '-q', inner, clone]);
     assert.equal(runKeel(['upgrade', clone]).status, 0);
     assert.ok(existsSync(path.join(clone, '.git/hooks/pre-commit')));
+    assert.equal(spawnSync('git', ['-C', clone, 'status', '--porcelain'], { encoding: 'utf8' }).stdout, '', 'yalnız hook eksikse repo dosyası yazılmaz');
+    const tree = path.join(tmpRoot, 'rev-tree');
+    spawnSync('git', ['-C', inner, 'worktree', 'add', '-q', '-b', 'yan', tree]);
+    assert.match(runKeel(['upgrade', tree]).stdout, /\[güncel\]/);
+  });
+
+  it('git deposu içindeki gitsiz proje yeniden bağlanınca dış depoya yazılmaz', () => {
+    const outer = path.join(tmpRoot, 'rev-outer'), ops = path.join(outer, 'ops');
+    initGitRepo(outer); mkdirSync(ops);
+    const first = JSON.parse(runKeel(['attach', ops, '--pack', 'ops-generic', '--json']).stdout);
+    const again = JSON.parse(runKeel(['attach', '--strict-hooks', ops, '--json'], { cwd: tmpRoot }).stdout);
+    assert.equal(again.id, first.id); assert.equal(again.vcs, 'none'); assert.equal(again.pack, 'ops-generic');
+    assert.ok(!existsSync(path.join(outer, 'keel.json')) && !existsSync(path.join(outer, '.git/hooks/pre-commit')));
   });
 });

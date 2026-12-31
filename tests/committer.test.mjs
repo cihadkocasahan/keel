@@ -44,7 +44,7 @@ function sandbox() {
 
 process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
 test('isAgentApprover: araç ve genel ajan adları onaylayamaz, benzeyen kişi adları onaylar', () => {
-  for (const n of ['claude', 'Claude Opus 5', 'claude-code', 'codex5', 'devin', 'agent', 'AI', 'ai agent', 'AI-assistant', 'ajan (claude)', 'yapay zekâ']) assert.equal(isAgentApprover(n), true, n);
+  for (const n of ['claude', 'Claude Opus 5', 'claude-code', 'codex5', 'devin', 'agent', 'AI', 'ai agent', 'AI-assistant', 'ajan (claude)', 'yapay zekâ', 'ClaudeCode', 'CodexCLI', 'GeminiPro']) assert.equal(isAgentApprover(n), true, n);
   for (const n of ['Ai Tanaka', 'Claudette Martin', 'Devinder Singh', 'kullanici', 'user', 'Aida', "kullanici (sohbet: 'sürüm çık')"]) assert.equal(isAgentApprover(n), false, n);
 });
 
