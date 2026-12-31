@@ -538,9 +538,30 @@
     {
       "no": "023",
       "file": "docs/sprint-023.md",
-      "status": "open",
+      "status": "closed",
       "openedAt": "2026-12-31T04:48:36",
-      "strategy": "develop-master"
+      "strategy": "develop-master",
+      "closedAt": "2026-12-31T05:40:05",
+      "gates": [
+        {
+          "gate": "node scripts/keel.mjs verify --strict",
+          "ok": true
+        },
+        {
+          "gate": "node --test tests/session.test.mjs tests/session-retro.test.mjs",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs linux -- \"node --test tests/session.test.mjs tests/session-retro.test.mjs\"",
+          "ok": true
+        },
+        {
+          "gate": "verify --strict",
+          "ok": true
+        }
+      ],
+      "tag": "v0.63.0",
+      "kanit": "CI: GitHub run 52885971958 yesil (node-only+keel); linux: keel.mjs linux node --test session+session-retro YESIL @6a66713; inceleme: bagimsiz ajan incelemesi merge/handIn kapisi boslugunu buldu, Q-115 ile duzeltildi; yukseltme: gerekmez (adopt.test kapsiyor)"
     }
   ]
 }

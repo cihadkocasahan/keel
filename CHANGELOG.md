@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.63.0] - 2026-12-31
+
 - **Düzeltme — adopt eski AGENTS.md'yi yine tanıyor:** `rewriteOnly` hedefi `kit.mjs`→`keel.mjs` çevrilince `extraOf`'un yol çevirisi eski belge satırlarını yeni hedefe yazıyor, ama `knownLines` yalnız `agents-block.md.tpl` geçmişini tanıyordu; blok geçmişi `.agents/bin/kit.mjs` biçiminde kaldığı için eski satırlar "projeye özgü" sayılıp `AGENTS.md` manual'a düşüyordu. Artık bilinen satırlar `payload/lite/AGENTS.md.tpl` geçmişini de kapsar ve her satırın yol-çevrilmiş varyantı tanınır.
 - **Düzeltme — `payload.lite.rewriteOnly` bayat yol:** kaldırılan `scripts/kit.mjs` shim'ine işaret eden eşleme `.agents/bin/kit.mjs` (artık var olmayan proje yolu) yerine `.agents/bin/keel.mjs`'e çevrildi; eski belge metinlerindeki `scripts/kit.mjs` geçenleri artık var olan komuta düşer. `tests/manifest.test.mjs`'e payload bütünlük testi eklendi: tüm `lite.files`/`seed`/`full` kaynakları, `retired` hedefleri ve `rewriteOnly` hedefleri her test koşusunda doğrulanır (Q-114).
 - **Özellik — `session end` doğrulama kanıtı zorunlu (Q-111):** `session end` artık `--verification "<komut ve sonuç>"` ister; kanıt verilemeyen kapanış `--allow-unverified "<neden>"` ile gerekçelendirilir. Kanıtsız 17 oturumluk geçmiş için `session-retro` önerisi kapıya çevrildi; kapı `end`, `end --merge`, uzak `handIn` ve uzak `session merge` (integrate) yollarının dördünde de çalışır, `close` zinciri zaten kanıt üretir.
