@@ -1127,7 +1127,7 @@
       "id": "Q-119",
       "type": "queue",
       "title": "Release kapisi agent.config.json, plugin.json ve package.json surum uyumunu denetler (v0.63.1 CI kirmizisi)",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
