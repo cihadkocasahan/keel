@@ -176,3 +176,15 @@
 - **Ajan:** devin
 - **Sonuç:** endGuard'a --verification sarti eklendi; end, end --merge ve uzak handIn ucte de kanitsiz kapanisi reddediyor; testler guncellendi
 - **Kanıt:** commit 34c2654; node --test session-worktree+remote+session+retro: 22/22 yesil (retro 3/3 ayri dogrulandi)
+
+## T-20261231-07 · bitti
+
+- **Tarih:** 2026-12-31
+- **Söylenen:** v0.63.0 surum onay kaydi (K-054/K-055) commit'i
+- **Anlaşılan:** Kullanici onayi decisions.md'ye islendi
+- **Plan:** decision add + commit
+- **Bitti ölçütü:** onay kaydi commit'lendi
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin
+- **Sonuç:** K-054/K-055 onay kaydi decisions.md'ye islendi
+- **Kanıt:** f875ba8
