@@ -104,3 +104,27 @@
 - **Sohbet:** 9374ac92 · 2026-12-30 21:31
 - **Sonuç:** Kural beş aracın ortak talimatında ve keel-akis içinde; sözlük eklendi
 - **Kanıt:** ortak kural kaynağı bc51067
+
+## T-20261231-01 · bitti
+
+- **Tarih:** 2026-12-31
+- **Söylenen:** oturum aç; retrospektif/retrofit ile ilgili varsa bak; keel'de geliştirme geri dönüşlerini gözden geçir
+- **Anlaşılan:** Oturum açılışı tamamlandı; retrospektif/retrofit işi ve kayıtlı geri dönüşler taranacak
+- **Plan:** session-retro + lessons/queue/decisions taraması, bulguları raporla
+- **Bitti ölçütü:** Taranan kaynaklar ve bulgular kullanıcıya raporlanır
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin
+- **Sonuç:** session-retro + lessons + talimat + decisions + queue + mem0 REST tarandı; bulgular raporlandı, retrofit kapsamı T-20261231-02 ile kapatıldı
+- **Kanıt:** bu oturum raporu; kalan adaylar (verification kapısı, bayat devirler, CONTEXT boyutu) kuyruğa yazılmadı — kullanıcı kararı bekliyor
+
+## T-20261231-02 · bitti
+
+- **Tarih:** 2026-12-31
+- **Söylenen:** keelin kendisini retrospektif/retrofit açılarından değerlendir; keel geliştirirken bu değerlendirme talimatlarını ekle; ürünlerde de geçerli olsun
+- **Anlaşılan:** Keel geliştirme akışına retrospektif+retrofit değerlendirme adımı eklenecek ve ürünlere de taşınacak
+- **Plan:** lifecycle/session-close/AGENTS.md + payload şablonlarına kural işleme, verify
+- **Bitti ölçütü:** Kural hem keel kökünde hem ürün şablonlarında kayıtlı, verify 0 FAIL
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin
+- **Sonuç:** Retrospektif+retrofit kapanış kapısı lifecycle.md 4a, orchestration.md §9, session-close adım 10, AGENTS.md §6 ve project-agents.md şablonuna işlendi; payload üzerinden ürünlere taşınır
+- **Kanıt:** commit 9f78032, verify 0 FAIL
