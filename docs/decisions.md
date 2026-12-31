@@ -487,3 +487,21 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** v0.63.0 sürümü
 - **Kapsam:** surum/v0.63.0
 - **Onaylayan:** kullanıcı
+
+## 2026-12-31T06:43:11 — v0.63.1 sürümü
+
+<!-- karar:K-056 class:kullanici -->
+- **Tarih:** 2026-12-31T06:43:11
+- **Sınıf:** kullanıcı onayı
+- **Ajan:** devin
+- **Ne:** v0.63.1 sürümü
+- **Kapsam:** surum/v0.63.1
+
+## 2026-12-31T06:43:11 — onay: v0.63.1 sürümü
+
+<!-- onay:K-057 by:kullanici (sohbet: 'gitteki testler geçmediyse düzelt sonra release çıkar') for:K-056 -->
+- **Tarih:** 2026-12-31T06:43:11
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.63.1 sürümü
+- **Kapsam:** surum/v0.63.1
+- **Onaylayan:** kullanici (sohbet: 'gitteki testler geçmediyse düzelt sonra release çıkar')

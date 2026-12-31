@@ -193,7 +193,7 @@ So the same mistake is not made twice, every lesson is written together with its
 
 This writing makes no model call, adds nothing to the chat, spends no token. The opening report states the level.
 
-On Windows, agent hosts spawn hook commands with a visible console, so every hook fire flashed a `cmd` window. When `pythonw` is on PATH, Keel writes hook commands through the `keel-hidden.py` launcher shipped next to `keel.mjs` (in `scripts/` for full projects, in the bin folder for lite): `pythonw` is a GUI-subsystem executable that forwards stdin/stdout and starts `node keel.mjs` with `CREATE_NO_WINDOW`, so hooks run with no window. Without `pythonw` the plain `node keel.mjs …` form is kept; the wrapper always exits 0 so a hook failure can never block a turn.
+On Windows, agent hosts spawn hook commands with a visible console, so every hook fire flashed a `cmd` window. Keel prefers a launcher that needs no runtime install: when `wscript.exe` is available (always on Windows) and the `keel-hidden.js` JScript launcher sits next to `keel.mjs`, hooks run as `wscript ".agents/bin/keel-hidden.js" open --hook` — the launcher is a GUI-subsystem host that forwards stdin/stdout and starts `node keel.mjs` with `CREATE_NO_WINDOW`, so hooks run with no window and no Python needed. If `pythonw` is on PATH instead, the `keel-hidden.py` launcher is used the same way. Without either launcher the plain `node keel.mjs …` form is kept; the wrapper always exits 0 so a hook failure can never block a turn.
 
 Only the agent can write the summary. If new messages arrived after the summary, `close` and release stop: `keel.mjs chat new` shows unprocessed messages, the summary is updated, `keel.mjs chat processed` marks it.
 

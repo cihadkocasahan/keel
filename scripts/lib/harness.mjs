@@ -13,7 +13,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, re
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isKeelRoot, isoLocal, keelVersionAt, normalizeCard, pythonwAvailable, readText, slugify, today, writeAtomic } from './util.mjs';
+import { isKeelRoot, isoLocal, keelVersionAt, normalizeCard, pythonwAvailable, readText, slugify, today, wscriptAvailable, writeAtomic } from './util.mjs';
 import { readLock } from './lock.mjs';
 import { sameContent } from './manifest.mjs';
 
@@ -366,27 +366,32 @@ export function removeThinHooks(projectRoot, { dryRun = false } = {}) {
 }
 
 // ── Ajan hook dosyalarını (.claude/settings.json, .devin/hooks.v1.json) thin biçimine normalize et ──
-// Hedef biçim: Windows + pythonw varsa `pythonw ".agents/keel-hidden.py" <iç komut>` (konsol
-// penceresiz; stdin/stdout iletilir), değilse `keel <iç komut>`. Eski node .agents/bin|scripts
-// keel.mjs biçimleri ve çıplak `keel` hook'ları da aynı hedefe çekilir (idempotent).
-const THIN_HIDDEN_REL = '.agents/keel-hidden.py';
-const isKeelHookCmd = (c) => /\bkeel\b|keel-hidden\.py|keel\.mjs|kit\.mjs/.test(c);
+// Hedef biçim: Windows'ta wscript varsa `wscript ".agents/keel-hidden.js" <iç komut>` (birincil;
+// Python'suz, konsol penceresiz), pythonw varsa `pythonw ".agents/keel-hidden.py" <iç komut>`,
+// hiçbiri yoksa `keel <iç komut>`. Eski node .agents/bin|scripts keel.mjs biçimleri ve çıplak
+// `keel` hook'ları da aynı hedefe çekilir (idempotent).
+const THIN_HIDDEN_JS_REL = '.agents/keel-hidden.js';
+const THIN_HIDDEN_PY_REL = '.agents/keel-hidden.py';
+const isKeelHookCmd = (c) => /\bkeel\b|keel-hidden\.(?:py|js)|keel\.mjs|kit\.mjs/.test(c);
 const AGENT_HOOK_FILES = [['.claude/settings.json', true], ['.codex/hooks.json', true], ['.devin/hooks.v1.json', false]];
 function normalizeAgentHookFiles(projectRoot, { dryRun = false } = {}) {
   const hookFiles = AGENT_HOOK_FILES
     .filter(([rel]) => existsSync(path.join(projectRoot, rel)));
   if (!hookFiles.length) return; // hook dosyası yoksa projeye hiçbir şey yazma (thin/attached sıfır iz)
-  const hiddenOk = pythonwAvailable();
-  if (hiddenOk && !dryRun) {
-    const src = path.join(ENGINE_ROOT, 'scripts', 'keel-hidden.py');
-    const dst = path.join(projectRoot, THIN_HIDDEN_REL);
+  const hiddenKind = wscriptAvailable() ? 'wscript' : pythonwAvailable() ? 'pythonw' : null;
+  if (hiddenKind && !dryRun) {
+    const srcName = hiddenKind === 'wscript' ? 'keel-hidden.js' : 'keel-hidden.py';
+    const dstRel = hiddenKind === 'wscript' ? THIN_HIDDEN_JS_REL : THIN_HIDDEN_PY_REL;
+    const src = path.join(ENGINE_ROOT, 'scripts', srcName);
+    const dst = path.join(projectRoot, dstRel);
     if (existsSync(src) && (!existsSync(dst) || readFileSync(dst).compare(readFileSync(src)) !== 0)) {
       mkdirSync(path.dirname(dst), { recursive: true });
       writeFileSync(dst, readFileSync(src));
     }
   }
-  const target = (inner) => (hiddenOk ? `pythonw "${THIN_HIDDEN_REL}" ${inner}` : `keel ${inner}`);
-  const isChatHook = (c) => /(keel-hidden\.py|keel\.mjs|kit\.mjs)["']?\s+(?:sohbet|chat)\s+hook|\bkeel\s+(?:sohbet|chat)\s+hook/.test(c);
+  const hiddenTarget = hiddenKind === 'wscript' ? `wscript "${THIN_HIDDEN_JS_REL}"` : hiddenKind === 'pythonw' ? `pythonw "${THIN_HIDDEN_PY_REL}"` : null;
+  const target = (inner) => (hiddenTarget ? `${hiddenTarget} ${inner}` : `keel ${inner}`);
+  const isChatHook = (c) => /(keel-hidden\.(?:py|js)|keel\.mjs|kit\.mjs)["']?\s+(?:sohbet|chat)\s+hook|\bkeel\s+(?:sohbet|chat)\s+hook/.test(c);
   const chatOff = !chatHooksEnabled();
   const rewriteHookCmd = (cmd) => {
     const c = String(cmd ?? '');
@@ -395,7 +400,7 @@ function normalizeAgentHookFiles(projectRoot, { dryRun = false } = {}) {
       : null;
     if (inner) return isKeelHookCmd(c) ? target(inner) : c;
     if (!/\.agents[\\/]bin[\\/](keel|kit)\.mjs|scripts[\\/](keel|kit)\.mjs/.test(c)) return c;
-    return c.replace(/node\s+"?(?:\$\{CLAUDE_PROJECT_DIR\}[\\/])?(?:\.agents[\\/]bin|scripts)[\\/](?:keel|kit)\.mjs"?/g, hiddenOk ? `pythonw "${THIN_HIDDEN_REL}"` : 'keel');
+    return c.replace(/node\s+"?(?:\$\{CLAUDE_PROJECT_DIR\}[\\/])?(?:\.agents[\\/]bin|scripts)[\\/](?:keel|kit)\.mjs"?/g, hiddenTarget ?? 'keel');
   };
   for (const [rel, nested] of hookFiles) {
     const hf = path.join(projectRoot, rel);
@@ -416,7 +421,7 @@ function normalizeAgentHookFiles(projectRoot, { dryRun = false } = {}) {
           if (h && typeof h === 'object' && typeof h.command === 'string') {
             if (chatOff && isChatHook(h.command)) continue; // chatHooks=false: sohbet hook'u sökülür
             const nc = rewriteHookCmd(h.command);
-            if (seen.has(nc) && /^(?:keel\s|pythonw\s+"[^"]*keel-hidden\.py")/.test(nc)) continue;
+            if (seen.has(nc) && /^(?:keel\s|(?:pythonw|wscript)\s+"[^"]*keel-hidden\.(?:py|js)")/.test(nc)) continue;
             seen.add(nc);
             nh.push({ ...h, command: nc });
           } else nh.push(h);
@@ -431,7 +436,7 @@ function normalizeAgentHookFiles(projectRoot, { dryRun = false } = {}) {
 
 // ── Ajan hook dosyalarından keel hook kayıtlarını sök (attached sıfır-iz geçişi) ──
 // normalizeAgentHookFiles'ın tersi: command'ı keel'e ait hook entry'leri çıkarılır,
-// kullanıcının kendi hook'larına dokunulmaz. .agents/keel-hidden.py de silinir.
+// kullanıcının kendi hook'larına dokunulmaz. .agents/keel-hidden.py ve .js de silinir.
 function removeAgentKeelHooks(projectRoot, { dryRun = false } = {}) {
   const removed = [];
   for (const [rel, nested] of AGENT_HOOK_FILES) {
@@ -457,10 +462,12 @@ function removeAgentKeelHooks(projectRoot, { dryRun = false } = {}) {
       removed.push(rel);
     }
   }
-  const hiddenPy = path.join(projectRoot, THIN_HIDDEN_REL);
-  if (existsSync(hiddenPy)) {
-    if (!dryRun) rmSync(hiddenPy, { force: true });
-    removed.push(THIN_HIDDEN_REL);
+  for (const rel of [THIN_HIDDEN_JS_REL, THIN_HIDDEN_PY_REL]) {
+    const hidden = path.join(projectRoot, rel);
+    if (existsSync(hidden)) {
+      if (!dryRun) rmSync(hidden, { force: true });
+      removed.push(rel);
+    }
   }
   const agentsDir = path.join(projectRoot, '.agents');
   if (existsSync(agentsDir)) {

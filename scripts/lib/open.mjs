@@ -423,7 +423,15 @@ export async function runOpenCli({ root, task = '', asJson = false, hook = false
       outText = out.join('\n');
     }
     // Devin hook'u bağlamı JSON ile ister; düz metin stdout'u yok sayar.
-    log(hook && env.DEVIN_PROJECT_DIR ? JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: outText } }) : outText);
+    if (hook && env.DEVIN_PROJECT_DIR) {
+      // KEEL_ASCII_OUT (wscript/keel-hidden.js sarmalayıcısı): StdOut.Write
+      // konsol OEM kodlamasıyla yazar; JSON'u \uXXXX kaçışlı saf-ASCII bas.
+      // Kaçışlar yalnız string içeriğinde geçer — JSON geçerliliği korunur.
+      const json = JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: outText } });
+      log(env.KEEL_ASCII_OUT ? json.replace(/[^\x00-\x7F]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`) : json);
+    } else {
+      log(outText);
+    }
   }
   return r.verify.fail && !hook ? 1 : 0;
 }

@@ -7,8 +7,7 @@ import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSyn
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chatLevel, ensureChatHooks, ensureSessionHook, toolSurfaces, TOOLS } from '../scripts/lib/tools.mjs';
-import { pythonwAvailable } from '../scripts/lib/util.mjs';
+import { chatLevel, ensureChatHooks, ensureSessionHook, hiddenHook, toolSurfaces, TOOLS } from '../scripts/lib/tools.mjs';
 import { planUpgrade, upgradeProject } from '../scripts/lib/upgrade.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -42,8 +41,10 @@ test('lite kurulum skill köprülerini ve Claude Code / Codex oturum hook\'unu k
     assert.ok(lstatSync(path.join(root, b)).isSymbolicLink(), b);
     assert.equal(realpathSync(path.join(root, b)), realpathSync(path.join(root, 'skills')));
   }
-  // pythonw varsa hook'lar .agents/bin/keel-hidden.py sarmalayıcısıyla kurulur (konsol flash yok).
-  const openCmd = pythonwAvailable() ? 'pythonw ".agents/bin/keel-hidden.py" open --hook' : 'node .agents/bin/keel.mjs open --hook';
+  // Windows'ta gizli sarmalayıcı varsa (wscript+keel-hidden.js birincil, pythonw+keel-hidden.py yedek)
+  // hook'lar onunla kurulur; konsol flash yok.
+  const h = hiddenHook(root);
+  const openCmd = h ? `${h.cmd} "${h.file}" open --hook` : 'node .agents/bin/keel.mjs open --hook';
   assert.deepEqual(hookCmds(path.join(root, '.claude/settings.json')), [openCmd]);
   assert.deepEqual(hookCmds(path.join(root, '.codex/hooks.json')), [openCmd]);
   const gi = readFileSync(path.join(root, '.gitignore'), 'utf8');
