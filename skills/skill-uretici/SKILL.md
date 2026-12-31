@@ -78,6 +78,7 @@ metadata:
 <!-- @id:SOURCES @required:false -->
 - Anthropic skill-creator ve Agent Skills standardı (SKILL.md frontmatter: name, description)
 - Keel skill şablonu ve şeması
+- Dış kaynak listesi: `skills/README.md` → "Dış kaynaklar" (agentskills.io spec ve skill-creation rehberleri, agent-plugins.org, topluluk depoları)
 <!-- @end -->
 
 ## 8. Referanslar

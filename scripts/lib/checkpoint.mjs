@@ -290,6 +290,9 @@ function commitWithModes(target, staged, msgFile, hasHead) {
 export async function checkpoint(keelRoot, o, log = console.log) {
   const message = String(o.message ?? '');
   const target = resolveTarget(keelRoot, o.project, o.cwd ?? process.cwd());
+  // İnce (thin) projelerde .agents/bin ya da scripts/keel.mjs yoktur; dizin tazeleme
+  // komutu kaynak Keel'den çalıştırılır (satır ~185'teki cli çözümüyle aynı kural).
+  const keelCli = path.join(...(hasTool(target, 'keel.mjs') ? [target, toolRel(target, 'keel.mjs')] : [keelRoot, toolRel(keelRoot, 'keel.mjs') ?? 'scripts/keel.mjs']));
   if (!message.trim()) { log('KULLANIM: --message zorunlu (tek satır İngilizce özet).'); return 2; }
   if (!/^(feat|fix|chore|docs|refactor|test|perf|ci|build|style|revert)(\([^)]+\))?!?:\s+\S/.test(message.trim()))
     log('  UYARI: commit konusu Conventional Commits değil — "type(scope): summary" bekleniyor (skills/checkpoint-commit).');
@@ -398,8 +401,9 @@ export async function checkpoint(keelRoot, o, log = console.log) {
           selected.push('docs/handoffs/' + path.basename(mh));
           log(`  milestone handoff: ${mh}`);
           // Not, dizinde bir satırdır: tazelenmezse az sonraki INDEX kapısı bu commit'i durdurur (Q-017).
-          if (existsSync(path.join(target, 'INDEX.md'))) {
-            const r = spawnSync(process.execPath, [path.join(target, toolRel(target, 'keel.mjs') ?? 'scripts/keel.mjs'), 'index', '--root', target], { cwd: target, encoding: 'utf8' });
+          // İnce (thin) projede INDEX.md tam-kit döneminden kalma bayat artefakttır; yeniden üretilemez, atlanır.
+          if (hasTool(target, 'keel.mjs') && existsSync(path.join(target, 'INDEX.md'))) {
+            const r = spawnSync(process.execPath, [keelCli, 'index', '--root', target], { cwd: target, encoding: 'utf8' });
             if (r.status !== 0) throw fail(`INDEX.md tazelenemedi: ${(r.stderr || r.stdout || '').trim().split('\n').at(-1)}`);
             if (git(target, ['status', '--porcelain', '--', 'INDEX.md']).stdout.trim() && !selected.includes('INDEX.md')) { selected.push('INDEX.md'); log('  INDEX.md tazelendi'); }
           }
@@ -412,8 +416,8 @@ export async function checkpoint(keelRoot, o, log = console.log) {
       // commit'e girer; yoksa bir sonraki index --check ya da CI "bayat" bulur — release-prepare commit'i
       // bunu atlamıştı. İzole oturum dalında INDEX.md yazılmaz (session end --merge tazeler, ADR 0025).
       const INDEX_INPUT = /^(?:\.agents\/VERSION|\.agents\/rules\/skills(?:\.local)?\.rules|templates\/|\.agents\/schemas\/|skills\/|teams\/|docs\/adr\/)/;
-      if (!o.dryRun && !own?.isolated && existsSync(path.join(target, 'INDEX.md')) && selected.some((f) => INDEX_INPUT.test(f))) {
-        const r = spawnSync(process.execPath, [path.join(target, toolRel(target, 'keel.mjs') ?? 'scripts/keel.mjs'), 'index', '--root', target], { cwd: target, encoding: 'utf8' });
+      if (!o.dryRun && !own?.isolated && hasTool(target, 'keel.mjs') && existsSync(path.join(target, 'INDEX.md')) && selected.some((f) => INDEX_INPUT.test(f))) {
+        const r = spawnSync(process.execPath, [keelCli, 'index', '--root', target], { cwd: target, encoding: 'utf8' });
         if (r.status !== 0) throw fail(`INDEX.md tazelenemedi: ${(r.stderr || r.stdout || '').trim().split('\n').at(-1)}`);
         if (git(target, ['status', '--porcelain', '--', 'INDEX.md']).stdout.trim() && !selected.includes('INDEX.md')) { selected.push('INDEX.md'); log('  INDEX.md tazelendi'); }
       } else if (o.dryRun && selected.some((f) => INDEX_INPUT.test(f)) && existsSync(path.join(target, 'INDEX.md')) && !own?.isolated) {

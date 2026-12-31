@@ -140,10 +140,12 @@ function keelHistoryHas(keelRoot, rel) {
   return r.status === 0 && r.stdout.trim().length > 0;
 }
 
-// Yönetilen blok şablonunun Git geçmişindeki tüm sürümleri.
+// Yönetilen blok şablonunun ve ondan önce tüm AGENTS.md'yi üreten şablonun Git geçmişindeki sürümleri.
+// AGENTS.md.tpl, blok düzenine geçilmeden önceki tam metni taşır; oralardaki eski satırlar da "keel yazdı" sayılmalı.
 function blockHistory(keelRoot) {
-  const src = 'payload/lite/agents-block.md.tpl';
-  return gitVersions(keelRoot, src).map((b) => b.toString('utf8'));
+  return ['payload/lite/agents-block.md.tpl', 'payload/lite/AGENTS.md.tpl']
+    .flatMap((src) => gitVersions(keelRoot, src))
+    .map((b) => b.toString('utf8'));
 }
 
 const HEADING = /^## /;
@@ -189,10 +191,13 @@ const stackBlock = (stack) => {
   return stackLines.length ? ['', 'Stack doğrulaması:', '', '```powershell', ...stackLines, '```'] : [];
 };
 
-// Keel’in yazdığı satır: bugünkü blok ya da bloğun geçmişteki herhangi bir sürümü (metin değişince eski proje elle değişmiş sayılmaz).
-function knownLines(block, history) {
+// Keel’in yazdığı satır: bugünkü blok ya da şablonların geçmişteki herhangi bir sürümü (metin değişince eski
+// proje elle değişmiş sayılmaz). Her satırın yol-çevrilmiş hali de eklenir: eski belgelerdeki keel yolu
+// (ör. scripts/kit.mjs) rewriteOnly hedefi dönemin proje yoluna (kit.mjs ya da keel.mjs) çevrilir.
+function knownLines(block, history, rewrites = []) {
   const norm = (l) => l.replace(/\s+/g, ' ').trim();
-  return new Set([block, ...history].flatMap((b) => String(b).split(/\r?\n/)).map(norm));
+  const lines = [block, ...history].flatMap((b) => String(b).split(/\r?\n/));
+  return new Set(lines.flatMap((l) => [norm(l), norm(rewritePaths(l, rewrites))]));
 }
 
 function extraOf(removed, rewrites, known) {
@@ -220,7 +225,7 @@ function convertLegacyAgents(text, block, rewrites, history, parts) {
   const coreSet = new Set(coreIdx);
 
   const { stack, removed } = keelSectionScan(parts, keelIdx);
-  const extra = extraOf(removed, rewrites, knownLines(block, history));
+  const extra = extraOf(removed, rewrites, knownLines(block, history, rewrites));
 
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const out = [];
@@ -250,7 +255,7 @@ export function convertAgents(text, block, rewrites = [], history = []) {
   }
 
   const { stack, removed } = keelSectionScan(parts, idx);
-  const known = knownLines(block, history);
+  const known = knownLines(block, history, rewrites);
   const extra = extraOf(removed, rewrites, known);
 
   const first = Math.min(...idx);

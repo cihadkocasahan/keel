@@ -2,6 +2,17 @@
   "schema": 1,
   "taramalar": [
     {
+      "surum": "0.63.0",
+      "tarih": "2026-12-31",
+      "sonuc": "v0.63.0 oncesi standart taramasi: skills ve plugin manifestleri 1.1.0'da, MCP spec guncel, agents.md rakipleri — yeni kirilma yok; capability ekosistemi guncel",
+      "kaynaklar": [
+        "https://agentskills.io/specification",
+        "https://agent-plugins.org/specification",
+        "https://modelcontextprotocol.io/specification",
+        "https://agents.md"
+      ]
+    },
+    {
       "surum": "0.62.0",
       "tarih": "2026-12-29",
       "sonuc": "0.62.0 yalnız keel setup'a PowerShell execution policy denetimi ekler; ekosistem standartlarında bu sürümü etkileyen değişiklik yok, ek özellik gerekmedi.",

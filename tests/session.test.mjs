@@ -56,7 +56,8 @@ test('heartbeat, end ile devir, show ve tek seferlik devralma', () => withTemp((
   const id = idOf(session(root, 'start', '--agent=a', '--scope=src'));
   assert.equal(session(root, 'heartbeat', `--id=${id}`, '--stage=verify').status, 0);
   assert.notEqual(session(root, 'end', `--id=${id}`, '--to-agent=b').status, 0, 'devirde özet ve sonraki adım zorunlu');
-  const end = session(root, 'end', `--id=${id}`, '--summary=API eklendi', '--next=e2e koş', '--to-agent=b');
+  assert.notEqual(session(root, 'end', `--id=${id}`, '--summary=x', '--next=y').status, 0, 'verification kanıtı zorunlu');
+  const end = session(root, 'end', `--id=${id}`, '--summary=API eklendi', '--next=e2e koş', '--to-agent=b', '--verification=verify → 0 FAIL');
   assert.equal(end.status, 0, end.stderr);
   const log = readFileSync(path.join(root, '.agents/logs/sessions.jsonl'), 'utf8').trim().split(/\r?\n/);
   assert.equal(JSON.parse(log[0]).id, id);
@@ -151,7 +152,7 @@ test('Q-009: end yanıtsız soruda uyarır, release --to mesajları devreder', (
   const b = idOf(session(root, 'start', '--agent=b', '--scope=docs'));
   session(root, 'ask', `--id=${b}`, `--to=${a}`, 'devam edeyim mi?');
 
-  const end = session(root, 'end', `--id=${a}`, '--summary=bitti', '--next=yok');
+  const end = session(root, 'end', `--id=${a}`, '--summary=bitti', '--next=yok', '--verification=verify → 0 FAIL');
   assert.equal(end.status, 0, end.stderr);
   assert.match(end.stdout, /\[UYARI\] 1 yan.ts.z soru/);
 

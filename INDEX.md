@@ -1,6 +1,6 @@
 # INDEX — Keel
 
-> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.62.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.63.0` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/keel.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -75,11 +75,12 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `upgrade-onarim` | Keel yükseltmesinden (upgrade/adopt) sonra kalanları çözer: [manual] satırları ve arşivdeki eski sürümle birle… | 7 |
 | `uyum-denetimi` | Projenin (ya da Keel'in) Keel standartlarına ve tek komut diline uyumunu denetler: talimatlarda kalan .ps1 kom… | 7 |
 
-### 3.2 Üretilen yetenekler (37)
+### 3.2 Üretilen yetenekler (39)
 
 | Skill | Ne zaman / ne yapar (ilk 110) | Blok |
 |---|---|---:|
 | `api-tasarimi` | REST/GraphQL uçları, modül sınırları, tip kontratları veya ön yüz-arka yüz sınırı tasarlanırken kullanılır; ya… | 8 |
+| `arayuz-metni` | Arayüz, tanıtım sayfası, e-posta ve bildirim metnini yazar ya da ayıklar: gereksiz açıklama, küçümseyen anlatı… | 9 |
 | `coding-work-plan` | Bir kodlama hedefini doğrulanabilir dilimlere böler: kapsam sınırı, bağımlılık sırası, risk, dosya dokunuşu ve… | 8 |
 | `css-core` | CSS yazar ve inceler: tasarım değişkenleri, mobil önce düzen (flex/grid), özgüllüğü düşük seçiciler, erişilebi… | 6 |
 | `docker-core` | Dockerfile ve Docker Compose yazar ve inceler: çok aşamalı derleme, sabit sürümlü taban imaj, katman önbelleği… | 6 |
@@ -106,6 +107,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `rust-db` | sqlx ile PostgreSQL erişimini kurar: migration, transaction sınırı, bağlantı havuzu, N+1 önleme. Veritabanı iş… | 8 |
 | `rust-pro-coder` | Rust'un tüm yüzeyini (ownership/lifetime, trait sistemi, async, unsafe/FFI, makrolar, performans, API/semver, … | 8 |
 | `rust-testing` | Rust test katmanını kurar: birim, entegrasyon, özellik tabanlı testler ve DB fixture'ları. Yeni davranış test … | 8 |
+| `saas-urun-akislari` | Çok müşterili bir hizmetin (SaaS) müşteri paneli ve yönetim paneli akışlarını eksiksiz kurar: roller, liste sü… | 9 |
 | `shell-bash` | Bash/POSIX kabuk betiği yazar ve inceler: set -euo pipefail, tırnaklanmış değişkenler, güvenli geçici dosya, t… | 6 |
 | `sistem-analiz` | Bilinmeyen bir ajan/sistem mimarisini eksen bazında analiz eder — statik topoloji, dinamik akış, sözleşme, güv… | 0 |
 | `sistematik-hata-ayiklama` | Herhangi bir hata, test kırılması veya beklenmeyen davranışla karşılaşıldığında, çözüm önermeden ÖNCE kullanıl… | 8 |
@@ -296,9 +298,12 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/handoffs/2026-12-28-sprint-020-231614028-492cfa00.md` | Milestone Handoff — sprint-020 |
 | `docs/handoffs/2026-12-29-sprint-021-012937427-715d0f58.md` | Milestone Handoff — sprint-021 |
 | `docs/handoffs/2026-12-29-sprint-022-020841743-c30c2291.md` | Milestone Handoff — sprint-022 |
+| `docs/handoffs/2026-12-31-context-arsivi.md` | CONTEXT arşivi — 2026-12-31 |
+| `docs/handoffs/2026-12-31-sprint-023-054006903-904309cb.md` | Milestone Handoff — sprint-023 |
 | `docs/harness-runtime.md` | Keel Harness Runtime |
 | `docs/how-to-update.md` | Documentation Update Guide |
 | `docs/index.md` | Keel — Documentation |
+| `docs/is-akisi-sozlugu.md` | İş akışı sözlüğü |
 | `docs/project-workflow.md` | Project team and acceptance evidence |
 | `docs/sprint-001.md` | Sprint — SPR-001 · Her commit hangi oturumun ve işin olduğunu taşır; yarım kalan ve sahipsiz iş `open` açılışında görünür ve karar ister. |
 | `docs/sprint-002.md` | Sprint — SPR-002 · Çalışma modu ve onay gerekip gerekmediği Keel'de kuralla belirlenir; verilen onay kayda girer ve tekrar sorulmaz. |
@@ -322,6 +327,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/sprint-020.md` | Sprint — SPR-020 · v0.60.1 yamalı sürüm: checkpoint INDEX kapısının sürüm girdilerinde INDEX.md'yi tazelemesi, ADR/sohbet özetlerindeki eski yol referanslarının onarımı develop üzerinden master'a çıkar. |
 | `docs/sprint-021.md` | Sprint — SPR-021 · v0.61.0 ara sürüm: Agent Plugins 1.1.0 uyumluluğu + kalıcı denetim, secrets taramasının iç içe projelere genişlemesi, CLI karşılama logosu ve biriken test/ledger borçlarının kapanışı. |
 | `docs/sprint-022.md` | Sprint — SPR-022 · v0.62.0 ara sürüm: keel setup'a PowerShell execution policy denetimi (npm shim/keel.ps1 sorunu) ve RemoteSigned öneri/uygulama akışı. |
+| `docs/sprint-023.md` | Sprint — SPR-023 · v0.63.0 ara sürüm: session end doğrulama kanıtı kapısı (4 yol), retrospektif+retrofit kapanış kuralı, payload/skill güncellemeleri. |
 | `docs/working-guide.md` | Working Guide — from session open to close |
 | `research/2026-11-16-ekip-tasarimi.md` | Ekip Tasarımı — Çok Ajanlı Organizasyon Desenleri |
 | `research/2026-11-16-forge-alternatifleri.md` | Forge Alternatifleri — Şablon ve Ajan Keel'i Taraması |
@@ -366,4 +372,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 63 · Ekip: 3 · Script: 73 · Doküman: 125
+- Şablon: 17 · Şema: 16 · Skill: 65 · Ekip: 3 · Script: 73 · Doküman: 129

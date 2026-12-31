@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 105,
+  "queueLastId": 116,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1033,6 +1033,83 @@
       "path": ".agents/archive/v0.62.0/items.md"
     },
     {
+      "id": "Q-106",
+      "type": "queue",
+      "title": "Arayüz metni ve SaaS skill'lerini commit et",
+      "status": "done",
+      "path": ".agents/archive/v0.63.0/items.md"
+    },
+    {
+      "id": "Q-107",
+      "type": "queue",
+      "title": "Hesap silme kuralını commit et",
+      "status": "done",
+      "path": ".agents/archive/v0.63.0/items.md"
+    },
+    {
+      "id": "Q-108",
+      "type": "queue",
+      "title": "arayuz-metni: altyapı teknolojisi adı kuralı",
+      "status": "done",
+      "path": ".agents/archive/v0.63.0/items.md"
+    },
+    {
+      "id": "Q-109",
+      "type": "queue",
+      "title": "arayuz-metni: terim tutarlılığı maddesi",
+      "status": "done",
+      "path": ".agents/archive/v0.63.0/items.md"
+    },
+    {
+      "id": "Q-110",
+      "type": "queue",
+      "title": "Retrospektif ve retrofit yönlendirmesi, iş akışı sözlüğü",
+      "status": "done",
+      "path": ".agents/archive/v0.63.0/items.md"
+    },
+    {
+      "id": "Q-111",
+      "type": "queue",
+      "title": "session end --verification kanitini zorunlu/kapiya bagla (session-retro onerisi, 17 dogrulamasiz kapanis)",
+      "status": "done",
+      "path": ".agents/archive/v0.63.0/items.md"
+    },
+    {
+      "id": "Q-112",
+      "type": "queue",
+      "title": "5 acik devir (antigravity 1, devin 4) bayat mi — devralinmayanlari kapat",
+      "status": "done",
+      "path": ".agents/archive/v0.63.0/items.md"
+    },
+    {
+      "id": "Q-113",
+      "type": "queue",
+      "title": "CONTEXT.md 16.3KB > 16KB siniri — biten is kayitlarini docs/handoffs'a tasi",
+      "status": "done",
+      "path": ".agents/archive/v0.63.0/items.md"
+    },
+    {
+      "id": "Q-114",
+      "type": "queue",
+      "title": "Klasor reorganizasyonu yol-kaymasi denetimi: keel + local setup'ta eski/yeni path referanslari, eksik dosya, preventive test",
+      "status": "done",
+      "path": ".agents/archive/v0.63.0/items.md"
+    },
+    {
+      "id": "Q-115",
+      "type": "queue",
+      "title": "session end --merge ve uzak handIn yolunda --verification kapisi (Q-111 tamamlayicisi)",
+      "status": "done",
+      "path": ".agents/archive/v0.63.0/items.md"
+    },
+    {
+      "id": "Q-116",
+      "type": "queue",
+      "title": "Windows hook'larinda cmd/ps1/exe konsol flasi yok — devin.exe 'cmd /c start' kalibini ve diger hostlarda gorunur pencere uretimini kaldir (Q-090 devami)",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
       "id": "SPEC-086-agent-roles",
       "type": "spec",
       "title": "Spec — Q-086 rol bazli alt ajan stilleri: .agents/roles sozlesmeleri, agent new --role, coklu runtime ajan dosyasi, board ve version komutlari",
@@ -1192,6 +1269,13 @@
       "title": "SPR-022 · v0.62.0 ara sürüm: keel setup'a PowerShell execution policy denetimi (npm shim/keel.ps1 sorunu) ve RemoteSigned öneri/uygulama akışı.",
       "status": "closed",
       "path": "docs/sprint-022.md"
+    },
+    {
+      "id": "SPR-023",
+      "type": "sprint",
+      "title": "SPR-023 · v0.63.0 ara sürüm: session end doğrulama kanıtı kapısı (4 yol), retrospektif+retrofit kapanış kuralı, payload/skill güncellemeleri.",
+      "status": "closed",
+      "path": "docs/sprint-023.md"
     }
   ],
   "edges": [
@@ -2693,6 +2777,56 @@
     {
       "from": "SPR-022",
       "to": "Q-105",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-023",
+      "to": "ADR-0041",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-023",
+      "to": "Q-111",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-023",
+      "to": "Q-111",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-023",
+      "to": "Q-112",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-023",
+      "to": "Q-113",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-023",
+      "to": "Q-113",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-023",
+      "to": "Q-114",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-023",
+      "to": "Q-114",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-023",
+      "to": "Q-115",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-023",
+      "to": "Q-115",
       "kind": "scope"
     }
   ]

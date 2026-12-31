@@ -162,6 +162,7 @@ README.tr.md           Türkçe README (README.md İngilizce kanoniktir)
 - [ ] `agent.config.json` güncel (Keel sürümü + şablon listesi)
 - [ ] Oturum açılışı `session-bootstrap` + `session-openup`, kapanışı `skills/session-close/SKILL.md` ile yapıldı (CONTEXT + handoff + CHANGELOG)
 - [ ] Yeni klasör/dosya `AGENTS.md` §4 haritasına eklendi
+- [ ] Retrospektif/retrofit tarandı (aşama kapanışı ya da eskiyi etkileyen karar); eksik benzer yerlere eklendi, ertelenen `queue`'da
 - [ ] Commit mesajı İngilizce, tek satır özet + gövdede "why"
 
 ## 7. Dur ve sor

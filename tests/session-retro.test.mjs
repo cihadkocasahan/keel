@@ -20,7 +20,7 @@ function fixture(root) {
   const a = id(['start', '--agent=a', '--scope=src']);
   const b = id(['start', '--agent=b', '--scope=docs', '--stage=verify']);
   const c = id(['start', '--agent=c', '--scope=src/x', '--force']);
-  cli('session', 'end', `--id=${a}`, '--summary=drift hatası token=gizli1', '--next=devam', '--to-agent=b', `--path=${root}`);
+  cli('session', 'end', `--id=${a}`, '--summary=drift hatası token=gizli1', '--next=devam', '--to-agent=b', '--allow-unverified=test fixture', `--path=${root}`);
   cli('session', 'end', `--id=${b}`, '--summary=ok', '--verification=verify 0', `--path=${root}`);
   cli('session', 'release', `--id=${c}`, `--path=${root}`);
   id(['start', '--agent=d', '--scope=src']);

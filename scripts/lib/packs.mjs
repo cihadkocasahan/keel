@@ -10,7 +10,7 @@ import { projectProfile } from './profile.mjs';
 import { cardFileFor } from './harness.mjs';
 
 // Sıra: rapor ve künye bu sırayı izler. base her projede vardır (doküman ve yapılandırma her projede var).
-export const PACKS = ['base', 'rust', 'ts', 'js', 'react', 'web', 'webtest', 'py', 'go', 'flutter', 'kotlin', 'swift', 'sql', 'shell', 'powershell', 'docker'];
+export const PACKS = ['base', 'rust', 'ts', 'js', 'react', 'web', 'webtest', 'saas', 'py', 'go', 'flutter', 'kotlin', 'swift', 'sql', 'shell', 'powershell', 'docker'];
 // --stack değerinin doğrudan getirdiği paket (boş klasörde init: dosya yokken de seçilsin).
 const STACK_PACK = { rust: 'rust', ts: 'ts', py: 'py', go: 'go', flutter: 'flutter' };
 const SKIP = new Set(['.git', 'node_modules', 'target', 'dist', 'build', 'out', 'site', '.venv', 'venv', '__pycache__', 'bin', 'obj',

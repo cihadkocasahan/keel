@@ -17,6 +17,7 @@ import path from 'node:path';
 import { readText } from './util.mjs';
 import { normalizeCard } from './card.mjs';
 import { adrIndexState } from './adr.mjs';
+import { stateRootFor } from './harness.mjs';
 
 const isFile = (p) => { try { return statSync(p).isFile(); } catch { return false; } };
 const lines = (s) => String(s).split(/\r\n|\n|\r/);
@@ -47,7 +48,9 @@ export function docFiles(root) {
     entries.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
     for (const e of entries) {
       const rel = `${dirRel}/${e.name}`;
-      if (e.isDirectory()) { if (rel !== 'docs/handoffs') walk(rel); }
+      // node_modules belgeleri taranmaz: alt projelerin (slidev vb.) bağımlılık
+      // README'leri binlerce hayali ref üretir; .md olmayan dizinler zaten elenir.
+      if (e.isDirectory()) { if (rel !== 'docs/handoffs' && e.name !== 'node_modules' && !e.name.startsWith('.')) walk(rel); }
       else if (e.name.toLowerCase().endsWith('.md')) out.push(rel);
     }
   };
@@ -75,6 +78,9 @@ const isRuntime = (ref, runtime) => runtime.some((p) => ref === p || ref === p.r
 export function brokenRefs(root, files) {
   const keelRoot = isKeelRoot(root);
   const runtime = runtimePaths(root);
+  // İnce/bağlı projede .agents durumu proje kökünde değil workspace stateRoot'tadır
+  // (ör. AGENTS.md -> .agents/project-workflow.json); orada varsa kırık sayılmaz.
+  const stateRoot = stateRootFor(root);
   const checked = new Set();
   const broken = [];
   for (const rel of files) {
@@ -94,7 +100,7 @@ export function brokenRefs(root, files) {
         const key = `${rel.includes('/') ? rel : path.basename(rel)} -> ${ref}`;
         if (checked.has(key)) continue;
         checked.add(key);
-        if (!existsSync(path.join(root, ...ref.split('/')))) broken.push(key);
+        if (!existsSync(path.join(root, ...ref.split('/'))) && (stateRoot === path.resolve(root) || !existsSync(path.join(stateRoot, ...ref.split('/'))))) broken.push(key);
       }
     }
   }
