@@ -543,3 +543,21 @@ Keşif görüşmesinin ve çalışma zamanı karar/onaylarının kaydı. Keşif 
 - **Ne:** v0.64.0 sürümü
 - **Kapsam:** surum/v0.64.0
 - **Onaylayan:** kullanici (sohbet: 'git testinden geçecekse gönder kur yenile merge et sürüm çık ne gerekirse yap')
+
+## 2026-12-31T19:45:57 — v0.64.1 sürümü
+
+<!-- karar:K-062 class:kullanici -->
+- **Tarih:** 2026-12-31T19:45:57
+- **Sınıf:** kullanıcı onayı
+- **Ajan:** claude-code
+- **Ne:** v0.64.1 sürümü
+- **Kapsam:** surum/v0.64.1
+
+## 2026-12-31T19:45:57 — onay: v0.64.1 sürümü
+
+<!-- onay:K-063 by:kullanici (sohbet: 'v0.64.1'i çıkar') for:K-062 -->
+- **Tarih:** 2026-12-31T19:45:57
+- **Sınıf:** kullanıcı onayı
+- **Ne:** v0.64.1 sürümü
+- **Kapsam:** surum/v0.64.1
+- **Onaylayan:** kullanici (sohbet: 'v0.64.1'i çıkar')

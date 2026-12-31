@@ -501,6 +501,15 @@ if (!['install', 'uninstall'].includes(cmd) && !(cmd === 'toolbox' && takesPaylo
   if (odd) console.error(`[keel] ${cmd}: tanınmayan seçenek, yok sayıldı: ${odd}  (geçerliler: help ${cmd})`);
 }
 const at = opts.root ?? opts.path;
+// Bağlı projede scripts/keel.mjs yoktur: önerilen komutlar kurulu `keel` adıyla yazılır.
+// JSON çıktısı veridir, dokunulmaz.
+if (!opts.json) {
+  const place = [at, cmd === 'checkpoint' ? opts.project : ''].find((x) => typeof x === 'string' && x) ?? (cmd === 'hook' ? process.cwd() : defaultRoot);
+  if (isManagedMode(resolveWorkspace(path.resolve(place)).mode)) for (const k of ['log', 'error']) {
+    const write = console[k].bind(console);
+    console[k] = (...a) => write(...a.map((x) => (typeof x === 'string' ? x.replace(/\bnode (?:scripts|\.agents\/bin|<bin>)\/keel\.mjs\b/g, 'keel').replace(/(?<![\w/.\\-])keel\.mjs (?=[a-z<])/g, 'keel ') : x)));
+  }
+}
 const done = bind(typeof at === 'string' ? path.resolve(at) : defaultRoot, cmd, opts);
 const rc = await fn(opts);
 done(rc);

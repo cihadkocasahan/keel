@@ -594,6 +594,38 @@
       ],
       "tag": "v0.64.0",
       "kanit": "CI: GitHub 52985305234 yesil (160f543, iki is); linux: yerel konteyner tam paket yesil (160f543); yükseltme: 16 bagli proje 0.63.1 -> 0.64.0, verify sonuclari ayni, hook PATH eksikken de calisti; inceleme: bagimsiz alt ajan uc tur, engel yok, onemli bulgular (upgrade yanlis proje, geri cekme, attach kipi, vcs=none) duzeltildi ve yeniden denendi; son worktree kaydi duzeltmesi (160f543) ayrica incelenmedi, testi var"
+    },
+    {
+      "no": "025",
+      "file": "docs/sprint-025.md",
+      "status": "closed",
+      "openedAt": "2026-12-31T19:46:04",
+      "strategy": "develop-master",
+      "closedAt": "2026-12-31T20:04:51",
+      "gates": [
+        {
+          "gate": "node scripts/keel.mjs verify --strict",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs linux -- \"node --import ./tests/isolate.mjs --test tests/committer.test.mjs tests/update.test.mjs\"",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs release",
+          "ok": true
+        },
+        {
+          "gate": "gh run list --branch develop",
+          "ok": true
+        },
+        {
+          "gate": "verify --strict",
+          "ok": true
+        }
+      ],
+      "tag": "v0.64.1",
+      "kanit": "CI: GitHub 53003903281 yesil (1ebefc4, iki is); linux: yerel konteyner tam paket yesil (1ebefc4, 474 gecti); yükseltme: Suzek V2 uzerinde keel close sonuna kadar kostu, 0.64.0 yukseltmesi 16 projede denendi; inceleme: bagimsiz alt ajan iki tur, engel yok, bes bulgu duzeltildi ve yeniden denendi"
     }
   ]
 }

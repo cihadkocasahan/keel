@@ -331,10 +331,11 @@ function gitHooksDir(projectRoot) {
   return path.isAbsolute(raw) ? raw : path.resolve(projectRoot, raw);
 }
 
-// Aynı deponun iki çalışma ağacı mı (ana klasör ve worktree)? Hook klasörünü paylaşırlar.
+// Aynı deponun iki çalışma ağacı mı (ana klasör ve worktree)? Git klasörünü paylaşırlar; hook klasörü ortak ayarla başka depolarla da aynı olabilir.
 function sameRepo(a, b) {
   if (!a || !b || !existsSync(a) || !existsSync(b)) return false;
-  const [x, y] = [gitHooksDir(a), gitHooksDir(b)];
+  const common = (d) => { const r = spawnSync('git', ['-C', d, 'rev-parse', '--git-common-dir'], { encoding: 'utf8', windowsHide: true }); return r.status === 0 && r.stdout.trim() ? path.resolve(d, r.stdout.trim()) : ''; };
+  const [x, y] = [common(a), common(b)];
   return !!x && !!y && normPath(x) === normPath(y);
 }
 

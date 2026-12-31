@@ -11,7 +11,7 @@
 // Zincirin YAPMADIKLARI: sürüm dalına (master) birleştirme, etiket, uzaktaki (GitHub vb.) depoya gönderme, force-push.
 // Sürüm `sprint close` ya da `checkpoint --milestone` işidir; uzak depo yalnız --push ile ya da künyede `kapat.push` ile.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { closeProblems, readStamp, writeStamp } from './step.mjs';
 import { checkpoint } from './checkpoint.mjs';
@@ -23,7 +23,7 @@ import { binRel, detectAgent, isoLocal } from './util.mjs';
 import { runVerifyCli } from './verify.mjs';
 import { coordRoot, currentBranch, samePath } from './worktree.mjs';
 import { workPath } from './workspace.mjs';
-import { cardFor } from './harness.mjs';
+import { cardFor, docsRootFor, ENGINE_ROOT } from './harness.mjs';
 
 export const LINKS = ['denetim', 'talimat', 'is-commit', 'birlestir', 'sohbet', 'durum', 'durum-commit', 'gonder'];
 const STATE_FILE = /^(CONTEXT\.md|CHANGELOG\.md|INDEX\.md|docs\/(handoff\.md|decisions\.md|handoffs\/.*|chats\/.*|sohbet\/.*)|\.agents\/(instructions|talimatlar|queue|lessons|dersler)\.md|\.agents\/(archive|arsiv)\/.*|\.agents\/(graph|toolbox|capabilities)\.json)$/;
@@ -140,13 +140,16 @@ export async function closeSession(rootIn, o = {}, log = console.log) {
   const since = st.since;
   const worked = base && (since ? git(root, 'log', '-1', `--since=${since}`, '--format=%h', '--', '.').out : '') !== '';
   const touched = dirty(root);
-  const stale = ['CONTEXT.md', 'docs/handoff.md'].filter((f) => existsSync(path.join(root, f)) && !touched.includes(f) && !(since && git(root, 'log', '-1', `--since=${since}`, '--format=%h', '--', f).out));
+  // attached projede durum dosyaları depo dışındaki state klasöründedir: git yerine dosyanın yazıldığı an sorulur.
+  const noteRoot = docsRootFor(root), outside = !samePath(noteRoot, root);
+  const freshOutside = (f) => !since || statSync(path.join(noteRoot, f)).mtimeMs >= Date.parse(since);
+  const stale = ['CONTEXT.md', 'docs/handoff.md'].filter((f) => outside ? existsSync(path.join(noteRoot, f)) && !freshOutside(f) : existsSync(path.join(root, f)) && !touched.includes(f) && !(since && git(root, 'log', '-1', `--since=${since}`, '--format=%h', '--', f).out));
   if (!skip('durum-commit') && worked && stale.length) return stop('durum', `bu oturumda güncellenmedi: ${stale.join(', ')}`, 'biten, yarım kalan, sıradaki tek komut, tuzaklar (skills/session-close/SKILL.md §3)');
   done('durum', worked ? 'CONTEXT ve handoff güncel' : 'bu oturumda commit yok');
 
   // 7) Durum commit'i
   // Üretilen dizin kapanışta tazelenir; bayat INDEX durum commit'ini durdurmasın.
-  if (existsSync(path.join(root, 'INDEX.md'))) spawnSync(process.execPath, [path.join(root, binRel(root), 'keel.mjs'), 'index', '--root', root], { cwd: root, encoding: 'utf8' });
+  if (existsSync(path.join(root, 'INDEX.md'))) spawnSync(process.execPath, [[path.join(root, binRel(root), 'keel.mjs'), path.join(ENGINE_ROOT, 'scripts/keel.mjs')].find((f) => existsSync(f)), 'index', '--root', root], { cwd: root, encoding: 'utf8' });
   const files = dirty(root).filter((f) => STATE_FILE.test(f));
   if (files.length && base) {
     const lines = [];

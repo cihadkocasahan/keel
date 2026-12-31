@@ -17,7 +17,7 @@ import path from 'node:path';
 import { readText } from './util.mjs';
 import { normalizeCard } from './card.mjs';
 import { adrIndexState } from './adr.mjs';
-import { stateRootFor } from './harness.mjs';
+import { ENGINE_ROOT, stateRootFor } from './harness.mjs';
 
 const isFile = (p) => { try { return statSync(p).isFile(); } catch { return false; } };
 const lines = (s) => String(s).split(/\r\n|\n|\r/);
@@ -67,8 +67,9 @@ const isKeelRoot = (root) => {
 // Verilen dokümanlardaki somut yol başvurularından diskte olmayanlar ("dosya -> yol").
 // Çalışma anında oluşan yollar (verify R33'ün ikinci sütunu): metin onları anabilir, diskte olmaları beklenmez.
 export function runtimePaths(root) {
-  const file = path.join(root, '.agents', 'rules', 'audit.rules');
-  if (!isFile(file)) return [];
+  // Bağlı projede kural dosyası kurulu motordadır.
+  const file = [root, ...(stateRootFor(root) !== path.resolve(root) ? [ENGINE_ROOT] : [])].map((d) => path.join(d, '.agents', 'rules', 'audit.rules')).find(isFile);
+  if (!file) return [];
   for (const line of lines(readText(file))) {
     const cols = line.split('\t');
     if (cols[2] === 'path-refs') return (cols[4] ?? '').split(',').map((x) => x.trim()).filter(Boolean);
@@ -93,6 +94,12 @@ export function brokenRefs(root, files) {
   // İnce/bağlı projede .agents durumu proje kökünde değil workspace stateRoot'tadır
   // (ör. AGENTS.md -> .agents/project-workflow.json); orada varsa kırık sayılmaz.
   const stateRoot = stateRootFor(root);
+  // Keel'in kendi dosyaları (skills/keel-akis, .agents/rules…) bağlı projede kurulu motordadır; projede aranmaz.
+  const managed = stateRoot !== path.resolve(root);
+  // Yalnız Keel'in dağıttığı klasörler: projenin kendi docs/ ve scripts/ yolu, Keel'de aynı adlı dosya var diye geçerli sayılmaz.
+  // Eski kurulumdan kalan ADR'ler Keel'in betiklerini de anar.
+  const elsewhere = (ref, rel) => managed && (/^\.agents\/(kit|keel)\.lock\.json$/.test(ref) || existsSync(path.join(stateRoot, ...ref.split('/')))
+    || ((/^(\.agents|skills|templates|teams)\//.test(ref) || (rel.startsWith('docs/adr/') && ref.startsWith('scripts/'))) && existsSync(path.join(ENGINE_ROOT, ...ref.split('/')))));
   const outputs = keelRoot ? schemaOutputs(root) : new Set();
   const checked = new Set();
   const broken = [];
@@ -115,7 +122,7 @@ export function brokenRefs(root, files) {
         const key = `${rel.includes('/') ? rel : path.basename(rel)} -> ${ref}`;
         if (checked.has(key)) continue;
         checked.add(key);
-        if (!existsSync(path.join(root, ...ref.split('/'))) && (stateRoot === path.resolve(root) || !existsSync(path.join(stateRoot, ...ref.split('/'))))) broken.push(key);
+        if (!existsSync(path.join(root, ...ref.split('/'))) && !elsewhere(ref, rel)) broken.push(key);
       }
     }
   }

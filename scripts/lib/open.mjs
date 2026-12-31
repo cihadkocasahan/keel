@@ -378,6 +378,15 @@ export function formatOpen(r) {
 export async function keelAlignment(root, { env = process.env } = {}) {
   const card = cardFor(root) || {};
   if (isKeelRoot(root) || (card.kind && card.kind !== 'project')) return null;
+  // Bağlı projede kilit ve motor dosyası yoktur: hiza, kayıtlı sürümle kurulu sürümün karşılaştırmasıdır.
+  const ws = resolveWorkspace(root, env);
+  if (isManagedMode(ws.mode)) {
+    const [reg, own] = [ws.registryEntry?.keelVersion, card.keelVersion].map((v) => String(v ?? '').replace(/^\^/, '')), to = keelVersionAt(ENGINE_ROOT);
+    // keel.json depoyla gelir: başkası daha yeni Keel ile yenilemiş olabilir.
+    if (versionNewer(own, to)) return { state: 'linked-ahead', keel: ENGINE_ROOT, from: own, to };
+    const from = reg || own;
+    return { state: versionNewer(to, from) ? 'linked-behind' : 'aligned', keel: ENGINE_ROOT, from, to };
+  }
   const keel = findKeel(root, env);
   if (!keel) return { state: 'unknown' };
   if (!existsSync(path.join(root, LOCK_PATH))) return { state: 'nolock', keel };
@@ -396,6 +405,8 @@ export function formatAlignment(a, bin) {
   if (!a) return '';
   const up = `node ${bin}/keel.mjs upgrade --dry-run, sonra --dry-run olmadan; manual / .keel-new satırlarını çöz, verify ile bitir`;
   if (a.state === 'unknown') return `Keel hizası: keel klasörü bilinmiyor — kullanıcıya keel klasörünü sor; KEEL_HOME=<keel> ile open'ı tekrarla (upgrade künyedeki sourceKeel’i yazar; kalıcı kayıt: node <keel>/scripts/keel.mjs install)`;
+  if (a.state === 'linked-behind') return `Keel hizası: ${a.from || '?'} ile bağlı, kurulu Keel ${a.to} — keel upgrade --dry-run, sonra --dry-run olmadan`;
+  if (a.state === 'linked-ahead') return `Keel hizası: proje daha yeni Keel ile bağlanmış (${a.from}), kurulu Keel ${a.to} — önce keel update`;
   if (a.state === 'nolock') return `Keel hizası: kilit yok → ${up} (kilitsizse adopt yapar) · keel ${a.keel}`;
   if (a.state === 'error') return `Keel hizası: ölçülemedi (${a.error}) · keel ${a.keel}`;
   if (a.state === 'aligned') return `Keel hizası: hizalı · keel ${a.keel}`;

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 129,
+  "queueLastId": 130,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1215,6 +1215,13 @@
       "path": ".agents/archive/v0.64.0/items.md"
     },
     {
+      "id": "Q-130",
+      "type": "queue",
+      "title": "Bağlı projede keel close doc-check'te takılıyor; open var olmayan komut öneriyor",
+      "status": "done",
+      "path": ".agents/archive/v0.64.1/items.md"
+    },
+    {
       "id": "SPEC-086-agent-roles",
       "type": "spec",
       "title": "Spec — Q-086 rol bazli alt ajan stilleri: .agents/roles sozlesmeleri, agent new --role, coklu runtime ajan dosyasi, board ve version komutlari",
@@ -1388,6 +1395,13 @@
       "title": "SPR-024 · v0.64.0 ara sürüm: bağlı projeler tek komutla yenilenir, kapılar gerçek kullanımda doğru çalışır ve belgeler kodla eşleşir.",
       "status": "closed",
       "path": "docs/sprint-024.md"
+    },
+    {
+      "id": "SPR-025",
+      "type": "sprint",
+      "title": "SPR-025 · v0.64.1 yama sürümü: bağlı projede oturum sonuna kadar kapanır ve önerilen komutlar çalışır.",
+      "status": "closed",
+      "path": "docs/sprint-025.md"
     }
   ],
   "edges": [
@@ -3039,6 +3053,16 @@
     {
       "from": "SPR-024",
       "to": "Q-129",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-025",
+      "to": "Q-130",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-025",
+      "to": "Q-130",
       "kind": "scope"
     }
   ]
