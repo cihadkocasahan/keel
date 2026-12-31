@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 126,
+  "queueLastId": 129,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1121,77 +1121,98 @@
       "type": "queue",
       "title": "Windows hook'larinda cmd/ps1/exe konsol flasi yok — devin.exe 'cmd /c start' kalibini ve diger hostlarda gorunur pencere uretimini kaldir (Q-090 devami)",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.64.0/items.md"
     },
     {
       "id": "Q-117",
       "type": "queue",
       "title": "Q-116 Windows hook'larda konsol flash yok — wscript+keel-hidden.js birincil sarmalayici (Q-090 devami)",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.64.0/items.md"
     },
     {
       "id": "Q-118",
       "type": "queue",
       "title": "Fleet geneli keel upgrade: 31 workspace 0.59.1-0.62.0 -> 0.63.x; hook'lar wscript'e gecer, payload senkronu",
-      "status": "active",
-      "path": ".agents/queue.md"
+      "status": "done",
+      "path": ".agents/archive/v0.64.0/items.md"
     },
     {
       "id": "Q-119",
       "type": "queue",
       "title": "Release kapisi agent.config.json, plugin.json ve package.json surum uyumunu denetler (v0.63.1 CI kirmizisi)",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.64.0/items.md"
     },
     {
       "id": "Q-120",
       "type": "queue",
       "title": "Keel'i bastan sona denetle: kurallar, betikler, sablonlar, testler, belgeler, kayitlar",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.64.0/items.md"
     },
     {
       "id": "Q-121",
       "type": "queue",
       "title": "Kapi celiskisi: belge kapisi CHANGELOG ister, acik oturumlu checkpoint CHANGELOG'u reddeder; oturumlu commit fiilen kullanilmiyor",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.64.0/items.md"
     },
     {
       "id": "Q-122",
       "type": "queue",
       "title": "Oturum kapsami sonradan genisletilemiyor (heartbeat --scope yok sayilir); oturum kapatip acmak gerekiyor",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.64.0/items.md"
     },
     {
       "id": "Q-123",
       "type": "queue",
       "title": "Trivial istisnasi: 23 Aralik'tan beri 315 commit'in 143'u, 31'i kod; sinir ve kullanim kosulu gozden gecirilsin",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.64.0/items.md"
     },
     {
       "id": "Q-124",
       "type": "queue",
       "title": "Taninmayan secenek cogu komutta sessizce yutuluyor (heartbeat --scope ve checkpoint -m bu yuzden fark edilmedi): uyari mi, durdurma mi karari",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.64.0/items.md"
     },
     {
       "id": "Q-125",
       "type": "queue",
       "title": "Test paketi yavas (Windows ~40 dk, Docker 7-10 dk): en yavas dosyalari olc, kapsam dusmeden hizlandir",
       "status": "done",
-      "path": ".agents/queue.md"
+      "path": ".agents/archive/v0.64.0/items.md"
     },
     {
       "id": "Q-126",
       "type": "queue",
       "title": "Notlar, dersler ve acik sorular tek tek dogrulansin; karar ve kapi sistemlerinin her biri gercek projede kirmizi/yesil denensin",
       "status": "done",
+      "path": ".agents/archive/v0.64.0/items.md"
+    },
+    {
+      "id": "Q-127",
+      "type": "queue",
+      "title": "Atlanan 15 bagli projeyi calisma agaci temizlenince yukselt: keel upgrade --all --dry-run, sonra proje proje",
+      "status": "queued",
       "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-128",
+      "type": "queue",
+      "title": "keel update sonrasi eski surumle bagli proje varsa keel upgrade --all oner; attached gecisi tasinan CONTEXT.md'ye verilen baglantilari kirik birakiyor",
+      "status": "done",
+      "path": ".agents/archive/v0.64.0/items.md"
+    },
+    {
+      "id": "Q-129",
+      "type": "queue",
+      "title": "Bagli proje hook'u keel'i PATH'te bulamazsa bilinen kurulum yerlerine de baksin; bugun uyari yazip denetimsiz geciyor",
+      "status": "done",
+      "path": ".agents/archive/v0.64.0/items.md"
     },
     {
       "id": "SPEC-086-agent-roles",
@@ -1360,6 +1381,13 @@
       "title": "SPR-023 · v0.63.0 ara sürüm: session end doğrulama kanıtı kapısı (4 yol), retrospektif+retrofit kapanış kuralı, payload/skill güncellemeleri.",
       "status": "closed",
       "path": "docs/sprint-023.md"
+    },
+    {
+      "id": "SPR-024",
+      "type": "sprint",
+      "title": "SPR-024 · v0.64.0 ara sürüm: bağlı projeler tek komutla yenilenir, kapılar gerçek kullanımda doğru çalışır ve belgeler kodla eşleşir.",
+      "status": "closed",
+      "path": "docs/sprint-024.md"
     }
   ],
   "edges": [
@@ -2916,6 +2944,101 @@
     {
       "from": "SPR-023",
       "to": "Q-115",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-118",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-118",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-120",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-120",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-121",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-121",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-122",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-122",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-123",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-123",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-124",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-124",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-125",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-126",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-126",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-128",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-128",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-129",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-129",
       "kind": "scope"
     }
   ]

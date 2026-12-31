@@ -106,6 +106,9 @@ function stopOnClash(name, opts) {
 }
 
 // PowerShell alışkanlığı da kabul edilir: -Root x / --root x, -Strict / --strict.
+// Değer almayan seçenekler arkasından gelen yolu yutmaz: `upgrade --allow-dirty <proje>` hedefi kaybedip
+// bulunulan projeye yazıyordu.
+const SWITCHES = new Set(['dry-run', 'dryrun', 'allow-dirty', 'allowdirty', 'fix-links', 'fixlinks', 'json', 'all', 'migrate', 'no-hooks', 'nohooks', 'strict-hooks', 'no-strict-hooks', 'no-backup', 'nobackup', 'purge-state', 'keep-hooks']);
 function parseArgs(argv, cmd = '') {
   const opts = { _: [], __raw: argv };
   for (let i = 0; i < argv.length; i++) {
@@ -116,7 +119,7 @@ function parseArgs(argv, cmd = '') {
     if (!m) { opts._.push(a); continue; }
     const key = m[1].toLowerCase();
     if (m[2] !== undefined) opts[key] = m[2];
-    else if (argv[i + 1] !== undefined && !argv[i + 1].startsWith('-')) opts[key] = argv[++i];
+    else if (!SWITCHES.has(key) && argv[i + 1] !== undefined && !argv[i + 1].startsWith('-')) opts[key] = argv[++i];
     else opts[key] = true;
   }
   return opts;
@@ -166,7 +169,7 @@ komutlar:
   ask      şemanın sorularını sorar, .answers/<id>.json yazar  (<şema> --answers --non-interactive --force --root)
   memory-sink tur notunu yerel belleğe (.agentwork/memory), varsa mem0'a yazar  (--message --project --sha --next --state)
   index    INDEX.md üretir; --check güncel mi (0 güncel, 1 bayat)  (--root <klasör> --check --out <yol> --json)
-  upgrade  projeyi Keel’in sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .keel-new + manual  (<proje> | --all: bağlı bütün projeler; --dry-run --json --allow-dirty)
+  upgrade  projeyi Keel’in sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .keel-new + manual  (<proje> | --all: bağlı bütün projeler; --dry-run --json --allow-dirty; --fix-links: attached projede CONTEXT.md'ye giden kırık bağlantıyı düz metne çevirir)
            bağlı (thin/attached) projede kip ve paket korunur; kirli ağaçlı thin proje atlanır
            projede: <proje> verilmez, keel künyeden (sourceKeel), KEEL_HOME'den, makine kurulumundan ya da ~/.keel'den bulunur
   align    [keel] eski projeye boşluk raporu; --apply ile kayıpsız hizalar (init --align)  (<proje> --dry-run | --apply --name --stack --git --normalize-branches)
@@ -315,7 +318,7 @@ const COMMANDS = {
   'memory-sink': (o) => lazy('./lib/memory-sink.mjs', 'runMemorySinkCli')({ ...o, root: o.root ? path.resolve(String(o.root)) : defaultRoot }),
   index: (o) => lazy('./lib/index.mjs', 'runIndexCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, check: !!o.check, asJson: !!o.json, out: o.out ? String(o.out) : 'INDEX.md' }),
   adopt: async (o) => o._[0] && await isManaged(o._[0]) ? (console.error('adopt: proje zaten Keel\'e bağlı (thin/attached); sürüm yenilemek için: keel upgrade <proje>'), 2) : !inKeel ? viaKeel('adopt', o) : lazy('./lib/adopt.mjs', 'runAdoptCli')({ keelRoot: defaultRoot, target: o._[0] ? path.resolve(String(o._[0])) : '', dryRun: !!o['dry-run'], asJson: !!o.json, allowDirty: !!o['allow-dirty'] }),
-  upgrade: async (o) => (o.all || await isManaged(o._[0] ?? strOpt(o.path) ?? '.')) ? lazy('./lib/harness.mjs', 'runUpgradeManagedCli')({ target: path.resolve(String(o._[0] ?? strOpt(o.path) ?? '.')), all: !!o.all, dryRun: !!o['dry-run'], allowDirty: !!o['allow-dirty'], asJson: !!o.json }) : !inKeel ? viaKeel('upgrade', o) : lazy('./lib/upgrade.mjs', 'runUpgradeCli')({ keelRoot: defaultRoot, target: o._[0] ?? (o.path && o.path !== true ? o.path : '') ? path.resolve(String(o._[0] ?? o.path)) : '', dryRun: !!o['dry-run'], asJson: !!o.json, allowDirty: !!o['allow-dirty'] }),
+  upgrade: async (o) => (o.all || await isManaged(o._[0] ?? strOpt(o.path) ?? '.')) ? lazy('./lib/harness.mjs', 'runUpgradeManagedCli')({ target: path.resolve(String(o._[0] ?? strOpt(o.path) ?? '.')), all: !!o.all, dryRun: !!o['dry-run'], allowDirty: !!o['allow-dirty'], fixLinks: !!o['fix-links'], asJson: !!o.json }) : !inKeel ? viaKeel('upgrade', o) : lazy('./lib/upgrade.mjs', 'runUpgradeCli')({ keelRoot: defaultRoot, target: o._[0] ?? (o.path && o.path !== true ? o.path : '') ? path.resolve(String(o._[0] ?? o.path)) : '', dryRun: !!o['dry-run'], asJson: !!o.json, allowDirty: !!o['allow-dirty'] }),
   align: (o) => !inKeel ? (console.error('align: yalnız keel kökünde çalışır.'), 2) : lazy('./lib/align-project.mjs', 'runAlignCli')({ ...o, keelRoot: defaultRoot }),
   sync: (o) => !inKeel ? (console.error('sync: yalnız keel kökünde çalışır; projede `upgrade` kullanın.'), 2) : lazy('./lib/sync.mjs', 'runSyncCli')({ ...o, keelRoot: defaultRoot }),
   'alignment-test': (o) => !inKeel ? (console.error('alignment-test: yalnız keel kökünde çalışır.'), 2) : lazy('./lib/alignment-test.mjs', 'runAlignmentTestCli')({ ...o, keelRoot: defaultRoot }),

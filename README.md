@@ -315,6 +315,7 @@ keel pack init "<Name>" --domain <area> --vcs none    # scaffold a custom indust
 keel attach <legacy-project> --migrate --dry-run      # preview lossless migration from legacy lite/full
 keel workspaces                                       # list all registered workspaces on this machine
 keel upgrade --all --dry-run                          # preview refreshing every linked project after a Keel update; then run without --dry-run
+keel upgrade <project> --fix-links                    # attached: turn dead links to the moved CONTEXT.md into plain text
 ```
 
 Backup and move to a new PC (full machine or single project):

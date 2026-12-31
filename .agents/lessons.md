@@ -132,3 +132,12 @@
 - **Çözüm:** Tarama kapsanan dosyalarda (.agents/adapters, workflows, AGENTS.md) runtime dizinlerini <ad>.md placeholder'iyle ya da 'varsa/yoksa' cumlesiyle an
 - **Kanıt:** commit oncesi npm test 66 fail; placeholder duzeltmesiyle yesil
 - **Ajan:** devin
+
+## D-20261231-01 · kapalı
+
+- **Ne oldu:** Testler ara sira ENOENT ile dustu: kopyalanan deneme projesinde .git/objects kayboldu
+- **Neden yakalanmadı:** Git commit sonrasi arka plan bakimi maintenance.lock acip siliyor; hata yalniz makine yogunken cikiyor, tek kosuda gorunmuyor
+- **Çözüm düzeyi:** otomatik
+- **Çözüm:** tests/isolate.mjs denemelerde gc.auto ve maintenance.auto kapatir
+- **Kanıt:** tests/isolate.mjs
+- **Ajan:** claude-code

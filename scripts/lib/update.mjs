@@ -8,7 +8,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { ENGINE_ROOT } from './harness.mjs';
+import { behindWorkspaces, ENGINE_ROOT, UPGRADE_HINT } from './harness.mjs';
 import { compareVersions, parseVersion } from './release.mjs';
 import { findKeel, isKeelRoot, keelVersionAt } from './util.mjs';
 
@@ -72,6 +72,19 @@ export function resolveUpdatePlan({
   };
 }
 
+// Yeni kurulan paketin sürümü. `keel identity` bulunulan projenin sürümünü yazdığı için kullanılmaz.
+export function installedVersionOf({ exec = spawnSync } = {}) {
+  const r = exec('npm root -g', { encoding: 'utf8', shell: true, windowsHide: true });
+  return r.status === 0 && r.stdout?.trim() ? keelVersionAt(path.join(r.stdout.trim(), 'keel-kit')) || '' : '';
+}
+
+export function afterUpdateLines(version, env = process.env) {
+  const behind = parseVersion(version) ? behindWorkspaces(version, env) : [];
+  return behind.length
+    ? [`${behind.length} proje eski sürümle bağlı: ${behind.map((w) => w.name).join(', ')}`, `Yenilemek için: ${UPGRADE_HINT}`]
+    : ['Bağlı projelerde ek işlem gerekmez.'];
+}
+
 export function runUpdateCli(o = {}) {
   try {
     const localOpt = o.local === true ? true : (o.local ? String(o.local) : false);
@@ -104,16 +117,13 @@ export function runUpdateCli(o = {}) {
       return res.status ?? 1;
     }
 
-    const ver = spawnSync('keel', ['identity', '--json'], { encoding: 'utf8', shell: process.platform === 'win32', windowsHide: true });
-    let installedVersion = plan.ref;
-    if (ver.status === 0 && ver.stdout) {
-      try { installedVersion = JSON.parse(ver.stdout)?.kimlik?.surum || installedVersion; } catch { /* ignore */ }
-    }
+    const installedVersion = installedVersionOf() || plan.ref;
     if (o.json) {
-      console.log(JSON.stringify({ ...plan, ok: true, installedVersion }, null, 2));
+      console.log(JSON.stringify({ ...plan, ok: true, installedVersion, behind: parseVersion(installedVersion) ? behindWorkspaces(installedVersion).map((w) => w.name) : [] }, null, 2));
       return 0;
     }
-    console.log(`Tamam: ${plan.source} kuruldu. Mevcut çalışma alanlarında ek işlem gerekmez (~/.keel/workspaces/ korundu).`);
+    console.log(`Tamam: ${plan.source} kuruldu (${installedVersion}).`);
+    for (const line of afterUpdateLines(installedVersion)) console.log(`  ${line}`);
     return 0;
   } catch (e) {
     if (o.json) console.log(JSON.stringify({ ok: false, error: e.message }, null, 2));

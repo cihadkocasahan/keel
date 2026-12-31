@@ -391,12 +391,12 @@ export async function checkpoint(keelRoot, o, log = console.log) {
           throw fail(`Değişen tekil dosya yolu bekleniyor: ${file}`);
         }
         if (own) {
+          if (/^(CONTEXT\.md|CHANGELOG\.md|docs\/handoff\.md|docs\/handoffs\/)/.test(p) && !ownsShared(p)) {
+            throw fail(p === 'CHANGELOG.md' ? 'CHANGELOG.md paralel oturumda commit\'e girmez (başka oturumun satırı karışır); kod için --no-docs "<neden>", satır kapanışta' : `Ortak proje devri ve durum dosyaları ayrı kapanışta kaydedilir: ${p}`);
+          }
           if (!ownsShared(p) && ![].concat(own.scope ?? []).some((s) => pathWithin(p, s))) throw fail(`Dosya oturum kapsamı dışında: ${p} — kapsama ekle: session heartbeat --id ${own.id} --scope ${p}`);
           for (const other of active.filter((s) => s.id !== o.sessionId)) {
             if ([].concat(other.scope ?? []).some((s) => pathWithin(p, s))) throw fail(`Dosya başka oturumun kapsamında: ${p} (${other.id})`);
-          }
-          if (/^(CONTEXT\.md|CHANGELOG\.md|docs\/handoff\.md|docs\/handoffs\/)/.test(p) && !ownsShared(p)) {
-            throw fail(p === 'CHANGELOG.md' ? 'CHANGELOG.md paralel oturumda commit\'e girmez (başka oturumun satırı karışır); kod için --no-docs "<neden>", satır kapanışta' : `Ortak proje devri ve durum dosyaları ayrı kapanışta kaydedilir: ${p}`);
           }
           if (own.worktree && p === 'INDEX.md') throw fail('INDEX.md izole oturumun dalında yazılmaz; session end --merge birleştirmeden sonra tazeler.');
         }
@@ -558,7 +558,10 @@ export async function checkpoint(keelRoot, o, log = console.log) {
 
   // Bellek notu: her kökte yerel (.agentwork/memory, git dışı), mem0 bulunursa oraya da (memory-sink.mjs).
   const { memorySink } = await import('./memory-sink.mjs');
-  await memorySink(keelRoot, { message, project: path.basename(target), sha, next: nextText });
+  // Bağlı projede motor klasörüne değil projenin state'ine: motor klasörü her güncellemede silinir.
+  const { isManagedMode, resolveWorkspace } = await import('./harness.mjs');
+  const ws = resolveWorkspace(target);
+  await memorySink(isManagedMode(ws.mode) ? ws.stateRoot : keelRoot, { message, project: path.basename(target), sha, next: nextText });
   return 0;
 }
 

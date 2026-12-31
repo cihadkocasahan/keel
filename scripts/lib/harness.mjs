@@ -9,7 +9,7 @@
 // onlar için stateRoot === projectRoot ve docsRoot === projectRoot döner.
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -295,14 +295,28 @@ function initialContext(name) {
 }
 
 // ── İnce Git Hooks (.git/hooks/, git'e girmez) ──
+// Eski PATH ile açık kalmış editör ya da Git arayüzünde `keel` görünmeyebilir. Hook o durumda bilinen
+// kurulum klasörlerine de bakar; yoksa commit denetimsiz geçerdi (Q-129). İçerik değişince HOOK_REV artar:
+// `keel upgrade` aynı sürümde de eski hook'u bundan tanır.
+const HOOK_REV = '# keel-hook-rev: 2';
+export function hookFallbackDirs({ nodeDir = path.dirname(process.execPath), engine = ENGINE_ROOT, win = process.platform === 'win32' } = {}) {
+  const sh = (p) => (win ? p.replace(/^([A-Za-z]):/, (_, d) => `/${d.toLowerCase()}`).replace(/\\/g, '/') : p).replace(/(["$`\\])/g, '\\$1');
+  const up = path.resolve(engine, '../..'); // npm global: <önek>/node_modules/keel-kit (Unix'te <önek>/lib/node_modules)
+  const npmBin = path.basename(path.dirname(engine)) !== 'node_modules' ? [] : [win ? up : path.resolve(up, '../bin')];
+  return [...[nodeDir, ...npmBin].map(sh), '$HOME/AppData/Roaming/npm', '$HOME/.local/bin', '$HOME/.npm-global/bin', '/usr/local/bin', '/opt/homebrew/bin'];
+}
+
 function hookScript(name, { strict = false } = {}) {
   const onMissing = strict
-    ? `echo "keel: CLI not found in PATH — blocking ${name} (strictHooks=true)" >&2\nexit 1`
-    : `echo "keel: CLI not found in PATH — skipping ${name} (install: npm i -g keel-kit)" >&2\nexit 0`;
+    ? `echo "keel: CLI not found in PATH or known install folders — blocking ${name} (strictHooks=true)" >&2\nexit 1`
+    : `echo "keel: CLI not found in PATH or known install folders — ${name} checks SKIPPED (install: npm i -g keel-kit)" >&2\nexit 0`;
   return [
     '#!/bin/sh',
     HOOK_MARKER,
-    `if command -v keel >/dev/null 2>&1; then`,
+    HOOK_REV,
+    'have_keel() { command -v keel >/dev/null 2>&1 && command -v node >/dev/null 2>&1; }',
+    `have_keel || { PATH="$PATH:${hookFallbackDirs().join(':')}"; export PATH; }`,
+    'if have_keel; then',
     `  exec keel hook ${name} "$@"`,
     'fi',
     onMissing,
@@ -315,6 +329,13 @@ function gitHooksDir(projectRoot) {
   if (r.status !== 0 || !r.stdout.trim()) return null;
   const raw = r.stdout.trim();
   return path.isAbsolute(raw) ? raw : path.resolve(projectRoot, raw);
+}
+
+// Aynı deponun iki çalışma ağacı mı (ana klasör ve worktree)? Hook klasörünü paylaşırlar.
+function sameRepo(a, b) {
+  if (!a || !b || !existsSync(a) || !existsSync(b)) return false;
+  const [x, y] = [gitHooksDir(a), gitHooksDir(b)];
+  return !!x && !!y && normPath(x) === normPath(y);
 }
 
 export function installThinHooks(projectRoot, { strict = false, dryRun = false } = {}) {
@@ -620,6 +641,44 @@ function migrateLegacyProject(projectRoot, stateRoot, { mode, dryRun }) {
   return report;
 }
 
+// ── attached projede CONTEXT.md repoda yaşamaz: ona giden bağlantı düz metne çevrilir (Q-128) ──
+// `[CONTEXT.md](CONTEXT.md)` → `CONTEXT.md`; `[PRD](../../CONTEXT.md)` → PRD (`CONTEXT.md`).
+// Yalnız kökteki dosyaya çözülen bağlantı değişir; alt projenin kendi CONTEXT.md'sine dokunulmaz.
+function projectMarkdown(root) {
+  const r = spawnSync('git', ['-C', root, 'ls-files', '-z', '-co', '--exclude-standard', '--', '*.md'], { encoding: 'utf8', windowsHide: true });
+  if (r.status === 0) return [...new Set(r.stdout.split('\0').filter(Boolean))].map((f) => path.join(root, f));
+  return readdirSync(root, { recursive: true }).map(String)
+    .filter((f) => /\.md$/i.test(f) && !/(^|[\\/])(node_modules|\.git)[\\/]/.test(f)).map((f) => path.join(root, f));
+}
+
+export function unlinkContext(root, { dryRun = false } = {}) {
+  const target = normPath(path.join(root, 'CONTEXT.md')), files = [];
+  let links = 0;
+  for (const f of projectMarkdown(root)) {
+    if (!existsSync(f) || lstatSync(f).isSymbolicLink()) continue;
+    const raw = readFileSync(f, 'utf8');
+    if (raw.includes('\uFFFD')) continue; // UTF-8 değil: yeniden yazmak metni bozar
+    let n = 0;
+    const next = raw.replace(/(?<!!)\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, (all, text, href) => {
+      const file = href.split('#')[0];
+      if (!/CONTEXT\.md$/i.test(file) || /^[a-z][a-z+.-]+:/i.test(file) || normPath(path.resolve(path.dirname(f), file)) !== target) return all;
+      n++;
+      const label = text.trim();
+      return !label || label.replace(/`/g, '') === 'CONTEXT.md' ? '`CONTEXT.md`' : `${label} (\`CONTEXT.md\`)`;
+    });
+    if (!n) continue;
+    links += n;
+    files.push(path.relative(root, f).replace(/\\/g, '/'));
+    if (!dryRun) writeAtomic(f, next);
+  }
+  return { links, files };
+}
+
+// Kurulu Keel'den eski sürümle bağlı projeler (`keel update` ve `keel workspaces` hatırlatır).
+export const behindWorkspaces = (version, env = process.env) =>
+  listWorkspaces({ env }).filter((w) => w.exists && w.keelVersion && versionNewer(version, w.keelVersion));
+export const UPGRADE_HINT = 'keel upgrade --all --dry-run, sonra --dry-run olmadan';
+
 // ── attach ──
 export function attachProject({
   target = process.cwd(),
@@ -735,6 +794,7 @@ export function attachProject({
 
   const written = [];
   const removed = [];
+  let unlinked = { links: 0, files: [] };
   if (!dryRun) {
     mkdirSync(path.join(stateRoot, '.agents'), { recursive: true });
     mkdirSync(path.join(stateRoot, '.agentwork'), { recursive: true });
@@ -815,8 +875,11 @@ export function attachProject({
           removed.push('AGENTS.md (keel bloğu)');
         }
         removed.push(...removeAgentKeelHooks(root));
+        // En son: docs/ özgün bağlantılarıyla state'e kopyalandı, orada CONTEXT.md yanındadır.
+        if (removed.includes('CONTEXT.md')) unlinked = unlinkContext(root);
       } else {
         removed.push(KEEL_MANIFEST, 'AGENTS.md (keel bloğu)', 'ajan hook kayıtları');
+        if (existsSync(path.join(root, 'CONTEXT.md'))) unlinked = unlinkContext(root, { dryRun: true });
       }
     }
   }
@@ -826,7 +889,8 @@ export function attachProject({
   reg.workspaces[id] = {
     id,
     name: resolvedName,
-    projectRoot: root,
+    // Worktree'den yükseltme kaydı geçici klasöre çevirmez; ana klasör duruyorsa o kalır.
+    projectRoot: sameRepo(reg.workspaces[id]?.projectRoot, root) ? reg.workspaces[id].projectRoot : root,
     mode,
     vcs: resolvedVcs,
     ...(packMeta ? { pack: packMeta.id, ...(packRoot ? { packPath: packRoot } : {}) } : {}),
@@ -842,7 +906,7 @@ export function attachProject({
     ? { installed: [], skipped: [resolvedVcs === 'none' ? 'vcs=none' : '--no-hooks'] }
     : installThinHooks(root, { strict: strictHooks, dryRun });
 
-  return { id, name: resolvedName, mode, vcs: resolvedVcs, pack: packMeta?.id || '', packRoot, projectRoot: root, stateRoot, keelVersion: keelVer, written, removed, hooks, migration, transitionedFrom: transitioning ? currentMode : '', dryRun };
+  return { id, name: resolvedName, mode, vcs: resolvedVcs, pack: packMeta?.id || '', packRoot, projectRoot: root, stateRoot, keelVersion: keelVer, written, removed, unlinked, hooks, migration, transitionedFrom: transitioning ? currentMode : '', dryRun };
 }
 
 // ── detach ──
@@ -900,7 +964,9 @@ export async function runAttachCli(o) {
     const target = o._?.[0] ? String(o._[0]) : (o.path && o.path !== true ? String(o.path) : process.cwd());
     const userSettings = readJsonSafe(path.join(stateHome(), 'settings.json')) || {};
     // Yeniden bağlamada kip ve paket korunur; kip yalnız açık --mode ile değişir.
-    const wsPre = resolveWorkspace(target);
+    // Üst klasör bağlıysa onun kipi ve paketi bu projeye geçmez.
+    const wsUp = resolveWorkspace(target);
+    const wsPre = wsUp.projectRoot && [target, gitTop(target) ?? target].some((d) => normPath(d) === normPath(wsUp.projectRoot)) ? wsUp : { mode: '' };
     const mode = o.mode && o.mode !== true ? String(o.mode).toLowerCase() : isManagedMode(wsPre.mode) ? wsPre.mode : (userSettings.defaultMode || 'thin');
     const strictHooks = o['strict-hooks'] !== undefined ? !!o['strict-hooks'] : Boolean(userSettings.strictHooks);
     const dryRun = !!o['dry-run'];
@@ -930,6 +996,7 @@ export async function runAttachCli(o) {
     if (res.written.length) console.log(`  Yazılan (proje): ${res.written.join(', ')}`);
     else console.log('  Yazılan (proje): yok (sıfır-iz)');
     if (res.removed?.length) console.log(`  Temizlenen (proje): ${res.removed.join(', ')}`);
+    if (res.unlinked.links) console.log(`  Bağlantı: CONTEXT.md'ye giden ${res.unlinked.links} bağlantı düz metne çevrildi: ${res.unlinked.files.join(', ')}`);
     if (res.hooks.installed.length) console.log(`  Hooks : ${res.hooks.installed.join(', ')}`);
     if (res.migration) {
       console.log(`  Göç   : ${res.migration.movedState.length} state taşındı, ${res.migration.removedVendor.length} motor dosyası temizlendi, ${res.migration.backedUpModified.length} değiştirilmiş dosya yedeklendi`);
@@ -949,38 +1016,66 @@ export async function upgradeManaged(target, { dryRun = false, allowDirty = fals
   const root = ws.projectRoot, to = keelVersionAt(ENGINE_ROOT) || '0.0.0';
   const entry = readRegistry(env).workspaces[ws.id];
   const card = readJsonSafe(ws.mode === 'thin' ? path.join(root, KEEL_MANIFEST) : path.join(ws.stateRoot, 'agent.config.json')) ?? {};
-  const from = String(entry?.keelVersion ?? card.keelVersion ?? '').replace(/^\^/, '');
+  const bare = (v) => String(v ?? '').replace(/^\^/, '');
+  const from = bare(entry?.keelVersion ?? card.keelVersion);
   const out = { id: ws.id, name: ws.name, mode: ws.mode, projectRoot: root, from, to };
-  if (from && versionNewer(from, to)) return { ...out, state: 'skipped', why: `proje daha yeni Keel ile bağlanmış (${from}); önce bu Keel'i güncelle` };
+  // keel.json depoyla gelir: başkası projeyi daha yeni Keel'le yenilemişse bu makinenin kaydı eski kalır, ikisine de bakılır.
+  const newer = [from, bare(card.keelVersion)].find((v) => v && versionNewer(v, to));
+  if (newer) return { ...out, state: 'skipped', why: `proje daha yeni Keel ile bağlanmış (${newer}); önce bu Keel'i güncelle` };
   const vcs = card.vcs || entry?.vcs || 'git', pack = card.pack || entry?.pack || '';
   const block = thinAgentsBlock({ name: card.name || ws.name, id: ws.id, keelVersion: to, pack, vcs });
   const agents = path.join(root, 'AGENTS.md');
   const blockOk = ws.mode !== 'thin' || (existsSync(agents) && readText(agents).replace(/\r\n/g, '\n').includes(block));
   // --no-hooks ile bağlanmış projeye hook kurulmaz.
   const hookDir = vcs === 'git' ? gitHooksDir(root) : null;
-  const noHooks = !hookDir || !HOOK_NAMES.some((h) => existsSync(path.join(hookDir, h)) && readText(path.join(hookDir, h)).includes(HOOK_MARKER));
-  if (entry && from === to && blockOk) return { ...out, state: 'current' };
+  const ours = !hookDir ? [] : HOOK_NAMES.map((h) => path.join(hookDir, h)).filter((f) => existsSync(f)).map((f) => readText(f)).filter((t) => t.includes(HOOK_MARKER));
+  // Bu klasör ilk kez bağlanıyorsa (taze klon) hook'suzluk bir tercih değildir; kurulur.
+  // Aynı deponun worktree'si hook klasörünü paylaşır, taze sayılmaz.
+  const fresh = !entry?.projectRoot || (normPath(entry.projectRoot) !== normPath(root) && !sameRepo(entry.projectRoot, root));
+  const noHooks = !fresh && !ours.length;
+  if (entry && from === to && blockOk) {
+    if (!(fresh && hookDir && !ours.length) && ours.every((t) => t.includes(HOOK_REV))) return { ...out, state: 'current' };
+    // Yalnız hook eski ya da taze klonda yok: .git/hooks git'e girmez, repo dosyasına ve çalışma ağacına dokunulmaz.
+    const { installed } = installThinHooks(root, { strict: !!card.strictHooks, dryRun });
+    return { ...out, state: dryRun ? 'planned' : 'upgraded', written: [], hooks: installed };
+  }
   if (ws.mode === 'thin' && vcs === 'git' && gitDirty(root) && !allowDirty) return { ...out, state: 'skipped', why: 'çalışma ağacı kirli; önce commit at ya da --allow-dirty' };
   const backupDir = dryRun ? '' : await autoStateBackup(root, { env });
   const res = attachProject({ target: root, mode: ws.mode, vcs, pack: card.packPath || pack, noHooks, strictHooks: !!card.strictHooks, dryRun, allowDirty, env });
   return { ...out, state: dryRun ? 'planned' : 'upgraded', written: res.written, hooks: res.hooks.installed, backupDir };
 }
 
-export async function runUpgradeManagedCli({ target = '', all = false, dryRun = false, allowDirty = false, asJson = false, log = console.log, env = process.env } = {}) {
+// Önceki attached geçişlerinde kırılan bağlantılar. Repo dosyasına yazdığı için yalnız --fix-links ile yazar.
+function contextLinks(row, { fix, dryRun, allowDirty }) {
+  if (row.mode !== 'attached' || existsSync(path.join(row.projectRoot, 'CONTEXT.md'))) return row;
+  const found = unlinkContext(row.projectRoot, { dryRun: true });
+  if (!found.links) return row;
+  const base = { ...row, brokenLinks: found.links, linkFiles: found.files };
+  if (!fix || dryRun) return { ...base, links: 'found' };
+  if (gitTop(row.projectRoot) && gitDirty(row.projectRoot) && !allowDirty) return { ...base, links: 'dirty' };
+  unlinkContext(row.projectRoot);
+  return { ...base, links: 'fixed' };
+}
+
+export async function runUpgradeManagedCli({ target = '', all = false, dryRun = false, allowDirty = false, fixLinks = false, asJson = false, log = console.log, env = process.env } = {}) {
   const list = all ? listWorkspaces({ env }) : [{ projectRoot: target, name: target, exists: true }];
   const rows = [];
   for (const w of list) {
     if (!w.exists) { rows.push({ name: w.name, projectRoot: w.projectRoot, state: 'skipped', why: 'klasör yok; kaydı kaldırmak için keel detach' }); continue; }
-    try { rows.push(await upgradeManaged(w.projectRoot, { dryRun, allowDirty, env }) ?? { name: w.name, projectRoot: w.projectRoot, state: 'skipped', why: 'bağlı proje değil' }); }
+    try { rows.push(contextLinks(await upgradeManaged(w.projectRoot, { dryRun, allowDirty, env }) ?? { name: w.name, projectRoot: w.projectRoot, state: 'skipped', why: 'bağlı proje değil' }, { fix: fixLinks, dryRun, allowDirty })); }
     catch (e) { rows.push({ name: w.name, projectRoot: w.projectRoot, state: 'failed', why: e.message }); }
   }
   if (asJson) log(JSON.stringify(rows, null, 2));
   else {
     const label = { current: 'güncel', planned: 'yükseltilecek', upgraded: 'yükseltildi', skipped: 'atlandı', failed: 'HATA' };
-    for (const r of rows) log(`  [${label[r.state]}] ${r.name}${r.mode ? ` (${r.mode})` : ''}${r.from ? ` ${r.from}${r.from === r.to ? '' : ` → ${r.to}`}` : ''}${r.written?.length ? ` · yazılan: ${r.written.join(', ')}` : ''}${r.why ? ` — ${r.why}` : ''}`);
+    for (const r of rows) log(`  [${label[r.state]}] ${r.name}${r.mode ? ` (${r.mode})` : ''}${r.from ? ` ${r.from}${r.from === r.to ? '' : ` → ${r.to}`}` : ''}${r.written?.length ? ` · yazılan: ${r.written.join(', ')}` : ''}${!r.written?.length && r.hooks?.length ? ' · git hook yenilenir' : ''}${r.why ? ` — ${r.why}` : ''}`);
+    const linkNote = { found: 'kırık', fixed: 'onarıldı', dirty: 'kırık; çalışma ağacı kirli, önce commit at' };
+    for (const r of rows.filter((x) => x.links)) log(`  [bağlantı] ${r.name}: ${r.brokenLinks} CONTEXT.md bağlantısı ${linkNote[r.links]} — ${r.linkFiles.join(', ')}`);
+    if (rows.some((r) => r.links === 'found')) log(`  onarmak için: keel upgrade ${all ? '--all' : '<proje>'} --fix-links`);
+    if (rows.some((r) => r.links === 'fixed')) log('  onarılan dosyaları projede commit et');
     const n = (s) => rows.filter((r) => r.state === s).length;
     log(`upgrade: ${Object.entries(label).filter(([s]) => n(s)).map(([s, ad]) => `${n(s)} ${ad.toLowerCase()}`).join(', ') || 'bağlı proje yok'}`);
-    if (rows.some((r) => r.mode === 'thin' && r.state === 'upgraded')) log('  thin projede değişen dosyaları commit et: AGENTS.md, keel.json, hook ayarları');
+    if (rows.some((r) => r.mode === 'thin' && r.state === 'upgraded' && r.written?.length)) log('  thin projede değişen dosyaları commit et: AGENTS.md, keel.json, hook ayarları');
   }
   return rows.some((r) => r.state === 'failed') ? 2 : !all && rows[0]?.state === 'skipped' ? 1 : 0;
 }
@@ -1017,14 +1112,13 @@ export function runWorkspacesCli(o) {
   }
   console.log(`Bağlı workspace'ler (${list.length}) — state: ${workspacesDir()}`);
   const engine = keelVersionAt(ENGINE_ROOT) || '0.0.0';
-  let behind = 0;
+  const behind = behindWorkspaces(engine).length;
   for (const w of list) {
     const flag = w.exists ? 'OK' : 'EKSİK';
     const old = w.exists && w.keelVersion && versionNewer(engine, w.keelVersion) ? ` · ${w.keelVersion} → ${engine}` : '';
-    if (old) behind++;
     console.log(`  [${w.mode.padEnd(8)}] ${w.name} (${w.id}) · ${flag}${old} · ${w.projectRoot}`);
   }
-  if (behind) console.log(`  ${behind} proje eski sürümle bağlı: keel upgrade --all --dry-run, sonra --dry-run olmadan`);
+  if (behind) console.log(`  ${behind} proje eski sürümle bağlı: ${UPGRADE_HINT}`);
   return 0;
 }
 

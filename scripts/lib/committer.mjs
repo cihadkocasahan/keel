@@ -31,7 +31,10 @@ const AGENT_RE = new RegExp(`^(${AGENT_TOKENS.map((t) => t.replace(/[.*+?^${}()|
 const BOT_RE = /(\[bot\]|@users\.noreply\.github\.com$|@localhost$|@agent\.)/i;
 
 // Onayı veren ajan mı: araç adlarına ek olarak "ajan", "agent", "bot" gibi genel sözcükler de onay sayılmaz.
-export const isAgentApprover = (by) => isAgentIdentity(by) || /^(ajan|agent|ai|bot|asistan|assistant|yapay zek\S*)(?![\p{L}\p{N}])/iu.test(String(by ?? '').trim());
+// Araç adı sözcük olarak aranır ("claude", "codex-5"); "Claudette", "Devinder", "Ai Tanaka" kişi adıdır.
+const APPROVER_RE = new RegExp(`${AGENT_RE.source}(?:(?!\\p{L})|code|cli|pro|ai|bot|agent|ide)`, 'iu');
+const GENERIC_RE = /^(?:(?:ajan|agent|bot|asistan|assistant|yapay zek\S*)(?![\p{L}\p{N}])|ai(?:$|[-_ ]?(?:ajan|agent|bot|asistan|assistant|model)|[^\p{L}\p{N}\s]))/iu;
+export const isAgentApprover = (by) => { const n = String(by ?? '').trim(); return BOT_RE.test(n) || APPROVER_RE.test(n) || GENERIC_RE.test(n); };
 
 // name/email ikilisinin ajan kimliği olup olmadığı. Boş değer "ajan" sayılmaz (eksiklik ayrı ölçülür).
 export function isAgentIdentity(name = '', email = '') {

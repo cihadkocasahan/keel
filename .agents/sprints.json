@@ -562,6 +562,38 @@
       ],
       "tag": "v0.63.0",
       "kanit": "CI: GitHub run 52885971958 yesil (node-only+keel); linux: keel.mjs linux node --test session+session-retro YESIL @6a66713; inceleme: bagimsiz ajan incelemesi merge/handIn kapisi boslugunu buldu, Q-115 ile duzeltildi; yukseltme: gerekmez (adopt.test kapsiyor)"
+    },
+    {
+      "no": "024",
+      "file": "docs/sprint-024.md",
+      "status": "closed",
+      "openedAt": "2026-12-31T17:19:57",
+      "strategy": "develop-master",
+      "closedAt": "2026-12-31T18:13:17",
+      "gates": [
+        {
+          "gate": "node scripts/keel.mjs verify --strict",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs linux -- \"node --import ./tests/isolate.mjs --test tests/committer.test.mjs tests/update.test.mjs\"",
+          "ok": true
+        },
+        {
+          "gate": "node scripts/keel.mjs release",
+          "ok": true
+        },
+        {
+          "gate": "gh run list --branch develop",
+          "ok": true
+        },
+        {
+          "gate": "verify --strict",
+          "ok": true
+        }
+      ],
+      "tag": "v0.64.0",
+      "kanit": "CI: GitHub 52985305234 yesil (160f543, iki is); linux: yerel konteyner tam paket yesil (160f543); yükseltme: 16 bagli proje 0.63.1 -> 0.64.0, verify sonuclari ayni, hook PATH eksikken de calisti; inceleme: bagimsiz alt ajan uc tur, engel yok, onemli bulgular (upgrade yanlis proje, geri cekme, attach kipi, vcs=none) duzeltildi ve yeniden denendi; son worktree kaydi duzeltmesi (160f543) ayrica incelenmedi, testi var"
     }
   ]
 }

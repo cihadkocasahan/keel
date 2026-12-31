@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hookFallbackDirs } from '../scripts/lib/harness.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const KEEL_ROOT = path.resolve(__dirname, '..');
@@ -299,5 +300,151 @@ describe('bağlı projede upgrade (Q-118)', () => {
     assert.equal(JSON.parse(runKeel(['attach', proj, '--no-hooks', '--json']).stdout).mode, 'attached');
     const adopt = runKeel(['adopt', proj]);
     assert.equal(adopt.status, 2); assert.match(adopt.stderr, /keel upgrade/);
+  });
+});
+
+describe('attached projede CONTEXT.md bağlantıları (Q-128)', () => {
+  const read = (f) => readFileSync(f, 'utf8');
+  const git = (proj, ...a) => spawnSync('git', ['-C', proj, ...a], { encoding: 'utf8' });
+  const commit = (proj) => { git(proj, 'add', '-A'); git(proj, 'commit', '--no-verify', '-qm', 'x'); };
+  const README = '# Demo\r\n[CONTEXT.md](CONTEXT.md) · [dış](https://example.com/CONTEXT.md) · [alt](sub/CONTEXT.md)\r\n';
+  const SPEC = '- [PRD](../CONTEXT.md#now)\n';
+  const fill = (proj) => {
+    mkdirSync(path.join(proj, 'docs')); mkdirSync(path.join(proj, 'sub'));
+    writeFileSync(path.join(proj, 'README.md'), README); writeFileSync(path.join(proj, 'docs/spec.md'), SPEC);
+    writeFileSync(path.join(proj, 'sub/CONTEXT.md'), '# Alt\n');
+  };
+  const checkFixed = (proj) => {
+    assert.equal(read(path.join(proj, 'README.md')), README.replace('[CONTEXT.md](CONTEXT.md)', '`CONTEXT.md`'));
+    assert.equal(read(path.join(proj, 'docs/spec.md')), '- PRD (`CONTEXT.md`)\n');
+  };
+
+  it('thin→attached geçişi bağlantıyı düz metne çevirir; state kopyası özgün kalır', () => {
+    const proj = path.join(tmpRoot, 'links-move'); initGitRepo(proj);
+    assert.equal(runKeel(['attach', proj]).status, 0); fill(proj); commit(proj);
+    const dry = JSON.parse(runKeel(['attach', proj, '--mode', 'attached', '--dry-run', '--json']).stdout);
+    assert.equal(dry.unlinked.links, 2); assert.equal(read(path.join(proj, 'README.md')), README);
+    const r = runKeel(['attach', proj, '--mode', 'attached', '--json']);
+    assert.equal(r.status, 0, r.stderr);
+    const info = JSON.parse(r.stdout);
+    assert.deepEqual(info.unlinked, { links: 2, files: ['README.md', 'docs/spec.md'] });
+    checkFixed(proj); assert.equal(read(path.join(info.stateRoot, 'docs/spec.md')), SPEC);
+  });
+
+  it('önceden kırılmış bağlantı: upgrade bildirir, yalnız --fix-links ve temiz ağaçta yazar', () => {
+    const proj = path.join(tmpRoot, 'links-old'); initGitRepo(proj); fill(proj); commit(proj);
+    assert.equal(runKeel(['attach', proj, '--mode', 'attached', '--no-hooks']).status, 0);
+    assert.match(runKeel(['upgrade', proj]).stdout, /2 CONTEXT\.md bağlantısı kırık[\s\S]*--fix-links/);
+    assert.equal(runKeel(['upgrade', proj, '--fix-links', '--dry-run']).status, 0);
+    assert.equal(read(path.join(proj, 'README.md')), README);
+    writeFileSync(path.join(proj, 'yarim.txt'), 'x\n');
+    assert.match(runKeel(['upgrade', proj, '--fix-links']).stdout, /kirli/); assert.equal(read(path.join(proj, 'README.md')), README);
+    rmSync(path.join(proj, 'yarim.txt'));
+    assert.match(runKeel(['upgrade', proj, '--fix-links']).stdout, /onarıldı/); checkFixed(proj);
+    assert.doesNotMatch(runKeel(['upgrade', proj]).stdout, /bağlantı\]/);
+  });
+});
+
+describe('bağlı projede dizin ve bellek notu (Q-128)', () => {
+  it('INDEX sürümü ve komutu künyeden gelir; bellek notu motora değil state klasörüne yazılır', () => {
+    const proj = path.join(tmpRoot, 'state-notes'); initGitRepo(proj);
+    const info = JSON.parse(runKeel(['attach', proj, '--mode', 'attached', '--no-hooks', '--json']).stdout);
+    const out = path.join(tmpRoot, 'index-out.md');
+    assert.equal(runKeel(['index', '--out', out], { cwd: proj }).status, 0);
+    assert.ok(readFileSync(out, 'utf8').includes(`\`keel index\` · Sürüm \`${info.keelVersion}\``));
+
+    runKeel(['open', '--task', 'not'], { cwd: proj });
+    writeFileSync(path.join(proj, 'README.md'), '# Demo 2\n');
+    const c = runKeel(['checkpoint', '-m', 'docs: note', '--files', 'README.md', '--trivial', 'deneme'], { cwd: proj });
+    assert.equal(c.status, 0, c.stdout + c.stderr);
+    assert.match(readFileSync(path.join(info.stateRoot, '.agentwork/memory/notes.jsonl'), 'utf8'), /docs: note/);
+  });
+});
+
+describe('git hook keel araması (Q-129)', () => {
+  const hookOf = (proj) => path.join(proj, '.git/hooks/pre-commit');
+  // Git for Windows sh'i git'in yanından bulunur; Unix'te /bin/sh.
+  const sh = process.platform !== 'win32' ? '/bin/sh' : path.join(spawnSync('git', ['--exec-path'], { encoding: 'utf8' }).stdout.trim(), '../../../usr/bin/sh.exe');
+  const run = (proj, home) => {
+    const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(path|home)$/i.test(k)));
+    return spawnSync(sh, [hookOf(proj)], { cwd: proj, encoding: 'utf8', windowsHide: true, env: { ...env, HOME: home, PATH: process.platform === 'win32' ? path.dirname(sh) : '/usr/bin:/bin' } });
+  };
+
+  it('PATH eksikken kurulum klasöründeki keel çalışır ve çıkış kodu korunur; hiç yoksa uyarır', () => {
+    const proj = path.join(tmpRoot, 'hook-path'), home = path.join(tmpRoot, 'hook-home'), bin = path.join(home, '.local/bin');
+    initGitRepo(proj);
+    assert.equal(runKeel(['attach', proj, '--mode', 'attached']).status, 0);
+    // Makinedeki gerçek kurulum testi etkilemesin: sabit sistem klasörleri çıkarılır.
+    writeFileSync(hookOf(proj), readFileSync(hookOf(proj), 'utf8').replace(':/usr/local/bin:/opt/homebrew/bin', ''));
+    mkdirSync(bin, { recursive: true });
+    if (!existsSync(path.join(path.dirname(process.execPath), 'keel'))) {
+      const none = run(proj, home);
+      assert.equal(none.status, 0, none.stderr); assert.match(none.stderr, /known install folders.*SKIPPED/);
+    }
+    writeFileSync(path.join(bin, 'keel'), '#!/bin/sh\necho "bulundu $*"\nexit 7\n', { mode: 0o755 });
+    const ok = run(proj, home);
+    assert.equal(ok.status, 7, ok.stderr); assert.match(ok.stdout, /bulundu hook pre-commit/);
+  });
+
+  it('fallback klasörleri sh biçimindedir', () => {
+    const dirs = hookFallbackDirs({ nodeDir: 'C:\\Program Files\\nodejs', engine: path.join(tmpRoot, 'npm/node_modules/keel-kit'), win: true });
+    assert.equal(dirs[0], '/c/Program Files/nodejs');
+    assert.match(dirs[1], /\/npm$/); assert.ok(!dirs.some((d) => /\\|^[A-Za-z]:/.test(d)));
+  });
+
+  it('sürüm aynıyken eski hook yenilenir, repo dosyası değişmez', () => {
+    const proj = path.join(tmpRoot, 'hook-old'); initGitRepo(proj);
+    assert.equal(runKeel(['attach', proj]).status, 0);
+    const manifest = readFileSync(path.join(proj, 'keel.json'), 'utf8');
+    writeFileSync(hookOf(proj), '#!/bin/sh\n# keel-managed-hook\nexit 0\n');
+    assert.match(runKeel(['upgrade', proj, '--dry-run']).stdout, /\[yükseltilecek\].*git hook/);
+    assert.match(runKeel(['upgrade', proj]).stdout, /\[yükseltildi\].*git hook/);
+    assert.match(readFileSync(hookOf(proj), 'utf8'), /keel-hook-rev/);
+    assert.equal(readFileSync(path.join(proj, 'keel.json'), 'utf8'), manifest);
+    assert.match(runKeel(['upgrade', proj]).stdout, /\[güncel\]/);
+  });
+});
+
+describe('upgrade ve attach doğru projeye yazar (bağımsız inceleme)', () => {
+  const read = (f) => readFileSync(f, 'utf8');
+  const commit = (d) => { spawnSync('git', ['-C', d, 'add', '-A']); spawnSync('git', ['-C', d, 'commit', '--no-verify', '-qm', 'x']); };
+
+  it('değersiz seçenek arkasındaki hedefi yutmaz; daha yeni keel.json geri çekilmez', () => {
+    const a = path.join(tmpRoot, 'rev-a'), b = path.join(tmpRoot, 'rev-b');
+    for (const d of [a, b]) { initGitRepo(d); assert.equal(runKeel(['attach', d]).status, 0); commit(d); }
+    const out = JSON.parse(runKeel(['upgrade', '--allow-dirty', '--json', b], { cwd: a }).stdout);
+    assert.equal(path.basename(out[0].projectRoot), 'rev-b');
+    const f = path.join(b, 'keel.json'), m = JSON.parse(read(f));
+    writeFileSync(f, JSON.stringify({ ...m, keelVersion: '^99.0.0' }, null, 2)); commit(b);
+    const r = runKeel(['upgrade', b]);
+    assert.equal(r.status, 1); assert.match(r.stdout, /atlandı.*99\.0\.0/); assert.match(read(f), /99\.0\.0/);
+  });
+
+  it('iç içe depo üst projenin kipini almaz; taze klonda hook kurulur', () => {
+    const up = path.join(tmpRoot, 'rev-up'), inner = path.join(up, 'inner'), clone = path.join(tmpRoot, 'rev-clone');
+    initGitRepo(up); assert.equal(runKeel(['attach', up, '--mode', 'attached']).status, 0);
+    initGitRepo(inner);
+    assert.equal(JSON.parse(runKeel(['attach', inner, '--json']).stdout).mode, 'thin'); commit(inner);
+    spawnSync('git', ['clone', '-q', inner, clone]);
+    assert.equal(runKeel(['upgrade', clone]).status, 0);
+    assert.ok(existsSync(path.join(clone, '.git/hooks/pre-commit')));
+    assert.equal(spawnSync('git', ['-C', clone, 'status', '--porcelain'], { encoding: 'utf8' }).stdout, '', 'yalnız hook eksikse repo dosyası yazılmaz');
+    const tree = path.join(tmpRoot, 'rev-tree');
+    spawnSync('git', ['-C', inner, 'worktree', 'add', '-q', '-b', 'yan', tree]);
+    assert.match(runKeel(['upgrade', tree]).stdout, /\[güncel\]/);
+    const reg = path.join(stateDir, 'registry.json'), id = JSON.parse(read(path.join(inner, 'keel.json'))).id;
+    const old = JSON.parse(read(reg)); old.workspaces[id].keelVersion = '0.1.0';
+    old.workspaces[id].projectRoot = inner; writeFileSync(reg, JSON.stringify(old));
+    assert.match(runKeel(['upgrade', tree]).stdout, /\[yükseltildi\]/);
+    assert.equal(path.basename(JSON.parse(read(reg)).workspaces[id].projectRoot), 'inner', 'eski worktree yükseltmesi kaydı ana klasörde bırakır');
+  });
+
+  it('git deposu içindeki gitsiz proje yeniden bağlanınca dış depoya yazılmaz', () => {
+    const outer = path.join(tmpRoot, 'rev-outer'), ops = path.join(outer, 'ops');
+    initGitRepo(outer); mkdirSync(ops);
+    const first = JSON.parse(runKeel(['attach', ops, '--pack', 'ops-generic', '--json']).stdout);
+    const again = JSON.parse(runKeel(['attach', '--strict-hooks', ops, '--json'], { cwd: tmpRoot }).stdout);
+    assert.equal(again.id, first.id); assert.equal(again.vcs, 'none'); assert.equal(again.pack, 'ops-generic');
+    assert.ok(!existsSync(path.join(outer, 'keel.json')) && !existsSync(path.join(outer, '.git/hooks/pre-commit')));
   });
 });
