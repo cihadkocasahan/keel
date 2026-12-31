@@ -4,10 +4,10 @@
 //   trivialProblem  küçük iş istisnası büyük kod değişikliğinde geçmez (ADR 0052)
 //   pushProblems    push kapısı: uzaktaki commit'i ezen gönderim, gönderilecek commit'te anahtar (ADR 0052)
 //   linux       node <bin>/keel.mjs linux [--image <ad>] -- <test komutu>   testleri yerel Linux konteynerinde koşar
-// linux komutu commit edilmiş hâli konteynerin içine kopyalar; proje klasörü salt okunur bağlanır, imaj indirilmez.
+// linux komutu commit edilmiş hâli konteynerin içine kopyalar; depo tek dosyalık git paketiyle salt okunur bağlanır, imaj indirilmez.
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { lstatSync, rmSync } from 'node:fs';
+import { lstatSync, mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { readStrategy, STRATEGIES } from './branch.mjs';
@@ -216,10 +216,17 @@ export function runLinux({ root, raw = [], imaj = '', log = console.log, err = c
   if (git(root, 'status', '--porcelain').stdout.trim()) log('linux: commit edilmemiş değişiklik koşuya girmez');
   log(`linux: ${image} · ${sha.slice(0, 7)} · ${cmd}`);
   // Komut ortam değişkeniyle geçer: iki kabuk arasında tırnak bozulmaz.
-  // Ortak .git bağlanır: worktree'nin kendi .git dosyası konteynerin dışını gösterir. 97: hazırlık başarısız, test koşmadı.
-  const gitDir = path.resolve(root, git(root, 'rev-parse', '--git-common-dir').stdout.trim());
-  const script = '{ git config --global --add safe.directory "*" && git clone -q /src /tmp/p && git -C /tmp/p checkout -q "$KEEL_SHA" && cd "/tmp/p/$KEEL_ALT"; } || exit 97; sh -c "$KEEL_KOMUT"';
-  const r = run('docker', ['run', '--rm', '-e', `KEEL_ALT=${rel}`, '-e', `KEEL_SHA=${sha}`, '-e', `KEEL_KOMUT=${cmd}`, '-v', `${gitDir}:/src:ro`, image, 'sh', '-c', script], { stdio: ['ignore', 'inherit', 'inherit'] });
+  // Depo tek dosyalık paketle geçer: .git bağlanınca Windows ve macOS'ta binlerce küçük dosya konteynere dakikalarca okunur.
+  // Paket worktree'de de çalışır. 97: hazırlık başarısız, test koşmadı.
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-linux-'));
+  const bundle = path.join(tmp, 'depo.bundle');
+  const script = '{ git config --global --add safe.directory "*" && git clone -q /src.bundle /tmp/p && git -C /tmp/p checkout -q "$KEEL_SHA" && cd "/tmp/p/$KEEL_ALT"; } || exit 97; sh -c "$KEEL_KOMUT"';
+  let r;
+  try {
+    const b = git(root, 'bundle', 'create', bundle, '--all', 'HEAD');
+    if (b.status !== 0) { err(`linux: depo paketlenemedi, test koşmadı: ${b.stderr.trim()}`); return 3; }
+    r = run('docker', ['run', '--rm', '-e', `KEEL_ALT=${rel}`, '-e', `KEEL_SHA=${sha}`, '-e', `KEEL_KOMUT=${cmd}`, '-v', `${bundle}:/src.bundle:ro`, image, 'sh', '-c', script], { stdio: ['ignore', 'inherit', 'inherit'] });
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
   const cikis = r.status ?? 1;
   if (cikis === 97 || cikis === 125) { err('linux: konteyner hazırlanamadı, test koşmadı (kanıt yazılmadı)'); return 3; }
   stamp({ linux: { komut: cmd, cikis, sha, bitis: new Date().toISOString() } });
