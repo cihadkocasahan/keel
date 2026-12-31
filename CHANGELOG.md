@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Özellik — `keel upgrade` bağlı projelerde çalışır (Q-118, T-20261231-14):** thin/attached projede sürüm kaydını, `AGENTS.md` bloğunu ve hook'ları yeniler; `--all` bütün bağlı projeleri tarar, kirli ağaçlı thin projeyi atlar. Önceden "kilitsiz proje, `adopt` et" diyordu. `keel workspaces` eski sürümle bağlı projeleri gösterir.
+- **Düzeltme — yeniden bağlama kipi değiştirmez (Q-118):** `keel attach` bağlı projede `--mode` verilmezse kipi ve Domain Pack'i korur; attached proje sessizce thin olmaz.
 - **Ekleme — `<komut> --help` güvenli (Q-124, ADR 0055, T-20261231-13):** her komutta ayrıntıyı yazar ve başka hiçbir şey yapmaz; önceden `queue done --help` aktif işi kapatıyordu.
 - **Düzeltme — tanınmayan seçenek sessizce yutulmaz (Q-124):** toplu yazan komutlar (`upgrade`, `sync`, `align`, `sprint`, `close`, `detach`…) hiçbir şey yazmadan durur, öbürleri uyarır ve sürer. PowerShell yazımı (`-DryRun`) her komutta tanınır.
 - **Düzeltme — etkisiz seçenekler çalışır (Q-124):** `session heartbeat --summary --next` ara not yazar, `session release --summary --next` kayda geçer, `session --session-id` kimlik sayılır, `sync --check` yazmadan denetler. Çalışan ama gizli kalan seçenekler `help`'e eklendi.

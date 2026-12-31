@@ -8,11 +8,11 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
+- [P1] Q-118 Fleet geneli keel upgrade: 31 workspace 0.59.1-0.62.0 -> 0.63.x; hook'lar wscript'e gecer, payload senkronu · eklendi 2026-12-31 · başladı 2026-12-31
 
 ## Sırada
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
-- [P1] Q-118 Fleet geneli keel upgrade: 31 workspace 0.59.1-0.62.0 -> 0.63.x; hook'lar wscript'e gecer, payload senkronu · eklendi 2026-12-31
 
 ## Değerlendirilecek
 

@@ -64,3 +64,14 @@
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** claude-code
 - **Sohbet:** ec210301 · 2026-12-31 09:34
+
+## T-20261231-14 · açık
+
+- **Tarih:** 2026-12-31
+- **Söylenen:** yani islevsizleri islevli hale getirsek; yerel Keel'i guncelle; buyuk isler bitene kadar durma
+- **Anlaşılan:** keel upgrade bagli (thin/attached) projede calissin, tek komutla butun bagli projeler yukselsin; sonra 31 proje yukseltilsin
+- **Plan:** harness.mjs upgradeManaged + upgrade --all, workspaces surum gosterir, test, kilavuz, dry-run, uygulama
+- **Bitti ölçütü:** Temiz bagli projeler guncel surumde, atlananlar raporlu
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** claude-code
+- **Sohbet:** ec210301 · 2026-12-31 10:53

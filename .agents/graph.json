@@ -1134,7 +1134,7 @@
       "id": "Q-118",
       "type": "queue",
       "title": "Fleet geneli keel upgrade: 31 workspace 0.59.1-0.62.0 -> 0.63.x; hook'lar wscript'e gecer, payload senkronu",
-      "status": "queued",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {

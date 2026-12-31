@@ -322,6 +322,7 @@ keel attach <isletme> --pack ops-generic             # yazılım dışı işletm
 keel pack init "<Ad>" --domain <alan> --vcs none     # sektöre / işletmeye özel dış Domain Pack üret
 keel attach <eski-proje> --migrate --dry-run         # eski lite/full projeden kayıpsız geçiş önizlemesi
 keel workspaces                                      # makinedeki tüm bağlı workspace'leri listele
+keel upgrade --all --dry-run                         # Keel güncellenince bağlı projelerin önizlemesi; sonra --dry-run olmadan
 ```
 
 Format veya yeni PC için komple ya da proje bazlı yedekleme:

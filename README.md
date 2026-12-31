@@ -314,6 +314,7 @@ keel attach <ops-folder> --pack ops-generic           # non-git business / opera
 keel pack init "<Name>" --domain <area> --vcs none    # scaffold a custom industry/company Domain Pack
 keel attach <legacy-project> --migrate --dry-run      # preview lossless migration from legacy lite/full
 keel workspaces                                       # list all registered workspaces on this machine
+keel upgrade --all --dry-run                          # preview refreshing every linked project after a Keel update; then run without --dry-run
 ```
 
 Backup and move to a new PC (full machine or single project):
