@@ -183,9 +183,11 @@ test('maske: boş kullanıcı adlı adres, iç içe JSON, komut satırı parolas
 
 test('maske: zayıf parola da gizlenir, uzun boşluksuz satırda kilitlenmez', () => {
   for (const [x, v] of [['DB_PASS=123456', '123456'], ['DB_PASS=admin', 'admin'], ['db_pass: 123456', '123456'], ['mysql --password hun-ter', 'hun-ter'], ['--password hunter.two', 'hunter.two']]) assert.ok(!maskChat(x).includes(v), x);
-  const t0 = performance.now();
+  // İşlemci süresi ölçülür: duvar saati, makine doluyken kilitlenme yokken de sınırı aşıyordu.
+  const t0 = process.cpuUsage();
   for (const x of ['"step":"lint",unit_pass:true,'.repeat(1500), 'x_pass:'.repeat(5000), `x_pass:${'a'.repeat(40000)}`, `curl ${'-u'.repeat(15000)}`, `--token ${'a'.repeat(40000)}`]) maskChat(x);
-  assert.ok(performance.now() - t0 < 5000, `${Math.round(performance.now() - t0)} ms`);
+  const ms = process.cpuUsage(t0).user / 1000;
+  assert.ok(ms < 5000, `${Math.round(ms)} ms`);
 });
 
 test('devin dökümü: transcript_path`siz hook history_*.md bulur, User/Ajan ayrışır', () => {

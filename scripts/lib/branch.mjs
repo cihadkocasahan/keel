@@ -53,7 +53,6 @@ export function strategyFromAnswers(file) {
 }
 
 export const git = (cwd, args) => spawnSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-export const isRepo = (root) => git(root, ['rev-parse', '--is-inside-work-tree']).stdout.trim() === 'true';
 // Git'te izlenmeyen dosyalar (alt dizin verilirse o kapsamda); repo değilse boş küme.
 export function untrackedFiles(root, subdir = '') {
   const args = ['ls-files', '-o', '--exclude-standard', '--', ...(subdir ? [subdir] : [])];
@@ -61,17 +60,19 @@ export function untrackedFiles(root, subdir = '') {
   if (r.status !== 0) return new Set();
   return new Set(r.stdout.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => path.resolve(root, ...l.split('/'))));
 }
-// Yerel ya da origin üzerinde dal var mı (CI tam klonda yerel dal yalnız HEAD olabilir).
-export function hasBranch(root, name) {
-  return git(root, ['rev-parse', '--verify', '--quiet', `refs/heads/${name}`]).status === 0
-    || git(root, ['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${name}`]).status === 0;
+// Yerel ya da origin üzerindeki dallar (CI tam klonda yerel dal yalnız HEAD olabilir). Windows'ta her git süreci
+// pahalıdır; bütün dallar tek çağrıda okunur (Q-125).
+export function branchSet(root) {
+  return new Set(git(root, ['for-each-ref', '--format=%(refname)', 'refs/heads', 'refs/remotes/origin']).stdout
+    .split(/\r?\n/).map((r) => r.replace(/^refs\/(heads|remotes\/origin)\//, '')).filter(Boolean));
 }
 
 // İlk commit'ten sonra stratejinin dallarını kurar; aktif dal stratejinin iş dalı olur.
 export function setupBranches(root, strategy, log = () => {}) {
   const s = STRATEGIES[strategy] ?? STRATEGIES[DEFAULT_STRATEGY];
+  const have = branchSet(root);
   for (const b of s.branches) {
-    if (!hasBranch(root, b)) git(root, ['branch', b]);
+    if (!have.has(b)) git(root, ['branch', b]);
   }
   git(root, ['checkout', '-q', s.work]);
   log(`[git]    dallar hazir: ${s.branches.join(' + ')} (aktif: ${s.work}, strateji: ${strategy})`);
@@ -87,14 +88,17 @@ export function checkBranches(root) {
     out.push({ severity: 'FAIL', message: `branchStrategy geçersiz: '${st.invalid}' (seçenekler: ${strategyNames().join(', ')})` });
     return out;
   }
-  if (!existsSync(path.join(root, '.git')) || !isRepo(root)) return out;
-  if (git(root, ['rev-parse', '--verify', '--quiet', 'HEAD']).status !== 0) return out;
+  if (!existsSync(path.join(root, '.git'))) return out;
+  // Depo mu ve ilk commit var mı: tek çağrı.
+  const head = git(root, ['rev-parse', '--is-inside-work-tree', 'HEAD']);
+  if (head.status !== 0 || !head.stdout.startsWith('true')) return out;
+  const have = branchSet(root), has = (b) => have.has(b);
   const s = STRATEGIES[st.name];
-  if (hasBranch(root, 'main')) out.push({ severity: 'INFO', message: `'main' dalı var; ${st.name} stratejisi master kullanır` });
+  if (has('main')) out.push({ severity: 'INFO', message: `'main' dalı var; ${st.name} stratejisi master kullanır` });
   for (const b of s.branches) {
-    if (!hasBranch(root, b)) out.push({ severity: 'INFO', message: `${st.name} stratejisi '${b}' dalını ister; dal yok` });
+    if (!has(b)) out.push({ severity: 'INFO', message: `${st.name} stratejisi '${b}' dalını ister; dal yok` });
   }
-  if (st.name === 'trunk' && hasBranch(root, 'develop')) out.push({ severity: 'WARN', message: "trunk stratejisinde 'develop' dalı var; iş master'da birleşir" });
+  if (st.name === 'trunk' && has('develop')) out.push({ severity: 'WARN', message: "trunk stratejisinde 'develop' dalı var; iş master'da birleşir" });
   return out;
 }
 

@@ -58,7 +58,7 @@ Hizalama ve Keel tazeleme, etkilenen yolları `.agents/keel-alignment.json` dosy
 
 ## Proje Ekibi ve Kanıt
 
-`keel.mjs init` lite ve full profillerine `.agents/project-workflow.json` ve başlangıç ekip sözleşmesi ekler. Yol ipuçları rol adaylarını oluşturur. Proje sahibi adayları gerçek kapsamla karşılaştırır. Mevcut profil korunur. Hizalama `--dry-run` ile profili veya önerisini gösterir ve `-Apply` ile eksik dosyaları oluşturur. İlk açılış ekip yolunu gösterir. [Kanıt biçimi ve Review/Release doğrulaması](docs/project-workflow.md).
+`keel.mjs init` lite ve full profillerine `.agents/project-workflow.json` ve başlangıç ekip sözleşmesi ekler. Yol ipuçları rol adaylarını oluşturur. Proje sahibi adayları gerçek kapsamla karşılaştırır. Mevcut profil korunur. Hizalama `--dry-run` ile profili veya önerisini gösterir ve `--apply` ile eksik dosyaları oluşturur. İlk açılış ekip yolunu gösterir. [Kanıt biçimi ve Review/Release doğrulaması](docs/project-workflow.md).
 
 ## Ürüne Özel Kabul
 

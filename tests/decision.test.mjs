@@ -92,3 +92,16 @@ test('discover karar kayıtlarıyla aynı dosyada çakışmaz; list komutu okunu
   assert.equal(runKararCli({ root, args: ['list'], log: (m) => out.push(m) }), 0);
   assert.match(out.join('\n'), /K-001.*ilk runtime karar/);
 }));
+
+test('ajan kullanıcı adına onay veremez; eski ajan imzalı onay kapıyı açmaz', () => withRoot((root) => {
+  const add = (by) => { const errs = []; const rc = runKararCli({ root, args: ['add'], cls: 'kullanici', what: 'imaj', scope: 'Dockerfile', approvedBy: by, log: () => {}, err: (m) => errs.push(m) }); return { rc, out: errs.join('\n') }; };
+  for (const by of ['agent', 'Ajan', 'claude-code', 'AI', 'yapay zekâ']) {
+    const r = add(by);
+    assert.equal(r.rc, 2, by); assert.match(r.out, /ajan adıdır/);
+  }
+  assert.equal(existsSync(path.join(root, DECISIONS)), false, 'reddedilen onay yazılmaz');
+  recordOnay(root, { what: 'imaj', kapsam: 'Dockerfile', by: 'agent' });
+  assert.equal(onayKapsar(root, 'Dockerfile'), null);
+  for (const by of ['Ayşe', 'Aidan', 'kullanıcı']) assert.equal(add(by).rc, 0, by);
+  assert.ok(onayKapsar(root, 'Dockerfile'));
+}));

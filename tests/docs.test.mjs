@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initProject } from '../scripts/lib/init.mjs';
-import { brokenRefs, docCheck } from '../scripts/lib/doc-check.mjs';
+import { brokenRefs, contextStale, docCheck, docFiles } from '../scripts/lib/doc-check.mjs';
 import { docsInit } from '../scripts/lib/docs-site.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -122,4 +122,19 @@ test('doc-check: audit.rules R33 çalışma yolları kırık sayılmaz', () => w
   writeFileSync(path.join(root, 'docs', 'adr', '0009-x.md'), '# ADR 0009 — x\n\nSıra `.agents/queue.md` ve `.agents/logs/a.json`; kırık `docs/yok.md`.\n');
   const { broken } = brokenRefs(root, ['docs/adr/0009-x.md']);
   assert.deepEqual(broken, ['docs/adr/0009-x.md -> docs/yok.md']);
+}));
+
+test('doc-check: Keel kökünde skill ve persona yolları da denetlenir; skill içi betik ve şema çıktısı kırık değildir', () => withProject((root) => {
+  const put = (f, t) => { mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); writeFileSync(path.join(root, f), t); };
+  put('agent.config.json', '{"kind":"keel"}');
+  put('.agents/schemas/prd.json', '{"output": "docs/prd.md"}');
+  put('skills/a/scripts/x1.mjs', '');
+  put('skills/a/SKILL.md', '`scripts/x1.mjs` `docs/prd.md` `docs/adr/0001-Yanlis.md`\n');
+  put('.agents/personas/p.md', '`docs/kayip.md`\n');
+  const files = docFiles(root).filter((f) => /^skills\/a\/|personas\/p\.md/.test(f));
+  assert.deepEqual(brokenRefs(root, files).broken, ['skills/a/SKILL.md -> docs/adr/0001-Yanlis.md', '.agents/personas/p.md -> docs/kayip.md']);
+  put('.agents/VERSION', '0.63.1\n'); put('CONTEXT.md', '> Son güncelleme: 2026-12-29 · Sürüm: 0.62.0\n');
+  assert.match(contextStale(root), /sürümü 0\.62\.0, Keel 0\.63\.1/);
+  put('CONTEXT.md', '> Son güncelleme: 2026-12-31 · Sürüm: 0.63.1\n');
+  assert.equal(contextStale(root), '');
 }));

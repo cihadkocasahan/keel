@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { copyOf } from './template.mjs';
 import { fileURLToPath } from 'node:url';
 import { initProject } from '../scripts/lib/init.mjs';
 import { criticalHits } from '../scripts/lib/checkpoint.mjs';
@@ -18,13 +19,15 @@ function withProject(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-checkpoint-'));
   const root = path.join(tmp, 'p');
   try {
-    initProject(keel, { name: 'Checkpoint Deneme', target: root, stack: 'generic', sdlc: false, log: () => {} }); // SDLC kapıları: tests/sdlc.test.mjs
-    git(root, 'init', '-q');
-    git(root, 'config', 'user.name', 't');
-    git(root, 'config', 'user.email', 't@local');
-    git(root, 'config', 'core.autocrlf', 'false');
-    git(root, 'add', '-A');
-    git(root, 'commit', '-q', '-m', 'init');
+    copyOf('p', root, (root) => {
+      initProject(keel, { name: 'Checkpoint Deneme', target: root, stack: 'generic', sdlc: false, log: () => {} }); // SDLC kapıları: tests/sdlc.test.mjs
+      git(root, 'init', '-q');
+      git(root, 'config', 'user.name', 't');
+      git(root, 'config', 'user.email', 't@local');
+      git(root, 'config', 'core.autocrlf', 'false');
+      git(root, 'add', '-A');
+      git(root, 'commit', '-q', '-m', 'init');
+    });
     const run = (...args) => spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), 'checkpoint', ...args], { cwd: root, encoding: 'utf8' });
     const session = (...args) => spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), 'session', ...args, `--path=${root}`], { encoding: 'utf8' });
     return fn({ root, run, session });
@@ -157,6 +160,21 @@ test('kritik yüzey kayıtlı kullanıcı onayıyla tekrar sorulmaz (Q-008)', ()
   assert.match(ok.stdout, /\[onay\] kritik yüzey/);
 }));
 
+test('İngilizce başlıklı devirde de tarih ve son iş yenilenir', () => withProject(({ root, run }) => {
+  writeFileSync(path.join(root, 'CONTEXT.md'), '# C\n');
+  writeFileSync(path.join(root, 'docs/handoff.md'), '# H\n\n- **Date:** 2000-01-01\n- **Last work:** old\n\n<!-- @id:DONE -->\n- elle yazılan\n' + Array.from({ length: 12 }, (_, i) => `- 2000-02-${String(i + 1).padStart(2, '0')} — iş ${i + 1}\n`).join('') + '<!-- @end -->\n');
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'blocks');
+  writeFileSync(path.join(root, 'yeni.txt'), 'x\n');
+  const r = run('--message=Ship first slice', '--all', '--skip-gates');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const handoff = readFileSync(path.join(root, 'docs/handoff.md'), 'utf8');
+  assert.match(handoff, /- \*\*Last work:\*\* Ship first slice/);
+  assert.equal(handoff.match(/^- \d{4}-\d{2}-\d{2} — /gm).length, 8, 'yalnız son sekiz iş kalır');
+  assert.match(handoff, /elle yazılan/); assert.match(handoff, /iş 12/); assert.ok(!handoff.includes('— iş 5\n'));
+  assert.ok(!handoff.includes('2000-01-01'));
+}));
+
 test('--all devri eşitler, DONE satırı ekler; milestone arşiv devri yazar', () => withProject(({ root, run }) => {
   writeFileSync(path.join(root, 'CONTEXT.md'), '# C\r\n\r\n<!-- @id:NOW -->\r\nşimdi\r\n<!-- @end -->\r\n<!-- @id:NEXT -->\r\nyeni adım\r\n<!-- @end -->\r\n');
   writeFileSync(path.join(root, 'docs/handoff.md'), '# H\r\n\r\n- **Tarih:** 2000-01-01\r\n- **Son iş:** eski\r\n\r\n<!-- @id:DONE -->\r\n<!-- @end -->\r\n<!-- @id:NEXT -->\r\neski adım\r\n<!-- @end -->\r\n');
@@ -250,4 +268,23 @@ test('çok sayıda izlenmeyen dosya (git çıktısı > 1 MB) checkpoint seçimin
   const r = run('--message=x', '--files=a.txt', '--skip-gates');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.equal(count(root), 2);
+}));
+
+test('oturumlu commit: ağaçta tekse CHANGELOG kapsam istemeden girer ve feat/fix için zorunludur; paralelde girmez (Q-121)', () => withProject(({ root, run, session }) => {
+  const id = session('start', '--agent=a', '--scope=src').stdout.trim().split(/\r?\n/).at(-1);
+  mkdirSync(path.join(root, 'src'));
+  const put = (n) => { writeFileSync(path.join(root, `src/${n}.js`), `${n}\n`); writeFileSync(path.join(root, 'CHANGELOG.md'), `# Changelog\n\n## [Unreleased]\n\n- ${n}\n`); };
+  put('a');
+  const missing = run('--message=fix: a', '--files=src/a.js', `--session-id=${id}`, '--skip-gates', '--dry-run');
+  const ok = run('--message=fix: a', '--files=src/a.js,CHANGELOG.md', `--session-id=${id}`);
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.match(git(root, 'show', '--name-only', '--format=%b', 'HEAD').stdout, new RegExp(`Session: ${id}[\\s\\S]*CHANGELOG\\.md`));
+  assert.equal(missing.status, 0, 'SDLC kapalı projede --skip-gates belge kapısını koşmaz');
+  put('b');
+  const noLine = run('--message=fix: b', '--files=src/b.js', `--session-id=${id}`);
+  assert.equal(noLine.status, 1); assert.match(noLine.stdout, /doküman/);
+  writeFileSync(path.join(root, 'CONTEXT.md'), readFileSync(path.join(root, 'CONTEXT.md'), 'utf8') + '\n');
+  assert.match(run('--message=docs: c', '--files=CONTEXT.md', `--session-id=${id}`, '--skip-gates').stderr, /CONTEXT\.md/);
+  assert.equal(session('start', '--agent=b', '--scope=docs', '--no-isolate').status, 0);
+  assert.match(run('--message=fix: b', '--files=src/b.js,CHANGELOG.md', `--session-id=${id}`, '--skip-gates').stderr, /CHANGELOG\.md/);
 }));

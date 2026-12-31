@@ -255,3 +255,49 @@ describe('Keel Harness (thin & attached)', () => {
     assert.match(q2.stdout, /korunacak iş/);
   });
 });
+
+describe('bağlı projede upgrade (Q-118)', () => {
+  const read = (f) => readFileSync(f, 'utf8');
+  // Eski sürümle bağlanmış gibi göster: kayıt, manifest ve AGENTS.md bloğu geri alınır.
+  const age = (info, proj) => {
+    const reg = path.join(stateDir, 'registry.json'), r = JSON.parse(read(reg));
+    r.workspaces[info.id].keelVersion = '0.1.0'; writeFileSync(reg, JSON.stringify(r, null, 2));
+    if (info.mode !== 'thin') return;
+    const f = path.join(proj, 'AGENTS.md'); writeFileSync(f, `${read(f).replace(/version=\S+/, 'version=0.1.0').replace('## Çalışma düzeni', '## Eski düzen')}\nProje notu\n`);
+    spawnSync('git', ['-C', proj, 'add', '-A']); spawnSync('git', ['-C', proj, 'commit', '--no-verify', '-qm', 'old']);
+  };
+  const entry = (id) => JSON.parse(read(path.join(stateDir, 'registry.json'))).workspaces[id];
+  const link = (name, ...x) => { const proj = path.join(tmpRoot, name); initGitRepo(proj); const r = runKeel(['attach', proj, '--json', ...x]); assert.equal(r.status, 0, r.stderr); return { proj, info: JSON.parse(r.stdout) }; };
+
+  it('thin: önizleme yazmaz, kirli ağaç atlanır, temizde blok yenilenir ve not kalır', () => {
+    const { proj, info } = link('up-thin'); age(info, proj);
+    const agents = path.join(proj, 'AGENTS.md'), old = read(agents);
+    const dry = runKeel(['upgrade', proj, '--dry-run']);
+    assert.equal(dry.status, 0, dry.stderr); assert.match(dry.stdout, /\[yükseltilecek\].*0\.1\.0 → /);
+    assert.equal(read(agents), old); assert.equal(entry(info.id).keelVersion, '0.1.0');
+    writeFileSync(path.join(proj, 'yarim.txt'), 'x\n');
+    const dirty = runKeel(['upgrade', proj]);
+    assert.equal(dirty.status, 1); assert.match(dirty.stdout, /\[atlandı\].*kirli/); assert.equal(read(agents), old);
+    rmSync(path.join(proj, 'yarim.txt'));
+    const up = runKeel(['upgrade', proj, '--json']);
+    assert.equal(up.status, 0, up.stderr); assert.equal(JSON.parse(up.stdout)[0].state, 'upgraded');
+    assert.match(read(agents), /## Çalışma düzeni/); assert.match(read(agents), /Proje notu/);
+    assert.equal(entry(info.id).keelVersion, info.keelVersion);
+    spawnSync('git', ['-C', proj, 'add', '-A']); spawnSync('git', ['-C', proj, 'commit', '--no-verify', '-qm', 'up']);
+    assert.match(runKeel(['upgrade', proj]).stdout, /\[güncel\]/);
+    assert.equal(spawnSync('git', ['-C', proj, 'status', '--porcelain'], { encoding: 'utf8' }).stdout, '', 'güncel projeye yazılmaz');
+  });
+
+  it('attached: kip değişmez, projeye dosya yazılmaz; --no-hooks tercihi ve kip yeniden bağlamada korunur', () => {
+    const { proj, info } = link('up-attached', '--mode', 'attached', '--no-hooks'); age(info, proj);
+    writeFileSync(path.join(proj, 'yarim.txt'), 'x\n');
+    const all = runKeel(['upgrade', '--all']);
+    assert.equal(all.status, 0, all.stdout + all.stderr);
+    assert.equal(entry(info.id).mode, 'attached'); assert.equal(entry(info.id).keelVersion, info.keelVersion);
+    assert.equal(spawnSync('git', ['-C', proj, 'status', '--porcelain'], { encoding: 'utf8' }).stdout.trim(), '?? yarim.txt');
+    assert.ok(!existsSync(path.join(proj, '.git/hooks/pre-commit')));
+    assert.equal(JSON.parse(runKeel(['attach', proj, '--no-hooks', '--json']).stdout).mode, 'attached');
+    const adopt = runKeel(['adopt', proj]);
+    assert.equal(adopt.status, 2); assert.match(adopt.stderr, /keel upgrade/);
+  });
+});

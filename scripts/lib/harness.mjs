@@ -13,7 +13,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, re
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isKeelRoot, isoLocal, keelVersionAt, normalizeCard, pythonwAvailable, readText, slugify, today, wscriptAvailable, writeAtomic } from './util.mjs';
+import { isKeelRoot, isoLocal, keelVersionAt, normalizeCard, pythonwAvailable, readText, slugify, today, versionNewer, wscriptAvailable, writeAtomic } from './util.mjs';
 import { readLock } from './lock.mjs';
 import { sameContent } from './manifest.mjs';
 
@@ -250,7 +250,7 @@ export function stateFileFor(root, rel, env = process.env) {
 export function thinAgentsBlock({ name, id, keelVersion, pack = '', vcs = 'git' }) {
   const deliveryLine = vcs === 'none'
     ? '- Doğrulama & teslim: `keel verify` (0 FAIL) → `keel deliver --summary "<özet>" --approved-by "<ad>"`'
-    : '- Test kanıtı & commit: `keel step run -- <test>` → `keel checkpoint -m "<özet>" --files ...`\n- Doğrulama & kapanış: `keel verify` (0 FAIL) → `keel close`';
+    : '- Test kanıtı & commit: `keel step run -- <test>` → `keel checkpoint --message "<özet>" --files ...`\n- Doğrulama & kapanış: `keel verify` (0 FAIL) → `keel close`';
   return [
     `<!-- keel:begin profile=thin version=${keelVersion} id=${id}${pack ? ` pack=${pack}` : ''} vcs=${vcs} -->`,
     `# AGENTS.md — ${name}`,
@@ -899,11 +899,12 @@ export async function runAttachCli(o) {
   try {
     const target = o._?.[0] ? String(o._[0]) : (o.path && o.path !== true ? String(o.path) : process.cwd());
     const userSettings = readJsonSafe(path.join(stateHome(), 'settings.json')) || {};
-    const mode = o.mode && o.mode !== true ? String(o.mode).toLowerCase() : (userSettings.defaultMode || 'thin');
+    // Yeniden bağlamada kip ve paket korunur; kip yalnız açık --mode ile değişir.
+    const wsPre = resolveWorkspace(target);
+    const mode = o.mode && o.mode !== true ? String(o.mode).toLowerCase() : isManagedMode(wsPre.mode) ? wsPre.mode : (userSettings.defaultMode || 'thin');
     const strictHooks = o['strict-hooks'] !== undefined ? !!o['strict-hooks'] : Boolean(userSettings.strictHooks);
     const dryRun = !!o['dry-run'];
     // Zaten yönetilen projede attach = mod geçişi ya da yeniden bağlanma: state yedeği al.
-    const wsPre = resolveWorkspace(target);
     const backupDir = (!dryRun && !o['no-backup'] && isManagedMode(wsPre.mode))
       ? await autoStateBackup(target) : '';
     const res = attachProject({
@@ -912,7 +913,7 @@ export async function runAttachCli(o) {
       name: o.name && o.name !== true ? String(o.name) : '',
       stack: o.stack && o.stack !== true ? String(o.stack) : 'auto',
       branchStrategy: o['branch-strategy'] && o['branch-strategy'] !== true ? String(o['branch-strategy']) : 'develop-master',
-      pack: o.pack && o.pack !== true ? String(o.pack) : '',
+      pack: o.pack && o.pack !== true ? String(o.pack) : (isManagedMode(wsPre.mode) && wsPre.packRoot) || '',
       vcs: o.vcs && o.vcs !== true ? String(o.vcs).toLowerCase() : '',
       migrate: !!o.migrate,
       noHooks: !!o['no-hooks'],
@@ -938,6 +939,50 @@ export async function runAttachCli(o) {
     console.error(`attach: ${e.message}`);
     return 2;
   }
+}
+
+// ── upgrade: bağlı projede motor dosyası yoktur; yenilenen kayıt sürümü, AGENTS.md bloğu ve hook'lardır (Q-118) ──
+// Kip, paket, dal ve hook tercihi korunur. Güncel projede dosya yazılmaz.
+export async function upgradeManaged(target, { dryRun = false, allowDirty = false, env = process.env } = {}) {
+  const ws = resolveWorkspace(target, env);
+  if (!isManagedMode(ws.mode)) return null;
+  const root = ws.projectRoot, to = keelVersionAt(ENGINE_ROOT) || '0.0.0';
+  const entry = readRegistry(env).workspaces[ws.id];
+  const card = readJsonSafe(ws.mode === 'thin' ? path.join(root, KEEL_MANIFEST) : path.join(ws.stateRoot, 'agent.config.json')) ?? {};
+  const from = String(entry?.keelVersion ?? card.keelVersion ?? '').replace(/^\^/, '');
+  const out = { id: ws.id, name: ws.name, mode: ws.mode, projectRoot: root, from, to };
+  if (from && versionNewer(from, to)) return { ...out, state: 'skipped', why: `proje daha yeni Keel ile bağlanmış (${from}); önce bu Keel'i güncelle` };
+  const vcs = card.vcs || entry?.vcs || 'git', pack = card.pack || entry?.pack || '';
+  const block = thinAgentsBlock({ name: card.name || ws.name, id: ws.id, keelVersion: to, pack, vcs });
+  const agents = path.join(root, 'AGENTS.md');
+  const blockOk = ws.mode !== 'thin' || (existsSync(agents) && readText(agents).replace(/\r\n/g, '\n').includes(block));
+  // --no-hooks ile bağlanmış projeye hook kurulmaz.
+  const hookDir = vcs === 'git' ? gitHooksDir(root) : null;
+  const noHooks = !hookDir || !HOOK_NAMES.some((h) => existsSync(path.join(hookDir, h)) && readText(path.join(hookDir, h)).includes(HOOK_MARKER));
+  if (entry && from === to && blockOk) return { ...out, state: 'current' };
+  if (ws.mode === 'thin' && vcs === 'git' && gitDirty(root) && !allowDirty) return { ...out, state: 'skipped', why: 'çalışma ağacı kirli; önce commit at ya da --allow-dirty' };
+  const backupDir = dryRun ? '' : await autoStateBackup(root, { env });
+  const res = attachProject({ target: root, mode: ws.mode, vcs, pack: card.packPath || pack, noHooks, strictHooks: !!card.strictHooks, dryRun, allowDirty, env });
+  return { ...out, state: dryRun ? 'planned' : 'upgraded', written: res.written, hooks: res.hooks.installed, backupDir };
+}
+
+export async function runUpgradeManagedCli({ target = '', all = false, dryRun = false, allowDirty = false, asJson = false, log = console.log, env = process.env } = {}) {
+  const list = all ? listWorkspaces({ env }) : [{ projectRoot: target, name: target, exists: true }];
+  const rows = [];
+  for (const w of list) {
+    if (!w.exists) { rows.push({ name: w.name, projectRoot: w.projectRoot, state: 'skipped', why: 'klasör yok; kaydı kaldırmak için keel detach' }); continue; }
+    try { rows.push(await upgradeManaged(w.projectRoot, { dryRun, allowDirty, env }) ?? { name: w.name, projectRoot: w.projectRoot, state: 'skipped', why: 'bağlı proje değil' }); }
+    catch (e) { rows.push({ name: w.name, projectRoot: w.projectRoot, state: 'failed', why: e.message }); }
+  }
+  if (asJson) log(JSON.stringify(rows, null, 2));
+  else {
+    const label = { current: 'güncel', planned: 'yükseltilecek', upgraded: 'yükseltildi', skipped: 'atlandı', failed: 'HATA' };
+    for (const r of rows) log(`  [${label[r.state]}] ${r.name}${r.mode ? ` (${r.mode})` : ''}${r.from ? ` ${r.from}${r.from === r.to ? '' : ` → ${r.to}`}` : ''}${r.written?.length ? ` · yazılan: ${r.written.join(', ')}` : ''}${r.why ? ` — ${r.why}` : ''}`);
+    const n = (s) => rows.filter((r) => r.state === s).length;
+    log(`upgrade: ${Object.entries(label).filter(([s]) => n(s)).map(([s, ad]) => `${n(s)} ${ad.toLowerCase()}`).join(', ') || 'bağlı proje yok'}`);
+    if (rows.some((r) => r.mode === 'thin' && r.state === 'upgraded')) log('  thin projede değişen dosyaları commit et: AGENTS.md, keel.json, hook ayarları');
+  }
+  return rows.some((r) => r.state === 'failed') ? 2 : !all && rows[0]?.state === 'skipped' ? 1 : 0;
 }
 
 export async function runDetachCli(o) {
@@ -971,10 +1016,15 @@ export function runWorkspacesCli(o) {
     return 0;
   }
   console.log(`Bağlı workspace'ler (${list.length}) — state: ${workspacesDir()}`);
+  const engine = keelVersionAt(ENGINE_ROOT) || '0.0.0';
+  let behind = 0;
   for (const w of list) {
     const flag = w.exists ? 'OK' : 'EKSİK';
-    console.log(`  [${w.mode.padEnd(8)}] ${w.name} (${w.id}) · ${flag} · ${w.projectRoot}`);
+    const old = w.exists && w.keelVersion && versionNewer(engine, w.keelVersion) ? ` · ${w.keelVersion} → ${engine}` : '';
+    if (old) behind++;
+    console.log(`  [${w.mode.padEnd(8)}] ${w.name} (${w.id}) · ${flag}${old} · ${w.projectRoot}`);
   }
+  if (behind) console.log(`  ${behind} proje eski sürümle bağlı: keel upgrade --all --dry-run, sonra --dry-run olmadan`);
   return 0;
 }
 

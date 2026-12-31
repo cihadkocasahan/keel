@@ -14,9 +14,10 @@ import { closeProblems, readStamp } from './step.mjs';
 import { staleSummary } from './chat.mjs';
 import { assuranceProblems } from './safety.mjs';
 import { readStrategy, STRATEGIES } from './branch.mjs';
-import { isAgentIdentity } from './committer.mjs';
+import { indexIsCurrent } from './index.mjs';
+import { isAgentApprover } from './committer.mjs';
 import { loadEntries } from './decision.mjs';
-import { binRel, isKeelRoot } from './util.mjs';
+import { binRel, existingRefs, isKeelRoot } from './util.mjs';
 import { coordRoot } from './worktree.mjs';
 
 const git = (root, ...a) => { const r = spawnSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); return r.status === 0 ? r.stdout.trim() : null; };
@@ -49,10 +50,12 @@ const count = (list) => list.reduce((n, k) => ({ ...n, [k]: n[k] + 1 }), { bozan
 
 // Son sürüm etiketinden beri giren işler; `bekleyen` bunların sürüm dalına gitmemiş olanlarıdır.
 export function unreleased(root) {
-  if (git(root, 'rev-parse', '--verify', '--quiet', 'HEAD') === null) return null;
-  const tag = versionTags(root).at(-1)?.tag ?? '';
   const s = STRATEGIES[readStrategy(root).name];
-  const release = s && s.release !== s.work ? [s.release, `origin/${s.release}`].filter((b) => git(root, 'rev-parse', '--verify', '--quiet', b) !== null) : [];
+  const own = s && s.release !== s.work ? [s.release, `origin/${s.release}`] : [];
+  const refs = existingRefs(root, ['HEAD', ...own]);
+  if (!refs.has('HEAD')) return null;
+  const tag = versionTags(root).at(-1)?.tag ?? '';
+  const release = own.filter((b) => refs.has(b));
   const not = (refs) => (refs.length ? ['--not', ...refs] : []);
   // Etiket yoksa taban sürüm dalıdır; o da yoksa bütün geçmiş.
   const raw = git(root, 'log', '--no-merges', '--format=%H%x1f%B%x1e', 'HEAD', ...not(tag ? [`refs/tags/${tag}`] : release), '--', '.') ?? '';
@@ -72,7 +75,7 @@ export function formatUnreleased(u, bin = 'scripts') {
 }
 
 // Kullanıcı onayı her sürüm için ayrıdır; geri alınmış ya da ajan adıyla yazılmış onay sayılmaz.
-export const releaseApproval = (root, tag) => [...new Set([root, coordRoot(root)])].flatMap((r) => loadEntries(r)).find((e) => e.kind === 'onay' && !e.reversed && e.kapsam.includes(`surum/${tag}`) && e.by && !/^(ajan|agent)$/i.test(e.by) && !isAgentIdentity(e.by, '')) ?? null;
+export const releaseApproval = (root, tag) => [...new Set([root, coordRoot(root)])].flatMap((r) => loadEntries(r)).find((e) => e.kind === 'onay' && !e.reversed && e.kapsam.includes(`surum/${tag}`) && e.by && !isAgentApprover(e.by)) ?? null;
 const approvalHint = (root, tag) => `kullanıcıya sor; onaylarsa node ${binRel(root)}/keel.mjs decision add --class kullanici --what "${tag} sürümü" --scope surum/${tag} --approved-by "<ad>"`;
 
 // Kapı açıldıktan sonra atılmış onaysız sürüm etiketleri (elle git tag ve ön sürümler dahil).
@@ -91,6 +94,16 @@ function changelogReady(root, tag) {
   return /^\s*[-*]\s+\S/m.test(body);
 }
 
+// Keel'in sürümü dört dosyada durur; biri geride kalırsa `verify --strict` (R15/R39) CI'da etiketten sonra kırılır.
+const VERSION_FILES = [['.agents/VERSION', (x) => x.trim()], ['package.json', (x) => JSON.parse(x).version], ['agent.config.json', (x) => JSON.parse(x).keelVersion], ['plugin.json', (x) => JSON.parse(x).version]];
+export function versionFileProblems(root, tag) {
+  return VERSION_FILES.flatMap(([file, read]) => {
+    let v = '';
+    try { v = read(readFileSync(path.join(root, file), 'utf8')) ?? ''; } catch { /* eksik ya da bozuk dosya da uyumsuzdur */ }
+    return v === tag.replace(/^v/, '') ? [] : [`numara: ${file} ${v || 'okunamadı'}, sürüm ${tag}`];
+  });
+}
+
 // Sürümün şartları; boş liste = çıkabilir.
 export function releaseProblems(root, { tag = '', kanit = '' } = {}) {
   const u = unreleased(root);
@@ -106,8 +119,8 @@ export function releaseProblems(root, { tag = '', kanit = '' } = {}) {
   if (!k || k.cikis !== 0) out.push(`test: ${k ? `son koşu kırmızı (${k.komut})` : 'koşulmuş test kanıtı yok'} — node ${binRel(root)}/keel.mjs step run -- <test>`);
   if (!/\bCI\b/i.test(kanit) || !/yükselt|yukselt|upgrade/i.test(kanit)) out.push('kanıt: CI sonucu ve yükseltme denemesi yazılmamış — --evidence "CI: <koşu ya da yok>; yükseltme: <deneme ya da gerekmez, neden>"');
   if (isKeelRoot(root)) {
-    const v = readFileSync(path.join(root, '.agents/VERSION'), 'utf8').trim();
-    if (v !== t.replace(/^v/, '')) out.push(`numara: .agents/VERSION ${v}, sürüm ${t}`);
+    out.push(...versionFileProblems(root, t));
+    if (!indexIsCurrent(root)) out.push('dizin: INDEX.md bayat — node scripts/keel.mjs index');
   }
   out.push(...closeProblems(root, { ignore: ['acilis', 'onceki', 'kapat', 'surum'] }));
   out.push(...staleSummary(root));

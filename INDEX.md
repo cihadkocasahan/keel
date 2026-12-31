@@ -1,6 +1,6 @@
 # INDEX — Keel
 
-> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.63.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.63.1` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/keel.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -138,7 +138,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `node scripts/keel.mjs alignment-test` | [keel] MCP ile yeni proje doğurur, 28 maddelik hizalama denetimi |
 | `node scripts/keel.mjs archive` | kapanmış talimat ve işleri sürüm klasörüne taşır; sprint close kendisi çağırır |
 | `node scripts/keel.mjs ask` | şemanın sorularını sorar, .answers/<id>.json yazar |
-| `node scripts/keel.mjs attach` | projeyi kurulu Keel harness'ına bağlar: thin (varsayılan) veya --mode attached (sıfır-iz); --pack <id|yol> --vcs git|none; --migrate eski projeyi geçirir |
+| `node scripts/keel.mjs attach` | projeyi kurulu Keel harness'ına bağlar: thin (varsayılan) veya --mode attached (sıfır-iz); --pack <id|yol> --vcs git|none --name --stack --branch-strategy --no-hooks --strict-hooks --json; --migrate eski projeyi geçirir; --dry-run yalnız planı yazar |
 | `node scripts/keel.mjs board` | birleşik iş görünümü: aktif/sıradaki kuyruk işi, oturumlar, akış dosyası, okunmamış posta |
 | `node scripts/keel.mjs capability` | yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json |
 | `node scripts/keel.mjs chat` | sohbet kaydı (ADR 0036): özet docs/chats/ (git), tam döküm .agentwork/chats/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır |
@@ -167,7 +167,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `node scripts/keel.mjs init` | [keel] yeni proje kurar: lite (varsayılan, etkileşimsiz) veya --profile full |
 | `node scripts/keel.mjs install` | [keel] makine kurulumu: keel klasörünü kaydeder (KEEL_HOME + yapılandırma), araçlara global skill, keel komutu |
 | `node scripts/keel.mjs instruction` | talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/instructions.md |
-| `node scripts/keel.mjs lesson` | hatadan çıkan ders ve çözümü (ADR 0045): add --what --reason --level --solution --evidence --trace | none --trace --why | approve <D-…> --by user | apply <ürün> | list | check |
+| `node scripts/keel.mjs lesson` | hatadan çıkan ders ve çözümü (ADR 0045): add --what --reason --level --solution --evidence --trace | none --trace --why | approve <D-…> --by user | apply <ürün> --note | --keel: herkesi ilgilendirir | list | check; --json |
 | `node scripts/keel.mjs linux` | testleri yerel Linux konteynerinde koşar (ADR 0046): linux [--image <ad>] -- "<test>"; Docker isteğe bağlı, imaj indirmez |
 | `node scripts/keel.mjs load` | oturum başında okunan metnin boyu ve sınırı |
 | `node scripts/keel.mjs lock` | [keel] projeye .agents/keel.lock.json yazar; keel dosyaları birebir aynı değilse yazmaz |
@@ -262,6 +262,8 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/adr/0051-hazir-araclar-istege-baglidir-keel-onerir-kullanici-secer.md` | ADR 0051 — Hazır araçlar isteğe bağlıdır; Keel önerir, kullanıcı seçer |
 | `docs/adr/0052-trivial-siniri-push-kapisi-ve-birlestirmede-sir-taramasi.md` | ADR 0052 — Trivial sınırı, push kapısı ve birleştirmede sır taraması |
 | `docs/adr/0053-harness-runtime.md` | ADR 0053 — Kurulu CLI / Harness Çalışma Zamanı (thin ve attached kipleri) |
+| `docs/adr/0054-gate-fixes-session-changelog-scope-trivial.md` | ADR 0054 — Kapı düzeltmeleri: oturumlu CHANGELOG, genişleyen kapsam, küçük iş sınırı |
+| `docs/adr/0055-unknown-options-and-help.md` | ADR 0055 — Tanınmayan seçenek yutulmaz, --help yalnız yardım yazar |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/chats/2026-12-23-37954230-ozet.md` | Sohbet özeti — 2026-12-23 |
 | `docs/chats/2026-12-24-fbf5fa9a-ozet.md` | Sohbet özeti — 2026-12-24 |
@@ -275,6 +277,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/chats/2026-12-28-devin-b8-ozet.md` | Sohbet özeti — 2026-12-28 |
 | `docs/chats/2026-12-28-devin-de-ozet.md` | Sohbet özeti — 2026-12-28 |
 | `docs/chats/2026-12-28-devin-e8-ozet.md` | Sohbet özeti — 2026-12-28 |
+| `docs/chats/2026-12-31-devin-ff-ozet.md` | Sohbet özeti — 2026-12-31 |
 | `docs/decisions.md` | Karar günlüğü |
 | `docs/handoff.md` | Handoff — Keel |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
@@ -299,6 +302,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/handoffs/2026-12-29-sprint-021-012937427-715d0f58.md` | Milestone Handoff — sprint-021 |
 | `docs/handoffs/2026-12-29-sprint-022-020841743-c30c2291.md` | Milestone Handoff — sprint-022 |
 | `docs/handoffs/2026-12-31-context-arsivi.md` | CONTEXT arşivi — 2026-12-31 |
+| `docs/handoffs/2026-12-31-done-arsivi.md` | Biten işler arşivi — 2026-12-31 |
 | `docs/handoffs/2026-12-31-sprint-023-054006903-904309cb.md` | Milestone Handoff — sprint-023 |
 | `docs/harness-runtime.md` | Keel Harness Runtime |
 | `docs/how-to-update.md` | Documentation Update Guide |
@@ -372,4 +376,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 65 · Ekip: 3 · Script: 73 · Doküman: 129
+- Şablon: 17 · Şema: 16 · Skill: 65 · Ekip: 3 · Script: 73 · Doküman: 133

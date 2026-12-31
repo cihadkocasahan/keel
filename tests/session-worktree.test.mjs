@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { copyOf } from './template.mjs';
 import { fileURLToPath } from 'node:url';
 import { branchSlug, coordRoot, samePath } from '../scripts/lib/worktree.mjs';
 import { assertNoActiveSessions } from '../scripts/lib/sprint.mjs';
@@ -23,11 +24,13 @@ function withProject(strategy, fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-wt-'));
   const root = path.join(tmp, 'p');
   try {
-    const r = node(keelCli, ['init', 'Paralel Proje', '--path', root, '--git', '--branch-strategy', strategy, '--no-sdlc', '--non-interactive'], keel);
-    assert.equal(r.status, 0, out(r));
-    git(root, ['config', 'user.name', 'test']);
-    git(root, ['config', 'user.email', 'test@example.invalid']);
-    git(root, ['config', 'advice.ignoredHook', 'false']);
+    copyOf(strategy, root, (root) => {
+      const r = node(keelCli, ['init', 'Paralel Proje', '--path', root, '--git', '--branch-strategy', strategy, '--no-sdlc', '--non-interactive'], keel);
+      assert.equal(r.status, 0, out(r));
+      git(root, ['config', 'user.name', 'test']);
+      git(root, ['config', 'user.email', 'test@example.invalid']);
+      git(root, ['config', 'advice.ignoredHook', 'false']);
+    });
     const keelIc = (dir) => (args) => node(path.join(dir, '.agents/bin/keel.mjs'), args, dir);
     return fn(root, keelIc);
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }

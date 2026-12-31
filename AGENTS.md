@@ -44,7 +44,7 @@ Okumadan dosya yazma. `CONTEXT.md` yoksa veya bayatsa ilk iş onu güncellemek. 
 - **R12 — Kodlama bütünlüğü.** Metin dosyaları UTF-8 (BOM'suz), ASCII dışı `.ps1` BOM'lu yazılır; dosyayı yeniden yazmadan önce oku, Türkçe karakteri bozma. Bozulma (UTF-8 olmayan, U+FFFD, çift kodlanmış metin) `verify` R36'da durur; `node scripts/keel.mjs encoding` gösterir, `--fix-bom` BOM'u düzeltir (ADR 0030).
 - **R13 — Commit kimliği.** Commit'ler kullanıcı adına atılır; ajan kendi adıyla ya da ajan imzasıyla/trailer'ıyla commit atmaz. Kimlik `keel.mjs committer` ile makine geneline bir kez kaydedilir; kapılar checkpoint + `.githooks/pre-commit`. Kayıtlı kimlikten farklı bir adla commit durur; geçişi yalnız kullanıcı onaylar (ADR 0034).
 - **R14 — Oturum önce.** Oturum kapalıyken ilk dosya yazımından önce `keel session open` + `session start` koşulur; "oturumu kapat" isteği `keel.mjs close` zinciridir (denetim, talimat, commit, birleştirme, sohbet, handoff, yerel depoya push; ADR 0038). Aktif oturum varken checkpoint `--session-id` ister; oturumsuz checkpoint'e kapı hatırlatması düşer.
-- **R15 — Adım atlanmaz.** Her commit açık bir talimata, kod işi ayrıca sıradaki işe ya da açık sprint'e bağlanır (`--trivial` küçük iş, en çok 100 kod satırı), kod değişikliği `keel.mjs step run -- <test>` kanıtı, yeni özellik README ya da kılavuz güncellemesi taşır, seçimler kimin seçtiğiyle kayıtlıdır. Ajanın verdiği her değerlendirme/karar `keel.mjs decision add --class ajan --what "<ne> → <sonuç>" --scope <alan>` ile `docs/decisions.md`'ye yazılır; "karar verdim" demek kayıt demektir, kayıt yoksa karar yoktur. Kullanıcıyı ilgilendiren yapısal karar `ajan` sınıfına girmez, sorulur. Eksikler: `keel.mjs step check`; kapanış ve sürüm eksikle kapanmaz. Sürümü ajan önerir, kullanıcı onaylar (`keel.mjs release`; ADR 0037, 0039, 0041). Keel herkese açıktır: proje adı, kişisel bilgi, yerel yol yazılmaz (`step secrets`).
+- **R15 — Adım atlanmaz.** Her commit açık bir talimata, kod işi ayrıca sıradaki işe ya da açık sprint'e bağlanır (`--trivial` küçük düzeltme: en çok 100 kod satırı, `feat` olmaz), kod değişikliği `keel.mjs step run -- <test>` kanıtı, yeni özellik README ya da kılavuz güncellemesi taşır, seçimler kimin seçtiğiyle kayıtlıdır. Ajanın verdiği her değerlendirme/karar `keel.mjs decision add --class ajan --what "<ne> → <sonuç>" --scope <alan>` ile `docs/decisions.md`'ye yazılır; "karar verdim" demek kayıt demektir, kayıt yoksa karar yoktur. Kullanıcıyı ilgilendiren yapısal karar `ajan` sınıfına girmez, sorulur. Eksikler: `keel.mjs step check`; kapanış ve sürüm eksikle kapanmaz. Sürümü ajan önerir, kullanıcı onaylar (`keel.mjs release`; ADR 0037, 0039, 0041). Keel herkese açıktır: proje adı, kişisel bilgi, yerel yol yazılmaz (`step secrets`).
 - **R11 — Push öncesi remote kontrolü.** `git push` (ve `fetch`/`pull` dışı remote yazma) öncesi `git fetch --all` koş, her remote için `git rev-list --count <dal>..<remote>/<dal>` ile ayrışmayı ölç. Remote'ta olup bizde olmayan commit varsa önce birleştir (`merge`/`rebase`), sonra push'la; sessizce üzerine yazma, `--force` kullanma. Birden çok remote tanımlıysa (ör. `origin` + `github`) hepsini ayrı ayrı denetle. `pre-push` hook'u ortak dalın ezilmesini ve anahtar içeren commit'i durdurur (ADR 0052).
 
 ## 3. Komutlar
@@ -78,7 +78,7 @@ Skill dizini (orkestratör `keel-akis`; ayrıntı skill'de, burada yalnız ne za
 
 ```bash
 keel session open --task "<istek>"      # açılış raporu + denetim
-node scripts/keel.mjs verify --strict             # tam denetim (node scripts/keel.mjs verify ile eşdeğer)
+node scripts/keel.mjs verify --strict             # tam denetim (WARN da durdurur)
 node scripts/keel.mjs init "<Ad>" --path <klasör> --stack auto --git   # yeni proje (lite/full)
 keel attach <klasör> [--mode thin|attached] [--pack <id>] [--migrate]  # harness bağlantısı (ADR 0053)
 keel setup · keel export --all · keel import <yedek> · keel workspaces # kurulum, yedek, filo
@@ -119,7 +119,7 @@ agent.config.json      kimlik kartı: kind, keelVersion, şablonlar, init geçmi
   workflows/           lifecycle.md · orchestration.md (subagent/swarm/loop/oturum/doküman)
   schemas/             *.json — şablonun soru listesi ve çıktı yolu
 designer/              initiator katmanı: DESIGNER.md + briefs/ (şablon tasarımı)
-templates/             *.md — üretilmiş anchor'lı şablonlar (15 adet)
+templates/             *.md — üretilmiş anchor'lı şablonlar
 skills/                tek başına yetenekler (SKILL.md) — paketler ve proje türevleri
 payload/               projeye giden yük (payload.json + lite/*.tpl)
 packs/                 yerleşik Domain Pack'ler (ops-generic/)
@@ -155,7 +155,7 @@ README.tr.md           Türkçe README (README.md İngilizce kanoniktir)
 - [ ] Ajanın verdiği değerlendirme/kararlar `docs/decisions.md`'de (`decision add --class ajan`, R15)
 - [ ] `node scripts/keel.mjs verify` → 0 FAIL
 - [ ] `node scripts/keel.mjs alignment-test` → `HİZALAMA: TAMAM` (taze ajan ne, nerede, sıradaki komut ve kapıları dosyalardan okuyabiliyor)
-- [ ] Tarifli proje varsa tariften yeniden üretilebiliyor: `rebuild-project -Force` sonrası çıktı aynı, kapılar yeşil
+- [ ] Tarifli proje varsa tariften yeniden üretilebiliyor: `rebuild --force` sonrası çıktı aynı, kapılar yeşil
 - [ ] `node scripts/keel.mjs production-converge` → `ÜRETİM: OLGUN` (n tur yeşil + aynı sha) veya tarifli proje yoksa `atlandı`
 - [ ] Dış projeler: `keel.mjs upgrade <proje> --dry-run` planında beklenmeyen `manual` yok
 - [ ] Üretilen dokümanlarda `{{ANS:` veya `(doldurulacak` kalmadı; `@required` bloklar boş değil (R19)

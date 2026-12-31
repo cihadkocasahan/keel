@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { assuranceProblems, describeLoss, ownFiles, riskOf, runLinux, testLoss } from '../scripts/lib/safety.mjs';
@@ -55,7 +55,7 @@ test('sürüm: yüksek risk inceleme, keel Linux koşusu ister; koşudan sonra k
   assert.deepEqual(p({ kanit: 'inceleme: bağımsız ajan, bulgu yok' }), []);
 }));
 
-test('linux: Docker ya da imaj yoksa kurmaz ve indirmez; klasör salt okunur bağlanır', () => withRepo(({ root, put, commit }) => {
+test('linux: Docker ya da imaj yoksa kurmaz ve indirmez; depo paketi salt okunur bağlanır', () => withRepo(({ root, put, commit }) => {
   put('a.txt', '1'); const sha = commit('ilk');
   const go = (fake, raw = ['--', 'npm', 'test']) => { const calls = [], e = [], s = []; const rc = runLinux({ root, raw, log: () => {}, err: (x) => e.push(x), stamp: (x) => s.push(x), run: (c, a) => { calls.push(a); return { status: fake(a) }; } }); return { rc, calls, e: e.join(), s }; };
   assert.equal(go(() => 0, []).rc, 2);
@@ -64,7 +64,7 @@ test('linux: Docker ya da imaj yoksa kurmaz ve indirmez; klasör salt okunur ba�
   assert.equal(none.rc, 3); assert.match(none.e, /kendiliğinden indirilmez/); assert.ok(!none.calls.some((a) => a[0] === 'pull' || a[0] === 'run'));
   const ok = go(() => 0);
   assert.equal(ok.rc, 0);
-  assert.ok(ok.calls.at(-1).some((x) => x.endsWith(':/src:ro'))); assert.ok(ok.calls.at(-1).includes('KEEL_KOMUT=npm test'));
+  assert.ok(ok.calls.at(-1).some((x) => x.endsWith('.bundle:/src.bundle:ro'))); assert.ok(ok.calls.at(-1).includes('KEEL_KOMUT=npm test'));
   assert.ok(go(() => 0, ['--', 'bash', '-c', "node --test 'a b'"]).calls.at(-1).includes(`KEEL_KOMUT=bash -c 'node --test '\\''a b'\\'''`), 'tırnak korunur');
   const broken = go((a) => (a[0] === 'run' ? 97 : 0));
   assert.deepEqual([broken.rc, broken.s.length], [3, 0], 'hazırlanamayan koşu kanıt bırakmaz');
@@ -100,11 +100,16 @@ test('Keel’in yazdığı ve değişmemiş dosya ürünün riski sayılmaz; ell
   assert.match(assuranceProblems(root, { since: '' }).join(), /^inceleme/);
 }));
 
-test('linux: worktree içinden ortak .git klasörü bağlanır', () => withRepo(({ root, put, git, commit }) => {
+test('linux: worktree içinden de paket o ağacın commit\'ini taşır; koşudan sonra silinir', () => withRepo(({ root, put, git, commit }) => {
   put('a.txt', '1'); commit('ilk');
-  const wt = path.join(root, 'wt'); git('worktree', 'add', '-q', wt);
-  const calls = [];
-  runLinux({ root: wt, raw: ['--', 'true'], log: () => {}, err: () => {}, run: (c, a) => { calls.push(a); return { status: 0 }; } });
-  const mount = calls.at(-1).find((x) => x.endsWith(':/src:ro'));
-  assert.equal(path.basename(mount.slice(0, -':/src:ro'.length)), '.git');
+  const wt = path.join(root, 'wt'); git('worktree', 'add', '-q', '--detach', wt);
+  spawnSync('git', ['-C', wt, '-c', 'user.name=Deneme Kisi', '-c', 'user.email=kisi@ornek.com', 'commit', '-q', '--allow-empty', '-m', 'yalnız burada']);
+  const sha = spawnSync('git', ['-C', wt, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+  let file = '', heads = '';
+  const rc = runLinux({ root: wt, raw: ['--', 'true'], log: () => {}, err: () => {}, run: (c, a) => {
+    const mount = a.find((x) => x.endsWith(':/src.bundle:ro'));
+    if (mount) { file = mount.slice(0, -':/src.bundle:ro'.length); heads = spawnSync('git', ['bundle', 'list-heads', file], { encoding: 'utf8' }).stdout; }
+    return { status: 0 };
+  } });
+  assert.equal(rc, 0); assert.ok(heads.includes(`${sha} HEAD`), heads); assert.equal(existsSync(file), false);
 }));

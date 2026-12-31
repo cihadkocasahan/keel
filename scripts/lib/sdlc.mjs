@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { readStrategy, STRATEGIES } from './branch.mjs';
+import { existingRefs } from './util.mjs';
 import { baseFor, closingRecordFindings, talimatFindings, workFindings, workIds } from './work-unit.mjs';
 import { cardFileFor, cardFor } from './harness.mjs';
 
@@ -46,8 +47,8 @@ export function commitMessageFindings(text, { root = '', hook = false } = {}) {
   const out = [];
   if (hook) {
     if (!sdlcSettings(root).enforce) return [];
-    const ref = (name) => spawnSync('git', ['-C', root, 'rev-parse', '--verify', '--quiet', name]).status === 0;
-    if (['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'REBASE_HEAD'].some(ref) || !ref('HEAD')) return [];
+    const refs = existingRefs(root, ['HEAD', 'MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'REBASE_HEAD']);
+    if (refs.size !== 1 || !refs.has('HEAD')) return []; // ilk commit ya da süren birleştirme
     const base = baseFor(root, body);
     const line = (key) => [...body.matchAll(new RegExp(`^${key}: (.+)$`, 'gm'))].map((m) => m[1]).join(' ');
     const linked = line('Talimat').match(/T-\d{8}-\d{2,3}/g) ?? [];

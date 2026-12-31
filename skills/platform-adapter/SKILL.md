@@ -25,7 +25,7 @@ metadata:
 - `session-bootstrap` platform çıktısı (platform adı + kanıt)
 - Platform talimat yüzeyi: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.kiro/steering`, `.cursor/rules`, `.github/copilot-instructions.md`
 - Kapsam bilgisi: kural projeye mi (repo içi, ekipçe paylaşılır) kullanıcıya mı (profil) ait
-- `docs/adr/0001-Keel-ve-projects-birlikte.md` (shim yok kuralı)
+- `docs/adr/0001-kit-ve-projects-birlikte.md` (shim yok kuralı)
 - Hook hedefi: `node scripts/keel.mjs verify`, `node scripts/keel.mjs index --check`, `scripts/session-bootstrap` çıktısı
 <!-- @end -->
 
@@ -46,7 +46,7 @@ metadata:
 <!-- @id:OUTPUTS @required:true -->
 - Adaptör dosyası: işaretçi talimat, hook yapılandırması veya platform ayarı
 - Kapsam kararı (proje / kullanıcı) ve gerekçesi
-- Doğrulama çıktısı (`verify`, `index -Check`)
+- Doğrulama çıktısı (`verify`, `index --check`)
 <!-- @end -->
 
 ## 5. Kontrol listesi
@@ -85,6 +85,6 @@ metadata:
 ## 8. Referanslar
 <!-- @id:REFS @required:false -->
 - `skills/session-bootstrap/SKILL.md`
-- `docs/adr/0001-Keel-ve-projects-birlikte.md`
+- `docs/adr/0001-kit-ve-projects-birlikte.md`
 - `research/2026-11-16-platform-*.md`
 <!-- @end -->

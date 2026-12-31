@@ -4,10 +4,10 @@
 //   trivialProblem  küçük iş istisnası büyük kod değişikliğinde geçmez (ADR 0052)
 //   pushProblems    push kapısı: uzaktaki commit'i ezen gönderim, gönderilecek commit'te anahtar (ADR 0052)
 //   linux       node <bin>/keel.mjs linux [--image <ad>] -- <test komutu>   testleri yerel Linux konteynerinde koşar
-// linux komutu commit edilmiş hâli konteynerin içine kopyalar; proje klasörü salt okunur bağlanır, imaj indirilmez.
+// linux komutu commit edilmiş hâli konteynerin içine kopyalar; depo tek dosyalık git paketiyle salt okunur bağlanır, imaj indirilmez.
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { lstatSync, rmSync } from 'node:fs';
+import { lstatSync, mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { readStrategy, STRATEGIES } from './branch.mjs';
@@ -48,7 +48,7 @@ export const TRIVIAL_MAX = 100;
 export const needsSizeCheck = (text) => /^Trivial: \S/m.test(text) || (/^(chore\(keel\)|chore\(release\)|chore: align project with agent keel)/.test(text) && !/^(Talimat|Milestone): \S/m.test(text));
 // files: checkpoint'in seçtiği dosyalar, geçici git dizininde ölçülür; yoksa sahne ölçülür (commit-msg).
 // upkeep: keel bakımı; yalnız eklenen satır sayılır, Keel’den kalkan dosya yükseltmeyi durdurmaz.
-export function trivialProblem(root, { files = null, base = 'HEAD', upkeep = false } = {}) {
+export function trivialProblem(root, { files = null, base = 'HEAD', upkeep = false, type = '' } = {}) {
   if (git(root, 'rev-parse', '--verify', '--quiet', base).status !== 0) return ''; // ilk commit
   const index = files ? path.join(os.tmpdir(), `keel-olcum-${randomUUID()}`) : '';
   const env = index ? { ...process.env, GIT_INDEX_FILE: index } : process.env;
@@ -91,6 +91,7 @@ export function trivialProblem(root, { files = null, base = 'HEAD', upkeep = fal
     }
   } catch (e) { return `küçük iş: değişikliğin boyutu ölçülemedi (${e.message})`; }
   finally { if (index) rmSync(index, { force: true }); }
+  if (n && !upkeep && type === 'feat') return `küçük iş: Trivial istisnası yeni özellikte geçmez (${n} kod satırı) — talimata ve işe bağla (instruction add, queue add, queue start)`;
   return n > TRIVIAL_MAX ? `küçük iş: ${upkeep ? 'keel bakımı' : 'Trivial istisnası'} ${n} kod satırında geçmez (en çok ${TRIVIAL_MAX}; test ve belge sayılmaz) — talimata ve işe bağla (instruction add, queue add, queue start) ya da commit'i böl` : '';
 }
 
@@ -216,10 +217,18 @@ export function runLinux({ root, raw = [], imaj = '', log = console.log, err = c
   if (git(root, 'status', '--porcelain').stdout.trim()) log('linux: commit edilmemiş değişiklik koşuya girmez');
   log(`linux: ${image} · ${sha.slice(0, 7)} · ${cmd}`);
   // Komut ortam değişkeniyle geçer: iki kabuk arasında tırnak bozulmaz.
-  // Ortak .git bağlanır: worktree'nin kendi .git dosyası konteynerin dışını gösterir. 97: hazırlık başarısız, test koşmadı.
-  const gitDir = path.resolve(root, git(root, 'rev-parse', '--git-common-dir').stdout.trim());
-  const script = '{ git config --global --add safe.directory "*" && git clone -q /src /tmp/p && git -C /tmp/p checkout -q "$KEEL_SHA" && cd "/tmp/p/$KEEL_ALT"; } || exit 97; sh -c "$KEEL_KOMUT"';
-  const r = run('docker', ['run', '--rm', '-e', `KEEL_ALT=${rel}`, '-e', `KEEL_SHA=${sha}`, '-e', `KEEL_KOMUT=${cmd}`, '-v', `${gitDir}:/src:ro`, image, 'sh', '-c', script], { stdio: ['ignore', 'inherit', 'inherit'] });
+  // Depo tek dosyalık paketle geçer: .git bağlanınca Windows ve macOS'ta binlerce küçük dosya konteynere dakikalarca okunur.
+  // Koşu dışarıdan öldürülürse konteyner arkada kalır; bir saatte kendisi biter (timeout).
+  // Paket worktree'de de çalışır. 97: hazırlık başarısız, test koşmadı.
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-linux-'));
+  const bundle = path.join(tmp, 'depo.bundle');
+  const script = '{ git config --global --add safe.directory "*" && git clone -q /src.bundle /tmp/p && git -C /tmp/p checkout -q "$KEEL_SHA" && cd "/tmp/p/$KEEL_ALT"; } || exit 97; timeout 3600 sh -c "$KEEL_KOMUT"';
+  let r;
+  try {
+    const b = git(root, 'bundle', 'create', bundle, '--all', 'HEAD');
+    if (b.status !== 0) { err(`linux: depo paketlenemedi, test koşmadı: ${b.stderr.trim()}`); return 3; }
+    r = run('docker', ['run', '--rm', '-e', `KEEL_ALT=${rel}`, '-e', `KEEL_SHA=${sha}`, '-e', `KEEL_KOMUT=${cmd}`, '-v', `${bundle}:/src.bundle:ro`, image, 'sh', '-c', script], { stdio: ['ignore', 'inherit', 'inherit'] });
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
   const cikis = r.status ?? 1;
   if (cikis === 97 || cikis === 125) { err('linux: konteyner hazırlanamadı, test koşmadı (kanıt yazılmadı)'); return 3; }
   stamp({ linux: { komut: cmd, cikis, sha, bitis: new Date().toISOString() } });

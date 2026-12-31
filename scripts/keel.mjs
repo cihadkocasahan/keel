@@ -55,7 +55,7 @@ import { fileURLToPath } from 'node:url';
 import { runVerifyCli } from './lib/verify.mjs';
 import { runOpenCli } from './lib/open.mjs';
 import { bind } from './lib/command-bindings.mjs';
-import { canonCommand, flagConflicts, legacyArgs, normalizeOpts, takesPayload } from './lib/aliases.mjs';
+import { canonCommand, canonSub, flagConflicts, legacyArgs, normalizeOpts, takesPayload } from './lib/aliases.mjs';
 import { findKeel, isKeelRoot, rootFromBin } from './lib/util.mjs';
 import { isManagedMode, resolveWorkspace } from './lib/harness.mjs';
 
@@ -133,6 +133,164 @@ function onlyFlags(cmd, o, allowed) {
 }
 const INSTALL_FLAGS = ['claude', 'codex', 'kiro', 'antigravity', 'agents', 'tools', 'all', 'keel-dir', 'no-env', 'no-shim', 'dry-run', 'json', 'list'];
 
+const helpText = () => (`kullanım: node ${self} <komut> [seçenekler]
+
+komutlar:
+  open     oturum açılış raporu: Stack / Skill / Ekip / Mod / Eksik + denetim + keel hizası  (--root --task "<görev>" --json --hook: araç hook'u, çıkış 0)
+  verify   audit.rules kurallarını uygular  (--root <klasör> --strict --compact)
+  init     [keel] yeni proje kurar: lite (varsayılan, etkileşimsiz) veya --profile full
+           ("<Ad>" --profile lite|full --path <klasör> --stack auto --packs auto|a,b --git --docs --force --branch-strategy develop-master|trunk|gitflow --no-sdlc)
+           --align: mevcut projeyi kayıpsız hizalar (proje malı korunur, .agents/keel-alignment.json)
+           full: project şemasını sorar (--non-interactive varsayılanlar, --answers <json>)
+  workflow-init [keel] projeye ekip ve kapı profilini yazar, varsa korur  (--root <proje> --stack generic)
+  session  oturum kaydı, kapsam kilidi, devir; paralelde worktree + dal; posta kutusu  (start|heartbeat|resume|end|release|list|show|redact|merge|remote
+           | send --to <kimlik|ajan|*> <metin> | inbox --id <kimlik> [--all] [--ack <m-id>] | reply --to-msg <m-id> <cevap> | ask --to <kime> --wait <sn> <soru> --path <proje>
+           | open: açılış raporu (open komutunun aynısı; --path/--root/--task/--json/--hook) — 'keel session open'
+           --agent --scope a,b (heartbeat: kapsama ekler; --stage --summary --next ara not yazar) --scope-from <dosya> --from-handoff --to-agent --stage --summary --next --verification "<komut ve sonuç>" --allow-unverified "<neden>" --force --isolate --no-isolate --merge --skip-gates --allow-open "<neden>")
+           release --id <kimlik> --reason "<neden>" [--to <kimlik>] · list --stale-hours <n> · mesajda --kind --ref --paths --ttl --body
+           ayrı klonlar: remote on [--remote origin]|off|status (uzak dal modu); merge --id <kimlik>|--all (teslim edilen dalları birleştirir)
+  checkpoint kapıları koşar ve seçilen dosyaları commit eder  (--message (-m) --files a,b|--files-from|--all
+           --instruction T-…: talimat bağı; --trivial "<neden>": küçük düzeltme (en çok 100 kod satırı, feat olmaz)
+           --skip-gates --no-handoff --project --session-id --dry-run --milestone --evidence|--acknowledge-critical
+           --no-docs "<neden>": doküman kapısını, --no-tests "<neden>": test kanıtını gerekçeyle geçer; --work Q-NNN|SPR-NNN: iş birimi, verilmezse aktif iş ve açık sprint)
+  sprint   sprint aç/kapat: kapanışta kapılar, milestone checkpoint, dal stratejisine göre merge + tag  (open <NNN> | close <NNN>
+           --dry-run --no-release --tag <vX.Y.Z> --evidence "CI: …; yükseltme: …" --message | status --root)
+  release  yayımlanmamış iş, önerilen numara ve eksik şartlar; kararı kullanıcı verir (ADR 0041)  (--tag --evidence --json; eski: surum --evidence)
+  context  oturum açılış/kapanış kontrolü; çıkış sorun sayısı  (open|close --root --compact --handoff-id --skip-verify)
+  doc-check  dokümandaki yolları (docs/** dahil), kod-doküman sapmasını, CHANGELOG ve ADR listesini denetler  (--root --strict)
+  adr      mimari karar kaydı: numarayı verir, şablondan yazar, docs/adr/README.md listesini yeniler  (next | new --title "<başlık>" --slug --answers --status | index --check | list)
+  docs-site  MkDocs iskeleti, derleme, önizleme  (init|build|serve --root --strict --port)
+  session-retro oturum izlerinden tekrarlayan tuzak ve öneri  (--root --last --stale-hours --run-checks --write-report --json)
+  project-workflow ekip profili (inspect) ve teslim kanıtı denetimi (verify --stage --revision --evidence --candidate --area)
+  fill     şema cevaplarını şablon anchor'larına basar  (<şema> --answers <dosya> --out <yol> --only a.md,b.md --root)
+  ask      şemanın sorularını sorar, .answers/<id>.json yazar  (<şema> --answers --non-interactive --force --root)
+  memory-sink tur notunu yerel belleğe (.agentwork/memory), varsa mem0'a yazar  (--message --project --sha --next --state)
+  index    INDEX.md üretir; --check güncel mi (0 güncel, 1 bayat)  (--root <klasör> --check --out <yol> --json)
+  upgrade  projeyi Keel’in sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .keel-new + manual  (<proje> | --all: bağlı bütün projeler; --dry-run --json --allow-dirty)
+           bağlı (thin/attached) projede kip ve paket korunur; kirli ağaçlı thin proje atlanır
+           projede: <proje> verilmez, keel künyeden (sourceKeel), KEEL_HOME'den, makine kurulumundan ya da ~/.keel'den bulunur
+  align    [keel] eski projeye boşluk raporu; --apply ile kayıpsız hizalar (init --align)  (<proje> --dry-run | --apply --name --stack --git --normalize-branches)
+  sync     [keel] Keel’i kopyalara taşır: künyeli proje upgrade/adopt, keel kopyası klasör kopyası  (--external <proje> --only <ad> --dry-run (--check aynısı) --no-verify)
+  alignment-test  [keel] MCP ile yeni proje doğurur, 28 maddelik hizalama denetimi  (--project <rel> --audit-only --keep)
+  flow-test       [keel] geçici keel kopyasında doğuş + şablon/skill/ekip üretimi ve kapılar  (--keep)
+  flow-converge   [keel] flow-test'i tekrar koşar; ardışık yeşil ister  (--runs 3 --require-green 2)
+  rebuild         [keel] projeyi recipe/ tarifinden yeniden üretir; kapılar + hizalama  (<projects/proje> --target projects/_x --force --dry-run)
+  production-converge  [keel] rebuild'i geçici klasörde tekrarlar, çıktı aynı mı  (--project --runs 2 --scratch --keep)
+  adopt    kilitsiz eski projeyi içeri alır (geriye dönük kilit, AGENTS.md bloğu), sonra yükseltir  (<proje> --dry-run --json --allow-dirty)
+  new-skill   şablon + sorularla skill üretir (skills/<slug>/SKILL.md)  ("<Ad>" --team <ekip> --answers --non-interactive --force)
+  new-skills  paket brifinden birden çok skill  (<paket> --destination --non-interactive --force)
+  new-team    ekip üretir (teams/<slug>/TEAM.md + members/)  ("<Ad>" --members a,b --answers --non-interactive --force)
+  extend-skill var olan skillden projeye özel türev  (<temel> "<Ad>" --project <proje> --context --delta --non-interactive --force)
+  new-template briften şablon + şema  (<brif> --force)
+  new-keel     bu Keel’den fabrika kopyası (keels/<slug>/)  ("<Ad>" --destination --answers --non-interactive --force)
+  team        ekip kapıları sırayla; kütük docs/team/<ekip>.json  (<ekip> --pass N --run --fail N --note)
+  install  [keel] makine kurulumu: keel klasörünü kaydeder (KEEL_HOME + yapılandırma), araçlara global skill, keel komutu  (--claude --codex --kiro --antigravity --all --keel-dir --no-env --no-shim --dry-run --list --json)
+  uninstall  makine kurulumunu geri alır (skill'ler, KEEL_HOME, keel komutu, yapılandırma); keel klasörüne dokunmaz  (--dry-run --json)
+  packs    stack skill paketleri: seçili, algılanan, eksik; künyeyi değiştirir, dosyaları upgrade yazar  (--root <proje> --add a,b --remove a --set auto|a,b --json)
+  mode     proje modu (arketip): türüne göre paket, rol, kapı, doküman, sürüm çıktısı ve keşif soruları  (--root <proje> --set <id>|auto --json)
+  discover keşif görüşmesi: modun karar noktaları seçenek ve öneriyle; cevaplar docs/decisions.md karar günlüğüne  (--root <proje> --answers <json> --json)
+  decision çalışma zamanı karar/onay günlüğü (Q-008): ajan sınıfı anında yazılır, kullanıcı sınıfı onaysız durur  (add --class ajan|kullanici --what "<metin>" --why --scope a,b --approved-by <ad> | list [--last N] | revert K-NNN; eski: karar, geri-al)
+           paketler: base rust ts js react web webtest saas py go flutter kotlin swift sql shell powershell docker
+  queue    iş sırası (odak kilidi): tek aktif iş, öncelikli sıra, değerlendirilecekler; .agents/queue.md  (list | add "<iş>" --p P0|P1|P2 --later --note
+           | start [<n>|Q-NNN] --force | done [<n>|Q-NNN] --note | prio <n|Q-NNN> <P0|P1|P2|?> | move <n> <m> | drop <n> --note | link <n|aktif> <kimlik...> --clear | import; add --refs | add --file <yol>
+           paralel: claim|assign <Q-NNN> --session <kimlik> --agent <ad> --scope <yollar> | release <Q-NNN> | done --session <kimlik>; hepsinde --json --dry-run)
+  encoding kodlama bütünlüğü (ADR 0030): UTF-8 olmayan, U+FFFD, çift kodlanmış metin, BOM'suz .ps1; eski borç temel çizgide
+           (--baseline | --fix-bom | --files a,b --json)
+  graph    bağ haritası (ADR 0029): iş sırası, sprint, ADR, spec, plan, hikâye bağları → .agents/graph.json + kopuk bağ denetimi
+           (check | --format json|toon --focus <kimlik> --depth <n>)
+  committer commit kimliği bekçisi (ADR 0034): ajan adıyla commit atılmaz; kimlik makine geneline bir kez kaydedilir
+           (--root <klasör> --name <ad> --email <eposta> | --add-member | --remove-member | --list-members | --approve --by <kullanıcı> | --apply depoya yazar | --check hook/kapı: 0 temiz, 1 ajan/eksik | --clear | --json;
+           acil geçiş: KEEL_ALLOW_AGENT_COMMITTER=1)
+  instruction talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/instructions.md
+           (list --open | add --said --understood --plan --done-when [--session] | correct <T-…> --understood | reopen <T-…> --note | done <T-…> --result --evidence | drop <T-…> --note | check: 0 temiz, 2 bulgu; eski: duzelt, ac)
+  close    "oturumu kapat" zinciri (ADR 0038): denetim → talimat → iş commit'i → birleştir → sohbet → durum → durum commit'i → gönder
+           (--id <oturum> --summary --next --handoff "<neden>" --no-chat "<neden>" --push <remote> --no-push "<neden>" --dry-run); durursa aynı komut kaldığı yerden sürer (eski: kapat --summary --next --handoff --no-chat --no-push)
+  step     adım ve seçim denetimi (ADR 0037): hangi adım kapıyla zorlanıyor, hangi seçim onaysız ya da uygulanmamış
+           (list | check: 0 temiz, 2 eksik | approve <seçim|hepsi> --by user|agent | takeover --note | apply | run -- <test komutu> | secrets [history] | commit-msg | pre-commit | pre-push; eski: onayla, devral, uygula, kos, gizli, commit-oncesi, push-oncesi)
+  capability yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json
+           tool [<ihtiyaç> --value <ad|keel|yok> --why --by user]: isteğe bağlı hazır araçlar (ADR 0051)
+           try skill [--answer <json>] · try mcp [<ad>]: deneme · scan <klasör>: dışarıdan gelen skill'de şüpheli içerik (ADR 0049)
+           (list | decide <alan[,alan]> --value "<ad | yok>" --why --by agent|user | add <alan> <ad> --source proje|keel|makine|uretim|resmi|topluluk --why --by [--url --version --license]
+           | field <yeni başlık> --what --why | ecosystem --sources <url,…> --why: keel sürümü öncesi tarama kaydı | gap: Keel'in bilinen boşlukları | check; eski: karar, ekle, alan, ekosistem, arac, dene, tara, bosluk)
+  archive  kapanmış talimat ve işleri sürüm klasörüne taşır; sprint close kendisi çağırır (ADR 0050)  (<sürüm> --dry-run --root; eski: arsiv)
+  load     oturum başında okunan metnin boyu ve sınırı (ADR 0048)  (--root --json; aşıldıysa 2; eski: yuk)
+  linux    testleri yerel Linux konteynerinde koşar (ADR 0046): linux [--image <ad>] -- "<test>"; Docker isteğe bağlı, imaj indirmez
+  lesson   hatadan çıkan ders ve çözümü (ADR 0045): add --what --reason --level --solution --evidence --trace | none --trace --why | approve <D-…> --by user | apply <ürün> --note | --keel: herkesi ilgilendirir | list | check; --json (eski: yok, onayla, al)
+  identity burası keel mi ürün mü, kökeni, o anki durum ve zaman çizgisi (ADR 0044; --json; eski: kimlik)
+  chat     sohbet kaydı (ADR 0036): özet docs/chats/ (git), tam döküm .agentwork/chats/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır
+           (save --name <kisa-ad> --source <kayit.jsonl> --tz | list | check: 0 temiz, 2 bulgu | new | processed [--reason "<neden>"] | hook [--bg]: araç hook'u çağırır; eski: kaydet, yeni, islendi)
+  recon    repo taraması (Q-011): eksik ekip/alt-ajan/pack önerilerini kanıtla kuyruğa ve capabilities.json'a yazar  (scan | list [--dry-run] [--json]; eski: kesif)
+  agent    runtime alt ajan tanımı üretir ve yetenek kaydına girer; --role .agents/roles/<rol>.md sözleşmesini enjekte eder
+           (new "<ad>" --desc --scope --verify --role <rol> --runtime claude-code|devin|kiro|antigravity)
+  board    birleşik iş görünümü: aktif/sıradaki kuyruk işi, oturumlar, akış dosyası, okunmamış posta  (--root <klasör>)
+  version  kurulu Keel sürümünü basar  (version | --version | -v)
+  toolbox  araç disiplini: araç sırası, projenin kayıtlı araçları (.agents/toolbox.json), tekrar eden betiği kalıcı araca çevirme
+           (list | new <ad> --desc | add <ad> --run|--file --desc | remove <ad> | --force | run <ad> [arg] | scan: 0 temiz, 2 bulgu)
+  conform  keel standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack paketi; 0 uyumlu, 2 bulgu  (--root <proje> --fix --json)
+  status   projenin keel kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
+  attach   projeyi kurulu Keel harness'ına bağlar: thin (varsayılan) veya --mode attached (sıfır-iz); --pack <id|yol> --vcs git|none --name --stack --branch-strategy --no-hooks --strict-hooks --json; --migrate eski projeyi geçirir; --dry-run yalnız planı yazar
+           mod geçişi (thin↔attached) birinci sınıftır: id+state korunur, repo ayak izi hedef kipe çevrilir; kirli ağaçta --allow-dirty gerekir; yönetilen projede önce state yedeği alınır (--no-backup ile atlanır)
+  detach   projeyi harness kaydından çıkarır ve ince hook'ları temizler; önce state yedeği alınır (--no-backup)  ([<klasör>] --purge-state --keep-hooks --dry-run --json)
+  workspaces  makinede bağlı tüm harness workspace'lerini listeler  (--json)
+  hook     .git/hooks/ ince köprüsünün tek girişi  (pre-commit | commit-msg | pre-push)
+  pack     sektör/işletme Domain Pack yönetimi  (list | init "<Ad>" [--path --domain --vcs none|git --desc --dry-run] | verify <klasör>; --json)
+  deliver  vcs=none (ve genel) projelerde onaylı teslim kaydı  (--summary "<özet>" --approved-by "<ad>" --evidence "<kanıt>" --instruction T-… | --list; --json)
+  export   komple makine veya tek proje state yedeği çıkarır  (--all | [<proje|id>] --out <klasör> --dry-run --json)
+  import   alınan Keel yedeğini yeni PC'ye veya farklı proje yoluna geri yükler  (<yedek-klasörü> [--project <yeni-yol>] --no-hooks --dry-run --json)
+  setup    makine yapılandırması (etkileşimli veya parametreli)  (--default-mode thin|attached --lang auto|tr|en --strict-hooks|--no-strict-hooks --chat-hooks|--no-chat-hooks --ps-policy remote-signed --committer-name --committer-email --from-backup --show --non-interactive --json)
+  update   global Keel CLI'yi GitHub'dan veya yerel repodan günceller  ([--tag vX.Y.Z | --branch <dal> | --local [<klasör>]] [--repo <sahip/depo>] [--dry-run] [--json])
+  manifest [keel] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)
+  lock     [keel] projeye .agents/keel.lock.json yazar; keel dosyaları birebir aynı değilse yazmaz  (--project <klasör>)
+  help     kısa liste; help <komut ya da kelime> ya da <komut> --help: ayrıntı; help --full: hepsi
+
+Aynı adlı .ps1 betikleri bu komutlara devreder; Keel’in kendi PowerShell araçları için bkz. skills/keel-yonetimi/SKILL.md §9.`);
+const helpItems = () => helpText().split('\n').slice(3).join('\n').split(/\n(?=  \S)/).map((x) => x.replace(/^\n+/, '')).filter((x) => /^  \S/.test(x));
+
+// ── Seçenek denetimi (Q-124, ADR 0055) ──
+// Tanınmayan seçenek sessizce yutulmaz. Yanlış anlaşılan bir önizleme başka projeye yazmasın diye toplu yazan
+// komutlar durur; öbürleri uyarır ve sürer (hook'tan ve eski kopyadan çağrılanlar bir fazla bayrakla kırılmasın).
+const STOP_ON_UNKNOWN = new Set(['upgrade', 'adopt', 'align', 'sync', 'sprint', 'close', 'detach', 'rebuild', 'archive', 'import']);
+const ANY_FLAGS = ['root', 'path', 'project'];
+// Çalışan ama öğretilmeyen seçenekler: sarmalayıcıların, hook'ların ve Keel'in kendi çağrıları.
+const INTERNAL_FLAGS = {
+  init: ['name', 'destination', 'new', 'replace', 'align-if-project'], checkpoint: ['cwd', 'internal', 'files-json', 'include-project-code'],
+  chat: ['async', 'payload'], 'project-workflow': ['stack', 'area-json'], align: ['init-git'], sync: ['skip-root-check'],
+  sprint: ['no'], ask: ['schema'], fill: ['schema'], team: ['team'], hook: ['args'], decision: ['cls'], detach: ['allow-dirty', 'name'],
+};
+const plainFlag = (k) => k.replace(/-/g, '');
+function flagsOf(cmd) {
+  const item = helpItems().find((x) => x.trim().split(/\s+/)[0] === cmd);
+  return item && new Set([...ANY_FLAGS, ...(INTERNAL_FLAGS[cmd] ?? []), ...[...item.matchAll(/(?<![\w-])--([a-z][\w-]*)/gi)].map((m) => m[1].toLowerCase())]);
+}
+// PowerShell yazımı (-DryRun → dryrun) belgedeki adıyla da okunur; yoksa önizleme isteği gerçek yazma olur.
+function hyphenate(cmd, o) {
+  const known = flagsOf(cmd);
+  for (const k of known ? Object.keys(o) : []) {
+    if (k === '_' || k === '__raw' || known.has(k)) continue;
+    const to = [...known].find((f) => f.includes('-') && plainFlag(f) === plainFlag(k));
+    if (to && o[to] === undefined) o[to] = o[k];
+  }
+  return o;
+}
+function unknownFlags(cmd, o) {
+  const known = flagsOf(cmd);
+  if (!known) return [];
+  const plain = new Set([...known].map(plainFlag));
+  return Object.keys(o).filter((k) => !['_', '__raw'].includes(k) && !known.has(k) && !plain.has(plainFlag(k)));
+}
+// `<komut> --help` ayrıntıyı yazar ve hiçbir şey yapmaz (`queue done --help` işi kapatmasın).
+function wantsHelp(args) {
+  const own = args.includes('--') ? args.slice(0, args.indexOf('--')) : args;
+  const cmd = canonCommand(own[0] ?? '');
+  if (cmd === 'help' || !COMMANDS[cmd] || (cmd === 'toolbox' && canonSub(cmd, own[1] ?? '') === 'run' && own[2] && !own[2].startsWith('-'))) return false;
+  const o = parseArgs(own.slice(1), cmd);
+  return (o.help !== undefined || o.h !== undefined) && cmd;
+}
+
+const strOpt = (v) => (v && v !== true ? v : undefined);
+// thin/attached proje: motor dosyası taşımaz, upgrade kaydı ve hook'ları yeniler (Q-118).
+const isManaged = async (dir) => { const h = await import('./lib/harness.mjs'); return h.isManagedMode(h.resolveWorkspace(path.resolve(String(dir))).mode); };
+
 const COMMANDS = {
   verify: (o) => runVerifyCli({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, strict: !!o.strict, compact: !!o.compact }),
   open: (o) => runOpenCli({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, task: o.task ? String(o.task) : '', asJson: !!o.json, hook: !!o.hook }),
@@ -156,8 +314,8 @@ const COMMANDS = {
   ask: (o) => lazy('./lib/ask.mjs', 'runAskCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, schema: o._[0] ?? (o.schema === true ? '' : o.schema), answers: o.answers === true ? '' : o.answers, nonInteractive: !!(o['non-interactive'] || o.noninteractive), force: !!o.force }),
   'memory-sink': (o) => lazy('./lib/memory-sink.mjs', 'runMemorySinkCli')({ ...o, root: o.root ? path.resolve(String(o.root)) : defaultRoot }),
   index: (o) => lazy('./lib/index.mjs', 'runIndexCli')({ root: o.root ? path.resolve(String(o.root)) : defaultRoot, check: !!o.check, asJson: !!o.json, out: o.out ? String(o.out) : 'INDEX.md' }),
-  adopt: (o) => !inKeel ? viaKeel('adopt', o) : lazy('./lib/adopt.mjs', 'runAdoptCli')({ keelRoot: defaultRoot, target: o._[0] ? path.resolve(String(o._[0])) : '', dryRun: !!o['dry-run'], asJson: !!o.json, allowDirty: !!o['allow-dirty'] }),
-  upgrade: (o) => !inKeel ? viaKeel('upgrade', o) : lazy('./lib/upgrade.mjs', 'runUpgradeCli')({ keelRoot: defaultRoot, target: o._[0] ?? (o.path && o.path !== true ? o.path : '') ? path.resolve(String(o._[0] ?? o.path)) : '', dryRun: !!o['dry-run'], asJson: !!o.json, allowDirty: !!o['allow-dirty'] }),
+  adopt: async (o) => o._[0] && await isManaged(o._[0]) ? (console.error('adopt: proje zaten Keel\'e bağlı (thin/attached); sürüm yenilemek için: keel upgrade <proje>'), 2) : !inKeel ? viaKeel('adopt', o) : lazy('./lib/adopt.mjs', 'runAdoptCli')({ keelRoot: defaultRoot, target: o._[0] ? path.resolve(String(o._[0])) : '', dryRun: !!o['dry-run'], asJson: !!o.json, allowDirty: !!o['allow-dirty'] }),
+  upgrade: async (o) => (o.all || await isManaged(o._[0] ?? strOpt(o.path) ?? '.')) ? lazy('./lib/harness.mjs', 'runUpgradeManagedCli')({ target: path.resolve(String(o._[0] ?? strOpt(o.path) ?? '.')), all: !!o.all, dryRun: !!o['dry-run'], allowDirty: !!o['allow-dirty'], asJson: !!o.json }) : !inKeel ? viaKeel('upgrade', o) : lazy('./lib/upgrade.mjs', 'runUpgradeCli')({ keelRoot: defaultRoot, target: o._[0] ?? (o.path && o.path !== true ? o.path : '') ? path.resolve(String(o._[0] ?? o.path)) : '', dryRun: !!o['dry-run'], asJson: !!o.json, allowDirty: !!o['allow-dirty'] }),
   align: (o) => !inKeel ? (console.error('align: yalnız keel kökünde çalışır.'), 2) : lazy('./lib/align-project.mjs', 'runAlignCli')({ ...o, keelRoot: defaultRoot }),
   sync: (o) => !inKeel ? (console.error('sync: yalnız keel kökünde çalışır; projede `upgrade` kullanın.'), 2) : lazy('./lib/sync.mjs', 'runSyncCli')({ ...o, keelRoot: defaultRoot }),
   'alignment-test': (o) => !inKeel ? (console.error('alignment-test: yalnız keel kökünde çalışır.'), 2) : lazy('./lib/alignment-test.mjs', 'runAlignmentTestCli')({ ...o, keelRoot: defaultRoot }),
@@ -228,116 +386,10 @@ const COMMANDS = {
   setup: (o) => lazy('./lib/setup.mjs', 'runSetupCli')(o),
   update: (o) => lazy('./lib/update.mjs', 'runUpdateCli')(o),
   help: (o) => {
-    const all = (`kullanım: node ${self} <komut> [seçenekler]
-
-komutlar:
-  open     oturum açılış raporu: Stack / Skill / Ekip / Mod / Eksik + denetim + keel hizası  (--root --task "<görev>" --json --hook: araç hook'u, çıkış 0)
-  verify   audit.rules kurallarını uygular  (--root <klasör> --strict --compact)
-  init     [keel] yeni proje kurar: lite (varsayılan, etkileşimsiz) veya --profile full
-           ("<Ad>" --path <klasör> --stack auto --packs auto|a,b --git --docs --force --branch-strategy develop-master|trunk|gitflow --no-sdlc)
-           --align: mevcut projeyi kayıpsız hizalar (proje malı korunur, .agents/keel-alignment.json)
-           full: project şemasını sorar (--non-interactive varsayılanlar, --answers <json>)
-  workflow-init [keel] projeye ekip ve kapı profilini yazar, varsa korur  (--root <proje> --stack generic)
-  session  oturum kaydı, kapsam kilidi, devir; paralelde worktree + dal; posta kutusu  (start|heartbeat|resume|end|release|list|show|redact|merge|remote
-           | send --to <kimlik|ajan|*> <metin> | inbox --id <kimlik> [--all] [--ack <m-id>] | reply --to-msg <m-id> <cevap> | ask --to <kime> --wait <sn> <soru> --path <proje>
-           | open: açılış raporu (open komutunun aynısı; --path/--root/--task/--json/--hook) — 'keel session open'
-           --agent --scope a,b --scope-from <dosya> --from-handoff --to-agent --stage --summary --next --force --isolate --no-isolate --merge --skip-gates --allow-open "<neden>")
-           ayrı klonlar: remote on [--remote origin]|off|status (uzak dal modu); merge --id <kimlik>|--all (teslim edilen dalları birleştirir)
-  checkpoint kapıları koşar ve seçilen dosyaları commit eder  (--message --files a,b|--files-from|--all
-           --project --session-id --dry-run --milestone --evidence|--acknowledge-critical
-           --no-docs "<neden>": doküman kapısını, --no-tests "<neden>": test kanıtını gerekçeyle geçer; --work Q-NNN|SPR-NNN: iş birimi, verilmezse aktif iş ve açık sprint)
-  sprint   sprint aç/kapat: kapanışta kapılar, milestone checkpoint, dal stratejisine göre merge + tag  (open <NNN> | close <NNN>
-           --dry-run --no-release --tag <vX.Y.Z> --evidence "CI: …; yükseltme: …" --message | status --root)
-  release  yayımlanmamış iş, önerilen numara ve eksik şartlar; kararı kullanıcı verir (ADR 0041)  (--tag --evidence --json; eski: surum --evidence)
-  context  oturum açılış/kapanış kontrolü; çıkış sorun sayısı  (open|close --root --compact --handoff-id --skip-verify)
-  doc-check  dokümandaki yolları (docs/** dahil), kod-doküman sapmasını, CHANGELOG ve ADR listesini denetler  (--root --strict)
-  adr      mimari karar kaydı: numarayı verir, şablondan yazar, docs/adr/README.md listesini yeniler  (next | new --title "<başlık>" --slug --answers --status | index --check | list)
-  docs-site  MkDocs iskeleti, derleme, önizleme  (init|build|serve --root --strict --port)
-  session-retro oturum izlerinden tekrarlayan tuzak ve öneri  (--root --last --stale-hours --run-checks --write-report --json)
-  project-workflow ekip profili (inspect) ve teslim kanıtı denetimi (verify --stage --revision --evidence --candidate --area)
-  fill     şema cevaplarını şablon anchor'larına basar  (<şema> --answers <dosya> --out <yol> --only a.md,b.md --root)
-  ask      şemanın sorularını sorar, .answers/<id>.json yazar  (<şema> --answers --non-interactive --force --root)
-  memory-sink tur notunu yerel belleğe (.agentwork/memory), varsa mem0'a yazar  (--message --project --sha --next --state)
-  index    INDEX.md üretir; --check güncel mi (0 güncel, 1 bayat)  (--root <klasör> --check --json)
-  upgrade  projeyi Keel’in sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .keel-new + manual  (<proje> --dry-run --json --allow-dirty)
-           projede: <proje> verilmez, keel künyeden (sourceKeel), KEEL_HOME'den, makine kurulumundan ya da ~/.keel'den bulunur
-  align    [keel] eski projeye boşluk raporu; --apply ile kayıpsız hizalar (init --align)  (<proje> --apply --name --stack --git --normalize-branches)
-  sync     [keel] Keel’i kopyalara taşır: künyeli proje upgrade/adopt, keel kopyası klasör kopyası  (--external <proje> --only <ad> --dry-run --no-verify)
-  alignment-test  [keel] MCP ile yeni proje doğurur, 28 maddelik hizalama denetimi  (--project <rel> --audit-only --keep)
-  flow-test       [keel] geçici keel kopyasında doğuş + şablon/skill/ekip üretimi ve kapılar  (--keep)
-  flow-converge   [keel] flow-test'i tekrar koşar; ardışık yeşil ister  (--runs 3 --require-green 2)
-  rebuild         [keel] projeyi recipe/ tarifinden yeniden üretir; kapılar + hizalama  (<projects/proje> --target projects/_x --force --dry-run)
-  production-converge  [keel] rebuild'i geçici klasörde tekrarlar, çıktı aynı mı  (--project --runs 2 --scratch --keep)
-  adopt    kilitsiz eski projeyi içeri alır (geriye dönük kilit, AGENTS.md bloğu), sonra yükseltir  (<proje> --dry-run --json --allow-dirty)
-  new-skill   şablon + sorularla skill üretir (skills/<slug>/SKILL.md)  ("<Ad>" --team <ekip> --answers --non-interactive --force)
-  new-skills  paket brifinden birden çok skill  (<paket> --destination --non-interactive --force)
-  new-team    ekip üretir (teams/<slug>/TEAM.md + members/)  ("<Ad>" --members a,b --answers --non-interactive --force)
-  extend-skill var olan skillden projeye özel türev  (<temel> "<Ad>" --project <proje> --context --delta --non-interactive --force)
-  new-template briften şablon + şema  (<brif> --force)
-  new-keel     bu Keel’den fabrika kopyası (keels/<slug>/)  ("<Ad>" --destination --answers --non-interactive --force)
-  team        ekip kapıları sırayla; kütük docs/team/<ekip>.json  (<ekip> --pass N --run --fail N --note)
-  install  [keel] makine kurulumu: keel klasörünü kaydeder (KEEL_HOME + yapılandırma), araçlara global skill, keel komutu  (--claude --codex --kiro --antigravity --all --keel-dir --no-env --no-shim --dry-run --list --json)
-  uninstall  makine kurulumunu geri alır (skill'ler, KEEL_HOME, keel komutu, yapılandırma); keel klasörüne dokunmaz  (--dry-run --json)
-  packs    stack skill paketleri: seçili, algılanan, eksik; künyeyi değiştirir, dosyaları upgrade yazar  (--root <proje> --add a,b --remove a --set auto|a,b --json)
-  mode     proje modu (arketip): türüne göre paket, rol, kapı, doküman, sürüm çıktısı ve keşif soruları  (--root <proje> --set <id>|auto --json)
-  discover keşif görüşmesi: modun karar noktaları seçenek ve öneriyle; cevaplar docs/decisions.md karar günlüğüne  (--root <proje> --answers <json> --json)
-  decision çalışma zamanı karar/onay günlüğü (Q-008): ajan sınıfı anında yazılır, kullanıcı sınıfı onaysız durur  (add --class ajan|kullanici --what "<metin>" --why --scope a,b --approved-by <ad> | list [--last N] | revert K-NNN; eski: karar, geri-al)
-           paketler: base rust ts js react web webtest saas py go flutter kotlin swift sql shell powershell docker
-  queue    iş sırası (odak kilidi): tek aktif iş, öncelikli sıra, değerlendirilecekler; .agents/queue.md  (list | add "<iş>" --p P0|P1|P2 --later --note
-           | start [<n>|Q-NNN] --force | done [<n>|Q-NNN] --note | prio <n|Q-NNN> <P0|P1|P2|?> | move <n> <m> | drop <n> --note | link <n|aktif> <kimlik...> --clear | import; add --refs | add --file <yol>)
-  encoding kodlama bütünlüğü (ADR 0030): UTF-8 olmayan, U+FFFD, çift kodlanmış metin, BOM'suz .ps1; eski borç temel çizgide
-           (--baseline | --fix-bom | --files a,b --json)
-  graph    bağ haritası (ADR 0029): iş sırası, sprint, ADR, spec, plan, hikâye bağları → .agents/graph.json + kopuk bağ denetimi
-           (check | --format json|toon --focus <kimlik> --depth <n>)
-  committer commit kimliği bekçisi (ADR 0034): ajan adıyla commit atılmaz; kimlik makine geneline bir kez kaydedilir
-           (--root <klasör> --name <ad> --email <eposta> | --add-member | --remove-member | --list-members --by <kullanıcı> | --apply depoya yazar | --check hook/kapı: 0 temiz, 1 ajan/eksik | --clear | --json;
-           acil geçiş: KEEL_ALLOW_AGENT_COMMITTER=1)
-  instruction talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/instructions.md
-           (list --open | add --said --understood --plan --done-when [--session] | correct <T-…> --understood | reopen <T-…> --note | done <T-…> --result --evidence | drop <T-…> --note | check: 0 temiz, 2 bulgu; eski: duzelt, ac)
-  close    "oturumu kapat" zinciri (ADR 0038): denetim → talimat → iş commit'i → birleştir → sohbet → durum → durum commit'i → gönder
-           (--id <oturum> --summary --next --handoff "<neden>" --no-chat "<neden>" --push <remote> --no-push "<neden>" --dry-run); durursa aynı komut kaldığı yerden sürer (eski: kapat --summary --next --handoff --no-chat --no-push)
-  step     adım ve seçim denetimi (ADR 0037): hangi adım kapıyla zorlanıyor, hangi seçim onaysız ya da uygulanmamış
-           (list | check: 0 temiz, 2 eksik | approve <seçim|hepsi> --by user|agent | takeover --note | apply | run -- <test komutu> | secrets [history] | commit-msg | pre-commit | pre-push; eski: onayla, devral, uygula, kos, gizli, commit-oncesi, push-oncesi)
-  capability yetenek kurulumu (ADR 0040): skill, plugin, mcp, ekip, hook, izin, model, eval… (20 alan) kararı, kaynak sırası, yeni kanıtta yeniden açma; .agents/capabilities.json
-           tool [<ihtiyaç> --value <ad|keel|yok> --why --by user]: isteğe bağlı hazır araçlar (ADR 0051)
-           try skill [--answer <json>] · try mcp [<ad>]: deneme · scan <klasör>: dışarıdan gelen skill'de şüpheli içerik (ADR 0049)
-           (list | decide <alan[,alan]> --value "<ad | yok>" --why --by agent|user | add <alan> <ad> --source proje|keel|makine|uretim|resmi|topluluk --why --by [--url --version --license]
-           | field <yeni başlık> --what --why | ecosystem --sources <url,…> --why: keel sürümü öncesi tarama kaydı | gap: Keel'in bilinen boşlukları | check; eski: karar, ekle, alan, ekosistem, arac, dene, tara, bosluk)
-  archive  kapanmış talimat ve işleri sürüm klasörüne taşır; sprint close kendisi çağırır (ADR 0050)  (<sürüm> --dry-run --root; eski: arsiv)
-  load     oturum başında okunan metnin boyu ve sınırı (ADR 0048)  (--root --json; aşıldıysa 2; eski: yuk)
-  linux    testleri yerel Linux konteynerinde koşar (ADR 0046): linux [--image <ad>] -- "<test>"; Docker isteğe bağlı, imaj indirmez
-  lesson   hatadan çıkan ders ve çözümü (ADR 0045): add --what --reason --level --solution --evidence --trace | none --trace --why | approve <D-…> --by user | apply <ürün> | list | check (eski: yok, onayla, al)
-  identity burası keel mi ürün mü, kökeni, o anki durum ve zaman çizgisi (ADR 0044; --json; eski: kimlik)
-  chat     sohbet kaydı (ADR 0036): özet docs/chats/ (git), tam döküm .agentwork/chats/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır
-           (save --name <kisa-ad> --source <kayit.jsonl> --tz | list | check: 0 temiz, 2 bulgu | new | processed; eski: kaydet, yeni, islendi)
-  recon    repo taraması (Q-011): eksik ekip/alt-ajan/pack önerilerini kanıtla kuyruğa ve capabilities.json'a yazar  (scan | list [--dry-run] [--json]; eski: kesif)
-  agent    runtime alt ajan tanımı üretir ve yetenek kaydına girer; --role .agents/roles/<rol>.md sözleşmesini enjekte eder
-           (new "<ad>" --desc --scope --verify --role <rol> --runtime claude-code|devin|kiro|antigravity)
-  board    birleşik iş görünümü: aktif/sıradaki kuyruk işi, oturumlar, akış dosyası, okunmamış posta  (--root <klasör>)
-  version  kurulu Keel sürümünü basar  (version | --version | -v)
-  toolbox  araç disiplini: araç sırası, projenin kayıtlı araçları (.agents/toolbox.json), tekrar eden betiği kalıcı araca çevirme
-           (list | new <ad> --desc | add <ad> --run|--file --desc | remove <ad> | run <ad> [arg] | scan: 0 temiz, 2 bulgu)
-  conform  keel standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack paketi; 0 uyumlu, 2 bulgu  (--root <proje> --fix --json)
-  status   projenin keel kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
-  attach   projeyi kurulu Keel harness'ına bağlar: thin (varsayılan) veya --mode attached (sıfır-iz); --pack <id|yol> --vcs git|none; --migrate eski projeyi geçirir
-           mod geçişi (thin↔attached) birinci sınıftır: id+state korunur, repo ayak izi hedef kipe çevrilir; kirli ağaçta --allow-dirty gerekir; yönetilen projede önce state yedeği alınır (--no-backup ile atlanır)
-  detach   projeyi harness kaydından çıkarır ve ince hook'ları temizler; önce state yedeği alınır (--no-backup)  ([<klasör>] --purge-state --keep-hooks --dry-run --json)
-  workspaces  makinede bağlı tüm harness workspace'lerini listeler  (--json)
-  hook     .git/hooks/ ince köprüsünün tek girişi  (pre-commit | commit-msg | pre-push)
-  pack     sektör/işletme Domain Pack yönetimi  (list | init "<Ad>" [--path --domain --vcs none|git] | verify <klasör>)
-  deliver  vcs=none (ve genel) projelerde onaylı teslim kaydı  (--summary "<özet>" --approved-by "<ad>" --evidence "<kanıt>" | --list)
-  export   komple makine veya tek proje state yedeği çıkarır  (--all | [<proje|id>] --out <klasör> --dry-run --json)
-  import   alınan Keel yedeğini yeni PC'ye veya farklı proje yoluna geri yükler  (<yedek-klasörü> [--project <yeni-yol>] --no-hooks --dry-run --json)
-  setup    makine yapılandırması (etkileşimli veya parametreli)  (--default-mode thin|attached --lang auto|tr|en --strict-hooks --committer-name --committer-email --from-backup --show --non-interactive --json)
-  update   global Keel CLI'yi GitHub'dan veya yerel repodan günceller  ([--tag vX.Y.Z | --branch <dal> | --local [<klasör>]] [--dry-run] [--json])
-  manifest [keel] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)
-  lock     [keel] projeye .agents/keel.lock.json yazar; keel dosyaları birebir aynı değilse yazmaz  (--project <klasör>)
-  help     kısa liste; help <komut ya da kelime>: ayrıntı; help --full: hepsi
-
-Aynı adlı .ps1 betikleri bu komutlara devreder; Keel’in kendi PowerShell araçları için bkz. skills/keel-yonetimi/SKILL.md §9.`);
+    const all = helpText();
     // Tam metin her soruda 11 KB okutur: varsayılan yalnız ad ve ilk söz, ayrıntı istenince (ADR 0048).
     if (o.full) { console.log(all); return 0; }
-    const items = all.split('\n').slice(3).join('\n').split(/\n(?=  \S)/).map((x) => x.replace(/^\n+/, '')).filter((x) => /^  \S/.test(x));
+    const items = helpItems();
     const word = String(o._[0] ?? '').toLowerCase();
     if (!word) console.log(`${LOGO}\n`);
     if (word) {
@@ -361,6 +413,7 @@ Aynı adlı .ps1 betikleri bu komutlara devreder; Keel’in kendi PowerShell ara
 // Keel kökündeki scripts/keel.mjs ise global `keel` komutudur: projeyi bulur, onun kendi kopyasına devreder.
 const SELF = path.resolve(fileURLToPath(import.meta.url));
 const IS_BIN_COPY = /[\\/]\.agents[\\/]bin[\\/]/.test(SELF) || process.env.KEEL_DELEGATED === '1';
+{ const h = wantsHelp(process.argv.slice(2)); if (h) process.exit(COMMANDS.help({ _: [h] })); }
 if (!IS_BIN_COPY) {
   const cwd0 = process.cwd();
   const args0 = process.argv.slice(2);
@@ -428,6 +481,7 @@ if (Number(process.versions.node.split('.')[0]) < 18) { console.error(`keel: Nod
 let argv = process.argv.slice(2);
 const b64 = argv.find((a) => a.startsWith('--powershell-args='));
 if (b64) argv = JSON.parse(Buffer.from(b64.slice('--powershell-args='.length), 'base64').toString('utf8')).map(String);
+{ const h = wantsHelp(argv); if (h) process.exit(COMMANDS.help({ _: [h] })); }
 const [rawCmd = 'help', ...rest] = argv;
 const cmd = canonCommand(rawCmd);
 const fn = COMMANDS[cmd] ?? (['--version', '-v'].includes(rawCmd) ? COMMANDS.version : null);
@@ -436,6 +490,13 @@ const given = parseArgs(rest, cmd);
 // `toolbox run <ad> …`: addan sonrası aracın kendi argümanıdır, Keel bayrağı sayılmaz.
 if (!(cmd === 'toolbox' && takesPayload(cmd, given._[0]))) stopOnClash(rawCmd, given);
 const opts = normalizeOpts(cmd, given);
+// install ve uninstall kendi seçenek listesiyle durur (onlyFlags).
+if (!['install', 'uninstall'].includes(cmd) && !(cmd === 'toolbox' && takesPayload(cmd, given._[0]))) {
+  hyphenate(cmd, opts);
+  const odd = unknownFlags(cmd, opts).map((k) => `--${k}`).join(' ');
+  if (odd && STOP_ON_UNKNOWN.has(cmd)) { console.error(`${cmd}: tanınmayan seçenek: ${odd} — hiçbir şey yazılmadı. Geçerliler: help ${cmd}`); process.exit(2); }
+  if (odd) console.error(`[keel] ${cmd}: tanınmayan seçenek, yok sayıldı: ${odd}  (geçerliler: help ${cmd})`);
+}
 const at = opts.root ?? opts.path;
 const done = bind(typeof at === 'string' ? path.resolve(at) : defaultRoot, cmd, opts);
 const rc = await fn(opts);

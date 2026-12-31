@@ -4,7 +4,7 @@
 Onaylanmış spec'i çalışan koda ve doğrulanabilir çıktıya çevirir.
 
 ## Girdi
-`docs/spec.md` veya `docs/story.md`, `AGENTS.md` §3 komutları.
+`docs/spec.md` veya `docs/stories/STORY-001.md`, `AGENTS.md` §3 komutları.
 
 ## Çıktı
 - Değişen kaynak dosyalar (mevcut kodun konvansiyonuna uygun)

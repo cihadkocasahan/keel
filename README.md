@@ -146,7 +146,7 @@ When the docs are missing, the commit stops and says what to do:
 
 ```bash
 # 1) Install the Keel CLI globally (Node 18+, no PowerShell needed)
-npm install -g github:cihadkocasahan/keel#v0.59.0
+npm install -g github:cihadkocasahan/keel
 
 # 2) Configure defaults once (interactive or flags; optional --chat-hooks)
 keel setup
@@ -184,9 +184,9 @@ Details: [Installation](#installation) · [Harness Runtime](docs/harness-runtime
 | Record a request and how it was understood | `keel.mjs instruction add` · `correct` · `done` |
 | See which step or choice was skipped | `keel.mjs step list` · `step check` |
 | Run tests with evidence, commit through the gates | `keel.mjs step run -- <test>` · `keel.mjs checkpoint` |
-| Decide on skills, plugins, MCP servers, teams, hooks, permissions, evals and more; reopened when the project changes | `keel.mjs capability list` · `decision` · `add` |
+| Decide on skills, plugins, MCP servers, teams, hooks, permissions, evals and more; reopened when the project changes | `keel.mjs capability list` · `decide` · `add` |
 | Keep decisions and the work queue | `keel.mjs decision` · `queue` · `adr` |
-| Save a chat summary and transcript; in Claude Code and Codex the transcript is written automatically | `keel.mjs chat save --name <topic>` |
+| Save a chat summary and transcript; with chat hooks on, Claude Code, Codex and Devin write the transcript automatically | `keel.mjs chat save --name <topic>` |
 | Is this the Keel or a product, in which situation, upgraded when | `keel.mjs identity` |
 | Record a lesson together with its fix | `keel.mjs lesson add` · `lesson check` |
 | Try the tests in a local Linux container (Docker optional) | `keel.mjs linux -- "<test>"` |
@@ -292,10 +292,10 @@ Install Keel globally (isolated from source repo) and configure once:
 
 ```bash
 # 1) Install globally from GitHub (or from a local clone with npm run release:local)
-npm install -g github:cihadkocasahan/keel#v0.59.0
+npm install -g github:cihadkocasahan/keel
 # Update anytime later:
 keel update
-# (or: keel update --tag v0.59.0 · keel update --branch develop · keel update --local)
+# (or: keel update --tag vX.Y.Z · keel update --branch develop · keel update --local)
 
 # 2) Configure defaults (interactive wizard or flags)
 keel setup
@@ -314,6 +314,7 @@ keel attach <ops-folder> --pack ops-generic           # non-git business / opera
 keel pack init "<Name>" --domain <area> --vcs none    # scaffold a custom industry/company Domain Pack
 keel attach <legacy-project> --migrate --dry-run      # preview lossless migration from legacy lite/full
 keel workspaces                                       # list all registered workspaces on this machine
+keel upgrade --all --dry-run                          # preview refreshing every linked project after a Keel update; then run without --dry-run
 ```
 
 Backup and move to a new PC (full machine or single project):

@@ -35,10 +35,10 @@ metadata:
 3. Katman kuralı: değişiklik **önce Keel kökünde**. Projede bulunan hatayı burada düzelt, sonra `node scripts/keel.mjs sync` ile taşı. Projede yapılan düzeltme Keel'i atlıyorsa iş yarım sayılır.
 4. Doğru üretici komutu seç: yeni doküman tipi → `new-template`; tek yetenek → `new-skill`; çoklu yetenek → `new-skills <paket>`; türev yetenek → `extend-skill`; ekip → `new-team --members`; yeni fabrika → `new-keel`; proje → `init`; Keel tazeleme → `sync` (hepsi `node scripts/keel.mjs <komut>`). Elle dosya kopyalayarak çoğaltma veya taşıma yapma.
 5. **Araştırma önce yerelden başlar:** repo (`research/`, `docs/adr`, `git log`), kurulu mağazalar (`local-skill-scout`). Yerelde yoksa web'e çık; raporda hangi katmanın tarandığını yaz.
-6. Script yazdıysan iki kural: UTF-8 **BOM** ile kaydet; harf sınıfı içeren regex'te `-cmatch` / `-cnotmatch` kullan (tr-TR'de `-match '[A-Z]'` 'I' harfini eşleştirmez).
+6. Yeni araç Node'da yazılır (R10). Var olan `.ps1` sarmalayıcısını düzenlediysen iki kural: UTF-8 **BOM** ile kaydet; harf sınıfı içeren regex'te `-cmatch` / `-cnotmatch` kullan (tr-TR'de `-match '[A-Z]'` 'I' harfini eşleştirmez).
 7. Doğrula: `node scripts/keel.mjs verify` → Keel kökü 0 FAIL olana kadar. Dış projeler için `node scripts/keel.mjs upgrade <proje> --dry-run` (kilitsizse `adopt`) planını oku; `node scripts/keel.mjs sync --external <proje> --dry-run` fark varsa 2 döner.
 8. Kaydı kapat: `CONTEXT.md` (aşama, kararlar, açık sorular) + karar niteliğindeyse `docs/adr/NNNN-*.md`.
-9. Künyeyi kontrol et: `agent.config.json` → `keelVersion` + `templates` listesi güncel mi. `new-template` kendisi ekler; elle yapılan değişiklikte `init-project` çalıştır.
+9. Künyeyi kontrol et: `agent.config.json` → `keelVersion` + `templates` listesi güncel mi. `new-template` kendisi ekler; elle eklenen şablonu listeye sen yaz.
 <!-- @end -->
 
 ## 4. Çıktılar
@@ -103,7 +103,7 @@ node scripts/keel.mjs new-skill "Spec Yazımı" --team ozellik-teslimi
 node scripts/keel.mjs new-skill "Sözleşme İncelemesi"
 ```
 
-Her ikisi de `skills/<slug>/SKILL.md` ya da `teams/<team>/members/<slug>/SKILL.md` üretir. Frontmatter (`name`, `description`) zorunludur (R12/R13). `-Team` verildiğinde üye satırı `TEAM.md` → `@id:MEMBERS` bloğuna otomatik eklenir.
+Her ikisi de `skills/<slug>/SKILL.md` ya da `teams/<team>/members/<slug>/SKILL.md` üretir. Frontmatter (`name`, `description`) zorunludur (R12/R13). `--team` verildiğinde üye satırı `TEAM.md` → `@id:MEMBERS` bloğuna otomatik eklenir.
 
 **Paket — kökten çoklu skill (araştır + mix):**
 
@@ -149,7 +149,7 @@ node scripts/keel.mjs init "Sipariş Servisi" --profile full
 
 Varsayılan profil `lite`: yeni lite proje `node scripts/keel.mjs init "<Ad>" --path <klasör>` ile kurulur (PowerShell girişi de buna devreder). Aşağıdaki akış `full` profil içindir.
 
-Tek görüşmede dört dosya üretir: `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/handoff.md`. Klasör varsa Keel klasörlerini tazeler (`scripts/`, `templates/`, `.agents/`, `skills/`, `teams/`); proje dosyalarına (`AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/`) yalnızca yoksa dokunur. — mevcut dört doküman **ezilmez**, eksik olan `fill -Only` ile tamamlanır. `--force` verilirse dördü de cevaplardan yeniden yazılır (yıkıcı).
+Tek görüşmede dört dosya üretir: `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/handoff.md`. Klasör varsa Keel klasörlerini tazeler (`scripts/`, `templates/`, `.agents/`, `skills/`, `teams/`); proje dosyalarına (`AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/`) yalnızca yoksa dokunur; mevcut dört doküman **ezilmez**, eksik olan `fill --only` ile tamamlanır. `--force` verilirse dördü de cevaplardan yeniden yazılır (yıkıcı).
 
 ### Keel güncellemesini projelere taşıma
 
@@ -159,7 +159,7 @@ node scripts/keel.mjs adopt <proje> --dry-run           # kilitsiz eski proje: g
 node scripts/keel.mjs sync --external <proje> [--dry-run]     # sarmalayıcı: lite → upgrade/adopt, full → klasör kopyası
 ```
 
-Lite projede plan kilide göre karar verir: elle değişmiş ya da Keel'den kalkan Keel dosyası silinmez, eski hali `.agentwork/archive/<zaman>-<eski>-to-<yeni>/` altına alınır (`ARCHIVE.md` + `manual`, ADR 0028), `AGENTS.md` yalnız `keel:begin/end` bloğunda değişir, `INDEX.md` yeniden üretilir. Keel deposu proje kopyası taşımaz (ADR 0016); `projects/` ve `keels/` git'e girmeyen yerel çalışma alanıdır. Künyeli full proje de kilitle yükselir; aşağıdaki klasör kopyası yalnız Keel kopyaları (`kind=Keel`) ve künyesiz klasörler içindir. Uygulama `node scripts/keel.mjs sync` (`scripts/lib/sync.mjs`); `node scripts/keel.mjs sync` ona devreder.
+Lite projede plan kilide göre karar verir: elle değişmiş ya da Keel'den kalkan Keel dosyası silinmez, eski hali `.agentwork/archive/<zaman>-<eski>-to-<yeni>/` altına alınır (`ARCHIVE.md` + `manual`, ADR 0028), `AGENTS.md` yalnız `keel:begin/end` bloğunda değişir, `INDEX.md` yeniden üretilir. Keel deposu proje kopyası taşımaz (ADR 0016); `projects/` ve `keels/` git'e girmeyen yerel çalışma alanıdır. Künyeli full proje de kilitle yükselir; aşağıdaki klasör kopyası yalnız Keel kopyaları (`kind=Keel`) ve künyesiz klasörler içindir. Uygulama: `scripts/lib/sync.mjs`.
 
 Keel-malı klasörler (`.agents`, `templates`, `scripts`, `designer`, `skills`, `teams`, `mcp`) ve `.gitignore` taşınır; `docs/`, `AGENTS.md`, `CONTEXT.md`, `agent.config.json` **taşınmaz** — kopyaya özel içerik taşırlar. Kopyanın kimlik kartında `keelVersion` güncellenir, `history`'ye `sync` satırı düşer. Kök `verify` kırmızıysa sync hiç başlamaz. Kopyada olup kökte olmayan dosya (proje türevi skill, kopyaya özel şablon) **silinmez**, "korunan" olarak raporlanır.
 
@@ -169,7 +169,7 @@ Tek projede hem Keel tazelemesi hem sorularla init gerekiyorsa `node scripts/kee
 
 ### CI (GitHub Actions)
 
-`.github/workflows/verify.yml` kök `verify -Strict`, `sync-keel -DryRun`, `index -Check`, akış/iş akışı testleri ve Node testlerini (adopt fikstürü dahil) çalıştırır. Kapılar insan değil **exit kodu** ile konuşur: `0` geçti, `1` FAIL, `2` fark var.
+`.github/workflows/verify.yml` kök `verify --strict`, `sync --dry-run`, `index --check`, akış/iş akışı testleri ve Node testlerini (adopt fikstürü dahil) çalıştırır; Windows işi `.ps1` sarmalayıcılarını da dener. Kapılar insan değil **exit kodu** ile konuşur: `0` geçti, `1` FAIL, `2` fark var.
 
 ## 10. Bilinen tuzaklar (AGENTS.md §8'den taşındı)
 
@@ -178,10 +178,10 @@ Tek projede hem Keel tazelemesi hem sorularla init gerekiyorsa `node scripts/kee
 - **UTF-8 BOM.** PS 5.1, BOM'suz `.ps1` dosyasını ANSI okur ve Türkçe karakterleri bozar. Script yazdıktan **ve her düzenlemeden** sonra BOM'u geri ekle (`apply_patch`/`edit` BOM'u düşürür); `node scripts/keel.mjs encoding --fix-bom` ekler, verify R36 BOM'suz ASCII dışı `.ps1`'i ve çift kodlanmış metni durdurur (ADR 0030).
 - **Eski kopya.** Kopyadaki `scripts/` Keel'in eski sürümünü çalıştırırsa `fill` sessizce hiçbir şey doldurmaz; `node scripts/keel.mjs sync` ile tazele. `verify` bunu R15 ile "kopya geride" diye uyarır.
 - **Kendi örneğini denetleme.** Kural metninde yazılı `<!-- @id:... -->` örneği anchor sanılabilir; `verify` kod span'lerini taramaz, sen de yazarken backtick içine al.
-- **`.gitignore` kökten gelir.** `sync-keel` kopyanın `.gitignore`'unu kökten yazar; projede elle eklenen satır (ör. `target/`) sonraki sync'te silinir. Ortak build çıktıları (`target/`, `node_modules/`, `dist/`) kök `.gitignore`'da tutulur.
+- **`.gitignore` kökten gelir.** `sync` kopyanın `.gitignore`'unu kökten yazar; projede elle eklenen satır (ör. `target/`) sonraki sync'te silinir. Ortak build çıktıları (`target/`, `node_modules/`, `dist/`) kök `.gitignore`'da tutulur.
 - **Here-string içinde tek backtick.** `@" ... "@` (çift tırnaklı) içinde tek backtick kaçış karakteridir: `` `t `` TAB, `` `a `` BEL, `` `0 `` NUL, `` `$ `` literal `$` olur; bu yüzden `` `teams/x.md` `` gibi Markdown kod span'i bozulur ve `` `$Stack` `` doldurulmaz. Kod span'i için çift backtick yaz, ya da `@' ... '@` kullan. Denetim: `node tests/lint-ps-strings.mjs` (PowerShell gerekmez).
-- **Ajan PowerShell'siz ortamda.** `pwsh`/`powershell` yoksa `node scripts/keel.mjs verify` yerine `node scripts/keel.mjs verify` çalıştır (aynı kurallar). Node da yoksa ölçemediğini risk olarak yaz; "doğrulandı" deme.
+- **Ajan PowerShell'siz ortamda.** `pwsh`/`powershell` yoksa bütün komutlar yine çalışır: `node scripts/keel.mjs verify`. Node da yoksa ölçemediğini risk olarak yaz; "doğrulandı" deme.
 - **Platform boyut sınırları.** Devin `AGENTS.md`'nin ilk 16 KiB'ını enjekte eder, Codex 32 KiB'ta keser; bu dosyayı 16 KiB altında tut, ayrıntıyı skill'e taşı.
 - **Tekrar döngüsü.** Aynı cümle veya aynı komut iki kez birebir tekrarlanıyorsa ilerleme yoktur: dur, elde edilen kanıtı tek paragrafa indir, kullanıcıya **tek** soru sor. Komutu parametre değiştirmeden yeniden çalıştırma (§7).
 - **Skill betiği ve kod dili (R4).** Kod, test dosyaları (`tests/*.test.mjs`, yardımcılar), betikler, dosya/klasör ve veri dosyası adları ile tanımlayıcılar istisnasız İngilizce yazılır; kullanıcıya görünen metin/doküman/rapor Türkçedir. Skill'lerin `scripts/` altındaki yardımcılar da İngilizce adla Node `.mjs` yazılır (tek komut dili); Python/PowerShell yalnız dışarıdan vendored gelen skill'lerde (`webapp-testing` gibi) kalır. `analiz.py` → `analyze.mjs` ve `yalit.mjs` → `isolate.mjs` geçişleri bu kuralın uygulamasıdır.
-- **Tam test paketi (Windows concurrency + Linux Docker).** Windows'ta sınırsız paralel `node --test` kilitlenebilir (`package.json` `test` betiği `--test-concurrency=4` ile sınırlar). Push ve sürüm öncesi tek tek seçilmiş testlerle yetinme; `node scripts/keel.mjs linux -- npm test` ile tüm test paketini Ubuntu Docker konteynerinde (~76 sn) eksiksiz koş ki GitHub Actions CI ile birebir aynı doğrulama yerelde tamamlansın.
+- **Tam test paketi (Windows concurrency + Linux Docker).** Windows'ta sınırsız paralel `node --test` kilitlenebilir (`package.json` `test` betiği `--test-concurrency=4` ile sınırlar). Push ve sürüm öncesi tek tek seçilmiş testlerle yetinme; `node scripts/keel.mjs linux -- npm test` ile tüm test paketini Ubuntu Docker konteynerinde (commit'lenmiş hali; makineye göre birkaç dakika) eksiksiz koş ki GitHub Actions CI ile birebir aynı doğrulama yerelde tamamlansın.

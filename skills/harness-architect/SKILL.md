@@ -9,7 +9,7 @@ metadata:
 
 # Harness Architect — Sektöre ve İşletmeye Özel Domain Pack Üretimi
 
-> İlgili karar: `docs/adr/0053-harness-runtime.md` · Rehber: `docs/harness-runtime.md` · Komutlar: `keel pack init|verify|list`, `keel attach --pack`, `keel deliver`
+> İlgili karar: `<keel>/docs/adr/0053-harness-runtime.md` · Rehber: `<keel>/docs/harness-runtime.md` · Komutlar: `keel pack init|verify|list`, `keel attach --pack`, `keel deliver`
 
 ## 1. Ne zaman kullanılır
 <!-- @id:WHEN @required:true -->

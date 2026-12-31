@@ -23,6 +23,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { detectAgent, isoLocal } from './util.mjs';
 import { canonSub } from './aliases.mjs';
+import { isAgentApprover } from './committer.mjs';
 import { docsRootFor } from './harness.mjs';
 
 export const DECISIONS = 'docs/decisions.md';
@@ -159,7 +160,7 @@ export function revertKarar(root, id, { why = '', by = 'kullanıcı' } = {}) {
 // Checkpoint kapısı: bu yolda kapsamı karşılayan, geri alınmamış kullanıcı onayı var mı?
 export function onayKapsar(root, relPath) {
   for (const e of loadEntries(root)) {
-    if (e.kind !== 'onay' || e.reversed || !e.kapsam.length) continue;
+    if (e.kind !== 'onay' || e.reversed || !e.kapsam.length || isAgentApprover(e.by)) continue;
     if (scopeCovers(e.kapsam, relPath)) return e;
   }
   return null;
@@ -195,6 +196,10 @@ export function runKararCli({ root, args = [], what = '', why = '', kapsam = '',
         err(`decision: ONAY GEREKİR — bu sınıf (${cls}) kullanıcıya sorulur (AGENTS.md §7).`);
         err(`  Kullanıcı onaylarsa: keel.mjs decision add --class kullanici --what "<ne>" --scope <yol(lar)> --approved-by "<ad>"`);
         err(`  Onay yoksa karar verilmez; ajan alternatif ya da kapsam daraltmasıyla devam eder.`);
+        return 2;
+      }
+      if (isAgentApprover(approvedBy)) {
+        err(`decision: "${approvedBy}" ajan adıdır; kullanıcı sınıfını yalnız kullanıcı onaylar. Ajanın kendi kararı: --class ajan`);
         return 2;
       }
       const kid = recordKarar(root, { cls: 'kullanici', what, why, kapsam: kp });

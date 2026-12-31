@@ -26,7 +26,7 @@ import { verifyEvidence } from './project-workflow.mjs';
 import { docGate, isCodePath } from './doc-check.mjs';
 import { GRAPH_PATH, refreshGraph } from './graph.mjs';
 import { loadLedger, openEntries } from './instruction.mjs';
-import { hasTool, detectAgent, readText, slugify, today, toolRel, withProjectLock } from './util.mjs';
+import { existingRefs, hasTool, detectAgent, readText, slugify, today, toolRel, withProjectLock } from './util.mjs';
 import { currentWork, workIds } from './work-unit.mjs';
 import { guardCommitter } from './committer.mjs';
 import { verify } from './verify.mjs';
@@ -59,6 +59,7 @@ export function rebaseLinks(text, to = 'docs') {
   });
 }
 
+const DONE_KEEP = 8;
 // CONTEXT NEXT → handoff NEXT; son iş ve DONE satırı. Sözleşme iki NEXT'in eşit olmasını ister.
 export function updateHandoff(base, message) {
   const ctx = path.join(base, 'CONTEXT.md'), hf = path.join(base, 'docs/handoff.md');
@@ -83,12 +84,17 @@ export function updateHandoff(base, message) {
     }
     if (!/^- \*\*Son iş:\*\*/m.test(hfText)) hfText = hfText.replace(/^(- \*\*Tarih:\*\*.*)$/m, (m) => `${m}\n- **Son iş:** ${oneLine}`);
   }
-  hfText = hfText.replace(/^- \*\*Tarih:\*\*.*$/m, () => `- **Tarih:** ${day}`);
-  hfText = hfText.replace(/^- \*\*Son iş:\*\*.*$/m, () => `- **Son iş:** ${oneLine}`);
+  // İngilizce yazılmış devirde (Date / Last work) de aynı iki satır yenilenir; yoksa devir eski işi gösterir.
+  hfText = hfText.replace(/^- \*\*(Tarih|Date):\*\*.*$/m, (m, ad) => `- **${ad}:** ${day}`);
+  hfText = hfText.replace(/^- \*\*(Son iş|Last work):\*\*.*$/m, (m, ad) => `- **${ad}:** ${oneLine}`);
   const done = block(hfText, 'DONE');
   if (done) {
     const entry = `- ${day} — ${oneLine}`;
     if (!done.body.includes(entry)) hfText = hfText.slice(0, done.end) + entry + '\r\n' + hfText.slice(done.end);
+    // Devir en fazla 30 satırdır: checkpoint'in yazdığı satırların yalnız son 8'i durur, eskisi git geçmişindedir. Elle yazılan satıra dokunulmaz.
+    const now = block(hfText, 'DONE'), lines = now.body.split('\n'), auto = lines.filter((l) => /^- \d{4}-\d{2}-\d{2} — /.test(l));
+    const drop = new Set(auto.slice(0, -DONE_KEEP));
+    if (drop.size) hfText = hfText.slice(0, now.start) + lines.filter((l) => !drop.has(l)).join('\n') + hfText.slice(now.end);
   }
   writeFileSync(hf, hfText);
   return nextBody.trim();
@@ -217,7 +223,7 @@ function gates(keelRoot, target, selected, o, log) {
   }
 
   // Doküman kapısı: seçilen dosyalarda kırık yol, kod var doküman yok, feat/fix'te CHANGELOG yok → commit yok.
-  const docProblems = docGate(target, selected, { message: o.message ?? '', session: !!o.sessionId, noDocs: o.noDocs ?? '' });
+  const docProblems = docGate(target, selected, { message: o.message ?? '', session: !!o.sharedTree, noDocs: o.noDocs ?? '' });
   if (docProblems.length) {
     for (const p of docProblems) log(`  [doküman] ${p}`);
     log('CHECKPOINT: FAIL — doküman kapısı kırmızı, commit atılmadı (skills/docs-sync/SKILL.md).');
@@ -265,7 +271,7 @@ function resolveTarget(keelRoot, project, cwd) {
 function commitWithModes(target, staged, msgFile, hasHead) {
   if (!hasHead || git(target, ['config', '--type=bool', '--get', 'core.fileMode']).stdout.trim() !== 'false') return null;
   // Süren birleştirmede kısmi commit öbür tarafın dosyalarını düşürür; git'in kendisi reddetsin.
-  if (['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD'].some((x) => git(target, ['rev-parse', '--verify', '--quiet', x]).status === 0)) return null;
+  if (existingRefs(target, ['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD']).size) return null;
   const exec = (args) => new Set(lines(git(target, ['--literal-pathspecs', '-c', 'core.quotePath=false', ...args, '--', ...staged]).stdout).filter((l) => l.startsWith('100755 ')).map((l) => l.split('\t')[1]));
   const before = exec(['ls-tree', '-r', 'HEAD']);
   const gained = [...exec(['ls-files', '-s'])].filter((f) => !before.has(f));
@@ -362,6 +368,11 @@ export async function checkpoint(keelRoot, o, log = console.log) {
         const un = unreadMail(coord, { id: own.id, agent: own.agent });
         if (un.length) log(`  [mail] ${un.length} okunmamis mesaj — session inbox --id ${o.sessionId}`);
       }
+      // CHANGELOG ve INDEX ortak dosyadır: ağacı başka oturum da kullanıyorsa onun satırları bu commit'e karışır,
+      // izole dalda birleştirme çakışır. Oturum ağaçta tekse kendi satırını kendi commit'ine koyar (ADR 0054).
+      const sharedTree = !!own && (!!own.worktree || active.some((s) => s !== own && samePath(sessionTree(s, target), target)));
+      const ownsShared = (p) => !!own && !sharedTree && /^(CHANGELOG|INDEX)\.md$/.test(p);
+
       if (o.sessionId && o.milestone) throw fail('Milestone kapanışı için önce aktif oturumları kapatın.');
 
       const cached = git(target, ['-c', 'core.quotePath=false', 'diff', '--cached', '--no-renames', '--name-only', '--relative', '--', '.']);
@@ -380,12 +391,12 @@ export async function checkpoint(keelRoot, o, log = console.log) {
           throw fail(`Değişen tekil dosya yolu bekleniyor: ${file}`);
         }
         if (own) {
-          if (![].concat(own.scope ?? []).some((s) => pathWithin(p, s))) throw fail(`Dosya oturum kapsamı dışında: ${p}`);
+          if (!ownsShared(p) && ![].concat(own.scope ?? []).some((s) => pathWithin(p, s))) throw fail(`Dosya oturum kapsamı dışında: ${p} — kapsama ekle: session heartbeat --id ${own.id} --scope ${p}`);
           for (const other of active.filter((s) => s.id !== o.sessionId)) {
             if ([].concat(other.scope ?? []).some((s) => pathWithin(p, s))) throw fail(`Dosya başka oturumun kapsamında: ${p} (${other.id})`);
           }
-          if (/^(CONTEXT\.md|CHANGELOG\.md|docs\/handoff\.md|docs\/handoffs\/)/.test(p)) {
-            throw fail(`Ortak proje devri ve durum dosyaları ayrı kapanışta kaydedilir: ${p}`);
+          if (/^(CONTEXT\.md|CHANGELOG\.md|docs\/handoff\.md|docs\/handoffs\/)/.test(p) && !ownsShared(p)) {
+            throw fail(p === 'CHANGELOG.md' ? 'CHANGELOG.md paralel oturumda commit\'e girmez (başka oturumun satırı karışır); kod için --no-docs "<neden>", satır kapanışta' : `Ortak proje devri ve durum dosyaları ayrı kapanışta kaydedilir: ${p}`);
           }
           if (own.worktree && p === 'INDEX.md') throw fail('INDEX.md izole oturumun dalında yazılmaz; session end --merge birleştirmeden sonra tazeler.');
         }
@@ -430,10 +441,10 @@ export async function checkpoint(keelRoot, o, log = console.log) {
         refreshGraph(target);
         if (git(target, ['status', '--porcelain', '--', GRAPH_PATH]).stdout.trim() && !selected.includes(GRAPH_PATH)) selected.push(GRAPH_PATH);
       }
-      if (!o.skipGates) gates(keelRoot, target, selected, { ...o, message }, log);
+      if (!o.skipGates) gates(keelRoot, target, selected, { ...o, message, sharedTree }, log);
       else if (enforce) {
         // --skip-gates yavaş denetimleri geçer; belge kapısı ucuzdur ve yalnız --no-docs ile geçilir.
-        const p = docGate(target, selected, { message, session: !!o.sessionId, noDocs: o.noDocs ?? '' });
+        const p = docGate(target, selected, { message, session: sharedTree, noDocs: o.noDocs ?? '' });
         if (p.length) { for (const x of p) log(`  [doküman] ${x}`); log('CHECKPOINT: FAIL — doküman kapısı kırmızı, commit atılmadı (skills/docs-sync/SKILL.md).'); throw new Exit(1); }
       }
 
@@ -458,10 +469,10 @@ export async function checkpoint(keelRoot, o, log = console.log) {
       // Boyut ve test kapıları yalnız okur: önizleme gerçek koşuyla aynı sonucu versin diye --dry-run'dan önce koşar.
       const type = (/^([a-z]+)(\([^)]*\))?!?:/.exec(message) ?? [])[1] ?? '';
       if (enforce && !o.internal && (o.trivial || (!talimat.length && !o.milestone && needsSizeCheck(message)))) {
-        const big = trivialProblem(target, { files: staged, upkeep: !o.trivial });
+        const big = trivialProblem(target, { files: staged, upkeep: !o.trivial, type });
         if (big) { log(`  ${big}`); log('CHECKPOINT: FAIL — iş küçük değil, commit atılmadı.'); throw new Exit(1); }
       }
-      if (enforce && WORK_TYPES.includes(type) && !o.trivial) {
+      if (enforce && WORK_TYPES.includes(type)) { // küçük iş istisnası talimatı ve iş birimini geçer, testi geçmez
         const problem = o.noTests ? '' : testProblem(target, selected.filter(isCodePath));
         if (problem) { log(`  [test] ${problem}`); log('CHECKPOINT: FAIL — test kanıtı yok, commit atılmadı.'); throw new Exit(1); }
         if (o.noTests) testNote = `Tests: not run (${o.noTests})`;

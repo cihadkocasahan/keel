@@ -33,7 +33,7 @@ import { commitMessageFindings, commitType, enableSdlc, sdlcSettings, startLesso
 import { unapprovedTags } from './release.mjs';
 import { openTraces } from './lesson.mjs';
 import { loadLedger, openEntries, unrecordedWork } from './instruction.mjs';
-import { beforeSince, binRel, findKeel, isKeelRoot, isoLocal } from './util.mjs';
+import { beforeSince, binRel, existingRefs, findKeel, isKeelRoot, isoLocal } from './util.mjs';
 import { workPath } from './workspace.mjs';
 import { canonSub } from './aliases.mjs';
 import { cardFileFor, cardFor, isManagedMode, stateFileFor } from './harness.mjs';
@@ -239,7 +239,7 @@ export function steps(root) {
     add('gizli', 'commit', 'Paylaşılan depoya proje adı, kişisel bilgi ve yerel yol girmez', 'kapi', 'pre-commit, kapanış, sürüm', leak.length ? `${leak.slice(0, 3).join('; ')}${leak.length > 3 ? ` … (${leak.length})` : ''}` : '', `genel örnekle değiştir (${bin} step secrets)`);
   }
   add('sir', 'commit', 'Bilinen biçimdeki anahtar commit\'e ve uzak depoya girmez', 'kapi', 'pre-commit, commit-msg (birleştirme), pre-push');
-  add('kucuk', 'commit', `Küçük iş istisnası (Trivial) en çok ${TRIVIAL_MAX} kod satırında geçer`, 'kapi', 'checkpoint, commit-msg');
+  add('kucuk', 'commit', `Küçük iş istisnası (Trivial) en çok ${TRIVIAL_MAX} kod satırında geçer; yeni özellikte ve test kanıtı yerine geçmez`, 'kapi', 'checkpoint, commit-msg');
   add('ayrisma', 'kapanış', 'Uzaktaki ortak dal ezilmez ve silinmez', 'kapi', 'pre-push');
   add('dal', 'commit', 'Günlük iş sürüm dalına gitmez', 'kapi', 'checkpoint, commit-msg');
   add('kimlik', 'commit', 'Commit kullanıcı kimliğiyle atılır', 'kapi', 'checkpoint, pre-commit, commit-msg (birleştirme), kapanış', committerProblem(root) || foreign(root, since), `${bin} committer --name "<ad>" --email "<eposta>"`);
@@ -334,11 +334,16 @@ export function adimSummary(root) {
   return { choices: c.length, open: bad.map((r) => r.id), agent, enforce: sdlcSettings(root).enforce };
 }
 
+// Kabuk işleci taşıyan parça da tırnaklanır: tırnaksız `a|b` cmd ve sh'de boru sayılır, test koşmadan kırmızı ya da yeşil yazılır.
+export function shellArg(p, win = process.platform === 'win32') {
+  if (/^[\w@%+=:,./\\-]+$/.test(p) && (win || !p.includes('\\'))) return p;
+  return win ? `"${p.replace(/"/g, '\\"')}"` : `'${p.replace(/'/g, `'\\''`)}'`;
+}
 function runCommand(root, raw, log, err) {
   const i = raw.indexOf('--');
   const parts = i >= 0 ? raw.slice(i + 1) : [];
   if (!parts.length) { err('step run: komutu -- sonrasına yaz (step run -- npm test)'); return 2; }
-  const cmd = parts.length === 1 ? parts[0] : parts.map((p) => (/[\s"]/.test(p) ? `"${p.replace(/"/g, '\\"')}"` : p)).join(' ');
+  const cmd = parts.length === 1 ? parts[0] : parts.map((p) => shellArg(p)).join(' ');
   const start = Date.now();
   const r = spawnSync(cmd, { cwd: root, shell: true, stdio: 'inherit' });
   const cikis = r.status ?? 1;
@@ -371,13 +376,13 @@ export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', j
   if (cmd === 'commit-msg') {
     const text = readFileSync(String(_[1]), 'utf8');
     const p = commitMessageFindings(text, { root, hook: true });
-    if (sdlcSettings(root).enforce && !/^Docs: not needed|^Milestone: /m.test(text) && git(root, 'rev-parse', '--verify', '--quiet', 'MERGE_HEAD') === null) {
+    const merging = existingRefs(root, ['MERGE_HEAD']).size > 0;
+    if (sdlcSettings(root).enforce && !/^Docs: not needed|^Milestone: /m.test(text) && !merging) {
       const gap = userDocGap(root, (git(root, '-c', 'core.quotePath=false', 'diff', '--cached', '--name-only', '--relative') ?? '').split('\n').filter(Boolean), text);
       if (gap) p.push(`belge: ${gap}, ya da gövdeye "Docs: not needed (<neden>)"`);
     }
-    const merging = git(root, 'rev-parse', '--verify', '--quiet', 'MERGE_HEAD') !== null;
     if (!merging && sdlcSettings(root).enforce && needsSizeCheck(text)) {
-      const big = trivialProblem(root, { base: baseFor(root, text), upkeep: !/^Trivial: /m.test(text) });
+      const big = trivialProblem(root, { base: baseFor(root, text), upkeep: !/^Trivial: /m.test(text), type: commitType(text) });
       if (big) p.push(big);
     }
     // git merge pre-commit'i çalıştırmaz: kimlik ve sır burada da ölçülür. Düzeltilen ayar süren birleştirmeye yetişmez.
