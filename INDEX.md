@@ -1,6 +1,6 @@
 # INDEX — Keel
 
-> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.63.0` · **elle düzenlenmez**.
+> Otomatik üretildi: `node scripts/keel.mjs index` · Sürüm `0.63.1` · **elle düzenlenmez**.
 > Güncellik kapısı: `node scripts/keel.mjs index --check` (0 = güncel, 1 = bayat).
 
 ## 1. Nerede ne var
@@ -275,6 +275,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/chats/2026-12-28-devin-b8-ozet.md` | Sohbet özeti — 2026-12-28 |
 | `docs/chats/2026-12-28-devin-de-ozet.md` | Sohbet özeti — 2026-12-28 |
 | `docs/chats/2026-12-28-devin-e8-ozet.md` | Sohbet özeti — 2026-12-28 |
+| `docs/chats/2026-12-31-devin-ff-ozet.md` | Sohbet özeti — 2026-12-31 |
 | `docs/decisions.md` | Karar günlüğü |
 | `docs/handoff.md` | Handoff — Keel |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
@@ -372,4 +373,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 65 · Ekip: 3 · Script: 73 · Doküman: 129
+- Şablon: 17 · Şema: 16 · Skill: 65 · Ekip: 3 · Script: 73 · Doküman: 130

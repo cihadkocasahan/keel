@@ -237,16 +237,19 @@ export function buildIndex(root) {
   };
 }
 
+// Satır sonu platforma göre (os.EOL) değişir; Windows'ta üretilen dizin Linux'ta da güncel sayılır.
+export function indexIsCurrent(root, file = path.join(root, 'INDEX.md'), markdown = buildIndex(root).markdown) {
+  const eol = (s) => s.replace(/\r\n/g, '\n');
+  return isFile(file) && eol(readText(file)) === eol(markdown);
+}
+
 // node keel.mjs index [--root] [--check] [--json] [--out INDEX.md] — 0 güncel/yazıldı, 1 bayat.
 export function runIndexCli({ root, check = false, asJson = false, out = 'INDEX.md' }) {
   const { markdown, summary } = buildIndex(root);
   if (asJson) { process.stdout.write(JSON.stringify(summary) + '\n'); return 0; }
   const outPath = path.isAbsolute(out) ? out : path.join(root, out);
-  const existing = isFile(outPath) ? readText(outPath) : '';
   if (check) {
-    // Satır sonu platforma göre (os.EOL) değişir; Windows'ta üretilen dizin Linux'ta da güncel sayılır.
-    const eol = (s) => s.replace(/\r\n/g, '\n');
-    if (eol(existing) === eol(markdown)) { console.log('INDEX: güncel'); return 0; }
+    if (indexIsCurrent(root, outPath, markdown)) { console.log('INDEX: güncel'); return 0; }
     console.log(`INDEX: BAYAT — \`node ${existsSync(path.join(root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts'}/keel.mjs index\` çalıştır ve commit et.`);
     return 1;
   }

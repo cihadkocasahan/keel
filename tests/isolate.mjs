@@ -11,3 +11,5 @@ process.env.KEEL_MEM0 = '0';
 // Testlerin açtığı keel.mjs süreçleri iç çağrı saysın: kökün gerçek .agentwork/bag.json dosyasına
 // komut izi yazılmasın (Q-047). baglar.test.mjs bağın kendisini ölçer, bu dosyayı içe aktarmaz.
 process.env.KEEL_BAG_IC = '1';
+// Testi koşan ajanın kendi oturumu deneme projesine sızmasın: sohbet kaynağı ve araç tanıma bu değişkenlere bakar.
+for (const k of ['CLAUDECODE', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_CODE_ENTRYPOINT', 'AI_AGENT', 'DEVIN_PROJECT_DIR', 'CURSOR_TRACE_ID', 'CURSOR_AGENT', 'WINDSURF_CSRF_TOKEN', 'GEMINI_CLI', 'CODEX_CI', 'CODEX_THREAD_ID', 'COPILOT_AGENT', 'AIDER']) delete process.env[k];

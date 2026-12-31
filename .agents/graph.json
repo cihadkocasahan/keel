@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 118,
+  "queueLastId": 120,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1120,6 +1120,20 @@
       "id": "Q-118",
       "type": "queue",
       "title": "Fleet geneli keel upgrade: 31 workspace 0.59.1-0.62.0 -> 0.63.x; hook'lar wscript'e gecer, payload senkronu",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-119",
+      "type": "queue",
+      "title": "Release kapisi agent.config.json, plugin.json ve package.json surum uyumunu denetler (v0.63.1 CI kirmizisi)",
+      "status": "active",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-120",
+      "type": "queue",
+      "title": "Keel'i bastan sona denetle: kurallar, betikler, sablonlar, testler, belgeler, kayitlar",
       "status": "queued",
       "path": ".agents/queue.md"
     },

@@ -10,8 +10,9 @@ import { fileURLToPath } from 'node:url';
 import { initProject } from '../scripts/lib/init.mjs';
 import { closeProblems, writeStamp } from '../scripts/lib/step.mjs';
 import { openQuestions, recordDecisions } from '../scripts/lib/discover.mjs';
+import { buildIndex, indexIsCurrent } from '../scripts/lib/index.mjs';
 import { recordKarar, recordOnay, revertKarar } from '../scripts/lib/decision.mjs';
-import { changeKind, formatUnreleased, nextVersion, releaseProblems, unreleased } from '../scripts/lib/release.mjs';
+import { changeKind, formatUnreleased, nextVersion, releaseProblems, unreleased, versionFileProblems } from '../scripts/lib/release.mjs';
 
 const keel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ENV = { ...process.env, KEEL_SOHBET: '0', KEEL_HOME: keel };
@@ -28,6 +29,36 @@ test('numara kuralı: düzeltme yama, özellik ara, bozan 0.x\'te ara 1.0 sonras
   assert.equal(nextVersion('', n({ fix: 1 })), 'v0.1.0');
   assert.deepEqual(['feat(x): a', 'fix: a', 'refactor: a', 'docs: a', 'chore: a', 'test: a', 'fix!: a', 'fix: a\n\nBREAKING CHANGE: b', 'Merge x'].map(changeKind), ['feat', 'fix', 'kod', '', '', '', 'bozan', 'bozan', '']);
 });
+
+test('sürüm dosyaları: kart, plugin ve package geride kalırsa kapı durur (v0.63.1 CI kırmızısı)', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'keel-surum-dosya-'));
+  try {
+    const put = (card, plugin) => {
+      mkdirSync(path.join(root, '.agents'), { recursive: true });
+      writeFileSync(path.join(root, '.agents/VERSION'), '0.63.1\n');
+      writeFileSync(path.join(root, 'package.json'), '{"version":"0.63.1"}');
+      writeFileSync(path.join(root, 'agent.config.json'), JSON.stringify({ keelVersion: card }));
+      writeFileSync(path.join(root, 'plugin.json'), JSON.stringify({ version: plugin }));
+    };
+    put('0.63.1', '0.63.1');
+    assert.deepEqual(versionFileProblems(root, 'v0.63.1'), []);
+    put('0.63.0', '0.63.0');
+    assert.deepEqual(versionFileProblems(root, 'v0.63.1'), ['numara: agent.config.json 0.63.0, sürüm v0.63.1', 'numara: plugin.json 0.63.0, sürüm v0.63.1']);
+    rmSync(path.join(root, 'plugin.json'));
+    assert.match(versionFileProblems(root, 'v0.63.1').join(), /plugin\.json okunamadı/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('dizin: sürüm değişince INDEX.md bayat sayılır, satır sonu farkı sayılmaz', () => withProject(({ root }) => {
+  const f = path.join(root, 'INDEX.md');
+  const md = buildIndex(root).markdown.replace(/\r\n/g, '\n');
+  writeFileSync(f, md.replace(/\n/g, '\r\n'));
+  assert.equal(indexIsCurrent(root), true);
+  writeFileSync(f, md + 'eski\n');
+  assert.equal(indexIsCurrent(root), false);
+  rmSync(f);
+  assert.equal(indexIsCurrent(root), false);
+}));
 
 function withProject(fn) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'keel-surum-'));

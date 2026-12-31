@@ -1,0 +1,3 @@
+#!/bin/sh
+# Keel deposunun kendi push adimi: gonderilen commit temiz kopyada CI kapilarindan gecer.
+exec node tests/push-check.mjs --stdin

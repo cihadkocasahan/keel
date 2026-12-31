@@ -15,3 +15,15 @@
 - **Ajan:** devin
 - **Sonuç:** wscript+keel-hidden.js birincil sarmalayici; Exec pipe deadlock ve StdOut OEM kodlama tuzaklari dosya yonlendirme + KEEL_ASCII_OUT ile asildi
 - **Kanıt:** node --test tools+harness+session 24/24 yesil; verify 0 FAIL; canli wscript smoke: Devin JSON saf-ASCII gecerli, chat hook rc=0
+
+## T-20261231-10 · açık
+
+- **Tarih:** 2026-12-31
+- **Söylenen:** sonda da hata var kontrol edelim: Run failed: verify - develop (bd0051f); orada oturum acalim; onu devral
+- **Anlaşılan:** Onceki oturum devralinir; v0.63.1 GitHub CI kirmizisinin kok nedeni bulunur ve tekrari onlenir
+- **Plan:** CI gunlugu; release kapisina kart/plugin/package surum uyumu; test; GitHub kosusu
+- **Bitti ölçütü:** Testler yesil, GitHub develop kosusu yesil
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** claude-code
+- **Oturum:** prime-spruce-3237
+- **Sohbet:** ec210301 · 2026-12-31 06:55

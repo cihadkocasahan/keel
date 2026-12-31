@@ -14,6 +14,7 @@ import { closeProblems, readStamp } from './step.mjs';
 import { staleSummary } from './chat.mjs';
 import { assuranceProblems } from './safety.mjs';
 import { readStrategy, STRATEGIES } from './branch.mjs';
+import { indexIsCurrent } from './index.mjs';
 import { isAgentIdentity } from './committer.mjs';
 import { loadEntries } from './decision.mjs';
 import { binRel, isKeelRoot } from './util.mjs';
@@ -91,6 +92,16 @@ function changelogReady(root, tag) {
   return /^\s*[-*]\s+\S/m.test(body);
 }
 
+// Keel'in sürümü dört dosyada durur; biri geride kalırsa `verify --strict` (R15/R39) CI'da etiketten sonra kırılır.
+const VERSION_FILES = [['.agents/VERSION', (x) => x.trim()], ['package.json', (x) => JSON.parse(x).version], ['agent.config.json', (x) => JSON.parse(x).keelVersion], ['plugin.json', (x) => JSON.parse(x).version]];
+export function versionFileProblems(root, tag) {
+  return VERSION_FILES.flatMap(([file, read]) => {
+    let v = '';
+    try { v = read(readFileSync(path.join(root, file), 'utf8')) ?? ''; } catch { /* eksik ya da bozuk dosya da uyumsuzdur */ }
+    return v === tag.replace(/^v/, '') ? [] : [`numara: ${file} ${v || 'okunamadı'}, sürüm ${tag}`];
+  });
+}
+
 // Sürümün şartları; boş liste = çıkabilir.
 export function releaseProblems(root, { tag = '', kanit = '' } = {}) {
   const u = unreleased(root);
@@ -106,8 +117,8 @@ export function releaseProblems(root, { tag = '', kanit = '' } = {}) {
   if (!k || k.cikis !== 0) out.push(`test: ${k ? `son koşu kırmızı (${k.komut})` : 'koşulmuş test kanıtı yok'} — node ${binRel(root)}/keel.mjs step run -- <test>`);
   if (!/\bCI\b/i.test(kanit) || !/yükselt|yukselt|upgrade/i.test(kanit)) out.push('kanıt: CI sonucu ve yükseltme denemesi yazılmamış — --evidence "CI: <koşu ya da yok>; yükseltme: <deneme ya da gerekmez, neden>"');
   if (isKeelRoot(root)) {
-    const v = readFileSync(path.join(root, '.agents/VERSION'), 'utf8').trim();
-    if (v !== t.replace(/^v/, '')) out.push(`numara: .agents/VERSION ${v}, sürüm ${t}`);
+    out.push(...versionFileProblems(root, t));
+    if (!indexIsCurrent(root)) out.push('dizin: INDEX.md bayat — node scripts/keel.mjs index');
   }
   out.push(...closeProblems(root, { ignore: ['acilis', 'onceki', 'kapat', 'surum'] }));
   out.push(...staleSummary(root));
