@@ -553,6 +553,8 @@ function integrate(coord, remote, o, log) {
   for (const id of ids) {
     const rec = isolatedActive(sessions, id);
     if (!ready(rec)) throw fail(`Oturum henüz teslim edilmedi: ${id} (oturumun klonunda session end --id ${id} --merge).`);
+    // Q-115: teslimden önceki kayıtlarda kanıt olmayabilir; birleştirme de kapıdan geçer.
+    if (!String(o.verification ?? rec.verification ?? '').trim() && !o.allowUnverified) throw fail(`Oturumun doğrulama kanıtı yok: ${id} — session merge --id ${id} --verification "<komut ve sonuç>" ya da --allow-unverified "<neden>"`, 2);
     assertSessionBranch(rec.branch, rec.base);
     const info = repoInfo(coord);
     if (!hasLocalBranch(info.mainTop, rec.base)) throw fail(`İş dalı '${rec.base}' bu klonda yok; birleştirme iş dalının bulunduğu klonda yapılır.`);
