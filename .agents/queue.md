@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-117 Q-116 Windows hook'larda konsol flash yok — wscript+keel-hidden.js birincil sarmalayici (Q-090 devami) · eklendi 2026-12-31 · başladı 2026-12-31
 
 ## Sırada
 
@@ -21,4 +20,5 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-117 Q-116 Windows hook'larda konsol flash yok — wscript+keel-hidden.js birincil sarmalayici (Q-090 devami) · eklendi 2026-12-31 · bitti 2026-12-31
 - [x] Q-116 Windows hook'larinda cmd/ps1/exe konsol flasi yok — devin.exe 'cmd /c start' kalibini ve diger hostlarda gorunur pencere uretimini kaldir (Q-090 devami) · eklendi 2026-12-31 · bitti 2026-12-31
