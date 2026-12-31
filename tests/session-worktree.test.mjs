@@ -83,7 +83,12 @@ test('ikinci oturum kendi ağacında ve dalında; kayıt tek yerde; checkpoint k
   // Sprint kapanışı ve dal normalizasyonu aktif oturumda durur.
   assert.throws(() => assertNoActiveSessions(root, 'sprint kapanışı'), /aktif oturumları kapatın/);
 
-  const end = run(['session', 'end', '--id', idB, '--merge', '--summary', 'a eklendi']);
+  const noEvidence = run(['session', 'end', '--id', idB, '--merge']);
+  assert.equal(noEvidence.status, 2);
+  assert.match(out(noEvidence), /--verification/);
+  assert.equal(state(root).find((s) => s.id === idB).status, 'active', 'kanıtsız kapanış reddedildi, oturum açık');
+
+  const end = run(['session', 'end', '--id', idB, '--merge', '--summary', 'a eklendi', '--verification', 'verify 0']);
   assert.equal(end.status, 0, out(end));
   assert.match(end.stdout, /birlesti: feature\/yan-/);
   assert.equal(git(root, ['branch', '--show-current']).stdout.trim(), 'develop');
@@ -118,11 +123,11 @@ test('çakışmada durur, oturum açık kalır; çözülünce birleşir', () => 
   assert.equal(run(['checkpoint', '--files', 'src/a.js', '--no-docs', 'test', '--message', 'fix: a3']).status, 0, 'ana ağaçta oturum yok: oturumsuz commit serbest');
 
   writeFileSync(path.join(wt, 'src/b.js'), 'x\n');
-  const dirty = run(['session', 'end', '--id', idB, '--merge']);
+  const dirty = run(['session', 'end', '--id', idB, '--merge', '--verification', 'verify 0']);
   assert.equal(dirty.status, 2); assert.match(dirty.stdout, /kaydedilmemis/);
   rmSync(path.join(wt, 'src/b.js'));
 
-  const clash = run(['session', 'end', '--id', idB, '--merge']);
+  const clash = run(['session', 'end', '--id', idB, '--merge', '--verification', 'verify 0']);
   assert.equal(clash.status, 2, out(clash));
   assert.match(clash.stdout, /src\/a\.js/);
   assert.equal(git(wt, ['status', '--porcelain']).stdout.trim(), '', 'yarım birleştirme geri alındı');
@@ -132,7 +137,7 @@ test('çakışmada durur, oturum açık kalır; çözülünce birleşir', () => 
   writeFileSync(path.join(wt, 'src/a.js'), 'export const a = 4;\n');
   git(wt, ['add', 'src/a.js']);
   git(wt, ['commit', '-q', '--no-verify', '-m', 'merge develop']);
-  const ok = run(['session', 'end', '--id', idB, '--merge', '--skip-gates']);
+  const ok = run(['session', 'end', '--id', idB, '--merge', '--skip-gates', '--verification', 'verify 0']);
   assert.equal(ok.status, 0, out(ok));
   assert.equal(readFileSync(path.join(root, 'src/a.js'), 'utf8').replace(/\r\n/g, '\n'), 'export const a = 4;\n', 'çözülen hâl iş dalında (Windows autocrlf CRLF yazabilir)');
 }));
@@ -148,14 +153,14 @@ test('trunk: dal master\'dan açılır; --no-isolate ana ağaçta tutar; devrala
   const rec = state(root).find((s) => s.id === idC);
   assert.equal(rec.base, 'master');
 
-  const end = run(['session', 'end', '--id', idC, '--summary', 'yarım', '--next', 'devam', '--to-agent', 'd']);
+  const end = run(['session', 'end', '--id', idC, '--summary', 'yarım', '--next', 'devam', '--to-agent', 'd', '--verification', 'verify 0']);
   assert.equal(end.status, 0, out(end));
   assert.ok(existsSync(rec.worktree), 'merge olmadan ağaç durur');
   const d = run(['session', 'start', '--agent', 'd', '--from-handoff', idC]);
   assert.equal(d.status, 0, out(d));
   const recD = state(root).find((s) => s.id === last(d));
   assert.ok(samePath(recD.worktree, rec.worktree)); assert.equal(recD.branch, rec.branch);
-  const done = run(['session', 'end', '--id', last(d), '--merge', '--skip-gates']);
+  const done = run(['session', 'end', '--id', last(d), '--merge', '--skip-gates', '--verification', 'verify 0']);
   assert.equal(done.status, 0, out(done));
   assert.match(done.stdout, /yeni is yoktu/);
   assert.equal(worktrees(root), 1);
@@ -180,7 +185,7 @@ test('izole oturum INDEX girdisi commit\'lerken INDEX.md dalda tazelenmez; merge
   assert.doesNotMatch(git(wt, ['show', '--name-only', '--format=', 'HEAD']).stdout, /INDEX\.md/);
   assert.equal(keelIc(wt)(['index', '--check']).status !== 0, true, 'VERSION değişti, INDEX bilerek bayat');
 
-  const end = run(['session', 'end', '--id', idB, '--merge', '--skip-gates']);
+  const end = run(['session', 'end', '--id', idB, '--merge', '--skip-gates', '--verification', 'verify 0']);
   assert.equal(end.status, 0, out(end));
   assert.match(readFileSync(path.join(root, '.agents/VERSION'), 'utf8'), /-dev/, 'sürüm dosyası iş dalına geldi');
   // Ana ağaçta hâlâ açık oturum varken INDEX tazelenmez; son oturum kapanınca tazelenir.

@@ -129,7 +129,7 @@ Agent-decidable rows were cleared in one pass per project; `tarif`, `discover`, 
 
 Merging into the release branch and tagging are not in this chain; those are `keel.mjs sprint close`'s job.
 
-A session record closed by hand (`keel.mjs session end --id <id>`) must carry evidence: `--verification "<command and result>"` is required; when there is genuinely nothing to verify, `--allow-unverified "<reason>"` records why. The `close` chain and `end --merge` supply this themselves.
+A session record closed by hand (`keel.mjs session end --id <id>`) must carry evidence: `--verification "<command and result>"` is required on every close path — plain `end`, `end --merge` and the remote hand-in; when there is genuinely nothing to verify, `--allow-unverified "<reason>"` records why. The `close` chain supplies this itself.
 
 ## Identity and state
 

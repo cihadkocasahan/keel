@@ -462,6 +462,9 @@ function mergeCore(coord, rec, wtInfo, o, log, { afterClose } = {}) {
 
 // Kapanış kapısı (ADR 0027, 0037): normal, --merge ve uzak teslim yolunun üçünde de çalışır.
 function endGuard(coord, s, o, log) {
+  // Q-111: --merge/uzak teslim yolları da doğrulama kanıtı ister; --allow-unverified kaçışı ortak.
+  const verification = String(o.verification ?? s.verification ?? '').trim();
+  if (!verification && !o.allowUnverified) throw fail('End için --verification "<komut ve sonuç>" zorunludur (ör. "npm test → 404 PASS"); kanıt yoksa --allow-unverified "<neden>"', 2);
   if (o.allowOpen) return;
   const tree = sessionTree(s, coord);
   const root = tree && existsSync(tree) ? tree : coord;

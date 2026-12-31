@@ -141,12 +141,36 @@
 - **Sonuç:** session end --verification zorunlu + --allow-unverified kacisi; testler guncellendi, kapi yesil
 - **Kanıt:** commit bdeb585, session.test.mjs 11/11
 
-## T-20261231-04 · açık
+## T-20261231-04 · bitti
 
 - **Tarih:** 2026-12-31
 - **Söylenen:** Q-114: klasor reorganizasyonu yol-kaymasi denetimi, keel + local setup
 - **Anlaşılan:** payload rewriteOnly bayat yolu duzeltilecek, olu skill kopruleri onarilacak, preventive payload butunluk testi eklenecek
 - **Plan:** payload.json + manifest.test.mjs + link-skills onarimi + CHANGELOG
 - **Bitti ölçütü:** manifest.test yesil, verify 0 FAIL, kopru hedefleri gecerli
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin
+- **Sonuç:** rewriteOnly duzeltildi, 3 olu kopru onarildi, payload butunluk testi eklendi
+- **Kanıt:** commit aa9fab6, manifest.test 9/9, verify 0 FAIL
+
+## T-20261231-05 · bitti
+
+- **Tarih:** 2026-12-31
+- **Söylenen:** Q-113: CONTEXT.md 16 KB sinirini asti, eski simdi neredeyiz kayitlari arsive tasinacak
+- **Anlaşılan:** 'Simdi neredeyiz' bolumu 16 KB sinirinin altinda kalir; eski kayitlar docs/handoffs arsivine tasinarak erisilebilir kalir
+- **Plan:** Eski bulletlari docs/handoffs/2026-12-31-context-arsivi.md'ye tasimak, CONTEXT.md'de arsiv pointer'i birakmak
+- **Bitti ölçütü:** CONTEXT.md <= 16384 byte ve verify 0 FAIL
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin
+- **Sonuç:** Eski now-bullets docs/handoffs/2026-12-31-context-arsivi.md'ye tasindi, CONTEXT.md 16673->14296 byte
+- **Kanıt:** commit 93035b5
+
+## T-20261231-06 · açık
+
+- **Tarih:** 2026-12-31
+- **Söylenen:** Q-111: session end --verification kapisi end --merge ve uzak handIn yollarinda da zorunlu olmali
+- **Anlaşılan:** endGuard icinde dogrulama kontrolu; --allow-unverified kacak yolu ucte de ayni
+- **Plan:** endGuard'a verification sarti ekle, karsiligi testleri guncelle, belgeleri duzelt
+- **Bitti ölçütü:** merge/handIn yollari da kanitsiz kapanisi reddeder; session testleri yesil
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** devin

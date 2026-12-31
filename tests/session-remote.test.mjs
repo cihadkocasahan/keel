@@ -100,7 +100,7 @@ test('ayrı klonlar aynı kaydı görür; kapsam klonlar arası korunur; teslim 
   const developMid = remoteSha(a, 'refs/heads/develop');
 
   // B teslim eder: güncel develop'u alır, kapılar, push; ağaç ve yerel dal kalkar, kayıt "teslim edildi".
-  const hand = keelIc(b)(['session', 'end', '--id', idB, '--merge', '--summary', 'a eklendi', '--skip-gates']);
+  const hand = keelIc(b)(['session', 'end', '--id', idB, '--merge', '--summary', 'a eklendi', '--skip-gates', '--verification', 'verify 0']);
   assert.equal(hand.status, 0, out(hand));
   assert.match(hand.stdout, /teslim edildi/);
   assert.ok(!existsSync(wtB), 'B ağacı kalktı');
@@ -157,7 +157,7 @@ test('devir klon değiştirir: B bırakır, A aynı daldan sürdürür; kayıt y
   // A teslim edip kendi birleştirir.
   writeFileSync(path.join(wtA, 'lib/y.js'), 'export const y = 2;\n');
   assert.equal(keelIc(wtA)(['checkpoint', '--session-id', idA, '--files', 'lib/y.js', '--no-docs', 'test', '--message', 'feat: y']).status, 0);
-  assert.equal(keelIc(a)(['session', 'end', '--id', idA, '--merge', '--skip-gates']).status, 0);
+  assert.equal(keelIc(a)(['session', 'end', '--id', idA, '--merge', '--skip-gates', '--verification', 'verify 0']).status, 0);
   const m = keelIc(a)(['session', 'merge', '--id', idA, '--skip-gates']);
   assert.equal(m.status, 0, out(m));
   assert.ok(existsSync(path.join(a, 'lib/x.js')) && existsSync(path.join(a, 'lib/y.js')));

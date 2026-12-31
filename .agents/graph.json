@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 114,
+  "queueLastId": 115,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1093,6 +1093,13 @@
       "type": "queue",
       "title": "Klasor reorganizasyonu yol-kaymasi denetimi: keel + local setup'ta eski/yeni path referanslari, eksik dosya, preventive test",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-115",
+      "type": "queue",
+      "title": "session end --merge ve uzak handIn yolunda --verification kapisi (Q-111 tamamlayicisi)",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {
