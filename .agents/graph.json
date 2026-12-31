@@ -1113,7 +1113,7 @@
       "id": "Q-117",
       "type": "queue",
       "title": "Q-116 Windows hook'larda konsol flash yok — wscript+keel-hidden.js birincil sarmalayici (Q-090 devami)",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
