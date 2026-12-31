@@ -262,7 +262,7 @@
       ".agents/bin/kit.mjs": null
     },
     "rewriteOnly": {
-      ".agents/bin/kit.mjs": "scripts/kit.mjs"
+      ".agents/bin/keel.mjs": "scripts/kit.mjs"
     }
   },
   "full": {

@@ -128,3 +128,25 @@
 - **Ajan:** devin
 - **Sonuç:** Retrospektif+retrofit kapanış kapısı lifecycle.md 4a, orchestration.md §9, session-close adım 10, AGENTS.md §6 ve project-agents.md şablonuna işlendi; payload üzerinden ürünlere taşınır
 - **Kanıt:** commit 9f78032, verify 0 FAIL
+
+## T-20261231-03 · bitti
+
+- **Tarih:** 2026-12-31
+- **Söylenen:** Q-111: session end --verification kanitini zorunlu kil
+- **Anlaşılan:** session end dogrulama kaniti olmadan kapanamaz; --allow-unverified kacisi var
+- **Plan:** session.mjs kapisi + test guncellemeleri + orchestration ornegi
+- **Bitti ölçütü:** session.test.mjs yesil, verify 0 FAIL
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin
+- **Sonuç:** session end --verification zorunlu + --allow-unverified kacisi; testler guncellendi, kapi yesil
+- **Kanıt:** commit bdeb585, session.test.mjs 11/11
+
+## T-20261231-04 · açık
+
+- **Tarih:** 2026-12-31
+- **Söylenen:** Q-114: klasor reorganizasyonu yol-kaymasi denetimi, keel + local setup
+- **Anlaşılan:** payload rewriteOnly bayat yolu duzeltilecek, olu skill kopruleri onarilacak, preventive payload butunluk testi eklenecek
+- **Plan:** payload.json + manifest.test.mjs + link-skills onarimi + CHANGELOG
+- **Bitti ölçütü:** manifest.test yesil, verify 0 FAIL, kopru hedefleri gecerli
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** devin

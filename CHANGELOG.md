@@ -5,6 +5,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Düzeltme — `payload.lite.rewriteOnly` bayat yol:** kaldırılan `scripts/kit.mjs` shim'ine işaret eden eşleme `.agents/bin/kit.mjs` (artık var olmayan proje yolu) yerine `.agents/bin/keel.mjs`'e çevrildi; eski belge metinlerindeki `scripts/kit.mjs` geçenleri artık var olan komuta düşer. `tests/manifest.test.mjs`'e payload bütünlük testi eklendi: tüm `lite.files`/`seed`/`full` kaynakları, `retired` hedefleri ve `rewriteOnly` hedefleri her test koşusunda doğrulanır (Q-114).
 - **Özellik — `session end` doğrulama kanıtı zorunlu (Q-111):** `session end` artık `--verification "<komut ve sonuç>"` ister; kanıt verilemeyen kapanış `--allow-unverified "<neden>"` ile gerekçelendirilir. Kanıtsız 17 oturumluk geçmiş için `session-retro` önerisi kapıya çevrildi; `end --merge`/`handIn` yolu etkilenmez, `close` zinciri zaten kanıt üretir.
 - `keel-akis`: retrospektif ve retrofit birlikte yapılır; iş akışı terimleri `docs/is-akisi-sozlugu.md` dosyasında (T-20261230-05).
 - `arayuz-metni`: ürünün altyapısında kullanılan teknolojinin adı görünen metne yazılmaz; lisans bildirimi ve kişinin işi için gereken ad istisnadır (T-20261230-03).

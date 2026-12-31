@@ -1,9 +1,10 @@
 // manifest.test.mjs — yük haritası ve keel kilidi (ADR 0016, dilim 1).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { appendFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildManifest, liteBytes, loadPayload, pathRewrites, rewritePaths, sha256 } from '../scripts/lib/manifest.mjs';
 import { createLock, lockProject, lockStatus, readLock, validateLock, writeLock, LOCK_PATH } from '../scripts/lib/lock.mjs';
 
@@ -134,6 +135,22 @@ test('yol çevirisi: proje komutları .agents/bin olur, keel deposunu gösteren 
     ['myscripts/keel.mjs', 'myscripts/keel.mjs'],
   ];
   for (const [input, want] of cases) assert.equal(rewritePaths(input, rw), want, input);
+});
+
+test('gerçek payload: reorganizasyon sonrası tüm kaynak ve hedef yollar geçerli', () => {
+  const keelRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const payload = JSON.parse(readFileSync(path.join(keelRoot, 'payload', 'payload.json'), 'utf8'));
+  const files = payload.lite.files;
+  for (const [rel, src] of Object.entries(files)) assert.ok(existsSync(path.join(keelRoot, src)), `lite.files kaynağı yok: ${rel} <- ${src}`);
+  for (const [t, s] of Object.entries(payload.lite.seed ?? {})) assert.ok(existsSync(path.join(keelRoot, s)), `seed kaynağı yok: ${t} <- ${s}`);
+  for (const dir of payload.full.dirs ?? []) assert.ok(existsSync(path.join(keelRoot, dir)), `full.dirs yok: ${dir}`);
+  for (const rel of payload.full.files ?? []) assert.ok(existsSync(path.join(keelRoot, rel)), `full.files yok: ${rel}`);
+  for (const [old, nw] of Object.entries(payload.lite.retired ?? {})) {
+    if (nw !== null) assert.ok(nw in files, `retired hedefi lite.files'ta yok: ${old} -> ${nw}`);
+  }
+  for (const t of Object.keys(payload.lite.rewriteOnly ?? {})) {
+    assert.ok(t in files, `rewriteOnly hedefi geçerli proje yolu değil: ${t}`);
+  }
 });
 
 test('satır sonu farkı içerik farkı sayılmaz: hashFields + sameContent', async () => {
