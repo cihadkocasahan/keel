@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 115,
+  "queueLastId": 116,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1100,6 +1100,13 @@
       "type": "queue",
       "title": "session end --merge ve uzak handIn yolunda --verification kapisi (Q-111 tamamlayicisi)",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-116",
+      "type": "queue",
+      "title": "Windows hook'larinda cmd/ps1/exe konsol flasi yok — devin.exe 'cmd /c start' kalibini ve diger hostlarda gorunur pencere uretimini kaldir (Q-090 devami)",
+      "status": "queued",
       "path": ".agents/queue.md"
     },
     {

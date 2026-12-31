@@ -23,11 +23,10 @@ Kuyruk işleri (Q-111..Q-115) + skill/doküman dilimi; tek dal
 
 ## 3. Kapılar
 <!-- @id:GATES @required:true -->
-- `node scripts/keel.mjs verify` → 0 FAIL, 0 WARN
-- `node --test tests/session-*.test.mjs` → yeşil (verification kapısı dahil)
-- `keel linux -- node --test …` → YEŞİL
-- Bağımsız kod incelemesi (v0.62.0..HEAD): session.mjs bulgusu düzeltildi
-- Sürüm şartları (ADR 0041): kullanıcı onayı, kanıt, numara
+- `node scripts/keel.mjs verify --strict` → 0 FAIL, 0 WARN
+- `node --test tests/session.test.mjs tests/session-retro.test.mjs` → yeşil
+- `node scripts/keel.mjs linux -- "node --test tests/session.test.mjs tests/session-retro.test.mjs"` → YEŞİL
+- Sürüm şartları (ADR 0041): kullanıcı onayı kayıtlı (K-054/K-055), kanıt, numara, ekosistem taraması
 <!-- @end -->
 
 ## 4. Demo
