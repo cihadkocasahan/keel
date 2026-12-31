@@ -30,6 +30,12 @@ const currentBranch = (root) => {
 const AUTOMATIC = /^(Merge |Revert |revert(\([^)]*\))?!?:|chore\(keel\)!?:|chore: align project with agent keel|chore\(release\)!?:)/;
 export const commitType = (text) => (/^([a-z]+)(\([^)]*\))?!?:/.exec(String(text)) ?? [])[1] ?? '';
 const LINKED = /^(Talimat: T-\d{8}-\d{2,3}|Trivial: \S|Milestone: \S)/m;
+// Ajan imzası/trailer'ı commit'e girmez (ADR 0034). .githooks/commit-msg payload'ındaki grep ile aynı kural.
+// Kapsam: Co-Authored-By / Signed-off-by / "Generated with|by" satırlarında bilinen ajan adı ya da bot e-postası
+// (Claude, Devin, Copilot, Cursor, Codex, Gemini, Antigravity, Kiro, Trae, Qoder, CodeBuddy, OpenHands, Aider,
+// Cline/Roo, Continue, Amp/Sourcegraph, Junie, Tabnine, Pieces, Jules, OpenCode, Goose, Qodo, Factory/Droid…).
+// İnsan DCO "Signed-off-by: <kişi>" satırları ajan adı taşımadığından geçer.
+const AGENT_SIG = /^[^\w\n]*(co-authored-by|signed-off-by|generated[-\s]+(?:with|by))\b[^\n]*\b(devin|claude|anthropic|copilot|codex|openai|chatgpt|gpt|cursor|codeium|windsurf|gemini|antigravity|kiro|trae|qoder|codebuddy|autoclaw|cline|roo|aider|openhands|continue|amp|sourcegraph|junie|jetbrains|tabnine|pieces|bito|jules|opencode|goose|plandex|sweep|mentat|coderabbit|graphite|ellipsis|aichat|kode|cosine|genie|qodo|factory|droid|noreply@anthropic\.com|cursoragent@cursor\.com|devin-ai-integration|copilot@github\.com|noreply@openai\.com)\b/im;
 
 function branchFinding(root) {
   const st = readStrategy(root);
@@ -43,10 +49,11 @@ function branchFinding(root) {
 // Hazır commit mesajının bulguları. hook: kapı açıksa dal da ölçülür; birleştirme ve ilk commit geçer.
 export function commitMessageFindings(text, { root = '', hook = false } = {}) {
   const body = String(text).split(/\r?\n/).filter((l) => !l.startsWith('#')).join('\n').trim();
-  if (/^(Merge |Revert )/.test(body)) return [];
   const out = [];
+  if (AGENT_SIG.test(body)) out.push('imza: ajan imzası/trailer\'ı kullanılmaz (ADR 0034) — "Generated with …", "Co-Authored-By: <ajan>", "Signed-off-by: <ajan>" satırlarını kaldır');
+  if (/^(Merge |Revert )/.test(body)) return out;
   if (hook) {
-    if (!sdlcSettings(root).enforce) return [];
+    if (!sdlcSettings(root).enforce) return out;
     const refs = existingRefs(root, ['HEAD', 'MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'REBASE_HEAD']);
     if (refs.size !== 1 || !refs.has('HEAD')) return []; // ilk commit ya da süren birleştirme
     const base = baseFor(root, body);

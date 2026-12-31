@@ -24,9 +24,10 @@ if [ -n "$BIN" ] && command -v node >/dev/null 2>&1; then
 fi
 
 # Ajan imzasi/trailer'i kullanilmaz (ADR 0034): commit'i durdurur.
-if grep -qiE '^(co-authored-by|generated with|signed-off-by).*\b(devin|claude|codex|copilot|agent-kit|cursor|kiro|gemini|antigravity|windsurf|codeium|trae|qoder|codebuddy|autoclaw|cline|aider|openhands)\b' "$MSG"; then
+# Kural tek yerdedir: scripts/lib/sdlc.mjs (AGENT_SIG); burada eski CLI surumleri icin ayni kapsam korunur.
+if grep -qiE '^[^A-Za-z0-9_]*(co-authored-by|signed-off-by|generated[-[:space:]]+(with|by)).*(devin|claude|anthropic|copilot|codex|openai|chatgpt|gpt|cursor|codeium|windsurf|gemini|antigravity|kiro|trae|qoder|codebuddy|autoclaw|cline|roo|aider|openhands|continue|amp|sourcegraph|junie|jetbrains|tabnine|pieces|bito|jules|opencode|goose|plandex|sweep|mentat|coderabbit|graphite|ellipsis|aichat|kode|cosine|genie|qodo|factory|droid|noreply@anthropic\.com|cursoragent@cursor\.com|devin-ai-integration|copilot@github\.com|noreply@openai\.com)' "$MSG"; then
     echo "[BLOCKED] Commit mesajinda ajan imzasi/trailer'i var; kullanma (ADR 0034)."
-    echo "  'Generated with ...', 'Co-Authored-By: <ajan>' ve 'Signed-off-by: <ajan>' satirlarini kaldir."
+    echo "  'Generated with/by ...', 'Co-Authored-By: <ajan>' ve 'Signed-off-by: <ajan>' satirlarini kaldir."
     exit 1
 fi
 

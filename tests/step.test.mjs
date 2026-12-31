@@ -75,7 +75,12 @@ test('commit-msg: düz git commit talimatsız ve belgesiz özellikle geçmez; --
   assert.notEqual(r.status, 0); assert.match(r.stderr, /talimat/);
   r = git(root, 'commit', '-m', 'feat: b\n\nTrivial: deneme');
   assert.notEqual(r.status, 0); assert.match(r.stderr, /belge/);
-  assert.equal(git(root, 'commit', '--no-verify', '-m', 'feat: b').status, 0);
+  r = git(root, 'commit', '-m', 'feat: b\n\nTrivial: deneme\n\nCo-Authored-By: Devin <devin@ornek.com>');
+  assert.notEqual(r.status, 0); assert.match(r.stderr, /imza/);
+  r = git(root, 'commit', '-m', 'chore: b imza denemesi\n\nTrivial: deneme\n\nSigned-off-by: Cihad Kocaşahan <kisi@ornek.com>');
+  assert.equal(r.status, 0, 'insan Signed-off-by geçer');
+  put(root, 'src/d.js', 'export const d = 1;\n'); git(root, 'add', 'src/d.js');
+  assert.equal(git(root, 'commit', '--no-verify', '-m', 'feat: d').status, 0);
   // Kapılar commit'le aynı saniyede açılmış olabilir; commit tarihi saniyeye yuvarlıdır, yine de görülmeli.
   const f = path.join(root, 'agent.config.json'); const c = JSON.parse(readFileSync(f, 'utf8'));
   c.sdlc.since = git(root, 'log', '-1', '--format=%aI').stdout.trim().replace(/([+-]\d\d:\d\d|Z)$/, '.900$1'); writeFileSync(f, JSON.stringify(c, null, 2));
