@@ -1190,7 +1190,7 @@
       "id": "Q-126",
       "type": "queue",
       "title": "Notlar, dersler ve acik sorular tek tek dogrulansin; karar ve kapi sistemlerinin her biri gercek projede kirmizi/yesil denensin",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {

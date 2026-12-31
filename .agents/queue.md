@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P0] Q-126 Notlar, dersler ve acik sorular tek tek dogrulansin; karar ve kapi sistemlerinin her biri gercek projede kirmizi/yesil denensin · eklendi 2026-12-31 · başladı 2026-12-31
 
 ## Sırada
 
@@ -22,6 +21,7 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-126 Notlar, dersler ve acik sorular tek tek dogrulansin; karar ve kapi sistemlerinin her biri gercek projede kirmizi/yesil denensin · eklendi 2026-12-31 · bitti 2026-12-31 · not: 40 kapi durumu denendi; ajan onayi acigi kapandi; notlar ve sorular guncel
 - [x] Q-125 Test paketi yavas (Windows ~40 dk, Docker 7-10 dk): en yavas dosyalari olc, kapsam dusmeden hizlandir · eklendi 2026-12-31 · bitti 2026-12-31 · not: Docker 508 -> 364 sn; git surecleri azaldi, kurulum dosya basina bir
 - [x] Q-124 Taninmayan secenek cogu komutta sessizce yutuluyor (heartbeat --scope ve checkpoint -m bu yuzden fark edilmedi): uyari mi, durdurma mi karari · eklendi 2026-12-31 · bitti 2026-12-31 · not: help guvenli, yutulan secenek kalmadi (ADR 0055)
 - [x] Q-120 Keel'i bastan sona denetle: kurallar, betikler, sablonlar, testler, belgeler, kayitlar · eklendi 2026-12-31 · bitti 2026-12-31 · not: abd6cb4

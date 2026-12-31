@@ -5,6 +5,7 @@
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **Kapı ve seçenek denetimi (2026-12-31, ADR 0054–0055, Q-120..Q-126):** tanınmayan seçenek yutulmaz, `<komut> --help` hiçbir şey değiştirmez, ajan kullanıcı adına onay yazamaz, devir 30 satırda kalır. Komutlar daha az Git süreci açar; Linux test koşusu 508 sn'den 364 sn'ye indi. 40 kapı durumu gerçek bir projede denendi.
 - **Skill dış kaynak listesi (2026-12-29):** `skills/README.md`'ye "Dış kaynaklar" bölümü eklendi — agentskills.io spec + skill-creation rehberleri (quickstart, best-practices, optimizing-descriptions, evaluating-skills, using-scripts), agent-plugins.org spec, Anthropic resmî deposu, obra/superpowers ve addyosmani/agent-skills, yerel mağaza taraması; `skill-uretici` §7 Kaynaklar'a işaret eklendi. `ee8c19d`, develop → origin push'landı.
 - **Harness / Kurulu CLI + Domain Pack + Backup/Setup + Paralel Kuyruk (2026-12-28, ADR 0053, T-20261227-01..03, Q-077..079):** `scripts/lib/harness.mjs`, `pack.mjs`, `backup.mjs` ve `setup.mjs` ile 3 kök (`engineRoot`/`stateRoot`/`projectRoot`) ve `vcs: git|none` ayrıldı; `thin`/`attached` kipleri, `--migrate` kayıpsız geçiş, `attach`/`detach`/`workspaces`/`hook`/`pack`/`deliver`/`export`/`import`/`setup`, `queue claim/assign/release`, `packs/ops-generic/`, `skills/harness-architect/`, `chat hook --bg`, opsiyonel `--chat-hooks`, otomatik `Ajan` tespiti, MCP `cwd` araçları ve `release:local` eklendi. Makinedeki 20 proje `thin` kipine geçirildi, global `keel` npm paketi kuruldu.
 - **Proaktif yönlendirme skill'i (2026-12-26):** `skills/is-degerlendirmesi` eklendi — non-trivial işte işe başlamadan değerlendirme bloğu (kapsam/plan/risk/`[ÖNERİ]`/`[RİSK]`/`[KARAR]` etiketleri); advisory, onay kapısı değil. `keel-akis` tablo satırı, `AGENTS.md` §3 ve `skills.rules` (component) işlendi; `odak-sira` adım 2'ye `[ÖNERİ]` ile sıra/birleştirme önerisi eklendi. `checkpoint-commit` ve `arac-disiplini` zaten aynı kapıları taşıdığı için ek değişiklik gerekmedi. `verify` 0 FAIL.
@@ -59,23 +60,13 @@
 <!-- @id:OPEN_QUESTIONS @required:false -->
 
 
-- [?] Türev skill, temel skill güncellenince nasıl tazelenir: `extend-skill -Force` mi, otomatik diff mi?
-- [?] `project` şeması 20 soru soruyor; "hızlı init" (8 soru) profili gerekli mi?
-
-- [?] Taşıma yüzeyi: GitLab.com (hosted Windows runner) mı, kendi Gitea/Forgejo mu?
-- [?] Platform skill keşfi için `.agents/skills` junction kurulsun mu?
-- [?] Hook/steering adaptörleri ilk hangi platform için üretilecek?
-- [?] Akış testi v2 yayımlandı (proje + şablon + skill + ekip); kapsam dışı kalan: çoklu şablon paketi, `new-keel`, `extend-skill`.
-- [?] `alignment-test` yalnız kökte mi koşsun, her kopyada da (kendi `-AuditOnly` moduyla) mı? Şimdilik kök + CI; kopya başına maliyet ~3 sn.
-- [?] `project` şemasındaki `START` cevabı ürün komutuyla mı (`cargo build`) değişmeli, yoksa `verify` kalıcı mı?
-- [?] `keel-agents` şablonu aynı “İlk komut” sözleşmesini taşımalı mı? `alignment-test` şimdilik yalnız `kind=project` ölçüyor, Keel kopyasını atlıyor.
-- [?] PowerShell bulunmayan (bash-only) ortamlar için Node tabanlı bir doğrulama (`verify.mjs`) gerekli mi? Şimdilik sözleşme “risk yaz” diyor.
+- [?] Türev skill, temel skill güncellenince nasıl tazelenir: bugün yalnız `extend-skill --force` ile elle; otomatik fark uyarısı gerekli mi?
 
 <!-- @end -->
 
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
-v0.63.1 yayında (tag `v0.63.1`), ama etiketlenen commit'te `agent.config.json`, `plugin.json` ve `INDEX.md` 0.63.0'da kaldığı için GitHub CI kırmızı. Düzeltme `develop`'ta yerelde, push kullanıcı onayı bekliyor (T-20261231-10, Q-119). Kapı bulguları Q-121..Q-123 kapandı (ADR 0054). Sıradaki: push onayı, tanınmayan seçenek kararı (Q-124) ve Q-118 filo yükseltmesi (31 workspace, 0.59.1–0.62.0). Önceki dönem ayrıntısı: `CHANGELOG.md` ve `docs/decisions.md`.
+Q-118: bağlı projeleri güncel Keel'e yükselt — önce `node scripts/keel.mjs workspaces`, her proje için `upgrade <proje> --dry-run`; çalışma ağacı kirli ya da açık oturumu olan proje atlanır.
 <!-- @end -->
 
 ## Araştırma notu — harici hook multiplexer (2026-12-28)
