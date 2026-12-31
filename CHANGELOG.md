@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Düzeltme — ajan imzası attached/thin projelerde de engellenir (ADR 0034):** imza kontrolü `.githooks/commit-msg` betiğinden `commitMessageFindings`'e (scripts/lib/sdlc.mjs) taşındı; `keel hook commit-msg` köprüsünü kullanan projelerde `Co-Authored-By`/`Generated with|by`/`Signed-off-by: <ajan>` artık commit'i durdurur. Kapsam genişledi: Claude, Devin, Copilot, Cursor, Codex, Gemini, Antigravity, Kiro, Trae, Qoder, CodeBuddy, OpenHands, Aider, Cline/Roo, Continue, Amp/Sourcegraph, Junie, Tabnine, Pieces, Jules, OpenCode, Goose, Qodo, Factory/Droid ve bilinen bot e-postaları; insan `Signed-off-by` geçer. `sdlc.enforce` kapalıyken de uygulanır (eski betikle aynı).
+
 ## [0.64.1] - 2026-12-31
 
 - **Düzeltme — bağlı projede oturum kapanır (Q-130, T-20261231-19):** `keel close` ve `doc-check`, projenin andığı ama kurulu Keel'de duran dosyaları (`skills/keel-akis/SKILL.md` gibi) kırık sayıp duruyordu; attached projede durum notunu da yanlış klasörde arıyordu.

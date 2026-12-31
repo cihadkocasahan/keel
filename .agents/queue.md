@@ -3,7 +3,7 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/keel.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 130 -->
+<!-- queue:last-id 131 -->
 
 ## Aktif
 
@@ -13,6 +13,7 @@
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
 - [P2] Q-127 Atlanan 15 bagli projeyi calisma agaci temizlenince yukselt: keel upgrade --all --dry-run, sonra proje proje · eklendi 2026-12-31
+- [P2] Q-131 keel update: npm github: kisayolu baglanti hatasinda SSH'ye dusup yaniltici 'Permission denied (publickey)' veriyor; git+https adresi ve bir yeniden deneme · eklendi 2026-12-31
 
 ## Değerlendirilecek
 

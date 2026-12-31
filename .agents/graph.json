@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 130,
+  "queueLastId": 131,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1220,6 +1220,13 @@
       "title": "Bağlı projede keel close doc-check'te takılıyor; open var olmayan komut öneriyor",
       "status": "done",
       "path": ".agents/archive/v0.64.1/items.md"
+    },
+    {
+      "id": "Q-131",
+      "type": "queue",
+      "title": "keel update: npm github: kisayolu baglanti hatasinda SSH'ye dusup yaniltici 'Permission denied (publickey)' veriyor; git+https adresi ve bir yeniden deneme",
+      "status": "queued",
+      "path": ".agents/queue.md"
     },
     {
       "id": "SPEC-086-agent-roles",
