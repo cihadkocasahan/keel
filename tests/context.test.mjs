@@ -55,7 +55,7 @@ test('open --handoff-id devri gösterir; bilinmeyen kimlik 1 döner', () => with
   initProject(keel, { name: 'Context Deneme', target: root, stack: 'generic', sdlc: false, log: () => {} });
   const start = cli(root, 'session', 'start', '--agent=a', '--scope=src', `--path=${root}`);
   const id = start.stdout.trim().split(/\r?\n/).at(-1);
-  assert.equal(cli(root, 'session', 'end', `--id=${id}`, '--summary=bitti', '--next=sonraki', `--path=${root}`).status, 0);
+  assert.equal(cli(root, 'session', 'end', `--id=${id}`, '--summary=bitti', '--next=sonraki', '--verification=verify 0', `--path=${root}`).status, 0);
   const open = cli(root, 'context', 'open', '--compact');
   assert.match(open.stdout, new RegExp(`devir: ${id} \\| a → `));
   const show = cli(root, 'context', 'open', `--handoff-id=${id}`);

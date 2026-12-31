@@ -3,7 +3,7 @@
 //   node scripts/keel.mjs session start --agent <ad> (--scope "a/,b.rs" | --scope-from <dosya> | --from-handoff <kimlik>)
 //                                      [--stage plan|build|verify|review|release] [--force] [--isolate | --no-isolate]
 //   node scripts/keel.mjs session heartbeat --id <kimlik> [--stage ...]   (resume: bayat oturumu sürdürme takma adı)
-//   node scripts/keel.mjs session end --id <kimlik> [--merge [--skip-gates]] [--summary ".."] [--next ".."] [--to-agent <ad>] [--verification ".."]
+//   node scripts/keel.mjs session end --id <kimlik> [--merge [--skip-gates]] [--summary ".."] [--next ".."] [--to-agent <ad>] --verification "<komut ve sonuç>" [--allow-unverified "<neden>"]
 //   node scripts/keel.mjs session release --id <kimlik> [--reason ".."] [--to <yeni-oturum>]
 //   node scripts/keel.mjs session send|ask --id <kimlik|ajan> --to <kimlik|ajan|agent:<ad>|*> [--wait <sn>] "<metin>"
 //   node scripts/keel.mjs session inbox --id <kimlik|ajan> [--all] [--ack <m-id>] | reply --to-msg <m-id> "<cevap>"
@@ -831,6 +831,7 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
         if (!o.id) throw fail('End icin --id zorunludur.');
         const summary = o.summary ?? '', next = o.next ?? '', verification = o.verification ?? '';
         if (o.toAgent && (!summary.trim() || !next.trim())) throw fail('Hedef ajana devir için --summary ve --next zorunludur.');
+        if (!verification.trim() && !o.allowUnverified) throw fail('End için --verification "<komut ve sonuç>" zorunludur (ör. "npm test → 404 PASS"); kanıt yoksa --allow-unverified "<neden>"', 2);
         const s = active(o.id);
         if (!s) throw fail(`Aktif oturum bulunamadi: ${o.id}`);
         endGuard(coord, s, o, L);
@@ -967,7 +968,7 @@ export function runSessionCli(o) {
       toAgent: str(o['to-agent']), stage: str(o.stage)?.toLowerCase(), summary: str(o.summary), next: str(o.next), verification: str(o.verification),
       reason: str(o.reason), staleHours: str(o['stale-hours']), force: !!o.force,
       isolate: o['no-isolate'] ? false : (o.isolate ? true : undefined), merge: !!o.merge, skipGates: !!o['skip-gates'],
-      all: !!o.all, remote: str(o.remote), mode: str(o._[1]), allowOpen: str(o['allow-open']),
+      all: !!o.all, remote: str(o.remote), mode: str(o._[1]), allowOpen: str(o['allow-open']), allowUnverified: str(o['allow-unverified']),
       _: o._?.slice(1) ?? [],
       // Q-009 posta kutusu
       to: str(o.to), kind: str(o.kind), paths: str(o.paths), ref: str(o.ref), ttl: str(o.ttl),

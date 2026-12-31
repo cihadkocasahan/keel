@@ -129,6 +129,8 @@ Agent-decidable rows were cleared in one pass per project; `tarif`, `discover`, 
 
 Merging into the release branch and tagging are not in this chain; those are `keel.mjs sprint close`'s job.
 
+A session record closed by hand (`keel.mjs session end --id <id>`) must carry evidence: `--verification "<command and result>"` is required; when there is genuinely nothing to verify, `--allow-unverified "<reason>"` records why. The `close` chain and `end --merge` supply this themselves.
+
 ## Identity and state
 
 Keel manages itself with Keel's rules, and the product inherits the same rules. So they do not mix, the opening report writes in the first lines whether this place is **Keel or a product**; it reads this only from `agent.config.json`. The same line states the current state and the rule most easily confused at that state (ADR 0044):

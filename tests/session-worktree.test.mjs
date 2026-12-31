@@ -96,7 +96,7 @@ test('ikinci oturum kendi ağacında ve dalında; kayıt tek yerde; checkpoint k
   assert.equal(closed.merge.into, 'develop');
 
   // Ana ağaçtaki son oturum kapanınca INDEX.md tazelenir.
-  const endA = run(['session', 'end', '--id', idA, '--summary', 'not']);
+  const endA = run(['session', 'end', '--id', idA, '--summary', 'not', '--verification', 'verify 0']);
   assert.equal(endA.status, 0, out(endA));
   assert.equal(run(['index', '--check']).status, 0, 'INDEX güncel');
   assert.equal(git(root, ['status', '--porcelain']).stdout.trim(), '');
@@ -184,7 +184,7 @@ test('izole oturum INDEX girdisi commit\'lerken INDEX.md dalda tazelenmez; merge
   assert.equal(end.status, 0, out(end));
   assert.match(readFileSync(path.join(root, '.agents/VERSION'), 'utf8'), /-dev/, 'sürüm dosyası iş dalına geldi');
   // Ana ağaçta hâlâ açık oturum varken INDEX tazelenmez; son oturum kapanınca tazelenir.
-  assert.equal(run(['session', 'end', '--id', idA, '--summary', 'ana iş']).status, 0);
+  assert.equal(run(['session', 'end', '--id', idA, '--summary', 'ana iş', '--verification', 'verify 0']).status, 0);
   assert.equal(run(['index', '--check']).status, 0, 'son oturum kapanınca INDEX tazelendi');
   assert.equal(git(root, ['status', '--porcelain']).stdout.trim(), '');
 }));

@@ -135,7 +135,7 @@ test('devir klon değiştirir: B bırakır, A aynı daldan sürdürür; kayıt y
   mkdirSync(path.join(wtB, 'lib'), { recursive: true });
   writeFileSync(path.join(wtB, 'lib/x.js'), 'export const x = 1;\n');
   assert.equal(keelIc(wtB)(['checkpoint', '--session-id', idB, '--files', 'lib/x.js', '--no-docs', 'test', '--message', 'feat: x']).status, 0);
-  const end = keelIc(b)(['session', 'end', '--id', idB, '--summary', 'yarim', '--next', 'testleri yaz', '--to-agent', 'yerel']);
+  const end = keelIc(b)(['session', 'end', '--id', idB, '--summary', 'yarim', '--next', 'testleri yaz', '--to-agent', 'yerel', '--verification', 'verify 0']);
   assert.equal(end.status, 0, out(end));
 
   // A devralır: dal uzaktan gelir, aynı dalda sürer.

@@ -1071,7 +1071,7 @@
       "id": "Q-111",
       "type": "queue",
       "title": "session end --verification kanitini zorunlu/kapiya bagla (session-retro onerisi, 17 dogrulamasiz kapanis)",
-      "status": "queued",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {

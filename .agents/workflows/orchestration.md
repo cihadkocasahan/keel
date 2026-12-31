@@ -93,7 +93,7 @@ Hizalama kaydından doğruladığın ve hâlâ Git farkı olan Keel yollarını 
 node scripts/keel.mjs session start --agent Keel-bakim --scope-from <liste>
 node scripts/keel.mjs checkpoint --session-id <kimlik> --files-from <liste> --message "chore: align project with agent Keel" --dry-run
 node scripts/keel.mjs checkpoint --session-id <kimlik> --files-from <liste> --message "chore: align project with agent Keel"
-node scripts/keel.mjs session end --id <kimlik>
+node scripts/keel.mjs session end --id <kimlik> --verification "<komut ve sonuç>"
 ```
 
 Kapsam çakışırsa ilgili oturumun bitmesini bekle. Ortak durum ve devir belgelerini proje kapanışında veya izinli, seçici değişikliklerle ele al.

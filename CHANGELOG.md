@@ -5,6 +5,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Özellik — `session end` doğrulama kanıtı zorunlu (Q-111):** `session end` artık `--verification "<komut ve sonuç>"` ister; kanıt verilemeyen kapanış `--allow-unverified "<neden>"` ile gerekçelendirilir. Kanıtsız 17 oturumluk geçmiş için `session-retro` önerisi kapıya çevrildi; `end --merge`/`handIn` yolu etkilenmez, `close` zinciri zaten kanıt üretir.
 - `keel-akis`: retrospektif ve retrofit birlikte yapılır; iş akışı terimleri `docs/is-akisi-sozlugu.md` dosyasında (T-20261230-05).
 - `arayuz-metni`: ürünün altyapısında kullanılan teknolojinin adı görünen metne yazılmaz; lisans bildirimi ve kişinin işi için gereken ad istisnadır (T-20261230-03).
 - **Özellik — Hesap silme sırası (T-20261230-02):** `saas-urun-akislari` hesap silinirken izlenecek sırayı yazar: iş durur, anahtarlar iptal edilir, uçlar kesilir, oturumlar en son kapanır; hesap geri alınabilir süre bekler.
