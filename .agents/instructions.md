@@ -120,3 +120,16 @@
 - **Sohbet:** ec210301 · 2026-12-31 17:14
 - **Sonuç:** v0.64.0 hazırlandı; bağımsız incelemenin bulguları düzeltildi; gönderim, etiket ve kurulum sprint kapanışında
 - **Kanıt:** docs/sprint-024.md; tests/harness.test.mjs
+
+## T-20261231-18 · bitti
+
+- **Tarih:** 2026-12-31
+- **Söylenen:** Kalan küçük not, eski sürümlü worktree yükseltilince kaydın o klasöre dönmesi: düzelt
+- **Anlaşılan:** worktree'den yükseltme kayıttaki ana klasörü değiştirmez; v0.64.0'a girer
+- **Plan:** attachProject kaydı, test
+- **Bitti ölçütü:** test geçer, sürümde
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** claude-code
+- **Sohbet:** ec210301 · 2026-12-31 17:49
+- **Sonuç:** kayıt ana klasörde kalır
+- **Kanıt:** tests/harness.test.mjs bağımsız inceleme

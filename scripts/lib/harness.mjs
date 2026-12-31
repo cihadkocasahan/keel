@@ -331,6 +331,13 @@ function gitHooksDir(projectRoot) {
   return path.isAbsolute(raw) ? raw : path.resolve(projectRoot, raw);
 }
 
+// Aynı deponun iki çalışma ağacı mı (ana klasör ve worktree)? Hook klasörünü paylaşırlar.
+function sameRepo(a, b) {
+  if (!a || !b || !existsSync(a) || !existsSync(b)) return false;
+  const [x, y] = [gitHooksDir(a), gitHooksDir(b)];
+  return !!x && !!y && normPath(x) === normPath(y);
+}
+
 export function installThinHooks(projectRoot, { strict = false, dryRun = false } = {}) {
   // Eski core.hooksPath = .githooks varsa önce sıfırla ki git rev-parse --git-path hooks gerçek .git/hooks'u dönsün.
   if (!dryRun) {
@@ -882,7 +889,8 @@ export function attachProject({
   reg.workspaces[id] = {
     id,
     name: resolvedName,
-    projectRoot: root,
+    // Worktree'den yükseltme kaydı geçici klasöre çevirmez; ana klasör duruyorsa o kalır.
+    projectRoot: sameRepo(reg.workspaces[id]?.projectRoot, root) ? reg.workspaces[id].projectRoot : root,
     mode,
     vcs: resolvedVcs,
     ...(packMeta ? { pack: packMeta.id, ...(packRoot ? { packPath: packRoot } : {}) } : {}),
@@ -1023,7 +1031,7 @@ export async function upgradeManaged(target, { dryRun = false, allowDirty = fals
   const ours = !hookDir ? [] : HOOK_NAMES.map((h) => path.join(hookDir, h)).filter((f) => existsSync(f)).map((f) => readText(f)).filter((t) => t.includes(HOOK_MARKER));
   // Bu klasör ilk kez bağlanıyorsa (taze klon) hook'suzluk bir tercih değildir; kurulur.
   // Aynı deponun worktree'si hook klasörünü paylaşır, taze sayılmaz.
-  const fresh = !entry?.projectRoot || (normPath(entry.projectRoot) !== normPath(root) && !(hookDir && existsSync(entry.projectRoot) && normPath(gitHooksDir(entry.projectRoot) ?? '.') === normPath(hookDir)));
+  const fresh = !entry?.projectRoot || (normPath(entry.projectRoot) !== normPath(root) && !sameRepo(entry.projectRoot, root));
   const noHooks = !fresh && !ours.length;
   if (entry && from === to && blockOk) {
     if (!(fresh && hookDir && !ours.length) && ours.every((t) => t.includes(HOOK_REV))) return { ...out, state: 'current' };

@@ -432,6 +432,11 @@ describe('upgrade ve attach doğru projeye yazar (bağımsız inceleme)', () => 
     const tree = path.join(tmpRoot, 'rev-tree');
     spawnSync('git', ['-C', inner, 'worktree', 'add', '-q', '-b', 'yan', tree]);
     assert.match(runKeel(['upgrade', tree]).stdout, /\[güncel\]/);
+    const reg = path.join(stateDir, 'registry.json'), id = JSON.parse(read(path.join(inner, 'keel.json'))).id;
+    const old = JSON.parse(read(reg)); old.workspaces[id].keelVersion = '0.1.0';
+    old.workspaces[id].projectRoot = inner; writeFileSync(reg, JSON.stringify(old));
+    assert.match(runKeel(['upgrade', tree]).stdout, /\[yükseltildi\]/);
+    assert.equal(path.basename(JSON.parse(read(reg)).workspaces[id].projectRoot), 'inner', 'eski worktree yükseltmesi kaydı ana klasörde bırakır');
   });
 
   it('git deposu içindeki gitsiz proje yeniden bağlanınca dış depoya yazılmaz', () => {
