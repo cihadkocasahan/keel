@@ -27,12 +27,12 @@ One fact lives in one document; the others link to it.
 | Document | Holds | Updated when | Checked by |
 |---|---|---|---|
 | `README.md`, `README.tr.md` | What Keel is, install, first use | User-visible behavior changes | docs gate (`checkpoint`) |
-| `docs/working-guide.md` | Daily flow, gates and their bypasses | A gate or command changes | reviewer |
+| `docs/working-guide.md` | Daily flow, gates and their bypasses | A gate or command changes | `tests/doc-commands.test.mjs` (commands, options); reviewer |
 | `docs/adr/` | Why a structural decision was made; superseded, not rewritten | A decision is made | `doc-check` (ADR list) |
 | `docs/decisions.md` | Short decision log with who decided | `decision add` | `step check` |
 | `CONTEXT.md` | Where we are and the single next step | Every session close and release | `doc-check` (stale version) |
 | `CHANGELOG.md` | What changed for the user | Every `feat`/`fix` | docs gate, release gate |
-| `skills/*/SKILL.md`, `.agents/personas`, `roles`, `workflows` | Instructions an agent follows | The command or file they name changes | `doc-check` (paths) |
+| `skills/*/SKILL.md`, `.agents/personas`, `roles`, `workflows` | Instructions an agent follows | The command or file they name changes | `doc-check` (paths), `tests/doc-commands.test.mjs` (commands, options) |
 | `INDEX.md`, `.agents/graph.json` | Generated maps, never edited by hand | `index`, `graph` | `index --check`, `verify` |
 
 Rules:

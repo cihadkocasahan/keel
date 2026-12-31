@@ -1,6 +1,6 @@
 # Working Guide — from session open to close
 
-This guide explains how work progresses in a Keel-bound project and which steps cannot be skipped. In harness (`thin`/`attached`) mode commands run directly as global `keel …` and process records live under `~/.keel/workspaces/<id>/` (in legacy `lite`/`full` projects `node keel.mjs …` keeps working). For the detailed 3-root architecture see `docs/harness-runtime.md` in the Keel repository.
+This guide explains how work progresses in a Keel-bound project and which steps cannot be skipped. In harness (`thin`/`attached`) mode commands run directly as global `keel …` and process records live under `~/.keel/workspaces/<id>/` (in legacy `lite`/`full` projects `node keel.mjs …` keeps working). For the detailed 3-root architecture see `<keel>/docs/harness-runtime.md` in the Keel repository.
 
 ## One session
 
@@ -92,14 +92,14 @@ keel.mjs capability add plugin <name> --source official --url https://… --vers
 
 An MCP server, plugin, hook or subagent found in the project but not recorded stops the close.
 
-## Thin project decision-record backlog
+## Findings on a freshly attached project
 
-A freshly attached thin project accumulates `keel step check` findings until its first close. Fleet scan 2026-12-28: 19 of 20 workspaces carry 12–22 findings each. **Fleet pass done 2026-12-28 (Q-092/Q-093 + batch):** every workspace is now at 0–6 findings; one workspace is fully clean. Two keel bugs were fixed along the way — the `paket.*` gate now checks the engine's `skills/` for thin/attached (Q-092), and `attach` is idempotent, preserving `secimler`/`skillPacks`/`sdlc`/`pack` and normalizing `.codex/hooks.json` (Q-093). Remaining findings are owner/session-bound only:
+A freshly attached project shows `keel step check` findings until its first close. Clear them like this:
 
 | Finding | Clear with |
 |---|---|
 | Choices without a recorded decider (`profil`, `mod`, `kapilar`, `dal-stratejisi`, `paketler`) | `keel step approve <choice> --by agent\|user` |
-| ~19 undecided capability areas | `keel capability decide <areas> --value none --why "…" --by agent` |
+| Undecided capability areas | `keel capability decide <areas> --value none --why "…" --by agent` |
 | Unregistered hooks in `.claude/settings.json` | `keel capability add hook <Event> --source .claude/settings.json --why "chat record" --by agent` |
 | Missing `mod.kapi.keel-verify` gate | `keel step apply` |
 | Detected-but-unselected packs | `keel packs --add <p>` / `--remove <p>` |
@@ -112,7 +112,7 @@ A freshly attached thin project accumulates `keel step check` findings until its
 | Unfilled chat summary | `keel chat` flow at session close |
 | Pre-existing open instructions (`kapat`) | project session verifies outcome, then `instruction done`/`drop` — do not bulk-close without checking |
 
-Agent-decidable rows were cleared in one pass per project; `tarif`, `discover`, `takeover`, `kapat` and `sohbet` still need the project owner or a dedicated session.
+The agent can clear the rows marked `--by agent` in one pass; the project brief, discovery questions, takeover, open instructions and the chat summary need the project owner or a dedicated session.
 
 ## Closing a session
 
@@ -164,7 +164,7 @@ Review depth is chosen by the change's risk (ADR 0046):
 
 - **Weakening test:** if a test is deleted, reduced or skipped, checkpoint warns and writes it into the commit body. It does not stop, but it is not hidden either.
 - **Linux:** `keel.mjs linux -- npm test` tries the committed state as a full package in a local Linux container (Docker is optional; Keel does not install it or pull images). Otherwise the CI result is consulted. Only Keel's own release requires this run.
-- **Audit scope (`.agents/verify.ignore`):** `verify` content checks (links, placeholders, i18n) skip vendored/generated trees matched by `.gitignore` and `.agents/verify.ignore` patterns.
+- **Audit scope (`verify.ignore`):** `verify` content checks (links, placeholders, i18n) skip vendored/generated trees matched by `.gitignore` and by the optional `verify.ignore` file in the `.agents/` folder.
 
 ## Record archive
 

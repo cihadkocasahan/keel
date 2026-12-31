@@ -46,7 +46,7 @@ metadata:
 <!-- @id:OUTPUTS @required:true -->
 - Adaptör dosyası: işaretçi talimat, hook yapılandırması veya platform ayarı
 - Kapsam kararı (proje / kullanıcı) ve gerekçesi
-- Doğrulama çıktısı (`verify`, `index -Check`)
+- Doğrulama çıktısı (`verify`, `index --check`)
 <!-- @end -->
 
 ## 5. Kontrol listesi

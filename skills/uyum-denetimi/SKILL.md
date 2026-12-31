@@ -37,6 +37,9 @@ metadata:
 | `dizin` | `AGENTS.md` skill dizinini anmıyor | `upgrade-onarim` adım 3 |
 | `index` | `INDEX.md` bayat | `conform --fix` |
 | `stack` | Algılanan stack için skill yok | `proje-tarifi`, sonra `skill-uretici` |
+| `paket` | Algılanan teknolojinin Keel paketi seçilmemiş | `packs --add <paket>`, sonra `upgrade` |
+| `release` | Derleme ayarı boyut için eksik | `release-boyut` |
+| `uzunluk` | `AGENTS.md` proje bölümü uzun | Ayrıntıyı `docs/` ya da skill'e taşı (`docs-sync`) |
 
 3. Güvenli onarım için `node scripts/keel.mjs conform --fix`, kalanlar için tablodaki skill.
 3a. Projenin kendi betikleri için tek dil ve kayıt: `node scripts/keel.mjs toolbox scan` (kayıtsız, çift dilli, karışık dilli betik; `arac-disiplini`).

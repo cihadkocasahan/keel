@@ -21,7 +21,7 @@ metadata:
 
 ## 2. Girdiler
 <!-- @id:INPUTS @required:true -->
-- Aracın ham sohbet kaydı (Claude Code ve Codex'te hook her yanıtta dökümü yazar; diğer araçlarda döküm çıkmaz, yalnız özet yazılır; düzey açılış raporunda)
+- Aracın ham sohbet kaydı (hook kuruluysa Claude Code ve Codex'te her yanıtta, Devin'de oturum kapanınca döküm yazılır; Kiro ve Antigravity'de döküm çıkmaz, yalnız özet yazılır; düzey açılış raporunda)
 - `.agents/instructions.md`, `docs/decisions.md`, varsa önceki özet (`docs/chats/`)
 <!-- @end -->
 

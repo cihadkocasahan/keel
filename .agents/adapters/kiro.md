@@ -12,7 +12,7 @@
 
 ## 2. Bu Runtime'a Özel İhtiyaçlar ve Kısıtlar
 
-- **Etkileşimli soru yasağı:** Kiro oturumu, ajanın cevaplayamadığı `Read-Host` soruları yüzünden kilitlendi (21 soruluk init; 19 başarısız araç çağrısı, sayfalarca tekrar). Ajanlar `node scripts/keel.mjs init` ve `node scripts/keel.mjs ask`'i **her zaman** `-NonInteractive` ve açık `-Path` ile çağırır; `-Profile` verilmezse varsayılan `full`'dür, `lite` için açıkça belirt.
+- **Etkileşimli soru yasağı:** Kiro oturumu, ajanın cevaplayamadığı `Read-Host` soruları yüzünden kilitlendi (21 soruluk init; 19 başarısız araç çağrısı, sayfalarca tekrar). Ajanlar `node scripts/keel.mjs init` ve `node scripts/keel.mjs ask`'i **her zaman** `--non-interactive` ile, `init`'i ayrıca açık `--path` ile çağırır; `--profile` verilmezse varsayılan `lite`'tır.
 - `node scripts/keel.mjs init` yalnız Keel kökünden çalışır; proje içinden çağrılırsa exit 2 verir.
 - Oturumda `read`/`glob` araçları "not available" dönebilir (oturum ayarı/sürüm); bu durumda kabuk komutlarıyla dosya oku, ve sonucu raporla.
 

@@ -36,7 +36,7 @@ Bütçe sınıfı işin başında yazılır: S = ≤3 tur / ≤2 dosya, M = ≤6
 | Sözleşmeci (`plan-to-spec`) | `skills/plan-to-spec/SKILL.md` | `specs/NNN-<slug>/spec.md` |
 | Kırılımcı (`spec-to-slices`) | `skills/spec-to-slices/SKILL.md` | `specs/NNN-<slug>/tasks.md` |
 | Tasarımcı (`template-designer`) | `skills/template-designer/SKILL.md` | `templates/<id>.md` + `.agents/schemas/<id>.json` |
-| Denetçi (`audit-triage`) | `skills/audit-triage/SKILL.md` | triyaj tablosu + yeşil `verify -Strict` |
+| Denetçi (`audit-triage`) | `skills/audit-triage/SKILL.md` | triyaj tablosu + yeşil `verify --strict` |
 | Kalite Kontrol (`quality-review`) | `skills/quality-review/SKILL.md` | lens'li bulgu raporu + geçti/koşullu/red |
 | Kâtip (`session-close`) | `skills/session-close/SKILL.md` | `CONTEXT.md` + `CHANGELOG.md` + `docs/handoff.md` + `INDEX.md` |
 <!-- @end -->

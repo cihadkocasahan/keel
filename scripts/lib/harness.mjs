@@ -250,7 +250,7 @@ export function stateFileFor(root, rel, env = process.env) {
 export function thinAgentsBlock({ name, id, keelVersion, pack = '', vcs = 'git' }) {
   const deliveryLine = vcs === 'none'
     ? '- Doğrulama & teslim: `keel verify` (0 FAIL) → `keel deliver --summary "<özet>" --approved-by "<ad>"`'
-    : '- Test kanıtı & commit: `keel step run -- <test>` → `keel checkpoint -m "<özet>" --files ...`\n- Doğrulama & kapanış: `keel verify` (0 FAIL) → `keel close`';
+    : '- Test kanıtı & commit: `keel step run -- <test>` → `keel checkpoint --message "<özet>" --files ...`\n- Doğrulama & kapanış: `keel verify` (0 FAIL) → `keel close`';
   return [
     `<!-- keel:begin profile=thin version=${keelVersion} id=${id}${pack ? ` pack=${pack}` : ''} vcs=${vcs} -->`,
     `# AGENTS.md — ${name}`,

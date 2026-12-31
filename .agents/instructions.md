@@ -40,3 +40,14 @@
 - **Sohbet:** ec210301 · 2026-12-31 08:17
 - **Sonuç:** Q-121, Q-122, Q-123 kapandi (ADR 0054)
 - **Kanıt:** d2a197d; Docker Linux 451/452 (1 atlandi), Windows 452/452
+
+## T-20261231-12 · açık
+
+- **Tarih:** 2026-12-31
+- **Söylenen:** Denetime devam: skill, sablon ve kilavuzlari kodla karsilastir; push yok
+- **Anlaşılan:** Belgelerin soyledigi komut, secenek ve davranis kodla iki yonlu karsilastirilir, farklar duzeltilir ve test kalici olur
+- **Plan:** komut/secenek, sablon-sema, kilavuz, skill taramasi; duzeltme; tests/doc-commands.test.mjs
+- **Bitti ölçütü:** Yeni test ve tam paket yesil, yerel commit
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** claude-code
+- **Sohbet:** ec210301 · 2026-12-31 09:13

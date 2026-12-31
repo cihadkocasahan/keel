@@ -38,7 +38,7 @@ metadata:
 5. Kopya tespiti: aynı `name` birden çok mağazada mı (plugin kopyaları); bizim Keel skilleriyle aynı adlı olan var mı.
 6. Katkı adayları: bizde olmayan desenleri taşıyan 5–10 skill seç (ör. `references/` ile ilerlemeli açılım, `scripts/` ile deterministik adım); her biri için "ne alınır" tek cümle yaz.
 7. Bizim skiller için boşluk analizi: her `skills/*/SKILL.md` için eksik bölüm, ölçüsüz adım, zayıf description, tekrar eden içerik.
-8. İyileştirmeyi hattan uygula: brief güncelle → `new-skills -Force`; yeni skill → `new-skills`. Elle düzenleme yok (R1).
+8. İyileştirmeyi hattan uygula: brief güncelle → `new-skills --force`; yeni skill → `new-skills`. Elle düzenleme yok (R1).
 9. Rapor yaz: `research/YYYY-MM-DD-local-skill-envanteri.md` — sayılar, adaylar, öneriler; `CONTEXT.md`'ye tek satır.
 10. Doğrula: `node scripts/keel.mjs verify` 0 FAIL; skill sayısı ve kimlik kartı güncel.
 <!-- @end -->

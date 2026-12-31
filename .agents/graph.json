@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 123,
+  "queueLastId": 124,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1141,7 +1141,7 @@
       "id": "Q-120",
       "type": "queue",
       "title": "Keel'i bastan sona denetle: kurallar, betikler, sablonlar, testler, belgeler, kayitlar",
-      "status": "queued",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {
@@ -1163,6 +1163,13 @@
       "type": "queue",
       "title": "Trivial istisnasi: 23 Aralik'tan beri 315 commit'in 143'u, 31'i kod; sinir ve kullanim kosulu gozden gecirilsin",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-124",
+      "type": "queue",
+      "title": "Taninmayan secenek cogu komutta sessizce yutuluyor (heartbeat --scope ve checkpoint -m bu yuzden fark edilmedi): uyari mi, durdurma mi karari",
+      "status": "queued",
       "path": ".agents/queue.md"
     },
     {

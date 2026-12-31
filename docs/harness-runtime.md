@@ -138,7 +138,7 @@ What migration does:
 | 2 | Work & Memory | `instruction`, `queue`, `decision`, `lesson`, `chat`, `archive` | Schema and logic | `queue.md`, `instructions.md`, `lessons.md`, `chats/` | `docs/decisions.md` (`thin`) |
 | 3 | Verification & Gates | `verify`, `step`, `checkpoint`, `committer`, `encoding`, `load` | `audit.rules` + engine | `adim.json`, `encoding-baseline.json` | Scanned files |
 | 4 | Hooks, Branch & Delivery | `hook`, `sprint`, `release`, `deliver` | Hook and delivery gates | `sprints.json`, `deliveries.md` | `.git/hooks/` bridge, branch/tag |
-| 5 | Docs & Graph | `ask`, `fill`, `adr`, `doc-check`, `docs-site`, `index`, `graph` | 15 templates + schema | `graph.json` cache | `docs/`, `CHANGELOG.md` (`thin`) |
+| 5 | Docs & Graph | `ask`, `fill`, `adr`, `doc-check`, `docs-site`, `index`, `graph` | Templates + schemas | `graph.json` cache | `docs/`, `CHANGELOG.md` (`thin`) |
 | 6 | Mode, Packs & Capabilities | `mode`, `discover`, `packs`, `capability`, `recon`, `agent` | Modes + 16 stack packs | `capabilities.json` | `keel.json` (`thin`) |
 | 7 | Factory & Generators | `new-skill`, `extend-skill`, `new-team`, `team`, `new-template` | Generators | Team registry (`attached`) | Project-specific skill (`thin`) |
 | 8 | Tool Discipline | `toolbox`, `shotocr.mjs` | Helpers | `toolbox.json` | `tools/` |

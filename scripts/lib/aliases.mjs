@@ -126,5 +126,7 @@ export function normalizeOpts(canon, opts) {
   for (const [a, b] of Object.entries(FLAG_ALIASES)) {
     if (o[a] !== undefined && o[b] === undefined) { o[b] = o[a]; delete o[a]; }
   }
+  // 0.63.1 ve öncesinde bağlanan thin projelerin AGENTS.md'si `checkpoint -m` öğretir; git alışkanlığı da budur.
+  if (canon === 'checkpoint' && o.m !== undefined && o.message === undefined) { o.message = o.m; delete o.m; }
   return o;
 }

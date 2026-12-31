@@ -78,7 +78,7 @@ Skill dizini (orkestratör `keel-akis`; ayrıntı skill'de, burada yalnız ne za
 
 ```bash
 keel session open --task "<istek>"      # açılış raporu + denetim
-node scripts/keel.mjs verify --strict             # tam denetim (node scripts/keel.mjs verify ile eşdeğer)
+node scripts/keel.mjs verify --strict             # tam denetim (WARN da durdurur)
 node scripts/keel.mjs init "<Ad>" --path <klasör> --stack auto --git   # yeni proje (lite/full)
 keel attach <klasör> [--mode thin|attached] [--pack <id>] [--migrate]  # harness bağlantısı (ADR 0053)
 keel setup · keel export --all · keel import <yedek> · keel workspaces # kurulum, yedek, filo
@@ -119,7 +119,7 @@ agent.config.json      kimlik kartı: kind, keelVersion, şablonlar, init geçmi
   workflows/           lifecycle.md · orchestration.md (subagent/swarm/loop/oturum/doküman)
   schemas/             *.json — şablonun soru listesi ve çıktı yolu
 designer/              initiator katmanı: DESIGNER.md + briefs/ (şablon tasarımı)
-templates/             *.md — üretilmiş anchor'lı şablonlar (15 adet)
+templates/             *.md — üretilmiş anchor'lı şablonlar
 skills/                tek başına yetenekler (SKILL.md) — paketler ve proje türevleri
 payload/               projeye giden yük (payload.json + lite/*.tpl)
 packs/                 yerleşik Domain Pack'ler (ops-generic/)
@@ -155,7 +155,7 @@ README.tr.md           Türkçe README (README.md İngilizce kanoniktir)
 - [ ] Ajanın verdiği değerlendirme/kararlar `docs/decisions.md`'de (`decision add --class ajan`, R15)
 - [ ] `node scripts/keel.mjs verify` → 0 FAIL
 - [ ] `node scripts/keel.mjs alignment-test` → `HİZALAMA: TAMAM` (taze ajan ne, nerede, sıradaki komut ve kapıları dosyalardan okuyabiliyor)
-- [ ] Tarifli proje varsa tariften yeniden üretilebiliyor: `rebuild-project -Force` sonrası çıktı aynı, kapılar yeşil
+- [ ] Tarifli proje varsa tariften yeniden üretilebiliyor: `rebuild --force` sonrası çıktı aynı, kapılar yeşil
 - [ ] `node scripts/keel.mjs production-converge` → `ÜRETİM: OLGUN` (n tur yeşil + aynı sha) veya tarifli proje yoksa `atlandı`
 - [ ] Dış projeler: `keel.mjs upgrade <proje> --dry-run` planında beklenmeyen `manual` yok
 - [ ] Üretilen dokümanlarda `{{ANS:` veya `(doldurulacak` kalmadı; `@required` bloklar boş değil (R19)

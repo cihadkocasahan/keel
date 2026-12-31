@@ -5,6 +5,9 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Düzeltme — `checkpoint -m` (Q-120, T-20261231-12):** thin projelere yazılan `AGENTS.md` tanınmayan `-m` seçeneğini öğretiyordu; metin `--message` oldu, bağlı projeler için `-m` de kabul edilir.
+- **Düzeltme — belgeler kodla eşitlendi (Q-120):** `docs/project-workflow.md` PowerShell yerine Node komutlarını anlatır; çalışma kılavuzundan Keel'in iç filo raporu çıktı; README kurulumu eski sürüme sabit değil; skill'lerde olmayan betik, eski seçenek ve yanlış varsayılanlar düzeltildi.
+- **Ekleme — `help` tamamlandı, belge-komut testi (Q-120):** kuyruğun `claim`/`assign`/`release` komutları ile `session`, `setup`, `chat`, `align`, `attach` ve `committer` komutlarının eksik seçenekleri `help`'te; `tests/doc-commands.test.mjs` belgelerdeki her Keel komutunu `help` ile karşılaştırır.
 - **Düzeltme — açık oturumla CHANGELOG commit'i (Q-121, ADR 0054, T-20261231-11):** oturum ağaçta tekse `CHANGELOG.md` ve `INDEX.md` commit'e girer, `feat`/`fix` kodunda `CHANGELOG.md` zorunludur; paralel ve izole oturumda eski koruma sürer.
 - **Düzeltme — oturum kapsamı genişler (Q-122):** `session heartbeat --id <kimlik> --scope <yollar>` kapsama ekler, başka oturumla çakışırsa durur; önceden sessizce yok sayılıyordu.
 - **Düzeltme — küçük iş istisnası daraldı (Q-123):** `--trivial` yeni özellik kodunda geçmez ve test kanıtının yerine geçmez.

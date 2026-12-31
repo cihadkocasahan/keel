@@ -241,7 +241,7 @@ komutlar:
   session  oturum kaydı, kapsam kilidi, devir; paralelde worktree + dal; posta kutusu  (start|heartbeat|resume|end|release|list|show|redact|merge|remote
            | send --to <kimlik|ajan|*> <metin> | inbox --id <kimlik> [--all] [--ack <m-id>] | reply --to-msg <m-id> <cevap> | ask --to <kime> --wait <sn> <soru> --path <proje>
            | open: açılış raporu (open komutunun aynısı; --path/--root/--task/--json/--hook) — 'keel session open'
-           --agent --scope a,b (heartbeat: kapsama ekler) --scope-from <dosya> --from-handoff --to-agent --stage --summary --next --force --isolate --no-isolate --merge --skip-gates --allow-open "<neden>")
+           --agent --scope a,b (heartbeat: kapsama ekler) --scope-from <dosya> --from-handoff --to-agent --stage --summary --next --verification "<komut ve sonuç>" --allow-unverified "<neden>" --force --isolate --no-isolate --merge --skip-gates --allow-open "<neden>")
            ayrı klonlar: remote on [--remote origin]|off|status (uzak dal modu); merge --id <kimlik>|--all (teslim edilen dalları birleştirir)
   checkpoint kapıları koşar ve seçilen dosyaları commit eder  (--message --files a,b|--files-from|--all
            --project --session-id --dry-run --milestone --evidence|--acknowledge-critical
@@ -261,7 +261,7 @@ komutlar:
   index    INDEX.md üretir; --check güncel mi (0 güncel, 1 bayat)  (--root <klasör> --check --json)
   upgrade  projeyi Keel’in sürümüne yükseltir; kilitsizse adopt; elle değişen dosyaya .keel-new + manual  (<proje> --dry-run --json --allow-dirty)
            projede: <proje> verilmez, keel künyeden (sourceKeel), KEEL_HOME'den, makine kurulumundan ya da ~/.keel'den bulunur
-  align    [keel] eski projeye boşluk raporu; --apply ile kayıpsız hizalar (init --align)  (<proje> --apply --name --stack --git --normalize-branches)
+  align    [keel] eski projeye boşluk raporu; --apply ile kayıpsız hizalar (init --align)  (<proje> --dry-run | --apply --name --stack --git --normalize-branches)
   sync     [keel] Keel’i kopyalara taşır: künyeli proje upgrade/adopt, keel kopyası klasör kopyası  (--external <proje> --only <ad> --dry-run --no-verify)
   alignment-test  [keel] MCP ile yeni proje doğurur, 28 maddelik hizalama denetimi  (--project <rel> --audit-only --keep)
   flow-test       [keel] geçici keel kopyasında doğuş + şablon/skill/ekip üretimi ve kapılar  (--keep)
@@ -284,13 +284,14 @@ komutlar:
   decision çalışma zamanı karar/onay günlüğü (Q-008): ajan sınıfı anında yazılır, kullanıcı sınıfı onaysız durur  (add --class ajan|kullanici --what "<metin>" --why --scope a,b --approved-by <ad> | list [--last N] | revert K-NNN; eski: karar, geri-al)
            paketler: base rust ts js react web webtest saas py go flutter kotlin swift sql shell powershell docker
   queue    iş sırası (odak kilidi): tek aktif iş, öncelikli sıra, değerlendirilecekler; .agents/queue.md  (list | add "<iş>" --p P0|P1|P2 --later --note
-           | start [<n>|Q-NNN] --force | done [<n>|Q-NNN] --note | prio <n|Q-NNN> <P0|P1|P2|?> | move <n> <m> | drop <n> --note | link <n|aktif> <kimlik...> --clear | import; add --refs | add --file <yol>)
+           | start [<n>|Q-NNN] --force | done [<n>|Q-NNN] --note | prio <n|Q-NNN> <P0|P1|P2|?> | move <n> <m> | drop <n> --note | link <n|aktif> <kimlik...> --clear | import; add --refs | add --file <yol>
+           paralel: claim|assign <Q-NNN> --session <kimlik> --agent <ad> --scope <yollar> | release <Q-NNN> | done --session <kimlik>)
   encoding kodlama bütünlüğü (ADR 0030): UTF-8 olmayan, U+FFFD, çift kodlanmış metin, BOM'suz .ps1; eski borç temel çizgide
            (--baseline | --fix-bom | --files a,b --json)
   graph    bağ haritası (ADR 0029): iş sırası, sprint, ADR, spec, plan, hikâye bağları → .agents/graph.json + kopuk bağ denetimi
            (check | --format json|toon --focus <kimlik> --depth <n>)
   committer commit kimliği bekçisi (ADR 0034): ajan adıyla commit atılmaz; kimlik makine geneline bir kez kaydedilir
-           (--root <klasör> --name <ad> --email <eposta> | --add-member | --remove-member | --list-members --by <kullanıcı> | --apply depoya yazar | --check hook/kapı: 0 temiz, 1 ajan/eksik | --clear | --json;
+           (--root <klasör> --name <ad> --email <eposta> | --add-member | --remove-member | --list-members | --approve --by <kullanıcı> | --apply depoya yazar | --check hook/kapı: 0 temiz, 1 ajan/eksik | --clear | --json;
            acil geçiş: KEEL_ALLOW_AGENT_COMMITTER=1)
   instruction talimat defteri (niyet kaydı): işe başlamadan söylenen/anlaşılan/plan/bitti ölçütü, sonunda sonuç+kanıt; .agents/instructions.md
            (list --open | add --said --understood --plan --done-when [--session] | correct <T-…> --understood | reopen <T-…> --note | done <T-…> --result --evidence | drop <T-…> --note | check: 0 temiz, 2 bulgu; eski: duzelt, ac)
@@ -309,7 +310,7 @@ komutlar:
   lesson   hatadan çıkan ders ve çözümü (ADR 0045): add --what --reason --level --solution --evidence --trace | none --trace --why | approve <D-…> --by user | apply <ürün> | list | check (eski: yok, onayla, al)
   identity burası keel mi ürün mü, kökeni, o anki durum ve zaman çizgisi (ADR 0044; --json; eski: kimlik)
   chat     sohbet kaydı (ADR 0036): özet docs/chats/ (git), tam döküm .agentwork/chats/ (yerel); künyede sohbet.dokum: "git" dökümü de git'e alır
-           (save --name <kisa-ad> --source <kayit.jsonl> --tz | list | check: 0 temiz, 2 bulgu | new | processed; eski: kaydet, yeni, islendi)
+           (save --name <kisa-ad> --source <kayit.jsonl> --tz | list | check: 0 temiz, 2 bulgu | new | processed | hook [--bg]: araç hook'u çağırır; eski: kaydet, yeni, islendi)
   recon    repo taraması (Q-011): eksik ekip/alt-ajan/pack önerilerini kanıtla kuyruğa ve capabilities.json'a yazar  (scan | list [--dry-run] [--json]; eski: kesif)
   agent    runtime alt ajan tanımı üretir ve yetenek kaydına girer; --role .agents/roles/<rol>.md sözleşmesini enjekte eder
            (new "<ad>" --desc --scope --verify --role <rol> --runtime claude-code|devin|kiro|antigravity)
@@ -319,7 +320,7 @@ komutlar:
            (list | new <ad> --desc | add <ad> --run|--file --desc | remove <ad> | run <ad> [arg] | scan: 0 temiz, 2 bulgu)
   conform  keel standartlarına ve tek dile uyum: .ps1 komutu, eski kopya, kilit sapması, skill dizini, INDEX, stack paketi; 0 uyumlu, 2 bulgu  (--root <proje> --fix --json)
   status   projenin keel kilidine göre sapması: 0 temiz, 2 sapma, 1 kilit yok  (--root <proje> --json)
-  attach   projeyi kurulu Keel harness'ına bağlar: thin (varsayılan) veya --mode attached (sıfır-iz); --pack <id|yol> --vcs git|none; --migrate eski projeyi geçirir
+  attach   projeyi kurulu Keel harness'ına bağlar: thin (varsayılan) veya --mode attached (sıfır-iz); --pack <id|yol> --vcs git|none; --migrate eski projeyi geçirir; --dry-run yalnız planı yazar
            mod geçişi (thin↔attached) birinci sınıftır: id+state korunur, repo ayak izi hedef kipe çevrilir; kirli ağaçta --allow-dirty gerekir; yönetilen projede önce state yedeği alınır (--no-backup ile atlanır)
   detach   projeyi harness kaydından çıkarır ve ince hook'ları temizler; önce state yedeği alınır (--no-backup)  ([<klasör>] --purge-state --keep-hooks --dry-run --json)
   workspaces  makinede bağlı tüm harness workspace'lerini listeler  (--json)
@@ -328,7 +329,7 @@ komutlar:
   deliver  vcs=none (ve genel) projelerde onaylı teslim kaydı  (--summary "<özet>" --approved-by "<ad>" --evidence "<kanıt>" | --list)
   export   komple makine veya tek proje state yedeği çıkarır  (--all | [<proje|id>] --out <klasör> --dry-run --json)
   import   alınan Keel yedeğini yeni PC'ye veya farklı proje yoluna geri yükler  (<yedek-klasörü> [--project <yeni-yol>] --no-hooks --dry-run --json)
-  setup    makine yapılandırması (etkileşimli veya parametreli)  (--default-mode thin|attached --lang auto|tr|en --strict-hooks --committer-name --committer-email --from-backup --show --non-interactive --json)
+  setup    makine yapılandırması (etkileşimli veya parametreli)  (--default-mode thin|attached --lang auto|tr|en --strict-hooks --chat-hooks|--no-chat-hooks --ps-policy remote-signed --committer-name --committer-email --from-backup --show --non-interactive --json)
   update   global Keel CLI'yi GitHub'dan veya yerel repodan günceller  ([--tag vX.Y.Z | --branch <dal> | --local [<klasör>]] [--dry-run] [--json])
   manifest [keel] projeye yazılan dosyaların haritası + SHA-256  (--profile lite|full --out <dosya>)
   lock     [keel] projeye .agents/keel.lock.json yazar; keel dosyaları birebir aynı değilse yazmaz  (--project <klasör>)
