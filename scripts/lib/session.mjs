@@ -2,7 +2,7 @@
 //
 //   node scripts/keel.mjs session start --agent <ad> (--scope "a/,b.rs" | --scope-from <dosya> | --from-handoff <kimlik>)
 //                                      [--stage plan|build|verify|review|release] [--force] [--isolate | --no-isolate]
-//   node scripts/keel.mjs session heartbeat --id <kimlik> [--stage ...]   (resume: bayat oturumu sürdürme takma adı)
+//   node scripts/keel.mjs session heartbeat --id <kimlik> [--stage ...] [--scope <eklenecek yollar>]   (resume: bayat oturumu sürdürme takma adı)
 //   node scripts/keel.mjs session end --id <kimlik> [--merge [--skip-gates]] [--summary ".."] [--next ".."] [--to-agent <ad>] --verification "<komut ve sonuç>" [--allow-unverified "<neden>"]
 //   node scripts/keel.mjs session release --id <kimlik> [--reason ".."] [--to <yeni-oturum>]
 //   node scripts/keel.mjs session send|ask --id <kimlik|ajan> --to <kimlik|ajan|agent:<ad>|*> [--wait <sn>] "<metin>"
@@ -736,6 +736,18 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
     const active = (id) => sessions.find((s) => s.id === id && s.status === 'active');
     const L = ctx.log;
 
+    // Kapsam başka aktif oturumla çakışıyorsa false; --force uyarıyla geçer.
+    const scopeFree = (list, self = '') => {
+      for (const s of sessions.filter((x) => x.status === 'active' && x.id !== self)) {
+        const other = [].concat(s.scope ?? []).map(normalizeScope);
+        if (!overlaps(list, other)) continue;
+        const msg = `Kapsam cakismasi! Aktif oturum: ${s.id} (${s.agent}) -> kapsam: ${other.join(', ')}`;
+        if (!o.force) { L(`[ENGEL] ${msg}`); return false; }
+        L(`[UYARI] --force ile gecildi: ${msg}`);
+      }
+      return true;
+    };
+
     switch (action) {
       case 'start': {
         const agent = String(o.agent ?? '').trim();
@@ -757,13 +769,7 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
         const list = scope.map(normalizeScope).filter(Boolean);
         if (!list.length) throw fail('Gecerli en az bir kapsam belirtilmelidir.');
 
-        for (const s of sessions.filter((x) => x.status === 'active')) {
-          const other = [].concat(s.scope ?? []).map(normalizeScope);
-          if (!overlaps(list, other)) continue;
-          const msg = `Kapsam cakismasi! Aktif oturum: ${s.id} (${s.agent}) -> kapsam: ${other.join(', ')}`;
-          if (!o.force) { L(`[ENGEL] ${msg}`); return 1; }
-          L(`[UYARI] --force ile gecildi: ${msg}`);
-        }
+        if (!scopeFree(list)) return 1;
 
         const id = codeNameId(sessions);
         const others = sessions.filter((x) => x.status === 'active');
@@ -818,6 +824,15 @@ export function sessionCommand(root, action, o = {}, log = console.log) {
         if (!o.id) throw fail(`${action} için --id zorunludur.`);
         const s = active(o.id);
         if (!s) throw fail(`Aktif oturum bulunamadi: ${o.id}`);
+        // İş büyüyünce kapsam genişler: oturumu kapatıp açmak kaydı ikiye böler (ADR 0054). Yalnız ekler, çıkarmaz.
+        if (o.scope !== undefined || o.scopeFrom) {
+          if (o.scope && o.scopeFrom) throw fail('--scope ile --scope-from birlikte kullanılamaz.');
+          const extra = (o.scopeFrom ? readPathList(o.scopeFrom) : String(o.scope).split(',')).map(normalizeScope).filter(Boolean);
+          if (!extra.length) throw fail('Gecerli en az bir kapsam belirtilmelidir.');
+          if (!scopeFree(extra, s.id)) return 1;
+          s.scope = [...new Set([...[].concat(s.scope ?? []), ...extra])];
+          L(`[session] kapsam: ${s.scope.join(', ')}`);
+        }
         s.heartbeatAt = now;
         if (o.stage) s.stage = o.stage;
         ctx.save(`${action} ${o.id}`);

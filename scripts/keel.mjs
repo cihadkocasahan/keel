@@ -241,7 +241,7 @@ komutlar:
   session  oturum kaydı, kapsam kilidi, devir; paralelde worktree + dal; posta kutusu  (start|heartbeat|resume|end|release|list|show|redact|merge|remote
            | send --to <kimlik|ajan|*> <metin> | inbox --id <kimlik> [--all] [--ack <m-id>] | reply --to-msg <m-id> <cevap> | ask --to <kime> --wait <sn> <soru> --path <proje>
            | open: açılış raporu (open komutunun aynısı; --path/--root/--task/--json/--hook) — 'keel session open'
-           --agent --scope a,b --scope-from <dosya> --from-handoff --to-agent --stage --summary --next --force --isolate --no-isolate --merge --skip-gates --allow-open "<neden>")
+           --agent --scope a,b (heartbeat: kapsama ekler) --scope-from <dosya> --from-handoff --to-agent --stage --summary --next --force --isolate --no-isolate --merge --skip-gates --allow-open "<neden>")
            ayrı klonlar: remote on [--remote origin]|off|status (uzak dal modu); merge --id <kimlik>|--all (teslim edilen dalları birleştirir)
   checkpoint kapıları koşar ve seçilen dosyaları commit eder  (--message --files a,b|--files-from|--all
            --project --session-id --dry-run --milestone --evidence|--acknowledge-critical

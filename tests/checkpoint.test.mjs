@@ -251,3 +251,22 @@ test('çok sayıda izlenmeyen dosya (git çıktısı > 1 MB) checkpoint seçimin
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.equal(count(root), 2);
 }));
+
+test('oturumlu commit: ağaçta tekse CHANGELOG kapsam istemeden girer ve feat/fix için zorunludur; paralelde girmez (Q-121)', () => withProject(({ root, run, session }) => {
+  const id = session('start', '--agent=a', '--scope=src').stdout.trim().split(/\r?\n/).at(-1);
+  mkdirSync(path.join(root, 'src'));
+  const put = (n) => { writeFileSync(path.join(root, `src/${n}.js`), `${n}\n`); writeFileSync(path.join(root, 'CHANGELOG.md'), `# Changelog\n\n## [Unreleased]\n\n- ${n}\n`); };
+  put('a');
+  const missing = run('--message=fix: a', '--files=src/a.js', `--session-id=${id}`, '--skip-gates', '--dry-run');
+  const ok = run('--message=fix: a', '--files=src/a.js,CHANGELOG.md', `--session-id=${id}`);
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.match(git(root, 'show', '--name-only', '--format=%b', 'HEAD').stdout, new RegExp(`Session: ${id}[\\s\\S]*CHANGELOG\\.md`));
+  assert.equal(missing.status, 0, 'SDLC kapalı projede --skip-gates belge kapısını koşmaz');
+  put('b');
+  const noLine = run('--message=fix: b', '--files=src/b.js', `--session-id=${id}`);
+  assert.equal(noLine.status, 1); assert.match(noLine.stdout, /doküman/);
+  writeFileSync(path.join(root, 'CONTEXT.md'), readFileSync(path.join(root, 'CONTEXT.md'), 'utf8') + '\n');
+  assert.match(run('--message=docs: c', '--files=CONTEXT.md', `--session-id=${id}`, '--skip-gates').stderr, /CONTEXT\.md/);
+  assert.equal(session('start', '--agent=b', '--scope=docs', '--no-isolate').status, 0);
+  assert.match(run('--message=fix: b', '--files=src/b.js,CHANGELOG.md', `--session-id=${id}`, '--skip-gates').stderr, /CHANGELOG\.md/);
+}));

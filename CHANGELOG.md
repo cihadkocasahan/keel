@@ -5,6 +5,9 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Düzeltme — açık oturumla CHANGELOG commit'i (Q-121, ADR 0054, T-20261231-11):** oturum ağaçta tekse `CHANGELOG.md` ve `INDEX.md` commit'e girer, `feat`/`fix` kodunda `CHANGELOG.md` zorunludur; paralel ve izole oturumda eski koruma sürer.
+- **Düzeltme — oturum kapsamı genişler (Q-122):** `session heartbeat --id <kimlik> --scope <yollar>` kapsama ekler, başka oturumla çakışırsa durur; önceden sessizce yok sayılıyordu.
+- **Düzeltme — küçük iş istisnası daraldı (Q-123):** `--trivial` yeni özellik kodunda geçmez ve test kanıtının yerine geçmez.
 - **Düzeltme — `doc-check` ajan talimatlarını da denetler (T-20261231-10):** Keel kökünde `skills/`, `teams/`, persona, rol, iş akışı ve adaptör dosyalarındaki yollar taranır (77 yerine 269 kontrol); üç kırık yol düzeltildi. `CONTEXT.md` sürümü Keel'in gerisindeyse `[BAYAT DURUM]` uyarısı verir. Doküman standardı `docs/how-to-update.md` dosyasında.
 - **Düzeltme — `step run` kabuk işlecini tırnaklar:** `"a|b"` gibi boşluksuz desen boru sayılıp test koşmadan sonuç yazılıyordu.
 - **Düzeltme — `keel linux` klonlamada beklemiyor (T-20261231-10):** depo konteynere `.git` klasörü yerine tek dosyalık `git bundle` ile geçer. Windows'ta üç dakikada bitmeyen hazırlık saniyelere iner; `.git` konteynere hiç açılmaz.

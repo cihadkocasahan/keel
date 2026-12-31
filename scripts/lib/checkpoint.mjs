@@ -217,7 +217,7 @@ function gates(keelRoot, target, selected, o, log) {
   }
 
   // Doküman kapısı: seçilen dosyalarda kırık yol, kod var doküman yok, feat/fix'te CHANGELOG yok → commit yok.
-  const docProblems = docGate(target, selected, { message: o.message ?? '', session: !!o.sessionId, noDocs: o.noDocs ?? '' });
+  const docProblems = docGate(target, selected, { message: o.message ?? '', session: !!o.sharedTree, noDocs: o.noDocs ?? '' });
   if (docProblems.length) {
     for (const p of docProblems) log(`  [doküman] ${p}`);
     log('CHECKPOINT: FAIL — doküman kapısı kırmızı, commit atılmadı (skills/docs-sync/SKILL.md).');
@@ -362,6 +362,11 @@ export async function checkpoint(keelRoot, o, log = console.log) {
         const un = unreadMail(coord, { id: own.id, agent: own.agent });
         if (un.length) log(`  [mail] ${un.length} okunmamis mesaj — session inbox --id ${o.sessionId}`);
       }
+      // CHANGELOG ve INDEX ortak dosyadır: ağacı başka oturum da kullanıyorsa onun satırları bu commit'e karışır,
+      // izole dalda birleştirme çakışır. Oturum ağaçta tekse kendi satırını kendi commit'ine koyar (ADR 0054).
+      const sharedTree = !!own && (!!own.worktree || active.some((s) => s !== own && samePath(sessionTree(s, target), target)));
+      const ownsShared = (p) => !!own && !sharedTree && /^(CHANGELOG|INDEX)\.md$/.test(p);
+
       if (o.sessionId && o.milestone) throw fail('Milestone kapanışı için önce aktif oturumları kapatın.');
 
       const cached = git(target, ['-c', 'core.quotePath=false', 'diff', '--cached', '--no-renames', '--name-only', '--relative', '--', '.']);
@@ -380,12 +385,12 @@ export async function checkpoint(keelRoot, o, log = console.log) {
           throw fail(`Değişen tekil dosya yolu bekleniyor: ${file}`);
         }
         if (own) {
-          if (![].concat(own.scope ?? []).some((s) => pathWithin(p, s))) throw fail(`Dosya oturum kapsamı dışında: ${p}`);
+          if (!ownsShared(p) && ![].concat(own.scope ?? []).some((s) => pathWithin(p, s))) throw fail(`Dosya oturum kapsamı dışında: ${p} — kapsama ekle: session heartbeat --id ${own.id} --scope ${p}`);
           for (const other of active.filter((s) => s.id !== o.sessionId)) {
             if ([].concat(other.scope ?? []).some((s) => pathWithin(p, s))) throw fail(`Dosya başka oturumun kapsamında: ${p} (${other.id})`);
           }
-          if (/^(CONTEXT\.md|CHANGELOG\.md|docs\/handoff\.md|docs\/handoffs\/)/.test(p)) {
-            throw fail(`Ortak proje devri ve durum dosyaları ayrı kapanışta kaydedilir: ${p}`);
+          if (/^(CONTEXT\.md|CHANGELOG\.md|docs\/handoff\.md|docs\/handoffs\/)/.test(p) && !ownsShared(p)) {
+            throw fail(p === 'CHANGELOG.md' ? 'CHANGELOG.md paralel oturumda commit\'e girmez (başka oturumun satırı karışır); kod için --no-docs "<neden>", satır kapanışta' : `Ortak proje devri ve durum dosyaları ayrı kapanışta kaydedilir: ${p}`);
           }
           if (own.worktree && p === 'INDEX.md') throw fail('INDEX.md izole oturumun dalında yazılmaz; session end --merge birleştirmeden sonra tazeler.');
         }
@@ -430,10 +435,10 @@ export async function checkpoint(keelRoot, o, log = console.log) {
         refreshGraph(target);
         if (git(target, ['status', '--porcelain', '--', GRAPH_PATH]).stdout.trim() && !selected.includes(GRAPH_PATH)) selected.push(GRAPH_PATH);
       }
-      if (!o.skipGates) gates(keelRoot, target, selected, { ...o, message }, log);
+      if (!o.skipGates) gates(keelRoot, target, selected, { ...o, message, sharedTree }, log);
       else if (enforce) {
         // --skip-gates yavaş denetimleri geçer; belge kapısı ucuzdur ve yalnız --no-docs ile geçilir.
-        const p = docGate(target, selected, { message, session: !!o.sessionId, noDocs: o.noDocs ?? '' });
+        const p = docGate(target, selected, { message, session: sharedTree, noDocs: o.noDocs ?? '' });
         if (p.length) { for (const x of p) log(`  [doküman] ${x}`); log('CHECKPOINT: FAIL — doküman kapısı kırmızı, commit atılmadı (skills/docs-sync/SKILL.md).'); throw new Exit(1); }
       }
 
@@ -458,10 +463,10 @@ export async function checkpoint(keelRoot, o, log = console.log) {
       // Boyut ve test kapıları yalnız okur: önizleme gerçek koşuyla aynı sonucu versin diye --dry-run'dan önce koşar.
       const type = (/^([a-z]+)(\([^)]*\))?!?:/.exec(message) ?? [])[1] ?? '';
       if (enforce && !o.internal && (o.trivial || (!talimat.length && !o.milestone && needsSizeCheck(message)))) {
-        const big = trivialProblem(target, { files: staged, upkeep: !o.trivial });
+        const big = trivialProblem(target, { files: staged, upkeep: !o.trivial, type });
         if (big) { log(`  ${big}`); log('CHECKPOINT: FAIL — iş küçük değil, commit atılmadı.'); throw new Exit(1); }
       }
-      if (enforce && WORK_TYPES.includes(type) && !o.trivial) {
+      if (enforce && WORK_TYPES.includes(type)) { // küçük iş istisnası talimatı ve iş birimini geçer, testi geçmez
         const problem = o.noTests ? '' : testProblem(target, selected.filter(isCodePath));
         if (problem) { log(`  [test] ${problem}`); log('CHECKPOINT: FAIL — test kanıtı yok, commit atılmadı.'); throw new Exit(1); }
         if (o.noTests) testNote = `Tests: not run (${o.noTests})`;

@@ -188,3 +188,16 @@ test('protectRecord ve pathWithin birim davranışı', () => {
   assert.ok(pathWithin('herhangi', '*'));
   assert.ok(!existsSync(path.join(os.tmpdir(), 'yok-boyle-bir-sey')));
 });
+
+test('heartbeat --scope kapsamı genişletir; çakışan ve geçersiz yol eklenmez (Q-122)', () => withTemp((root) => {
+  const id = idOf(session(root, 'start', '--agent=a', '--scope=src'));
+  assert.equal(session(root, 'start', '--agent=b', '--scope=docs').status, 0);
+  const scope = () => state(root).sessions.find((s) => s.id === id).scope;
+  const ok = session(root, 'heartbeat', `--id=${id}`, '--scope=tests,src');
+  assert.equal(ok.status, 0, ok.stderr); assert.deepEqual(scope(), ['src', 'tests']);
+  const clash = session(root, 'heartbeat', `--id=${id}`, '--scope=docs/a.md');
+  assert.equal(clash.status, 1); assert.match(clash.stdout, /\[ENGEL\] Kapsam cakismasi!/);
+  assert.notEqual(session(root, 'heartbeat', `--id=${id}`, '--scope=../dis').status, 0);
+  assert.notEqual(session(root, 'heartbeat', `--id=${id}`, '--scope=').status, 0);
+  assert.deepEqual(scope(), ['src', 'tests'], 'reddedilen ekleme kaydı değiştirmez');
+}));

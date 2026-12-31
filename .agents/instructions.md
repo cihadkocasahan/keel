@@ -27,3 +27,14 @@
 - **Ajan:** claude-code
 - **Oturum:** prime-spruce-3237
 - **Sohbet:** ec210301 · 2026-12-31 06:55
+
+## T-20261231-11 · açık
+
+- **Tarih:** 2026-12-31
+- **Söylenen:** Once kapilari duzelt: Q-121, Q-122 ve Q-123 yerelde; push yok
+- **Anlaşılan:** Oturumlu commit CHANGELOG alir, oturum kapsami genisler, kucuk is istisnasi ozellik ve testsiz kod gecirmez
+- **Plan:** checkpoint, session, safety/step; testler; ADR 0054; belgeler
+- **Bitti ölçütü:** Windows ve Docker testleri yesil, yerel commit
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** claude-code
+- **Sohbet:** ec210301 · 2026-12-31 08:17

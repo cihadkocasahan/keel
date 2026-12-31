@@ -262,6 +262,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/adr/0051-hazir-araclar-istege-baglidir-keel-onerir-kullanici-secer.md` | ADR 0051 — Hazır araçlar isteğe bağlıdır; Keel önerir, kullanıcı seçer |
 | `docs/adr/0052-trivial-siniri-push-kapisi-ve-birlestirmede-sir-taramasi.md` | ADR 0052 — Trivial sınırı, push kapısı ve birleştirmede sır taraması |
 | `docs/adr/0053-harness-runtime.md` | ADR 0053 — Kurulu CLI / Harness Çalışma Zamanı (thin ve attached kipleri) |
+| `docs/adr/0054-gate-fixes-session-changelog-scope-trivial.md` | ADR 0054 — Kapı düzeltmeleri: oturumlu CHANGELOG, genişleyen kapsam, küçük iş sınırı |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/chats/2026-12-23-37954230-ozet.md` | Sohbet özeti — 2026-12-23 |
 | `docs/chats/2026-12-24-fbf5fa9a-ozet.md` | Sohbet özeti — 2026-12-24 |
@@ -373,4 +374,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 65 · Ekip: 3 · Script: 73 · Doküman: 130
+- Şablon: 17 · Şema: 16 · Skill: 65 · Ekip: 3 · Script: 73 · Doküman: 131

@@ -239,7 +239,7 @@ export function steps(root) {
     add('gizli', 'commit', 'Paylaşılan depoya proje adı, kişisel bilgi ve yerel yol girmez', 'kapi', 'pre-commit, kapanış, sürüm', leak.length ? `${leak.slice(0, 3).join('; ')}${leak.length > 3 ? ` … (${leak.length})` : ''}` : '', `genel örnekle değiştir (${bin} step secrets)`);
   }
   add('sir', 'commit', 'Bilinen biçimdeki anahtar commit\'e ve uzak depoya girmez', 'kapi', 'pre-commit, commit-msg (birleştirme), pre-push');
-  add('kucuk', 'commit', `Küçük iş istisnası (Trivial) en çok ${TRIVIAL_MAX} kod satırında geçer`, 'kapi', 'checkpoint, commit-msg');
+  add('kucuk', 'commit', `Küçük iş istisnası (Trivial) en çok ${TRIVIAL_MAX} kod satırında geçer; yeni özellikte ve test kanıtı yerine geçmez`, 'kapi', 'checkpoint, commit-msg');
   add('ayrisma', 'kapanış', 'Uzaktaki ortak dal ezilmez ve silinmez', 'kapi', 'pre-push');
   add('dal', 'commit', 'Günlük iş sürüm dalına gitmez', 'kapi', 'checkpoint, commit-msg');
   add('kimlik', 'commit', 'Commit kullanıcı kimliğiyle atılır', 'kapi', 'checkpoint, pre-commit, commit-msg (birleştirme), kapanış', committerProblem(root) || foreign(root, since), `${bin} committer --name "<ad>" --email "<eposta>"`);
@@ -382,7 +382,7 @@ export async function runAdimCli({ root, _ = [], raw = [], by = '', note = '', j
     }
     const merging = git(root, 'rev-parse', '--verify', '--quiet', 'MERGE_HEAD') !== null;
     if (!merging && sdlcSettings(root).enforce && needsSizeCheck(text)) {
-      const big = trivialProblem(root, { base: baseFor(root, text), upkeep: !/^Trivial: /m.test(text) });
+      const big = trivialProblem(root, { base: baseFor(root, text), upkeep: !/^Trivial: /m.test(text), type: commitType(text) });
       if (big) p.push(big);
     }
     // git merge pre-commit'i çalıştırmaz: kimlik ve sır burada da ölçülür. Düzeltilen ayar süren birleştirmeye yetişmez.

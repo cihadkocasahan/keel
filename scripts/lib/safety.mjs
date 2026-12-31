@@ -48,7 +48,7 @@ export const TRIVIAL_MAX = 100;
 export const needsSizeCheck = (text) => /^Trivial: \S/m.test(text) || (/^(chore\(keel\)|chore\(release\)|chore: align project with agent keel)/.test(text) && !/^(Talimat|Milestone): \S/m.test(text));
 // files: checkpoint'in seçtiği dosyalar, geçici git dizininde ölçülür; yoksa sahne ölçülür (commit-msg).
 // upkeep: keel bakımı; yalnız eklenen satır sayılır, Keel’den kalkan dosya yükseltmeyi durdurmaz.
-export function trivialProblem(root, { files = null, base = 'HEAD', upkeep = false } = {}) {
+export function trivialProblem(root, { files = null, base = 'HEAD', upkeep = false, type = '' } = {}) {
   if (git(root, 'rev-parse', '--verify', '--quiet', base).status !== 0) return ''; // ilk commit
   const index = files ? path.join(os.tmpdir(), `keel-olcum-${randomUUID()}`) : '';
   const env = index ? { ...process.env, GIT_INDEX_FILE: index } : process.env;
@@ -91,6 +91,7 @@ export function trivialProblem(root, { files = null, base = 'HEAD', upkeep = fal
     }
   } catch (e) { return `küçük iş: değişikliğin boyutu ölçülemedi (${e.message})`; }
   finally { if (index) rmSync(index, { force: true }); }
+  if (n && !upkeep && type === 'feat') return `küçük iş: Trivial istisnası yeni özellikte geçmez (${n} kod satırı) — talimata ve işe bağla (instruction add, queue add, queue start)`;
   return n > TRIVIAL_MAX ? `küçük iş: ${upkeep ? 'keel bakımı' : 'Trivial istisnası'} ${n} kod satırında geçmez (en çok ${TRIVIAL_MAX}; test ve belge sayılmaz) — talimata ve işe bağla (instruction add, queue add, queue start) ya da commit'i böl` : '';
 }
 

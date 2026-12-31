@@ -375,6 +375,13 @@
       "path": "docs/adr/0053-harness-runtime.md"
     },
     {
+      "id": "ADR-0054",
+      "type": "adr",
+      "title": "Kapı düzeltmeleri: oturumlu CHANGELOG, genişleyen kapsam, küçük iş sınırı",
+      "status": "accepted",
+      "path": "docs/adr/0054-gate-fixes-session-changelog-scope-trivial.md"
+    },
+    {
       "id": "Q-008",
       "type": "queue",
       "title": "Onay politikası: ajan kapsam ve etkiye göre kararı kendisi verir (geri alınabilir/yerel/kapsam içi: karar ajan, kayda yazılır) ya da kullanıcıya sorar (geri alınamaz, dış yazma, kapsam değişikliği - AGENTS §7); kullanıcı onayı kayda girer (onay: kullanıcı, tarih) ve kit kapıları onaylı kararı tekrar sormadan geçirir; open ajan kararlarını listeler, kullanıcı geri çevirebilir",
@@ -1141,21 +1148,21 @@
       "id": "Q-121",
       "type": "queue",
       "title": "Kapi celiskisi: belge kapisi CHANGELOG ister, acik oturumlu checkpoint CHANGELOG'u reddeder; oturumlu commit fiilen kullanilmiyor",
-      "status": "queued",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
       "id": "Q-122",
       "type": "queue",
       "title": "Oturum kapsami sonradan genisletilemiyor (heartbeat --scope yok sayilir); oturum kapatip acmak gerekiyor",
-      "status": "queued",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
       "id": "Q-123",
       "type": "queue",
       "title": "Trivial istisnasi: 23 Aralik'tan beri 315 commit'in 143'u, 31'i kod; sinir ve kullanim kosulu gozden gecirilsin",
-      "status": "queued",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
@@ -1977,6 +1984,11 @@
       "from": "ADR-0053",
       "to": "ADR-0038",
       "kind": "refs"
+    },
+    {
+      "from": "ADR-0054",
+      "to": "ADR-0052",
+      "kind": "mentions"
     },
     {
       "from": "Q-008",

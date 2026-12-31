@@ -27,9 +27,9 @@ In new projects the gates are on (`agent.config.json` → `sdlc.enforce`). Full 
 |---|---|---|
 | Opening report in the last 24 h | checkpoint | none |
 | Unfinished previous session | checkpoint | `step takeover --note "<state>"` |
-| Instruction binding; must exist in the ledger and be open | checkpoint, commit-msg | `--trivial "<reason>"`; at most 100 code lines (tests and docs do not count; CSS and HTML count only inside code folders like `src/`) |
+| Instruction binding; must exist in the ledger and be open | checkpoint, commit-msg | `--trivial "<reason>"`; never for `feat` code; at most 100 code lines (tests and docs do not count; CSS and HTML count only inside code folders like `src/`) |
 | Work unit: feat, fix, refactor, perf must bind to the next work item or an open sprint | checkpoint, commit-msg, close | `--trivial "<reason>"`; same limit |
-| Test evidence (feat, fix, refactor, perf) | checkpoint | `--no-tests "<reason>"` |
+| Test evidence (feat, fix, refactor, perf; `--trivial` does not skip it) | checkpoint | `--no-tests "<reason>"` |
 | CHANGELOG and user docs | checkpoint, commit-msg, close | `--no-docs "<reason>"` |
 | Daily work must not land on the release branch | checkpoint, commit-msg | `--milestone` on a release |
 | Release: approval, number, CHANGELOG, tests, CI and upgrade declaration; review on high risk | `sprint close`; unapproved tag caught at close | none |

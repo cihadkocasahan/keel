@@ -93,12 +93,21 @@ test('Trivial: küçük kod değişikliği geçer, büyüğü talimat ister; tes
   let r = commit('fix: a'); assert.equal(r.status, 0, r.stderr);
   put(root, 'src/b.js', lines(101, 'b')); git(root, 'add', 'src');
   for (const m of ['fix: b', 'chore: b']) blocked(commit(m), /Trivial.*101 kod satırı.*en çok 100/);
+  // Yeni özellik küçük olsa da istisnaya girmez (ADR 0054).
+  put(root, 'src/b.js', lines(3, 'b')); git(root, 'add', 'src'); blocked(commit('feat: b'), /yeni özellikte geçmez \(3 kod satırı\)/);
+  put(root, 'src/b.js', lines(101, 'b')); git(root, 'add', 'src');
   // checkpoint aynı ölçüyle, commit'e gelmeden söyler; izlenmeyen dosya da sayılır.
   git(root, 'reset', '-q');
   const env = { ...process.env, KEEL_SOHBET: '0', KEEL_HOME: keel };
   const keelRun = (...a) => { const x = spawnSync(process.execPath, [path.join(root, '.agents/bin/keel.mjs'), ...a], { cwd: root, encoding: 'utf8', env }); return { status: x.status, stdout: x.stdout, stderr: x.stderr }; };
   keelRun('open', '--task', 'a');
   blocked(keelRun('checkpoint', '--message=fix: b', '--files=src/b.js', '--skip-gates', '--no-docs=deneme', '--trivial=deneme'), /Trivial.*101 kod satırı/);
+  // Küçük düzeltme talimatı ve iş birimini geçer, test kanıtını geçmez.
+  put(root, 'src/b.js', lines(3, 'b'));
+  const small = (...a) => keelRun('checkpoint', '--message=fix: b', '--files=src/b.js', '--skip-gates', '--no-docs=deneme', '--trivial=deneme', '--dry-run', ...a);
+  blocked(small(), /test kanıtı yok/);
+  r = small('--no-tests=deneme'); assert.equal(r.status, 0, r.stdout + r.stderr);
+  put(root, 'src/b.js', lines(101, 'b'));
   // Keel’in yazdığı dosya projenin işi sayılmaz; ama elle değiştirilirse sayılır.
   put(root, '.agents/bin/keel.mjs', readFileSync(path.join(root, '.agents/bin/keel.mjs'), 'utf8') + lines(101, 'k')); git(root, 'add', '.agents/bin');
   blocked(commit('fix: k'), /kod satırı/);
