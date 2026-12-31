@@ -3,7 +3,7 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/keel.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 120 -->
+<!-- queue:last-id 123 -->
 
 ## Aktif
 
@@ -15,6 +15,9 @@
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
 - [P1] Q-118 Fleet geneli keel upgrade: 31 workspace 0.59.1-0.62.0 -> 0.63.x; hook'lar wscript'e gecer, payload senkronu · eklendi 2026-12-31
 - [P1] Q-120 Keel'i bastan sona denetle: kurallar, betikler, sablonlar, testler, belgeler, kayitlar · eklendi 2026-12-31
+- [P1] Q-121 Kapi celiskisi: belge kapisi CHANGELOG ister, acik oturumlu checkpoint CHANGELOG'u reddeder; oturumlu commit fiilen kullanilmiyor · eklendi 2026-12-31
+- [P1] Q-122 Oturum kapsami sonradan genisletilemiyor (heartbeat --scope yok sayilir); oturum kapatip acmak gerekiyor · eklendi 2026-12-31
+- [P1] Q-123 Trivial istisnasi: 23 Aralik'tan beri 315 commit'in 143'u, 31'i kod; sinir ve kullanim kosulu gozden gecirilsin · eklendi 2026-12-31
 
 ## Değerlendirilecek
 

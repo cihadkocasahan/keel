@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 120,
+  "queueLastId": 123,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1134,6 +1134,27 @@
       "id": "Q-120",
       "type": "queue",
       "title": "Keel'i bastan sona denetle: kurallar, betikler, sablonlar, testler, belgeler, kayitlar",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-121",
+      "type": "queue",
+      "title": "Kapi celiskisi: belge kapisi CHANGELOG ister, acik oturumlu checkpoint CHANGELOG'u reddeder; oturumlu commit fiilen kullanilmiyor",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-122",
+      "type": "queue",
+      "title": "Oturum kapsami sonradan genisletilemiyor (heartbeat --scope yok sayilir); oturum kapatip acmak gerekiyor",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-123",
+      "type": "queue",
+      "title": "Trivial istisnasi: 23 Aralik'tan beri 315 commit'in 143'u, 31'i kod; sinir ve kullanim kosulu gozden gecirilsin",
       "status": "queued",
       "path": ".agents/queue.md"
     },

@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { choices, closeProblems, confirmChoice, noteOpening, steps, unfinishedProblem } from '../scripts/lib/step.mjs';
+import { choices, closeProblems, confirmChoice, noteOpening, shellArg, steps, unfinishedProblem } from '../scripts/lib/step.mjs';
 import { userDocGap } from '../scripts/lib/doc-check.mjs';
 import { initProject } from '../scripts/lib/init.mjs';
 import { isLocalRemote } from '../scripts/lib/close.mjs';
@@ -182,4 +182,13 @@ test('thin profil: step check tanır; onay keel.json manifestine yazılır, agen
     if (prev === undefined) delete process.env.KEEL_STATE_DIR; else process.env.KEEL_STATE_DIR = prev;
     rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
+});
+
+test('step run: kabuk işleci taşıyan parça tırnaklanır, boru sayılmaz', () => {
+  assert.equal(shellArg('linux|risk', true), '"linux|risk"');
+  assert.equal(shellArg('linux|risk', false), "'linux|risk'");
+  assert.equal(shellArg('$HOME', false), "'$HOME'");
+  assert.equal(shellArg("a'b", false), "'a'\\''b'");
+  assert.equal(shellArg('tests/a.test.mjs', false), 'tests/a.test.mjs');
+  assert.equal(shellArg('C:\\x\\y.mjs', true), 'C:\\x\\y.mjs');
 });

@@ -334,11 +334,16 @@ export function adimSummary(root) {
   return { choices: c.length, open: bad.map((r) => r.id), agent, enforce: sdlcSettings(root).enforce };
 }
 
+// Kabuk işleci taşıyan parça da tırnaklanır: tırnaksız `a|b` cmd ve sh'de boru sayılır, test koşmadan kırmızı ya da yeşil yazılır.
+export function shellArg(p, win = process.platform === 'win32') {
+  if (/^[\w@%+=:,./\\-]+$/.test(p) && (win || !p.includes('\\'))) return p;
+  return win ? `"${p.replace(/"/g, '\\"')}"` : `'${p.replace(/'/g, `'\\''`)}'`;
+}
 function runCommand(root, raw, log, err) {
   const i = raw.indexOf('--');
   const parts = i >= 0 ? raw.slice(i + 1) : [];
   if (!parts.length) { err('step run: komutu -- sonrasına yaz (step run -- npm test)'); return 2; }
-  const cmd = parts.length === 1 ? parts[0] : parts.map((p) => (/[\s"]/.test(p) ? `"${p.replace(/"/g, '\\"')}"` : p)).join(' ');
+  const cmd = parts.length === 1 ? parts[0] : parts.map((p) => shellArg(p)).join(' ');
   const start = Date.now();
   const r = spawnSync(cmd, { cwd: root, shell: true, stdio: 'inherit' });
   const cikis = r.status ?? 1;

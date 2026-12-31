@@ -1,9 +1,9 @@
 <!-- template: handoff | şema: handoff (veya project) | üretim: scripts/fill.ps1 -Schema handoff -->
 # Handoff — Keel
 
-- **Date:** 2026-12-29
-- **Last work:** docs(skills): external skill resources in skills/README.md (`ee8c19d`, pushed to origin/develop)
-- **State:** `v0.59.0` released on `master` (tag `v0.59.0`); `develop` carries the thin-profile fix (Q-082); push to `origin` pending until local Gitea is back.
+- **Date:** 2026-12-31
+- **Last work:** fix(release): gate version files, index and pushed commit before CI (`2cdcf0b`, local)
+- **State:** `v0.63.1` released on `master`; GitHub CI is red for it, the fix is on local `develop` and not pushed.
 ## 1. Done
 <!-- @id:DONE @required:true -->
 - 2026-12-28 — feat(harness): 3-root CLI harness (`thin`/`attached`/`--migrate`), Domain Pack engine (`pack`/`deliver`/`vcs:none`/`ops-generic`), `harness-architect` skill, `export`/`import`, interactive/parameterized `setup`, `chat hook --bg`, auto client attribution (`Ajan`), MCP `cwd` tools, parallel `queue claim/assign/release` (ADR 0053, T-20261227-01..03, Q-077..079). 20 local projects migrated to `thin` harness; 413/413 tests PASS.
@@ -130,6 +130,7 @@
 - 2026-12-31 — docs(context): archive stale now-bullets to handoffs (Q-113, T-20261231-05)
 - 2026-12-31 — [milestone sprint-023] chore: close sprint 023
 - 2026-12-31 — fix(hooks): windowless wscript+keel-hidden.js launcher, no Python needed (Q-116)
+- 2026-12-31 — fix(doc-check): check agent instructions and stale status, quote step run arguments
 <!-- @end -->
 ## 2. Work in progress
 <!-- @id:WIP @required:true -->
@@ -140,7 +141,7 @@
 <!-- @end -->
 ## 3. Next command
 <!-- @id:NEXT @required:true -->
-v0.59.1 çıktı (SPR-018, tag `v0.59.1`, master birleşti, global `keel-kit` 0.59.1). **Q-086–Q-091 tamam** — son ikisi: Q-090 penceresiz hook sarmalayıcısı (`scripts/keel-hidden.py` + pythonw hook komutları, `5ddb807`); Q-091 repo inceltme (`2688010`, `ead92d5`, `ba62a3a`, `c5c4b45`): kit.mjs silindi, kitVersion/kit alias/AGENT_KIT_DIR/KEEL_KIT_DIR/kitDir okumaları kaldırıldı, capability hook-format ve thin/attached `.agents` yazma regresyonları düzeltildi; ps1'ler ürün yüzeyi (11'i payload'da), migrations filo 0.30–0.51 yüzünden gerekli, archive/handoffs denetim kaydı — hepsi korunuyor. Global `keel-kit` hâlâ 0.59.1; Q-086+ değişiklikler `release:local` ya da v0.60.0 ile dağıtılır. v0.60.0 minor sürüm adayı — kullanıcı "şimdilik bekle" dedi; yeniden sorulmadıkça release açılmaz. `origin` (Gitea) push'landı. Eski düzen projeler `keel adopt` ister. Not: Devin Desktop hook anlarında cmd flaşı sürebilir — devin.exe'de `cmd /c start ""` kalıbı var; PostCompaction mem0-reminder hook'u flaş azaltmak için kullanıcı kararıyla kaldırıldı; kesin çözüm host güncellemesi. Açık backlog: thin proje karar-kaydı mekanik borcu fleet geçişiyle kapatıldı (Q-092/Q-093 dahil; her workspace 0–6 bulgu, kalanlar insan/oturum işi — working-guide'deki güncel tablo); bir projenin eski agent.config.json shim'i, bir eski-düzen projenin adopt'u. **Q-095 tamam:** `chatHooks` artık opt-in (varsayılan kapalı — `settings.json` yoksa/false ise sohbet hook'ları kurulmaz, mevcutlar sökülür); fleet genelinde 20 thin proje + keel reposunun 3 hook dosyası `attach`/`ensureChatHooks` ile temizlendi, `open --hook` oturum hook'u duruyor. K-041/K-042 ile kayıtlı. Bilinen sınır: opt-in açık makinelerde Devin `.devin` + `.claude` hook dosyalarını birlikte okuduğundan aynı event iki kez ateşlenebilir (dedupe host tarafı gerekir). **Q-097 tamam (`d2638e3`+`1dc5195`):** chat hook'u özet iskeleti açmaz, yalnız döküm yazar; iskelet `chat save`/`close`'da oluşur. Özet normal projelerde `docs/chats/` (git), thin/attached'de `.agentwork/chats/` (state); `sohbet.dokum` yalnız ham dökümü yönetir. Untracked `-ozet.md` taslak sayılır (legacy stub'lar kapı bloklamaz). Eski `kit.mjs` çağıran 4 repo yeni keel'e geçirildi (3 upgrade + 1 adopt; commit'ler push'suz, ilgili Gitea'da). K-043 ile kayıtlı. **Q-100 tamam:** 3 vendored ürün thin'de. **Q-101:** attach mod geçişi birinci sınıf — id+state korunur, ayak izi hedef kipe çevrilir; dirty ağaç `--allow-dirty` ister; yönetilen projede attach/detach öncesi `~/.keel/backups/` yedeği (`--no-backup`); migrate worktrees'i repo-içi bırakır. K-044. **Q-102 tamam:** 22 thin→attached (converter + yedek + tek commit + push); biri hariç — reposunda keel dışı silmeler var, kendi oturumu halleder; birinin push'u uzak depo izni istiyor. Kalan thin: yalnız o.
+v0.63.1 yayında (tag `v0.63.1`), ama etiketlenen commit'te `agent.config.json`, `plugin.json` ve `INDEX.md` 0.63.0'da kaldığı için GitHub CI kırmızı. Düzeltme `develop`'ta yerelde, push kullanıcı onayı bekliyor (T-20261231-10, Q-119). Sıradaki: Q-120 denetiminde karar isteyen kapı bulguları (Q-121..Q-123), sonra Q-118 filo yükseltmesi (31 workspace, 0.59.1–0.62.0). Önceki dönem ayrıntısı: `CHANGELOG.md` ve `docs/decisions.md`.
 <!-- @end -->
 ## 4. Traps
 <!-- @id:TRAPS @required:false -->

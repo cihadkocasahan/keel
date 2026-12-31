@@ -5,6 +5,13 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Düzeltme — `doc-check` ajan talimatlarını da denetler (T-20261231-10):** Keel kökünde `skills/`, `teams/`, persona, rol, iş akışı ve adaptör dosyalarındaki yollar taranır (77 yerine 269 kontrol); üç kırık yol düzeltildi. `CONTEXT.md` sürümü Keel'in gerisindeyse `[BAYAT DURUM]` uyarısı verir. Doküman standardı `docs/how-to-update.md` dosyasında.
+- **Düzeltme — `step run` kabuk işlecini tırnaklar:** `"a|b"` gibi boşluksuz desen boru sayılıp test koşmadan sonuç yazılıyordu.
+- **Düzeltme — `keel linux` klonlamada beklemiyor (T-20261231-10):** depo konteynere `.git` klasörü yerine tek dosyalık `git bundle` ile geçer. Windows'ta üç dakikada bitmeyen hazırlık saniyelere iner; `.git` konteynere hiç açılmaz.
+- **Düzeltme — push'tan önce CI'ın hızlı kapıları yerelde koşar (T-20261231-10):** Keel deposunun `.githooks/pre-push.local` adımı gönderilen commit'i temiz kopyada `verify --strict` ve `index --check`'ten geçirir (`tests/push-check.mjs`). Commit'lenmemiş düzeltme yerelde yeşil, GitHub'da kırmızı veremez.
+- **Düzeltme — testler koşan ajandan etkilenmez:** `tests/isolate.mjs` ajan oturumu değişkenlerini temizler; Claude Code içinden koşulan sohbet testi yanlış kaynağı seçip düşüyordu.
+- **Düzeltme — sürüm kapısı dört sürüm dosyasını ve INDEX.md'yi denetler (T-20261231-10):** `release` ve `sprint close` yalnız `.agents/VERSION`'a bakıyordu; v0.63.1'de `agent.config.json` ve `plugin.json` 0.63.0'da kaldı ve GitHub'daki `verify --strict` etiketten sonra kırıldı. `INDEX.md` de eski sürümde kalmıştı. Artık `package.json` ile birlikte dört dosya uyuşmadan ve dizin güncellenmeden sürüm çıkmaz.
+
 ## [0.63.1] - 2026-12-31
 
 - **Düzeltme — Windows hook sarmalayıcısı Python'suz çalışır (Q-116):** `pythonw`+`keel-hidden.py` yedeğine ek olarak birincil sarmalayıcı `wscript.exe`+`keel-hidden.js` (JScript/WSH — her Windows'ta bulunur, kurulum gerektirmez) oldu. Üç tuzak ölçülüp aşıldı: `WshExec.StdOut` pipe'ı süreç bitmeden okunamadığından ~5KB çıktı node'u 85sn bloke ediyordu → stdin/stdout/stderr `cmd /c` dosya yönlendirmesiyle iletiliyor; `WScript.StdOut.Write` konsol OEM kodlamasıyla yazdığından Devin hook JSON'u `KEEL_ASCII_OUT=1` ile `\uXXXX` kaçışlı saf-ASCII basılıyor (geçerli JSON, host aynı ayrıştırır); `WshShell.Run(...,0,true)` çocuğu gizli pencereyle başlattığından konsol flash'ı yok. `hiddenHook` artık `{cmd,file}` döner; `HOOK_MARK`/`CHAT_MARK`/`capability`/thin hook normalizasyonu `keel-hidden.js`'i de tanır; thin→attached geçişinde iki sarmalayıcı da silinir.

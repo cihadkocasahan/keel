@@ -29,7 +29,7 @@ const CODE_FILE = /(^|\/)(Cargo\.toml|package\.json|pyproject\.toml|setup\.py|re
 const NOT_CODE = /(^|\/)(tests?|__tests__|testdata|fixtures|docs|specs|research|node_modules|target|dist|build|\.agentwork|\.zwork)\/|(\.|_)(test|spec)\.[a-z]+$|_test\.(go|py)$|(^|\/)test_[^/]*\.py$|\.md$/i;
 const DOCS = /^(README\.md|CONTEXT\.md|CHANGELOG\.md|AGENTS\.md|docs\/|specs\/)|(^|\/)README\.md$/;
 const REF = /`((?:\.?agents|scripts|src|docs|teams|templates|skills)\/[A-Za-z0-9_.\-/]+\.[A-Za-z0-9]+)`/g;
-const PLACEHOLDER = /<|>|\*|NNN|example|foo|bar|baz|\/x\.|\/X\.|sessions\.json|sessions\.jsonl/i;
+const PLACEHOLDER = /<|>|\*|NNN|00N|\/_smoke\.|example|foo|bar|baz|\/x\.|\/X\.|sessions\.json|sessions\.jsonl/i;
 const KEEL_ONLY = /^src\/|project-workflow\.json|teams\/project-delivery\/|docs\/index\.md|docs\/(nasil-guncellenir|how-to-update)\.md|docs\/spec\.md|\.agents\/keel\.lock\.json/i;
 
 export const isCodePath = (p) => {
@@ -40,6 +40,7 @@ export const isCodePath = (p) => {
 export const isDocPath = (p) => DOCS.test(String(p).replace(/\\/g, '/').replace(/^\.\//, ''));
 
 // Denetlenen doküman dosyaları (köke göre yol): kök README/CONTEXT/AGENTS ve docs/** (.md), docs/handoffs/ hariç.
+// Keel kökünde ajan talimatları da dokümandır: skills/, teams/ ve .agents altındaki persona, rol, iş akışı ve adaptörler.
 export function docFiles(root) {
   const out = ['README.md', 'README.tr.md', 'README.en.md', 'CONTEXT.md', 'AGENTS.md'].filter((n) => isFile(path.join(root, n)));
   const walk = (dirRel) => {
@@ -55,6 +56,7 @@ export function docFiles(root) {
     }
   };
   walk('docs');
+  if (isKeelRoot(root)) for (const d of ['skills', 'teams', '.agents/personas', '.agents/roles', '.agents/workflows', '.agents/adapters']) walk(d);
   return out;
 }
 
@@ -75,12 +77,23 @@ export function runtimePaths(root) {
 }
 const isRuntime = (ref, runtime) => runtime.some((p) => ref === p || ref === p.replace(/\/$/, '') || ref.startsWith(p.endsWith('/') ? p : p + '/'));
 
+// Keel kökünde şablonların projede üreteceği dosyalar (şema çıktıları) diskte beklenmez.
+function schemaOutputs(root) {
+  const dir = path.join(root, '.agents', 'schemas');
+  const out = new Set();
+  let names = [];
+  try { names = readdirSync(dir).filter((n) => n.endsWith('.json')); } catch { return out; }
+  for (const n of names) for (const m of readText(path.join(dir, n)).matchAll(/"output"\s*:\s*"([^"]+)"/g)) out.add(m[1]);
+  return out;
+}
+
 export function brokenRefs(root, files) {
   const keelRoot = isKeelRoot(root);
   const runtime = runtimePaths(root);
   // İnce/bağlı projede .agents durumu proje kökünde değil workspace stateRoot'tadır
   // (ör. AGENTS.md -> .agents/project-workflow.json); orada varsa kırık sayılmaz.
   const stateRoot = stateRootFor(root);
+  const outputs = keelRoot ? schemaOutputs(root) : new Set();
   const checked = new Set();
   const broken = [];
   for (const rel of files) {
@@ -96,7 +109,9 @@ export function brokenRefs(root, files) {
         const ref = m[1];
         if (PLACEHOLDER.test(ref)) continue;
         if (keelRoot && KEEL_ONLY.test(ref)) continue;
-        if (isRuntime(ref, runtime)) continue;
+        if (isRuntime(ref, runtime) || outputs.has(ref)) continue;
+        // Skill kendi betiğini klasörüne göre anar (agentskills.io düzeni).
+        if (rel.endsWith('/SKILL.md') && existsSync(path.join(root, path.dirname(rel), ...ref.split('/')))) continue;
         const key = `${rel.includes('/') ? rel : path.basename(rel)} -> ${ref}`;
         if (checked.has(key)) continue;
         checked.add(key);
@@ -135,6 +150,14 @@ export function changelogProblem(root) {
   return /^##\s*\[Unreleased\]/im.test(readText(file)) ? '' : 'CHANGELOG.md icinde "## [Unreleased]" bolumu yok';
 }
 
+// CONTEXT.md başlığındaki sürüm Keel'in gerçek sürümünün gerisindeyse açılışta okunan durum bayattır.
+export function contextStale(root) {
+  const read = (f) => { try { return readText(path.join(root, f)); } catch { return ''; } };
+  const version = read('.agents/VERSION').trim();
+  const said = /^>.*Sürüm:\s*v?(\d+\.\d+\.\d+)/m.exec(read('CONTEXT.md'))?.[1];
+  return isKeelRoot(root) && said && version && said !== version ? `CONTEXT.md sürümü ${said}, Keel ${version}: "Şu an neredeyiz" ve "Sıradaki adım" güncellenmeli` : '';
+}
+
 export function docCheck(root, { strict = false } = {}, log = console.log) {
   let warns = 0;
   const fails = 0;
@@ -151,6 +174,9 @@ export function docCheck(root, { strict = false } = {}, log = console.log) {
       warns++;
     }
   }
+
+  const stale = contextStale(root);
+  if (stale) { log(`  [BAYAT DURUM] ${stale}`); warns++; }
 
   // 2) Dokümanlardaki somut dosya yolu referansları diskte var mı?
   const { broken, checked } = brokenRefs(root, docFiles(root));
