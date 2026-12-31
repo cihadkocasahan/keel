@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-129 Bagli proje hook'u keel'i PATH'te bulamazsa bilinen kurulum yerlerine de baksin; bugun uyari yazip denetimsiz geciyor · eklendi 2026-12-31 · başladı 2026-12-31
 
 ## Sırada
 
@@ -22,6 +21,7 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-129 Bagli proje hook'u keel'i PATH'te bulamazsa bilinen kurulum yerlerine de baksin; bugun uyari yazip denetimsiz geciyor · eklendi 2026-12-31 · bitti 2026-12-31 · not: tests/harness.test.mjs; tam Linux kosusu
 - [x] Q-128 keel update sonrasi eski surumle bagli proje varsa keel upgrade --all oner; attached gecisi tasinan CONTEXT.md'ye verilen baglantilari kirik birakiyor · eklendi 2026-12-31 · bitti 2026-12-31 · not: tests/harness.test.mjs, tests/update.test.mjs; 4 projede onarıldı
 - [x] Q-118 Fleet geneli keel upgrade: 31 workspace 0.59.1-0.62.0 -> 0.63.x; hook'lar wscript'e gecer, payload senkronu · eklendi 2026-12-31 · bitti 2026-12-31 · not: 16 temiz proje 0.63.1; 15 proje kirli agac, acik oturum ya da bozuk git kaydi nedeniyle atlandi
 - [x] Q-126 Notlar, dersler ve acik sorular tek tek dogrulansin; karar ve kapi sistemlerinin her biri gercek projede kirmizi/yesil denensin · eklendi 2026-12-31 · bitti 2026-12-31 · not: 40 kapi durumu denendi; ajan onayi acigi kapandi; notlar ve sorular guncel
