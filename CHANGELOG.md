@@ -5,6 +5,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Düzeltme — git hook `keel`'i PATH dışında da bulur (Q-129, T-20261231-16):** eski ya da eksik PATH ile çalışan editör ve Git arayüzünde bağlı projenin commit'i denetimsiz geçiyordu; hook artık bilinen kurulum klasörlerine de bakar. `keel upgrade`, sürüm aynı olsa da eski hook'u yeniler.
 - **Özellik — `keel update` eski kalan projeleri söyler (Q-128, T-20261231-15):** kurulumdan sonra eski sürümle bağlı projeleri adıyla yazar ve `keel upgrade --all` önerir. Önceden "ek işlem gerekmez" diyordu ve kurulan sürüm yerine bulunulan projenin sürümünü okuyordu.
 - **Düzeltme — attached projede kırık `CONTEXT.md` bağlantısı (Q-128):** `CONTEXT.md` depodan taşınınca ona giden bağlantılar düz metne çevrilir. Önceden kırılanları `keel upgrade` gösterir, `--fix-links` onarır.
 - **Düzeltme — bağlı projede dizin ve bellek notu (Q-128):** `INDEX.md` sürümü `0.0.0` ve olmayan bir komut yazıyordu; ikisi de projenin kaydından gelir. Checkpoint'in bellek notu her güncellemede silinen motor klasörü yerine projenin state klasörüne yazılır.

@@ -1211,7 +1211,7 @@
       "id": "Q-129",
       "type": "queue",
       "title": "Bagli proje hook'u keel'i PATH'te bulamazsa bilinen kurulum yerlerine de baksin; bugun uyari yazip denetimsiz geciyor",
-      "status": "later",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {

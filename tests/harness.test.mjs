@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hookFallbackDirs } from '../scripts/lib/harness.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const KEEL_ROOT = path.resolve(__dirname, '..');
@@ -357,5 +358,49 @@ describe('bağlı projede dizin ve bellek notu (Q-128)', () => {
     const c = runKeel(['checkpoint', '-m', 'docs: note', '--files', 'README.md', '--trivial', 'deneme'], { cwd: proj });
     assert.equal(c.status, 0, c.stdout + c.stderr);
     assert.match(readFileSync(path.join(info.stateRoot, '.agentwork/memory/notes.jsonl'), 'utf8'), /docs: note/);
+  });
+});
+
+describe('git hook keel araması (Q-129)', () => {
+  const hookOf = (proj) => path.join(proj, '.git/hooks/pre-commit');
+  // Git for Windows sh'i git'in yanından bulunur; Unix'te /bin/sh.
+  const sh = process.platform !== 'win32' ? '/bin/sh' : path.join(spawnSync('git', ['--exec-path'], { encoding: 'utf8' }).stdout.trim(), '../../../usr/bin/sh.exe');
+  const run = (proj, home) => {
+    const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(path|home)$/i.test(k)));
+    return spawnSync(sh, [hookOf(proj)], { cwd: proj, encoding: 'utf8', windowsHide: true, env: { ...env, HOME: home, PATH: process.platform === 'win32' ? path.dirname(sh) : '/usr/bin:/bin' } });
+  };
+
+  it('PATH eksikken kurulum klasöründeki keel çalışır ve çıkış kodu korunur; hiç yoksa uyarır', () => {
+    const proj = path.join(tmpRoot, 'hook-path'), home = path.join(tmpRoot, 'hook-home'), bin = path.join(home, '.local/bin');
+    initGitRepo(proj);
+    assert.equal(runKeel(['attach', proj, '--mode', 'attached']).status, 0);
+    // Makinedeki gerçek kurulum testi etkilemesin: sabit sistem klasörleri çıkarılır.
+    writeFileSync(hookOf(proj), readFileSync(hookOf(proj), 'utf8').replace(':/usr/local/bin:/opt/homebrew/bin', ''));
+    mkdirSync(bin, { recursive: true });
+    if (!existsSync(path.join(path.dirname(process.execPath), 'keel'))) {
+      const none = run(proj, home);
+      assert.equal(none.status, 0, none.stderr); assert.match(none.stderr, /known install folders.*SKIPPED/);
+    }
+    writeFileSync(path.join(bin, 'keel'), '#!/bin/sh\necho "bulundu $*"\nexit 7\n', { mode: 0o755 });
+    const ok = run(proj, home);
+    assert.equal(ok.status, 7, ok.stderr); assert.match(ok.stdout, /bulundu hook pre-commit/);
+  });
+
+  it('fallback klasörleri sh biçimindedir', () => {
+    const dirs = hookFallbackDirs({ nodeDir: 'C:\\Program Files\\nodejs', engine: path.join(tmpRoot, 'npm/node_modules/keel-kit'), win: true });
+    assert.equal(dirs[0], '/c/Program Files/nodejs');
+    assert.match(dirs[1], /\/npm$/); assert.ok(!dirs.some((d) => /\\|^[A-Za-z]:/.test(d)));
+  });
+
+  it('sürüm aynıyken eski hook yenilenir, repo dosyası değişmez', () => {
+    const proj = path.join(tmpRoot, 'hook-old'); initGitRepo(proj);
+    assert.equal(runKeel(['attach', proj]).status, 0);
+    const manifest = readFileSync(path.join(proj, 'keel.json'), 'utf8');
+    writeFileSync(hookOf(proj), '#!/bin/sh\n# keel-managed-hook\nexit 0\n');
+    assert.match(runKeel(['upgrade', proj, '--dry-run']).stdout, /\[yükseltilecek\].*git hook/);
+    assert.match(runKeel(['upgrade', proj]).stdout, /\[yükseltildi\].*git hook/);
+    assert.match(readFileSync(hookOf(proj), 'utf8'), /keel-hook-rev/);
+    assert.equal(readFileSync(path.join(proj, 'keel.json'), 'utf8'), manifest);
+    assert.match(runKeel(['upgrade', proj]).stdout, /\[güncel\]/);
   });
 });

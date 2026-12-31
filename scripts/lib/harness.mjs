@@ -295,14 +295,28 @@ function initialContext(name) {
 }
 
 // ── İnce Git Hooks (.git/hooks/, git'e girmez) ──
+// Eski PATH ile açık kalmış editör ya da Git arayüzünde `keel` görünmeyebilir. Hook o durumda bilinen
+// kurulum klasörlerine de bakar; yoksa commit denetimsiz geçerdi (Q-129). İçerik değişince HOOK_REV artar:
+// `keel upgrade` aynı sürümde de eski hook'u bundan tanır.
+const HOOK_REV = '# keel-hook-rev: 2';
+export function hookFallbackDirs({ nodeDir = path.dirname(process.execPath), engine = ENGINE_ROOT, win = process.platform === 'win32' } = {}) {
+  const sh = (p) => (win ? p.replace(/^([A-Za-z]):/, (_, d) => `/${d.toLowerCase()}`).replace(/\\/g, '/') : p).replace(/(["$`\\])/g, '\\$1');
+  const up = path.resolve(engine, '../..'); // npm global: <önek>/node_modules/keel-kit (Unix'te <önek>/lib/node_modules)
+  const npmBin = path.basename(path.dirname(engine)) !== 'node_modules' ? [] : [win ? up : path.resolve(up, '../bin')];
+  return [...[nodeDir, ...npmBin].map(sh), '$HOME/AppData/Roaming/npm', '$HOME/.local/bin', '$HOME/.npm-global/bin', '/usr/local/bin', '/opt/homebrew/bin'];
+}
+
 function hookScript(name, { strict = false } = {}) {
   const onMissing = strict
-    ? `echo "keel: CLI not found in PATH — blocking ${name} (strictHooks=true)" >&2\nexit 1`
-    : `echo "keel: CLI not found in PATH — skipping ${name} (install: npm i -g keel-kit)" >&2\nexit 0`;
+    ? `echo "keel: CLI not found in PATH or known install folders — blocking ${name} (strictHooks=true)" >&2\nexit 1`
+    : `echo "keel: CLI not found in PATH or known install folders — ${name} checks SKIPPED (install: npm i -g keel-kit)" >&2\nexit 0`;
   return [
     '#!/bin/sh',
     HOOK_MARKER,
-    `if command -v keel >/dev/null 2>&1; then`,
+    HOOK_REV,
+    'have_keel() { command -v keel >/dev/null 2>&1 && command -v node >/dev/null 2>&1; }',
+    `have_keel || { PATH="$PATH:${hookFallbackDirs().join(':')}"; export PATH; }`,
+    'if have_keel; then',
     `  exec keel hook ${name} "$@"`,
     'fi',
     onMissing,
@@ -1001,8 +1015,14 @@ export async function upgradeManaged(target, { dryRun = false, allowDirty = fals
   const blockOk = ws.mode !== 'thin' || (existsSync(agents) && readText(agents).replace(/\r\n/g, '\n').includes(block));
   // --no-hooks ile bağlanmış projeye hook kurulmaz.
   const hookDir = vcs === 'git' ? gitHooksDir(root) : null;
-  const noHooks = !hookDir || !HOOK_NAMES.some((h) => existsSync(path.join(hookDir, h)) && readText(path.join(hookDir, h)).includes(HOOK_MARKER));
-  if (entry && from === to && blockOk) return { ...out, state: 'current' };
+  const ours = !hookDir ? [] : HOOK_NAMES.map((h) => path.join(hookDir, h)).filter((f) => existsSync(f)).map((f) => readText(f)).filter((t) => t.includes(HOOK_MARKER));
+  const noHooks = !ours.length;
+  if (entry && from === to && blockOk) {
+    if (ours.every((t) => t.includes(HOOK_REV))) return { ...out, state: 'current' };
+    // Yalnız hook eski: .git/hooks git'e girmez, repo dosyasına ve çalışma ağacına dokunulmaz.
+    const { installed } = installThinHooks(root, { strict: !!card.strictHooks, dryRun });
+    return { ...out, state: dryRun ? 'planned' : 'upgraded', written: [], hooks: installed };
+  }
   if (ws.mode === 'thin' && vcs === 'git' && gitDirty(root) && !allowDirty) return { ...out, state: 'skipped', why: 'çalışma ağacı kirli; önce commit at ya da --allow-dirty' };
   const backupDir = dryRun ? '' : await autoStateBackup(root, { env });
   const res = attachProject({ target: root, mode: ws.mode, vcs, pack: card.packPath || pack, noHooks, strictHooks: !!card.strictHooks, dryRun, allowDirty, env });
@@ -1032,14 +1052,14 @@ export async function runUpgradeManagedCli({ target = '', all = false, dryRun = 
   if (asJson) log(JSON.stringify(rows, null, 2));
   else {
     const label = { current: 'güncel', planned: 'yükseltilecek', upgraded: 'yükseltildi', skipped: 'atlandı', failed: 'HATA' };
-    for (const r of rows) log(`  [${label[r.state]}] ${r.name}${r.mode ? ` (${r.mode})` : ''}${r.from ? ` ${r.from}${r.from === r.to ? '' : ` → ${r.to}`}` : ''}${r.written?.length ? ` · yazılan: ${r.written.join(', ')}` : ''}${r.why ? ` — ${r.why}` : ''}`);
+    for (const r of rows) log(`  [${label[r.state]}] ${r.name}${r.mode ? ` (${r.mode})` : ''}${r.from ? ` ${r.from}${r.from === r.to ? '' : ` → ${r.to}`}` : ''}${r.written?.length ? ` · yazılan: ${r.written.join(', ')}` : ''}${!r.written?.length && r.hooks?.length ? ' · git hook yenilenir' : ''}${r.why ? ` — ${r.why}` : ''}`);
     const linkNote = { found: 'kırık', fixed: 'onarıldı', dirty: 'kırık; çalışma ağacı kirli, önce commit at' };
     for (const r of rows.filter((x) => x.links)) log(`  [bağlantı] ${r.name}: ${r.brokenLinks} CONTEXT.md bağlantısı ${linkNote[r.links]} — ${r.linkFiles.join(', ')}`);
     if (rows.some((r) => r.links === 'found')) log(`  onarmak için: keel upgrade ${all ? '--all' : '<proje>'} --fix-links`);
     if (rows.some((r) => r.links === 'fixed')) log('  onarılan dosyaları projede commit et');
     const n = (s) => rows.filter((r) => r.state === s).length;
     log(`upgrade: ${Object.entries(label).filter(([s]) => n(s)).map(([s, ad]) => `${n(s)} ${ad.toLowerCase()}`).join(', ') || 'bağlı proje yok'}`);
-    if (rows.some((r) => r.mode === 'thin' && r.state === 'upgraded')) log('  thin projede değişen dosyaları commit et: AGENTS.md, keel.json, hook ayarları');
+    if (rows.some((r) => r.mode === 'thin' && r.state === 'upgraded' && r.written?.length)) log('  thin projede değişen dosyaları commit et: AGENTS.md, keel.json, hook ayarları');
   }
   return rows.some((r) => r.state === 'failed') ? 2 : !all && rows[0]?.state === 'skipped' ? 1 : 0;
 }

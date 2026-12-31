@@ -94,3 +94,16 @@
 - **Sohbet:** ec210301 · 2026-12-31 16:25
 - **Sonuç:** update hatırlatması, geçişte ve --fix-links ile bağlantı onarımı, dizin sürümü ve bellek notu yeri; dört projede uygulandı
 - **Kanıt:** tests/harness.test.mjs, tests/update.test.mjs; Süzek verify 0 FAIL
+
+## T-20261231-16 · bitti
+
+- **Tarih:** 2026-12-31
+- **Söylenen:** Önce hook'u düzelt; gönderim ve kurulum bekler
+- **Anlaşılan:** hook keel'i PATH'te bulamazsa bilinen kurulum klasörlerine bakar; aynı sürümde de eski hook yenilenir
+- **Plan:** harness.mjs hookScript ve upgradeManaged, test, belge
+- **Bitti ölçütü:** PATH'siz commit denetlenir, tam test geçer; push ve kurulum yok
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** claude-code
+- **Sohbet:** ec210301 · 2026-12-31 16:53
+- **Sonuç:** hook bilinen kurulum klasörlerine bakar; upgrade eski hook'u yeniler
+- **Kanıt:** tests/harness.test.mjs Q-129; PATH'siz gerçek commit denemesi
