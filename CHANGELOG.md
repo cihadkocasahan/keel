@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.63.1] - 2026-12-31
+
 - **Düzeltme — Windows hook sarmalayıcısı Python'suz çalışır (Q-116):** `pythonw`+`keel-hidden.py` yedeğine ek olarak birincil sarmalayıcı `wscript.exe`+`keel-hidden.js` (JScript/WSH — her Windows'ta bulunur, kurulum gerektirmez) oldu. Üç tuzak ölçülüp aşıldı: `WshExec.StdOut` pipe'ı süreç bitmeden okunamadığından ~5KB çıktı node'u 85sn bloke ediyordu → stdin/stdout/stderr `cmd /c` dosya yönlendirmesiyle iletiliyor; `WScript.StdOut.Write` konsol OEM kodlamasıyla yazdığından Devin hook JSON'u `KEEL_ASCII_OUT=1` ile `\uXXXX` kaçışlı saf-ASCII basılıyor (geçerli JSON, host aynı ayrıştırır); `WshShell.Run(...,0,true)` çocuğu gizli pencereyle başlattığından konsol flash'ı yok. `hiddenHook` artık `{cmd,file}` döner; `HOOK_MARK`/`CHAT_MARK`/`capability`/thin hook normalizasyonu `keel-hidden.js`'i de tanır; thin→attached geçişinde iki sarmalayıcı da silinir.
 
 ## [0.63.0] - 2026-12-31
