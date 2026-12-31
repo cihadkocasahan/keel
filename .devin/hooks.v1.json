@@ -5,7 +5,7 @@
       "hooks": [
         {
           "type": "command",
-          "command": "pythonw \"scripts/keel-hidden.py\" open --hook",
+          "command": "wscript \"scripts/keel-hidden.js\" open --hook",
           "timeout": 60
         }
       ]
