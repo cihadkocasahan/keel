@@ -3,7 +3,7 @@
 
 - **Date:** 2026-12-31
 - **Last work:** [milestone sprint-024] chore: close sprint 024
-- **State:** `v0.64.0` released and installed; Q-130 (session close in linked projects) only on local `develop`, not released.
+- **State:** `v0.64.1` (SPR-025): session close works in linked projects (Q-130).
 ## 1. Done
 <!-- @id:DONE @required:true -->
 - 2026-12-31 — docs(context): archive stale now-bullets to handoffs (Q-113, T-20261231-05)

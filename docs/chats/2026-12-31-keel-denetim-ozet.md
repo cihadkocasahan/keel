@@ -1,5 +1,5 @@
 <!-- sohbet:ec210301-339f-4e51-850d-96b14a21a72d -->
-<!-- islendi:2026-12-31T15:27:45.162Z 519c7f31fa14 -->
+<!-- islendi:2026-12-31T16:45:33.996Z 7dcde57bbbd8 -->
 # Sohbet özeti — keel-denetim
 
 - **Tam döküm:** `.agentwork/chats/2026-12-31-ec210301-dokum.md`
@@ -37,10 +37,10 @@ v0.63.1 sonrası GitHub CI'ın kırmızı kalmasıyla açıldı; yarım kalan ot
 
 ## 5. Açık sorular
 <!-- @id:ACIK @required:true -->
-- Q-130 düzeltmesi yeni bir yama sürümü olarak çıkacak mı? Cevabı kullanıcıda.
+- Açık soru kalmadı; kullanıcı v0.64.1 sürümünü onayladı.
 <!-- @end -->
 
 ## 6. Kaldığımız yer
 <!-- @id:KALDIGIMIZ @required:true -->
-v0.64.0 çıktı, 16 bağlı projeye uygulandı. Kullanıcı ardından gerçek kurulumun ve bağlı bir projede gerçek bir işin denenmesini istedi. `keel update` sorunsuz çalıştı; işte `keel close`'un bağlı projede bitmediği görüldü ve düzeltildi (Q-130). Sıradaki adım: bu düzeltmenin sürümü, sonra atlanan bağlı projeleri yükseltmek.
+v0.64.0 çıktı, 16 bağlı projeye uygulandı. Kullanıcı ardından gerçek kurulumun ve bağlı bir projede gerçek bir işin denenmesini istedi. `keel update` sorunsuz çalıştı; işte `keel close`'un bağlı projede bitmediği görüldü ve düzeltildi (Q-130). Kullanıcı v0.64.1 sürümünü onayladı. Sıradaki adım: atlanan bağlı projeleri yükseltmek.
 <!-- @end -->
