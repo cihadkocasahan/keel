@@ -28,7 +28,7 @@
 - **Oturum:** prime-spruce-3237
 - **Sohbet:** ec210301 · 2026-12-31 06:55
 
-## T-20261231-11 · açık
+## T-20261231-11 · bitti
 
 - **Tarih:** 2026-12-31
 - **Söylenen:** Once kapilari duzelt: Q-121, Q-122 ve Q-123 yerelde; push yok
@@ -38,3 +38,5 @@
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** claude-code
 - **Sohbet:** ec210301 · 2026-12-31 08:17
+- **Sonuç:** Q-121, Q-122, Q-123 kapandi (ADR 0054)
+- **Kanıt:** d2a197d; Docker Linux 451/452 (1 atlandi), Windows 452/452

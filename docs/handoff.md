@@ -131,6 +131,7 @@
 - 2026-12-31 — [milestone sprint-023] chore: close sprint 023
 - 2026-12-31 — fix(hooks): windowless wscript+keel-hidden.js launcher, no Python needed (Q-116)
 - 2026-12-31 — fix(doc-check): check agent instructions and stale status, quote step run arguments
+- 2026-12-31 — chore(instructions): close T-20261231-11 (gate fixes)
 <!-- @end -->
 ## 2. Work in progress
 <!-- @id:WIP @required:true -->
@@ -141,7 +142,7 @@
 <!-- @end -->
 ## 3. Next command
 <!-- @id:NEXT @required:true -->
-v0.63.1 yayında (tag `v0.63.1`), ama etiketlenen commit'te `agent.config.json`, `plugin.json` ve `INDEX.md` 0.63.0'da kaldığı için GitHub CI kırmızı. Düzeltme `develop`'ta yerelde, push kullanıcı onayı bekliyor (T-20261231-10, Q-119). Sıradaki: Q-120 denetiminde karar isteyen kapı bulguları (Q-121..Q-123), sonra Q-118 filo yükseltmesi (31 workspace, 0.59.1–0.62.0). Önceki dönem ayrıntısı: `CHANGELOG.md` ve `docs/decisions.md`.
+v0.63.1 yayında (tag `v0.63.1`), ama etiketlenen commit'te `agent.config.json`, `plugin.json` ve `INDEX.md` 0.63.0'da kaldığı için GitHub CI kırmızı. Düzeltme `develop`'ta yerelde, push kullanıcı onayı bekliyor (T-20261231-10, Q-119). Kapı bulguları Q-121..Q-123 kapandı (ADR 0054). Sıradaki: push onayı, sonra Q-120 denetiminin kalanı (skill, şablon ve kılavuz içeriği) ve Q-118 filo yükseltmesi (31 workspace, 0.59.1–0.62.0). Önceki dönem ayrıntısı: `CHANGELOG.md` ve `docs/decisions.md`.
 <!-- @end -->
 ## 4. Traps
 <!-- @id:TRAPS @required:false -->
