@@ -127,6 +127,7 @@
 - 2026-12-29 — [milestone sprint-021] chore: close sprint 021
 - 2026-12-29 — [milestone sprint-022] chore: close sprint 022
 - 2026-12-29 — docs(skills): "Dış kaynaklar" section in skills/README.md (agentskills.io spec + skill-creation guides, agent-plugins.org, community repos, local scout); skill-uretici sources pointer; commit ee8c19d on develop, pushed
+- 2026-12-31 — docs(context): archive stale now-bullets to handoffs (Q-113, T-20261231-05)
 <!-- @end -->
 ## 2. Work in progress
 <!-- @id:WIP @required:true -->

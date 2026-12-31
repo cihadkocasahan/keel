@@ -1078,7 +1078,7 @@
       "id": "Q-112",
       "type": "queue",
       "title": "5 acik devir (antigravity 1, devin 4) bayat mi — devralinmayanlari kapat",
-      "status": "queued",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
@@ -1092,7 +1092,7 @@
       "id": "Q-114",
       "type": "queue",
       "title": "Klasor reorganizasyonu yol-kaymasi denetimi: keel + local setup'ta eski/yeni path referanslari, eksik dosya, preventive test",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
