@@ -5,6 +5,9 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Düzeltme — bağlı projede oturum kapanır (Q-130, T-20261231-19):** `keel close` ve `doc-check`, projenin andığı ama kurulu Keel'de duran dosyaları (`skills/keel-akis/SKILL.md` gibi) kırık sayıp duruyordu; attached projede durum notunu da yanlış klasörde arıyordu.
+- **Düzeltme — bağlı projede öneriler çalışır (Q-130):** `open` artık "kilit yok, adopt" demez, bağlı sürümü kurulu Keel ile karşılaştırır; önerilen komutlar projede olmayan `scripts/keel.mjs` yerine `keel` diye yazılır.
+
 ## [0.64.0] - 2026-12-31
 
 - **Düzeltme — `upgrade` ve `attach` yanlış projeye yazmaz (T-20261231-17, bağımsız inceleme):** `--allow-dirty` gibi değersiz seçenek arkasındaki hedefi yutmaz; depodan gelen daha yeni `keel.json` eskiye çekilmez; iç içe depo üst projenin kipini almaz, git deposu içindeki gitsiz proje dış depoya bağlanmaz; taze klonda git hook kurulur; worktree'den yükseltme kaydı ana klasörde bırakır.

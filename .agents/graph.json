@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 129,
+  "queueLastId": 130,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1213,6 +1213,13 @@
       "title": "Bagli proje hook'u keel'i PATH'te bulamazsa bilinen kurulum yerlerine de baksin; bugun uyari yazip denetimsiz geciyor",
       "status": "done",
       "path": ".agents/archive/v0.64.0/items.md"
+    },
+    {
+      "id": "Q-130",
+      "type": "queue",
+      "title": "Bağlı projede keel close doc-check'te takılıyor; open var olmayan komut öneriyor",
+      "status": "active",
+      "path": ".agents/queue.md"
     },
     {
       "id": "SPEC-086-agent-roles",

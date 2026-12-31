@@ -2,7 +2,7 @@
 import { describe, it, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -446,5 +446,44 @@ describe('upgrade ve attach doğru projeye yazar (bağımsız inceleme)', () => 
     const again = JSON.parse(runKeel(['attach', '--strict-hooks', ops, '--json'], { cwd: tmpRoot }).stdout);
     assert.equal(again.id, first.id); assert.equal(again.vcs, 'none'); assert.equal(again.pack, 'ops-generic');
     assert.ok(!existsSync(path.join(outer, 'keel.json')) && !existsSync(path.join(outer, '.git/hooks/pre-commit')));
+  });
+});
+
+describe('bağlı projede oturum kapanışı ve öneriler (gerçek kullanım)', () => {
+  it('motorda duran Keel dosyası kırık sayılmaz, gerçekten olmayan yol sayılır; komutlar keel adıyla önerilir', () => {
+    const proj = path.join(tmpRoot, 'real-close'); initGitRepo(proj);
+    writeFileSync(path.join(proj, 'AGENTS.md'), '# Demo\n`skills/keel-akis/SKILL.md` · `.agents/rules/terminology.md` · `.agents/toolbox.json` · `docs/olmayan-dosya.md`\n');
+    assert.equal(runKeel(['attach', proj, '--mode', 'attached', '--no-hooks']).status, 0);
+    const doc = runKeel(['doc-check'], { cwd: proj }).stdout;
+    assert.match(doc, /docs\/olmayan-dosya\.md/); assert.doesNotMatch(doc, /keel-akis|terminology|toolbox/);
+    const open = runKeel(['open', '--task', 'x'], { cwd: proj }).stdout;
+    assert.match(open, /Keel hizası: hizalı/); assert.doesNotMatch(open, /adopt|scripts\/keel\.mjs/);
+    const reg = path.join(stateDir, 'registry.json'), r = JSON.parse(readFileSync(reg, 'utf8'));
+    for (const w of Object.values(r.workspaces)) if (w.projectRoot.endsWith('real-close')) w.keelVersion = '0.1.0';
+    writeFileSync(reg, JSON.stringify(r));
+    assert.match(runKeel(['open', '--task', 'x'], { cwd: proj }).stdout, /0\.1\.0 ile bağlı.*keel upgrade --dry-run/);
+  });
+});
+
+describe('attached projede kapanış zinciri (gerçek kullanım)', () => {
+  it('state klasöründeki durum notuna bakar: eskiyse durur, yazılınca oturum kapanır', () => {
+    const proj = path.join(tmpRoot, 'real-chain'); initGitRepo(proj);
+    const info = JSON.parse(runKeel(['attach', proj, '--mode', 'attached', '--no-hooks', '--json']).stdout);
+    const at = (...a) => runKeel(a, { cwd: proj });
+    at('open', '--task', 'x');
+    const sid = at('session', 'start', '--agent', 'deneme', '--scope', 'README.md').stdout.trim().split(/\r?\n/).find((l) => /^[a-z]+-[a-z]+-[0-9a-f]{4}$/.test(l));
+    assert.ok(sid);
+    writeFileSync(path.join(proj, 'README.md'), '# Demo 3\n');
+    const c = at('checkpoint', '-m', 'docs: x', '--files', 'README.md', '--trivial', 'deneme', '--session-id', sid);
+    assert.equal(c.status, 0, c.stdout + c.stderr);
+    const tid = /T-\d{8}-\d{2}/.exec(at('instruction', 'add', '--said', 's', '--understood', 'u', '--plan', 'p', '--done-when', 'd').stdout)[0];
+    at('instruction', 'done', tid, '--result', 'r', '--evidence', 'e'); at('step', 'apply');
+    const close = () => at('close', '--id', sid, '--handoff', 'deneme', '--no-chat', 'deneme', '--no-push', 'deneme').stdout;
+    const ctx = path.join(info.stateRoot, 'CONTEXT.md'), old = new Date(Date.now() - 3600e3);
+    utimesSync(ctx, old, old);
+    assert.match(close(), /\[DUR\] durum: .*CONTEXT\.md/);
+    writeFileSync(ctx, `${readFileSync(ctx, 'utf8')}\nKapanış notu.\n`);
+    assert.match(close(), /KAPAT: TAMAM/);
+    assert.equal(spawnSync('git', ['-C', proj, 'status', '--porcelain'], { encoding: 'utf8' }).stdout, '');
   });
 });
