@@ -5,6 +5,7 @@
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **Bağlı projede oturum kapanışı (2026-12-31, Q-130):** 0.64.0 gerçek bir attached projede iş yapılarak denendi; `keel close`'un takıldığı iki yer ve `open`'ın yanlış önerisi düzeltildi. Yalnız yerel `develop`'ta, yayımlanmadı.
 - **v0.64.0 (2026-12-31, SPR-024):** Q-118..Q-129 işleri sürümde; bağımsız incelemenin bulduğu üç önemli `upgrade`/`attach` hatası sürümden önce düzeltildi. 16 bağlı proje 0.64.0'da ve denetimi değişmedi; 15'i kirli ağaç, açık oturum ya da bozuk git kaydı yüzünden bekliyor (Q-127).
 - **Güncelleme hatırlatması ve kırık bağlantı onarımı (2026-12-31, Q-128):** `keel update` eski sürümle bağlı projeleri adıyla yazar; attached geçişi `CONTEXT.md` bağlantılarını düz metne çevirir, önceden kırılanları `keel upgrade --fix-links` onarır. Bağlı projede `INDEX.md` sürümü ve bellek notunun yeri düzeltildi. Çalışma ağacı temiz dört projede onarıldı; yedi projede ağaç temizlenince yapılacak (Q-127). Git hook PATH dışındaki kurulum klasörlerine de bakar (Q-129); bağlı projelere `keel upgrade --all` ile gider.
 - **Bağlı projelerde `keel upgrade` (2026-12-31, Q-118):** komut thin/attached projede çalışır, `--all` hepsini tarar; 16 temiz proje 0.63.1'e yükseldi, 15'i kirli ağaç, açık oturum ya da bozuk git kaydı yüzünden bekliyor.

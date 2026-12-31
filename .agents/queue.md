@@ -8,7 +8,6 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P0] Q-130 Bağlı projede keel close doc-check'te takılıyor; open var olmayan komut öneriyor · eklendi 2026-12-31 · başladı 2026-12-31
 
 ## Sırada
 
@@ -22,3 +21,4 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-130 Bağlı projede keel close doc-check'te takılıyor; open var olmayan komut öneriyor · eklendi 2026-12-31 · bitti 2026-12-31 · not: tests/harness.test.mjs
