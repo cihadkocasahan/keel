@@ -1,5 +1,5 @@
 <!-- sohbet:ec210301-339f-4e51-850d-96b14a21a72d -->
-<!-- islendi:2026-12-31T06:34:23.083Z 7e81daaee847 -->
+<!-- islendi:2026-12-31T13:45:18.232Z 69396fe14370 -->
 # Sohbet özeti — keel-denetim
 
 - **Tam döküm:** `.agentwork/chats/2026-12-31-ec210301-dokum.md`
@@ -42,5 +42,6 @@ v0.63.1 sonrası GitHub CI'ın kırmızı kalmasıyla açıldı; yarım kalan ot
 
 ## 6. Kaldığımız yer
 <!-- @id:KALDIGIMIZ @required:true -->
-`develop` ve `master` iki uzak depoda, yerel Keel güncel. Sıradaki adım: atlanan 15 bağlı projeyi, çalışma ağaçları temizlenince yükseltmek.
+Kullanıcı "Küçük eksikleri düzelt" dedi (Q-128): `keel update` eski kalan projeleri söyler, kırık `CONTEXT.md` bağlantıları dört temiz projede onarıldı. Değişiklik yerel `develop`'ta; uzak depolara gönderilmedi, kurulu Keel yenilenmedi.
+Sıradaki adım: bunların onayı, ardından atlanan 15 bağlı projeyi çalışma ağaçları temizlenince yükseltmek.
 <!-- @end -->

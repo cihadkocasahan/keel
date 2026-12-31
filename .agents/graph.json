@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 128,
+  "queueLastId": 129,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1204,7 +1204,14 @@
       "id": "Q-128",
       "type": "queue",
       "title": "keel update sonrasi eski surumle bagli proje varsa keel upgrade --all oner; attached gecisi tasinan CONTEXT.md'ye verilen baglantilari kirik birakiyor",
-      "status": "active",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-129",
+      "type": "queue",
+      "title": "Bagli proje hook'u keel'i PATH'te bulamazsa bilinen kurulum yerlerine de baksin; bugun uyari yazip denetimsiz geciyor",
+      "status": "later",
       "path": ".agents/queue.md"
     },
     {
