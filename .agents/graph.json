@@ -1262,6 +1262,13 @@
       "title": "SPR-022 · v0.62.0 ara sürüm: keel setup'a PowerShell execution policy denetimi (npm shim/keel.ps1 sorunu) ve RemoteSigned öneri/uygulama akışı.",
       "status": "closed",
       "path": "docs/sprint-022.md"
+    },
+    {
+      "id": "SPR-023",
+      "type": "sprint",
+      "title": "SPR-023 · v0.63.0 ara sürüm: session end doğrulama kanıtı kapısı (4 yol), retrospektif+retrofit kapanış kuralı, payload/skill güncellemeleri.",
+      "status": "open",
+      "path": "docs/sprint-023.md"
     }
   ],
   "edges": [
@@ -2763,6 +2770,56 @@
     {
       "from": "SPR-022",
       "to": "Q-105",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-023",
+      "to": "ADR-0041",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-023",
+      "to": "Q-111",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-023",
+      "to": "Q-111",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-023",
+      "to": "Q-112",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-023",
+      "to": "Q-113",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-023",
+      "to": "Q-113",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-023",
+      "to": "Q-114",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-023",
+      "to": "Q-114",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-023",
+      "to": "Q-115",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-023",
+      "to": "Q-115",
       "kind": "scope"
     }
   ]

@@ -534,6 +534,13 @@
       ],
       "tag": "v0.62.0",
       "kanit": "CI: 52403470612 yesil (develop HEAD 888d063; node-only 1m14s + keel 9m23s, tum adimlar); yukseltme: npm run release:local ile global keel-kit 0.62.0 kuruldu, keel --version dogrulandi; linux: CI 52403470612 (ubuntu job)"
+    },
+    {
+      "no": "023",
+      "file": "docs/sprint-023.md",
+      "status": "open",
+      "openedAt": "2026-12-31T04:48:36",
+      "strategy": "develop-master"
     }
   ]
 }
