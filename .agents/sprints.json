@@ -562,6 +562,13 @@
       ],
       "tag": "v0.63.0",
       "kanit": "CI: GitHub run 52885971958 yesil (node-only+keel); linux: keel.mjs linux node --test session+session-retro YESIL @6a66713; inceleme: bagimsiz ajan incelemesi merge/handIn kapisi boslugunu buldu, Q-115 ile duzeltildi; yukseltme: gerekmez (adopt.test kapsiyor)"
+    },
+    {
+      "no": "024",
+      "file": "docs/sprint-024.md",
+      "status": "open",
+      "openedAt": "2026-12-31T17:19:57",
+      "strategy": "develop-master"
     }
   ]
 }

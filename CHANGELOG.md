@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Düzeltme — `upgrade` ve `attach` yanlış projeye yazmaz (T-20261231-17, bağımsız inceleme):** `--allow-dirty` gibi değersiz seçenek arkasındaki hedefi yutmaz; depodan gelen daha yeni `keel.json` eskiye çekilmez; iç içe depo üst projenin kipini almaz; taze klonda git hook kurulur.
+- **Düzeltme — onay denetimi kişi adını ajan saymaz:** "Claudette", "Devinder" gibi adlar onay verebilir; araç adları yine reddedilir. Paralel oturumda `CHANGELOG.md` için yanlış "kapsama ekle" önerisi kalktı.
 - **Düzeltme — git hook `keel`'i PATH dışında da bulur (Q-129, T-20261231-16):** eski ya da eksik PATH ile çalışan editör ve Git arayüzünde bağlı projenin commit'i denetimsiz geçiyordu; hook artık bilinen kurulum klasörlerine de bakar. `keel upgrade`, sürüm aynı olsa da eski hook'u yeniler.
 - **Özellik — `keel update` eski kalan projeleri söyler (Q-128, T-20261231-15):** kurulumdan sonra eski sürümle bağlı projeleri adıyla yazar ve `keel upgrade --all` önerir. Önceden "ek işlem gerekmez" diyordu ve kurulan sürüm yerine bulunulan projenin sürümünü okuyordu.
 - **Düzeltme — attached projede kırık `CONTEXT.md` bağlantısı (Q-128):** `CONTEXT.md` depodan taşınınca ona giden bağlantılar düz metne çevrilir. Önceden kırılanları `keel upgrade` gösterir, `--fix-links` onarır.

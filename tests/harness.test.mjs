@@ -404,3 +404,29 @@ describe('git hook keel araması (Q-129)', () => {
     assert.match(runKeel(['upgrade', proj]).stdout, /\[güncel\]/);
   });
 });
+
+describe('upgrade ve attach doğru projeye yazar (bağımsız inceleme)', () => {
+  const read = (f) => readFileSync(f, 'utf8');
+  const commit = (d) => { spawnSync('git', ['-C', d, 'add', '-A']); spawnSync('git', ['-C', d, 'commit', '--no-verify', '-qm', 'x']); };
+
+  it('değersiz seçenek arkasındaki hedefi yutmaz; daha yeni keel.json geri çekilmez', () => {
+    const a = path.join(tmpRoot, 'rev-a'), b = path.join(tmpRoot, 'rev-b');
+    for (const d of [a, b]) { initGitRepo(d); assert.equal(runKeel(['attach', d]).status, 0); commit(d); }
+    const out = JSON.parse(runKeel(['upgrade', '--allow-dirty', '--json', b], { cwd: a }).stdout);
+    assert.equal(path.basename(out[0].projectRoot), 'rev-b');
+    const f = path.join(b, 'keel.json'), m = JSON.parse(read(f));
+    writeFileSync(f, JSON.stringify({ ...m, keelVersion: '^99.0.0' }, null, 2)); commit(b);
+    const r = runKeel(['upgrade', b]);
+    assert.equal(r.status, 1); assert.match(r.stdout, /atlandı.*99\.0\.0/); assert.match(read(f), /99\.0\.0/);
+  });
+
+  it('iç içe depo üst projenin kipini almaz; taze klonda hook kurulur', () => {
+    const up = path.join(tmpRoot, 'rev-up'), inner = path.join(up, 'inner'), clone = path.join(tmpRoot, 'rev-clone');
+    initGitRepo(up); assert.equal(runKeel(['attach', up, '--mode', 'attached']).status, 0);
+    initGitRepo(inner);
+    assert.equal(JSON.parse(runKeel(['attach', inner, '--json']).stdout).mode, 'thin'); commit(inner);
+    spawnSync('git', ['clone', '-q', inner, clone]);
+    assert.equal(runKeel(['upgrade', clone]).status, 0);
+    assert.ok(existsSync(path.join(clone, '.git/hooks/pre-commit')));
+  });
+});

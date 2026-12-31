@@ -107,3 +107,14 @@
 - **Sohbet:** ec210301 · 2026-12-31 16:53
 - **Sonuç:** hook bilinen kurulum klasörlerine bakar; upgrade eski hook'u yeniler
 - **Kanıt:** tests/harness.test.mjs Q-129; PATH'siz gerçek commit denemesi
+
+## T-20261231-17 · açık
+
+- **Tarih:** 2026-12-31
+- **Söylenen:** git testinden geçecekse gönder kur yenile merge et sürüm çık ne gerekirse yap
+- **Anlaşılan:** GitHub CI yeşilse v0.64.0 çıkar, master'a birleşir, iki uzak depoya gider, yerel Keel kurulur, bağlı projeler yenilenir
+- **Plan:** bağımsız inceleme, sürüm hazırlığı, CI, sprint close, push, kurulum, upgrade
+- **Bitti ölçütü:** etiket iki depoda, CI yeşil, kurulu keel 0.64.0, temiz projeler güncel
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** claude-code
+- **Sohbet:** ec210301 · 2026-12-31 17:14

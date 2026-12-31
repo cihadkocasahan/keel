@@ -9,7 +9,7 @@
 // onlar için stateRoot === projectRoot ve docsRoot === projectRoot döner.
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -648,11 +648,11 @@ export function unlinkContext(root, { dryRun = false } = {}) {
   const target = normPath(path.join(root, 'CONTEXT.md')), files = [];
   let links = 0;
   for (const f of projectMarkdown(root)) {
-    if (!existsSync(f)) continue;
+    if (!existsSync(f) || lstatSync(f).isSymbolicLink()) continue;
     const raw = readFileSync(f, 'utf8');
     if (raw.includes('\uFFFD')) continue; // UTF-8 değil: yeniden yazmak metni bozar
     let n = 0;
-    const next = raw.replace(/(?<!!)\[([^\]]*)\]\(([^)\s]+)\)/g, (all, text, href) => {
+    const next = raw.replace(/(?<!!)\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, (all, text, href) => {
       const file = href.split('#')[0];
       if (!/CONTEXT\.md$/i.test(file) || /^[a-z][a-z+.-]+:/i.test(file) || normPath(path.resolve(path.dirname(f), file)) !== target) return all;
       n++;
@@ -956,7 +956,9 @@ export async function runAttachCli(o) {
     const target = o._?.[0] ? String(o._[0]) : (o.path && o.path !== true ? String(o.path) : process.cwd());
     const userSettings = readJsonSafe(path.join(stateHome(), 'settings.json')) || {};
     // Yeniden bağlamada kip ve paket korunur; kip yalnız açık --mode ile değişir.
-    const wsPre = resolveWorkspace(target);
+    // Üst klasör bağlıysa onun kipi ve paketi bu projeye geçmez.
+    const wsUp = resolveWorkspace(target);
+    const wsPre = wsUp.projectRoot && normPath(wsUp.projectRoot) === normPath(gitTop(target) ?? target) ? wsUp : { mode: '' };
     const mode = o.mode && o.mode !== true ? String(o.mode).toLowerCase() : isManagedMode(wsPre.mode) ? wsPre.mode : (userSettings.defaultMode || 'thin');
     const strictHooks = o['strict-hooks'] !== undefined ? !!o['strict-hooks'] : Boolean(userSettings.strictHooks);
     const dryRun = !!o['dry-run'];
@@ -1006,9 +1008,12 @@ export async function upgradeManaged(target, { dryRun = false, allowDirty = fals
   const root = ws.projectRoot, to = keelVersionAt(ENGINE_ROOT) || '0.0.0';
   const entry = readRegistry(env).workspaces[ws.id];
   const card = readJsonSafe(ws.mode === 'thin' ? path.join(root, KEEL_MANIFEST) : path.join(ws.stateRoot, 'agent.config.json')) ?? {};
-  const from = String(entry?.keelVersion ?? card.keelVersion ?? '').replace(/^\^/, '');
+  const bare = (v) => String(v ?? '').replace(/^\^/, '');
+  const from = bare(entry?.keelVersion ?? card.keelVersion);
   const out = { id: ws.id, name: ws.name, mode: ws.mode, projectRoot: root, from, to };
-  if (from && versionNewer(from, to)) return { ...out, state: 'skipped', why: `proje daha yeni Keel ile bağlanmış (${from}); önce bu Keel'i güncelle` };
+  // keel.json depoyla gelir: başkası projeyi daha yeni Keel'le yenilemişse bu makinenin kaydı eski kalır, ikisine de bakılır.
+  const newer = [from, bare(card.keelVersion)].find((v) => v && versionNewer(v, to));
+  if (newer) return { ...out, state: 'skipped', why: `proje daha yeni Keel ile bağlanmış (${newer}); önce bu Keel'i güncelle` };
   const vcs = card.vcs || entry?.vcs || 'git', pack = card.pack || entry?.pack || '';
   const block = thinAgentsBlock({ name: card.name || ws.name, id: ws.id, keelVersion: to, pack, vcs });
   const agents = path.join(root, 'AGENTS.md');
@@ -1016,8 +1021,10 @@ export async function upgradeManaged(target, { dryRun = false, allowDirty = fals
   // --no-hooks ile bağlanmış projeye hook kurulmaz.
   const hookDir = vcs === 'git' ? gitHooksDir(root) : null;
   const ours = !hookDir ? [] : HOOK_NAMES.map((h) => path.join(hookDir, h)).filter((f) => existsSync(f)).map((f) => readText(f)).filter((t) => t.includes(HOOK_MARKER));
-  const noHooks = !ours.length;
-  if (entry && from === to && blockOk) {
+  // Bu klasör ilk kez bağlanıyorsa (taze klon) hook'suzluk bir tercih değildir; kurulur.
+  const known = !!entry?.projectRoot && normPath(entry.projectRoot) === normPath(root);
+  const noHooks = known && !ours.length;
+  if (known && from === to && blockOk) {
     if (ours.every((t) => t.includes(HOOK_REV))) return { ...out, state: 'current' };
     // Yalnız hook eski: .git/hooks git'e girmez, repo dosyasına ve çalışma ağacına dokunulmaz.
     const { installed } = installThinHooks(root, { strict: !!card.strictHooks, dryRun });

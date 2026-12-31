@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  applyCommitter, committerForBootstrap, committerStatus, guardCommitter, foreignCommits, isAgentIdentity, localForeignCommits,
+  applyCommitter, committerForBootstrap, committerStatus, guardCommitter, foreignCommits, isAgentApprover, isAgentIdentity, localForeignCommits,
   machineCommitter, machineMembers, removeMachineMember, resolveCommitter, runCommitterCli, saveMachineCommitter, saveMachineMember,
 } from '../scripts/lib/committer.mjs';
 import { runAdimCli } from '../scripts/lib/step.mjs';
@@ -43,6 +43,11 @@ function sandbox() {
 }
 
 process.env.KEEL_DELEGATED ??= '1'; // testler motor kökünü doğrudan çalıştırır (eski kit.mjs shim'i)
+test('isAgentApprover: araç ve genel ajan adları onaylayamaz, benzeyen kişi adları onaylar', () => {
+  for (const n of ['claude', 'Claude Opus 5', 'claude-code', 'codex5', 'devin', 'agent', 'AI', 'ai agent', 'AI-assistant', 'ajan (claude)', 'yapay zekâ']) assert.equal(isAgentApprover(n), true, n);
+  for (const n of ['Ai Tanaka', 'Claudette Martin', 'Devinder Singh', 'kullanici', 'user', 'Aida', "kullanici (sohbet: 'sürüm çık')"]) assert.equal(isAgentApprover(n), false, n);
+});
+
 test('isAgentIdentity: bilinen ajan adlarını yakalar, insan adlarını geçirir', () => {
   const agents = [
     ['Devin', 'devin@example.com'], ['agent-keel', 'agent@local'], ['devin-ai-integration[bot]', 'x@users.noreply.github.com'],

@@ -1381,6 +1381,13 @@
       "title": "SPR-023 · v0.63.0 ara sürüm: session end doğrulama kanıtı kapısı (4 yol), retrospektif+retrofit kapanış kuralı, payload/skill güncellemeleri.",
       "status": "closed",
       "path": "docs/sprint-023.md"
+    },
+    {
+      "id": "SPR-024",
+      "type": "sprint",
+      "title": "SPR-024 · v0.64.0 ara sürüm: bağlı projeler tek komutla yenilenir, kapılar gerçek kullanımda doğru çalışır ve belgeler kodla eşleşir.",
+      "status": "open",
+      "path": "docs/sprint-024.md"
     }
   ],
   "edges": [
@@ -2937,6 +2944,101 @@
     {
       "from": "SPR-023",
       "to": "Q-115",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-118",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-118",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-120",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-120",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-121",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-121",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-122",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-122",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-123",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-123",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-124",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-124",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-125",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-126",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-126",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-128",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-128",
+      "kind": "scope"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-129",
+      "kind": "refs"
+    },
+    {
+      "from": "SPR-024",
+      "to": "Q-129",
       "kind": "scope"
     }
   ]

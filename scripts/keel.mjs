@@ -106,6 +106,9 @@ function stopOnClash(name, opts) {
 }
 
 // PowerShell alışkanlığı da kabul edilir: -Root x / --root x, -Strict / --strict.
+// Değer almayan seçenekler arkasından gelen yolu yutmaz: `upgrade --allow-dirty <proje>` hedefi kaybedip
+// bulunulan projeye yazıyordu.
+const SWITCHES = new Set(['dry-run', 'dryrun', 'allow-dirty', 'allowdirty', 'fix-links', 'fixlinks', 'json', 'all', 'migrate', 'no-hooks', 'nohooks', 'no-backup', 'nobackup', 'purge-state', 'keep-hooks']);
 function parseArgs(argv, cmd = '') {
   const opts = { _: [], __raw: argv };
   for (let i = 0; i < argv.length; i++) {
@@ -116,7 +119,7 @@ function parseArgs(argv, cmd = '') {
     if (!m) { opts._.push(a); continue; }
     const key = m[1].toLowerCase();
     if (m[2] !== undefined) opts[key] = m[2];
-    else if (argv[i + 1] !== undefined && !argv[i + 1].startsWith('-')) opts[key] = argv[++i];
+    else if (!SWITCHES.has(key) && argv[i + 1] !== undefined && !argv[i + 1].startsWith('-')) opts[key] = argv[++i];
     else opts[key] = true;
   }
   return opts;
