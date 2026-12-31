@@ -5,7 +5,7 @@
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
-- **v0.64.0 (2026-12-31, SPR-024):** Q-118..Q-129 işleri sürümde; bağımsız incelemenin bulduğu üç önemli `upgrade`/`attach` hatası sürümden önce düzeltildi.
+- **v0.64.0 (2026-12-31, SPR-024):** Q-118..Q-129 işleri sürümde; bağımsız incelemenin bulduğu üç önemli `upgrade`/`attach` hatası sürümden önce düzeltildi. 16 bağlı proje 0.64.0'da ve denetimi değişmedi; 15'i kirli ağaç, açık oturum ya da bozuk git kaydı yüzünden bekliyor (Q-127).
 - **Güncelleme hatırlatması ve kırık bağlantı onarımı (2026-12-31, Q-128):** `keel update` eski sürümle bağlı projeleri adıyla yazar; attached geçişi `CONTEXT.md` bağlantılarını düz metne çevirir, önceden kırılanları `keel upgrade --fix-links` onarır. Bağlı projede `INDEX.md` sürümü ve bellek notunun yeri düzeltildi. Çalışma ağacı temiz dört projede onarıldı; yedi projede ağaç temizlenince yapılacak (Q-127). Git hook PATH dışındaki kurulum klasörlerine de bakar (Q-129); bağlı projelere `keel upgrade --all` ile gider.
 - **Bağlı projelerde `keel upgrade` (2026-12-31, Q-118):** komut thin/attached projede çalışır, `--all` hepsini tarar; 16 temiz proje 0.63.1'e yükseldi, 15'i kirli ağaç, açık oturum ya da bozuk git kaydı yüzünden bekliyor.
 - **Kapı ve seçenek denetimi (2026-12-31, ADR 0054–0055, Q-120..Q-126):** tanınmayan seçenek yutulmaz, `<komut> --help` hiçbir şey değiştirmez, ajan kullanıcı adına onay yazamaz, devir 30 satırda kalır. Komutlar daha az Git süreci açar; Linux test koşusu 508 sn'den 364 sn'ye indi. 40 kapı durumu gerçek bir projede denendi.

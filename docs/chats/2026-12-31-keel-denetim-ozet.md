@@ -1,5 +1,5 @@
 <!-- sohbet:ec210301-339f-4e51-850d-96b14a21a72d -->
-<!-- islendi:2026-12-31T14:12:01.990Z 99042e0d6e45 -->
+<!-- islendi:2026-12-31T14:51:20.858Z 60e7abea76b2 -->
 # Sohbet özeti — keel-denetim
 
 - **Tam döküm:** `.agentwork/chats/2026-12-31-ec210301-dokum.md`
@@ -42,5 +42,5 @@ v0.63.1 sonrası GitHub CI'ın kırmızı kalmasıyla açıldı; yarım kalan ot
 
 ## 6. Kaldığımız yer
 <!-- @id:KALDIGIMIZ @required:true -->
-Kullanıcı küçük eksiklerin (Q-128) ve hook'un (Q-129) düzeltilmesini, ardından testler geçerse gönderim, kurulum, proje yenileme, birleştirme ve sürümü istedi. Bağımsız inceleme yapıldı, bulduğu üç önemli hata düzeltildi, v0.64.0 hazırlandı. Sıradaki adım: atlanan bağlı projeleri çalışma ağaçları temizlenince yükseltmek.
+Kullanıcı küçük eksiklerin (Q-128) ve hook'un (Q-129) düzeltilmesini, ardından testler geçerse gönderim, kurulum, proje yenileme, birleştirme ve sürümü istedi. Bağımsız inceleme yapıldı, bulduğu üç önemli hata düzeltildi, v0.64.0 hazırlandı. Kullanıcı worktree kaydı notunu da düzelttirdi ve sürümden önce yeni sürümün bağlı projelerde (Süzek V2 dahil) denenmesini, kullanımdaki projelerde sorun çıkmamasını istedi. Sıradaki adım: atlanan bağlı projeleri çalışma ağaçları temizlenince yükseltmek.
 <!-- @end -->
