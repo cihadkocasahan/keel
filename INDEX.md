@@ -278,6 +278,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/chats/2026-12-28-devin-de-ozet.md` | Sohbet özeti — 2026-12-28 |
 | `docs/chats/2026-12-28-devin-e8-ozet.md` | Sohbet özeti — 2026-12-28 |
 | `docs/chats/2026-12-31-devin-ff-ozet.md` | Sohbet özeti — 2026-12-31 |
+| `docs/chats/2026-12-31-keel-denetim-ozet.md` | Sohbet özeti — keel-denetim |
 | `docs/decisions.md` | Karar günlüğü |
 | `docs/handoff.md` | Handoff — Keel |
 | `docs/handoffs/2026-12-05-v0-34-0.md` | Milestone Handoff — v0.34.0 |
@@ -376,4 +377,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 65 · Ekip: 3 · Script: 73 · Doküman: 133
+- Şablon: 17 · Şema: 16 · Skill: 65 · Ekip: 3 · Script: 73 · Doküman: 134

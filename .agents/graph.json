@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 126,
+  "queueLastId": 128,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1134,7 +1134,7 @@
       "id": "Q-118",
       "type": "queue",
       "title": "Fleet geneli keel upgrade: 31 workspace 0.59.1-0.62.0 -> 0.63.x; hook'lar wscript'e gecer, payload senkronu",
-      "status": "active",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
@@ -1191,6 +1191,20 @@
       "type": "queue",
       "title": "Notlar, dersler ve acik sorular tek tek dogrulansin; karar ve kapi sistemlerinin her biri gercek projede kirmizi/yesil denensin",
       "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-127",
+      "type": "queue",
+      "title": "Atlanan 15 bagli projeyi calisma agaci temizlenince yukselt: keel upgrade --all --dry-run, sonra proje proje",
+      "status": "queued",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-128",
+      "type": "queue",
+      "title": "keel update sonrasi eski surumle bagli proje varsa keel upgrade --all oner; attached gecisi tasinan CONTEXT.md'ye verilen baglantilari kirik birakiyor",
+      "status": "later",
       "path": ".agents/queue.md"
     },
     {

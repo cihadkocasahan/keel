@@ -5,6 +5,7 @@
 
 ## Şu an neredeyiz
 <!-- @id:NOW @required:true -->
+- **Bağlı projelerde `keel upgrade` (2026-12-31, Q-118):** komut thin/attached projede çalışır, `--all` hepsini tarar; 16 temiz proje 0.63.1'e yükseldi, 15'i kirli ağaç, açık oturum ya da bozuk git kaydı yüzünden bekliyor. `master`, `develop` ile aynı; yeni sürüm etiketi yok, numara ve onay kullanıcıda.
 - **Kapı ve seçenek denetimi (2026-12-31, ADR 0054–0055, Q-120..Q-126):** tanınmayan seçenek yutulmaz, `<komut> --help` hiçbir şey değiştirmez, ajan kullanıcı adına onay yazamaz, devir 30 satırda kalır. Komutlar daha az Git süreci açar; Linux test koşusu 508 sn'den 364 sn'ye indi. 40 kapı durumu gerçek bir projede denendi.
 - **Skill dış kaynak listesi (2026-12-29):** `skills/README.md`'ye "Dış kaynaklar" bölümü eklendi — agentskills.io spec + skill-creation rehberleri (quickstart, best-practices, optimizing-descriptions, evaluating-skills, using-scripts), agent-plugins.org spec, Anthropic resmî deposu, obra/superpowers ve addyosmani/agent-skills, yerel mağaza taraması; `skill-uretici` §7 Kaynaklar'a işaret eklendi. `ee8c19d`, develop → origin push'landı.
 - **Harness / Kurulu CLI + Domain Pack + Backup/Setup + Paralel Kuyruk (2026-12-28, ADR 0053, T-20261227-01..03, Q-077..079):** `scripts/lib/harness.mjs`, `pack.mjs`, `backup.mjs` ve `setup.mjs` ile 3 kök (`engineRoot`/`stateRoot`/`projectRoot`) ve `vcs: git|none` ayrıldı; `thin`/`attached` kipleri, `--migrate` kayıpsız geçiş, `attach`/`detach`/`workspaces`/`hook`/`pack`/`deliver`/`export`/`import`/`setup`, `queue claim/assign/release`, `packs/ops-generic/`, `skills/harness-architect/`, `chat hook --bg`, opsiyonel `--chat-hooks`, otomatik `Ajan` tespiti, MCP `cwd` araçları ve `release:local` eklendi. Makinedeki 20 proje `thin` kipine geçirildi, global `keel` npm paketi kuruldu.
@@ -66,7 +67,7 @@
 
 ## Sıradaki adım
 <!-- @id:NEXT @required:true -->
-Q-118: bağlı projeleri güncel Keel'e yükselt — önce `node scripts/keel.mjs workspaces`, her proje için `upgrade <proje> --dry-run`; çalışma ağacı kirli ya da açık oturumu olan proje atlanır.
+Atlanan 15 bağlı projeyi yükselt: `keel upgrade --all --dry-run`; çalışma ağacı kirli ya da açık oturumu olan proje bitince tek tek `keel upgrade <proje>`.
 <!-- @end -->
 
 ## Araştırma notu — harici hook multiplexer (2026-12-28)

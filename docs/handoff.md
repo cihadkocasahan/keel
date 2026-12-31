@@ -3,7 +3,7 @@
 
 - **Date:** 2026-12-31
 - **Last work:** docs(context): refresh state and handoff, archive finished work list
-- **State:** `v0.63.1` released; fixes since then on `develop` (Q-119..Q-126).
+- **State:** `v0.63.1` released; fixes since then on `develop` (Q-118..Q-126), merged to `master` without a tag.
 ## 1. Done
 <!-- @id:DONE @required:true -->
 - 2026-12-29 — docs(skills): "Dış kaynaklar" section in skills/README.md (agentskills.io spec + skill-creation guides, agent-plugins.org, community repos, local scout); skill-uretici sources pointer; commit ee8c19d on develop, pushed
@@ -17,15 +17,15 @@
 <!-- @end -->
 ## 2. Work in progress
 <!-- @id:WIP @required:true -->
-- Bağlı projelerin çoğu eski sürümde (Q-118); çalışma ağacı kirli ya da açık oturumu olan projeye dokunulmaz.
+- 15 bağlı proje eski sürümde: çalışma ağacı kirli, bir oturum açık ya da git kaydı bozuk; dokunulmadı.
 <!-- @end -->
 ## 3. Next command
 <!-- @id:NEXT @required:true -->
-Q-118: bağlı projeleri güncel Keel'e yükselt — önce `node scripts/keel.mjs workspaces`, her proje için `upgrade <proje> --dry-run`; çalışma ağacı kirli ya da açık oturumu olan proje atlanır.
+Atlanan 15 bağlı projeyi yükselt: `keel upgrade --all --dry-run`; çalışma ağacı kirli ya da açık oturumu olan proje bitince tek tek `keel upgrade <proje>`.
 <!-- @end -->
 ## 4. Traps
 <!-- @id:TRAPS @required:false -->
-- In bulk renames the file fields (`sdlc.ders`, `yarim.sohbet`), shell `$$` and Turkish payloads stay unchanged; the mapping lives only in `scripts/lib/aliases.mjs`, audited by `tests/topoloji.test.mjs`.
+- In bulk renames the file fields (`sdlc.ders`, `yarim.sohbet`), shell `$$` and Turkish payloads stay unchanged; the mapping lives only in `scripts/lib/aliases.mjs`, audited by `tests/topology.test.mjs`.
 - On Windows, if an external path is filtered with `-Only`, normalize it with `Resolve-Path`. Run records live in the local `.agentwork/workflow-runs/` directory.
 - This app's (Claude desktop) `%APPDATA%`/HKCU writes are virtualized: `install` must run in the user's own terminal.
 - Line endings: repo is `* -text`; the editor writes LF via `.editorconfig`. On Windows the global `core.autocrlf=true` setting may print a warning; the Keel repo uses local `false`.

@@ -16,7 +16,7 @@
 - **Sonuç:** wscript+keel-hidden.js birincil sarmalayici; Exec pipe deadlock ve StdOut OEM kodlama tuzaklari dosya yonlendirme + KEEL_ASCII_OUT ile asildi
 - **Kanıt:** node --test tools+harness+session 24/24 yesil; verify 0 FAIL; canli wscript smoke: Devin JSON saf-ASCII gecerli, chat hook rc=0
 
-## T-20261231-10 · açık
+## T-20261231-10 · bitti
 
 - **Tarih:** 2026-12-31
 - **Söylenen:** sonda da hata var kontrol edelim: Run failed: verify - develop (bd0051f); orada oturum acalim; onu devral
@@ -27,6 +27,8 @@
 - **Ajan:** claude-code
 - **Oturum:** prime-spruce-3237
 - **Sohbet:** ec210301 · 2026-12-31 06:55
+- **Sonuç:** CI kirmizisi giderildi; push oncesi denetim ve Docker kosusu eklendi
+- **Kanıt:** GitHub CI 52931464935 yesil (ac9c480)
 
 ## T-20261231-11 · bitti
 
@@ -54,7 +56,7 @@
 - **Sonuç:** Belgeler, skill'ler, sablonlar ve help kodla eslendi; kalici test eklendi
 - **Kanıt:** abd6cb4; Docker Linux 454/455 (1 atlandi); Windows ilgili testler yesil
 
-## T-20261231-13 · açık
+## T-20261231-13 · bitti
 
 - **Tarih:** 2026-12-31
 - **Söylenen:** Islevsiz secenekleri islevli hale getir; notlari dogrula; kirik ve yavas testleri duzelt; karar sistemlerine her yerinden el at; test gecerse commit, merge, push, oturumu kapat, yerel Keel'i guncelle; atlama yok
@@ -64,8 +66,10 @@
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** claude-code
 - **Sohbet:** ec210301 · 2026-12-31 09:34
+- **Sonuç:** Secenekler, test suresi ve kapilar tamam; develop ve master iki uzakta; yerel Keel kuruldu
+- **Kanıt:** Docker 461 gecti; CI 52931464935; master f42de30
 
-## T-20261231-14 · açık
+## T-20261231-14 · bitti
 
 - **Tarih:** 2026-12-31
 - **Söylenen:** yani islevsizleri islevli hale getirsek; yerel Keel'i guncelle; buyuk isler bitene kadar durma
@@ -75,3 +79,5 @@
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** claude-code
 - **Sohbet:** ec210301 · 2026-12-31 10:53
+- **Sonuç:** keel upgrade bagli projede ve --all ile calisir; 16 proje yukseldi, 15 atlandi
+- **Kanıt:** tests/harness.test.mjs; upgrade --all --dry-run: 16 guncel, 15 bekliyor

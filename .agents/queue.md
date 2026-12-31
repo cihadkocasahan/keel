@@ -3,24 +3,26 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/keel.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 126 -->
+<!-- queue:last-id 128 -->
 
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
-- [P1] Q-118 Fleet geneli keel upgrade: 31 workspace 0.59.1-0.62.0 -> 0.63.x; hook'lar wscript'e gecer, payload senkronu · eklendi 2026-12-31 · başladı 2026-12-31
 
 ## Sırada
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
+- [P2] Q-127 Atlanan 15 bagli projeyi calisma agaci temizlenince yukselt: keel upgrade --all --dry-run, sonra proje proje · eklendi 2026-12-31
 
 ## Değerlendirilecek
 
 <!-- arada söylenenler: zamanı gelince sıraya al ya da gerekçeyle bırak -->
+- [?] Q-128 keel update sonrasi eski surumle bagli proje varsa keel upgrade --all oner; attached gecisi tasinan CONTEXT.md'ye verilen baglantilari kirik birakiyor · eklendi 2026-12-31
 
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-118 Fleet geneli keel upgrade: 31 workspace 0.59.1-0.62.0 -> 0.63.x; hook'lar wscript'e gecer, payload senkronu · eklendi 2026-12-31 · bitti 2026-12-31 · not: 16 temiz proje 0.63.1; 15 proje kirli agac, acik oturum ya da bozuk git kaydi nedeniyle atlandi
 - [x] Q-126 Notlar, dersler ve acik sorular tek tek dogrulansin; karar ve kapi sistemlerinin her biri gercek projede kirmizi/yesil denensin · eklendi 2026-12-31 · bitti 2026-12-31 · not: 40 kapi durumu denendi; ajan onayi acigi kapandi; notlar ve sorular guncel
 - [x] Q-125 Test paketi yavas (Windows ~40 dk, Docker 7-10 dk): en yavas dosyalari olc, kapsam dusmeden hizlandir · eklendi 2026-12-31 · bitti 2026-12-31 · not: Docker 508 -> 364 sn; git surecleri azaldi, kurulum dosya basina bir
 - [x] Q-124 Taninmayan secenek cogu komutta sessizce yutuluyor (heartbeat --scope ve checkpoint -m bu yuzden fark edilmedi): uyari mi, durdurma mi karari · eklendi 2026-12-31 · bitti 2026-12-31 · not: help guvenli, yutulan secenek kalmadi (ADR 0055)
