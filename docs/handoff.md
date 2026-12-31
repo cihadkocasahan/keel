@@ -3,7 +3,7 @@
 
 - **Date:** 2026-12-31
 - **Last work:** docs(context): refresh state and handoff, archive finished work list
-- **State:** `v0.63.1` released; Q-118..Q-126 on `develop` and `master` without a tag; Q-128 and Q-129 only on local `develop`, not pushed or installed.
+- **State:** `v0.64.0` (SPR-024): Q-118..Q-129.
 ## 1. Done
 <!-- @id:DONE @required:true -->
 - 2026-12-29 — docs(skills): "Dış kaynaklar" section in skills/README.md (agentskills.io spec + skill-creation guides, agent-plugins.org, community repos, local scout); skill-uretici sources pointer; commit ee8c19d on develop, pushed

@@ -108,7 +108,7 @@
 - **Sonuç:** hook bilinen kurulum klasörlerine bakar; upgrade eski hook'u yeniler
 - **Kanıt:** tests/harness.test.mjs Q-129; PATH'siz gerçek commit denemesi
 
-## T-20261231-17 · açık
+## T-20261231-17 · bitti
 
 - **Tarih:** 2026-12-31
 - **Söylenen:** git testinden geçecekse gönder kur yenile merge et sürüm çık ne gerekirse yap
@@ -118,3 +118,5 @@
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** claude-code
 - **Sohbet:** ec210301 · 2026-12-31 17:14
+- **Sonuç:** v0.64.0 hazırlandı; bağımsız incelemenin bulguları düzeltildi; gönderim, etiket ve kurulum sprint kapanışında
+- **Kanıt:** docs/sprint-024.md; tests/harness.test.mjs
