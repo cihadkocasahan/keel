@@ -1204,7 +1204,7 @@
       "id": "Q-128",
       "type": "queue",
       "title": "keel update sonrasi eski surumle bagli proje varsa keel upgrade --all oner; attached gecisi tasinan CONTEXT.md'ye verilen baglantilari kirik birakiyor",
-      "status": "later",
+      "status": "active",
       "path": ".agents/queue.md"
     },
     {

@@ -8,6 +8,7 @@
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
+- [P1] Q-128 keel update sonrasi eski surumle bagli proje varsa keel upgrade --all oner; attached gecisi tasinan CONTEXT.md'ye verilen baglantilari kirik birakiyor · eklendi 2026-12-31 · başladı 2026-12-31
 
 ## Sırada
 
@@ -17,7 +18,6 @@
 ## Değerlendirilecek
 
 <!-- arada söylenenler: zamanı gelince sıraya al ya da gerekçeyle bırak -->
-- [?] Q-128 keel update sonrasi eski surumle bagli proje varsa keel upgrade --all oner; attached gecisi tasinan CONTEXT.md'ye verilen baglantilari kirik birakiyor · eklendi 2026-12-31
 
 ## Bitti
 

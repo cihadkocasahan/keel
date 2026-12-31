@@ -301,3 +301,45 @@ describe('bağlı projede upgrade (Q-118)', () => {
     assert.equal(adopt.status, 2); assert.match(adopt.stderr, /keel upgrade/);
   });
 });
+
+describe('attached projede CONTEXT.md bağlantıları (Q-128)', () => {
+  const read = (f) => readFileSync(f, 'utf8');
+  const git = (proj, ...a) => spawnSync('git', ['-C', proj, ...a], { encoding: 'utf8' });
+  const commit = (proj) => { git(proj, 'add', '-A'); git(proj, 'commit', '--no-verify', '-qm', 'x'); };
+  const README = '# Demo\r\n[CONTEXT.md](CONTEXT.md) · [dış](https://example.com/CONTEXT.md) · [alt](sub/CONTEXT.md)\r\n';
+  const SPEC = '- [PRD](../CONTEXT.md#now)\n';
+  const fill = (proj) => {
+    mkdirSync(path.join(proj, 'docs')); mkdirSync(path.join(proj, 'sub'));
+    writeFileSync(path.join(proj, 'README.md'), README); writeFileSync(path.join(proj, 'docs/spec.md'), SPEC);
+    writeFileSync(path.join(proj, 'sub/CONTEXT.md'), '# Alt\n');
+  };
+  const checkFixed = (proj) => {
+    assert.equal(read(path.join(proj, 'README.md')), README.replace('[CONTEXT.md](CONTEXT.md)', '`CONTEXT.md`'));
+    assert.equal(read(path.join(proj, 'docs/spec.md')), '- PRD (`CONTEXT.md`)\n');
+  };
+
+  it('thin→attached geçişi bağlantıyı düz metne çevirir; state kopyası özgün kalır', () => {
+    const proj = path.join(tmpRoot, 'links-move'); initGitRepo(proj);
+    assert.equal(runKeel(['attach', proj]).status, 0); fill(proj); commit(proj);
+    const dry = JSON.parse(runKeel(['attach', proj, '--mode', 'attached', '--dry-run', '--json']).stdout);
+    assert.equal(dry.unlinked.links, 2); assert.equal(read(path.join(proj, 'README.md')), README);
+    const r = runKeel(['attach', proj, '--mode', 'attached', '--json']);
+    assert.equal(r.status, 0, r.stderr);
+    const info = JSON.parse(r.stdout);
+    assert.deepEqual(info.unlinked, { links: 2, files: ['README.md', 'docs/spec.md'] });
+    checkFixed(proj); assert.equal(read(path.join(info.stateRoot, 'docs/spec.md')), SPEC);
+  });
+
+  it('önceden kırılmış bağlantı: upgrade bildirir, yalnız --fix-links ve temiz ağaçta yazar', () => {
+    const proj = path.join(tmpRoot, 'links-old'); initGitRepo(proj); fill(proj); commit(proj);
+    assert.equal(runKeel(['attach', proj, '--mode', 'attached', '--no-hooks']).status, 0);
+    assert.match(runKeel(['upgrade', proj]).stdout, /2 CONTEXT\.md bağlantısı kırık[\s\S]*--fix-links/);
+    assert.equal(runKeel(['upgrade', proj, '--fix-links', '--dry-run']).status, 0);
+    assert.equal(read(path.join(proj, 'README.md')), README);
+    writeFileSync(path.join(proj, 'yarim.txt'), 'x\n');
+    assert.match(runKeel(['upgrade', proj, '--fix-links']).stdout, /kirli/); assert.equal(read(path.join(proj, 'README.md')), README);
+    rmSync(path.join(proj, 'yarim.txt'));
+    assert.match(runKeel(['upgrade', proj, '--fix-links']).stdout, /onarıldı/); checkFixed(proj);
+    assert.doesNotMatch(runKeel(['upgrade', proj]).stdout, /bağlantı\]/);
+  });
+});

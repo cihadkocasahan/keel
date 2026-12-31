@@ -620,6 +620,44 @@ function migrateLegacyProject(projectRoot, stateRoot, { mode, dryRun }) {
   return report;
 }
 
+// ── attached projede CONTEXT.md repoda yaşamaz: ona giden bağlantı düz metne çevrilir (Q-128) ──
+// `[CONTEXT.md](CONTEXT.md)` → `CONTEXT.md`; `[PRD](../../CONTEXT.md)` → PRD (`CONTEXT.md`).
+// Yalnız kökteki dosyaya çözülen bağlantı değişir; alt projenin kendi CONTEXT.md'sine dokunulmaz.
+function projectMarkdown(root) {
+  const r = spawnSync('git', ['-C', root, 'ls-files', '-z', '-co', '--exclude-standard', '--', '*.md'], { encoding: 'utf8', windowsHide: true });
+  if (r.status === 0) return [...new Set(r.stdout.split('\0').filter(Boolean))].map((f) => path.join(root, f));
+  return readdirSync(root, { recursive: true }).map(String)
+    .filter((f) => /\.md$/i.test(f) && !/(^|[\\/])(node_modules|\.git)[\\/]/.test(f)).map((f) => path.join(root, f));
+}
+
+export function unlinkContext(root, { dryRun = false } = {}) {
+  const target = normPath(path.join(root, 'CONTEXT.md')), files = [];
+  let links = 0;
+  for (const f of projectMarkdown(root)) {
+    if (!existsSync(f)) continue;
+    const raw = readFileSync(f, 'utf8');
+    if (raw.includes('\uFFFD')) continue; // UTF-8 değil: yeniden yazmak metni bozar
+    let n = 0;
+    const next = raw.replace(/(?<!!)\[([^\]]*)\]\(([^)\s]+)\)/g, (all, text, href) => {
+      const file = href.split('#')[0];
+      if (!/CONTEXT\.md$/i.test(file) || /^[a-z][a-z+.-]+:/i.test(file) || normPath(path.resolve(path.dirname(f), file)) !== target) return all;
+      n++;
+      const label = text.trim();
+      return !label || label.replace(/`/g, '') === 'CONTEXT.md' ? '`CONTEXT.md`' : `${label} (\`CONTEXT.md\`)`;
+    });
+    if (!n) continue;
+    links += n;
+    files.push(path.relative(root, f).replace(/\\/g, '/'));
+    if (!dryRun) writeAtomic(f, next);
+  }
+  return { links, files };
+}
+
+// Kurulu Keel'den eski sürümle bağlı projeler (`keel update` ve `keel workspaces` hatırlatır).
+export const behindWorkspaces = (version, env = process.env) =>
+  listWorkspaces({ env }).filter((w) => w.exists && w.keelVersion && versionNewer(version, w.keelVersion));
+export const UPGRADE_HINT = 'keel upgrade --all --dry-run, sonra --dry-run olmadan';
+
 // ── attach ──
 export function attachProject({
   target = process.cwd(),
@@ -735,6 +773,7 @@ export function attachProject({
 
   const written = [];
   const removed = [];
+  let unlinked = { links: 0, files: [] };
   if (!dryRun) {
     mkdirSync(path.join(stateRoot, '.agents'), { recursive: true });
     mkdirSync(path.join(stateRoot, '.agentwork'), { recursive: true });
@@ -815,8 +854,11 @@ export function attachProject({
           removed.push('AGENTS.md (keel bloğu)');
         }
         removed.push(...removeAgentKeelHooks(root));
+        // En son: docs/ özgün bağlantılarıyla state'e kopyalandı, orada CONTEXT.md yanındadır.
+        if (removed.includes('CONTEXT.md')) unlinked = unlinkContext(root);
       } else {
         removed.push(KEEL_MANIFEST, 'AGENTS.md (keel bloğu)', 'ajan hook kayıtları');
+        if (existsSync(path.join(root, 'CONTEXT.md'))) unlinked = unlinkContext(root, { dryRun: true });
       }
     }
   }
@@ -842,7 +884,7 @@ export function attachProject({
     ? { installed: [], skipped: [resolvedVcs === 'none' ? 'vcs=none' : '--no-hooks'] }
     : installThinHooks(root, { strict: strictHooks, dryRun });
 
-  return { id, name: resolvedName, mode, vcs: resolvedVcs, pack: packMeta?.id || '', packRoot, projectRoot: root, stateRoot, keelVersion: keelVer, written, removed, hooks, migration, transitionedFrom: transitioning ? currentMode : '', dryRun };
+  return { id, name: resolvedName, mode, vcs: resolvedVcs, pack: packMeta?.id || '', packRoot, projectRoot: root, stateRoot, keelVersion: keelVer, written, removed, unlinked, hooks, migration, transitionedFrom: transitioning ? currentMode : '', dryRun };
 }
 
 // ── detach ──
@@ -930,6 +972,7 @@ export async function runAttachCli(o) {
     if (res.written.length) console.log(`  Yazılan (proje): ${res.written.join(', ')}`);
     else console.log('  Yazılan (proje): yok (sıfır-iz)');
     if (res.removed?.length) console.log(`  Temizlenen (proje): ${res.removed.join(', ')}`);
+    if (res.unlinked.links) console.log(`  Bağlantı: CONTEXT.md'ye giden ${res.unlinked.links} bağlantı düz metne çevrildi: ${res.unlinked.files.join(', ')}`);
     if (res.hooks.installed.length) console.log(`  Hooks : ${res.hooks.installed.join(', ')}`);
     if (res.migration) {
       console.log(`  Göç   : ${res.migration.movedState.length} state taşındı, ${res.migration.removedVendor.length} motor dosyası temizlendi, ${res.migration.backedUpModified.length} değiştirilmiş dosya yedeklendi`);
@@ -966,18 +1009,34 @@ export async function upgradeManaged(target, { dryRun = false, allowDirty = fals
   return { ...out, state: dryRun ? 'planned' : 'upgraded', written: res.written, hooks: res.hooks.installed, backupDir };
 }
 
-export async function runUpgradeManagedCli({ target = '', all = false, dryRun = false, allowDirty = false, asJson = false, log = console.log, env = process.env } = {}) {
+// Önceki attached geçişlerinde kırılan bağlantılar. Repo dosyasına yazdığı için yalnız --fix-links ile yazar.
+function contextLinks(row, { fix, dryRun, allowDirty }) {
+  if (row.mode !== 'attached' || existsSync(path.join(row.projectRoot, 'CONTEXT.md'))) return row;
+  const found = unlinkContext(row.projectRoot, { dryRun: true });
+  if (!found.links) return row;
+  const base = { ...row, brokenLinks: found.links, linkFiles: found.files };
+  if (!fix || dryRun) return { ...base, links: 'found' };
+  if (gitTop(row.projectRoot) && gitDirty(row.projectRoot) && !allowDirty) return { ...base, links: 'dirty' };
+  unlinkContext(row.projectRoot);
+  return { ...base, links: 'fixed' };
+}
+
+export async function runUpgradeManagedCli({ target = '', all = false, dryRun = false, allowDirty = false, fixLinks = false, asJson = false, log = console.log, env = process.env } = {}) {
   const list = all ? listWorkspaces({ env }) : [{ projectRoot: target, name: target, exists: true }];
   const rows = [];
   for (const w of list) {
     if (!w.exists) { rows.push({ name: w.name, projectRoot: w.projectRoot, state: 'skipped', why: 'klasör yok; kaydı kaldırmak için keel detach' }); continue; }
-    try { rows.push(await upgradeManaged(w.projectRoot, { dryRun, allowDirty, env }) ?? { name: w.name, projectRoot: w.projectRoot, state: 'skipped', why: 'bağlı proje değil' }); }
+    try { rows.push(contextLinks(await upgradeManaged(w.projectRoot, { dryRun, allowDirty, env }) ?? { name: w.name, projectRoot: w.projectRoot, state: 'skipped', why: 'bağlı proje değil' }, { fix: fixLinks, dryRun, allowDirty })); }
     catch (e) { rows.push({ name: w.name, projectRoot: w.projectRoot, state: 'failed', why: e.message }); }
   }
   if (asJson) log(JSON.stringify(rows, null, 2));
   else {
     const label = { current: 'güncel', planned: 'yükseltilecek', upgraded: 'yükseltildi', skipped: 'atlandı', failed: 'HATA' };
     for (const r of rows) log(`  [${label[r.state]}] ${r.name}${r.mode ? ` (${r.mode})` : ''}${r.from ? ` ${r.from}${r.from === r.to ? '' : ` → ${r.to}`}` : ''}${r.written?.length ? ` · yazılan: ${r.written.join(', ')}` : ''}${r.why ? ` — ${r.why}` : ''}`);
+    const linkNote = { found: 'kırık', fixed: 'onarıldı', dirty: 'kırık; çalışma ağacı kirli, önce commit at' };
+    for (const r of rows.filter((x) => x.links)) log(`  [bağlantı] ${r.name}: ${r.brokenLinks} CONTEXT.md bağlantısı ${linkNote[r.links]} — ${r.linkFiles.join(', ')}`);
+    if (rows.some((r) => r.links === 'found')) log(`  onarmak için: keel upgrade ${all ? '--all' : '<proje>'} --fix-links`);
+    if (rows.some((r) => r.links === 'fixed')) log('  onarılan dosyaları projede commit et');
     const n = (s) => rows.filter((r) => r.state === s).length;
     log(`upgrade: ${Object.entries(label).filter(([s]) => n(s)).map(([s, ad]) => `${n(s)} ${ad.toLowerCase()}`).join(', ') || 'bağlı proje yok'}`);
     if (rows.some((r) => r.mode === 'thin' && r.state === 'upgraded')) log('  thin projede değişen dosyaları commit et: AGENTS.md, keel.json, hook ayarları');
@@ -1017,14 +1076,13 @@ export function runWorkspacesCli(o) {
   }
   console.log(`Bağlı workspace'ler (${list.length}) — state: ${workspacesDir()}`);
   const engine = keelVersionAt(ENGINE_ROOT) || '0.0.0';
-  let behind = 0;
+  const behind = behindWorkspaces(engine).length;
   for (const w of list) {
     const flag = w.exists ? 'OK' : 'EKSİK';
     const old = w.exists && w.keelVersion && versionNewer(engine, w.keelVersion) ? ` · ${w.keelVersion} → ${engine}` : '';
-    if (old) behind++;
     console.log(`  [${w.mode.padEnd(8)}] ${w.name} (${w.id}) · ${flag}${old} · ${w.projectRoot}`);
   }
-  if (behind) console.log(`  ${behind} proje eski sürümle bağlı: keel upgrade --all --dry-run, sonra --dry-run olmadan`);
+  if (behind) console.log(`  ${behind} proje eski sürümle bağlı: ${UPGRADE_HINT}`);
   return 0;
 }
 

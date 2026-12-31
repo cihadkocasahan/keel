@@ -81,3 +81,14 @@
 - **Sohbet:** ec210301 · 2026-12-31 10:53
 - **Sonuç:** keel upgrade bagli projede ve --all ile calisir; 16 proje yukseldi, 15 atlandi
 - **Kanıt:** tests/harness.test.mjs; upgrade --all --dry-run: 16 guncel, 15 bekliyor
+
+## T-20261231-15 · açık
+
+- **Tarih:** 2026-12-31
+- **Söylenen:** Küçük eksikleri düzelt: güncelleme sonrası hatırlatma ve kırılan CONTEXT.md bağlantıları
+- **Anlaşılan:** keel update eski sürümle bağlı projeleri bildirir; attached geçişi CONTEXT.md bağlantılarını düz metne çevirir; önceden kırılanlar upgrade --fix-links ile onarılır
+- **Plan:** update.mjs, harness.mjs, test, belge; sonra temiz bağlı projelerde onarım
+- **Bitti ölçütü:** testler geçer, Süzek verify temiz
+- **Mod:** tek ajan — tek kapsam
+- **Ajan:** claude-code
+- **Sohbet:** ec210301 · 2026-12-31 16:25

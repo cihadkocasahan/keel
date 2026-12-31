@@ -5,6 +5,8 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Özellik — `keel update` eski kalan projeleri söyler (Q-128, T-20261231-15):** kurulumdan sonra eski sürümle bağlı projeleri adıyla yazar ve `keel upgrade --all` önerir. Önceden "ek işlem gerekmez" diyordu ve kurulan sürüm yerine bulunulan projenin sürümünü okuyordu.
+- **Düzeltme — attached projede kırık `CONTEXT.md` bağlantısı (Q-128):** `CONTEXT.md` depodan taşınınca ona giden bağlantılar düz metne çevrilir. Önceden kırılanları `keel upgrade` gösterir, `--fix-links` onarır.
 - **Düzeltme — ara sıra düşen testler (Q-118):** Git'in commit sonrası arka plan bakımı, kopyalanan deneme projesinin kilit dosyasını silip testi düşürüyordu; testlerde bakım kapalı.
 - **Özellik — `keel upgrade` bağlı projelerde çalışır (Q-118, T-20261231-14):** thin/attached projede sürüm kaydını, `AGENTS.md` bloğunu ve hook'ları yeniler; `--all` bütün bağlı projeleri tarar, kirli ağaçlı thin projeyi atlar. Önceden "kilitsiz proje, `adopt` et" diyordu. `keel workspaces` eski sürümle bağlı projeleri gösterir.
 - **Düzeltme — yeniden bağlama kipi değiştirmez (Q-118):** `keel attach` bağlı projede `--mode` verilmezse kipi ve Domain Pack'i korur; attached proje sessizce thin olmaz.

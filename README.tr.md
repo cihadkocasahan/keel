@@ -323,6 +323,7 @@ keel pack init "<Ad>" --domain <alan> --vcs none     # sektöre / işletmeye öz
 keel attach <eski-proje> --migrate --dry-run         # eski lite/full projeden kayıpsız geçiş önizlemesi
 keel workspaces                                      # makinedeki tüm bağlı workspace'leri listele
 keel upgrade --all --dry-run                         # Keel güncellenince bağlı projelerin önizlemesi; sonra --dry-run olmadan
+keel upgrade <proje> --fix-links                      # attached: taşınan CONTEXT.md'ye giden kırık bağlantıyı düz metne çevirir
 ```
 
 Format veya yeni PC için komple ya da proje bazlı yedekleme:
