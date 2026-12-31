@@ -2,11 +2,10 @@
 # Handoff — Keel
 
 - **Date:** 2026-12-31
-- **Last work:** docs(context): refresh state and handoff, archive finished work list
+- **Last work:** [milestone sprint-024] chore: close sprint 024
 - **State:** `v0.64.0` (SPR-024): Q-118..Q-129; installed locally and checked in 16 linked projects.
 ## 1. Done
 <!-- @id:DONE @required:true -->
-- 2026-12-29 — docs(skills): "Dış kaynaklar" section in skills/README.md (agentskills.io spec + skill-creation guides, agent-plugins.org, community repos, local scout); skill-uretici sources pointer; commit ee8c19d on develop, pushed
 - 2026-12-31 — docs(context): archive stale now-bullets to handoffs (Q-113, T-20261231-05)
 - 2026-12-31 — [milestone sprint-023] chore: close sprint 023
 - 2026-12-31 — fix(hooks): windowless wscript+keel-hidden.js launcher, no Python needed (Q-116)
@@ -14,6 +13,7 @@
 - 2026-12-31 — chore(instructions): close T-20261231-11 (gate fixes)
 - 2026-12-31 — chore(queue): close Q-120 doc and code audit
 - 2026-12-31 — docs(context): refresh state and handoff, archive finished work list
+- 2026-12-31 — [milestone sprint-024] chore: close sprint 024
 <!-- @end -->
 ## 2. Work in progress
 <!-- @id:WIP @required:true -->
