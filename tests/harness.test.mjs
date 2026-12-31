@@ -343,3 +343,19 @@ describe('attached projede CONTEXT.md bağlantıları (Q-128)', () => {
     assert.doesNotMatch(runKeel(['upgrade', proj]).stdout, /bağlantı\]/);
   });
 });
+
+describe('bağlı projede dizin ve bellek notu (Q-128)', () => {
+  it('INDEX sürümü ve komutu künyeden gelir; bellek notu motora değil state klasörüne yazılır', () => {
+    const proj = path.join(tmpRoot, 'state-notes'); initGitRepo(proj);
+    const info = JSON.parse(runKeel(['attach', proj, '--mode', 'attached', '--no-hooks', '--json']).stdout);
+    const out = path.join(tmpRoot, 'index-out.md');
+    assert.equal(runKeel(['index', '--out', out], { cwd: proj }).status, 0);
+    assert.ok(readFileSync(out, 'utf8').includes(`\`keel index\` · Sürüm \`${info.keelVersion}\``));
+
+    runKeel(['open', '--task', 'not'], { cwd: proj });
+    writeFileSync(path.join(proj, 'README.md'), '# Demo 2\n');
+    const c = runKeel(['checkpoint', '-m', 'docs: note', '--files', 'README.md', '--trivial', 'deneme'], { cwd: proj });
+    assert.equal(c.status, 0, c.stdout + c.stderr);
+    assert.match(readFileSync(path.join(info.stateRoot, '.agentwork/memory/notes.jsonl'), 'utf8'), /docs: note/);
+  });
+});

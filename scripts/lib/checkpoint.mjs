@@ -558,7 +558,10 @@ export async function checkpoint(keelRoot, o, log = console.log) {
 
   // Bellek notu: her kökte yerel (.agentwork/memory, git dışı), mem0 bulunursa oraya da (memory-sink.mjs).
   const { memorySink } = await import('./memory-sink.mjs');
-  await memorySink(keelRoot, { message, project: path.basename(target), sha, next: nextText });
+  // Bağlı projede motor klasörüne değil projenin state'ine: motor klasörü her güncellemede silinir.
+  const { isManagedMode, resolveWorkspace } = await import('./harness.mjs');
+  const ws = resolveWorkspace(target);
+  await memorySink(isManagedMode(ws.mode) ? ws.stateRoot : keelRoot, { message, project: path.basename(target), sha, next: nextText });
   return 0;
 }
 

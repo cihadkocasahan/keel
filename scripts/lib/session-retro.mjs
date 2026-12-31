@@ -6,6 +6,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { docCheck } from './doc-check.mjs';
+import { stateFileFor } from './harness.mjs';
 import { readSessions, sessionFiles } from './session.mjs';
 import { hasTool, isoLocal, readText, today } from './util.mjs';
 import { formatFinding, verify } from './verify.mjs';
@@ -22,7 +23,7 @@ const roundEven = (x) => { const f = Math.floor(x), d = x - f; return d > 0.5 ? 
 
 export function sessionRetro(root, { last = 50, staleHours = 4, runChecks = false, writeReport = false } = {}) {
   const logFile = sessionFiles(root).log;
-  const notesFile = path.join(root, '.agentwork/memory/notes.jsonl');
+  const notesFile = stateFileFor(root, '.agentwork/memory/notes.jsonl');
 
   // 1) Oturum kayıtları: sessions.json + sessions.jsonl son N satır, kimliğe göre en güncel kayıt.
   const byId = new Map();

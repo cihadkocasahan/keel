@@ -82,7 +82,7 @@
 - **Sonuç:** keel upgrade bagli projede ve --all ile calisir; 16 proje yukseldi, 15 atlandi
 - **Kanıt:** tests/harness.test.mjs; upgrade --all --dry-run: 16 guncel, 15 bekliyor
 
-## T-20261231-15 · açık
+## T-20261231-15 · bitti
 
 - **Tarih:** 2026-12-31
 - **Söylenen:** Küçük eksikleri düzelt: güncelleme sonrası hatırlatma ve kırılan CONTEXT.md bağlantıları
@@ -92,3 +92,5 @@
 - **Mod:** tek ajan — tek kapsam
 - **Ajan:** claude-code
 - **Sohbet:** ec210301 · 2026-12-31 16:25
+- **Sonuç:** update hatırlatması, geçişte ve --fix-links ile bağlantı onarımı, dizin sürümü ve bellek notu yeri; dört projede uygulandı
+- **Kanıt:** tests/harness.test.mjs, tests/update.test.mjs; Süzek verify 0 FAIL

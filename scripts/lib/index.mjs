@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { isManagedMode, resolveWorkspace } from './harness.mjs';
 
 const readText = (p) => readFileSync(p, 'utf8').replace(/^﻿/, '');
 const isDir = (p) => { try { return statSync(p).isDirectory(); } catch { return false; } };
@@ -73,10 +74,15 @@ function keelCommands(cli) {
   return out.sort((a, b) => byName(a.name, b.name));
 }
 
+const managedOf = (root) => { const ws = resolveWorkspace(root); return isManagedMode(ws.mode) ? ws : null; };
+// Dizinin kendi yenileme komutu: bağlı projede kurulu `keel`, üretilen projede .agents/bin, Keel deposunda scripts.
+const cliOf = (root) => existsSync(path.join(root, '.agents/bin/keel.mjs')) ? 'node .agents/bin/keel.mjs' : managedOf(root) ? 'keel' : 'node scripts/keel.mjs';
+
 export function buildIndex(root) {
   const rel = (full) => path.relative(root, full).split(path.sep).join('/');
   const versionFile = path.join(root, '.agents/VERSION');
-  const version = existsSync(versionFile) ? readText(versionFile).trim() : '0.0.0';
+  // Bağlı projede .agents/VERSION yoktur: sürüm künyededir (thin: keel.json, attached: state).
+  const version = existsSync(versionFile) ? readText(versionFile).trim() : String(managedOf(root)?.manifest?.keelVersion ?? '0.0.0').replace(/^\^/, '');
 
   const schemas = {};
   for (const f of files(path.join(root, '.agents/schemas'), /\.json$/i)) {
@@ -135,6 +141,7 @@ export function buildIndex(root) {
 
   // Komut klasörü: üretilen projede .agents/bin (ADR 0016), keel deposunda scripts.
   const bin = existsSync(path.join(root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts';
+  const cli = cliOf(root);
   // Komutlar tek girişten (keel.mjs) okunur: yardım metnindeki "  <komut>  <iş>" satırları. Aynı adlı .ps1
   // dosyaları yalnız Windows sarmalayıcısıdır, dizine ayrı satır olarak girmez (ADR 0020).
   const scripts = keelCommands(path.join(root, bin, 'keel.mjs'));
@@ -165,8 +172,8 @@ export function buildIndex(root) {
   const L = [];
   const add = (s = '') => L.push(s);
   add('# INDEX — ' + indexName); add();
-  add('> Otomatik üretildi: `node ' + bin + '/keel.mjs index` · Sürüm `' + version + '` · **elle düzenlenmez**.');
-  add('> Güncellik kapısı: `node ' + bin + '/keel.mjs index --check` (0 = güncel, 1 = bayat).'); add();
+  add('> Otomatik üretildi: `' + cli + ' index` · Sürüm `' + version + '` · **elle düzenlenmez**.');
+  add('> Güncellik kapısı: `' + cli + ' index --check` (0 = güncel, 1 = bayat).'); add();
   add('## 1. Nerede ne var'); add();
   add('| Aranan | Yer |'); add('|---|---|');
   for (const [a, b] of [['Ajan sözleşmesi', 'AGENTS.md'], ['Canlı durum / açık iş', 'CONTEXT.md'], ['Devir notu', 'docs/handoff.md'], ['Kararlar', 'docs/adr/'],
@@ -250,7 +257,7 @@ export function runIndexCli({ root, check = false, asJson = false, out = 'INDEX.
   const outPath = path.isAbsolute(out) ? out : path.join(root, out);
   if (check) {
     if (indexIsCurrent(root, outPath, markdown)) { console.log('INDEX: güncel'); return 0; }
-    console.log(`INDEX: BAYAT — \`node ${existsSync(path.join(root, '.agents/bin/keel.mjs')) ? '.agents/bin' : 'scripts'}/keel.mjs index\` çalıştır ve commit et.`);
+    console.log(`INDEX: BAYAT — \`${cliOf(root)} index\` çalıştır ve commit et.`);
     return 1;
   }
   writeFileSync(outPath, markdown);
