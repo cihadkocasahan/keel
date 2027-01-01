@@ -149,10 +149,5 @@
       "at": "2026-12-25",
       "not": "AGENTS.md R8 standart dali develop-master"
     }
-  },
-  "calisma": {
-    "mod": "orkestrator",
-    "by": "user",
-    "at": "2027-01-01"
   }
 }

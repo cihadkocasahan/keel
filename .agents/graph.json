@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 132,
+  "queueLastId": 133,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1239,6 +1239,13 @@
       "id": "Q-132",
       "type": "queue",
       "title": "Kalıcı çalışma tarzı: orkestratör modu (ADR 0056)",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-133",
+      "type": "queue",
+      "title": "workstyle auto modu: ajan iş bazında orkestratör kararı versin",
       "status": "done",
       "path": ".agents/queue.md"
     },
