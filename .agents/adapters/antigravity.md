@@ -20,7 +20,7 @@
 - **Alt ajan ve paralel yürütme:** Workspace düzeyi tanım `.agents/agents/<ad>.md` (frontmatter: `name`, `description`, `tools`, `subagent: true`, `mainAgent: false`). `keel.mjs agent new "<ad>" --runtime antigravity [--role <rol>]` üretir. Araç yoksa seri ilerle ve raporda yaz.
 - **Bağımsız inceleme:** Ayrı oturum/ajan; `implementer != reviewer`.
 - **Doğrulama Döngüsü (Loop):** `uygula → test/verify → düzelt`; 2 tekrar kilidi.
-- **Kısıt / Sınır:** derinlik en fazla 2.
+- **Kısıt / Sınır:** derinlik en fazla 3 (ana ajan → takım lideri/usta → çırak; çırak açmaz, ADR 0057).
 
 ## 4. Bilinen Ortam Tuzakları
 

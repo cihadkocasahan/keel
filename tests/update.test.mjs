@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterUpdateLines, installedVersionOf, pickLatestTag, resolveUpdatePlan } from '../scripts/lib/update.mjs';
+import { afterUpdateLines, installedVersionOf, pickLatestTag, resolveUpdatePlan, runUpdateCli } from '../scripts/lib/update.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const KEEL_ROOT = path.resolve(__dirname, '..');
@@ -29,13 +29,13 @@ describe('keel update', () => {
     });
     assert.equal(latest.mode, 'github');
     assert.equal(latest.ref, 'v0.58.0');
-    assert.equal(latest.source, 'github:cihadkocasahan/keel#v0.58.0');
+    assert.equal(latest.source, 'git+https://github.com/cihadkocasahan/keel.git#v0.58.0');
 
     const byTag = resolveUpdatePlan({ tag: 'v0.58.0' });
-    assert.equal(byTag.source, 'github:cihadkocasahan/keel#v0.58.0');
+    assert.equal(byTag.source, 'git+https://github.com/cihadkocasahan/keel.git#v0.58.0');
 
     const byBranch = resolveUpdatePlan({ branch: 'develop' });
-    assert.equal(byBranch.source, 'github:cihadkocasahan/keel#develop');
+    assert.equal(byBranch.source, 'git+https://github.com/cihadkocasahan/keel.git#develop');
 
     const local = resolveUpdatePlan({ local: KEEL_ROOT });
     assert.equal(local.mode, 'local');
@@ -58,5 +58,30 @@ describe('keel update', () => {
     assert.match(lines[0], /^1 proje .*: old$/); assert.match(lines[1], /keel upgrade --all --dry-run/);
     assert.match(afterUpdateLines('9.0.0', env)[0], /ek işlem gerekmez/);
     assert.match(afterUpdateLines('master', env)[0], /ek işlem gerekmez/);
+  });
+
+  it('retries a failed global install once before giving up (Q-131)', () => {
+    const installs = [];
+    const exec = (cmd, args) => {
+      if (typeof args === 'object' && args?.shell) return { status: 0, stdout: os.tmpdir() + '\n' }; // npm root -g
+      installs.push(args);
+      return { status: installs.length === 1 ? 1 : 0, stderr: installs.length === 1 ? 'baglanti hatasi' : '' };
+    };
+    const logs = [];
+    const origLog = console.log, origErr = console.error;
+    console.log = (...a) => logs.push(a.join(' ')); console.error = (...a) => logs.push(a.join(' '));
+    try {
+      assert.equal(runUpdateCli({ tag: 'v9.9.9', exec, json: true }), 0);
+      assert.equal(installs.length, 2, 'ilk hata sonrasi bir kez daha denemeli');
+      assert.deepEqual(installs[0], ['install', '-g', 'git+https://github.com/cihadkocasahan/keel.git#v9.9.9']);
+    } finally { console.log = origLog; console.error = origErr; }
+
+    installs.length = 0;
+    const alwaysFail = (cmd, args) => (typeof args === 'object' && args?.shell ? { status: 0, stdout: os.tmpdir() } : (installs.push(args), { status: 1, stderr: 'x' }));
+    console.log = () => {}; console.error = () => {};
+    try {
+      assert.equal(runUpdateCli({ tag: 'v9.9.9', exec: alwaysFail, json: true }), 1);
+      assert.equal(installs.length, 2, 'iki denemeden sonra durmalı');
+    } finally { console.log = origLog; console.error = origErr; }
   });
 });

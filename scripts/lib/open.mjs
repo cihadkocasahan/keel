@@ -26,6 +26,7 @@ import { formatUnreleased, unreleased } from './release.mjs';
 import { formatTalimatSummary, talimatSummary } from './instruction.mjs';
 import { committerStatus, foreignIdentity, formatStatus, machineCommitter } from './committer.mjs';
 import { decideMode } from './modplan.mjs';
+import { workstyleOf } from './workstyle.mjs';
 import { recentEntries } from './decision.mjs';
 import { kesifIfStale } from './repo-scan.mjs';
 import { pendingSuggestions } from './capabilities.mjs';
@@ -224,6 +225,7 @@ export function open(rootArg, { task = '', env = process.env, home } = {}) {
     briefMissing: thinBrief,
     queue: qs,
     modeDecide,
+    workstyle: workstyleOf(card),
     links: (() => { try { return activeLinks(root); } catch { return null; } })(),
     talimat: talimatSummary(root),
     sohbet: latestSummary(root),
@@ -308,6 +310,10 @@ export function formatOpen(r) {
       ? `tek ajan — öneri subagent ama ${d.reason} (parçalar: ${d.parts.join(' | ')})`
       : `tek ajan${d.reason ? ` — ${d.reason}` : ''}`;
   lines.push(`Stack: ${r.stack || '[?]'} / Skill: ${skill} / Ekip: ${team} / Mod: ${modText}; Review/Release → ekip + bağımsız inceleme / Eksik: ${eksik.length ? eksik.join('; ') : 'yok'}`);
+  const ws = r.workstyle?.mod;
+  if (ws === 'orkestrator') lines.push('Çalışma: orkestratör — kalıcı tercih (ADR 0056); protokol .agents/workflows/orchestration.md §1b — bağımsız işler alt ajana, plan/doğrulama/sentez burada, ara sözler triage; değiştir: keel workstyle --set tek-ajan|auto');
+  else if (ws === 'auto') lines.push('Çalışma: otomatik — ajan orkestratör ölçütlerini (orchestration.md §1b) her işte değerlendirip karar verir; sabitlemek: keel workstyle --set tek-ajan|orkestrator');
+  else if (ws === 'tek-ajan') lines.push('Çalışma: tek ajan — orkestratör protokolü kapalı; açmak: keel workstyle --set orkestrator|auto');
   if (r.lock) {
     const l = r.lock;
     lines.push('Keel kilidi: ' + (l.state === 'none' ? `yok (${LOCK_PATH}) — eski düzen; node <keel>/scripts/keel.mjs upgrade <proje> --dry-run (kilitsizse adopt yapar)`

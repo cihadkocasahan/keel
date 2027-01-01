@@ -21,7 +21,7 @@
 - **Alt ajan ve paralel yürütme:** Proje düzeyi tanım `.devin/agents/<ad>.md` (Markdown + YAML frontmatter: `name`, `description`, `allowed-tools`, `max-nesting`; deneysel biçim). `keel.mjs agent new "<ad>" --runtime devin [--role <rol>]` üretir; rol sözleşmesi `.agents/roles/<rol>.md`'den enjekte edilir. Araç yoksa seri ilerle ve raporda "alt ajan yok, seri" yaz.
 - **Bağımsız inceleme:** Ayrı oturum/ajan; `implementer != reviewer`.
 - **Doğrulama Döngüsü (Loop):** `uygula → test/verify → düzelt`; 2 tekrar kilidi.
-- **Kısıt / Sınır:** derinlik en fazla 2.
+- **Kısıt / Sınır:** derinlik en fazla 3 (ana ajan → takım lideri/usta → çırak; çırak açmaz, ADR 0057).
 
 ## 4. Bilinen Ortam Tuzakları
 

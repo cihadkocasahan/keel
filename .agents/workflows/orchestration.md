@@ -21,7 +21,7 @@ Kodlamaya veya doküman yazmaya geçmeden `keel session open` çalıştır: 1–
 | Durum | Zorunlu Mod | Kural |
 |---|---|---|
 | Tek dosya / küçük düzeltme | **Tek Ajan** | Doğrudan uygula, doğrula, bitir. |
-| 2+ bağımsız modül, paralel araştırma veya farklı uzmanlık | **Subagent / Swarm** | `open`'un `Mod:` kararı `subagent` önerdiyse ve araç kaydı "var" ise bağımsız işleri paralel yürüt. Derinlik en fazla **2** (`ana ajan → alt ajan`, ADR 0012). |
+| 2+ bağımsız modül, paralel araştırma veya farklı uzmanlık | **Subagent / Swarm** | `open`'un `Mod:` kararı `subagent` önerdiyse ve araç kaydı "var" ise bağımsız işleri paralel yürüt. Derinlik en fazla **3** (`ana ajan → takım lideri/usta → çırak`, ADR 0057; çırak açmaz). |
 | İş `Review`/`Release` aşamasında (birleştirme, sürüm, teslim) ve `.agents/project-workflow.json` bu aşamada `independent-review` kapısı istiyor | **Ekip + Bağımsız İnceleme** | Projenin ekibi (`.agents/project-workflow.json` → `team`) uygulanır; `implementer != reviewer` şarttır. |
 | Derleme / test / `node scripts/keel.mjs verify` başarısız | **Sınırlı Doğrulama Döngüsü (Loop)** | `uygula → test/verify → düzelt` döngüsü yeşil olana kadar çalışır. |
 
@@ -37,10 +37,32 @@ Kodlamaya veya doküman yazmaya geçmeden `keel session open` çalıştır: 1–
 
 Rol dosyası yoksa `--role` verilmez; rol listesi `node scripts/keel.mjs agent new` hatasında ya da `.agents/roles/` dizininde görünür.
 
+## 1b. Çalışma tarzı: orkestratör (kalıcı tercih — ADR 0056)
+
+Künyede `calisma.mod` üç değer alır (`keel workstyle --set`; `open` raporundaki `Çalışma:` satırı gösterir):
+
+| Değer | Anlam |
+|---|---|
+| `auto` (varsayılan; alan yoksa) | **Ajan karar verir:** her iş/oturum başında aşağıdaki ölçütleri değerlendirir; orkestratör koşulları tutuyorsa §1b protokolünü o iş için uygular, tutmuyorsa tek ajan çalışır. Kararı `session start` kapsam notuna ya da iş kaydına tek satırla yazar. |
+| `orkestrator` | **Her zaman orkestratör:** tek kapsamlı işte de triage/kayıt disiplini sürer; alt ajan dağıtımı yine `Mod:` kararı + araç kaydına bağlıdır. |
+| `tek-ajan` | **Asla orkestratör:** protokol kapalı, iş doğrudan uygulanır. |
+
+`auto` karar ölçütleri — herhangi biri tutuyorsa orkestratör protokolü o iş için açılır:
+
+- aynı oturumda 2+ bağımsız iş/dilim var (paralel alt ajan gerektirebilir),
+- işler ard arda farklı domain'lerde geliyor ve kullanıcı araya söz söyleniyor (triage gerekir),
+- `keel queue`'da bekleyen birden çok iş var ve kullanıcı "hepsini hallet" dedi.
+
+Ölçütler tutmuyorsa (tek dosya, küçük düzeltme, net tek iş) tek ajan devam eder; karar yeniden her iş başında verilir, kalıcı değildir.
+
+- **Dağıtım:** bağımsız işler (keşif, betik, doğrulama, ayrı dosya kapsamları) paralel alt ajanlara verilir; orkestratör plan, sentez, kalıcı notlar (INDEX/RAPOR/mem0/devir) ve kullanıcı raporunu tutar.
+- **Ara sözler:** kullanıcının araya söylediği akışı bozmayan notlar `keel queue`'ya (P2) yazılır; kapsamı değiştiren ya da acil düzeltme istekleri anında ilgili işe uygulanır; hiçbiri sohbette kaybolmaz.
+- **Kota:** kota sınırlıysa P2 işler ertelenir, aktif P0/P1 temiz kapatılır.
+
 ## 2. Subagent, Swarm ve Oturum Takibi Kuralları
 
 1. **Oturum:** `node scripts/keel.mjs session list` ve `git status --short` ile başla. `node scripts/keel.mjs session start --agent "<ajan>" --scope "<dosya/dizin,...>"` ile kapsamı al. Aktif kapsam çakışırsa başka kapsam seç. Başka oturum aktifken açılan oturum kendi git worktree'sinde (`.agentwork/worktrees/<ad>`) ve dal stratejisinin iş dalından açılan kısa ömürlü dalda (`feature/<ad>`) çalışır; kayıt ana ağaçta tektir, kapılar yalnız o ağaçta koşar, iş bitince `session end --id <kimlik> --merge` iş dalına `--no-ff` birleştirir ve ağacı siler, çakışmada durur (ADR 0025). Tek oturumda ağaç açılmaz; `--isolate` zorlar, `--no-isolate` kapatır. Aktif oturum varken `sprint close` ve `align --normalize-branches` dal değiştirmez. Ayrı klonlar (bulut ajanları) için `session remote on`: kayıt uzaktaki `refs/Keel/sessions` başvurusunda karşılaştır-değiştir push ile paylaşılır, oturum dalı checkpoint'te uzağa gider, `end --merge` teslim eder, `session merge` iş dalının olduğu klonda birleştirir; Keel yalnız `feature/...` dalına ve kayıt başvurusuna push eder (ADR 0026). Dört saati geçen etkinlik kaydı inceleme için işaretlenir. İşin durduğunu doğruladıktan sonra `session release --id <kimlik>` kullan.
-2. **Derinlik sınırı (ADR 0012):** Alt ajan kendi alt ajanını açmaz. Daha büyük iş alt dilimlere bölünür.
+2. **Derinlik sınırı (ADR 0057, eskiden ADR 0012):** Derinlik en fazla **3**'tür: ana ajan → takım lideri/usta alt ajan → çırak. Çırak kendi alt ajanını açmaz. Seviye-3 yalnız yaprak mekanik işlere verilir (dar dosya kapsamı, tek adımlı doğrulama); planlama, sentez ve kabul kararı hiçbir alt ajana devredilmez. Her sıçramada altı alanlı devir sözleşmesi zorunludur; çırak çıktısı takım lideri üzerinden döner. `calisma.mod=tek-ajan` tercihinde derinlik 2'de kalır.
 3. **Seçici commit:** Oturum açıkken `node scripts/keel.mjs checkpoint --session-id <kimlik> --files src/a.rs,tests/a.rs --message "<İngilizce özet>"` kullan. Kapsamları ayır; paralel oturumun worktree'sini `session start` açar. İş büyürse kapsamı `session heartbeat --id <kimlik> --scope <yol,...>` ile genişlet. Oturum ağaçta tekse `CHANGELOG.md` ve `INDEX.md` kendi commit'ine girer (ADR 0054); ağaç paylaşılıyorsa `INDEX.md` aynı ağaçtaki son oturum kapanırken tazelenir; diğer ortak proje dosyalarını aktif oturumlar kapandıktan sonra bir sorumlu günceller.
 4. **Bağımsız inceleme ve proje kapanışı:** `Review` aşamasındaki inceleyen ve uygulayan ayrı ajanlardır. Aktif oturumlar kapandıktan sonra proje devrini güncelle. Milestone kapanışı `node scripts/keel.mjs checkpoint --all --milestone "<ad>" --message "<İngilizce özet>"` ile tekil arşiv üretir.
 5. **Kullanıcı tarzı ve öncelik hafızası (`.agents/user-profile.md`):** Sohbet bölündüğünde veya öncelik sıralanırken `.agents/user-profile.md` okunur; yeni bir kullanıcı tercihi, kırmızı çizgi veya ister geldiğinde güncellenir (ajanların ister atlamasını önler).

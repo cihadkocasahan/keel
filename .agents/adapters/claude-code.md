@@ -21,7 +21,7 @@
 - **Alt ajan ve paralel yürütme:** Oturumda sunulan alt ajan aracı (Agent) kullanılır; proje düzeyi tanım `.claude/agents/`. `keel.mjs agent new "<ad>" [--role <rol>]` üretir; rol sözleşmesi `.agents/roles/<rol>.md`'den enjekte edilir. Alt ajana hedef, okuyacağı dosyalar, yazabileceği yollar ve doğrulama komutu verilir (orchestration §2.9).
 - **Bağımsız inceleme:** İnceleyici ayrı alt ajan; `implementer != reviewer`. Bulguyu dosya + kanıtla bildirmesi istenir.
 - **Doğrulama Döngüsü (Loop):** `uygula → test/verify → düzelt`; aynı hata 2 kez birebir tekrarlanırsa dur, kanıtı yaz, tek soru sor.
-- **Kısıt / Sınır:** derinlik en fazla 2; alt ajan alt ajan açmaz. Alt ajan aracı yoksa seri ilerle ve raporda "alt ajan yok, seri" yaz.
+- **Kısıt / Sınır:** derinlik en fazla 3 (ana ajan → takım lideri/usta → çırak; çırak alt ajan açmaz, ADR 0057). Alt ajan aracı yoksa seri ilerle ve raporda "alt ajan yok, seri" yaz.
 
 ## 4. Bilinen Ortam Tuzakları
 

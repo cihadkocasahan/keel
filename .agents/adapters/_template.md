@@ -19,7 +19,7 @@
 - **Alt ajan ve paralel yürütme:** `<mevcut araç ve kapsam aktarımı>`
 - **Bağımsız inceleme:** `<inceleyiciye revizyon ve kabul ölçütlerini aktarma yolu>`
 - **Doğrulama Döngüsü (Loop):** `<örn. test + node scripts/keel.mjs verify yeşil olana kadar; 2 tekrar kilidi>`
-- **Kısıt / Sınır:** `<örn. derinlik max 2, implementer != reviewer>`
+- **Kısıt / Sınır:** `<örn. derinlik max 3 (çırak açmaz), implementer != reviewer>`
 
 ## 4. Bilinen Ortam Tuzakları
 
