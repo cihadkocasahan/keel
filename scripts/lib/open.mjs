@@ -310,7 +310,10 @@ export function formatOpen(r) {
       ? `tek ajan — öneri subagent ama ${d.reason} (parçalar: ${d.parts.join(' | ')})`
       : `tek ajan${d.reason ? ` — ${d.reason}` : ''}`;
   lines.push(`Stack: ${r.stack || '[?]'} / Skill: ${skill} / Ekip: ${team} / Mod: ${modText}; Review/Release → ekip + bağımsız inceleme / Eksik: ${eksik.length ? eksik.join('; ') : 'yok'}`);
-  if (r.workstyle?.mod === 'orkestrator') lines.push('Çalışma: orkestratör — kalıcı tercih (ADR 0056); protokol .agents/workflows/orchestration.md §1b — bağımsız işler alt ajana, plan/doğrulama/sentez burada, ara sözler triage; değiştir: keel workstyle --set tek-ajan|auto');
+  const ws = r.workstyle?.mod;
+  if (ws === 'orkestrator') lines.push('Çalışma: orkestratör — kalıcı tercih (ADR 0056); protokol .agents/workflows/orchestration.md §1b — bağımsız işler alt ajana, plan/doğrulama/sentez burada, ara sözler triage; değiştir: keel workstyle --set tek-ajan|auto');
+  else if (ws === 'auto') lines.push('Çalışma: otomatik — ajan orkestratör ölçütlerini (orchestration.md §1b) her işte değerlendirip karar verir; sabitlemek: keel workstyle --set tek-ajan|orkestrator');
+  else if (ws === 'tek-ajan') lines.push('Çalışma: tek ajan — orkestratör protokolü kapalı; açmak: keel workstyle --set orkestrator|auto');
   if (r.lock) {
     const l = r.lock;
     lines.push('Keel kilidi: ' + (l.state === 'none' ? `yok (${LOCK_PATH}) — eski düzen; node <keel>/scripts/keel.mjs upgrade <proje> --dry-run (kilitsizse adopt yapar)`

@@ -39,12 +39,25 @@ Rol dosyası yoksa `--role` verilmez; rol listesi `node scripts/keel.mjs agent n
 
 ## 1b. Çalışma tarzı: orkestratör (kalıcı tercih — ADR 0056)
 
-Künyede `calisma.mod: "orkestrator"` yazıyorsa (`keel workstyle --set orkestrator`; `open` raporundaki `Çalışma:` satırı gösterir) ajan orkestratör/team-lead konumunda çalışır. Bu `Mod:` kararından (modplan, iş bazlı) ayrı bir katmandır: tek kapsamlı işte de orkestratör triage ve kayıt disiplini sürer, ama §1'deki alt ajan dağıtımı yine `Mod: subagent` kararı ve araç kaydına bağlıdır.
+Künyede `calisma.mod` üç değer alır (`keel workstyle --set`; `open` raporundaki `Çalışma:` satırı gösterir):
+
+| Değer | Anlam |
+|---|---|
+| `auto` (varsayılan; alan yoksa) | **Ajan karar verir:** her iş/oturum başında aşağıdaki ölçütleri değerlendirir; orkestratör koşulları tutuyorsa §1b protokolünü o iş için uygular, tutmuyorsa tek ajan çalışır. Kararı `session start` kapsam notuna ya da iş kaydına tek satırla yazar. |
+| `orkestrator` | **Her zaman orkestratör:** tek kapsamlı işte de triage/kayıt disiplini sürer; alt ajan dağıtımı yine `Mod:` kararı + araç kaydına bağlıdır. |
+| `tek-ajan` | **Asla orkestratör:** protokol kapalı, iş doğrudan uygulanır. |
+
+`auto` karar ölçütleri — herhangi biri tutuyorsa orkestratör protokolü o iş için açılır:
+
+- aynı oturumda 2+ bağımsız iş/dilim var (paralel alt ajan gerektirebilir),
+- işler ard arda farklı domain'lerde geliyor ve kullanıcı araya söz söyleniyor (triage gerekir),
+- `keel queue`'da bekleyen birden çok iş var ve kullanıcı "hepsini hallet" dedi.
+
+Ölçütler tutmuyorsa (tek dosya, küçük düzeltme, net tek iş) tek ajan devam eder; karar yeniden her iş başında verilir, kalıcı değildir.
 
 - **Dağıtım:** bağımsız işler (keşif, betik, doğrulama, ayrı dosya kapsamları) paralel alt ajanlara verilir; orkestratör plan, sentez, kalıcı notlar (INDEX/RAPOR/mem0/devir) ve kullanıcı raporunu tutar.
 - **Ara sözler:** kullanıcının araya söylediği akışı bozmayan notlar `keel queue`'ya (P2) yazılır; kapsamı değiştiren ya da acil düzeltme istekleri anında ilgili işe uygulanır; hiçbiri sohbette kaybolmaz.
 - **Kota:** kota sınırlıysa P2 işler ertelenir, aktif P0/P1 temiz kapatılır.
-- **Varsayılan:** tercih yoksa `tek-ajan` — bugünkü davranış; orkestratörlüğü ajanın kendiliğinden varsayması istenmez, kullanıcı `keel workstyle` ile açar.
 
 ## 2. Subagent, Swarm ve Oturum Takibi Kuralları
 

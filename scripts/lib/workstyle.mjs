@@ -1,5 +1,5 @@
-// workstyle.mjs — kalıcı çalışma tarzı tercihi (ADR 0056): tek-ajan (varsayılan) | orkestrator.
-// Künyede `calisma = { mod, by, at }`; alan yoksa ya da 'auto' ise tek-ajan.
+// workstyle.mjs — kalıcı çalışma tarzı tercihi (ADR 0056): auto (varsayılan; ajan karar verir) | tek-ajan | orkestrator.
+// Künyede `calisma = { mod, by, at }`; alan yoksa ya da 'auto' ise ajan her işte §1b ölçütlerine göre karar verir.
 //   keel workstyle [--set <deger>|auto] [--json]
 // Bu bir protokol/tercih katmanıdır: `Mod:` iş kararı (modplan) bundan bağımsız kalır.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -7,16 +7,16 @@ import { cardFileFor } from './harness.mjs';
 import { detectAgent, isoLocal } from './util.mjs';
 
 export const CALISMA_MODS = ['tek-ajan', 'orkestrator'];
-export const workstyleLabel = { 'tek-ajan': 'tek ajan', orkestrator: 'orkestratör' };
+export const workstyleLabel = { auto: 'otomatik', 'tek-ajan': 'tek ajan', orkestrator: 'orkestratör' };
 
 const readCard = (root) => {
   try { return JSON.parse(readFileSync(cardFileFor(root), 'utf8').replace(/^﻿/, '')); } catch { return null; }
 };
 
-// Kartın çalışma tarzı: { mod, by?, at? } — tanımsız/yabancı değer 'tek-ajan'a düşer.
+// Kartın çalışma tarzı: { mod, by?, at? } — tanımsız/yabancı değer 'auto'ya düşer (ajan karar verir).
 export function workstyleOf(card) {
   const mod = String(card?.calisma?.mod ?? '').trim();
-  return CALISMA_MODS.includes(mod) ? { mod, by: card.calisma.by ?? '', at: card.calisma.at ?? '' } : { mod: 'tek-ajan', by: '', at: '' };
+  return CALISMA_MODS.includes(mod) ? { mod, by: card.calisma.by ?? '', at: card.calisma.at ?? '' } : { mod: 'auto', by: '', at: '' };
 }
 
 export function runWorkstyleCli({ root, set = '', asJson = false, by = '', log = console.log, err = console.error } = {}) {
@@ -42,6 +42,7 @@ export function runWorkstyleCli({ root, set = '', asJson = false, by = '', log =
   const src = card.calisma?.mod ? ` (${card.calisma.by ?? '?'}${card.calisma.at ? `, ${card.calisma.at}` : ''})` : '';
   log(`Çalışma tarzı: ${workstyleLabel[w.mod]}${src}`);
   if (w.mod === 'orkestrator') log('  Orkestratör protokolü: .agents/workflows/orchestration.md §1b — bağımsız işler alt ajana, plan/doğrulama/sentez burada; ara sözler triage (queue). Değiştir: keel workstyle --set tek-ajan|auto');
-  else log(`  Diğer tarz: ${CALISMA_MODS.filter((m) => m !== w.mod).join(', ')} — değiştirmek: keel workstyle --set <deger> | auto`);
+  else if (w.mod === 'auto') log('  Otomatik: ajan her işte orkestratör ölçütlerini (orchestration.md §1b) değerlendirip kendisi karar verir; sabitlemek için --set tek-ajan|orkestrator');
+  else log(`  Diğer tarz: ${CALISMA_MODS.filter((m) => m !== w.mod).join(', ')} — değiştirmek: keel workstyle --set <değer> | auto`);
   return 0;
 }

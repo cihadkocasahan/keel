@@ -11,12 +11,12 @@ Kullanıcı, ard arda farklı paralel işler yapılan domain'lerde ajanın "söy
 
 ## 2. Karar
 <!-- @id:DECISION @required:true -->
-Künyeye `calisma.mod` alanı eklenir: `tek-ajan` (varsayılan; alan yoksa) ya da `orkestrator`. Ayarlanır: `keel workstyle [--set <deger>|auto] [--json]` (Türkçe takma ad `calisma`).
+Künyeye `calisma.mod` alanı eklenir: `auto` (varsayılan; alan yoksa — ajan orkestratör ölçütlerini her işte değerlendirip kendisi karar verir), `tek-ajan` (asla orkestratör) ya da `orkestrator` (her zaman). Ayarlanır: `keel workstyle [--set <deger>|auto] [--json]` (Türkçe takma ad `calisma`).
 
 Dallanmalar (tercih hangi adımda neyi değiştirir):
 
 - **Açılış:** `keel open` raporu `Mod:` satırından ayrı `Çalışma:` satırı basar; orkestratörse protokol işaretçisi (orchestration.md §1b) eklenir. `Mod:` kararı (modplan) değişmez — iş bazlı doğruluk korunur.
-- **İcra protokolü:** `.agents/workflows/orchestration.md`'ye "Çalışma tarzı" bölümü eklenir: orkestratörde bağımsız işler subagent'lara dağıtılır, orkestratör plan/doğrulama/sentez/kalıcı kayıtları tutar; kullanıcı ara sözleri triage edilir (akışı bozmayan → `keel queue`, acil → anında); kota düşünce P2 ertelenir.
+- **İcra protokolü:** `.agents/workflows/orchestration.md`'ye "Çalışma tarzı" bölümü eklenir: `auto`'da ajan ölçüt tablosuna göre (paralel bağımsız iş, ard arda farklı domain + ara sözler, dolu kuyruk) orkestratör protokolünü iş bazında açar; `orkestrator`'da her zaman, `tek-ajan`'da asla. Orkestratörde bağımsız işler subagent'lara dağıtılır, orkestratör plan/doğrulama/sentez/kalıcı kayıtları tutar; kullanıcı ara sözleri triage edilir (akışı bozmayan → `keel queue`, acil → anında); kota düşünce P2 ertelenir.
 - **Kapanış/devir:** ek yükümlülük yok — mevcut `queue`, `session` ve devir mekanizmaları protokolü taşır.
 
 Tercih beyan/protokol katmanıdır: makine yalnız alanı saklar ve açılışta hatırlatır; davranış sözleşmesi metindedir, `Mod:` gibi deterministik kapı değildir.

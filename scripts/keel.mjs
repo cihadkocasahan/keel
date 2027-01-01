@@ -191,7 +191,7 @@ komutlar:
   uninstall  makine kurulumunu geri alır (skill'ler, KEEL_HOME, keel komutu, yapılandırma); keel klasörüne dokunmaz  (--dry-run --json)
   packs    stack skill paketleri: seçili, algılanan, eksik; künyeyi değiştirir, dosyaları upgrade yazar  (--root <proje> --add a,b --remove a --set auto|a,b --json)
   mode     proje modu (arketip): türüne göre paket, rol, kapı, doküman, sürüm çıktısı ve keşif soruları  (--root <proje> --set <id>|auto --json)
-  workstyle  kalıcı çalışma tarzı: tek-ajan (varsayılan) ya da orkestratör protokolü (ADR 0056)  (--root <proje> --set <deger>|auto --json; eski: calisma)
+  workstyle  kalıcı çalışma tarzı: auto (ajan karar verir, varsayılan), tek-ajan ya da orkestratör protokolü (ADR 0056)  (--root <proje> --set <değer>|auto --json; eski: calisma)
   discover keşif görüşmesi: modun karar noktaları seçenek ve öneriyle; cevaplar docs/decisions.md karar günlüğüne  (--root <proje> --answers <json> --json)
   decision çalışma zamanı karar/onay günlüğü (Q-008): ajan sınıfı anında yazılır, kullanıcı sınıfı onaysız durur  (add --class ajan|kullanici --what "<metin>" --why --scope a,b --approved-by <ad> | list [--last N] | revert K-NNN; eski: karar, geri-al)
            paketler: base rust ts js react web webtest saas py go flutter kotlin swift sql shell powershell docker

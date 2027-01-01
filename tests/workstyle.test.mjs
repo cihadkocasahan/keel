@@ -23,10 +23,10 @@ function withCard(fn) {
   } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
-test('workstyle: varsayılan tek-ajan; orkestratör yazar, auto temizler, yabancı değer reddedilir', () => withCard(({ run, card }) => {
+test('workstyle: varsayılan auto; orkestratör yazar, auto temizler, yabancı değer reddedilir', () => withCard(({ run, card }) => {
   let r = run();
-  assert.equal(r.rc, 0); assert.match(r.out, /tek ajan/);
-  assert.equal(workstyleOf(card()).mod, 'tek-ajan');
+  assert.equal(r.rc, 0); assert.match(r.out, /otomatik/);
+  assert.equal(workstyleOf(card()).mod, 'auto');
 
   r = run('orkestrator');
   assert.equal(r.rc, 0); assert.match(r.out, /orkestratör/);
@@ -39,5 +39,9 @@ test('workstyle: varsayılan tek-ajan; orkestratör yazar, auto temizler, yabanc
   r = run('auto');
   assert.equal(r.rc, 0);
   assert.equal(card().calisma, undefined);
+  assert.equal(workstyleOf(card()).mod, 'auto');
+
+  r = run('tek-ajan');
+  assert.equal(r.rc, 0); assert.match(r.out, /tek ajan/);
   assert.equal(workstyleOf(card()).mod, 'tek-ajan');
 }));
