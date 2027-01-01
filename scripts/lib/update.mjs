@@ -2,8 +2,10 @@
 //
 //   keel update [--tag vX.Y.Z | --branch <dal>] [--repo <owner/repo>] [--local [<klasör>]] [--dry-run] [--json]
 //
-// Varsayılan kaynak: GitHub (github:cihadkocasahan/keel). Etiket/dal verilmezse en yeni vX.Y.Z
-// release etiketini `git ls-remote --tags` ile çözer; bulunamazsa master dalından kurar.
+// Varsayılan kaynak: GitHub (git+https://github.com/<repo>.git#<ref>). Etiket/dal verilmezse
+// en yeni vX.Y.Z release etiketini `git ls-remote --tags` ile çözer; bulunamazsa master dalından kurar.
+// `github:` kısayolu yerine açık git+https kullanılır: npm kısayolu bağlantı hatasında SSH'ye
+// düşüp yanıltıcı "Permission denied (publickey)" üretiyordu (Q-131).
 // `--local` verilirse yerel Keel kaynak reposundan `npm run release:local` çalıştırır.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -59,7 +61,7 @@ export function resolveUpdatePlan({
     if (ls.status === 0) ref = pickLatestTag(ls.stdout);
     if (!ref) ref = 'master';
   }
-  const spec = `github:${repo}#${ref}`;
+  const spec = `git+https://github.com/${repo}.git#${ref}`;
   return {
     mode: 'github',
     currentVersion,
@@ -104,13 +106,19 @@ export function runUpdateCli(o = {}) {
     }
 
     if (!o.json) console.log(`Güncelleniyor: v${plan.currentVersion} → ${plan.source}`);
-    const res = spawnSync(npmBin(), plan.args, {
+    const exec = typeof o.exec === 'function' ? o.exec : spawnSync;
+    const opts = {
       cwd: plan.cwd,
       stdio: o.json ? 'pipe' : 'inherit',
       encoding: 'utf8',
       shell: process.platform === 'win32',
       windowsHide: true,
-    });
+    };
+    let res = exec(npmBin(), plan.args, opts);
+    if (res.status !== 0) {
+      if (!o.json) console.error('update: kurulum başarısız, bir kez daha deneniyor…');
+      res = exec(npmBin(), plan.args, opts);
+    }
     if (res.status !== 0) {
       if (o.json) console.log(JSON.stringify({ ...plan, ok: false, exit: res.status ?? 1, stderr: res.stderr || '' }, null, 2));
       else console.error(`update: kurulum başarısız (exit=${res.status ?? 1})`);

@@ -5,6 +5,7 @@ Bu kitin kayda değer tüm değişiklikleri. Format [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+- **Düzeltme — `keel update` npm `github:` kısayolunu bırakıyor (Q-131):** kurulum artık açık `git+https://github.com/<repo>.git#<ref>` adresiyle yapılıyor; npm kısayolunun bağlantı hatasında SSH'ye düşüp yanıltıcı "Permission denied (publickey)" üretmesi önlendi. Başarısız kurulum bir kez daha denenir.
 - **Düzeltme — ajan imzası attached/thin projelerde de engellenir (ADR 0034):** imza kontrolü `.githooks/commit-msg` betiğinden `commitMessageFindings`'e (scripts/lib/sdlc.mjs) taşındı; `keel hook commit-msg` köprüsünü kullanan projelerde `Co-Authored-By`/`Generated with|by`/`Signed-off-by: <ajan>` artık commit'i durdurur. Kapsam genişledi: Claude, Devin, Copilot, Cursor, Codex, Gemini, Antigravity, Kiro, Trae, Qoder, CodeBuddy, OpenHands, Aider, Cline/Roo, Continue, Amp/Sourcegraph, Junie, Tabnine, Pieces, Jules, OpenCode, Goose, Qodo, Factory/Droid ve bilinen bot e-postaları; insan `Signed-off-by` geçer. `sdlc.enforce` kapalıyken de uygulanır (eski betikle aynı).
 
 ## [0.64.1] - 2026-12-31
