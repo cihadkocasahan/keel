@@ -26,6 +26,7 @@
       ".agents/bin/lib/memory-sink.mjs": "scripts/lib/memory-sink.mjs",
       ".agents/bin/lib/tools.mjs": "scripts/lib/tools.mjs",
       ".agents/bin/lib/open.mjs": "scripts/lib/open.mjs",
+      ".agents/bin/lib/workstyle.mjs": "scripts/lib/workstyle.mjs",
       ".agents/bin/lib/lock.mjs": "scripts/lib/lock.mjs",
       ".agents/bin/lib/manifest.mjs": "scripts/lib/manifest.mjs",
       ".agents/bin/lib/index.mjs": "scripts/lib/index.mjs",
