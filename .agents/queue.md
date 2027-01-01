@@ -3,11 +3,12 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/keel.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 131 -->
+<!-- queue:last-id 132 -->
 
 ## Aktif
 
 <!-- tek iş; doğrulanıp bitmeden başka konuya geçilmez -->
+- [P1] Q-132 Kalıcı çalışma tarzı: orkestratör modu (ADR 0056) · eklendi 2027-01-01 · başladı 2027-01-01
 
 ## Sırada
 

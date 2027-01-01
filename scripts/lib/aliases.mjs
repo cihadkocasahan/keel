@@ -18,6 +18,7 @@ export const COMMAND_ALIASES = {
   yuk: 'load',
   arsiv: 'archive',
   kesif: 'recon',
+  calisma: 'workstyle',
 };
 
 // Alt komut (ilk konumsal argüman): komut → { eski → kanonik }.

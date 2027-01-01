@@ -37,6 +37,15 @@ Kodlamaya veya doküman yazmaya geçmeden `keel session open` çalıştır: 1–
 
 Rol dosyası yoksa `--role` verilmez; rol listesi `node scripts/keel.mjs agent new` hatasında ya da `.agents/roles/` dizininde görünür.
 
+## 1b. Çalışma tarzı: orkestratör (kalıcı tercih — ADR 0056)
+
+Künyede `calisma.mod: "orkestrator"` yazıyorsa (`keel workstyle --set orkestrator`; `open` raporundaki `Çalışma:` satırı gösterir) ajan orkestratör/team-lead konumunda çalışır. Bu `Mod:` kararından (modplan, iş bazlı) ayrı bir katmandır: tek kapsamlı işte de orkestratör triage ve kayıt disiplini sürer, ama §1'deki alt ajan dağıtımı yine `Mod: subagent` kararı ve araç kaydına bağlıdır.
+
+- **Dağıtım:** bağımsız işler (keşif, betik, doğrulama, ayrı dosya kapsamları) paralel alt ajanlara verilir; orkestratör plan, sentez, kalıcı notlar (INDEX/RAPOR/mem0/devir) ve kullanıcı raporunu tutar.
+- **Ara sözler:** kullanıcının araya söylediği akışı bozmayan notlar `keel queue`'ya (P2) yazılır; kapsamı değiştiren ya da acil düzeltme istekleri anında ilgili işe uygulanır; hiçbiri sohbette kaybolmaz.
+- **Kota:** kota sınırlıysa P2 işler ertelenir, aktif P0/P1 temiz kapatılır.
+- **Varsayılan:** tercih yoksa `tek-ajan` — bugünkü davranış; orkestratörlüğü ajanın kendiliğinden varsayması istenmez, kullanıcı `keel workstyle` ile açar.
+
 ## 2. Subagent, Swarm ve Oturum Takibi Kuralları
 
 1. **Oturum:** `node scripts/keel.mjs session list` ve `git status --short` ile başla. `node scripts/keel.mjs session start --agent "<ajan>" --scope "<dosya/dizin,...>"` ile kapsamı al. Aktif kapsam çakışırsa başka kapsam seç. Başka oturum aktifken açılan oturum kendi git worktree'sinde (`.agentwork/worktrees/<ad>`) ve dal stratejisinin iş dalından açılan kısa ömürlü dalda (`feature/<ad>`) çalışır; kayıt ana ağaçta tektir, kapılar yalnız o ağaçta koşar, iş bitince `session end --id <kimlik> --merge` iş dalına `--no-ff` birleştirir ve ağacı siler, çakışmada durur (ADR 0025). Tek oturumda ağaç açılmaz; `--isolate` zorlar, `--no-isolate` kapatır. Aktif oturum varken `sprint close` ve `align --normalize-branches` dal değiştirmez. Ayrı klonlar (bulut ajanları) için `session remote on`: kayıt uzaktaki `refs/Keel/sessions` başvurusunda karşılaştır-değiştir push ile paylaşılır, oturum dalı checkpoint'te uzağa gider, `end --merge` teslim eder, `session merge` iş dalının olduğu klonda birleştirir; Keel yalnız `feature/...` dalına ve kayıt başvurusuna push eder (ADR 0026). Dört saati geçen etkinlik kaydı inceleme için işaretlenir. İşin durduğunu doğruladıktan sonra `session release --id <kimlik>` kullan.

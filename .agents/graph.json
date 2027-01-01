@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 131,
+  "queueLastId": 132,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -387,6 +387,13 @@
       "title": "Tanınmayan seçenek yutulmaz, --help yalnız yardım yazar",
       "status": "accepted",
       "path": "docs/adr/0055-unknown-options-and-help.md"
+    },
+    {
+      "id": "ADR-0056",
+      "type": "adr",
+      "title": "Kalıcı çalışma tarzı: orkestratör tercihi",
+      "status": "accepted",
+      "path": "docs/adr/0056-calisma-tarzi-orkestrator.md"
     },
     {
       "id": "Q-008",
@@ -1229,6 +1236,13 @@
       "path": ".agents/queue.md"
     },
     {
+      "id": "Q-132",
+      "type": "queue",
+      "title": "Kalıcı çalışma tarzı: orkestratör modu (ADR 0056)",
+      "status": "active",
+      "path": ".agents/queue.md"
+    },
+    {
       "id": "SPEC-086-agent-roles",
       "type": "spec",
       "title": "Spec — Q-086 rol bazli alt ajan stilleri: .agents/roles sozlesmeleri, agent new --role, coklu runtime ajan dosyasi, board ve version komutlari",
@@ -2066,6 +2080,21 @@
       "from": "ADR-0054",
       "to": "ADR-0052",
       "kind": "mentions"
+    },
+    {
+      "from": "ADR-0056",
+      "to": "ADR-0012",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0056",
+      "to": "ADR-0053",
+      "kind": "mentions"
+    },
+    {
+      "from": "ADR-0056",
+      "to": "Q-010",
+      "kind": "refs"
     },
     {
       "from": "Q-008",
