@@ -12,7 +12,6 @@
 ## Sırada
 
 <!-- öncelik P0 > P1 > P2; her iş bitince sırayı mevcut duruma göre yeniden düzenle -->
-- [P2] Q-127 Atlanan 15 bagli projeyi calisma agaci temizlenince yukselt: keel upgrade --all --dry-run, sonra proje proje · eklendi 2026-12-31
 
 ## Değerlendirilecek
 
@@ -21,4 +20,5 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-127 Atlanan 15 bagli projeyi calisma agaci temizlenince yukselt: keel upgrade --all --dry-run, sonra proje proje · eklendi 2026-12-31 · bitti 2027-01-01 · not: 15 proje 0.64.1'e yukseltildi; fix-links 7 kirli repoda kullanici degisiklikleri yuzunden bekliyor
 - [x] Q-131 keel update: npm github: kisayolu baglanti hatasinda SSH'ye dusup yaniltici 'Permission denied (publickey)' veriyor; git+https adresi ve bir yeniden deneme · eklendi 2026-12-31 · bitti 2027-01-01 · not: git+https spec + tek retry; 898a460
