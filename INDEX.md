@@ -204,6 +204,7 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `node scripts/keel.mjs version` | kurulu Keel sürümünü basar |
 | `node scripts/keel.mjs workflow-init` | [keel] projeye ekip ve kapı profilini yazar, varsa korur |
 | `node scripts/keel.mjs workspaces` | makinede bağlı tüm harness workspace'lerini listeler |
+| `node scripts/keel.mjs workstyle` | kalıcı çalışma tarzı: auto (ajan karar verir, varsayılan), tek-ajan ya da orkestratör protokolü |
 
 ## 6. Dokümanlar
 
@@ -264,6 +265,8 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 | `docs/adr/0053-harness-runtime.md` | ADR 0053 — Kurulu CLI / Harness Çalışma Zamanı (thin ve attached kipleri) |
 | `docs/adr/0054-gate-fixes-session-changelog-scope-trivial.md` | ADR 0054 — Kapı düzeltmeleri: oturumlu CHANGELOG, genişleyen kapsam, küçük iş sınırı |
 | `docs/adr/0055-unknown-options-and-help.md` | ADR 0055 — Tanınmayan seçenek yutulmaz, --help yalnız yardım yazar |
+| `docs/adr/0056-calisma-tarzi-orkestrator.md` | ADR 0056 — Kalıcı çalışma tarzı: orkestratör tercihi |
+| `docs/adr/0057-derinlik-3.md` | ADR 0057 — Delegasyon derinliği 3: takım lideri → usta → çırak |
 | `docs/adr/README.md` | Mimari Karar Kayıtları (ADR) |
 | `docs/chats/2026-12-23-37954230-ozet.md` | Sohbet özeti — 2026-12-23 |
 | `docs/chats/2026-12-24-fbf5fa9a-ozet.md` | Sohbet özeti — 2026-12-24 |
@@ -381,4 +384,4 @@ Tür `.agents/rules/skills.rules`ten gelir: **component** = Keel’in kendi bile
 
 ## 9. Sayılar
 
-- Şablon: 17 · Şema: 16 · Skill: 65 · Ekip: 3 · Script: 73 · Doküman: 138
+- Şablon: 17 · Şema: 16 · Skill: 65 · Ekip: 3 · Script: 74 · Doküman: 140
