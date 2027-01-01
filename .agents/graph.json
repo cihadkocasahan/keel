@@ -1197,7 +1197,7 @@
       "id": "Q-127",
       "type": "queue",
       "title": "Atlanan 15 bagli projeyi calisma agaci temizlenince yukselt: keel upgrade --all --dry-run, sonra proje proje",
-      "status": "queued",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
