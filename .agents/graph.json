@@ -1225,7 +1225,7 @@
       "id": "Q-131",
       "type": "queue",
       "title": "keel update: npm github: kisayolu baglanti hatasinda SSH'ye dusup yaniltici 'Permission denied (publickey)' veriyor; git+https adresi ve bir yeniden deneme",
-      "status": "queued",
+      "status": "done",
       "path": ".agents/queue.md"
     },
     {
