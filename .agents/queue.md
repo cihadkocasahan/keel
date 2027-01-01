@@ -3,7 +3,7 @@
 > Odak ve öncelik kaydı (ADR 0023, `skills/odak-sira/SKILL.md`). Komut: `node scripts/keel.mjs queue`.
 > Elle de düzenlenebilir; satır biçimi: `- [P1] iş · eklendi 2026-12-12`. Tek aktif iş; yeni istek sıraya girer, aktif bitmeden ona geçilmez (R9).
 
-<!-- queue:last-id 134 -->
+<!-- queue:last-id 135 -->
 
 ## Aktif
 
@@ -20,6 +20,7 @@
 ## Bitti
 
 <!-- son 50 -->
+- [x] Q-135 payload'a workstyle.mjs ekle (lite kurulumda open.calisma import hatasi) · eklendi 2027-01-01 · bitti 2027-01-01
 - [x] Q-134 delegasyon derinligi 3: ADR 0057 + orchestration/adapters/terminology guncelleme · eklendi 2027-01-01 · bitti 2027-01-01
 - [x] Q-133 workstyle auto modu: ajan iş bazında orkestratör kararı versin · eklendi 2027-01-01 · bitti 2027-01-01
 - [x] Q-132 Kalıcı çalışma tarzı: orkestratör modu (ADR 0056) · eklendi 2027-01-01 · bitti 2027-01-01 · not: workstyle + open satiri + orchestration 1b; d6c22fc

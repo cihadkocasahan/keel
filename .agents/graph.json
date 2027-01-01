@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "node <bin>/keel.mjs graph (ADR 0029); elle düzenleme, kaynak Markdown",
-  "queueLastId": 134,
+  "queueLastId": 135,
   "nodes": [
     {
       "id": "ADR-0001",
@@ -1260,6 +1260,13 @@
       "id": "Q-134",
       "type": "queue",
       "title": "delegasyon derinligi 3: ADR 0057 + orchestration/adapters/terminology guncelleme",
+      "status": "done",
+      "path": ".agents/queue.md"
+    },
+    {
+      "id": "Q-135",
+      "type": "queue",
+      "title": "payload'a workstyle.mjs ekle (lite kurulumda open.calisma import hatasi)",
       "status": "done",
       "path": ".agents/queue.md"
     },
