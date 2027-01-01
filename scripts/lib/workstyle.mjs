@@ -4,7 +4,7 @@
 // Bu bir protokol/tercih katmanıdır: `Mod:` iş kararı (modplan) bundan bağımsız kalır.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { cardFileFor } from './harness.mjs';
-import { isoLocal } from './util.mjs';
+import { detectAgent, isoLocal } from './util.mjs';
 
 export const CALISMA_MODS = ['tek-ajan', 'orkestrator'];
 export const workstyleLabel = { 'tek-ajan': 'tek ajan', orkestrator: 'orkestratör' };
@@ -19,10 +19,12 @@ export function workstyleOf(card) {
   return CALISMA_MODS.includes(mod) ? { mod, by: card.calisma.by ?? '', at: card.calisma.at ?? '' } : { mod: 'tek-ajan', by: '', at: '' };
 }
 
-export function runWorkstyleCli({ root, set = '', asJson = false, by = 'user', log = console.log, err = console.error } = {}) {
+export function runWorkstyleCli({ root, set = '', asJson = false, by = '', log = console.log, err = console.error } = {}) {
   const file = cardFileFor(root);
   const card = readCard(root);
   if (!card) { err(`workstyle: künye yok (${file})`); return 2; }
+  // by: açık verilmediyse ortamdan tahmin et — ajan çalıştırırsa 'user' yazılmasın.
+  by = ['user', 'agent'].includes(by) ? by : (detectAgent(process.env) ? 'agent' : 'user');
 
   if (set && set !== 'auto') {
     if (!CALISMA_MODS.includes(set)) { err(`workstyle: bilinmeyen tarz ${set} (var olanlar: ${CALISMA_MODS.join(', ')}, auto)`); return 2; }
