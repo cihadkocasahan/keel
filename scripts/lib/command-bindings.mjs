@@ -33,6 +33,7 @@ export const BAGLAR = {
   'instruction add': { skill: 'session-openup', kapi: ['talimat'], sessiz: true, sonra: 'kod işiyse sıraya bağla: queue add, queue start' },
   lesson: { skill: 'session-close', kapi: ['ders'], sessiz: true },
   queue: { skill: 'odak-sira', kapi: ['sira', 'odak'] },
+  workstyle: { skill: 'session-openup', kapi: ['secim'], sessiz: true },
   decision: { skill: 'keel-akis', kapi: ['karar', 'kritik'], sessiz: true },
   step: { skill: 'checkpoint-commit', kapi: ['test', 'secim', 'gizli', 'sir', 'kucuk', 'ayrisma', 'hook'], sessiz: true },
   committer: { skill: 'checkpoint-commit', kapi: ['kimlik'], sessiz: true },
