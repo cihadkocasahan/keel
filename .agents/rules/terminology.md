@@ -155,9 +155,9 @@
 
 ### Delegasyon ağacı
 - **Resmî:** delegasyon ağacı
-- **Tanım:** Ana ajanın alt ajanlara devrettiği iş ağacı; sınırı ekip sözleşmesi çizer, örneğini çalışma zamanı kurar (derinlik 2).
+- **Tanım:** Ana ajanın alt ajanlara devrettiği iş ağacı; sınırı ekip sözleşmesi çizer, örneğini çalışma zamanı kurar (derinlik 3: ana ajan → takım lideri/usta → çırak; çırak açmaz).
 - **Kullanılmaz:** ajan hiyerarşisi, alt ajan zinciri, agent tree
-- **Nerede:** `TEAM.md` §4, ADR 0012
+- **Nerede:** `TEAM.md` §4, ADR 0012, ADR 0057
 
 <!-- @profile:full -->
 ### Sprint

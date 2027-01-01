@@ -21,7 +21,7 @@
 - **Alt ajan ve paralel yürütme:** Codex'te proje düzeyi alt ajan dosyası **yok** (alt ajanlar API düzeyinde, `agent.multi_agent`); `AGENTS.md` yalnız kural bağlamıdır. `agent new` bu runtime'da dosya yazmaz, yetenek kaydı düşer. Araç yoksa orchestration §0 adım 4: seri ilerle, raporda "alt ajan yok, seri" yaz.
 - **Bağımsız inceleme:** Ayrı bir oturum/ajan ile; `implementer != reviewer`. Aktarım `node scripts/keel.mjs session end` devir kaydıyla.
 - **Doğrulama Döngüsü (Loop):** `uygula → test/verify → düzelt`; 2 tekrar kilidi.
-- **Kısıt / Sınır:** derinlik en fazla 2.
+- **Kısıt / Sınır:** derinlik en fazla 3 (ana ajan → takım lideri/usta → çırak; çırak açmaz, ADR 0057).
 
 ## 4. Bilinen Ortam Tuzakları
 

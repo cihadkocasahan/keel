@@ -61,4 +61,5 @@ Kilitli kararlar bu klasörde numaralı olarak tutulur. Yeni karar: `node script
 - [ADR 0054 — Kapı düzeltmeleri: oturumlu CHANGELOG, genişleyen kapsam, küçük iş sınırı](0054-gate-fixes-session-changelog-scope-trivial.md) · Kabul edildi
 - [ADR 0055 — Tanınmayan seçenek yutulmaz, --help yalnız yardım yazar](0055-unknown-options-and-help.md) · Kabul edildi
 - [ADR 0056 — Kalıcı çalışma tarzı: orkestratör tercihi](0056-calisma-tarzi-orkestrator.md) · Kabul edildi
+- [ADR 0057 — Delegasyon derinliği 3: takım lideri → usta → çırak](0057-derinlik-3.md) · Kabul edildi
 <!-- adr:list:end -->

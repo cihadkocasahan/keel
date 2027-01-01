@@ -117,7 +117,7 @@ export function contextOpen(root, { compact = false, handoffId = '' } = {}, log 
     }
   } else if (teams.length) log('ekipler: ' + teams.join(', '));
   if (has(root, '.agents/workflows/orchestration.md')) {
-    log('orkestrasyon: .agents/workflows/orchestration.md (subagent/swarm max derinlik 2 | loop 2 tekrar kilidi)');
+    log('orkestrasyon: .agents/workflows/orchestration.md (subagent/swarm max derinlik 3 | loop 2 tekrar kilidi)');
   }
 
   if (has(root, '.agents/user-profile.md')) {
